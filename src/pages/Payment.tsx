@@ -8,7 +8,7 @@ import { useIsDesktop } from '../hooks/useIsDesktop';
 import { PaymentDesktop } from '../components/reservation-desktop/PaymentDesktop';
 import { PaymentMobile } from '../components/reservation-mobile/PaymentMobile';
 import { BookingFallback } from '../components/reservation-shared/BookingFallback';
-import { clearBookingDraft, type PaymentStepProps } from '../components/reservation-shared/bookingShared';
+import { clearBookingDraft, isRomaji, reservationNotes, type CustomerInfo, type PaymentStepProps } from '../components/reservation-shared/bookingShared';
 import { toLocalDateKey } from '../utils/formatDate';
 
 export const Payment: React.FC = () => {
@@ -19,8 +19,9 @@ export const Payment: React.FC = () => {
     const [fieldError, setFieldError] = useState<{ field: string; msg: string } | null>(null);
 
     // Customer info state
-    const [customerInfo, setCustomerInfo] = useState({
+    const [customerInfo, setCustomerInfo] = useState<CustomerInfo>({
         name: '',
+        nameRomaji: '',
         phone: '',
         email: ''
     });
@@ -31,6 +32,11 @@ export const Payment: React.FC = () => {
 
     // Processing state
     const [isProcessing, setIsProcessing] = useState(false);
+
+    // Each step is a new URL: start it at the top (the router keeps the previous scroll).
+    useEffect(() => {
+        window.scrollTo(0, 0);
+    }, []);
 
     // Auto-fill user info
     useEffect(() => {
@@ -77,10 +83,10 @@ export const Payment: React.FC = () => {
     const priceBreakdown = reservationData?.priceBreakdown;
 
     useEffect(() => {
-        if (!fieldError || isDesktop) return;
+        if (!fieldError || fieldError.field === 'form') return;
         const target = document.querySelector(`[data-payment-field="${fieldError.field}"]`);
         target?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }, [fieldError, isDesktop]);
+    }, [fieldError]);
 
     // Safety check for 0 won payments (especially for quotes)
     useEffect(() => {
@@ -138,6 +144,14 @@ export const Payment: React.FC = () => {
             setFieldError({ field: 'name', msg: 'お名前を入力してください。' });
             return;
         }
+        if (!customerInfo.nameRomaji.trim()) {
+            setFieldError({ field: 'nameRomaji', msg: 'お名前（ローマ字）を入力してください。' });
+            return;
+        }
+        if (!isRomaji(customerInfo.nameRomaji)) {
+            setFieldError({ field: 'nameRomaji', msg: 'パスポートと同じローマ字（半角英字）でご入力ください。' });
+            return;
+        }
         if (!customerInfo.phone.trim()) {
             setFieldError({ field: 'phone', msg: '携帯電話番号を入力してください。' });
             return;
@@ -153,7 +167,7 @@ export const Payment: React.FC = () => {
             return;
         }
         if (!agreeToTerms) {
-            setFieldError({ field: 'terms', msg: '利用規約と個人情報処理方針への同意が必要です。' });
+            setFieldError({ field: 'terms', msg: '予約内容・キャンセル規定への同意が必要です。' });
             return;
         }
 
@@ -172,9 +186,11 @@ export const Payment: React.FC = () => {
             // Tuck the optional memo into customer_info so admin sees it
             // alongside the customer's contact details on the reservation
             // detail page (no schema change required).
-            const customerInfoForSave = memo
-                ? { ...customerInfo, memo }
-                : customerInfo;
+            const customerInfoForSave = {
+                ...customerInfo,
+                nameRomaji: customerInfo.nameRomaji.trim().toUpperCase(),
+                ...(memo.trim() ? { memo: memo.trim() } : {}),
+            };
 
             const newReservation: any = {
                 user_id: me.id,
@@ -185,6 +201,8 @@ export const Payment: React.FC = () => {
                 total_people: totalPeople,
                 customer_info: customerInfoForSave,
                 price_breakdown: priceBreakdown,
+                // 서버는 customer_info 를 통째로 저장하지 않으므로, 여권 영문 이름과 요청은 notes 로 보낸다.
+                notes: reservationNotes(customerInfo, memo) || null,
                 created_at: now
             };
 
@@ -235,7 +253,7 @@ export const Payment: React.FC = () => {
 
             // Proceed to reservation complete
             if (product?.id) clearBookingDraft(String(product.id));
-            navigate('/reservation-complete', { state: { reservationId }, replace: true });
+            navigate('/reservation-complete', { state: { reservationId, image: product.mainImages?.[0] || '' }, replace: true });
         } catch (e) {
             console.error('Failed to save reservation', e);
             setIsProcessing(false);

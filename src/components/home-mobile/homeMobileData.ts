@@ -2,7 +2,6 @@ import { useCallback, type MouseEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../../lib/api';
-import { yen } from '../desktop-primitives/mwTokens';
 import type { HomeProduct } from '../home-desktop/homeDesktopData';
 
 interface ApiBanner {
@@ -86,16 +85,38 @@ const FALLBACK: HeroSlide = {
     path: '/custom-estimate',
 };
 
-/** Hero slides from the admin's main banners (mobile copy first, PC copy as a fallback). */
-export function useHeroSlides(products: HomeProduct[]) {
-    const { data: banners, isLoading } = useQuery<ApiBanner[]>({
-        queryKey: ['heroBannersMobile'],
+/** Event banner rows from 「홈 화면 관리 › 이벤트 배너」. */
+export interface ApiEventBanner {
+    id: string;
+    image?: string;
+    tag?: string;
+    title?: string;
+    link?: string;
+    location?: string;
+}
+
+/** Everything 「홈 화면 관리」 saves, fetched once and shared by the hero and the benefit band. */
+export function useHomeBanners() {
+    return useQuery<{ banners: ApiBanner[]; eventBanners: ApiEventBanner[] }>({
+        queryKey: ['homeBanners'],
         queryFn: async () => {
             const data = await api.banners.get();
-            return Array.isArray(data?.banners) ? data.banners : [];
+            return {
+                banners: Array.isArray(data?.banners) ? data.banners : [],
+                eventBanners: Array.isArray(data?.eventBanners) ? data.eventBanners : [],
+            };
         },
         staleTime: 1000 * 60 * 5,
     });
+}
+
+/**
+ * Hero slides from the admin's main banners. Phones use the mobile copy first and the PC copy as a
+ * fallback; `pc` flips that order.
+ */
+export function useHeroSlides(products: HomeProduct[], pc = false) {
+    const { data, isLoading } = useHomeBanners();
+    const banners = data?.banners;
 
     const slides: HeroSlide[] = !banners || banners.length === 0
         ? [FALLBACK]
@@ -104,16 +125,17 @@ export function useHeroSlides(products: HomeProduct[]) {
             // Banners that point at a tour pick up its category, length and price.
             const productId = path.match(/^\/products\/([^/?#]+)/)?.[1];
             const product = productId ? products.find((p) => p.id === productId) : undefined;
-            const tag = cleanAdminText(b.tag) || cleanAdminText(b.pc_tag || b.pcTag);
-            const sub = cleanAdminText(b.subtitle) || cleanAdminText(b.pc_subtitle || b.pcSubtitle);
+            const pick = (m?: string, p?: string) => (pc ? cleanAdminText(p) || cleanAdminText(m) : cleanAdminText(m) || cleanAdminText(p));
+            const tag = pick(b.tag, b.pc_tag || b.pcTag);
+            const sub = pick(b.subtitle, b.pc_subtitle || b.pcSubtitle);
             return {
                 key: b.id || String(i),
                 // The legacy mobile banner image has its copy baked into the picture; the PC image
                 // is the clean photo meant to sit under overlaid text, so it comes first.
                 img: b.pc_image || b.pcImage || b.image || b.image_url || '',
                 eyebrow: tag || (product ? [product.category, product.duration].filter(Boolean).join('・') : ''),
-                title: cleanAdminText(b.title) || cleanAdminText(b.pc_title || b.pcTitle) || product?.name || 'モンゴル旅行',
-                sub: sub || (product ? `${yen(product.price)}〜` : ''),
+                title: pick(b.title, b.pc_title || b.pcTitle) || product?.name || 'モンゴル旅行',
+                sub: sub || (product ? `${Math.round(product.price).toLocaleString('ja-JP')}円〜` : ''),
                 label: product?.category || 'モンゴル旅行',
                 path,
             };

@@ -55,11 +55,30 @@ export interface TourProduct {
 
     // 상품별 FAQ (관리자가 편집 가능). 비어 있으면 사이트 공통 기본 FAQ가 표시됨.
     faqs?: ProductFAQ[];
+
+    // 상품별 유의사항(注意事項, 관리자가 편집 가능). 비어 있으면 기본 유의사항이 표시됨.
+    notices?: TourNotices | null;
 }
 
 export interface ProductFAQ {
     q: string;
     a: string;
+}
+
+/** 유의사항 한 묶음: 제목 + 본문(한 줄이면 문단, 여러 줄이면 줄마다 항목) + 강조 문구. */
+export interface TourNoticeSection {
+    title: string;
+    body: string;
+    /** 본문 아래 검은 띠로 보이는 강조 문구 (예: 予約金はキャンセル時期にかかわらず返金不可). */
+    highlight?: string;
+    /** 「宿泊タイプ別の設備」 표(게르·호텔 설비) 펼치기 버튼을 붙임. */
+    stayTable?: boolean;
+}
+
+export interface TourNotices {
+    sections: TourNoticeSection[];
+    /** 맨 아래 회색 상자의 마무리 문구. 비우면 표시 안 함. */
+    closing?: string;
 }
 
 export interface TourPricingOption {

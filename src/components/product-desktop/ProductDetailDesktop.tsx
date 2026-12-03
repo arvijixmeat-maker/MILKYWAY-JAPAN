@@ -1,45 +1,32 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { useWishlist } from '../../hooks/useWishlist';
-import { productImageUrl } from '../../utils/productImage';
-import { ResponsiveProductImage } from '../common/ResponsiveProductImage';
-import { MW, MW_CONTAINER, MW_FONT_EN, MW_GRADIENT, MW_STICKY_TOP, cleanTitle, yen } from '../desktop-primitives/mwTokens';
-import { TypePill } from '../desktop-primitives/TypePill';
-import { useHomeReviews } from '../home-desktop/homeDesktopData';
-import { LINE_CHAT_URL } from '../mobile/mobileTheme';
-import {
-    BookingCard, CancelNote, DetailBlocks, DetailSection, DetailTabsBar, FaqList, IncludedCards, OverviewBody, PhotoOverlay, ReviewsBlock,
-    SaveShareButtons, SectionHead, TourTitleBlock,
-} from '../product/detail/DetailParts';
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
+import { S, S_FONT, SI } from '../common-shell/seed';
+import { SIcon } from '../common-shell/ShellIcons';
+import { MW_STICKY_TOP, cleanTitle } from '../desktop-primitives/mwTokens';
+import { linkTo, useGo } from '../home-mobile/homeMobileData';
+import { SeedRoundButton } from '../home-seed/SeedParts';
+import { seedPrice } from '../home-seed/seedHome';
+import { MPhoto } from '../mobile/mobileUi';
+import { PhotoOverlay } from '../product/detail/DetailParts';
 import { ItineraryAccordion } from '../product/detail/ItineraryAccordion';
+import { openConsult, tourImageAlt, useTourPricing, type TourDetailViewProps, type TourPricing } from '../product/detail/productDetailData';
 import {
-    detailFlags, detailTabs, openConsult, summariseReviews, tourFacts, tourGallery, tourImageAlt, useRelatedTours, useSectionTabs,
-    useTourFaqItems, useTourPricing, type TourDetailViewProps, type TourFact,
-} from '../product/detail/productDetailData';
-import { TourCardDesktop } from '../tours-desktop/TourCardDesktop';
+    DetailCollapse, FactList, FaqSection, HeartIcon, IncludedAccordion, IntroText, NoticeSection, PayLegend, PeopleStepper, PriceTable, ReviewSection,
+    SectionTitle, TitleBadges, TocBar, TourRow,
+} from '../tour-detail-seed/TourDetailParts';
+import { DETAIL_CSS, PC_TOC_H, useTourDetailView, type PayPlan, type PriceRow } from '../tour-detail-seed/tourDetailSeed';
 
-const TAB_ROW_H = 55;
-/** Where a section heading lands under the sticky nav + tab row. */
-const SECTION_OFFSET = MW_STICKY_TOP + TAB_ROW_H + 24;
-/** Sticky offset of the booking card. */
-const ASIDE_TOP = MW_STICKY_TOP + TAB_ROW_H + 20;
+/** Where a section heading lands under the sticky nav row + table of contents. */
+const SECTION_OFFSET = MW_STICKY_TOP + PC_TOC_H + 16;
+const ASIDE_TOP = MW_STICKY_TOP + PC_TOC_H + 24;
+const INFO = 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5.5M12 7.5h.01';
 
-/** PC tour detail (Claude Design: "Milkyway Japan Home" — Tour Detail). */
+/** PC tour detail (Claude Design 「홈·공통」 TourDetail). */
 export function ProductDetailDesktop({ product, reviews, onBook, onShare }: TourDetailViewProps) {
-    const navigate = useNavigate();
+    const go = useGo();
     const pricing = useTourPricing(product);
-    const wishlist = useWishlist();
-    const fav = wishlist.has(product.id);
-    const tabs = useMemo(() => detailTabs(product), [product]);
-    const { active, pick } = useSectionTabs(tabs, SECTION_OFFSET);
-    const summary = useMemo(() => summariseReviews(reviews), [reviews]);
-    const gallery = useMemo(() => tourGallery(product), [product]);
-    const faq = useTourFaqItems(product);
-    const flags = detailFlags(product);
-    const facts = tourFacts(product, pricing.minPeople, false);
+    const v = useTourDetailView(product, reviews, pricing, SECTION_OFFSET);
     const [photosOpen, setPhotosOpen] = useState(false);
-    const [showBar, setShowBar] = useState(false);
-    const asideRef = useRef<HTMLElement>(null);
+    const [copied, setCopied] = useState(false);
     const title = cleanTitle(product.name) || product.name;
 
     // A tour opened from another tour's page starts at the top.
@@ -47,18 +34,267 @@ export function ProductDetailDesktop({ product, reviews, onBook, onShare }: Tour
         window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
     }, []);
 
-    // The bottom bar takes over once the booking card has scrolled out of view.
-    useEffect(() => {
-        const onScroll = () => {
-            const rect = asideRef.current?.getBoundingClientRect();
-            if (rect) setShowBar(rect.bottom < 0);
-        };
-        window.addEventListener('scroll', onScroll, { passive: true });
-        return () => window.removeEventListener('scroll', onScroll);
+    const share = async () => {
+        if ((await onShare()) === 'copied') setCopied(true);
+    };
+    const pill: CSSProperties = { display: 'inline-flex', alignItems: 'center', gap: 6, height: 40, padding: '0 14px', border: `1px solid ${S.g300}`, borderRadius: 9999, background: S.white, color: S.g900, fontFamily: 'inherit', fontSize: 14, fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap' };
+
+    return (
+        <div lang="ja" style={{ background: S.white, color: S.g900, fontFamily: S_FONT }}>
+            <style>{DETAIL_CSS}</style>
+            <div style={{ maxWidth: 1120, margin: '0 auto', padding: '24px 32px 96px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 24 }}>
+                <nav aria-label="現在地" style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 0, fontSize: 13, color: S.g600, whiteSpace: 'nowrap' }}>
+                    <a {...linkTo(go, '/')} style={{ color: S.g600, textDecoration: 'none' }}>ホーム</a>
+                    <span aria-hidden="true">/</span>
+                    <a {...linkTo(go, '/products')} style={{ color: S.g600, textDecoration: 'none' }}>ツアー一覧</a>
+                    <span aria-hidden="true">/</span>
+                    <span aria-current="page" style={{ color: S.g900, overflow: 'hidden', textOverflow: 'ellipsis' }}>{title}</span>
+                </nav>
+
+                <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between', gap: 16 }}>
+                    <div style={{ flex: '1 1 520px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 12 }}>
+                        <TitleBadges product={product} categories={v.categories} pc />
+                        <h1 style={{ margin: 0, fontSize: 32, fontWeight: 700, lineHeight: 1.3, color: S.g900 }}>{title}</h1>
+                    </div>
+                    <div style={{ display: 'flex', gap: 8 }}>
+                        <button type="button" onClick={v.toggleFav} aria-pressed={v.fav} style={pill}>
+                            <HeartIcon on={v.fav} size={18} />
+                            {v.fav ? 'お気に入り済み' : 'お気に入りに追加'}
+                        </button>
+                        <button type="button" onClick={share} style={pill}>
+                            <SIcon d={SI.share} size={18} width={1.6} />
+                            {copied ? 'リンクをコピーしました' : 'シェア'}
+                        </button>
+                    </div>
+                </div>
+
+                <Gallery images={v.gallery} name={product.name} onOpenAll={() => setPhotosOpen(true)} />
+                <FactList facts={v.facts} pc />
+                <TocBar tabs={v.tabs} active={v.active} onPick={v.goTab} top={MW_STICKY_TOP} pc />
+
+                <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', gap: '40px 48px', paddingTop: 16 }}>
+                    {/* 520px (not the design's 560) keeps the booking card beside the content down to a 1024px window. */}
+                    <div style={{ flex: '999 1 520px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 56 }}>
+                        <section>
+                            <SectionTitle id="td-about" title="ツアー紹介" pc />
+                            <IntroText product={product} pc />
+                        </section>
+
+                        {v.flags.hasDetail && (
+                            <section>
+                                <SectionTitle id="td-detail" title="詳細情報" pc />
+                                <DetailCollapse product={product} pc open={v.detailOpen} onToggle={v.toggleDetail} />
+                            </section>
+                        )}
+
+                        {v.flags.hasItinerary && !v.flags.itineraryInDesign && (
+                            <section>
+                                <SectionTitle id="td-plan" title="日程" pc />
+                                <ItineraryAccordion product={product} />
+                            </section>
+                        )}
+
+                        {v.flags.hasIncluded && (
+                            <section>
+                                <IncludedAccordion product={product} pc />
+                            </section>
+                        )}
+
+                        {v.rows.length > 0 && (
+                            <section>
+                                <SectionTitle
+                                    id="td-price"
+                                    title="ツアー料金"
+                                    sub={`${pricing.groupSaves ? '人数が多いほど、お一人様の料金がお得になります。' : ''}人数を選ぶと、右側の予約金額にすぐ反映されます。`}
+                                    pc
+                                />
+                                <PriceTable rows={v.rows} people={pricing.people} onPick={pricing.setPeople} pc />
+                                <PayLegend pc />
+                            </section>
+                        )}
+
+                        <section>
+                            <SectionTitle id="td-rev" title="口コミ" pc style={{ marginBottom: 20 }} />
+                            <ReviewSection summary={v.summary} pc />
+                        </section>
+
+                        <section>
+                            <NoticeSection notices={v.notices} pc />
+                        </section>
+
+                        <section>
+                            <FaqSection items={v.faq} pc />
+                        </section>
+                    </div>
+
+                    <BookingAside pricing={pricing} plan={v.plan} rows={v.rows} onBook={onBook} />
+                </div>
+
+                {(v.similar.items.length > 0 || v.recent.length > 0) && (
+                    <div style={{ marginTop: 56, paddingTop: 40, borderTop: `1px solid ${S.g200}`, display: 'flex', flexDirection: 'column', gap: 48 }}>
+                        <TourRow title={v.similar.title} items={v.similar.items} pc isFav={v.isFav} onFav={v.onFav} />
+                        <TourRow title="最近見たツアー" items={v.recent} pc isFav={v.isFav} onFav={v.onFav} />
+                    </div>
+                )}
+            </div>
+
+            {photosOpen && <PhotoOverlay title={title} images={v.gallery} onClose={() => setPhotosOpen(false)} />}
+        </div>
+    );
+}
+
+// ───────────────────────── gallery ─────────────────────────
+
+type Tile = { kind: 'big' | 'tall'; i: number } | { kind: 'pair'; i: number; j?: number };
+
+/** The design's strip: a large photo, two stacked, a tall one — repeated for the rest of the photos. */
+function tiles(n: number): Tile[] {
+    const out: Tile[] = [];
+    const cycle = ['big', 'pair', 'tall'] as const;
+    for (let i = 0, k = 0; i < n; k++) {
+        const kind = cycle[k % 3];
+        if (kind === 'pair' && i + 1 < n) {
+            out.push({ kind, i, j: i + 1 });
+            i += 2;
+        } else {
+            out.push({ kind: kind === 'pair' ? 'big' : kind, i });
+            i += 1;
+        }
+    }
+    return out;
+}
+
+function Gallery({ images, name, onOpenAll }: { images: string[]; name: string; onOpenAll: () => void }) {
+    const ref = useRef<HTMLDivElement>(null);
+    const [edge, setEdge] = useState({ start: true, end: true });
+
+    const read = useCallback(() => {
+        const el = ref.current;
+        if (el) setEdge({ start: el.scrollLeft <= 2, end: el.scrollLeft + el.clientWidth >= el.scrollWidth - 2 });
     }, []);
 
-    // On short windows the card is taller than the space under the tab row: stick it by its
-    // bottom edge instead, so 予約に進む never ends up below the fold.
+    useEffect(() => {
+        const el = ref.current;
+        if (!el) return;
+        read();
+        const ro = new ResizeObserver(read);
+        ro.observe(el);
+        return () => ro.disconnect();
+    }, [read, images.length]);
+
+    if (images.length === 0) {
+        return <div style={{ height: 320, borderRadius: 10, background: S.g100, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14, color: S.g600 }}>写真は準備中です</div>;
+    }
+
+    const photo = (i: number, w: number, h: number) => (
+        <button
+            key={i}
+            type="button"
+            onClick={onOpenAll}
+            aria-label={`写真${i + 1}を見る`}
+            style={{ position: 'relative', flex: 'none', width: w, height: h, padding: 0, border: 'none', borderRadius: 10, overflow: 'hidden', background: S.g100, cursor: 'zoom-in' }}
+        >
+            <MPhoto src={images[i]} alt={tourImageAlt(name, i)} eager={i === 0} priority={i === 0} sizes={`${w}px`} />
+        </button>
+    );
+
+    return (
+        <div role="region" aria-label="ツアー写真" style={{ position: 'relative', marginRight: -32 }}>
+            <div ref={ref} onScroll={read} className="sh-hscroll" style={{ display: 'flex', gap: 4, height: 460, overflowX: 'auto', borderRadius: '10px 0 0 10px' }}>
+                {tiles(images.length).map((t) =>
+                    t.kind === 'pair' ? (
+                        <div key={`p${t.i}`} style={{ flex: 'none', display: 'flex', flexDirection: 'column', gap: 4 }}>
+                            {photo(t.i, 228, 228)}
+                            {t.j !== undefined && photo(t.j, 228, 228)}
+                        </div>
+                    ) : (
+                        photo(t.i, t.kind === 'big' ? 460 : 392, 460)
+                    ),
+                )}
+            </div>
+            {!edge.start && (
+                <SeedRoundButton dir="prev" label="前の写真" shadow onClick={() => ref.current?.scrollBy({ left: -464, behavior: 'smooth' })} style={{ position: 'absolute', top: '50%', left: 16, transform: 'translateY(-50%)' }} />
+            )}
+            {!edge.end && (
+                <SeedRoundButton dir="next" label="次の写真" shadow onClick={() => ref.current?.scrollBy({ left: 464, behavior: 'smooth' })} style={{ position: 'absolute', top: '50%', right: 48, transform: 'translateY(-50%)' }} />
+            )}
+            <button
+                type="button"
+                onClick={onOpenAll}
+                style={{ position: 'absolute', right: 48, bottom: 16, display: 'inline-flex', alignItems: 'center', gap: 6, height: 40, padding: '0 14px', border: 'none', borderRadius: 8, background: S.white, color: S.g900, fontFamily: 'inherit', fontSize: 14, fontWeight: 700, cursor: 'pointer', boxShadow: '0 1px 3px rgba(0,0,0,0.2)' }}
+            >
+                <SIcon d="M4 5h16v14H4zM4 15l5-5 4 4 3-3 4 4" size={18} width={1.6} />
+                写真をすべて見る（{images.length}）
+            </button>
+        </div>
+    );
+}
+
+// ───────────────────────── booking card ─────────────────────────
+
+/** 人数別のお一人様料金: one bar per headcount tier; a row picks that headcount. */
+function RatePopover({ rows, people, onPick, onClose, plan, groupSaves }: { rows: PriceRow[]; people: number; onPick: (n: number) => void; onClose: () => void; plan: PayPlan; groupSaves: boolean }) {
+    const top = Math.max(...rows.map((r) => r.per), 1);
+    return (
+        <div role="dialog" aria-label="人数別の料金" style={{ position: 'absolute', left: -12, right: -12, top: 30, zIndex: 30, background: S.white, border: `1px solid ${S.g200}`, borderRadius: 16, boxShadow: '0 16px 40px rgba(0,0,0,0.12)', padding: '18px 18px 16px' }}>
+            <span aria-hidden="true" style={{ position: 'absolute', left: 66, top: -6, width: 10, height: 10, background: S.white, borderLeft: `1px solid ${S.g200}`, borderTop: `1px solid ${S.g200}`, transform: 'rotate(45deg)' }} />
+            <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8 }}>
+                <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                    <span style={{ fontSize: 15, fontWeight: 700, color: S.g900 }}>人数別のお一人様料金</span>
+                    {groupSaves && <span style={{ fontSize: 12, color: S.g600 }}>一緒に行く人数が多いほどお得です</span>}
+                </span>
+                <button type="button" aria-label="閉じる" onClick={onClose} style={{ flex: 'none', width: 28, height: 28, margin: '-4px -6px 0 0', border: 'none', background: 'transparent', color: S.g600, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', padding: 0 }}>
+                    <SIcon d={SI.close} size={18} width={1.8} />
+                </button>
+            </div>
+            <div role="radiogroup" aria-label="人数を選択" style={{ marginTop: 14, display: 'flex', flexDirection: 'column', gap: 4 }}>
+                {rows.map((r) => {
+                    const on = r.people === people;
+                    return (
+                        <button
+                            key={r.people}
+                            type="button"
+                            role="radio"
+                            aria-checked={on}
+                            onClick={() => onPick(r.people)}
+                            style={{ display: 'grid', gridTemplateColumns: '34px 1fr auto', alignItems: 'center', gap: 12, height: 38, padding: '0 10px', border: 'none', borderRadius: 10, background: on ? S.brand50 : 'transparent', fontFamily: 'inherit', cursor: 'pointer', textAlign: 'left' }}
+                        >
+                            <span style={{ fontSize: 13, fontWeight: on ? 700 : 500, color: S.g900 }}>{r.people}名</span>
+                            <span aria-hidden="true" style={{ height: 6, borderRadius: 9999, background: S.g100, overflow: 'hidden' }}>
+                                <span style={{ display: 'block', height: '100%', width: `${Math.round((r.per / top) * 100)}%`, borderRadius: 9999, background: on ? S.brand400 : S.g300 }} />
+                            </span>
+                            <span style={{ fontSize: 14, fontWeight: 700, color: on ? S.brand700 : S.g900, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>{seedPrice(r.per)}</span>
+                        </button>
+                    );
+                })}
+            </div>
+            {plan.depPer > 0 && (
+                <div style={{ marginTop: 14, padding: '12px 14px', borderRadius: 12, background: S.g50, display: 'flex', flexDirection: 'column', gap: 6, fontSize: 12, lineHeight: '18px', color: S.g700 }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
+                        <span><strong style={{ color: S.brand700 }}>予約金</strong> お一人様 {seedPrice(plan.depPer)}</span>
+                        <span style={{ color: S.g600 }}>PayPal · ご予約後にご案内</span>
+                    </div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
+                        <span><strong style={{ color: S.g900 }}>残金</strong> 残りの金額</span>
+                        <span style={{ color: S.g600 }}>現地で日本円の現金</span>
+                    </div>
+                </div>
+            )}
+        </div>
+    );
+}
+
+/** Right column: per-person price for the chosen headcount, the total and how it is paid. */
+function BookingAside({ pricing, plan, rows, onBook }: { pricing: TourPricing; plan: PayPlan; rows: PriceRow[]; onBook: () => void }) {
+    const asideRef = useRef<HTMLElement>(null);
+    const [tip, setTip] = useState(false);
+    const [seen, setSeen] = useState(false);
+    const openTip = () => {
+        setTip(true);
+        setSeen(true);
+    };
+
+    // On short windows the card is taller than the space under the bars: stick it by its bottom edge instead.
     useEffect(() => {
         const el = asideRef.current;
         if (!el) return;
@@ -66,251 +302,92 @@ export function ProductDetailDesktop({ product, reviews, onBook, onShare }: Tour
             el.style.top = `${Math.min(ASIDE_TOP, window.innerHeight - el.offsetHeight - 16)}px`;
         };
         place();
-        const observer = new ResizeObserver(place);
-        observer.observe(el);
+        const ro = new ResizeObserver(place);
+        ro.observe(el);
         window.addEventListener('resize', place);
         return () => {
-            observer.disconnect();
+            ro.disconnect();
             window.removeEventListener('resize', place);
         };
     }, []);
 
-    const go = (to: string) => (e: { preventDefault: () => void }) => {
-        e.preventDefault();
-        navigate(to);
-    };
+    const step = (n: number, on: boolean): CSSProperties => ({
+        width: 20, height: 20, borderRadius: 9999, boxSizing: 'border-box', fontSize: 11, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center',
+        background: on ? S.brand500 : S.white, border: on ? 'none' : `1.5px solid ${S.g300}`, color: on ? S.white : S.g700, gridRow: n === 1 ? undefined : undefined,
+    });
 
     return (
-        <div style={{ background: '#FFFFFF' }}>
-            <section style={{ ...MW_CONTAINER, padding: '20px 24px 0', display: 'flex', flexDirection: 'column', gap: 24 }}>
-                <nav aria-label="パンくずリスト" style={{ display: 'flex', gap: 8, fontSize: 13, color: MW.mute, whiteSpace: 'nowrap', minWidth: 0 }}>
-                    <a href="/" onClick={go('/')} style={crumb}>ホーム</a>
-                    <span aria-hidden="true">›</span>
-                    <a href="/products" onClick={go('/products')} style={crumb}>ツアー商品</a>
-                    <span aria-hidden="true">›</span>
-                    <span style={{ color: MW.navy, fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis' }}>{title}</span>
-                </nav>
-
-                <TourTitleBlock
-                    product={product}
-                    summary={summary}
-                    bookedFrom={1}
-                    onReviews={() => pick('td-rev')}
-                    typeBadge={<TypePill type={product.packageType} style={{ height: 24, padding: '0 10px', fontSize: 10 }} />}
-                    actions={<SaveShareButtons fav={fav} onFav={() => wishlist.toggle(product)} onShare={onShare} />}
-                />
-
-                <TourGallery images={gallery} name={product.name} onOpen={() => setPhotosOpen(true)} />
-
-                {facts.length > 0 && <FactRow facts={facts} />}
-            </section>
-
-            <DetailTabsBar tabs={tabs} active={active} onPick={pick} top={MW_STICKY_TOP} padX={24} zIndex={30} />
-
-            {/* minmax(0, …) + minWidth 0: wide detail content must not push the booking card off screen. */}
-            <section style={{ ...MW_CONTAINER, padding: '40px 24px 0', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 380px', gap: 48, alignItems: 'flex-start' }}>
-                <div style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: 64 }}>
-                    <DetailSection>
-                        <SectionHead id="td-about" eyebrow="ABOUT THIS TOUR" title="概要" />
-                        <OverviewBody product={product} />
-                    </DetailSection>
-
-                    {flags.hasDetail && (
-                        <DetailSection>
-                            <SectionHead id="td-detail" eyebrow="TOUR DETAILS" title="詳細情報" />
-                            <DetailBlocks product={product} />
-                        </DetailSection>
-                    )}
-
-                    {flags.hasItinerary && !flags.itineraryInDesign && (
-                        <DetailSection>
-                            <SectionHead id="td-plan" eyebrow="ITINERARY" title="日程" />
-                            <ItineraryAccordion product={product} />
-                        </DetailSection>
-                    )}
-
-                    {flags.hasIncluded && (
-                        <DetailSection>
-                            <SectionHead id="td-incl" eyebrow="WHAT'S INCLUDED" title="含まれるもの" />
-                            <IncludedCards product={product} />
-                        </DetailSection>
-                    )}
-
-                    <DetailSection>
-                        <SectionHead
-                            id="td-rev"
-                            eyebrow="REVIEWS"
-                            title="レビュー"
-                            right={<a href="/reviews" onClick={go('/reviews')} style={{ fontSize: 13, fontWeight: 700, color: MW.mintDeep, whiteSpace: 'nowrap', textDecoration: 'none' }}>すべて見る →</a>}
-                        />
-                        <ReviewsBlock summary={summary} />
-                    </DetailSection>
-
-                    <DetailSection>
-                        <SectionHead id="td-faq" eyebrow="NOTES & FAQ" title="ご注意・FAQ" />
-                        <FaqList items={faq} />
-                        <ContactCard />
-                    </DetailSection>
-                </div>
-
-                <aside ref={asideRef} style={{ position: 'sticky', top: ASIDE_TOP, display: 'flex', flexDirection: 'column', gap: 12 }}>
-                    <BookingCard product={product} pricing={pricing} onBook={onBook} />
-                    <CancelNote />
-                </aside>
-            </section>
-
-            <RelatedTours productId={product.id} category={product.category} />
-
-            <div style={{ height: 104 }} />
-
-            {showBar && (
-                <div style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 100, background: 'rgba(255,255,255,0.97)', backdropFilter: 'blur(10px)', borderTop: `1px solid ${MW.line}` }}>
-                    <div style={{ ...MW_CONTAINER, padding: '12px 24px', display: 'flex', alignItems: 'center', gap: 20 }}>
-                        {gallery[0] && <img src={productImageUrl(gallery[0], 320)} alt="" style={{ width: 52, height: 52, borderRadius: 14, objectFit: 'cover', flexShrink: 0 }} />}
-                        <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
-                            <span style={{ fontSize: 14, fontWeight: 900, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{title}</span>
-                            <span style={{ fontSize: 12, color: MW.mute }}>大人 {pricing.people} 名・お一人様 {yen(pricing.unit)}</span>
-                        </div>
-                        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 1 }}>
-                            <span style={{ fontSize: 11, color: MW.mute }}>合計</span>
-                            <span style={{ fontFamily: MW_FONT_EN, fontSize: 20, fontWeight: 600 }}>{yen(pricing.total)}</span>
-                        </div>
-                        <button type="button" onClick={openConsult} style={{ height: 48, padding: '0 22px', border: `1.5px solid ${MW.navy}`, borderRadius: 999, background: '#FFFFFF', fontFamily: 'inherit', fontSize: 14, fontWeight: 700, color: MW.navy, cursor: 'pointer', whiteSpace: 'nowrap' }}>無料相談</button>
-                        <button type="button" onClick={onBook} style={{ height: 48, padding: '0 28px', border: 0, borderRadius: 999, background: MW_GRADIENT, fontFamily: 'inherit', fontSize: 15, fontWeight: 700, color: MW.navy, cursor: 'pointer', whiteSpace: 'nowrap' }}>予約に進む</button>
-                    </div>
-                </div>
-            )}
-
-            {photosOpen && <PhotoOverlay title={title} images={gallery} onClose={() => setPhotosOpen(false)} />}
-        </div>
-    );
-}
-
-const crumb: CSSProperties = { color: MW.mute, textDecoration: 'none' };
-
-// ───────────────────────── gallery ─────────────────────────
-
-function Tile({ src, alt, eager = false, style, onOpen, children }: { src: string; alt: string; eager?: boolean; style?: CSSProperties; onOpen: () => void; children?: ReactNode }) {
-    return (
-        <button type="button" onClick={onOpen} aria-label="全ての写真を見る" style={{ position: 'relative', width: '100%', height: '100%', minWidth: 0, minHeight: 0, padding: 0, border: 0, background: MW.chip, cursor: 'pointer', overflow: 'hidden', ...style }}>
-            <ResponsiveProductImage
-                src={src}
-                alt={alt}
-                loading={eager ? 'eager' : 'lazy'}
-                fetchPriority={eager ? 'high' : 'auto'}
-                decoding="async"
-                onError={(e) => { e.currentTarget.style.visibility = 'hidden'; }}
-                style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
-            />
-            {children}
-        </button>
-    );
-}
-
-/** 1 large + up to 4 small photos; fewer photos get a layout without empty tiles. */
-function TourGallery({ images, name, onOpen }: { images: string[]; name: string; onOpen: () => void }) {
-    const frame: CSSProperties = { height: 'clamp(320px,38vw,460px)', borderRadius: 28, overflow: 'hidden' };
-    const n = images.length;
-
-    if (n === 0) {
-        return <div style={{ ...frame, height: 320, background: MW.chip, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14, color: MW.mute }}>写真は準備中です</div>;
-    }
-
-    const shown = images.slice(0, 5);
-    const columns = n === 1 ? 'minmax(0,1fr)' : n === 2 ? 'repeat(2,minmax(0,1fr))' : n === 3 ? 'minmax(0,2fr) minmax(0,1fr)' : 'minmax(0,2fr) minmax(0,1fr) minmax(0,1fr)';
-    const rows = n <= 2 ? 'minmax(0,1fr)' : 'repeat(2,minmax(0,1fr))';
-    // With four photos the second one fills its column, like the large one.
-    const span = (i: number): CSSProperties | undefined => (n >= 3 && (i === 0 || (n === 4 && i === 1)) ? { gridRow: '1 / span 2' } : undefined);
-
-    return (
-        <div style={{ ...frame, display: 'grid', gridTemplateColumns: columns, gridTemplateRows: rows, gap: 8 }}>
-            {shown.map((img, i) => (
-                <Tile key={i} src={img} alt={tourImageAlt(name, i)} eager={i === 0} style={span(i)} onOpen={onOpen}>
-                    {n > 1 && i === shown.length - 1 && (
-                        <span style={{ position: 'absolute', right: 14, bottom: 14, display: 'flex', alignItems: 'center', gap: 8, height: 40, padding: '0 16px', borderRadius: 999, background: 'rgba(255,255,255,0.95)', fontSize: 13, fontWeight: 700, color: MW.navy, whiteSpace: 'nowrap' }}>
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={MW.navy} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 4h16v16H4zM4 15l5-5 4 4 3-3 4 4" /></svg>
-                            全ての写真（{n}）
+        <aside ref={asideRef} aria-label="予約" style={{ flex: '0 0 360px', position: 'sticky', top: ASIDE_TOP }}>
+            <div style={{ border: `1px solid ${S.g200}`, borderRadius: 20, background: S.white, boxShadow: '0 8px 24px rgba(0,0,0,0.05)', padding: 24, display: 'flex', flexDirection: 'column', gap: 20 }}>
+                <div onMouseLeave={() => setTip(false)} style={{ position: 'relative', display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 12 }}>
+                    {tip && rows.length > 1 && <RatePopover rows={rows} people={pricing.people} onPick={pricing.setPeople} onClose={() => setTip(false)} plan={plan} groupSaves={pricing.groupSaves} />}
+                    <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                        <span style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 13, color: S.g600 }}>
+                            お一人様料金
+                            {rows.length > 1 && (
+                                <button
+                                    type="button"
+                                    className={seen ? undefined : 'td-hint'}
+                                    aria-expanded={tip}
+                                    onClick={() => (tip ? setTip(false) : openTip())}
+                                    onMouseEnter={openTip}
+                                    style={{ height: 22, padding: '0 6px', marginLeft: 2, border: 'none', borderRadius: 6, background: S.g100, color: S.g700, fontFamily: 'inherit', fontSize: 11, fontWeight: 500, display: 'inline-flex', alignItems: 'center', gap: 3, cursor: 'pointer' }}
+                                >
+                                    <SIcon d="M5 19V9M10 19V5M15 19v-7M20 19v-4" size={12} width={2} />
+                                    人数別の料金
+                                </button>
+                            )}
                         </span>
-                    )}
-                </Tile>
-            ))}
-        </div>
-    );
-}
-
-// ───────────────────────── facts ─────────────────────────
-
-function FactRow({ facts }: { facts: TourFact[] }) {
-    return (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,200px),1fr))', gap: 12 }}>
-            {facts.map((f) => (
-                <div key={f.label} style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '16px 18px', borderRadius: 20, background: '#F7FAF9', minWidth: 0 }}>
-                    <span style={{ width: 44, height: 44, borderRadius: 14, background: '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={MW.mintDeep} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={f.d} /></svg>
+                        <span style={{ fontSize: 26, fontWeight: 700, color: S.g900, letterSpacing: '-0.3px' }}>{seedPrice(plan.per)}</span>
                     </span>
-                    <span style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
-                        <span style={{ fontSize: 12, color: MW.mute }}>{f.label}</span>
-                        <span style={{ fontSize: 15, fontWeight: 900, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{f.value}</span>
-                    </span>
+                    {rows.length > 0 && <PeopleStepper people={pricing.people} canDec={pricing.canDec} canInc={pricing.canInc} dec={pricing.dec} inc={pricing.inc} />}
                 </div>
-            ))}
-        </div>
-    );
-}
-
-// ───────────────────────── contact ─────────────────────────
-
-const CONTACTS: { d: string; label: string; sub?: string; href: string; external?: boolean }[] = [
-    { d: 'M6 3h4l2 5-2.5 1.5a11 11 0 005 5L16 12l5 2v4a2 2 0 01-2 2A16 16 0 014 5a2 2 0 012-2z', label: '+976 9594 5838', sub: '平日 9:00-18:00 (JST)', href: 'tel:+97695945838' },
-    { d: 'M3 6h18v12H3zM3 7l9 6 9-6', label: 'info@mongolryokou.com', href: 'mailto:info@mongolryokou.com' },
-    { d: 'M4 5h16v11H9l-5 4z', label: 'LINEで相談', sub: '24時間対応', href: LINE_CHAT_URL, external: true },
-];
-
-/** お問い合わせ: phone, mail and the official LINE chat. */
-function ContactCard() {
-    return (
-        <div style={{ marginTop: 12, padding: 22, borderRadius: 22, background: '#F7FAF9', display: 'flex', flexDirection: 'column', gap: 14 }}>
-            <span style={{ fontSize: 15, fontWeight: 900 }}>お問い合わせ</span>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,200px),1fr))', gap: 12 }}>
-                {CONTACTS.map((c) => (
-                    <a key={c.label} href={c.href} {...(c.external ? { target: '_blank', rel: 'noopener noreferrer' } : null)} style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0, color: MW.navy, textDecoration: 'none' }}>
-                        <span style={{ width: 40, height: 40, borderRadius: 12, background: '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={MW.mintDeep} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={c.d} /></svg>
-                        </span>
-                        <span style={{ display: 'flex', flexDirection: 'column', gap: 1, minWidth: 0 }}>
-                            <span style={{ fontSize: 14, fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.label}</span>
-                            {c.sub && <span style={{ fontSize: 11, color: MW.mute }}>{c.sub}</span>}
-                        </span>
-                    </a>
-                ))}
-            </div>
-        </div>
-    );
-}
-
-// ───────────────────────── related tours ─────────────────────────
-
-/** 似たツアーを探す: other published tours of the same category. */
-function RelatedTours({ productId, category }: { productId: string; category: string }) {
-    const navigate = useNavigate();
-    const tours = useRelatedTours(productId, category, 4);
-    const { stats } = useHomeReviews();
-    if (tours.length === 0) return null;
-    return (
-        <section style={{ ...MW_CONTAINER, padding: '88px 24px 0', display: 'flex', flexDirection: 'column', gap: 24 }}>
-            <SectionHead
-                eyebrow="YOU MAY ALSO LIKE"
-                title="似たツアーを探す"
-                right={(
-                    <a href="/products" onClick={(e) => { e.preventDefault(); navigate('/products'); }} style={{ fontSize: 14, fontWeight: 700, color: MW.navy, whiteSpace: 'nowrap', textDecoration: 'none' }}>
-                        全てのツアーを見る →
-                    </a>
+                {rows.length > 0 && (
+                    <p style={{ margin: '-12px 0 0', fontSize: 12, color: S.g600 }}>
+                        <strong style={{ color: S.g900 }}>{pricing.people}名</strong>でご参加の場合のお一人様料金です。
+                    </p>
                 )}
-            />
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,minmax(0,1fr))', gap: 20 }}>
-                {tours.map((p) => <TourCardDesktop key={p.id} p={p} stat={stats[p.id]} />)}
+
+                <div style={{ borderRadius: 14, background: S.g50, padding: '18px 20px', display: 'flex', flexDirection: 'column', gap: 16 }}>
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr auto', rowGap: 2, alignItems: 'center' }}>
+                        <span style={{ fontSize: 14, fontWeight: 700, lineHeight: '22px', color: S.g900 }}>旅行代金の合計</span>
+                        <span style={{ fontSize: 16, fontWeight: 700, lineHeight: '22px', color: S.g900, whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>{seedPrice(plan.total)}</span>
+                        <span style={{ gridColumn: '1 / 3', fontSize: 12, lineHeight: '18px', color: S.g600 }}>{seedPrice(plan.per)} × {pricing.people}名</span>
+                    </div>
+                    {plan.depPer > 0 && (
+                        <>
+                            <div style={{ height: 1, background: S.g200 }} />
+                            <ol style={{ margin: 0, padding: 0, listStyle: 'none' }}>
+                                <li style={{ position: 'relative', display: 'grid', gridTemplateColumns: '20px 1fr auto', columnGap: 10, rowGap: 2, alignItems: 'center', paddingBottom: 16 }}>
+                                    <span aria-hidden="true" style={{ position: 'absolute', left: 9, top: 24, bottom: 2, width: 2, background: S.g200 }} />
+                                    <span style={step(1, true)}>1</span>
+                                    <span style={{ fontSize: 14, fontWeight: 700, lineHeight: '22px', color: S.g900, whiteSpace: 'nowrap' }}>予約金</span>
+                                    <span style={{ fontSize: 18, lineHeight: '22px', fontWeight: 700, color: S.brand600, whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums', textAlign: 'right' }}>{seedPrice(plan.depTotal)}</span>
+                                    <span />
+                                    <span style={{ gridColumn: '2 / 4', fontSize: 12, lineHeight: '18px', color: S.g600 }}><strong style={{ color: S.brand700 }}>今お支払い</strong> · PayPal</span>
+                                </li>
+                                <li style={{ display: 'grid', gridTemplateColumns: '20px 1fr auto', columnGap: 10, rowGap: 2, alignItems: 'center' }}>
+                                    <span style={step(2, false)}>2</span>
+                                    <span style={{ fontSize: 14, fontWeight: 700, lineHeight: '22px', color: S.g900, whiteSpace: 'nowrap' }}>残金</span>
+                                    <span style={{ fontSize: 16, lineHeight: '22px', fontWeight: 700, color: S.g900, whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums', textAlign: 'right' }}>{seedPrice(plan.balTotal)}</span>
+                                    <span />
+                                    <span style={{ gridColumn: '2 / 4', fontSize: 12, lineHeight: '18px', color: S.g600 }}><strong style={{ color: S.g700 }}>現地でお支払い</strong> · 現金（日本円）</span>
+                                </li>
+                            </ol>
+                        </>
+                    )}
+                </div>
+
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                    <button type="button" onClick={onBook} style={{ height: 52, border: 'none', borderRadius: 10, background: S.brand500, color: S.white, fontFamily: 'inherit', fontSize: 16, fontWeight: 700, cursor: 'pointer' }}>予約する</button>
+                    <button type="button" onClick={openConsult} style={{ height: 52, border: 'none', borderRadius: 10, background: S.g100, color: S.g900, fontFamily: 'inherit', fontSize: 16, fontWeight: 700, cursor: 'pointer' }}>無料で相談する</button>
+                </div>
+                <p style={{ margin: '-6px 0 0', display: 'flex', alignItems: 'flex-start', gap: 6, fontSize: 12, lineHeight: '20px', color: S.g600 }}>
+                    <span style={{ flex: 'none', height: 20, display: 'flex', alignItems: 'center' }}><SIcon d={INFO} size={14} width={1.8} /></span>
+                    <span>予約金はホテル・宿泊施設への前払いに充てられるため、キャンセル時も返金されません。</span>
+                </p>
             </div>
-        </section>
+        </aside>
     );
 }
 
@@ -318,22 +395,20 @@ function RelatedTours({ productId, category }: { productId: string; category: st
 
 /** Loading placeholder in the shape of the screen. */
 export function ProductDetailDesktopSkeleton() {
-    const bar = (w: string | number, h: number, r = 10): CSSProperties => ({ width: w, height: h, borderRadius: r, background: MW.chip, flexShrink: 0 });
+    const bar = (w: string | number, h: number, r = 8): CSSProperties => ({ width: w, height: h, borderRadius: r, background: S.g100, flexShrink: 0 });
     return (
-        <section aria-busy="true" aria-label="読み込み中" style={{ ...MW_CONTAINER, padding: '20px 24px 160px', display: 'flex', flexDirection: 'column', gap: 24 }}>
-            <span style={bar(280, 16)} />
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                <div style={{ display: 'flex', gap: 8 }}>
-                    <span style={bar(84, 24, 999)} />
-                    <span style={bar(112, 24, 999)} />
-                    <span style={bar(72, 24, 999)} />
-                </div>
-                <span style={bar('60%', 44)} />
-                <span style={bar('36%', 16)} />
+        <section aria-busy="true" aria-label="読み込み中" style={{ maxWidth: 1120, margin: '0 auto', padding: '24px 32px 160px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 24 }}>
+            <span style={bar(240, 14)} />
+            <div style={{ display: 'flex', gap: 6 }}>
+                <span style={bar(84, 26, 6)} />
+                <span style={bar(96, 26, 6)} />
+                <span style={bar(64, 26, 6)} />
             </div>
-            <span style={bar('100%', 420, 28)} />
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,minmax(0,1fr))', gap: 12 }}>
-                {[0, 1, 2, 3].map((i) => <span key={i} style={bar('100%', 76, 20)} />)}
+            <span style={bar('56%', 40)} />
+            <div style={{ display: 'flex', gap: 4 }}>
+                <span style={bar(460, 460, 10)} />
+                <span style={bar(228, 460, 10)} />
+                <span style={bar(392, 460, 10)} />
             </div>
         </section>
     );

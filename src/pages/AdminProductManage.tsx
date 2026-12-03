@@ -18,6 +18,8 @@ import { TouristSpotPickerModal } from '../components/admin/TouristSpotPickerMod
 import { ItineraryImportModal } from '../components/admin/ItineraryImportModal';
 import { cloneItineraryBlocks, renumberDayLabels, type ItinerarySource } from '../components/admin/itineraryImport';
 import { stripDayLabelReading } from '../utils/dayLabel';
+import { ProductNoticeEditor } from '../components/admin/ProductNoticeEditor';
+import { cleanNotices } from '../components/tour-detail-seed/tourDetailContent';
 
 
 
@@ -71,6 +73,7 @@ export const AdminProductManage: React.FC = () => {
                     included: parse(item.included),
                     excluded: parse(item.excluded),
                     faqs: parse(item.faqs),
+                    notices: item.notices && Array.isArray(item.notices.sections) ? item.notices : null,
                     viewCount: item.view_count || item.viewCount,
                     bookingCount: item.booking_count || item.bookingCount,
                     pricingOptions: parse(item.pricing_options || item.pricingOptions),
@@ -139,6 +142,8 @@ export const AdminProductManage: React.FC = () => {
                 included: productToSave.included,
                 excluded: productToSave.excluded,
                 faqs: productToSave.faqs,
+                // 빈 묶음은 버리고, 하나도 없으면 null(= 기본 유의사항).
+                notices: cleanNotices(productToSave.notices),
                 pricing_options: productToSave.pricingOptions,
                 accommodation_options: productToSave.accommodationOptions,
                 vehicle_options: productToSave.vehicleOptions,
@@ -1919,6 +1924,9 @@ export const ProductModal: React.FC<ProductModalProps> = ({ product, categories,
                                         <button type="button" className="add-line" onClick={addFAQ}><Icon name="add" />Q&A 추가</button>
                                     </div>
                                 </section>
+
+                                {/* 유의사항(注意事項) — per-product. Empty = the default notices. */}
+                                <ProductNoticeEditor value={formData.notices} onChange={(notices) => setFormData({ ...formData, notices })} />
 
                                 {/* Detail Images Section */}
                                 <div>

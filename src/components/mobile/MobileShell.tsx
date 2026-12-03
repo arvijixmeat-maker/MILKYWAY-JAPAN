@@ -1,37 +1,42 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import logoSquare from '../../assets/new_logo_2026.png';
+import steppeImg from '../../assets/common/contact-steppe.jpg';
+import desertImg from '../../assets/common/contact-desert.jpg';
 import { api } from '../../lib/api';
 import { useNotification } from '../../contexts/NotificationContext';
-import { MW, MW_FONT, MW_FONT_EN, isUsableImage, yen } from '../desktop-primitives/mwTokens';
+import { MW, MW_FONT_EN, isUsableImage, yen } from '../desktop-primitives/mwTokens';
 import { useMe } from '../mypage-desktop/useMyPageData';
+import { ConnectSection } from '../common-shell/ConnectSection';
+import { LINE_URL, MAIN_NAV, PROMO_NAV, REC_KEYWORDS, S, S_FONT, SHELL_CSS, SI } from '../common-shell/seed';
+import { KoreaFlag, MongoliaFlag, SIcon } from '../common-shell/ShellIcons';
 import { MobileShellContext } from './mobileShellContext';
-import { MobileTabBar } from './MobileTabBar';
-import { D, LINE_CHAT_URL, M_GRADIENT, M_HAIR, M_TILE, QUICK_MENU } from './mobileTheme';
-import { Ico, QuickMenuBadge, TravellerAvatar } from './mobileUi';
+import { MobileTabBar, OPEN_SEARCH_EVENT } from './MobileTabBar';
 
 /**
- * Mobile app shell (Claude Design: "Milkyway Japan Mobile").
- * Sticky header with search, optional back bar, page content, footer, and the bottom tab bar
- * (or a page-specific action bar). The home screen also gets the always-open search box and
- * the horizontal menu row.
+ * Mobile app shell (Claude Design 「홈·공통」 — HomeMobile / MenuMobile / Footer compact).
+ * Sticky header (logo, search toggle, notifications, menu), optional back bar, page content,
+ * footer and the bottom tab bar (or a page-specific action bar). The home screen also gets
+ * the horizontal menu row and the SNS / contact band.
  */
 interface MobileShellProps {
     children: ReactNode;
-    /** Home screen: search box always visible + menu row under it. */
+    /** Top-level screens (home, tour list): menu row under the header + SNS / contact band above the footer. */
     home?: boolean;
     /** Back bar title. Omit on screens that render their own title bar (SubPageBar). */
     title?: string;
     onBack?: () => void;
+    /** Buttons on the right of the back bar (tour detail: share / save); a home button then joins the back button. */
+    barActions?: ReactNode;
+    /** SNS / contact band above the footer on a non-home screen (tour detail). */
+    connect?: boolean;
     /** Replaces the tab bar (quote form, mate detail). */
     bottomBar?: ReactNode;
     tabBar?: boolean;
     footer?: boolean;
 }
 
-const HOT_WORDS = ['ゴビ砂漠', '乗馬', '星空', '温泉'];
-const POPULAR_WORDS = ['ゴビ砂漠', '乗馬', '星空', '温泉', 'トレッキング'];
 const RECENT_KEY = 'mw_recent_searches';
 /** Kana / romaji typos mapped to the word tours are actually tagged with. */
 const FIXES: Record<string, string> = {
@@ -39,49 +44,31 @@ const FIXES: Record<string, string> = {
     'らくだ': 'ラクダ', 'てれるじ': 'テレルジ', 'とれっきんぐ': 'トレッキング', gobi: 'ゴビ砂漠',
 };
 const BACK_BAR_H = 49;
+const BAR_BTN: CSSProperties = { width: 44, height: 44, border: 0, borderRadius: '50%', background: 'transparent', color: S.g900, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', padding: 0 };
 
-const NAV_ROW: { label: string; path: string; match: (p: string) => boolean; dot?: boolean }[] = [
-    { label: 'ホーム', path: '/', match: (p) => p === '/' },
-    { label: 'ツアー商品', path: '/products', match: (p) => p.startsWith('/products') || p.startsWith('/category/') },
-    { label: '同行者募集', path: '/travel-mates', match: (p) => p.startsWith('/travel-mates') },
-    { label: 'レビュー', path: '/reviews', match: (p) => p.startsWith('/reviews') },
-    { label: '旅マガジン', path: '/travel-guide', match: (p) => p.startsWith('/travel-guide') },
-    { label: 'お見積もり', path: '/custom-estimate', match: (p) => p.startsWith('/custom-estimate') },
-    { label: '旅行企画展', path: '/promotions', match: (p) => p.startsWith('/promotions'), dot: true },
+const NAV_ROW = [{ label: 'ホーム', path: '/', match: (p: string) => p === '/' }, ...MAIN_NAV];
+
+const MENU_GRID: { label: string; path: string; icon: string; tag?: string; dot?: boolean }[] = [
+    { label: 'ツアー一覧', path: '/products', icon: SI.tours },
+    { label: 'お見積もり', path: '/custom-estimate', icon: SI.quote, tag: 'PICK' },
+    { label: '旅仲間募集', path: '/travel-mates', icon: SI.mates, dot: true },
+    { label: '旅行ガイド', path: '/travel-guide', icon: SI.compass },
+    { label: '口コミ', path: '/reviews', icon: SI.review },
+    { label: '特集', path: '/promotions', icon: SI.gift, tag: 'EVENT' },
 ];
 
-const FOOT_GROUPS: { title: string; links: { label: string; path?: string; line?: boolean }[] }[] = [
-    {
-        title: 'サービス',
-        links: [
-            { label: 'モンゴル旅行ガイド', path: '/travel-guide' },
-            { label: 'モンゴルツアー商品一覧', path: '/products' },
-            { label: 'モンゴル乗馬旅行', path: '/category/horse-riding-tour' },
-            { label: 'ゴビ砂漠ツアー', path: '/category/gobi-desert' },
-            { label: '同行者を探す', path: '/travel-mates' },
-            { label: 'お見積もりリクエスト', path: '/custom-estimate' },
-        ],
-    },
-    {
-        title: 'ご利用案内',
-        links: [
-            { label: 'ご予約の流れ', path: '/booking-flow' },
-            { label: 'よくある質問 (FAQ)', path: '/faq' },
-            { label: '利用規約', path: '/terms-of-service' },
-            { label: 'プライバシーポリシー', path: '/privacy-policy' },
-            { label: 'ご予約状況の確認', path: '/mypage/reservations' },
-        ],
-    },
-    {
-        title: '会社情報',
-        links: [
-            { label: '会社案内', path: '/about' },
-            { label: 'ガイド募集', path: '/guide-apply' },
-            { label: 'お客様のレビュー', path: '/reviews' },
-            { label: 'マイページ', path: '/mypage' },
-            { label: 'お問い合わせ', path: '/contact' },
-        ],
-    },
+const MY_TRIP: { label: string; path: string; icon: string }[] = [
+    { label: '予約履歴', path: '/mypage/reservations', icon: SI.calendarCheck },
+    { label: 'お気に入り', path: '/mypage/wishlist', icon: SI.heart },
+    { label: '最近見たツアー', path: '/mypage/recently-viewed', icon: SI.history },
+];
+
+const FOOT_LINKS: { label: string; path?: string; href?: string }[] = [
+    { label: '会社概要', path: '/about' },
+    { label: '口コミ', path: '/reviews' },
+    { label: 'よくある質問', path: '/faq' },
+    { label: 'LINEでお問い合わせ', href: LINE_URL },
+    { label: '予約履歴の確認', path: '/mypage/reservations' },
 ];
 
 interface SearchProduct {
@@ -113,7 +100,7 @@ const writeRecent = (list: string[]) => {
 
 const tokens = (q: string) => q.toLowerCase().split(/\s+/).filter(Boolean);
 
-export function MobileShell({ children, home = false, title, onBack, bottomBar, tabBar = true, footer = true }: MobileShellProps) {
+export function MobileShell({ children, home = false, title, onBack, barActions, connect = false, bottomBar, tabBar = true, footer = true }: MobileShellProps) {
     const navigate = useNavigate();
     const location = useLocation();
     const path = location.pathname;
@@ -124,18 +111,16 @@ export function MobileShell({ children, home = false, title, onBack, bottomBar, 
 
     const hdrRef = useRef<HTMLElement>(null);
     const searchRef = useRef<HTMLDivElement>(null);
-    const [hdrH, setHdrH] = useState(64);
+    const inputRef = useRef<HTMLInputElement>(null);
+    const [hdrH, setHdrH] = useState(56);
     const [menuOpen, setMenuOpen] = useState(false);
-    const [expanded, setExpanded] = useState(false);
+    const [searchOpen, setSearchOpen] = useState(false);
     const [panelOpen, setPanelOpen] = useState(false);
     const [text, setText] = useState('');
     const [recent, setRecent] = useState<string[]>(readRecent);
-    const [hotIdx, setHotIdx] = useState(0);
-    const [foot, setFoot] = useState<number | null>(null);
+    const [infoOpen, setInfoOpen] = useState(false);
 
-    const showSearch = home || expanded;
-
-    // The header changes height between the home screen and sub screens; sticky bars follow it.
+    // The header changes height when the search row opens; sticky bars follow it.
     useLayoutEffect(() => {
         const el = hdrRef.current;
         if (!el) return;
@@ -147,9 +132,17 @@ export function MobileShell({ children, home = false, title, onBack, bottomBar, 
         return () => ro.disconnect();
     }, []);
 
+    // The tab bar's 検索 tab opens this header's search row.
     useEffect(() => {
-        const t = window.setInterval(() => setHotIdx((i) => i + 1), 3000);
-        return () => window.clearInterval(t);
+        const onOpen = (e: Event) => {
+            (e as CustomEvent<{ handled: boolean }>).detail.handled = true;
+            setSearchOpen(true);
+            setPanelOpen(true);
+            window.scrollTo(0, 0);
+            window.setTimeout(() => inputRef.current?.focus(), 0);
+        };
+        window.addEventListener(OPEN_SEARCH_EVENT, onOpen);
+        return () => window.removeEventListener(OPEN_SEARCH_EVENT, onOpen);
     }, []);
 
     // Tapping anywhere outside the search box closes its panel.
@@ -166,8 +159,11 @@ export function MobileShell({ children, home = false, title, onBack, bottomBar, 
         if (!menuOpen) return;
         const prev = document.body.style.overflow;
         document.body.style.overflow = 'hidden';
+        const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setMenuOpen(false); };
+        document.addEventListener('keydown', onKey);
         return () => {
             document.body.style.overflow = prev;
+            document.removeEventListener('keydown', onKey);
         };
     }, [menuOpen]);
 
@@ -199,12 +195,11 @@ export function MobileShell({ children, home = false, title, onBack, bottomBar, 
         const toks = tokens(fix || q);
         return toks.length ? products.filter((p) => toks.every((k) => `${p.name} ${p.category} ${p.duration} ${p.tags.join(' ')}`.toLowerCase().includes(k))) : [];
     }, [products, q, fix]);
-    const hot = HOT_WORDS[hotIdx % HOT_WORDS.length];
 
     const go = (to: string) => {
         setMenuOpen(false);
         setPanelOpen(false);
-        setExpanded(false);
+        setSearchOpen(false);
         navigate(to);
         window.scrollTo(0, 0);
     };
@@ -242,109 +237,109 @@ export function MobileShell({ children, home = false, title, onBack, bottomBar, 
         go('/');
     };
 
-    const noticeOn = path === '/mypage/notifications';
     const stickyTop = hdrH - 1 + (title !== undefined ? BACK_BAR_H : 0);
     const shell = useMemo(() => ({ stickyTop }), [stickyTop]);
     const avatar = me?.avatarUrl || me?.image;
+    const displayName = me?.name || me?.email?.split('@')[0] || 'お客様';
+    const showNavRow = home;
+
+    const iconBtn = { width: 44, height: 44, border: 'none', background: 'transparent', color: S.g900, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0, cursor: 'pointer', position: 'relative' } as const;
 
     return (
         <MobileShellContext.Provider value={shell}>
-            <div data-mw-actionbar={bottomBar ? '' : undefined} style={{ position: 'relative', minHeight: '100dvh', display: 'flex', flexDirection: 'column', background: '#FFFFFF', color: MW.navy, fontFamily: MW_FONT, WebkitFontSmoothing: 'antialiased' }}>
-                <header ref={hdrRef} style={{ position: 'sticky', top: 0, zIndex: 20, background: 'rgba(255,255,255,0.96)', backdropFilter: 'blur(10px)', borderBottom: `1px solid ${M_HAIR}` }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 16px' }}>
+            <style>{SHELL_CSS}</style>
+            <div data-mw-actionbar={bottomBar ? '' : undefined} style={{ position: 'relative', minHeight: '100dvh', display: 'flex', flexDirection: 'column', background: S.white, color: S.g900, fontFamily: S_FONT, WebkitFontSmoothing: 'antialiased' }}>
+                <header ref={hdrRef} style={{ position: 'sticky', top: 0, zIndex: 20, background: S.white, borderBottom: showNavRow ? 'none' : `1px solid ${S.g200}` }}>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: 56, padding: '0 8px 0 20px' }}>
                         <a
                             href="/"
                             onClick={(e) => { e.preventDefault(); go('/'); }}
                             aria-label="Milkyway Japan ホーム"
-                            style={{ display: 'flex', alignItems: 'center', gap: 8, color: MW.navy, flex: 1, minWidth: 0, textDecoration: 'none' }}
+                            style={{ display: 'flex', alignItems: 'center', gap: 8, color: MW.navy, minWidth: 0, textDecoration: 'none' }}
                         >
                             <img src={logoSquare} alt="" width={34} height={34} style={{ width: 34, height: 34, objectFit: 'contain', flexShrink: 0 }} />
                             <span style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.15, minWidth: 0 }}>
                                 <span style={{ fontFamily: MW_FONT_EN, fontWeight: 700, fontSize: 15, letterSpacing: '-0.02em', whiteSpace: 'nowrap' }}>
                                     Milkyway<span style={{ color: MW.mint }}> Japan</span>
                                 </span>
-                                <span style={{ fontSize: 10, color: MW.mute, whiteSpace: 'nowrap' }}>モンゴル旅行・モンゴルツアー専門</span>
+                                <span style={{ fontSize: 10, color: S.g600, whiteSpace: 'nowrap' }}>モンゴル旅行・モンゴルツアー専門</span>
                             </span>
                         </a>
-                        {!home && (
+                        <div style={{ display: 'flex' }}>
                             <button
                                 type="button"
-                                onClick={() => { setPanelOpen(!expanded); setExpanded(!expanded); }}
                                 aria-label="検索"
-                                aria-expanded={expanded}
-                                style={{ width: 44, height: 44, border: 0, borderRadius: '50%', background: expanded ? MW.mintTint : 'transparent', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', marginRight: -6, padding: 0 }}
+                                aria-expanded={searchOpen}
+                                onClick={() => {
+                                    const next = !searchOpen;
+                                    setSearchOpen(next);
+                                    setPanelOpen(next);
+                                    if (next) window.setTimeout(() => inputRef.current?.focus(), 0);
+                                }}
+                                style={iconBtn}
                             >
-                                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke={MW.navy} strokeWidth="1.9" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4 4" /></svg>
+                                <SIcon d={searchOpen ? SI.close : SI.search} size={24} width={1.7} />
                             </button>
-                        )}
-                        <button
-                            type="button"
-                            onClick={() => { if (!noticeOn) go('/mypage/notifications'); }}
-                            aria-label="お知らせ"
-                            style={{ position: 'relative', width: 44, height: 44, border: 0, borderRadius: '50%', background: noticeOn ? MW.mintTint : 'transparent', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', padding: 0 }}
-                        >
-                            <Ico d={D.bell} size={23} width={1.7} />
-                            {unreadCount > 0 && (
-                                <span style={{ position: 'absolute', top: 7, right: 7, minWidth: 16, height: 16, padding: '0 4px', boxSizing: 'border-box', borderRadius: 999, background: MW.mint, border: '2px solid #FFFFFF', color: MW.navy, fontFamily: MW_FONT_EN, fontSize: 8, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                                    {unreadCount > 99 ? '99+' : unreadCount}
-                                </span>
-                            )}
-                        </button>
-                        <button type="button" onClick={() => setMenuOpen(true)} aria-label="全体メニュー" style={{ width: 44, height: 44, border: 0, background: 'transparent', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', marginRight: -8, padding: 0 }}>
-                            <Ico d={D.menu} size={22} />
-                        </button>
+                            <a
+                                href="/mypage/notifications"
+                                aria-label={unreadCount > 0 ? `通知 ${unreadCount}件` : '通知'}
+                                onClick={(e) => { e.preventDefault(); go(logged ? '/mypage/notifications' : '/login'); }}
+                                style={iconBtn}
+                            >
+                                <SIcon d={SI.bell} size={24} />
+                                {logged && unreadCount > 0 && (
+                                    <span aria-hidden="true" style={{ position: 'absolute', top: 9, right: 9, width: 7, height: 7, borderRadius: 9999, background: S.brand500, border: `2px solid ${S.white}` }} />
+                                )}
+                            </a>
+                            <button type="button" aria-label="メニュー" aria-expanded={menuOpen} onClick={() => setMenuOpen(true)} style={iconBtn}>
+                                <SIcon d={SI.menu} size={24} width={1.8} />
+                            </button>
+                        </div>
                     </div>
 
-                    {showSearch && (
-                        <div ref={searchRef} style={{ position: 'relative', padding: '0 16px 10px' }}>
-                            <form
-                                onSubmit={onSubmit}
-                                role="search"
-                                style={{ display: 'flex', alignItems: 'center', gap: 10, height: 46, padding: '0 6px 0 16px', border: `1.5px solid ${panelOpen ? MW.mint : MW.navy}`, borderRadius: 999, background: '#fff', boxShadow: panelOpen ? '0 0 0 4px rgba(39,171,143,0.15)' : 'none', transition: 'box-shadow .2s,border-color .2s', boxSizing: 'border-box' }}
-                            >
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={MW.navy} strokeWidth="2" strokeLinecap="round" aria-hidden="true" style={{ flexShrink: 0 }}><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5" /></svg>
-                                <input
-                                    value={text}
-                                    onChange={(e) => { setText(e.target.value); setPanelOpen(true); }}
-                                    onFocus={() => setPanelOpen(true)}
-                                    autoFocus={!home}
-                                    enterKeyHint="search"
-                                    placeholder="ゴビ砂漠、乗馬、星空ツアーを検索"
-                                    aria-label="ツアーを検索"
-                                    style={{ flex: 1, minWidth: 0, border: 0, outline: 'none', background: 'transparent', fontFamily: 'inherit', fontSize: 16, color: MW.navy, padding: 0, boxShadow: 'none' }}
-                                />
-                                {!!q && (
-                                    <button type="button" onClick={() => setText('')} aria-label="クリア" style={{ width: 32, height: 32, border: 0, borderRadius: '50%', background: MW.chip, color: MW.mute, fontSize: 14, cursor: 'pointer', flexShrink: 0, padding: 0 }}>×</button>
-                                )}
-                                {!q && !panelOpen && (
-                                    <button type="button" onClick={() => runSearch(hot)} style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0, height: 34, padding: '0 10px', border: 0, borderRadius: 999, background: 'transparent', fontFamily: 'inherit', cursor: 'pointer' }}>
-                                        <span style={{ fontFamily: MW_FONT_EN, fontSize: 9, fontWeight: 700, color: MW.mintDeep, border: `1.5px solid ${MW.mint}`, borderRadius: 6, padding: '2px 5px' }}>HOT</span>
-                                        <span style={{ fontSize: 12, color: MW.ink3, minWidth: 48, textAlign: 'left' }}>{hot}</span>
+                    {searchOpen && (
+                        <div ref={searchRef} style={{ position: 'relative', padding: '4px 20px 10px' }}>
+                            <form onSubmit={onSubmit} role="search">
+                                <label style={{ display: 'flex', alignItems: 'center', gap: 8, height: 44, padding: '0 6px 0 16px', borderRadius: 9999, background: S.g100 }}>
+                                    <span className="sr-only">ツアーを検索</span>
+                                    <input
+                                        ref={inputRef}
+                                        type="search"
+                                        value={text}
+                                        onChange={(e) => { setText(e.target.value); setPanelOpen(true); }}
+                                        onFocus={() => setPanelOpen(true)}
+                                        enterKeyHint="search"
+                                        placeholder="冬の天の川ツアー、予約受付中です"
+                                        autoComplete="off"
+                                        style={{ flex: '1 1 auto', minWidth: 0, border: 'none', outline: 'none', background: 'transparent', fontFamily: 'inherit', fontSize: 16, color: S.g900, padding: 0, boxShadow: 'none' }}
+                                    />
+                                    <button type="submit" aria-label="検索" style={{ width: 36, height: 36, border: 'none', background: 'transparent', color: S.g900, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0, cursor: 'pointer' }}>
+                                        <SIcon d={SI.search} size={20} width={1.8} />
                                     </button>
-                                )}
+                                </label>
                             </form>
 
                             {panelOpen && (
-                                <div style={{ position: 'absolute', left: 16, right: 16, top: 52, zIndex: 25, background: '#FFFFFF', border: `1px solid ${MW.line}`, borderRadius: 20, boxShadow: '0 16px 40px rgba(10,31,46,0.14)', padding: '14px 0 8px', maxHeight: '70vh', overflowY: 'auto' }}>
+                                <div style={{ position: 'absolute', left: 20, right: 20, top: 56, zIndex: 25, background: S.white, border: `1px solid ${S.g200}`, borderRadius: 12, boxShadow: '0 8px 24px rgba(0,0,0,0.12)', padding: '16px 0 8px', maxHeight: '70vh', overflowY: 'auto' }}>
                                     {!q && (
                                         <>
                                             {recent.length > 0 && (
                                                 <>
                                                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0 16px 8px' }}>
-                                                        <span style={{ fontSize: 12, fontWeight: 700, color: MW.mute }}>最近の検索</span>
-                                                        <button type="button" onClick={() => { setRecent([]); writeRecent([]); }} style={{ border: 0, background: 'transparent', fontFamily: 'inherit', fontSize: 12, color: MW.mute2, cursor: 'pointer' }}>すべて削除</button>
+                                                        <span style={{ fontSize: 13, fontWeight: 700, color: S.g900 }}>最近の検索</span>
+                                                        <button type="button" onClick={() => { setRecent([]); writeRecent([]); }} style={{ minHeight: 32, border: 0, background: 'transparent', fontFamily: 'inherit', fontSize: 12, color: S.g600, cursor: 'pointer' }}>すべて削除</button>
                                                     </div>
                                                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, padding: '0 16px 14px' }}>
                                                         {recent.map((r) => (
-                                                            <button key={r} type="button" onClick={() => runSearch(r)} style={{ height: 32, padding: '0 12px', border: `1px solid ${MW.line}`, borderRadius: 999, background: '#fff', fontFamily: 'inherit', fontSize: 12, color: MW.ink3, cursor: 'pointer' }}>{r}</button>
+                                                            <button key={r} type="button" onClick={() => runSearch(r)} style={{ height: 32, padding: '0 12px', border: `1px solid ${S.g200}`, borderRadius: 999, background: S.white, fontFamily: 'inherit', fontSize: 13, color: S.g700, cursor: 'pointer' }}>{r}</button>
                                                         ))}
                                                     </div>
                                                 </>
                                             )}
-                                            <span style={{ display: 'block', padding: '0 16px 8px', fontSize: 12, fontWeight: 700, color: MW.mute }}>人気の検索ワード</span>
-                                            {POPULAR_WORDS.map((w, i) => (
-                                                <button key={w} type="button" onClick={() => runSearch(w)} style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 12, height: 44, padding: '0 16px', border: 0, background: 'transparent', fontFamily: 'inherit', fontSize: 14, color: MW.navy, cursor: 'pointer', textAlign: 'left' }}>
-                                                    <span style={{ width: 18, fontFamily: MW_FONT_EN, fontSize: 12, fontWeight: 600, color: i < 3 ? MW.mintDeep : MW.mute2 }}>{i + 1}</span>
+                                            <span style={{ display: 'block', padding: '0 16px 6px', fontSize: 13, fontWeight: 700, color: S.g900 }}>今が旬のモンゴル旅行</span>
+                                            {REC_KEYWORDS.map((w, i) => (
+                                                <button key={w} type="button" onClick={() => runSearch(w)} style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 14, height: 40, padding: '0 16px', border: 0, background: 'transparent', fontFamily: 'inherit', fontSize: 15, color: S.g900, cursor: 'pointer', textAlign: 'left' }}>
+                                                    <span style={{ width: 14, fontWeight: 700 }}>{i + 1}</span>
                                                     {w}
                                                 </button>
                                             ))}
@@ -353,26 +348,26 @@ export function MobileShell({ children, home = false, title, onBack, bottomBar, 
                                     {!!q && (
                                         <>
                                             {!!fix && (
-                                                <button type="button" onClick={() => setText(fix)} style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 6, padding: '0 16px 10px', border: 0, background: 'transparent', fontFamily: 'inherit', fontSize: 13, color: MW.mute, cursor: 'pointer', textAlign: 'left' }}>
-                                                    もしかして：<strong style={{ color: MW.mintDeep }}>{fix}</strong>
+                                                <button type="button" onClick={() => setText(fix)} style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 6, padding: '0 16px 10px', border: 0, background: 'transparent', fontFamily: 'inherit', fontSize: 13, color: S.g600, cursor: 'pointer', textAlign: 'left' }}>
+                                                    もしかして：<strong style={{ color: S.brand700 }}>{fix}</strong>
                                                 </button>
                                             )}
                                             {results.slice(0, 5).map((t) => (
                                                 <button key={t.id} type="button" onClick={() => go(`/products/${t.id}`)} style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 12, padding: '8px 16px', border: 0, background: 'transparent', fontFamily: 'inherit', cursor: 'pointer', textAlign: 'left' }}>
-                                                    <span style={{ width: 48, height: 48, borderRadius: 12, overflow: 'hidden', flexShrink: 0, background: MW.chip }}>
+                                                    <span style={{ width: 48, height: 48, borderRadius: 8, overflow: 'hidden', flexShrink: 0, background: S.g100 }}>
                                                         {isUsableImage(t.image) && <img src={t.image} alt="" loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />}
                                                     </span>
                                                     <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
-                                                        <span style={{ fontSize: 14, fontWeight: 700, color: MW.navy, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{t.name}</span>
-                                                        <span style={{ fontSize: 12, color: MW.mute }}>{[t.duration, t.price > 0 ? `${yen(t.price)}〜` : ''].filter(Boolean).join('・')}</span>
+                                                        <span style={{ fontSize: 14, fontWeight: 700, color: S.g900, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{t.name}</span>
+                                                        <span style={{ fontSize: 12, color: S.g600 }}>{[t.duration, t.price > 0 ? `${yen(t.price)}〜` : ''].filter(Boolean).join('・')}</span>
                                                     </span>
                                                 </button>
                                             ))}
                                             {results.length === 0 && (
-                                                <span style={{ display: 'block', padding: '12px 16px 16px', fontSize: 13, color: MW.mute }}>「{q}」に一致するツアーは見つかりませんでした。</span>
+                                                <span style={{ display: 'block', padding: '12px 16px 16px', fontSize: 13, color: S.g600 }}>「{q}」に一致するツアーは見つかりませんでした。</span>
                                             )}
                                             {results.length > 0 && (
-                                                <button type="button" onClick={() => runSearch(fix || text)} style={{ width: 'calc(100% - 32px)', margin: '8px 16px 6px', height: 44, border: 0, borderRadius: 999, background: MW.navy, fontFamily: 'inherit', fontSize: 13, fontWeight: 700, color: '#FFFFFF', cursor: 'pointer' }}>
+                                                <button type="button" onClick={() => runSearch(fix || text)} style={{ width: 'calc(100% - 32px)', margin: '8px 16px 6px', height: 44, border: 0, borderRadius: 8, background: S.g900, fontFamily: 'inherit', fontSize: 14, fontWeight: 700, color: S.white, cursor: 'pointer' }}>
                                                     「{q}」の検索結果 {results.length}件をすべて見る
                                                 </button>
                                             )}
@@ -383,80 +378,109 @@ export function MobileShell({ children, home = false, title, onBack, bottomBar, 
                         </div>
                     )}
 
-                    {home && (
-                        <nav data-noscroll="" aria-label="メニュー" style={{ display: 'flex', gap: 4, overflowX: 'auto', scrollbarWidth: 'none', padding: '0 10px' }}>
+                    {showNavRow && (
+                        <nav aria-label="メインメニュー" className="sh-hscroll" style={{ display: 'flex', gap: 22, overflowX: 'auto', padding: '0 20px', borderBottom: `1px solid ${S.g200}` }}>
                             {NAV_ROW.map((n) => {
                                 const on = n.match(path);
                                 return (
                                     <a
                                         key={n.path}
                                         href={n.path}
+                                        aria-current={on ? 'page' : undefined}
                                         onClick={(e) => { e.preventDefault(); go(n.path); }}
-                                        style={{ flexShrink: 0, display: 'flex', alignItems: 'center', gap: 5, height: 42, padding: '0 10px', fontSize: 14, fontWeight: on ? 900 : 500, color: on ? MW.navy : MW.ink3, whiteSpace: 'nowrap', borderBottom: `2px solid ${on ? MW.navy : 'transparent'}`, boxSizing: 'border-box', textDecoration: 'none' }}
+                                        style={{ flex: 'none', display: 'inline-flex', alignItems: 'center', height: 44, borderBottom: `2px solid ${on ? S.g900 : 'transparent'}`, color: on ? S.g900 : S.g700, fontSize: 15, fontWeight: on ? 700 : 400, textDecoration: 'none', boxSizing: 'border-box', whiteSpace: 'nowrap' }}
                                     >
                                         {n.label}
-                                        {n.dot && <span style={{ width: 5, height: 5, borderRadius: '50%', background: MW.mint }} />}
                                     </a>
                                 );
                             })}
+                            <a
+                                href={PROMO_NAV.path}
+                                aria-current={PROMO_NAV.match(path) ? 'page' : undefined}
+                                onClick={(e) => { e.preventDefault(); go(PROMO_NAV.path); }}
+                                style={{ flex: 'none', display: 'inline-flex', alignItems: 'center', gap: 4, height: 44, borderBottom: `2px solid ${PROMO_NAV.match(path) ? S.g900 : 'transparent'}`, color: S.g900, fontSize: 15, fontWeight: 700, textDecoration: 'none', boxSizing: 'border-box', whiteSpace: 'nowrap' }}
+                            >
+                                {PROMO_NAV.label}
+                                <span aria-label="お知らせ" style={{ width: 5, height: 5, borderRadius: 9999, background: S.brand500 }} />
+                            </a>
                         </nav>
                     )}
                 </header>
 
                 {title !== undefined && (
-                    <div style={{ position: 'sticky', top: hdrH - 1, zIndex: 10, background: 'rgba(255,255,255,0.97)', backdropFilter: 'blur(10px)', borderBottom: `1px solid ${M_HAIR}`, display: 'grid', gridTemplateColumns: '44px minmax(0,1fr) 44px', alignItems: 'center', padding: '2px 6px' }}>
-                        <button type="button" onClick={goBack} aria-label="戻る" style={{ width: 44, height: 44, border: 0, borderRadius: '50%', background: 'transparent', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', padding: 0 }}>
-                            <Ico d={D.back} size={22} width={2} />
-                        </button>
-                        <span style={{ textAlign: 'center', fontSize: 15, fontWeight: 900, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{title}</span>
-                        <span />
+                    <div style={{ position: 'sticky', top: hdrH - 1, zIndex: 10, background: 'rgba(255,255,255,0.97)', backdropFilter: 'blur(10px)', borderBottom: `1px solid ${S.g200}`, display: 'grid', gridTemplateColumns: barActions ? '88px minmax(0,1fr) 88px' : '44px minmax(0,1fr) 44px', alignItems: 'center', padding: '2px 6px' }}>
+                        <span style={{ display: 'flex' }}>
+                            <button type="button" onClick={goBack} aria-label="戻る" style={BAR_BTN}>
+                                <SIcon d="M15 5l-7 7 7 7" size={22} width={2} />
+                            </button>
+                            {barActions && (
+                                <a href="/" onClick={(e) => { e.preventDefault(); go('/'); }} aria-label="ホーム" style={BAR_BTN}>
+                                    <SIcon d={SI.home} size={22} width={1.8} />
+                                </a>
+                            )}
+                        </span>
+                        <span style={{ textAlign: 'center', fontSize: 16, fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{title}</span>
+                        <span style={{ display: 'flex', justifyContent: 'flex-end' }}>{barActions}</span>
                     </div>
                 )}
 
                 <main style={{ flex: 1, minWidth: 0 }}>{children}</main>
 
+                {(home || connect) && <ConnectSection compact />}
+
                 {footer && (
-                    <footer style={{ marginTop: 48, borderTop: `1px solid ${MW.line}`, padding: '28px 16px 32px', display: 'flex', flexDirection: 'column', gap: 20 }}>
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                            <span style={{ fontFamily: MW_FONT_EN, fontWeight: 700, fontSize: 18 }}>Milkyway<span style={{ color: MW.mint }}> Japan</span></span>
-                            <span style={{ fontSize: 11, color: MW.mute }}>Mongolia Milky Way (SUUN ZAM)</span>
-                            <p style={{ margin: 0, fontSize: 12, lineHeight: 1.8, color: MW.mute }}>モンゴル旅行・モンゴルツアー専門の現地旅行社です。日本語堪能な専門ガイドが同行し、安心・安全なご旅行をご提案します。</p>
-                        </div>
-                        <div style={{ display: 'flex', flexDirection: 'column', borderTop: `1px solid ${M_HAIR}` }}>
-                            {FOOT_GROUPS.map((g, i) => {
-                                const open = foot === i;
-                                return (
-                                    <div key={g.title} style={{ borderBottom: `1px solid ${M_HAIR}` }}>
-                                        <button type="button" onClick={() => setFoot(open ? null : i)} aria-expanded={open} style={{ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center', height: 52, padding: 0, border: 0, background: 'transparent', fontFamily: 'inherit', fontSize: 14, fontWeight: 700, color: MW.navy, cursor: 'pointer' }}>
-                                            {g.title}
-                                            <span style={{ fontSize: 14, color: MW.mute, transform: `rotate(${open ? 180 : 0}deg)`, transition: 'transform .2s' }}>⌄</span>
-                                        </button>
-                                        {open && (
-                                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2,minmax(0,1fr))', gap: '12px 16px', padding: '0 0 18px' }}>
-                                                {g.links.map((l) => (
-                                                    <a key={l.label} href={l.path} onClick={(e) => { e.preventDefault(); if (l.path) go(l.path); }} style={{ fontSize: 13, color: MW.mute, textDecoration: 'none' }}>{l.label}</a>
-                                                ))}
-                                            </div>
-                                        )}
+                    <footer lang="ja" style={{ marginTop: home || connect ? 0 : 48, background: S.g50, color: S.g900, padding: '28px 20px 24px' }}>
+                        <p style={{ margin: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
+                            <img src={logoSquare} alt="" width={24} height={24} style={{ width: 24, height: 24, objectFit: 'contain' }} />
+                            <span style={{ fontFamily: MW_FONT_EN, fontWeight: 700, fontSize: 16, color: MW.navy }}>
+                                Milkyway<span style={{ color: MW.mint }}> Japan</span>
+                            </span>
+                        </p>
+                        <p style={{ margin: '4px 0 0', fontSize: 12, color: S.g600 }}>日本語ガイドと巡る、モンゴル旅行専門の旅行会社</p>
+                        <nav aria-label="フッターリンク" style={{ marginTop: 14, display: 'flex', flexWrap: 'wrap', columnGap: 16 }}>
+                            {FOOT_LINKS.map((l) =>
+                                l.href ? (
+                                    <a key={l.label} href={l.href} target="_blank" rel="noopener noreferrer" style={footLink}>{l.label}</a>
+                                ) : (
+                                    <a key={l.label} href={l.path} onClick={(e) => { e.preventDefault(); if (l.path) go(l.path); }} style={footLink}>{l.label}</a>
+                                ),
+                            )}
+                        </nav>
+                        <div style={{ marginTop: 12, borderTop: `1px solid ${S.g200}` }}>
+                            <button
+                                type="button"
+                                aria-expanded={infoOpen}
+                                onClick={() => setInfoOpen((v) => !v)}
+                                style={{ width: '100%', minHeight: 44, padding: 0, border: 'none', background: 'transparent', display: 'flex', alignItems: 'center', justifyContent: 'space-between', color: S.g700, fontFamily: 'inherit', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}
+                            >
+                                事業者情報
+                                <SIcon d={infoOpen ? SI.chevronUp : SI.chevronDown} size={18} width={1.8} />
+                            </button>
+                            {infoOpen && (
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: 14, padding: '4px 0 8px', fontSize: 11, lineHeight: 1.7, color: S.g600 }}>
+                                    <div>
+                                        <p style={infoHead}><MongoliaFlag height={10} />モンゴル本社</p>
+                                        <p style={{ margin: 0 }}>Mongolia Milky Way（SUUN ZAM）· 代表 Davaasuren Bilguun</p>
+                                        <p style={{ margin: 0 }}>事業者登録番号 9011640064 · 観光事業登録番号 6124313</p>
+                                        <p style={{ margin: 0 }}>電話 +976 9594 5838 · +976 8010 7766</p>
+                                        <p style={{ margin: 0 }}>ウランバートル市バヤンズルフ区第13ホロー DACOセンター3階306号</p>
                                     </div>
-                                );
-                            })}
+                                    <div>
+                                        <p style={infoHead}><KoreaFlag height={10} />韓国代理店</p>
+                                        <p style={{ margin: 0 }}>Hello Bolor · 代表 Davaasuren Bolor</p>
+                                        <p style={{ margin: 0 }}>事業者登録番号 730-54-00614</p>
+                                        <p style={{ margin: 0 }}>通信販売業申告 第2022-ソウル中浪-1776号</p>
+                                        <p style={{ margin: 0 }}>メール bolor1@hanmail.net</p>
+                                    </div>
+                                </div>
+                            )}
                         </div>
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: 14, fontSize: 11, lineHeight: 1.8, color: MW.mute }}>
-                            <div>
-                                <strong style={{ color: MW.navy }}>[モンゴル本社]</strong><br />
-                                商号: Mongolia Milky Way (SUUN ZAM) | 代表者: Davaasuren Bilguun<br />
-                                事業者登録番号: 9011640064 | 観光事業登録番号: 6124313<br />
-                                電話: +976 9594 5838 | Tel: +976-8010-7766<br />
-                                所在地: ウランバートル バヤンズルフ区 13棟 DACOセンター 3階 306
-                            </div>
-                            <div>
-                                <strong style={{ color: MW.navy }}>[韓国代理店]</strong><br />
-                                商号: Hello Bolor | 代表者: Davaasuren Bolor<br />
-                                事業者登録番号: 730-54-00614 | 通信販売業番号: 第2022-ソウル中浪-1776号<br />
-                                メール: bolor1@hanmail.net<br />
-                                お問い合わせ: 公式LINE またはチャットでお問い合わせください。
-                            </div>
+                        <div style={{ paddingTop: 12, borderTop: `1px solid ${S.g200}`, display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+                            <p style={{ margin: 0, fontSize: 11, color: S.g600 }}>© 2026 Mongolia Milky Way.</p>
+                            <nav aria-label="規約" style={{ display: 'flex', gap: 14, fontSize: 12 }}>
+                                <a href="/terms-of-service" onClick={(e) => { e.preventDefault(); go('/terms-of-service'); }} style={{ color: S.g700, textDecoration: 'none' }}>利用規約</a>
+                                <a href="/privacy-policy" onClick={(e) => { e.preventDefault(); go('/privacy-policy'); }} style={{ color: S.g900, fontWeight: 700, textDecoration: 'none' }}>プライバシーポリシー</a>
+                            </nav>
                         </div>
                     </footer>
                 )}
@@ -466,88 +490,140 @@ export function MobileShell({ children, home = false, title, onBack, bottomBar, 
                 {!bottomBar && tabBar && <MobileTabBar />}
 
                 {menuOpen && (
-                    <div role="dialog" aria-modal="true" aria-label="全体メニュー" data-mw-overlay="" style={{ position: 'fixed', inset: 0, zIndex: 10000, display: 'flex', justifyContent: 'center' }}>
-                        <div onClick={() => setMenuOpen(false)} style={{ position: 'absolute', inset: 0, background: 'rgba(10,31,46,0.45)' }} />
-                        <div style={{ position: 'relative', width: '100%', maxWidth: 480, height: '100%', display: 'flex', justifyContent: 'flex-end', pointerEvents: 'none' }}>
-                            <div style={{ position: 'relative', width: '84%', height: '100%', background: '#fff', display: 'flex', flexDirection: 'column', overflowY: 'auto', pointerEvents: 'auto', fontFamily: MW_FONT, color: MW.navy }}>
-                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '14px 16px', borderBottom: `1px solid ${M_HAIR}` }}>
-                                    <span style={{ fontSize: 15, fontWeight: 900 }}>全体メニュー</span>
-                                    <button type="button" onClick={() => setMenuOpen(false)} aria-label="閉じる" style={{ width: 44, height: 44, border: 0, background: 'transparent', fontSize: 22, color: MW.navy, cursor: 'pointer', marginRight: -10, padding: 0 }}>×</button>
-                                </div>
-
-                                <div style={{ margin: 16, padding: 16, borderRadius: 18, background: 'linear-gradient(135deg,#F1FCF8 0%,#E3F8F1 100%)', border: `1px solid ${MW.mintTint}`, display: 'flex', flexDirection: 'column', gap: 12 }}>
-                                    {logged ? (
-                                        <>
-                                            <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
-                                                <span style={{ width: 40, height: 40, borderRadius: '50%', overflow: 'hidden', flexShrink: 0, background: MW.mintTint, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                                                    {avatar ? <img src={avatar} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <TravellerAvatar size={40} />}
-                                                </span>
-                                                <span style={{ fontSize: 14, fontWeight: 900, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{(me?.name || me?.email?.split('@')[0] || 'お客様')} 様</span>
-                                            </div>
-                                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2,minmax(0,1fr))', gap: 8 }}>
-                                                <a href="/mypage" onClick={(e) => { e.preventDefault(); go('/mypage'); }} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: 46, borderRadius: 999, background: M_GRADIENT, fontSize: 14, fontWeight: 700, color: '#FFFFFF', whiteSpace: 'nowrap', textDecoration: 'none' }}>マイページ</a>
-                                                <button type="button" onClick={logout} style={{ height: 46, borderRadius: 999, background: '#FFFFFF', border: `1.5px solid ${MW.navy}`, fontFamily: 'inherit', fontSize: 14, fontWeight: 700, color: MW.navy, whiteSpace: 'nowrap', cursor: 'pointer' }}>ログアウト</button>
-                                            </div>
-                                        </>
-                                    ) : (
-                                        <>
-                                            <span style={{ fontSize: 13, fontWeight: 700, lineHeight: 1.5, color: MW.navy, whiteSpace: 'nowrap' }}>ログインして予約・見積もりを管理</span>
-                                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2,minmax(0,1fr))', gap: 8 }}>
-                                                <a href="/login" onClick={(e) => { e.preventDefault(); go('/login'); }} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, height: 46, borderRadius: 999, background: '#FFFFFF', border: `1.5px solid ${MW.navy}`, fontSize: 14, fontWeight: 700, color: MW.navy, whiteSpace: 'nowrap', textDecoration: 'none', boxSizing: 'border-box' }}>
-                                                    <Ico d="M10 17l5-5-5-5M15 12H3M14 4h5a1 1 0 011 1v14a1 1 0 01-1 1h-5" size={16} width={2} />ログイン
-                                                </a>
-                                                <a href="/login" onClick={(e) => { e.preventDefault(); go('/login'); }} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, height: 46, borderRadius: 999, background: M_GRADIENT, fontSize: 14, fontWeight: 700, color: '#FFFFFF', whiteSpace: 'nowrap', textDecoration: 'none' }}>
-                                                    <Ico d="M10 11a4 4 0 100-8 4 4 0 000 8zM3 20c.7-3.4 3.6-6 7-6 1.4 0 2.7.4 3.8 1.1M18 14v6M15 17h6" size={16} width={2} color="#FFFFFF" />新規登録
-                                                </a>
-                                            </div>
-                                        </>
-                                    )}
-                                </div>
-
-                                <div style={{ padding: '4px 16px 0', display: 'flex', flexDirection: 'column', gap: 10 }}>
-                                    <span style={{ fontFamily: MW_FONT_EN, fontSize: 10, fontWeight: 600, letterSpacing: '0.08em', color: MW.mintDeep, padding: '0 4px' }}>MENU</span>
-                                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,minmax(0,1fr))', gap: 8 }}>
-                                        {QUICK_MENU.map((item) => (
-                                            <a key={item.key} href={item.path} onClick={(e) => { e.preventDefault(); go(item.path); }} style={{ position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, padding: '14px 4px 12px', borderRadius: 16, background: M_TILE, color: MW.navy, minWidth: 0, textDecoration: 'none' }}>
-                                                <span style={{ width: 46, height: 46, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                                                    <img src={item.icon} alt="" width={46} height={46} style={{ width: 46, height: 46, objectFit: 'contain' }} />
-                                                </span>
-                                                <span style={{ maxWidth: '100%', fontSize: 12, fontWeight: 700, letterSpacing: '-0.02em', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{item.label}</span>
-                                                <QuickMenuBadge item={item} />
-                                            </a>
-                                        ))}
-                                    </div>
-                                </div>
-
-                                <div style={{ padding: '24px 16px 0', display: 'flex', flexDirection: 'column', gap: 10 }}>
-                                    <span style={{ fontFamily: MW_FONT_EN, fontSize: 10, fontWeight: 600, letterSpacing: '0.08em', color: MW.mintDeep, padding: '0 4px' }}>SUPPORT</span>
-                                    <div style={{ border: `1px solid ${MW.line}`, borderRadius: 16, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
-                                        {([['お知らせ', 'M6 16V11a6 6 0 1112 0v5l1.5 2h-15zM10 20a2 2 0 004 0', '/mypage/notifications'], ['よくある質問', D.faq, '/faq'], ['お問い合わせ', D.mail, '/contact']] as const).map(([label, d, to], i) => (
-                                            <a key={to} href={to} onClick={(e) => { e.preventDefault(); go(to); }} style={{ display: 'flex', alignItems: 'center', gap: 12, height: 52, padding: '0 14px', borderTop: `1px solid ${i ? M_HAIR : 'transparent'}`, color: MW.navy, textDecoration: 'none' }}>
-                                                <span style={{ width: 32, height: 32, borderRadius: 10, background: MW.mintBg, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                                                    <Ico d={d} size={17} color={MW.mintDeep} />
-                                                </span>
-                                                <span style={{ flex: 1, fontSize: 14, fontWeight: 700, whiteSpace: 'nowrap' }}>{label}</span>
-                                                <Ico d={D.chevron} size={16} color={MW.mute2} width={2} />
-                                            </a>
-                                        ))}
-                                    </div>
-                                </div>
-
-                                <div style={{ margin: '24px 16px 24px', padding: 16, borderRadius: 18, background: MW.navySoft, color: '#FFFFFF', display: 'flex', flexDirection: 'column', gap: 12 }}>
-                                    <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                                        <span style={{ fontSize: 14, fontWeight: 900, whiteSpace: 'nowrap' }}>日本語完全対応・現地旅行社</span>
-                                        <span style={{ fontSize: 11, color: '#C4D0D8', whiteSpace: 'nowrap' }}>LINE相談 平均3時間以内にご返信</span>
-                                    </div>
-                                    <a href={LINE_CHAT_URL} target="_blank" rel="noopener noreferrer" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, height: 44, borderRadius: 999, background: '#06C755', fontSize: 14, fontWeight: 700, color: '#FFFFFF', whiteSpace: 'nowrap', textDecoration: 'none' }}>
-                                        <span style={{ fontFamily: MW_FONT_EN, fontSize: 10, fontWeight: 700, background: '#FFFFFF', color: '#06C755', padding: '2px 6px', borderRadius: 5 }}>LINE</span>LINEで相談する
-                                    </a>
-                                </div>
-                            </div>
+                    <div lang="ja" role="dialog" aria-modal="true" aria-label="メニュー" data-mw-overlay="" style={{ position: 'fixed', inset: 0, zIndex: 10000, background: S.white, color: S.g900, fontFamily: S_FONT, display: 'flex', flexDirection: 'column', overflowY: 'auto' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', minHeight: 56, padding: '0 8px 0 20px', borderBottom: `1px solid ${S.g200}` }}>
+                            <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: S.g900 }}>メニュー</h2>
+                            <button type="button" aria-label="メニューを閉じる" onClick={() => setMenuOpen(false)} style={iconBtn}>
+                                <SIcon d={SI.close} size={24} width={1.8} />
+                            </button>
                         </div>
+
+                        <section aria-label="マイアカウント" style={{ padding: '20px 20px 0' }}>
+                            {logged ? (
+                                <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                                    <span style={{ width: 40, height: 40, borderRadius: 9999, overflow: 'hidden', flexShrink: 0, background: S.g100, color: S.g700, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16, fontWeight: 700 }}>
+                                        {avatar ? <img src={avatar} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : displayName.slice(0, 1).toUpperCase()}
+                                    </span>
+                                    <a href="/mypage" onClick={(e) => { e.preventDefault(); go('/mypage'); }} style={{ flex: '1 1 auto', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2, textDecoration: 'none' }}>
+                                        <span style={{ fontSize: 17, fontWeight: 700, color: S.g900, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{displayName}さん</span>
+                                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 2, fontSize: 13, color: S.g600 }}>
+                                            マイページ<SIcon d={SI.chevronRight} size={14} width={2} />
+                                        </span>
+                                    </a>
+                                    <button type="button" onClick={logout} style={{ display: 'inline-flex', alignItems: 'center', minHeight: 44, border: 0, background: 'transparent', padding: 0, fontFamily: 'inherit', fontSize: 13, color: S.g600, textDecoration: 'underline', textUnderlineOffset: 3, cursor: 'pointer' }}>
+                                        ログアウト
+                                    </button>
+                                </div>
+                            ) : (
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+                                    <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                                        <p style={{ margin: 0, fontSize: 18, fontWeight: 700, lineHeight: 1.4, color: S.g900 }}>ログインして、モンゴル旅行の準備を始めましょう</p>
+                                        <p style={{ margin: 0, fontSize: 13, color: S.g600 }}>予約履歴やお気に入りのツアーをまとめて確認できます</p>
+                                    </div>
+                                    <div style={{ display: 'flex', gap: 8 }}>
+                                        <a href="/login" onClick={(e) => { e.preventDefault(); go('/login'); }} style={{ ...boxBtn, background: S.brand700, color: S.white }}>ログイン</a>
+                                        <a href="/login" onClick={(e) => { e.preventDefault(); go('/login'); }} style={{ ...boxBtn, background: S.g100, color: S.g900 }}>新規会員登録</a>
+                                    </div>
+                                </div>
+                            )}
+                            <nav aria-label="わたしの旅" style={{ marginTop: 16, display: 'flex', borderRadius: 12, background: S.g50 }}>
+                                {MY_TRIP.map((m) => (
+                                    <a
+                                        key={m.path}
+                                        href={m.path}
+                                        onClick={(e) => { e.preventDefault(); go(logged ? m.path : '/login'); }}
+                                        style={{ flex: '1 1 0', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, padding: '14px 0', color: S.g900, fontSize: 12, textDecoration: 'none' }}
+                                    >
+                                        <SIcon d={m.icon} size={22} />
+                                        {m.label}
+                                    </a>
+                                ))}
+                            </nav>
+                        </section>
+
+                        <section aria-label="メニュー一覧" style={{ paddingTop: 28 }}>
+                            <p style={sectionLabel}>MENU</p>
+                            <div style={{ margin: '0 20px', display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 1, background: S.g200, border: `1px solid ${S.g200}`, borderRadius: 14, overflow: 'hidden' }}>
+                                {MENU_GRID.map((m) => (
+                                    <div key={m.path} style={{ background: S.white }}>
+                                        <a
+                                            href={m.path}
+                                            onClick={(e) => { e.preventDefault(); go(m.path); }}
+                                            style={{ position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 8, height: 88, color: S.g900, fontSize: 13, fontWeight: 700, textDecoration: 'none' }}
+                                        >
+                                            <SIcon d={m.icon} size={26} width={1.5} />
+                                            {m.label}
+                                            {m.tag && <span style={{ position: 'absolute', right: 8, top: 8, fontSize: 10, fontWeight: 700, color: S.g600 }}>{m.tag}</span>}
+                                            {m.dot && <span aria-label="お知らせ" style={{ position: 'absolute', right: 12, top: 10, width: 6, height: 6, borderRadius: 9999, background: S.brand500 }} />}
+                                        </a>
+                                    </div>
+                                ))}
+                            </div>
+                        </section>
+
+                        <section aria-label="サポート" style={{ paddingTop: 28 }}>
+                            <p style={sectionLabel}>SUPPORT</p>
+                            <div style={{ display: 'flex', flexDirection: 'column' }}>
+                                {([['通知', SI.bell, logged ? '/mypage/notifications' : '/login', logged ? unreadCount : 0], ['よくある質問', SI.faq, '/faq', 0], ['お問い合わせ', SI.mail, '/contact', 0]] as const).map(([label, icon, to, badge]) => (
+                                    <a key={label} href={to} onClick={(e) => { e.preventDefault(); go(to); }} style={{ display: 'flex', alignItems: 'center', gap: 14, minHeight: 52, padding: '0 20px', color: S.g900, fontSize: 15, textDecoration: 'none' }}>
+                                        <span style={{ display: 'flex', color: S.g700 }}><SIcon d={icon} size={22} /></span>
+                                        <span style={{ flex: '1 1 auto' }}>{label}</span>
+                                        {badge > 0 && (
+                                            <span style={{ minWidth: 20, height: 20, padding: '0 6px', boxSizing: 'border-box', borderRadius: 9999, background: S.g900, color: S.white, fontSize: 11, fontWeight: 700, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
+                                                {badge > 99 ? '99+' : badge}
+                                            </span>
+                                        )}
+                                        <span style={{ display: 'flex', color: S.g500 }}><SIcon d={SI.chevronRight} size={18} width={1.8} /></span>
+                                    </a>
+                                ))}
+                            </div>
+                        </section>
+
+                        <section aria-label="お問い合わせ" style={{ margin: '24px 20px 0' }}>
+                            <div style={{ display: 'flex', gap: 10 }}>
+                                {[
+                                    { img: steppeImg, alt: '草原の風景', title: 'CONTACT US', body: 'ご予約・ご相談は\nLINEでかんたんに', cta: 'LINEで相談', href: LINE_URL },
+                                    { img: desertImg, alt: 'ミニ砂漠の風景', title: 'オーダーメイド旅行', body: 'モンゴル旅行の手配、\nまだ自分でしていますか？', cta: 'プランを見る', href: '/custom-estimate' },
+                                ].map((c) => {
+                                    const ext = c.href.startsWith('http');
+                                    return (
+                                        <div key={c.title} style={{ position: 'relative', flex: '1 1 0', minWidth: 0, height: 176, borderRadius: 12, overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center' }}>
+                                            <img src={c.img} alt={c.alt} loading="lazy" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+                                            <span style={{ position: 'absolute', inset: 0, background: 'rgba(23,23,26,0.48)' }} />
+                                            <div style={{ position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, padding: '14px 10px', color: S.white }}>
+                                                <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700, color: S.white, whiteSpace: 'nowrap' }}>{c.title}</h3>
+                                                <p style={{ margin: 0, fontSize: 11, lineHeight: 1.5, color: 'rgba(255,255,255,0.92)', whiteSpace: 'pre-line' }}>{c.body}</p>
+                                                <a
+                                                    href={c.href}
+                                                    target={ext ? '_blank' : undefined}
+                                                    rel={ext ? 'noopener noreferrer' : undefined}
+                                                    onClick={ext ? undefined : (e) => { e.preventDefault(); go(c.href); }}
+                                                    style={{ marginTop: 6, display: 'inline-flex', alignItems: 'center', gap: 5, height: 32, padding: '0 10px', border: '1px solid rgba(255,255,255,0.85)', borderRadius: 6, color: S.white, fontSize: 12, fontWeight: 700, textDecoration: 'none', whiteSpace: 'nowrap' }}
+                                                >
+                                                    {ext && <SIcon d={SI.line} size={14} width={2} />}
+                                                    {c.cta}
+                                                    {!ext && <SIcon d={SI.arrowRight} size={12} width={2.2} />}
+                                                </a>
+                                            </div>
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        </section>
+
+                        <a href={LINE_URL} target="_blank" rel="noopener noreferrer" style={{ margin: '16px 20px 32px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 44, color: S.g700, fontSize: 13, textDecoration: 'none' }}>
+                            <SIcon d={SI.line} size={18} width={1.8} />
+                            <strong style={{ color: S.g900 }}>LINE公式アカウント</strong>からお問い合わせ
+                            <SIcon d={SI.chevronRight} size={14} width={2} />
+                        </a>
                     </div>
                 )}
             </div>
         </MobileShellContext.Provider>
     );
 }
+
+const footLink = { display: 'inline-flex', alignItems: 'center', minHeight: 36, color: S.g700, fontSize: 13, textDecoration: 'none' } as const;
+const infoHead = { margin: '0 0 2px', display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 700, color: S.g900 } as const;
+const sectionLabel = { margin: '0 0 10px', padding: '0 20px', fontSize: 12, fontWeight: 700, letterSpacing: '0.04em', color: S.g600 } as const;
+const boxBtn = { flex: '1 1 0', display: 'flex', alignItems: 'center', justifyContent: 'center', height: 44, borderRadius: 8, fontSize: 15, fontWeight: 700, textDecoration: 'none' } as const;

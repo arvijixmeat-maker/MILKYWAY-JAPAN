@@ -345,6 +345,15 @@ app.get('/', requireAdmin, async (c) => {
         migrationResults.push(`Skipped products.faqs: ${e.message}`);
     }
 
+    // Products: per-product 注意事項 / 유의사항 (JSON { sections: [{ title, body, highlight?, stayTable? }], closing? }).
+    // NULL = the tour detail shows the default notices.
+    try {
+        await c.env.DB.prepare('ALTER TABLE products ADD COLUMN notices TEXT').run();
+        migrationResults.push('Added products.notices');
+    } catch (e: any) {
+        migrationResults.push(`Skipped products.notices: ${e.message}`);
+    }
+
     // Products: trip type shown as a filter on the PC tour list.
     // 'full' = 풀패키지 (4つ星ホテル＋デラックスゲル), 'value' = 실속형 (3つ星ホテル＋スタンダードゲル), NULL = 미지정.
     try {

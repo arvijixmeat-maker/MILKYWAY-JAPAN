@@ -2,23 +2,16 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEven
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import logoSquare from '../../assets/new_logo_2026.png';
+import searchBanner from '../../assets/common/search-horse.jpg';
 import { api } from '../../lib/api';
 import { useWishlist } from '../../hooks/useWishlist';
 import { useProductCategories } from '../../hooks/useProductCategories';
+import { useNotification } from '../../contexts/NotificationContext';
+import { useMe } from '../mypage-desktop/useMyPageData';
 import { MW, MW_FONT_EN, isUsableImage, yen } from '../desktop-primitives/mwTokens';
+import { MAIN_NAV, PROMO_NAV, REC_KEYWORDS, S, S_FONT, SHELL_CSS, SI, TICKER_WORDS } from '../common-shell/seed';
+import { SIcon } from '../common-shell/ShellIcons';
 
-const NAV_ITEMS: { id: string; label: string; path: string; match: (p: string) => boolean }[] = [
-    { id: 'home', label: 'ホーム', path: '/', match: (p) => p === '/' },
-    { id: 'tours', label: 'ツアー商品', path: '/products', match: (p) => p === '/products' || p.startsWith('/category/') || p.startsWith('/products/') },
-    { id: 'mates', label: '同行者募集', path: '/travel-mates', match: (p) => p.startsWith('/travel-mates') },
-    { id: 'reviews', label: 'レビュー', path: '/reviews', match: (p) => p.startsWith('/reviews') },
-    { id: 'magazine', label: '旅マガジン', path: '/travel-guide', match: (p) => p.startsWith('/travel-guide') },
-    { id: 'quote', label: 'お見積もり', path: '/custom-estimate', match: (p) => p.startsWith('/custom-estimate') || p.startsWith('/estimate') },
-    { id: 'promo', label: '旅行企画展', path: '/promotions', match: (p) => p.startsWith('/promotions') },
-];
-
-const HOT_WORDS = ['ゴビ砂漠', '乗馬', '星空', '温泉'];
-const POPULAR_WORDS = [...HOT_WORDS, 'ラクダ', 'ゲル'];
 const RECENT_KEY = 'mw_recent_searches';
 
 interface SearchProduct {
@@ -57,33 +50,45 @@ const writeRecent = (list: string[]) => {
 
 const tokens = (q: string) => q.split(/[\s\u3000]+/).filter(Boolean);
 
+const ROW: CSSProperties = { maxWidth: 1120, margin: '0 auto', paddingLeft: 32, paddingRight: 32, boxSizing: 'border-box' };
+
+/** PC site header (Claude Design 「홈·공통」): logo, search, keyword ticker, account icons, then the sticky nav row. */
 export function DesktopHeader() {
     const navigate = useNavigate();
     const location = useLocation();
+    const path = location.pathname;
     const wishlist = useWishlist();
+    const { unreadCount } = useNotification();
+    const { data: me } = useMe();
     const inputRef = useRef<HTMLInputElement>(null);
-    const blurTimer = useRef<number | undefined>(undefined);
+    const boxRef = useRef<HTMLFormElement>(null);
 
     const [text, setText] = useState('');
-    const [focused, setFocused] = useState(false);
+    const [open, setOpen] = useState(false);
+    const [tab, setTab] = useState<'rec' | 'recent'>('rec');
     const [recent, setRecent] = useState<string[]>(readRecent);
-    const [hotIdx, setHotIdx] = useState(0);
     const [menuOpen, setMenuOpen] = useState(false);
 
-    useEffect(() => {
-        const t = window.setInterval(() => setHotIdx((i) => i + 1), 3000);
-        return () => window.clearInterval(t);
-    }, []);
-
-    // Close the full menu whenever the route changes.
+    // Close the full menu and the search panel whenever the route changes.
     useEffect(() => {
         setMenuOpen(false);
-    }, [location.pathname]);
+        setOpen(false);
+    }, [path]);
+
+    // Clicking anywhere outside the search box closes its panel.
+    useEffect(() => {
+        if (!open) return;
+        const onDown = (e: PointerEvent) => {
+            if (boxRef.current && !boxRef.current.contains(e.target as Node)) setOpen(false);
+        };
+        document.addEventListener('pointerdown', onDown);
+        return () => document.removeEventListener('pointerdown', onDown);
+    }, [open]);
 
     // Search suggestions only load once the user opens the search box.
     const { data: products = [] } = useQuery<SearchProduct[]>({
         queryKey: ['headerSearch', 'products'],
-        enabled: focused,
+        enabled: open,
         staleTime: 1000 * 60 * 5,
         queryFn: async () => {
             const data = await api.products.list();
@@ -104,7 +109,7 @@ export function DesktopHeader() {
 
     const { data: magazines = [] } = useQuery<SearchMagazine[]>({
         queryKey: ['headerSearch', 'magazines'],
-        enabled: focused,
+        enabled: open,
         staleTime: 1000 * 60 * 5,
         queryFn: async () => {
             const data = await api.magazines.list();
@@ -136,7 +141,7 @@ export function DesktopHeader() {
     );
 
     const closeSearch = () => {
-        setFocused(false);
+        setOpen(false);
         inputRef.current?.blur();
     };
 
@@ -153,41 +158,35 @@ export function DesktopHeader() {
 
     const onSubmit = (e: FormEvent) => {
         e.preventDefault();
-        search(text);
+        if (q) search(q);
+        else inputRef.current?.focus();
     };
 
     const onConsult = () => {
         if (typeof window.openChannelTalk === 'function') window.openChannelTalk();
-        else navigate('/custom-estimate');
+        else navigate('/contact');
     };
 
-    const go = (path: string) => {
+    const go = (to: string) => {
         setMenuOpen(false);
-        navigate(path);
+        navigate(to);
     };
-
-    const hot = HOT_WORDS[hotIdx % HOT_WORDS.length];
-    const showIdle = focused && !q;
-    const showResults = focused && !!q;
 
     const menu: { en: string; title: string; items: { label: string; onClick: () => void }[] }[] = [
         {
             en: 'TOURS',
-            title: 'ツアー商品',
-            items: [
-                { label: 'ツアー一覧', onClick: () => go('/products') },
-                ...categories.map((c) => ({ label: c.name, onClick: () => go(`/category/${c.id}`) })),
-            ],
+            title: 'ツアー・旅行商品',
+            items: [{ label: 'ツアー一覧', onClick: () => go('/products') }, ...categories.map((c) => ({ label: c.name, onClick: () => go(`/category/${c.id}`) }))],
         },
         {
             en: 'GUIDE',
             title: '旅の情報',
             items: [
-                { label: '旅行企画展', onClick: () => go('/promotions') },
-                { label: '旅マガジン', onClick: () => go('/travel-guide') },
-                { label: 'お客様のレビュー', onClick: () => go('/reviews') },
-                { label: '同行者募集', onClick: () => go('/travel-mates') },
-                { label: '会社案内', onClick: () => go('/about') },
+                { label: '特集', onClick: () => go('/promotions') },
+                { label: '旅行ガイド', onClick: () => go('/travel-guide') },
+                { label: '口コミ', onClick: () => go('/reviews') },
+                { label: '旅仲間募集', onClick: () => go('/travel-mates') },
+                { label: '会社概要', onClick: () => go('/about') },
             ],
         },
         {
@@ -195,323 +194,258 @@ export function DesktopHeader() {
             title: 'サポート',
             items: [
                 { label: 'お見積もり', onClick: () => go('/custom-estimate') },
-                { label: 'ご予約状況の確認', onClick: () => go('/mypage/reservations') },
-                { label: 'よくある質問 (FAQ)', onClick: () => go('/faq') },
+                { label: '予約履歴の確認', onClick: () => go('/mypage/reservations') },
+                { label: 'よくある質問', onClick: () => go('/faq') },
                 { label: 'お問い合わせ', onClick: () => { setMenuOpen(false); onConsult(); } },
             ],
         },
     ];
 
-    return (
-        <>
-            <div style={{ background: '#fff' }}>
-                {/* Utility row */}
-                <div style={{ maxWidth: 1200, margin: '0 auto', padding: '10px 24px 0', display: 'flex', justifyContent: 'space-between', gap: 16, fontSize: 12, color: MW.mute }}>
-                    <span style={{ color: MW.mintDeep, fontWeight: 700 }}>日本語完全対応・現地旅行社</span>
-                    <div style={{ display: 'flex', gap: 16 }}>
-                        <HoverLink onClick={() => navigate('/login')}>ログイン</HoverLink>
-                        <HoverLink onClick={() => navigate('/login')}>新規登録</HoverLink>
-                        <HoverLink onClick={() => navigate('/faq')}>お客様センター</HoverLink>
-                    </div>
-                </div>
+    const ticker = [...TICKER_WORDS, TICKER_WORDS[0]];
+    const recentOn = tab === 'recent';
 
-                {/* Logo + search + account icons */}
-                <div style={{ maxWidth: 1200, margin: '0 auto', padding: '14px 24px 18px', display: 'flex', alignItems: 'center', gap: 24 }}>
+    return (
+        <div style={{ fontFamily: S_FONT, color: S.g900 }}>
+            <style>{SHELL_CSS}</style>
+            <div style={{ background: S.white }}>
+                <div style={{ ...ROW, minHeight: 84, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '12px 24px' }}>
                     <a
                         href="/"
                         onClick={(e) => { e.preventDefault(); navigate('/'); }}
-                        style={{ display: 'flex', alignItems: 'center', gap: 10, color: MW.navy, flexShrink: 0, textDecoration: 'none' }}
+                        style={{ display: 'flex', alignItems: 'center', gap: 10, color: S.g900, flexShrink: 0, textDecoration: 'none' }}
                     >
                         <img src={logoSquare} alt="Milkyway Japan" width={44} height={44} style={{ width: 44, height: 44, objectFit: 'contain' }} />
-                        <span style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.2 }}>
-                            <span style={{ fontFamily: MW_FONT_EN, fontWeight: 700, fontSize: 19, letterSpacing: '-0.01em' }}>
+                        <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                            <span style={{ fontFamily: MW_FONT_EN, fontWeight: 700, fontSize: 19, lineHeight: 1.2, letterSpacing: '-0.01em', color: MW.navy }}>
                                 Milkyway<span style={{ color: MW.mint }}> Japan</span>
                             </span>
-                            <span style={{ fontSize: 11, color: MW.mute }}>モンゴル旅行・モンゴルツアー専門</span>
+                            <span style={{ fontSize: 12, color: S.g600 }}>モンゴル旅行・モンゴルツアー専門</span>
                         </span>
                     </a>
 
-                    <div style={{ position: 'relative', flex: '1 1 240px', maxWidth: 440, minWidth: 180 }}>
-                        <form
-                            onSubmit={onSubmit}
-                            role="search"
-                            style={{
-                                display: 'flex',
-                                alignItems: 'center',
-                                height: 52,
-                                padding: '0 8px 0 22px',
-                                border: `2px solid ${focused ? MW.mint : MW.navy}`,
-                                borderRadius: 999,
-                                boxSizing: 'border-box',
-                                background: '#fff',
-                                transition: 'border-color .15s',
-                            }}
-                        >
+                    <form ref={boxRef} role="search" onSubmit={onSubmit} style={{ position: 'relative', flex: '1 1 280px', maxWidth: 400 }}>
+                        <label style={{ display: 'flex', alignItems: 'center', gap: 10, height: 46, padding: '0 6px 0 20px', borderRadius: 9999, background: S.g100 }}>
+                            <span className="sr-only">ツアーを検索</span>
                             <input
                                 ref={inputRef}
+                                type="search"
                                 value={text}
-                                onChange={(e) => setText(e.target.value)}
-                                onFocus={() => { window.clearTimeout(blurTimer.current); setFocused(true); }}
-                                onBlur={() => { blurTimer.current = window.setTimeout(() => setFocused(false), 150); }}
+                                onChange={(e) => { setText(e.target.value); setOpen(true); }}
+                                onFocus={() => setOpen(true)}
+                                onClick={() => setOpen(true)}
                                 onKeyDown={(e) => { if (e.key === 'Escape') closeSearch(); }}
-                                placeholder="ゴビ砂漠、乗馬、星空ツアーを検索"
-                                aria-label="ツアー検索"
+                                aria-expanded={open}
+                                aria-controls="sh-search-panel"
+                                placeholder="冬の天の川ツアー、予約受付中です"
                                 autoComplete="off"
-                                style={{ flex: 1, minWidth: 0, border: 0, outline: 'none', fontSize: 15, fontFamily: 'inherit', color: MW.navy, background: 'transparent' }}
+                                style={{ flex: '1 1 auto', minWidth: 0, border: 'none', outline: 'none', background: 'transparent', fontFamily: 'inherit', fontSize: 15, color: S.g900, padding: 0, boxShadow: 'none' }}
                             />
-                            {text && (
-                                <button
-                                    type="button"
-                                    onMouseDown={(e) => { e.preventDefault(); setText(''); inputRef.current?.focus(); }}
-                                    aria-label="クリア"
-                                    style={{ width: 32, height: 32, border: 0, borderRadius: '50%', background: MW.chip, color: MW.mute, fontSize: 14, cursor: 'pointer', flexShrink: 0, marginRight: 2 }}
-                                >
-                                    ×
-                                </button>
-                            )}
-                            <button
-                                type="submit"
-                                aria-label="検索"
-                                style={{ width: 40, height: 40, border: 0, borderRadius: '50%', background: 'transparent', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}
-                            >
-                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke={MW.navy} strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
-                                    <circle cx="11" cy="11" r="6.5" />
-                                    <path d="M16 16l4.5 4.5" />
-                                </svg>
+                            <button type="submit" aria-label="検索" style={{ width: 40, height: 40, border: 'none', background: 'transparent', color: S.g900, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', padding: 0 }}>
+                                <SIcon d={SI.search} size={22} width={1.8} />
                             </button>
-                        </form>
+                        </label>
 
-                        {focused && (
+                        {open && (
                             <div
-                                onMouseDown={(e) => e.preventDefault()}
-                                style={{
-                                    position: 'absolute',
-                                    left: 0,
-                                    right: 0,
-                                    top: 'calc(100% + 8px)',
-                                    zIndex: 60,
-                                    background: '#fff',
-                                    border: `1px solid ${MW.line}`,
-                                    borderRadius: 20,
-                                    boxShadow: '0 18px 40px rgba(10,31,46,0.14)',
-                                    padding: 18,
-                                    display: 'flex',
-                                    flexDirection: 'column',
-                                    gap: 16,
-                                    maxHeight: '70vh',
-                                    overflowY: 'auto',
-                                }}
+                                id="sh-search-panel"
+                                style={{ position: 'absolute', left: -8, top: 54, zIndex: 60, width: 560, maxWidth: 'calc(100vw - 32px)', background: S.white, border: `1px solid ${S.g200}`, borderRadius: 12, boxShadow: '0 8px 24px rgba(0,0,0,0.12)', overflow: 'hidden' }}
                             >
-                                {showIdle && (
+                                {!q ? (
                                     <>
-                                        {recent.length > 0 && (
-                                            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                                                    <span style={dropLabel}>最近の検索</span>
+                                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 24px', borderBottom: `1px solid ${S.g200}` }}>
+                                            <div role="tablist" style={{ display: 'flex', gap: 24 }}>
+                                                {([['rec', 'おすすめキーワード'], ['recent', '最近の検索']] as const).map(([k, label]) => {
+                                                    const on = tab === k;
+                                                    return (
+                                                        <button
+                                                            key={k}
+                                                            type="button"
+                                                            role="tab"
+                                                            aria-selected={on}
+                                                            onClick={() => setTab(k)}
+                                                            style={{ height: 52, padding: '0 4px', border: 'none', borderBottom: `2px solid ${on ? S.g900 : 'transparent'}`, background: 'transparent', color: on ? S.g900 : S.g600, fontFamily: 'inherit', fontSize: 15, fontWeight: 700, cursor: 'pointer' }}
+                                                        >
+                                                            {label}
+                                                        </button>
+                                                    );
+                                                })}
+                                            </div>
+                                            <button type="button" aria-label="検索パネルを閉じる" onClick={closeSearch} style={{ width: 44, height: 44, marginRight: -12, border: 'none', background: 'transparent', color: S.g600, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', padding: 0 }}>
+                                                <SIcon d={SI.close} size={20} width={1.8} />
+                                            </button>
+                                        </div>
+                                        <div style={{ padding: 24 }}>
+                                            {!recentOn && (
+                                                <>
+                                                    <p style={{ margin: '0 0 12px', fontSize: 16, fontWeight: 700, color: S.g900 }}>今が旬のモンゴル旅行</p>
+                                                    <ol style={{ margin: 0, padding: 0, listStyle: 'none', display: 'grid', gridTemplateRows: 'repeat(4, auto)', gridAutoFlow: 'column', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', columnGap: 24 }}>
+                                                        {REC_KEYWORDS.map((w, i) => (
+                                                            <li key={w}>
+                                                                <button type="button" onClick={() => search(w)} className="sh-link" style={kwBtn}>
+                                                                    <span style={{ width: 14, fontSize: 15, fontWeight: 700, color: S.g900 }}>{i + 1}</span>
+                                                                    {w}
+                                                                </button>
+                                                            </li>
+                                                        ))}
+                                                    </ol>
+                                                </>
+                                            )}
+                                            {recentOn && recent.length === 0 && (
+                                                <p style={{ margin: 0, padding: '40px 0', textAlign: 'center', fontSize: 15, color: S.g600 }}>最近の検索履歴はありません</p>
+                                            )}
+                                            {recentOn && recent.length > 0 && (
+                                                <div style={{ display: 'flex', flexDirection: 'column' }}>
+                                                    {recent.map((w) => (
+                                                        <button key={w} type="button" onClick={() => search(w)} className="sh-link" style={kwBtn}>
+                                                            <SIcon d={SI.history} size={18} style={{ color: S.g500 }} />
+                                                            {w}
+                                                        </button>
+                                                    ))}
                                                     <button
                                                         type="button"
                                                         onClick={() => { setRecent([]); writeRecent([]); }}
-                                                        style={{ border: 0, background: 'transparent', fontSize: 12, color: MW.mute, cursor: 'pointer', fontFamily: 'inherit' }}
+                                                        style={{ alignSelf: 'flex-end', minHeight: 40, border: 0, background: 'transparent', fontFamily: 'inherit', fontSize: 13, color: S.g600, cursor: 'pointer' }}
                                                     >
                                                         すべて削除
                                                     </button>
                                                 </div>
-                                                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-                                                    {recent.map((k) => (
-                                                        <button
-                                                            key={k}
-                                                            type="button"
-                                                            onClick={() => search(k)}
-                                                            style={{ height: 34, padding: '0 14px', borderRadius: 999, border: `1px solid ${MW.line}`, background: '#fff', fontSize: 13, color: MW.navy, cursor: 'pointer', fontFamily: 'inherit' }}
-                                                        >
-                                                            {k}
-                                                        </button>
-                                                    ))}
-                                                </div>
-                                            </div>
-                                        )}
-                                        <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                                            <span style={{ ...dropLabel, marginBottom: 4 }}>人気の検索ワード</span>
-                                            {POPULAR_WORDS.map((k, i) => (
-                                                <HoverButton key={k} onClick={() => search(k)} style={{ display: 'flex', alignItems: 'center', gap: 12, height: 40, padding: '0 10px', borderRadius: 10, fontSize: 14, color: MW.navy }}>
-                                                    <span style={{ width: 20, fontFamily: MW_FONT_EN, fontSize: 12, fontWeight: 700, color: MW.mintDeep }}>{i + 1}</span>
-                                                    {k}
-                                                </HoverButton>
-                                            ))}
+                                            )}
+                                            <a
+                                                href="/category/horse-riding-tour"
+                                                onClick={(e) => { e.preventDefault(); closeSearch(); navigate('/category/horse-riding-tour'); }}
+                                                style={{ position: 'relative', display: 'block', marginTop: 20, height: 96, borderRadius: 12, overflow: 'hidden', textDecoration: 'none' }}
+                                            >
+                                                <img src={searchBanner} alt="草原を馬で駆ける旅行者たち" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+                                                <span style={{ position: 'absolute', inset: 0, background: 'linear-gradient(90deg, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0.2) 55%, rgba(0,0,0,0) 80%)' }} />
+                                                <span style={{ position: 'absolute', left: 20, top: 0, bottom: 0, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 4, color: S.white }}>
+                                                    <span style={{ fontSize: 12, color: 'rgba(255,255,255,0.9)' }}>草原を駆ける旅</span>
+                                                    <span style={{ fontSize: 18, fontWeight: 700 }}>モンゴル乗馬ツアー</span>
+                                                    <span style={{ fontSize: 13, color: 'rgba(255,255,255,0.9)' }}>大草原を馬で駆け抜ける旅</span>
+                                                </span>
+                                            </a>
                                         </div>
                                     </>
-                                )}
-
-                                {showResults && (
-                                    <>
+                                ) : (
+                                    <div style={{ padding: '16px 16px 20px', display: 'flex', flexDirection: 'column', gap: 14, maxHeight: '70vh', overflowY: 'auto' }}>
                                         {hitTours.length > 0 && (
-                                            <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                                                <span style={{ ...dropLabel, marginBottom: 4 }}>ツアー</span>
+                                            <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                                                <span style={dropLabel}>ツアー</span>
                                                 {hitTours.map((t) => (
-                                                    <HoverButton
-                                                        key={t.id}
-                                                        onClick={() => { closeSearch(); navigate(`/products/${t.id}`); }}
-                                                        style={{ display: 'flex', alignItems: 'center', gap: 12, padding: 8, borderRadius: 12 }}
-                                                    >
-                                                        <span
-                                                            style={{
-                                                                width: 48,
-                                                                height: 48,
-                                                                borderRadius: 10,
-                                                                flexShrink: 0,
-                                                                background: isUsableImage(t.image) ? `center/cover url(${t.image})` : MW.mintTint,
-                                                            }}
-                                                        />
+                                                    <HoverButton key={t.id} onClick={() => { closeSearch(); navigate(`/products/${t.id}`); }} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: 8, borderRadius: 10 }}>
+                                                        <span style={{ width: 48, height: 48, borderRadius: 8, flexShrink: 0, background: isUsableImage(t.image) ? `center/cover url(${t.image})` : S.g100 }} />
                                                         <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
-                                                            <span style={{ fontSize: 14, fontWeight: 700, color: MW.navy, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                                                            <span style={{ fontSize: 14, fontWeight: 700, color: S.g900, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                                                                 {t.duration ? `[${t.duration}] ` : ''}{t.name}
                                                             </span>
-                                                            <span style={{ fontSize: 12, color: MW.mute }}>{t.category}</span>
+                                                            <span style={{ fontSize: 12, color: S.g600 }}>{t.category}</span>
                                                         </span>
-                                                        <span style={{ fontSize: 14, fontWeight: 900, color: MW.navy, flexShrink: 0 }}>{yen(t.price)}〜</span>
+                                                        <span style={{ fontSize: 14, fontWeight: 700, color: S.g900, flexShrink: 0 }}>{yen(t.price)}〜</span>
                                                     </HoverButton>
                                                 ))}
                                             </div>
                                         )}
                                         {hitArticles.length > 0 && (
-                                            <div style={{ display: 'flex', flexDirection: 'column', gap: 4, paddingTop: 12, borderTop: `1px solid ${MW.line}` }}>
-                                                <span style={{ ...dropLabel, marginBottom: 4 }}>旅マガジン</span>
+                                            <div style={{ display: 'flex', flexDirection: 'column', gap: 2, paddingTop: 12, borderTop: `1px solid ${S.g200}` }}>
+                                                <span style={dropLabel}>旅行ガイド</span>
                                                 {hitArticles.map((m) => (
-                                                    <HoverButton
-                                                        key={m.id}
-                                                        onClick={() => { closeSearch(); navigate(`/travel-guide/${m.id}`); }}
-                                                        style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 10px', borderRadius: 10, fontSize: 13, color: MW.navy }}
-                                                    >
-                                                        {m.category && (
-                                                            <span style={{ fontSize: 11, fontWeight: 700, color: MW.mintDeep, background: MW.mintTint, padding: '2px 8px', borderRadius: 999, flexShrink: 0 }}>{m.category}</span>
-                                                        )}
+                                                    <HoverButton key={m.id} onClick={() => { closeSearch(); navigate(`/travel-guide/${m.id}`); }} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 10px', borderRadius: 10, fontSize: 14, color: S.g900 }}>
+                                                        {m.category && <span style={{ fontSize: 11, fontWeight: 700, color: S.brand700, background: S.brand50, padding: '2px 8px', borderRadius: 999, flexShrink: 0 }}>{m.category}</span>}
                                                         <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{m.title}</span>
                                                     </HoverButton>
                                                 ))}
                                             </div>
                                         )}
                                         {hitTours.length === 0 && hitArticles.length === 0 && (
-                                            <p style={{ margin: 0, padding: '8px 10px', fontSize: 14, color: MW.mute }}>「{q}」に一致する候補はありません。</p>
+                                            <p style={{ margin: 0, padding: '8px 10px', fontSize: 14, color: S.g600 }}>「{q}」に一致する候補はありません。</p>
                                         )}
                                         <button
                                             type="button"
                                             onClick={() => search(q)}
-                                            style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: 48, padding: '0 16px', border: 0, borderRadius: 12, background: MW.mintBg, fontSize: 14, fontWeight: 700, color: MW.mintDeep, cursor: 'pointer', fontFamily: 'inherit' }}
+                                            style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: 48, padding: '0 16px', border: 0, borderRadius: 10, background: S.g100, fontFamily: 'inherit', fontSize: 14, fontWeight: 700, color: S.g900, cursor: 'pointer' }}
                                         >
-                                            「{q}」でツアーを検索<span>→</span>
+                                            「{q}」でツアーを検索
+                                            <SIcon d={SI.arrowRight} size={16} width={2} />
                                         </button>
-                                    </>
+                                    </div>
                                 )}
                             </div>
                         )}
+                    </form>
+
+                    <div className="mw-hide-narrow" style={{ flex: '0 1 200px', minWidth: 0, display: 'flex', alignItems: 'center', gap: 14 }}>
+                        <span style={{ fontSize: 13, color: S.g600, whiteSpace: 'nowrap' }}>おすすめキーワード</span>
+                        <button
+                            type="button"
+                            aria-label="おすすめキーワードを見る"
+                            onClick={() => { setTab('rec'); setOpen(true); inputRef.current?.focus(); }}
+                            style={{ flex: '1 1 auto', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, height: 44, border: 0, background: 'transparent', padding: 0, fontFamily: 'inherit', cursor: 'pointer' }}
+                        >
+                            <span style={{ display: 'block', height: 24, overflow: 'hidden' }}>
+                                <span className="sh-kw-track" style={{ display: 'flex', flexDirection: 'column' }}>
+                                    {ticker.map((w, i) => (
+                                        <span key={i} style={{ display: 'flex', alignItems: 'center', gap: 8, height: 24 }}>
+                                            <span style={{ fontSize: 14, fontWeight: 700, color: S.brand700 }}>{i % TICKER_WORDS.length === 0 ? 'HOT' : i + 1}</span>
+                                            <span style={{ fontSize: 14, color: S.g900, whiteSpace: 'nowrap' }}>{w}</span>
+                                        </span>
+                                    ))}
+                                </span>
+                            </span>
+                            <SIcon d={SI.chevronDown} size={18} width={1.8} style={{ color: S.g500 }} />
+                        </button>
                     </div>
 
-                    <button
-                        type="button"
-                        onClick={() => search(hot)}
-                        className="mw-hide-narrow"
-                        style={{ display: 'flex', alignItems: 'center', gap: 8, border: 0, background: 'transparent', cursor: 'pointer', fontFamily: 'inherit', padding: '8px 0', flexShrink: 0, whiteSpace: 'nowrap' }}
-                    >
-                        <span style={{ fontFamily: MW_FONT_EN, fontSize: 10, fontWeight: 700, letterSpacing: '0.04em', color: MW.mintDeep, border: `1.5px solid ${MW.mint}`, borderRadius: 6, padding: '3px 6px' }}>HOT</span>
-                        <span style={{ fontSize: 14, color: MW.ink3 }}>{hot}</span>
-                    </button>
-
-                    <div style={{ marginLeft: 'auto', display: 'flex', gap: 6, flexShrink: 0 }}>
-                        <IconLink label="マイページ" onClick={() => navigate('/mypage')}>
-                            <circle cx="10" cy="8" r="4" />
-                            <path d="M3 20c0-3.9 3.1-6.5 7-6.5" />
-                            <path d="M15 15h6M15 18h6M15 21h6" />
-                        </IconLink>
-                        <IconLink label="予約確認" onClick={() => navigate('/mypage/reservations')}>
-                            <rect x="5" y="3" width="14" height="18" rx="2" />
-                            <path d="M9 8h6M9 12h6M9 16h4" />
-                        </IconLink>
-                        <IconLink label="お気に入り" onClick={() => navigate('/mypage/wishlist')} badge={wishlist.count}>
-                            <path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z" />
-                        </IconLink>
+                    <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 6 }}>
+                        <IconLink label="通知" icon={SI.bell} badge={me ? unreadCount : 0} onClick={() => navigate(me ? '/mypage/notifications' : '/login')} />
+                        <IconLink label="お気に入り" icon={SI.heart} badge={wishlist.count} onClick={() => navigate('/mypage/wishlist')} />
+                        <IconLink label={me ? 'マイページ' : 'ログイン'} icon={SI.user} onClick={() => navigate(me ? '/mypage' : '/login')} />
+                        <IconLink label="予約確認" icon={SI.calendarCheck} onClick={() => navigate('/mypage/reservations')} />
                     </div>
                 </div>
             </div>
 
-            {/* Sticky nav */}
-            <header
-                style={{
-                    position: 'sticky',
-                    top: 0,
-                    zIndex: 50,
-                    background: 'rgba(255,255,255,0.97)',
-                    backdropFilter: 'blur(8px)',
-                    borderTop: `1px solid ${MW.line}`,
-                    borderBottom: `1px solid ${MW.line}`,
-                }}
-            >
-                <div style={{ maxWidth: 1200, margin: '0 auto', padding: '0 24px', display: 'flex', alignItems: 'stretch', height: 56 }}>
-                    <button
-                        type="button"
-                        onClick={() => setMenuOpen((v) => !v)}
-                        aria-expanded={menuOpen}
-                        style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: 12,
-                            padding: '0 clamp(16px,2vw,28px) 0 0',
-                            marginRight: 'clamp(16px,2vw,28px)',
-                            border: 0,
-                            borderRight: `1px solid ${MW.line}`,
-                            background: 'transparent',
-                            cursor: 'pointer',
-                            fontFamily: 'inherit',
-                            fontSize: 15,
-                            fontWeight: 700,
-                            color: MW.navy,
-                            flexShrink: 0,
-                        }}
-                    >
-                        <span style={{ display: 'flex', flexDirection: 'column', gap: 4, width: 18 }}>
-                            <span style={burgerLine} />
-                            <span style={burgerLine} />
-                            <span style={burgerLine} />
-                        </span>
-                        全体メニュー
-                    </button>
-                    <nav style={{ display: 'flex', alignItems: 'stretch', gap: 'clamp(16px,2.2vw,28px)', fontSize: 15, flex: 1, minWidth: 0, overflowX: 'auto', scrollbarWidth: 'none' }}>
-                        {NAV_ITEMS.map((it) => {
-                            const on = it.match(location.pathname);
-                            const promo = it.id === 'promo';
-                            return (
-                                <a
-                                    key={it.id}
-                                    href={it.path}
-                                    onClick={(e) => { e.preventDefault(); navigate(it.path); }}
-                                    aria-current={on ? 'page' : undefined}
-                                    style={{ display: 'flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap', textDecoration: 'none', color: promo && on ? MW.mintDeep : on || promo ? MW.navy : MW.ink3, fontWeight: on || promo ? 700 : 500 }}
-                                >
-                                    {it.label}
-                                    {promo && <span aria-hidden="true" style={{ width: 6, height: 6, borderRadius: '50%', background: MW.mint }} />}
-                                </a>
-                            );
-                        })}
+            {/* Sticky nav row */}
+            <header style={{ position: 'sticky', top: 0, zIndex: 50, background: S.white, borderBottom: `1px solid ${S.g200}` }}>
+                <div style={{ ...ROW, display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '0 32px' }}>
+                    <nav aria-label="メインメニュー" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0 36px' }}>
+                        <button
+                            type="button"
+                            onClick={() => setMenuOpen((v) => !v)}
+                            aria-expanded={menuOpen}
+                            style={{ display: 'inline-flex', alignItems: 'center', gap: 10, height: 56, padding: 0, border: 'none', background: 'transparent', color: S.brand700, fontFamily: 'inherit', fontSize: 16, fontWeight: 700, cursor: 'pointer' }}
+                        >
+                            <SIcon d={menuOpen ? SI.close : SI.menu} size={24} width={2} />
+                            メニュー
+                        </button>
+                        {MAIN_NAV.map((it) => (
+                            <NavLink key={it.path} href={it.path} on={it.match(path)} onClick={() => go(it.path)}>
+                                {it.label}
+                            </NavLink>
+                        ))}
                     </nav>
-                    <a
-                        href="tel:+97695945838"
-                        style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0, paddingLeft: 20, whiteSpace: 'nowrap', fontSize: 14, fontWeight: 700, color: MW.navy, textDecoration: 'none' }}
-                    >
-                        <span style={{ width: 6, height: 6, borderRadius: '50%', background: MW.mint }} />
-                        +976 9594 5838
-                    </a>
+                    <nav aria-label="サブメニュー" style={{ display: 'flex', alignItems: 'center', gap: '0 28px' }}>
+                        <NavLink href={PROMO_NAV.path} on={PROMO_NAV.match(path)} onClick={() => go(PROMO_NAV.path)}>
+                            <SIcon d={SI.gift} size={20} width={1.7} style={{ color: S.brand700 }} />
+                            {PROMO_NAV.label}
+                            <span aria-label="お知らせ" style={{ width: 6, height: 6, borderRadius: 9999, background: S.brand500 }} />
+                        </NavLink>
+                        <NavLink href="/contact" on={path.startsWith('/contact') || path === '/faq'} onClick={() => go('/contact')}>
+                            <SIcon d={SI.headset} size={20} width={1.7} style={{ color: S.brand700 }} />
+                            カスタマーセンター
+                        </NavLink>
+                    </nav>
                 </div>
 
                 {menuOpen && (
-                    <div style={{ position: 'absolute', left: 0, right: 0, top: '100%', background: '#fff', borderBottom: `1px solid ${MW.line}`, boxShadow: '0 20px 40px rgba(10,31,46,0.10)' }}>
-                        <div style={{ maxWidth: 1200, margin: '0 auto', padding: '32px 24px 36px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(200px,1fr))', gap: 32 }}>
+                    <div style={{ position: 'absolute', left: 0, right: 0, top: '100%', background: S.white, borderBottom: `1px solid ${S.g200}`, boxShadow: '0 16px 32px rgba(0,0,0,0.08)' }}>
+                        <div style={{ ...ROW, padding: '32px 32px 36px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(200px,1fr))', gap: 32 }}>
                             {menu.map((g) => (
                                 <div key={g.en} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                                    <span style={{ fontFamily: MW_FONT_EN, fontSize: 11, fontWeight: 600, letterSpacing: '0.06em', color: MW.mintDeep }}>{g.en}</span>
-                                    <span style={{ fontSize: 15, fontWeight: 900, color: MW.navy, marginBottom: 4 }}>{g.title}</span>
+                                    <span style={{ fontSize: 12, fontWeight: 700, letterSpacing: '0.04em', color: S.g600 }}>{g.en}</span>
+                                    <span style={{ fontSize: 16, fontWeight: 700, color: S.g900, marginBottom: 4 }}>{g.title}</span>
                                     {g.items.map((it) => (
-                                        <HoverLink key={it.label} onClick={it.onClick} style={{ fontSize: 14, color: MW.ink3, textAlign: 'left' }} hoverColor={MW.mintDeep}>
+                                        <button key={it.label} type="button" onClick={it.onClick} className="sh-link" style={{ background: 'none', border: 0, padding: 0, cursor: 'pointer', fontFamily: 'inherit', fontSize: 14, color: S.g700, textAlign: 'left' }}>
                                             {it.label}
-                                        </HoverLink>
+                                        </button>
                                     ))}
                                 </div>
                             ))}
@@ -519,32 +453,21 @@ export function DesktopHeader() {
                     </div>
                 )}
             </header>
-        </>
+        </div>
     );
 }
 
-function HoverLink({
-    children,
-    onClick,
-    style,
-    hoverColor = MW.navy,
-}: {
-    children: ReactNode;
-    onClick: () => void;
-    style?: CSSProperties;
-    hoverColor?: string;
-}) {
-    const base = style?.color || MW.mute;
+function NavLink({ href, on, onClick, children }: { href: string; on: boolean; onClick: () => void; children: ReactNode }) {
     return (
-        <button
-            type="button"
-            onClick={onClick}
-            style={{ background: 'none', border: 0, padding: 0, cursor: 'pointer', fontFamily: 'inherit', fontSize: 12, color: base, ...style }}
-            onMouseEnter={(e) => (e.currentTarget.style.color = hoverColor)}
-            onMouseLeave={(e) => (e.currentTarget.style.color = base)}
+        <a
+            href={href}
+            className="sh-gnb"
+            aria-current={on ? 'page' : undefined}
+            onClick={(e) => { e.preventDefault(); onClick(); }}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: 6, height: 56, color: S.g900, fontSize: 16, fontWeight: 700, textDecoration: 'none', boxSizing: 'border-box', whiteSpace: 'nowrap' }}
         >
             {children}
-        </button>
+        </a>
     );
 }
 
@@ -554,7 +477,7 @@ function HoverButton({ children, onClick, style }: { children: ReactNode; onClic
             type="button"
             onClick={onClick}
             style={{ border: 0, background: 'transparent', cursor: 'pointer', textAlign: 'left', fontFamily: 'inherit', ...style }}
-            onMouseEnter={(e) => (e.currentTarget.style.background = MW.mintBg)}
+            onMouseEnter={(e) => (e.currentTarget.style.background = S.g50)}
             onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
         >
             {children}
@@ -562,45 +485,25 @@ function HoverButton({ children, onClick, style }: { children: ReactNode; onClic
     );
 }
 
-function IconLink({ label, onClick, badge = 0, children }: { label: string; onClick: () => void; badge?: number; children: ReactNode }) {
+function IconLink({ label, icon, onClick, badge = 0 }: { label: string; icon: string; onClick: () => void; badge?: number }) {
     return (
         <button
             type="button"
             onClick={onClick}
-            style={{ position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, minWidth: 56, color: MW.navy, fontSize: 11, fontWeight: 500, background: 'none', border: 0, padding: 0, cursor: 'pointer', fontFamily: 'inherit' }}
-            onMouseEnter={(e) => (e.currentTarget.style.color = MW.mintDeep)}
-            onMouseLeave={(e) => (e.currentTarget.style.color = MW.navy)}
+            style={{ position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, minWidth: 56, color: S.g900, fontSize: 12, background: 'none', border: 0, padding: 0, cursor: 'pointer', fontFamily: 'inherit' }}
         >
-            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke={MW.navy} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                {children}
-            </svg>
-            {label}
+            <SIcon d={icon} size={26} width={1.5} />
+            <span>{label}</span>
             {badge > 0 && (
                 <span
-                    style={{
-                        position: 'absolute',
-                        top: -4,
-                        right: 8,
-                        minWidth: 18,
-                        height: 18,
-                        padding: '0 5px',
-                        boxSizing: 'border-box',
-                        borderRadius: 999,
-                        background: MW.mint,
-                        color: MW.navy,
-                        fontSize: 10,
-                        fontWeight: 700,
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                    }}
+                    style={{ position: 'absolute', top: -4, right: 8, minWidth: 18, height: 18, padding: '0 5px', boxSizing: 'border-box', borderRadius: 999, background: S.g900, color: S.white, fontSize: 10, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
                 >
-                    {badge}
+                    {badge > 99 ? '99+' : badge}
                 </span>
             )}
         </button>
     );
 }
 
-const dropLabel: CSSProperties = { fontSize: 12, fontWeight: 700, color: MW.mute };
-const burgerLine: CSSProperties = { height: 2, background: MW.navy, borderRadius: 1 };
+const dropLabel: CSSProperties = { fontSize: 12, fontWeight: 700, color: S.g600, padding: '0 8px 4px' };
+const kwBtn: CSSProperties = { display: 'flex', alignItems: 'center', gap: 14, width: '100%', minHeight: 40, padding: 0, border: 0, background: 'transparent', color: S.g900, fontFamily: 'inherit', fontSize: 15, textAlign: 'left', cursor: 'pointer' };

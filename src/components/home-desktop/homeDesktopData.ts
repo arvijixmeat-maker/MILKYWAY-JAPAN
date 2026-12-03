@@ -12,6 +12,8 @@ export interface HomeReview {
     content: string;
     productName: string;
     productId: string;
+    /** Photos the traveller attached (may be empty). */
+    images: string[];
 }
 
 export interface ReviewStat {
@@ -26,7 +28,20 @@ interface RawReview {
     content?: string;
     product_id?: string;
     product_name?: string;
+    images?: string | string[];
 }
+
+/** The API sends review photos as a JSON string; older rows may hold an array or nothing. */
+const reviewImages = (v: RawReview['images']): string[] => {
+    if (Array.isArray(v)) return v.filter((x) => typeof x === 'string' && !!x);
+    if (typeof v !== 'string' || !v.trim()) return [];
+    try {
+        const arr: unknown = JSON.parse(v);
+        return Array.isArray(arr) ? arr.filter((x): x is string => typeof x === 'string' && !!x) : [];
+    } catch {
+        return v.startsWith('/') || v.startsWith('http') ? [v] : [];
+    }
+};
 
 /** Approved reviews + per-product rating aggregates, shared by the home sections. */
 export function useHomeReviews() {
@@ -42,6 +57,7 @@ export function useHomeReviews() {
                 content: (r.content || '').replace(/\s+/g, ' ').trim(),
                 productName: (r.product_name || 'モンゴルツアー').trim(),
                 productId: r.product_id || '',
+                images: reviewImages(r.images),
             }));
             const stats: Record<string, ReviewStat> = {};
             for (const r of list) {

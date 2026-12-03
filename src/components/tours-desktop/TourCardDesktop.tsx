@@ -2,7 +2,6 @@ import { useNavigate } from 'react-router-dom';
 import { useWishlist } from '../../hooks/useWishlist';
 import { MW, isUsableImage, yen } from '../desktop-primitives/mwTokens';
 import { TypePill } from '../desktop-primitives/TypePill';
-import { FavButton } from '../home-desktop/TourTabsSection.desktop';
 import { discountPct, type HomeProduct, type ReviewStat } from '../home-desktop/homeDesktopData';
 
 interface Props {
@@ -51,5 +50,41 @@ export function TourCardDesktop({ p, stat }: Props) {
                 </span>
             )}
         </a>
+    );
+}
+
+export function FavButton({ on, onToggle, variant = 'solid' }: { on: boolean; onToggle: () => void; variant?: 'solid' | 'ghost' }) {
+    const ghost = variant === 'ghost';
+    return (
+        <button
+            type="button"
+            aria-label={on ? 'お気に入りから削除' : 'お気に入りに追加'}
+            aria-pressed={on}
+            onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                onToggle();
+            }}
+            style={{
+                position: 'absolute',
+                right: 8,
+                top: 8,
+                width: 34,
+                height: 34,
+                borderRadius: '50%',
+                border: 0,
+                background: ghost ? 'transparent' : 'rgba(255,255,255,0.92)',
+                cursor: 'pointer',
+                fontSize: ghost ? 20 : 16,
+                lineHeight: 1,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: on ? MW.red : ghost ? '#fff' : MW.ink3,
+                textShadow: ghost ? '0 1px 4px rgba(0,0,0,0.4)' : undefined,
+            }}
+        >
+            {on ? '♥' : '♡'}
+        </button>
     );
 }

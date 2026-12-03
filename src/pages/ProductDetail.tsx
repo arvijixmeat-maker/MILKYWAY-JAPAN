@@ -73,6 +73,8 @@ export const ProductDetail: React.FC = () => {
                         // PREMIUM / STANDARD badge and the tour's own FAQ (both already returned by /api/products/:id).
                         packageType: data.packageType === 'full' || data.packageType === 'value' ? data.packageType : null,
                         faqs: Array.isArray(data.faqs) ? data.faqs : [],
+                        // The tour's own 注意事項 (null → the default text).
+                        notices: data.notices && Array.isArray(data.notices.sections) ? data.notices : null,
                         description: data.description,
                         status: data.status,
                         viewCount: data.viewCount ?? data.view_count ?? 0,

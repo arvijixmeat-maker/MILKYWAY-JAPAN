@@ -26,7 +26,7 @@ export interface TourDetailViewProps {
 
 // ───────────────────────── sections / tabs ─────────────────────────
 
-export type DetailSectionId = 'td-about' | 'td-detail' | 'td-plan' | 'td-incl' | 'td-rev' | 'td-faq';
+export type DetailSectionId = 'td-about' | 'td-detail' | 'td-plan' | 'td-incl' | 'td-price' | 'td-rev' | 'td-notice' | 'td-faq';
 
 export interface DetailTab {
     id: DetailSectionId;
@@ -115,13 +115,16 @@ export function detailFlags(product: TourProduct): DetailFlags {
 /** Tabs of the sticky row — only sections this tour really has. */
 export function detailTabs(product: TourProduct): DetailTab[] {
     const f = detailFlags(product);
+    const hasPrice = (product.pricingOptions ?? []).some((o) => o && o.people > 0);
     const tabs: (DetailTab | false)[] = [
-        { id: 'td-about', label: '概要' },
+        { id: 'td-about', label: 'ツアー紹介' },
         f.hasDetail && { id: 'td-detail', label: '詳細情報' },
         f.hasItinerary && { id: 'td-plan', label: '日程' },
         f.hasIncluded && { id: 'td-incl', label: '含まれるもの' },
-        { id: 'td-rev', label: 'レビュー' },
-        { id: 'td-faq', label: 'ご注意・FAQ' },
+        hasPrice && { id: 'td-price', label: 'ツアー料金' },
+        { id: 'td-rev', label: '口コミ' },
+        { id: 'td-notice', label: '注意事項' },
+        { id: 'td-faq', label: 'FAQ' },
     ];
     return tabs.filter((t): t is DetailTab => !!t);
 }
@@ -218,13 +221,6 @@ export function tourFacts(product: TourProduct, minPeople: number | undefined, c
     return facts;
 }
 
-/** Whole-percent discount (5%+) of the tour's "from" price against the admin-set original price. */
-export function tourDiscountPct(product: TourProduct): number {
-    if (!product.originalPrice || product.originalPrice <= product.price) return 0;
-    const pct = Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100);
-    return pct >= 5 ? pct : 0;
-}
-
 // ───────────────────────── pricing ─────────────────────────
 
 export interface TourPricing {
@@ -235,6 +231,8 @@ export interface TourPricing {
     canInc: boolean;
     dec: () => void;
     inc: () => void;
+    /** The admin's tier that applies to the chosen headcount (null without tiers). */
+    tier: TourPricingOption | null;
     /** Per-person price of the tier that applies to the chosen headcount. */
     unit: number;
     total: number;
@@ -278,17 +276,12 @@ export function useTourPricing(product: TourProduct): TourPricing {
         canInc,
         dec: () => setPeople(Math.max(min, people - 1)),
         inc: () => setPeople(max === undefined ? people + 1 : Math.min(max, people + 1)),
+        tier,
         unit,
         total: unit * people,
         minPeople: first?.people,
         groupSaves: !!first && !!last && last.pricePerPerson < first.pricePerPerson,
     };
-}
-
-/** Tier button price: ¥189,000 → ¥189k (exact when it is not a round thousand). */
-export function shortYen(n: number): string {
-    if (n >= 10000 && n % 1000 === 0) return `¥${n / 1000}k`;
-    return `¥${Math.round(n).toLocaleString('ja-JP')}`;
 }
 
 // ───────────────────────── reviews ─────────────────────────
@@ -371,7 +364,7 @@ interface RawProduct {
     booking_count?: number;
 }
 
-/** Other published tours of the same category, popular / most booked first. */
+/** Other published tours of the same category (any category when `category` is empty), popular / most booked first. */
 export function useRelatedTours(productId: string, category: string, limit: number): HomeProduct[] {
     const { data = [] } = useQuery({
         queryKey: ['tourDetail', 'products'],
@@ -400,7 +393,7 @@ export function useRelatedTours(productId: string, category: string, limit: numb
     return useMemo(
         () =>
             data
-                .filter((x) => x.product.id !== productId && x.product.category === category && isPublished(x.product))
+                .filter((x) => x.product.id !== productId && (!category || x.product.category === category) && isPublished(x.product))
                 .sort((a, b) => Number(b.product.isPopular) - Number(a.product.isPopular) || b.booked - a.booked)
                 .slice(0, limit)
                 .map((x) => x.product),

@@ -13,24 +13,6 @@ export const TourProducts: React.FC = () => {
     const isDesktop = useIsDesktop();
     // Same query the list components read, so the structured data costs no extra request.
     const { data } = useHomeData();
-
-    // ====== DESKTOP RENDER ======
-    if (isDesktop) {
-        return (
-            <>
-                <SEO
-                    title={t('products.seo_title')}
-                    description={t('products.seo_description')}
-                    keywords={t('products.seo_keywords')}
-                    canonical="/products"
-                />
-                <DesktopLayout>
-                    <TourListDesktop />
-                </DesktopLayout>
-            </>
-        );
-    }
-
     const products = data.products.filter((p) => p.status === 'active');
 
     // ─── Structured Data (JSON-LD) — list page collection schema ───
@@ -39,14 +21,14 @@ export const TourProducts: React.FC = () => {
         '@type': 'BreadcrumbList',
         itemListElement: [
             { '@type': 'ListItem', position: 1, name: 'ホーム', item: 'https://mongolryokou.com/' },
-            { '@type': 'ListItem', position: 2, name: 'モンゴルツアー商品', item: 'https://mongolryokou.com/products' },
+            { '@type': 'ListItem', position: 2, name: 'モンゴルツアー一覧', item: 'https://mongolryokou.com/products' },
         ],
     };
 
     const itemListLd = {
         '@context': 'https://schema.org',
         '@type': 'ItemList',
-        name: 'モンゴルツアー商品一覧',
+        name: 'モンゴルツアー一覧',
         itemListElement: products.slice(0, 30).map((p, i) => ({
             '@type': 'ListItem',
             position: i + 1,
@@ -58,24 +40,38 @@ export const TourProducts: React.FC = () => {
     const collectionLd = {
         '@context': 'https://schema.org',
         '@type': 'CollectionPage',
-        name: 'モンゴルツアー商品一覧 | Milkyway Japan',
+        name: 'モンゴルツアー一覧 | Milkyway Japan',
         description: t('products.seo_description'),
         url: 'https://mongolryokou.com/products',
         inLanguage: 'ja',
         isPartOf: { '@type': 'WebSite', name: 'Milkyway Japan', url: 'https://mongolryokou.com' },
     };
 
-    // ====== MOBILE RENDER ======
+    const seo = (
+        <SEO
+            title={t('products.seo_title')}
+            description={t('products.seo_description')}
+            keywords={t('products.seo_keywords')}
+            canonical="/products"
+            structuredData={[collectionLd, breadcrumbLd, itemListLd]}
+        />
+    );
+
+    if (isDesktop) {
+        return (
+            <>
+                {seo}
+                <DesktopLayout>
+                    <TourListDesktop />
+                </DesktopLayout>
+            </>
+        );
+    }
+
     return (
         <>
-            <SEO
-                title={t('products.seo_title')}
-                description={t('products.seo_description')}
-                keywords={t('products.seo_keywords')}
-                canonical="/products"
-                structuredData={[collectionLd, breadcrumbLd, itemListLd]}
-            />
-            <MobileShell title="ツアー商品">
+            {seo}
+            <MobileShell home>
                 <TourListMobile />
             </MobileShell>
         </>
