@@ -1,17 +1,16 @@
 import React from 'react';
 import { useIsDesktop } from '../hooks/useIsDesktop';
 import { DesktopLayout } from '../components/layout-desktop/DesktopLayout';
-import { MyPageDesktop } from '../components/mypage-desktop/MyPageDesktop';
-import { MyPageMobile } from '../components/mypage-mobile/MyPageMobile';
+import { MyTop } from '../components/mypage-seed/MyTop';
 
 export const MyPage: React.FC = () => {
     const isDesktop = useIsDesktop();
     if (isDesktop) {
         return (
             <DesktopLayout>
-                <MyPageDesktop />
+                <MyTop pc />
             </DesktopLayout>
         );
     }
-    return <MyPageMobile />;
+    return <MyTop pc={false} />;
 };

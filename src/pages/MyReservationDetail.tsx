@@ -1,17 +1,16 @@
 import React from 'react';
 import { useIsDesktop } from '../hooks/useIsDesktop';
 import { DesktopLayout } from '../components/layout-desktop/DesktopLayout';
-import { BookingDetailDesktop } from '../components/mypage-desktop/BookingDetailDesktop';
-import { BookingDetailMobile } from '../components/mypage-mobile/BookingDetailMobile';
+import { MyBookingDetail } from '../components/mypage-seed/MyBookingDetail';
 
 export const MyReservationDetail: React.FC = () => {
     const isDesktop = useIsDesktop();
     if (isDesktop) {
         return (
             <DesktopLayout>
-                <BookingDetailDesktop />
+                <MyBookingDetail pc />
             </DesktopLayout>
         );
     }
-    return <BookingDetailMobile />;
+    return <MyBookingDetail pc={false} />;
 };

@@ -1,17 +1,16 @@
 import React from 'react';
 import { useIsDesktop } from '../hooks/useIsDesktop';
 import { DesktopLayout } from '../components/layout-desktop/DesktopLayout';
-import { MyPageDesktop } from '../components/mypage-desktop/MyPageDesktop';
-import { RecentMobile } from '../components/mylists-mobile/RecentMobile';
+import { MyRecent } from '../components/mypage-seed/MyTours';
 
 export const RecentlyViewed: React.FC = () => {
     const isDesktop = useIsDesktop();
     if (isDesktop) {
         return (
             <DesktopLayout>
-                <MyPageDesktop tab="recently-viewed" />
+                <MyRecent pc />
             </DesktopLayout>
         );
     }
-    return <RecentMobile />;
+    return <MyRecent pc={false} />;
 };

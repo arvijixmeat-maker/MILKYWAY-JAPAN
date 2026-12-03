@@ -110,8 +110,35 @@ app.post('/login', async (c) => {
     }
 });
 
+/**
+ * True only when the API answers a request made on this computer (`wrangler pages dev`
+ * behind the Vite dev server). A deployed site is never reached under these host names,
+ * so production and Cloudflare previews always take the real Google login.
+ */
+function isLocalRequest(url: string) {
+    const host = new URL(url).hostname;
+    return host === 'localhost' || host === '127.0.0.1' || host === '[::1]';
+}
+
+const LOCAL_CUSTOMER = { id: 'local-customer', email: 'customer@localhost.test', name: 'ローカル テスト' };
+
 // GET /api/auth/login/google
 app.get('/login/google', async (c) => {
+    const requested = c.req.query('redirect');
+    const safeRedirect = requested && requested.startsWith('/') && !requested.startsWith('//') ? requested : null;
+
+    // Local development: Google cannot send the visitor back to this computer, so the
+    // button signs in a fixed test customer at once and opens the my page.
+    if (isLocalRequest(c.req.url)) {
+        await c.env.DB.prepare('INSERT OR IGNORE INTO users (id, email, name, role) VALUES (?, ?, ?, ?)')
+            .bind(LOCAL_CUSTOMER.id, LOCAL_CUSTOMER.email, LOCAL_CUSTOMER.name, 'user')
+            .run();
+        const lucia = initializeLucia(c.env.DB);
+        const session = await lucia.createSession(LOCAL_CUSTOMER.id, {});
+        c.header('Set-Cookie', lucia.createSessionCookie(session.id).serialize(), { append: true });
+        return c.redirect(safeRedirect ?? '/mypage');
+    }
+
     const origin = new URL(c.req.url).origin;
     const callbackUrl = `${origin}/api/auth/login/google/callback`;
     const google = new Google(c.env.GOOGLE_CLIENT_ID, c.env.GOOGLE_CLIENT_SECRET, callbackUrl);

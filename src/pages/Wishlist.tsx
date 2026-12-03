@@ -1,17 +1,16 @@
 import React from 'react';
 import { useIsDesktop } from '../hooks/useIsDesktop';
 import { DesktopLayout } from '../components/layout-desktop/DesktopLayout';
-import { MyPageDesktop } from '../components/mypage-desktop/MyPageDesktop';
-import { WishlistMobile } from '../components/mylists-mobile/WishlistMobile';
+import { MyWishlist } from '../components/mypage-seed/MyTours';
 
 export const Wishlist: React.FC = () => {
     const isDesktop = useIsDesktop();
     if (isDesktop) {
         return (
             <DesktopLayout>
-                <MyPageDesktop tab="wishlist" />
+                <MyWishlist pc />
             </DesktopLayout>
         );
     }
-    return <WishlistMobile />;
+    return <MyWishlist pc={false} />;
 };
