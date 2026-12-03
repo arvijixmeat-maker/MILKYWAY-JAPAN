@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react';
+import { SEED } from '../../design-system';
 
 /**
  * Site shell tokens (Claude Design: "마이페이지 개선" › 홈·공통).
@@ -87,8 +88,8 @@ export const SI = {
 /** Keyframes and hover rules the inline styles cannot express. Rendered once by each shell. */
 export const SHELL_CSS = `
 .sh-gnb{border-bottom:3px solid transparent}
-.sh-gnb:hover,.sh-gnb[aria-current="page"]{border-bottom-color:${S.brand500}}
-.sh-link:hover{color:${S.g900}!important}
+.sh-gnb[aria-current="page"]{border-bottom-color:${SEED.color.mint500}}
+@media (hover: hover){.sh-gnb:hover{border-bottom-color:${SEED.color.mint500}}.sh-link:hover{color:${SEED.color.gray900}!important}}
 @keyframes sh-kw-roll{0%,14%{transform:translateY(0)}17%,31%{transform:translateY(-24px)}34%,48%{transform:translateY(-48px)}51%,65%{transform:translateY(-72px)}68%,82%{transform:translateY(-96px)}85%,100%{transform:translateY(-120px)}}
 .sh-kw-track{animation:sh-kw-roll 15s ease-in-out infinite}
 @keyframes sh-partner-move{from{transform:translateX(0)}to{transform:translateX(-50%)}}
