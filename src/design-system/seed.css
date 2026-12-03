@@ -1,0 +1,20 @@
+/*
+ * Milkyway design system (2026-12-03) — Seed Design (Daangn) recoloured to the Milky Way mint.
+ * Source: Claude artifact 「Seed Design System」. Imported once from main.tsx.
+ *
+ * - tokens/*.css are the artifact's token files as they are. In them the "carrot" scale is our
+ *   mint (#36D1A7 = carrot-400 = primary) and the "yellow" scale was also turned teal by the design.
+ * - The artifact's base.css (global body styles) and fonts.css (Korean Pretendard) are NOT used:
+ *   the site keeps its own body styles and the Pretendard JP stack below.
+ * - Component styles (hover / pressed / focus / disabled) live in components.css; the React
+ *   components are in src/design-system/components.
+ */
+@import './tokens/colors.css';
+@import './tokens/typography.css';
+@import './tokens/dimension.css';
+@import './tokens/motion.css';
+@import './components.css';
+
+:root {
+  --seed-font-family: 'Pretendard JP Variable', 'Pretendard JP', -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic UI', Meiryo, sans-serif;
+}

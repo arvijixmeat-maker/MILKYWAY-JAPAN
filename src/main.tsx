@@ -8,6 +8,7 @@ if (typeof window !== 'undefined') {
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import './index.css'
+import './design-system/seed.css'
 import App from './App.tsx'
 import './i18n';
 import { UserProvider } from './contexts/UserContext'
