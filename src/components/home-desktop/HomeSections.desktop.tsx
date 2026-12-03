@@ -6,7 +6,7 @@ import { S } from '../common-shell/seed';
 import { SIcon } from '../common-shell/ShellIcons';
 import { isUsableImage } from '../desktop-primitives/mwTokens';
 import { SeedCollage, SeedPrice, SeedRoundButton, SeedStars, SeedTourCard } from '../home-seed/SeedParts';
-import { HI, MAG_TINTS, byPick, categoryChips, collage, firstImage, hashtags, pickProducts, themeBlocks, useBenefitBands } from '../home-seed/seedHome';
+import { HEAD_IMG, HI, MAG_TINTS, byPick, categoryChips, collage, firstImage, hashtags, pickProducts, themeBlocks, useBenefitBands } from '../home-seed/seedHome';
 import { linkTo, useGo } from '../home-mobile/homeMobileData';
 import { MPhoto } from '../mobile/mobileUi';
 import type { HomeProduct, HomeReview } from './homeDesktopData';
@@ -20,13 +20,15 @@ const CLAMP = (lines: number): CSSProperties => ({ display: '-webkit-box', Webki
 /** Some magazine titles start with a zero-width space pasted from the editor. */
 const cleanTitle = (t: string) => t.split(String.fromCharCode(0x200b)).join('').trim();
 
-function Head({ icon, title, sub, more, size = 28 }: { icon?: string; title: string; sub?: string; more?: string; size?: number }) {
+function Head({ icon, image, title, sub, more, size = 28 }: { icon?: string; image?: string; title: string; sub?: string; more?: string; size?: number }) {
     const go = useGo();
     return (
         <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 24 }}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
                 <h2 style={{ margin: 0, display: 'flex', alignItems: 'center', gap: 8, fontSize: size, fontWeight: 700, lineHeight: 1.35, letterSpacing: '-0.02em', color: S.g900 }}>
-                    {icon && <SIcon d={icon} size={size} width={1.6} />}
+                    {image
+                        ? <img src={image} alt="" width={44} height={44} style={{ width: 44, height: 44, margin: '-4px 0', objectFit: 'contain', flex: 'none' }} />
+                        : icon && <SIcon d={icon} size={size} width={1.6} />}
                     {title}
                 </h2>
                 {sub && <p style={{ margin: 0, fontSize: 16, color: S.g700 }}>{sub}</p>}
@@ -74,7 +76,7 @@ export function SeasonToursDesktop({ products, categories }: { products: HomePro
     const tabs = [{ id: 'rec', label: 'おすすめ', n: products.length }, ...chips.map((c) => ({ id: c.id, label: c.label, n: c.list.length }))];
     return (
         <section aria-label="今が旬のモンゴルツアー" style={{ ...WRAP, paddingTop: 80, display: 'flex', flexDirection: 'column', gap: 28 }}>
-            <Head icon={HI.trophy} title="今が旬のモンゴルツアー" sub="日本語ガイドが同行する、現地発のモンゴルツアー" more={current ? `/category/${current.id}` : '/products'} />
+            <Head icon={HI.trophy} image={HEAD_IMG.trophy} title="今が旬のモンゴルツアー" sub="日本語ガイドが同行する、現地発のモンゴルツアー" more={current ? `/category/${current.id}` : '/products'} />
             <div role="tablist" className="sh-hscroll" style={{ display: 'flex', gap: 28, overflowX: 'auto', boxShadow: `inset 0 -1px 0 ${S.g200}` }}>
                 {tabs.map((t) => {
                     const on = t.id === (current?.id ?? 'rec');
@@ -315,7 +317,7 @@ export function ReviewsDesktop({ reviews, products }: { reviews: HomeReview[]; p
     const photo = (r: HomeReview) => r.images.find(isUsableImage) || firstImage(tour(r));
     return (
         <section aria-label="口コミ" style={{ ...WRAP, padding: '96px 32px', display: 'flex', flexDirection: 'column', gap: 32 }}>
-            <Head icon={HI.review} title="信頼できる旅の口コミ、REAL VIEW" sub="実際に旅したお客様の、リアルな口コミです" />
+            <Head icon={HI.review} image={HEAD_IMG.review} title="信頼できる旅の口コミ、REAL VIEW" sub="実際に旅したお客様の、リアルな口コミです" />
             <div style={{ position: 'relative' }}>
                 <div ref={ref} onScroll={onScroll} className="sh-hscroll" style={{ ...TRACK, gap: 16 }}>
                     {list.map((r) => {
@@ -377,7 +379,7 @@ export function MagazineDesktop({ magazines, top = 0 }: { magazines: HomeData['m
     );
     return (
         <section aria-label="旅行マガジン" style={{ ...WRAP, paddingTop: top, paddingBottom: 96, display: 'flex', flexDirection: 'column', gap: 32 }}>
-            <Head icon={HI.book} title="現地発、リアルなモンゴル旅行情報" sub="出発前に知っておきたい、モンゴル旅のお役立ち情報" more="/travel-guide" />
+            <Head icon={HI.book} image={HEAD_IMG.magazine} title="現地発、リアルなモンゴル旅行情報" sub="出発前に知っておきたい、モンゴル旅のお役立ち情報" more="/travel-guide" />
             <div ref={ref} onScroll={onScroll} className="sh-hscroll" style={{ ...TRACK, gap: 20 }}>
                 {list.map((m, k) => {
                     const tint = MAG_TINTS[k % MAG_TINTS.length];
