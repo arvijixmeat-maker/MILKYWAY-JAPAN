@@ -1,11 +1,11 @@
 import { useState, type CSSProperties } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { S } from '../common-shell/seed';
 import { Crumbs, MIcon, MyLoading } from '../mypage-seed/MyParts';
 import { BLOG_CATS, guideTabs, useGuideData, type BlogCat } from './guideData';
 import { HERO_MOBILE, HERO_PHOTOS, THEMES } from './guideMedia';
 import { BlogTile, CtaBanner, GLink, GuideFeature, GuideSearch, LineTabs, MilkyWayCalendar, MoreLink, Pic, PillChips, ReviewStrip, SectionHead } from './GuideParts';
 import { G, GI, GUIDE_CSS, GUIDE_ROUTES } from './guideTheme';
+import { SEED } from '../../design-system';
 
 const searchPath = (q: string) => (q ? `${GUIDE_ROUTES.list}?q=${encodeURIComponent(q)}` : GUIDE_ROUTES.list);
 
@@ -33,16 +33,16 @@ export function GuideHome({ pc }: { pc: boolean }) {
             <Crumbs items={[{ label: 'ホーム', path: '/' }, { label: '旅行ガイド' }]} />
             <div style={{ marginTop: 24, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '40px 56px' }}>
                 <div style={{ flex: '1 1 420px', minWidth: 0 }}>
-                    <h1 id="g-title" style={{ margin: '0 0 20px', fontSize: 52, lineHeight: 1.22, fontWeight: 700, letterSpacing: -1, color: S.g900 }}>
+                    <h1 id="g-title" style={{ margin: '0 0 20px', fontSize: 52, lineHeight: 1.22, fontWeight: 700, letterSpacing: -1, color: SEED.color.gray900 }}>
                         まだ知らない<br /><span style={{ color: G.green }}>モンゴル</span>に出会える<br />いちばんの近道
                     </h1>
-                    <p style={{ margin: '0 0 28px', maxWidth: 440, fontSize: 16, lineHeight: 1.75, color: S.g600 }}>
+                    <p style={{ margin: '0 0 28px', maxWidth: 440, fontSize: 16, lineHeight: 1.75, color: SEED.color.gray600 }}>
                         大自然や遊牧文化、季節ごとの持ち物や天気まで。出発前に知っておきたい情報を、現地旅行会社がまとめました。
                     </p>
                     <GuideSearch pc onSearch={search} placeholder="知りたい旅行情報を検索してみましょう" />
                     <div style={{ marginTop: 18, display: 'flex', alignItems: 'center', gap: '6px 14px', flexWrap: 'wrap', fontSize: 14 }}>
-                        <span style={{ fontWeight: 700, color: S.g900 }}>よく検索されるテーマ</span>
-                        {THEMES.map((t) => <GLink key={t.word} to={searchPath(t.word)} style={{ color: S.g600 }}>#{t.word}</GLink>)}
+                        <span style={{ fontWeight: 700, color: SEED.color.gray900 }}>よく検索されるテーマ</span>
+                        {THEMES.map((t) => <GLink key={t.word} to={searchPath(t.word)} style={{ color: SEED.color.gray600 }}>#{t.word}</GLink>)}
                     </div>
                 </div>
                 <div aria-hidden="true" style={{ flex: '1 1 440px', minWidth: 0, display: 'grid', gridTemplateColumns: '1fr 1fr', gridTemplateRows: '140px 140px 140px', gap: 14 }}>
@@ -52,7 +52,7 @@ export function GuideHome({ pc }: { pc: boolean }) {
                         { grid: { gridColumn: 2, gridRow: '2 / 4' } },
                         { grid: { gridColumn: 1, gridRow: '3 / 4', marginTop: 36 } },
                     ].map((c, i) => (
-                        <span key={i} style={{ position: 'relative', borderRadius: 20, overflow: 'hidden', background: S.g100, ...c.grid }}>
+                        <span key={i} style={{ position: 'relative', borderRadius: SEED.radius.medium, overflow: 'hidden', background: SEED.color.gray100, ...c.grid }}>
                             <Pic src={HERO_PHOTOS[i]} sizes="260px" eager={i < 2} />
                         </span>
                     ))}
@@ -61,10 +61,10 @@ export function GuideHome({ pc }: { pc: boolean }) {
         </section>
     ) : (
         <section aria-labelledby="g-title" style={{ padding: '12px 16px 0' }}>
-            <div style={{ position: 'relative', height: 300, borderRadius: 22, overflow: 'hidden', background: S.g900 }}>
-                <Pic src={HERO_MOBILE} sizes="100vw" eager style={{ background: S.g900 }} />
+            <div style={{ position: 'relative', height: 300, borderRadius: SEED.radius.medium, overflow: 'hidden', background: SEED.color.gray900 }}>
+                <Pic src={HERO_MOBILE} sizes="100vw" eager style={{ background: SEED.color.gray900 }} />
                 <span aria-hidden="true" style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(10,12,15,0.1) 0%, rgba(10,12,15,0.25) 45%, rgba(10,12,15,0.8) 100%)' }} />
-                <div style={{ position: 'absolute', left: 20, right: 20, bottom: 44, color: S.white, display: 'flex', flexDirection: 'column', gap: 8 }}>
+                <div style={{ position: 'absolute', left: 20, right: 20, bottom: 44, color: SEED.color.gray00, display: 'flex', flexDirection: 'column', gap: 8 }}>
                     <span style={{ alignSelf: 'flex-start', height: 24, padding: '0 10px', borderRadius: 9999, background: 'rgba(255,255,255,0.2)', fontSize: 11, fontWeight: 700, display: 'inline-flex', alignItems: 'center' }}>モンゴル旅行ガイド</span>
                     <h1 id="g-title" style={{ margin: 0, fontSize: 26, lineHeight: 1.3, fontWeight: 700, letterSpacing: -0.5 }}>まだ知らないモンゴルに<br />出会えるいちばんの近道</h1>
                 </div>
@@ -72,8 +72,8 @@ export function GuideHome({ pc }: { pc: boolean }) {
             <GuideSearch pc={false} floating onSearch={search} placeholder="旅行情報を検索" />
             <nav aria-label="よく検索されるテーマ" className="gd-hscroll" style={{ margin: '20px -16px 0', padding: '0 16px', display: 'flex', gap: 10, overflowX: 'auto' }}>
                 {THEMES.map((t) => (
-                    <GLink key={t.word} to={searchPath(t.word)} style={{ flex: 'none', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, width: 64, color: S.g800 }}>
-                        <span style={{ position: 'relative', width: 56, height: 56, borderRadius: 9999, overflow: 'hidden', background: S.g100, border: `2px solid ${S.white}`, boxShadow: `0 0 0 1px ${S.g200}` }}>
+                    <GLink key={t.word} to={searchPath(t.word)} style={{ flex: 'none', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, width: 64, color: SEED.color.gray800 }}>
+                        <span style={{ position: 'relative', width: 56, height: 56, borderRadius: 9999, overflow: 'hidden', background: SEED.color.gray100, border: `2px solid ${SEED.color.gray00}`, boxShadow: `0 0 0 1px ${SEED.color.gray200}` }}>
                             <Pic src={t.img} sizes="112px" />
                         </span>
                         <span style={{ fontSize: 12, fontWeight: 700, whiteSpace: 'nowrap' }}>{t.word}</span>
@@ -84,7 +84,7 @@ export function GuideHome({ pc }: { pc: boolean }) {
     );
 
     return (
-        <main style={{ background: S.white, paddingBottom: pc ? 0 : 8 }}>
+        <main style={{ background: SEED.color.gray00, paddingBottom: pc ? 0 : 8 }}>
             <style>{GUIDE_CSS}</style>
             {hero}
 
@@ -96,10 +96,10 @@ export function GuideHome({ pc }: { pc: boolean }) {
                 {loading ? <MyLoading /> : items.length ? (
                     <GuideFeature items={items} pc={pc} />
                 ) : (
-                    <div style={{ marginTop: pc ? 0 : 20, padding: pc ? '56px 20px' : '40px 16px', borderRadius: pc ? 20 : 16, background: S.g50, textAlign: 'center' }}>
-                        <p style={{ margin: '0 0 6px', fontSize: pc ? 16 : 15, fontWeight: 700, color: S.g900 }}>「{curName}」のガイドは準備中です</p>
-                        <p style={{ margin: '0 0 18px', fontSize: 14, color: S.g600 }}>新しい記事をまもなく公開します。それまでほかのガイドをどうぞ。</p>
-                        <button type="button" onClick={() => setCat('all')} style={{ height: 44, padding: '0 18px', borderRadius: 9999, border: `1px solid ${S.g300}`, background: S.white, fontFamily: 'inherit', fontSize: 14, fontWeight: 700, color: S.g900, cursor: 'pointer' }}>ガイド一覧を見る</button>
+                    <div style={{ marginTop: pc ? 0 : 20, padding: pc ? '56px 20px' : '40px 16px', borderRadius: SEED.radius.medium, background: SEED.color.gray50, textAlign: 'center' }}>
+                        <p style={{ margin: '0 0 6px', fontSize: pc ? 16 : 15, fontWeight: 700, color: SEED.color.gray900 }}>「{curName}」のガイドは準備中です</p>
+                        <p style={{ margin: '0 0 18px', fontSize: 14, color: SEED.color.gray600 }}>新しい記事をまもなく公開します。それまでほかのガイドをどうぞ。</p>
+                        <button type="button" onClick={() => setCat('all')} style={{ height: 44, padding: '0 18px', borderRadius: 9999, border: `1px solid ${SEED.color.gray300}`, background: SEED.color.gray00, fontFamily: 'inherit', fontSize: 14, fontWeight: 700, color: SEED.color.gray900, cursor: 'pointer' }}>ガイド一覧を見る</button>
                     </div>
                 )}
             </section>
@@ -118,7 +118,7 @@ export function GuideHome({ pc }: { pc: boolean }) {
                     </div>
                     {!moreBlog && bAll.length > bLimit && (
                         <div style={pc ? { marginTop: 32, display: 'flex', justifyContent: 'center' } : { marginTop: 16 }}>
-                            <button type="button" onClick={() => setMoreBlog(true)} style={{ height: 48, width: pc ? undefined : '100%', padding: pc ? '0 28px' : 0, borderRadius: pc ? 9999 : 12, border: `1px solid ${S.g300}`, background: S.white, fontFamily: 'inherit', fontSize: 14, fontWeight: 700, color: S.g900, cursor: 'pointer' }}>記事をもっと見る</button>
+                            <button type="button" onClick={() => setMoreBlog(true)} style={{ height: 48, width: pc ? undefined : '100%', padding: pc ? '0 28px' : 0, borderRadius: pc ? 9999 : 12, border: `1px solid ${SEED.color.gray300}`, background: SEED.color.gray00, fontFamily: 'inherit', fontSize: 14, fontWeight: 700, color: SEED.color.gray900, cursor: 'pointer' }}>記事をもっと見る</button>
                         </div>
                     )}
                 </section>
@@ -133,7 +133,7 @@ export function GuideHome({ pc }: { pc: boolean }) {
                 <SectionHead id="g-review" pc={pc} title={pc ? '信頼できる旅の口コミ、REAL VIEW' : '信頼できる旅の口コミ'} sub="実際に旅したお客様の、リアルな口コミです" />
                 <ReviewStrip pc={pc} />
                 <div style={pc ? { marginTop: 40, display: 'flex', justifyContent: 'center' } : { marginTop: 20 }}>
-                    <GLink to="/reviews" style={{ height: pc ? 52 : 48, padding: pc ? '0 40px' : 0, borderRadius: 12, border: `1px solid ${S.g900}`, background: S.white, color: S.g900, fontSize: pc ? 15 : 14, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, boxSizing: 'border-box' }}>
+                    <GLink to="/reviews" style={{ height: pc ? 52 : 48, padding: pc ? '0 40px' : 0, borderRadius: SEED.radius.medium, border: `1px solid ${SEED.color.gray900}`, background: SEED.color.gray00, color: SEED.color.gray900, fontSize: pc ? 15 : 14, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, boxSizing: 'border-box' }}>
                         口コミをもっと見る<MIcon d={GI.chevron} size={16} width={2} />
                     </GLink>
                 </div>

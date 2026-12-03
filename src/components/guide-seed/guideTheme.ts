@@ -1,11 +1,13 @@
 /* Colors, icons, paths and CSS of the travel guide screens. */
+import { SEED } from '../../design-system';
 
+/** Guide accents on the Seed mint scale (star · moon are the Milky Way calendar illustration). */
 export const G = {
-    green: '#0A8A6B',
-    deep: '#075E4E',
-    mint: '#E3F6F0',
-    pale: '#EAFBF4',
-    soft: '#EEF8F4',
+    green: SEED.color.mint600,
+    deep: SEED.color.mint800,
+    mint: SEED.color.mint100,
+    pale: SEED.color.mint50,
+    soft: SEED.color.mint50,
     star: '#5FD4B3',
     moon: '#F2C94C',
 } as const;
@@ -39,32 +41,32 @@ export const GUIDE_ROUTES = {
 /** Horizontal scrollers without bars + the article body typography (board: GuideDetail). */
 export const GUIDE_CSS = `
 .gd-hscroll{scrollbar-width:none}.gd-hscroll::-webkit-scrollbar{display:none}
-.gd-body{color:#393A40;word-break:normal;overflow-wrap:anywhere}
+.gd-body{color:${SEED.color.gray800};word-break:normal;overflow-wrap:anywhere}
 .gd-body>*:first-child{margin-top:0}
 .gd-body p{margin:0 0 22px;font-size:17px;line-height:1.9}
-.gd-body h2{margin:56px 0 20px;font-size:26px;line-height:1.4;font-weight:700;letter-spacing:-.3px;color:#212124}
-.gd-body h3{margin:40px 0 16px;font-size:21px;line-height:1.45;font-weight:700;color:#212124}
-.gd-body h2[data-n]::before{content:attr(data-n);margin-right:12px;font-size:15px;font-weight:700;color:#0A8A6B;font-variant-numeric:tabular-nums}
+.gd-body h2{margin:56px 0 20px;font-size:26px;line-height:1.4;font-weight:700;letter-spacing:-.3px;color:${SEED.color.gray900}}
+.gd-body h3{margin:40px 0 16px;font-size:21px;line-height:1.45;font-weight:700;color:${SEED.color.gray900}}
+.gd-body h2[data-n]::before{content:attr(data-n);margin-right:12px;font-size:15px;font-weight:700;color:${SEED.color.mint600};font-variant-numeric:tabular-nums}
 .gd-body figure{margin:32px 0}
-.gd-body img{display:block;max-width:100%;height:auto;border-radius:16px}
-.gd-body figcaption,.gd-body .mw-caption{margin-top:10px;font-size:13px;line-height:1.6;color:#adb1ba}
-.gd-body blockquote{margin:40px 0;padding:0;text-align:center;font-size:21px;line-height:1.6;font-weight:700;color:#212124}
+.gd-body img{display:block;max-width:100%;height:auto;border-radius:8px}
+.gd-body figcaption,.gd-body .mw-caption{margin-top:10px;font-size:13px;line-height:1.6;color:${SEED.color.gray600}}
+.gd-body blockquote{margin:40px 0;padding:0;text-align:center;font-size:21px;line-height:1.6;font-weight:700;color:${SEED.color.gray900}}
 .gd-body blockquote p{margin:0;font-size:inherit;line-height:inherit}
-.gd-body blockquote::before{content:"\\201C";display:block;font-size:40px;line-height:1;color:#12B28C}
-.gd-body hr{margin:48px 0;border:none;border-top:1px solid #eaebee}
+.gd-body blockquote::before{content:"\\201C";display:block;font-size:40px;line-height:1;color:${SEED.color.mint500}}
+.gd-body hr{margin:48px 0;border:none;border-top:1px solid ${SEED.color.gray200}}
 .gd-body ul,.gd-body ol{margin:0 0 24px;padding-left:1.4em;font-size:17px;line-height:1.9}
-.gd-body a{color:#0A8A6B;text-decoration:underline;text-underline-offset:3px}
+.gd-body a{color:${SEED.color.mint700};text-decoration:underline;text-underline-offset:3px}
 .gd-body table{width:100%;border-collapse:collapse;margin:0 0 24px;font-size:15px}
-.gd-body th,.gd-body td{border:1px solid #eaebee;padding:10px 12px;text-align:left}
-.gd-body th{background:#f7f8fa;font-weight:700;color:#212124}
-.gd-body .mw-review{margin:0 0 28px;padding:20px 22px;border-radius:16px;background:#EAFBF4}
-.gd-body .mw-review p{margin:0 0 12px;font-size:15px;line-height:1.85;color:#393A40}
+.gd-body th,.gd-body td{border:1px solid ${SEED.color.gray200};padding:10px 12px;text-align:left}
+.gd-body th{background:${SEED.color.gray50};font-weight:700;color:${SEED.color.gray900}}
+.gd-body .mw-review{margin:0 0 28px;padding:20px 22px;border-radius:8px;background:${SEED.color.mint50}}
+.gd-body .mw-review p{margin:0 0 12px;font-size:15px;line-height:1.85;color:${SEED.color.gray800}}
 .gd-body .mw-review p:last-child{margin-bottom:0}
-.gd-body .mw-review .mw-review-label{font-size:12px;font-weight:700;color:#0A8A6B}
+.gd-body .mw-review .mw-review-label{font-size:12px;font-weight:700;color:${SEED.color.mint700}}
 .gd-m .gd-body p,.gd-m .gd-body ul,.gd-m .gd-body ol{font-size:16px;line-height:1.85;margin-bottom:18px}
 .gd-m .gd-body h2{margin:44px 0 16px;font-size:21px}
 .gd-m .gd-body h3{margin:32px 0 12px;font-size:18px}
 .gd-m .gd-body figure{margin:24px 0}
-.gd-m .gd-body img{border-radius:14px}
+.gd-m .gd-body img{border-radius:8px}
 .gd-m .gd-body blockquote{margin:32px 0;font-size:18px}
 `;

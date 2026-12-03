@@ -9,6 +9,7 @@ import gerRiver from '../../assets/quote/ger-river.jpg';
 import camelLine from '../../assets/quote/hero-camel-line.jpg';
 import erdeneZuu from '../../assets/quote/region-erdene-zuu.jpg';
 import sunsetCamel from '../../assets/quote/why-sunset-camel.jpg';
+import { SEED } from '../../design-system';
 
 /* Reviews (Claude Design: Reviews / ReviewDetail / ReviewWrite, PC and mobile). */
 
@@ -24,7 +25,7 @@ export function useOpen() {
 }
 
 /** Greens the review boards use besides the shell's brand scale. */
-export const RV = { green: '#0A8A6B', deep: '#075E4E', mint: '#E3F6F0', pale: '#F2FBF8' } as const;
+export const RV = { green: SEED.color.mint600, deep: SEED.color.mint800, mint: SEED.color.mint100, pale: SEED.color.mint50 } as const;
 
 export const STAR_PATH = 'M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.8z';
 

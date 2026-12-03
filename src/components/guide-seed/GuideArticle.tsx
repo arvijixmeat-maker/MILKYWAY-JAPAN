@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../../lib/api';
 import { SEO } from '../seo/SEO';
-import { S, LINE_URL } from '../common-shell/seed';
+import { LINE_URL } from '../common-shell/seed';
 import { MobileShell } from '../mobile/MobileShell';
 import { Crumbs, MIcon, MyEmpty, MyLoading } from '../mypage-seed/MyParts';
 import { useRelatedTourMatches } from '../magazine/relatedTourMatches';
@@ -11,6 +11,7 @@ import { buildArticleBody } from './ArticleBody';
 import { blogCatLabel, mapGuide, matchesQuery, useGuideData, type GuideItem } from './guideData';
 import { GLink, Pic } from './GuideParts';
 import { G, GI, GUIDE_CSS, GUIDE_ROUTES, guidePath } from './guideTheme';
+import { SEED } from '../../design-system';
 
 const SITE = 'https://mongolryokou.com';
 const abs = (u: string) => (u.startsWith('http') ? u : `${SITE}${u.startsWith('/') ? '' : '/'}${u}`);
@@ -114,21 +115,21 @@ export function GuideArticle({ id, pc }: { id: string; pc: boolean }) {
     ];
     const seo = <SEO title={item.title} description={item.sub} image={item.img} keywords={[item.cat, ...item.tags.map((t) => t.replace(/^#/, ''))].filter(Boolean).join(', ')} canonical={guidePath(item.id)} structuredData={ld} />;
 
-    const roundBtn: CSSProperties = { width: 40, height: 40, padding: 0, borderRadius: 9999, border: `1px solid ${S.g200}`, background: S.white, color: S.g800, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', boxSizing: 'border-box' };
+    const roundBtn: CSSProperties = { width: 40, height: 40, padding: 0, borderRadius: 9999, border: `1px solid ${SEED.color.gray200}`, background: SEED.color.gray00, color: SEED.color.gray800, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', boxSizing: 'border-box' };
 
     const hero = (
-        <div style={{ position: 'relative', marginTop: pc ? 20 : 0, borderRadius: pc ? 28 : 0, overflow: 'hidden', minHeight: pc ? 560 : 520, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', background: S.g900 }}>
-            <Pic src={item.img} alt={item.alt} sizes={pc ? '1056px' : '100vw'} eager style={{ background: S.g900 }} />
+        <div style={{ position: 'relative', marginTop: pc ? 20 : 0, borderRadius: pc ? SEED.radius.medium : 0, overflow: 'hidden', minHeight: pc ? 560 : 520, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', background: SEED.color.gray900 }}>
+            <Pic src={item.img} alt={item.alt} sizes={pc ? '1056px' : '100vw'} eager style={{ background: SEED.color.gray900 }} />
             <span aria-hidden="true" style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(10,12,15,0.35) 0%, rgba(10,12,15,0) 30%, rgba(10,12,15,0.15) 50%, rgba(10,12,15,0.82) 100%)' }} />
-            <div style={{ position: 'relative', padding: pc ? '32px 44px 0' : '20px 20px 0', display: 'flex', alignItems: 'center', justifyContent: 'space-between', color: S.white }}>
+            <div style={{ position: 'relative', padding: pc ? '32px 44px 0' : '20px 20px 0', display: 'flex', alignItems: 'center', justifyContent: 'space-between', color: SEED.color.gray00 }}>
                 <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
                     <span style={{ fontSize: pc ? 15 : 12, fontWeight: 700, letterSpacing: 1 }}>MILKYWAY JAPAN</span>
                     <span style={{ fontSize: pc ? 12 : 10, fontWeight: 700, letterSpacing: 1, color: 'rgba(255,255,255,0.75)' }}>{blog ? 'TRAVEL MAGAZINE' : 'TRAVEL GUIDE'}</span>
                 </span>
                 {item.date && <span style={{ fontSize: pc ? 13 : 12, fontWeight: 700, color: 'rgba(255,255,255,0.85)' }}>{item.date}</span>}
             </div>
-            <div style={{ position: 'relative', padding: pc ? '0 44px 40px' : '0 20px 28px', display: 'flex', flexDirection: 'column', gap: pc ? 16 : 12, color: S.white, maxWidth: 820 }}>
-                {item.cat && <span style={{ alignSelf: 'flex-start', height: pc ? 28 : 26, padding: pc ? '0 12px' : '0 10px', borderRadius: 9999, background: G.green, fontSize: pc ? 13 : 12, fontWeight: 700, display: 'inline-flex', alignItems: 'center' }}>{item.cat}</span>}
+            <div style={{ position: 'relative', padding: pc ? '0 44px 40px' : '0 20px 28px', display: 'flex', flexDirection: 'column', gap: pc ? 16 : 12, color: SEED.color.gray00, maxWidth: 820 }}>
+                {item.cat && <span style={{ alignSelf: 'flex-start', height: pc ? 28 : 26, padding: pc ? '0 12px' : '0 10px', borderRadius: 9999, background: SEED.color.primary, color: SEED.color.onPrimary, fontSize: pc ? 13 : 12, fontWeight: 700, display: 'inline-flex', alignItems: 'center' }}>{item.cat}</span>}
                 <h1 style={{ margin: 0, fontSize: pc ? 44 : 27, lineHeight: pc ? 1.28 : 1.32, fontWeight: 700, letterSpacing: pc ? -1 : -0.6, wordBreak: 'keep-all', overflowWrap: 'anywhere' }}>{item.title}</h1>
                 {item.sub && <p style={{ margin: 0, fontSize: pc ? 18 : 15, lineHeight: 1.6, color: 'rgba(255,255,255,0.85)' }}>{item.sub}</p>}
                 <div style={{ marginTop: pc ? 8 : 4, paddingTop: pc ? 20 : 14, borderTop: '1px solid rgba(255,255,255,0.2)', display: 'flex', alignItems: 'center', gap: pc ? 10 : 8, fontSize: pc ? 14 : 13 }}>
@@ -143,18 +144,18 @@ export function GuideArticle({ id, pc }: { id: string; pc: boolean }) {
     const tags = item.tags.length > 0 && (
         <div style={{ marginTop: 40, display: 'flex', flexWrap: 'wrap', gap: 8 }}>
             {item.tags.map((t) => (
-                <GLink key={t} to={`${GUIDE_ROUTES.list}?q=${encodeURIComponent(t.replace(/^#/, ''))}`} style={{ height: 32, padding: '0 12px', borderRadius: 9999, background: S.g100, fontSize: 13, color: S.g700, display: 'inline-flex', alignItems: 'center' }}>{t.startsWith('#') ? t : `#${t}`}</GLink>
+                <GLink key={t} to={`${GUIDE_ROUTES.list}?q=${encodeURIComponent(t.replace(/^#/, ''))}`} style={{ height: 32, padding: '0 12px', borderRadius: 9999, background: SEED.color.gray100, fontSize: 13, color: SEED.color.gray700, display: 'inline-flex', alignItems: 'center' }}>{t.startsWith('#') ? t : `#${t}`}</GLink>
             ))}
         </div>
     );
 
     const authorBox = (
-        <section aria-label="著者" style={{ marginTop: pc ? 56 : 32, padding: pc ? 24 : 20, borderRadius: 20, background: S.g50, display: 'flex', gap: 16, alignItems: 'center' }}>
-            <span aria-hidden="true" style={{ flex: 'none', width: pc ? 64 : 52, height: pc ? 64 : 52, borderRadius: 9999, background: S.g100, color: S.g500, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><MIcon d={GI.user} size={pc ? 28 : 24} width={1.6} /></span>
+        <section aria-label="著者" style={{ marginTop: pc ? 56 : 32, padding: pc ? 24 : 20, borderRadius: SEED.radius.medium, background: SEED.color.gray50, display: 'flex', gap: 16, alignItems: 'center' }}>
+            <span aria-hidden="true" style={{ flex: 'none', width: pc ? 64 : 52, height: pc ? 64 : 52, borderRadius: 9999, background: SEED.color.gray100, color: SEED.color.gray500, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><MIcon d={GI.user} size={pc ? 28 : 24} width={1.6} /></span>
             <span style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
                 <span style={{ fontSize: 12, fontWeight: 700, color: G.green }}>この記事の執筆</span>
-                <strong style={{ fontSize: pc ? 17 : 16, color: S.g900 }}>{author}</strong>
-                <span style={{ fontSize: pc ? 14 : 13, lineHeight: 1.6, color: S.g600 }}>モンゴル現地の旅行情報とツアー運営の経験をもとに、出発前に役立つ情報をお届けします。</span>
+                <strong style={{ fontSize: pc ? 17 : 16, color: SEED.color.gray900 }}>{author}</strong>
+                <span style={{ fontSize: pc ? 14 : 13, lineHeight: 1.6, color: SEED.color.gray600 }}>モンゴル現地の旅行情報とツアー運営の経験をもとに、出発前に役立つ情報をお届けします。</span>
             </span>
         </section>
     );
@@ -162,8 +163,8 @@ export function GuideArticle({ id, pc }: { id: string; pc: boolean }) {
     const pager = (prev || next) && (
         <nav aria-label="前後の記事" style={{ marginTop: 16, display: pc ? 'grid' : 'flex', gridTemplateColumns: '1fr 1fr', flexDirection: 'column', gap: pc ? 12 : 10 }}>
             {[{ a: prev, label: '前の記事', right: false }, { a: next, label: '次の記事', right: true }].map(({ a, label, right }) => a ? (
-                <GLink key={label} to={guidePath(a.id)} style={{ padding: pc ? 20 : 16, borderRadius: pc ? 16 : 14, border: `1px solid ${S.g200}`, display: 'flex', flexDirection: 'column', alignItems: pc && right ? 'flex-end' : 'flex-start', textAlign: pc && right ? 'right' : 'left', gap: pc ? 6 : 4, color: S.g900 }}>
-                    <span style={{ fontSize: pc ? 13 : 12, fontWeight: 700, color: S.g600, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                <GLink key={label} to={guidePath(a.id)} style={{ padding: pc ? 20 : 16, borderRadius: SEED.radius.medium, border: `1px solid ${SEED.color.gray200}`, display: 'flex', flexDirection: 'column', alignItems: pc && right ? 'flex-end' : 'flex-start', textAlign: pc && right ? 'right' : 'left', gap: pc ? 6 : 4, color: SEED.color.gray900 }}>
+                    <span style={{ fontSize: pc ? 13 : 12, fontWeight: 700, color: SEED.color.gray600, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
                         {!right && <MIcon d={GI.back} size={14} width={2} />}{label}{right && <MIcon d={GI.chevron} size={14} width={2} />}
                     </span>
                     <span style={{ fontSize: 15, lineHeight: 1.45, fontWeight: 700 }}>{a.title}</span>
@@ -173,10 +174,10 @@ export function GuideArticle({ id, pc }: { id: string; pc: boolean }) {
     );
 
     const shareBox = (
-        <div style={{ padding: pc ? '20px 24px' : '16px 18px', borderRadius: 20, border: `1px solid ${S.g200}`, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-            <span style={{ fontSize: 14, fontWeight: 700, color: S.g900 }}>シェア</span>
+        <div style={{ padding: pc ? '20px 24px' : '16px 18px', borderRadius: SEED.radius.medium, border: `1px solid ${SEED.color.gray200}`, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+            <span style={{ fontSize: 14, fontWeight: 700, color: SEED.color.gray900 }}>シェア</span>
             <span style={{ display: 'flex', gap: 8 }}>
-                <GLink to={share.line} external label="LINEでシェア" style={roundBtn}><span style={{ fontSize: 11, fontWeight: 800 }}>LINE</span></GLink>
+                <GLink to={share.line} external label="LINEでシェア" style={roundBtn}><span style={{ fontSize: 11, fontWeight: 700 }}>LINE</span></GLink>
                 <GLink to={share.x} external label="Xでシェア" style={roundBtn}><MIcon d={GI.x} size={15} width={2} /></GLink>
                 <button type="button" aria-label="リンクをコピー" onClick={copy} style={roundBtn}><MIcon d={copied ? GI.check : GI.link} size={17} width={1.8} /></button>
             </span>
@@ -185,25 +186,25 @@ export function GuideArticle({ id, pc }: { id: string; pc: boolean }) {
     const copiedNote = copied && <p role="status" style={{ margin: pc ? '-8px 0 0' : '8px 0 0', fontSize: 13, color: G.green, textAlign: 'right' }}>リンクをコピーしました</p>;
 
     const quoteCard = (
-        <div style={{ padding: 24, borderRadius: 20, background: G.soft, display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <div style={{ padding: 24, borderRadius: SEED.radius.medium, background: G.soft, display: 'flex', flexDirection: 'column', gap: 10 }}>
             <p style={{ margin: 0, fontSize: 13, fontWeight: 700, color: G.green }}>オーダーメイド見積もり</p>
-            <p style={{ margin: 0, fontSize: 18, lineHeight: 1.45, fontWeight: 700, color: S.g900 }}>自分だけのモンゴル旅程、<br />1分でご依頼いただけます</p>
-            <p style={{ margin: '0 0 6px', fontSize: 14, lineHeight: 1.6, color: S.g600 }}>日本語担当スタッフがお答えします。お見積もりは無料です。</p>
-            <GLink to="/custom-estimate" style={{ height: 48, borderRadius: 12, background: S.brand500, color: S.white, fontSize: 15, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>お見積もりを依頼する<MIcon d={GI.chevron} size={16} width={2} /></GLink>
+            <p style={{ margin: 0, fontSize: 18, lineHeight: 1.45, fontWeight: 700, color: SEED.color.gray900 }}>自分だけのモンゴル旅程、<br />1分でご依頼いただけます</p>
+            <p style={{ margin: '0 0 6px', fontSize: 14, lineHeight: 1.6, color: SEED.color.gray600 }}>日本語担当スタッフがお答えします。お見積もりは無料です。</p>
+            <GLink to="/custom-estimate" style={{ height: 48, borderRadius: SEED.radius.medium, background: SEED.color.primary, color: SEED.color.onPrimary, fontSize: 15, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>お見積もりを依頼する<MIcon d={GI.chevron} size={16} width={2} /></GLink>
         </div>
     );
 
     const tourList = tours.length > 0 && (
-        <div style={{ padding: pc ? 24 : 0, borderRadius: 20, border: pc ? `1px solid ${S.g200}` : 'none', marginTop: pc ? 0 : 40 }}>
-            <p style={{ margin: '0 0 14px', fontSize: pc ? 13 : 18, fontWeight: 700, color: pc ? S.g600 : S.g900 }}>この記事に関連するツアー</p>
+        <div style={{ padding: pc ? 24 : 0, borderRadius: SEED.radius.medium, border: pc ? `1px solid ${SEED.color.gray200}` : 'none', marginTop: pc ? 0 : 40 }}>
+            <p style={{ margin: '0 0 14px', fontSize: pc ? 13 : 18, fontWeight: 700, color: pc ? SEED.color.gray600 : SEED.color.gray900 }}>この記事に関連するツアー</p>
             <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 12 }}>
                 {tours.map((t) => (
                     <li key={t.id}>
-                        <GLink to={`/products/${t.id}`} style={{ display: 'flex', alignItems: 'center', gap: 12, color: S.g900 }}>
-                            <span style={{ position: 'relative', flex: 'none', width: 64, height: 64, borderRadius: 12, overflow: 'hidden', background: S.g100 }}><Pic src={t.mainImages[0]} alt={t.name} sizes="128px" /></span>
+                        <GLink to={`/products/${t.id}`} style={{ display: 'flex', alignItems: 'center', gap: 12, color: SEED.color.gray900 }}>
+                            <span style={{ position: 'relative', flex: 'none', width: 64, height: 64, borderRadius: SEED.radius.medium, overflow: 'hidden', background: SEED.color.gray100 }}><Pic src={t.mainImages[0]} alt={t.name} sizes="128px" /></span>
                             <span style={{ flex: '1 1 auto', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 3 }}>
                                 <span style={{ fontSize: 14, lineHeight: 1.4, fontWeight: 700, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{t.name}</span>
-                                {t.price > 0 && <span style={{ fontSize: 13, fontWeight: 700, color: S.g900 }}>¥{t.price.toLocaleString('ja-JP')}〜</span>}
+                                {t.price > 0 && <span style={{ fontSize: 13, fontWeight: 700, color: SEED.color.gray900 }}>¥{t.price.toLocaleString('ja-JP')}〜</span>}
                             </span>
                         </GLink>
                     </li>
@@ -213,17 +214,17 @@ export function GuideArticle({ id, pc }: { id: string; pc: boolean }) {
     );
 
     const tocBox = toc.length > 1 && (
-        <nav aria-label="目次" style={{ padding: 24, borderRadius: 20, border: `1px solid ${S.g200}` }}>
-            <p style={{ margin: '0 0 14px', fontSize: 13, fontWeight: 700, color: S.g600 }}>目次</p>
-            <ol style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 2, borderLeft: `2px solid ${S.g100}`, maxHeight: 360, overflowY: 'auto' }}>
+        <nav aria-label="目次" style={{ padding: 24, borderRadius: SEED.radius.medium, border: `1px solid ${SEED.color.gray200}` }}>
+            <p style={{ margin: '0 0 14px', fontSize: 13, fontWeight: 700, color: SEED.color.gray600 }}>目次</p>
+            <ol style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 2, borderLeft: `2px solid ${SEED.color.gray100}`, maxHeight: 360, overflowY: 'auto' }}>
                 {toc.map((t) => {
                     const on = activeToc === t.id;
                     return (
                         <li key={t.id}>
                             <a href={`#${t.id}`} onClick={(e) => { e.preventDefault(); jump(t.id); }}
-                                style={{ display: 'flex', gap: 10, marginLeft: -2, padding: '9px 0 9px 14px', borderLeft: `2px solid ${on ? S.brand500 : 'transparent'}`, fontSize: 14, lineHeight: 1.45, fontWeight: on ? 700 : 500, color: on ? S.g900 : S.g600, textDecoration: 'none' }}
+                                style={{ display: 'flex', gap: 10, marginLeft: -2, padding: '9px 0 9px 14px', borderLeft: `2px solid ${on ? SEED.color.mint500 : 'transparent'}`, fontSize: 14, lineHeight: 1.45, fontWeight: on ? 700 : 400, color: on ? SEED.color.gray900 : SEED.color.gray600, textDecoration: 'none' }}
                             >
-                                <span style={{ fontVariantNumeric: 'tabular-nums', color: on ? G.green : S.g400 }}>{t.n}</span>{t.text}
+                                <span style={{ fontVariantNumeric: 'tabular-nums', color: on ? G.green : SEED.color.gray400 }}>{t.n}</span>{t.text}
                             </a>
                         </li>
                     );
@@ -235,25 +236,25 @@ export function GuideArticle({ id, pc }: { id: string; pc: boolean }) {
     const moreSection = more.length > 0 && (
         <section aria-labelledby="d-more" style={pc ? { maxWidth: 1120, margin: '0 auto', padding: '120px 32px', boxSizing: 'border-box', display: 'flex', flexWrap: 'wrap', gap: '40px 56px', alignItems: 'center' } : { padding: '56px 20px 24px' }}>
             <div style={pc ? { flex: '0 1 300px', minWidth: 260, display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 18 } : undefined}>
-                <span style={{ height: pc ? 28 : 26, padding: pc ? '0 12px' : '0 10px', borderRadius: 9999, border: `1px solid ${S.g300}`, fontSize: pc ? 12 : 11, fontWeight: 700, color: S.g800, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                    <span aria-hidden="true" style={{ width: 6, height: 6, borderRadius: 9999, background: S.brand500 }} />NEXT READ
+                <span style={{ height: pc ? 28 : 26, padding: pc ? '0 12px' : '0 10px', borderRadius: 9999, border: `1px solid ${SEED.color.gray300}`, fontSize: pc ? 12 : 11, fontWeight: 700, color: SEED.color.gray800, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                    <span aria-hidden="true" style={{ width: 6, height: 6, borderRadius: 9999, background: SEED.color.mint500 }} />NEXT READ
                 </span>
-                <h2 id="d-more" style={{ margin: pc ? 0 : '12px 0 16px', fontSize: pc ? 36 : 24, lineHeight: 1.3, fontWeight: 700, letterSpacing: pc ? -0.6 : 0, color: S.g900 }}>あわせて読みたい{pc ? <br /> : ''}{blog ? '記事' : 'ガイド'}</h2>
-                {pc && <p style={{ margin: 0, fontSize: 15, lineHeight: 1.7, color: S.g600 }}>モンゴル旅行の計画に、こちらの記事もおすすめです。</p>}
-                {pc && <GLink to={kindPath} style={{ marginTop: 6, height: 48, padding: '0 22px', borderRadius: 9999, background: S.g900, color: S.white, fontSize: 15, fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 8 }}>{blog ? 'マガジンをすべて見る' : 'ガイドをすべて見る'}<MIcon d={GI.arrow} size={16} width={2} /></GLink>}
+                <h2 id="d-more" style={{ margin: pc ? 0 : '12px 0 16px', fontSize: pc ? 36 : 24, lineHeight: 1.3, fontWeight: 700, letterSpacing: pc ? -0.6 : 0, color: SEED.color.gray900 }}>あわせて読みたい{pc ? <br /> : ''}{blog ? '記事' : 'ガイド'}</h2>
+                {pc && <p style={{ margin: 0, fontSize: 15, lineHeight: 1.7, color: SEED.color.gray600 }}>モンゴル旅行の計画に、こちらの記事もおすすめです。</p>}
+                {pc && <GLink to={kindPath} style={{ marginTop: 6, height: 48, padding: '0 22px', borderRadius: 9999, background: SEED.color.gray900, color: SEED.color.gray00, fontSize: 15, fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 8 }}>{blog ? 'マガジンをすべて見る' : 'ガイドをすべて見る'}<MIcon d={GI.arrow} size={16} width={2} /></GLink>}
             </div>
             {pc ? (
                 <div style={{ flex: '1 1 560px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 20 }}>
                     <div style={{ display: 'flex', alignItems: 'flex-start', gap: 22, minHeight: 420 }}>
                         {more.map((a, k) => (
-                            <GLink key={`${a.id}-${k}`} to={guidePath(a.id)} style={{ flex: k === 0 ? '0 0 46%' : '0 0 24%', minWidth: 0, marginTop: k === 0 ? 0 : 60 * k, display: 'flex', flexDirection: 'column', gap: 14, color: S.g900 }}>
-                                <span style={{ position: 'relative', display: 'block', height: k === 0 ? 320 : 220, borderRadius: 22, overflow: 'hidden', background: S.g100, boxShadow: k === 0 ? '0 12px 32px rgba(0,0,0,0.12)' : 'none' }}>
+                            <GLink key={`${a.id}-${k}`} to={guidePath(a.id)} style={{ flex: k === 0 ? '0 0 46%' : '0 0 24%', minWidth: 0, marginTop: k === 0 ? 0 : 60 * k, display: 'flex', flexDirection: 'column', gap: 14, color: SEED.color.gray900 }}>
+                                <span style={{ position: 'relative', display: 'block', height: k === 0 ? 320 : 220, borderRadius: SEED.radius.medium, overflow: 'hidden', background: SEED.color.gray100, boxShadow: 'none' }}>
                                     <Pic src={a.img} alt={a.alt} sizes={k === 0 ? '480px' : '260px'} />
-                                    <span style={{ position: 'absolute', right: 14, bottom: 14, left: 14, textAlign: 'right', fontSize: 12, fontWeight: 700, color: S.white, textShadow: '0 1px 4px rgba(0,0,0,0.45)' }}>{a.cat}</span>
+                                    <span style={{ position: 'absolute', right: 14, bottom: 14, left: 14, textAlign: 'right', fontSize: 12, fontWeight: 700, color: SEED.color.gray00, textShadow: '0 1px 4px rgba(0,0,0,0.45)' }}>{a.cat}</span>
                                 </span>
                                 <span style={{ display: 'flex', flexDirection: 'column', gap: 4, padding: '0 2px' }}>
                                     <span style={{ fontSize: k === 0 ? 18 : 15, lineHeight: 1.4, fontWeight: 700, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{a.title}</span>
-                                    {k === 0 && a.sub && <span style={{ fontSize: 14, lineHeight: 1.5, color: S.g600, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{a.sub}</span>}
+                                    {k === 0 && a.sub && <span style={{ fontSize: 14, lineHeight: 1.5, color: SEED.color.gray600, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{a.sub}</span>}
                                 </span>
                             </GLink>
                         ))}
@@ -261,7 +262,7 @@ export function GuideArticle({ id, pc }: { id: string; pc: boolean }) {
                     {related.length > 3 && (
                         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
                             {[{ l: '前へ', d: GI.back, step: -1 }, { l: '次へ', d: GI.chevron, step: 1 }].map((b) => (
-                                <button key={b.l} type="button" onClick={() => setMoreAt((moreAt + b.step + related.length) % related.length)} style={{ height: 36, padding: '0 14px', borderRadius: 9999, border: `1px solid ${S.g300}`, background: S.white, color: S.g900, fontFamily: 'inherit', fontSize: 13, fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 6, cursor: 'pointer', flexDirection: b.step < 0 ? 'row' : 'row-reverse' }}>
+                                <button key={b.l} type="button" onClick={() => setMoreAt((moreAt + b.step + related.length) % related.length)} style={{ height: 36, padding: '0 14px', borderRadius: 9999, border: `1px solid ${SEED.color.gray300}`, background: SEED.color.gray00, color: SEED.color.gray900, fontFamily: 'inherit', fontSize: 13, fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 6, cursor: 'pointer', flexDirection: b.step < 0 ? 'row' : 'row-reverse' }}>
                                     <MIcon d={b.d} size={14} width={2} />{b.l}
                                 </button>
                             ))}
@@ -271,13 +272,13 @@ export function GuideArticle({ id, pc }: { id: string; pc: boolean }) {
             ) : (
                 <div className="gd-hscroll" style={{ margin: '0 -20px', padding: '0 20px 12px', display: 'flex', alignItems: 'flex-start', gap: 14, overflowX: 'auto' }}>
                     {related.map((a) => (
-                        <GLink key={a.id} to={guidePath(a.id)} style={{ flex: '0 0 230px', display: 'flex', flexDirection: 'column', gap: 10, color: S.g900 }}>
-                            <span style={{ position: 'relative', display: 'block', height: 280, borderRadius: 20, overflow: 'hidden', background: S.g100 }}>
+                        <GLink key={a.id} to={guidePath(a.id)} style={{ flex: '0 0 230px', display: 'flex', flexDirection: 'column', gap: 10, color: SEED.color.gray900 }}>
+                            <span style={{ position: 'relative', display: 'block', height: 280, borderRadius: SEED.radius.medium, overflow: 'hidden', background: SEED.color.gray100 }}>
                                 <Pic src={a.img} alt={a.alt} sizes="460px" />
-                                <span style={{ position: 'absolute', right: 14, bottom: 14, left: 14, textAlign: 'right', fontSize: 12, fontWeight: 700, color: S.white, textShadow: '0 1px 4px rgba(0,0,0,0.45)' }}>{a.cat}</span>
+                                <span style={{ position: 'absolute', right: 14, bottom: 14, left: 14, textAlign: 'right', fontSize: 12, fontWeight: 700, color: SEED.color.gray00, textShadow: '0 1px 4px rgba(0,0,0,0.45)' }}>{a.cat}</span>
                             </span>
                             <span style={{ fontSize: 16, lineHeight: 1.4, fontWeight: 700, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{a.title}</span>
-                            {a.sub && <span style={{ fontSize: 13, lineHeight: 1.5, color: S.g600, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{a.sub}</span>}
+                            {a.sub && <span style={{ fontSize: 13, lineHeight: 1.5, color: SEED.color.gray600, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{a.sub}</span>}
                         </GLink>
                     ))}
                 </div>
@@ -286,15 +287,15 @@ export function GuideArticle({ id, pc }: { id: string; pc: boolean }) {
     );
 
     const emptyBody = !content.trim() && (
-        <div style={{ padding: '48px 20px', borderRadius: 16, background: S.g50, textAlign: 'center' }}>
-            <p style={{ margin: '0 0 4px', fontWeight: 700, color: S.g900 }}>記事を準備中です</p>
-            <p style={{ margin: 0, fontSize: 14, color: S.g600 }}>公開までしばらくお待ちください。</p>
+        <div style={{ padding: '48px 20px', borderRadius: SEED.radius.medium, background: SEED.color.gray50, textAlign: 'center' }}>
+            <p style={{ margin: '0 0 4px', fontWeight: 700, color: SEED.color.gray900 }}>記事を準備中です</p>
+            <p style={{ margin: 0, fontSize: 14, color: SEED.color.gray600 }}>公開までしばらくお待ちください。</p>
         </div>
     );
 
     if (pc) {
         return (
-            <main style={{ background: S.white }}>
+            <main style={{ background: SEED.color.gray00 }}>
                 {seo}
                 <style>{GUIDE_CSS}</style>
                 <article>
@@ -327,7 +328,7 @@ export function GuideArticle({ id, pc }: { id: string; pc: boolean }) {
         <MobileShell title={kindLabel} onBack={back}>
             {seo}
             <style>{GUIDE_CSS}</style>
-            <main className="gd-m" style={{ background: S.white }}>
+            <main className="gd-m" style={{ background: SEED.color.gray00 }}>
                 <article>
                     {hero}
                     <div style={{ padding: '32px 20px 0' }}>
@@ -341,8 +342,8 @@ export function GuideArticle({ id, pc }: { id: string; pc: boolean }) {
                 </article>
                 {moreSection}
                 <div style={{ padding: '8px 20px 32px', display: 'flex', flexDirection: 'column', gap: 10 }}>
-                    <GLink to="/custom-estimate" style={{ height: 52, borderRadius: 12, background: S.brand500, color: S.white, fontSize: 15, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>自分だけのモンゴル旅程をお見積もり<MIcon d={GI.chevron} size={16} width={2} /></GLink>
-                    <GLink to={LINE_URL} external style={{ height: 48, borderRadius: 12, border: `1px solid ${S.g300}`, color: S.g900, fontSize: 14, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>LINEで相談する</GLink>
+                    <GLink to="/custom-estimate" style={{ height: 52, borderRadius: SEED.radius.medium, background: SEED.color.primary, color: SEED.color.onPrimary, fontSize: 15, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>自分だけのモンゴル旅程をお見積もり<MIcon d={GI.chevron} size={16} width={2} /></GLink>
+                    <GLink to={LINE_URL} external style={{ height: 48, borderRadius: SEED.radius.medium, border: `1px solid ${SEED.color.gray300}`, color: SEED.color.gray900, fontSize: 14, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>LINEで相談する</GLink>
                 </div>
             </main>
         </MobileShell>
