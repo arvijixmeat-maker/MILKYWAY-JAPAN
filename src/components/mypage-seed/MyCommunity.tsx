@@ -2,10 +2,10 @@ import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { api } from '../../lib/api';
 import { useToast } from '../ui/Toast';
-import { S } from '../common-shell/seed';
 import type { MyMatePost, MyReview } from '../mypage-desktop/useMyPageData';
 import { Chip, MIcon, MyButton, MyCard, MyCardHead, MyEmpty, MyLoading, MyMobileFrame, MyPcFrame, PillTabs, Thumb } from './MyParts';
 import { MI, shortDay, tripDates, useMyGo, useMyModel, type MyModel } from './mySeed';
+import { SEED, TextButton } from '../../design-system';
 
 type MateTab = 'all' | 'open' | 'closed';
 
@@ -102,18 +102,18 @@ function MateRow({ p, pc, onToggle, onRemove }: { p: MyMatePost; pc: boolean; on
     ].filter(Boolean).join(' · ');
     const small = { height: 32, padding: '0 12px', fontSize: 12 };
     return (
-        <article style={{ padding: pc ? '20px 0' : '18px 0', borderTop: pc ? `1px solid ${S.g100}` : 'none', borderBottom: pc ? 'none' : `1px solid ${S.g100}`, display: 'flex', flexDirection: pc ? 'row' : 'column', alignItems: pc ? 'center' : 'stretch', gap: pc ? 18 : 12 }}>
+        <article style={{ padding: pc ? '20px 0' : '18px 0', borderTop: pc ? `1px solid ${SEED.color.gray100}` : 'none', borderBottom: pc ? 'none' : `1px solid ${SEED.color.gray100}`, display: 'flex', flexDirection: pc ? 'row' : 'column', alignItems: pc ? 'center' : 'stretch', gap: pc ? 18 : 12 }}>
             <a href={path} onClick={(e) => { e.preventDefault(); go(path); }} style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 6, textDecoration: 'none' }}>
                 <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                     <Chip label={closed ? '募集終了' : '募集中'} tone={closed ? 'done' : 'conf'} small={!pc} />
-                    {p.region && <span style={{ fontSize: 12, color: S.g500 }}>{p.region}</span>}
+                    {p.region && <span style={{ fontSize: 12, color: SEED.color.gray500 }}>{p.region}</span>}
                 </span>
-                <span style={{ fontSize: pc ? 16 : 15, fontWeight: 700, lineHeight: 1.4, color: closed ? S.g600 : S.g900 }}>{p.title}</span>
-                <span style={{ fontSize: pc ? 13 : 12, color: S.g600 }}>{meta}</span>
+                <span style={{ fontSize: pc ? 16 : 15, fontWeight: 700, lineHeight: 1.4, color: closed ? SEED.color.gray600 : SEED.color.gray900 }}>{p.title}</span>
+                <span style={{ fontSize: pc ? 13 : 12, color: SEED.color.gray600 }}>{meta}</span>
             </a>
             <div style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
                 <MyButton variant="tertiary" size="small" onClick={onToggle} style={small}>{closed ? '募集を再開' : '募集を締め切る'}</MyButton>
-                <MyButton variant="tertiary" size="small" onClick={onRemove} style={{ ...small, color: S.g600 }}>削除</MyButton>
+                <MyButton variant="tertiary" size="small" onClick={onRemove} style={{ ...small, color: SEED.color.gray600 }}>削除</MyButton>
             </div>
         </article>
     );
@@ -140,32 +140,32 @@ export function MyReviews({ pc }: { pc: boolean }) {
     };
 
     const can = m.reviewable.length > 0 && (
-        <div style={pc ? { marginTop: 24 } : { padding: 20, borderBottom: `8px solid ${S.g50}` }}>
+        <div style={pc ? { marginTop: 24 } : { padding: 20, borderBottom: `8px solid ${SEED.color.gray50}` }}>
             <p style={{ margin: '0 0 12px', fontSize: pc ? 14 : 15, fontWeight: 700 }}>
-                書ける口コミ <span style={{ color: S.g500 }}>{m.reviewable.length}</span>
+                書ける口コミ <span style={{ color: SEED.color.gray500 }}>{m.reviewable.length}</span>
             </p>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                 {m.reviewable.map((r) => {
                     const write = () => go(`/reviews/write?reservationId=${encodeURIComponent(r.id)}`);
                     const photo = m.photoOf(r.productId);
                     return pc ? (
-                        <div key={r.id} style={{ display: 'flex', alignItems: 'center', gap: 16, padding: 16, borderRadius: 14, border: `1px solid ${S.g200}` }}>
-                            <Thumb src={photo} alt={r.productName} w={72} h={72} r={10} />
+                        <div key={r.id} style={{ display: 'flex', alignItems: 'center', gap: 16, padding: 16, borderRadius: 8, border: `1px solid ${SEED.color.gray200}` }}>
+                            <Thumb src={photo} alt={r.productName} w={72} h={72} r={6} />
                             <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
                                 <span><Chip label="旅行完了" tone="done" /></span>
-                                <span style={{ fontSize: 16, fontWeight: 700, color: S.g900 }}>{r.productName}</span>
-                                <span style={{ fontSize: 13, color: S.g600 }}>{tripDates(r.start, r.end)}</span>
+                                <span style={{ fontSize: 16, fontWeight: 700, color: SEED.color.gray900 }}>{r.productName}</span>
+                                <span style={{ fontSize: 13, color: SEED.color.gray600 }}>{tripDates(r.start, r.end)}</span>
                             </div>
                             <MyButton onClick={write} style={{ height: 40 }}>口コミを書く</MyButton>
                         </div>
                     ) : (
-                        <div key={r.id} style={{ padding: 14, borderRadius: 14, border: `1px solid ${S.g200}` }}>
+                        <div key={r.id} style={{ padding: 14, borderRadius: 8, border: `1px solid ${SEED.color.gray200}` }}>
                             <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                                <Thumb src={photo} alt={r.productName} w={60} h={60} r={10} />
+                                <Thumb src={photo} alt={r.productName} w={60} h={60} r={6} />
                                 <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 3 }}>
-                                    <span style={{ fontSize: 11, color: S.g500 }}>旅行完了</span>
-                                    <span style={{ fontSize: 15, fontWeight: 700, color: S.g900, lineHeight: 1.4 }}>{r.productName}</span>
-                                    <span style={{ fontSize: 12, color: S.g600 }}>{tripDates(r.start, r.end)}</span>
+                                    <span style={{ fontSize: 11, color: SEED.color.gray500 }}>旅行完了</span>
+                                    <span style={{ fontSize: 15, fontWeight: 700, color: SEED.color.gray900, lineHeight: 1.4 }}>{r.productName}</span>
+                                    <span style={{ fontSize: 12, color: SEED.color.gray600 }}>{tripDates(r.start, r.end)}</span>
                                 </div>
                             </div>
                             <MyButton full onClick={write} style={{ marginTop: 12 }}>口コミを書く</MyButton>
@@ -179,7 +179,7 @@ export function MyReviews({ pc }: { pc: boolean }) {
     const posted = (
         <div style={pc ? { marginTop: 28 } : { padding: '20px 20px 0' }}>
             <p style={{ margin: 0, fontSize: pc ? 14 : 15, fontWeight: 700 }}>
-                投稿した口コミ <span style={{ color: S.g500 }}>{reviews.length}</span>
+                投稿した口コミ <span style={{ color: SEED.color.gray500 }}>{reviews.length}</span>
             </p>
             {reviews.length === 0 ? (
                 <MyEmpty
@@ -227,7 +227,7 @@ function Stars({ n }: { n: number }) {
         <span aria-label={`5点中${n}点`} style={{ display: 'inline-flex', gap: 1 }}>
             {[1, 2, 3, 4, 5].map((i) => (
                 <svg key={i} width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
-                    <path d={MI.star} fill={i <= n ? S.g900 : S.g200} />
+                    <path d={MI.star} fill={i <= n ? SEED.color.gray900 : SEED.color.gray200} />
                 </svg>
             ))}
         </span>
@@ -239,22 +239,22 @@ function ReviewRow({ r, m, pc, onRemove }: { r: MyReview; m: MyModel; pc: boolea
     const path = `/reviews/${r.id}`;
     const photo = r.images[0] || m.photoOf(r.productId);
     return (
-        <article style={{ display: 'flex', gap: pc ? 16 : 12, padding: pc ? '18px 0' : '16px 0', borderBottom: `1px solid ${S.g100}` }}>
+        <article style={{ display: 'flex', gap: pc ? 16 : 12, padding: pc ? '18px 0' : '16px 0', borderBottom: `1px solid ${SEED.color.gray100}` }}>
             <a href={path} onClick={(e) => { e.preventDefault(); go(path); }} aria-hidden="true" tabIndex={-1}>
-                <Thumb src={photo} alt={r.productName} w={pc ? 72 : 60} h={pc ? 72 : 60} r={10} />
+                <Thumb src={photo} alt={r.productName} w={pc ? 72 : 60} h={pc ? 72 : 60} r={6} />
             </a>
             <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
                 <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                     <Stars n={r.rating} />
-                    {r.createdAt && <span style={{ fontSize: 12, color: S.g500 }}>{shortDay(r.createdAt)}投稿</span>}
+                    {r.createdAt && <span style={{ fontSize: 12, color: SEED.color.gray500 }}>{shortDay(r.createdAt)}投稿</span>}
                 </span>
-                <a href={path} onClick={(e) => { e.preventDefault(); go(path); }} style={{ fontSize: pc ? 15 : 14, fontWeight: 700, color: S.g900, textDecoration: 'none', lineHeight: 1.4 }}>{r.productName}</a>
+                <a href={path} onClick={(e) => { e.preventDefault(); go(path); }} style={{ fontSize: pc ? 15 : 14, fontWeight: 700, color: SEED.color.gray900, textDecoration: 'none', lineHeight: 1.4 }}>{r.productName}</a>
                 {r.content && (
-                    <p style={{ margin: 0, fontSize: 13, lineHeight: 1.6, color: S.g700, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{r.content}</p>
+                    <p style={{ margin: 0, fontSize: 13, lineHeight: 1.6, color: SEED.color.gray700, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{r.content}</p>
                 )}
-                <span style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 2, fontSize: 12, color: S.g600 }}>
+                <span style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 2, fontSize: 12, color: SEED.color.gray600 }}>
                     {r.helpful > 0 && <span>参考になった {r.helpful}</span>}
-                    <button type="button" onClick={onRemove} style={{ padding: 0, border: 0, background: 'none', fontFamily: 'inherit', fontSize: 12, color: S.g500, cursor: 'pointer' }}>削除</button>
+                    <TextButton size="small" variant="secondary-low" onClick={onRemove}>削除</TextButton>
                 </span>
             </div>
         </article>

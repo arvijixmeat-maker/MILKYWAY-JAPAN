@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { S } from '../common-shell/seed';
 import { Chip, DepositNote, MIcon, MyButton, MyCard, MyCardHead, MyEmpty, MyLoading, MyMobileFrame, MyPcFrame, PillTabs, Thumb } from './MyParts';
 import { BOOKING_LABEL, BOOKING_TABS, MI, bookingState, ddayText, tripDates, useMyGo, useMyModel, yenText, type BookingState, type MyModel } from './mySeed';
+import { SEED } from '../../design-system';
 
 /** 予約履歴 (Claude Design: MyBookings / MyBookingsMobile). */
 export function MyBookings({ pc }: { pc: boolean }) {
@@ -20,7 +20,7 @@ export function MyBookings({ pc }: { pc: boolean }) {
                 items.length === 0 ? (
                     <MyEmpty pc={pc} d={MI.bookings} title="まだ予約した旅行はありません" text="モンゴルツアーを見て、最初の旅を計画してみましょう。" action={{ label: 'ツアーを見る', onClick: () => go('/products') }} />
                 ) : (
-                    <div style={{ padding: pc ? '40px 20px' : '48px 0', textAlign: 'center', fontSize: 14, color: S.g600 }}>この状況の予約はありません。</div>
+                    <div style={{ padding: pc ? '40px 20px' : '48px 0', textAlign: 'center', fontSize: 14, color: SEED.color.gray600 }}>この状況の予約はありません。</div>
                 )
             )}
         </div>
@@ -50,7 +50,7 @@ function BookingRow({ m, id, st, pc }: { m: MyModel; id: string; st: BookingStat
     const r = m.bookings.find((x) => x.id === id)!;
     const path = `/mypage/reservations/${r.id}`;
     const dd = st === 'wait' || st === 'conf' ? ddayText(r, m.today) : '';
-    const ddColor = st === 'wait' ? S.brand600 : S.g500;
+    const ddColor = st === 'wait' ? SEED.color.mint600 : SEED.color.gray500;
     const meta = [tripDates(r.start, r.end, pc), r.travelers > 0 ? `大人${r.travelers}名` : ''].filter(Boolean).join(' · ');
     const photo = m.photoOf(r.productId);
     const faded = st === 'done' || st === 'cancel';
@@ -62,23 +62,23 @@ function BookingRow({ m, id, st, pc }: { m: MyModel; id: string; st: BookingStat
 
     if (pc) {
         return (
-            <article style={{ padding: '20px 0', borderTop: `1px solid ${S.g100}` }}>
+            <article style={{ padding: '20px 0', borderTop: `1px solid ${SEED.color.gray100}` }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 18 }}>
                     <span style={{ opacity: faded ? 0.6 : 1 }}>
-                        <Thumb src={photo} alt={r.productName} w={88} h={88} r={12} />
+                        <Thumb src={photo} alt={r.productName} w={88} h={88} r={8} />
                     </span>
                     <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 6 }}>
                         <span style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                             <Chip label={BOOKING_LABEL[st]} tone={st} />
-                            {r.number && <span style={{ fontSize: 12, color: S.g500 }}>予約番号 {r.number}</span>}
+                            {r.number && <span style={{ fontSize: 12, color: SEED.color.gray500 }}>予約番号 {r.number}</span>}
                         </span>
-                        <a href={path} onClick={(e) => { e.preventDefault(); go(path); }} style={{ fontSize: 16, fontWeight: 700, color: S.g900, textDecoration: 'none', lineHeight: 1.4 }}>{r.productName}</a>
-                        <span style={{ fontSize: 13, color: S.g600 }}>{meta}</span>
+                        <a href={path} onClick={(e) => { e.preventDefault(); go(path); }} style={{ fontSize: 16, fontWeight: 700, color: SEED.color.gray900, textDecoration: 'none', lineHeight: 1.4 }}>{r.productName}</a>
+                        <span style={{ fontSize: 13, color: SEED.color.gray600 }}>{meta}</span>
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexShrink: 0 }}>
                         {dd && (
                             <span style={{ textAlign: 'right' }}>
-                                {st !== 'done' && <span style={{ display: 'block', fontSize: 11, color: S.g600 }}>出発まで</span>}
+                                {st !== 'done' && <span style={{ display: 'block', fontSize: 11, color: SEED.color.gray600 }}>出発まで</span>}
                                 <strong style={{ display: 'block', fontSize: st === 'done' ? 14 : 18, color: ddColor }}>{dd}</strong>
                             </span>
                         )}
@@ -86,7 +86,7 @@ function BookingRow({ m, id, st, pc }: { m: MyModel; id: string; st: BookingStat
                             href={path}
                             aria-label={`${r.productName}の予約詳細`}
                             onClick={(e) => { e.preventDefault(); go(path); }}
-                            style={{ width: 36, height: 36, borderRadius: '50%', border: `1px solid ${S.g200}`, color: S.g700, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                            style={{ width: 36, height: 36, borderRadius: '50%', border: `1px solid ${SEED.color.gray200}`, color: SEED.color.gray700, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
                         >
                             <MIcon d={MI.chevron} size={16} />
                         </a>
@@ -97,20 +97,20 @@ function BookingRow({ m, id, st, pc }: { m: MyModel; id: string; st: BookingStat
         );
     }
     return (
-        <article style={{ padding: '18px 0', borderBottom: `1px solid ${S.g100}` }}>
+        <article style={{ padding: '18px 0', borderBottom: `1px solid ${SEED.color.gray100}` }}>
             <a href={path} onClick={(e) => { e.preventDefault(); go(path); }} style={{ display: 'flex', alignItems: 'center', gap: 12, textDecoration: 'none' }}>
                 <span style={{ opacity: faded ? 0.6 : 1 }}>
-                    <Thumb src={photo} alt={r.productName} w={72} h={72} r={10} />
+                    <Thumb src={photo} alt={r.productName} w={72} h={72} r={6} />
                 </span>
                 <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
                     <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                         <Chip label={BOOKING_LABEL[st]} tone={st} small />
                         {dd && <strong style={{ fontSize: 12, color: ddColor }}>{dd}</strong>}
                     </span>
-                    <span style={{ fontSize: 15, fontWeight: 700, color: S.g900, lineHeight: 1.4 }}>{r.productName}</span>
-                    <span style={{ fontSize: 12, color: S.g600 }}>{meta}</span>
+                    <span style={{ fontSize: 15, fontWeight: 700, color: SEED.color.gray900, lineHeight: 1.4 }}>{r.productName}</span>
+                    <span style={{ fontSize: 12, color: SEED.color.gray600 }}>{meta}</span>
                 </span>
-                <MIcon d={MI.chevron} size={16} color={S.g400} />
+                <MIcon d={MI.chevron} size={16} color={SEED.color.gray400} />
             </a>
             {pay}
         </article>
