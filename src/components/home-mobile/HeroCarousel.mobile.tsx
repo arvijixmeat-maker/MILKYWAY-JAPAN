@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type UIEvent } from 'react';
-import { MW, isUsableImage } from '../desktop-primitives/mwTokens';
+import { isUsableImage } from '../desktop-primitives/mwTokens';
+import { SEED } from '../../design-system';
 import type { HomeProduct } from '../home-desktop/homeDesktopData';
 import { MPhoto } from '../mobile/mobileUi';
 import { SI } from '../common-shell/seed';
@@ -24,11 +25,11 @@ const slideBox = {
     // The row's side padding is the peek, so 100% of its content box is already the 334px-wide slide.
     flex: '0 0 100%',
     aspectRatio: RATIO,
-    borderRadius: 16,
+    borderRadius: SEED.radius.medium,
     overflow: 'hidden',
     scrollSnapAlign: 'center',
     color: '#fff',
-    background: MW.chip,
+    background: SEED.color.gray100,
 } as const;
 
 /** Swipeable hero banners; advances on its own until the visitor touches it or presses pause. */
@@ -92,7 +93,7 @@ export function HeroCarouselMobile({ products }: { products: HomeProduct[] }) {
                                 {...linkTo(go, s.path)}
                                 aria-roledescription="slide"
                                 aria-label={`${k + 1} / ${n}`}
-                                style={{ ...slideBox, textDecoration: 'none', background: `linear-gradient(135deg, ${MW.navySoft} 0%, ${MW.mintDeep} 100%)` }}
+                                style={{ ...slideBox, textDecoration: 'none', background: SEED.color.mint800 }}
                             >
                                 {/* The first slide is the page's largest paint; MPhoto requests it at the shown size. */}
                                 {isUsableImage(s.img) && (
@@ -116,7 +117,7 @@ export function HeroCarouselMobile({ products }: { products: HomeProduct[] }) {
                                         {s.title}
                                     </h2>
                                     {(s.sub || s.label) && (
-                                        <p style={{ margin: 0, maxWidth: '80%', fontSize: 12.5, fontWeight: 500, lineHeight: 1.5, color: 'rgba(255,255,255,0.9)', textShadow: TEXT_SHADOW, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                                        <p style={{ margin: 0, maxWidth: '80%', fontSize: 12.5, fontWeight: 400, lineHeight: 1.5, color: 'rgba(255,255,255,0.9)', textShadow: TEXT_SHADOW, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                                             {firstSentence(s.sub || s.label)}
                                         </p>
                                     )}

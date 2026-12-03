@@ -2,7 +2,6 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import type { Category } from '../../types/category';
 import type { HomeData } from '../../hooks/useHomeData';
 import { useWishlist } from '../../hooks/useWishlist';
-import { S } from '../common-shell/seed';
 import { SIcon } from '../common-shell/ShellIcons';
 import { isUsableImage } from '../desktop-primitives/mwTokens';
 import { SeedCollage, SeedPrice, SeedRoundButton, SeedStars, SeedTourCard } from '../home-seed/SeedParts';
@@ -10,6 +9,7 @@ import { HEAD_IMG, HI, MAG_TINTS, byPick, categoryChips, collage, firstImage, ha
 import { linkTo, useGo } from '../home-mobile/homeMobileData';
 import { MPhoto } from '../mobile/mobileUi';
 import type { HomeProduct, HomeReview } from './homeDesktopData';
+import { SEED } from '../../design-system';
 
 /* Home body sections of Claude Design 「홈·공통」 Home (PC). Same width as the header row. */
 
@@ -25,16 +25,16 @@ function Head({ icon, image, title, sub, more, size = 28 }: { icon?: string; ima
     return (
         <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 24 }}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
-                <h2 style={{ margin: 0, display: 'flex', alignItems: 'center', gap: 8, fontSize: size, fontWeight: 700, lineHeight: 1.35, letterSpacing: '-0.02em', color: S.g900 }}>
+                <h2 style={{ margin: 0, display: 'flex', alignItems: 'center', gap: 8, fontSize: size, fontWeight: 700, lineHeight: 1.35, letterSpacing: '-0.02em', color: SEED.color.gray900 }}>
                     {image
                         ? <img src={image} alt="" width={44} height={44} style={{ width: 44, height: 44, margin: '-4px 0', objectFit: 'contain', flex: 'none' }} />
                         : icon && <SIcon d={icon} size={size} width={1.6} />}
                     {title}
                 </h2>
-                {sub && <p style={{ margin: 0, fontSize: 16, color: S.g700 }}>{sub}</p>}
+                {sub && <p style={{ margin: 0, fontSize: 16, color: SEED.color.gray700 }}>{sub}</p>}
             </div>
             {more && (
-                <a {...linkTo(go, more)} style={{ flex: 'none', display: 'inline-flex', alignItems: 'center', gap: 2, height: 32, color: S.g700, fontSize: 14, fontWeight: 700, textDecoration: 'none', whiteSpace: 'nowrap' }}>
+                <a {...linkTo(go, more)} style={{ flex: 'none', display: 'inline-flex', alignItems: 'center', gap: 2, height: 32, color: SEED.color.gray700, fontSize: 14, fontWeight: 700, textDecoration: 'none', whiteSpace: 'nowrap' }}>
                     すべて見る<SIcon d={HI.next} size={16} width={2} />
                 </a>
             )}
@@ -77,7 +77,7 @@ export function SeasonToursDesktop({ products, categories }: { products: HomePro
     return (
         <section aria-label="今が旬のモンゴルツアー" style={{ ...WRAP, paddingTop: 80, display: 'flex', flexDirection: 'column', gap: 28 }}>
             <Head icon={HI.trophy} image={HEAD_IMG.trophy} title="今が旬のモンゴルツアー" sub="日本語ガイドが同行する、現地発のモンゴルツアー" more={current ? `/category/${current.id}` : '/products'} />
-            <div role="tablist" className="sh-hscroll" style={{ display: 'flex', gap: 28, overflowX: 'auto', boxShadow: `inset 0 -1px 0 ${S.g200}` }}>
+            <div role="tablist" className="sh-hscroll" style={{ display: 'flex', gap: 28, overflowX: 'auto', boxShadow: `inset 0 -1px 0 ${SEED.color.gray200}` }}>
                 {tabs.map((t) => {
                     const on = t.id === (current?.id ?? 'rec');
                     return (
@@ -89,10 +89,10 @@ export function SeasonToursDesktop({ products, categories }: { products: HomePro
                             onClick={() => setTab(t.id)}
                             style={{
                                 flex: 'none', height: 48, padding: 0, border: 'none', background: 'transparent', cursor: 'pointer', fontFamily: 'inherit',
-                                fontSize: 16, fontWeight: on ? 700 : 400, color: on ? S.g900 : S.g600, boxShadow: on ? `inset 0 -2px 0 ${S.g900}` : 'none', whiteSpace: 'nowrap',
+                                fontSize: 16, fontWeight: on ? 700 : 400, color: on ? SEED.color.gray900 : SEED.color.gray600, boxShadow: on ? `inset 0 -2px 0 ${SEED.color.gray900}` : 'none', whiteSpace: 'nowrap',
                             }}
                         >
-                            {t.label} <span style={{ color: on ? S.brand600 : S.g500 }}>{t.n}</span>
+                            {t.label} <span style={{ color: on ? SEED.color.mint600 : SEED.color.gray500 }}>{t.n}</span>
                         </button>
                     );
                 })}
@@ -104,7 +104,7 @@ export function SeasonToursDesktop({ products, categories }: { products: HomePro
                     ))}
                 </div>
             ) : (
-                <p style={{ margin: 0, fontSize: 15, color: S.g600 }}>現在、掲載中のツアーはありません。</p>
+                <p style={{ margin: 0, fontSize: 15, color: SEED.color.gray600 }}>現在、掲載中のツアーはありません。</p>
             )}
         </section>
     );
@@ -119,16 +119,16 @@ function ThemeBlockDesktop({ t }: { t: ReturnType<typeof themeBlocks>[number] })
     const shown = t.products.slice(page * per, page * per + per);
     return (
         <div style={{ display: 'grid', gridTemplateColumns: '340px minmax(0,1fr)', gap: 40, alignItems: 'start' }}>
-            <a {...linkTo(go, t.path)} style={{ position: 'relative', display: 'block', aspectRatio: '1 / 1', borderRadius: 20, overflow: 'hidden', background: S.g100 }}>
+            <a {...linkTo(go, t.path)} style={{ position: 'relative', display: 'block', aspectRatio: '1 / 1', borderRadius: SEED.radius.medium, overflow: 'hidden', background: SEED.color.gray100 }}>
                 <MPhoto src={t.img} alt={`${t.title}｜モンゴル旅行`} sizes="340px" />
             </a>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 24, minWidth: 0 }}>
                 <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 16 }}>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 6, minWidth: 0 }}>
-                        <h3 style={{ margin: 0, fontSize: 22, fontWeight: 700, lineHeight: 1.4, color: S.g900 }}>
+                        <h3 style={{ margin: 0, fontSize: 22, fontWeight: 700, lineHeight: 1.4, color: SEED.color.gray900 }}>
                             <a {...linkTo(go, t.path)} style={{ color: 'inherit', textDecoration: 'none' }}>{t.title}</a>
                         </h3>
-                        {t.sub && <p style={{ margin: 0, fontSize: 14, color: S.g700 }}>{t.sub}</p>}
+                        {t.sub && <p style={{ margin: 0, fontSize: 14, color: SEED.color.gray700 }}>{t.sub}</p>}
                     </div>
                     {pages > 1 && (
                         <div style={{ display: 'flex', gap: 8 }}>
@@ -159,11 +159,11 @@ export function ThemesDesktop({ products, categories }: { products: HomeProduct[
 }
 
 function Pager({ i, n, onStep, dark }: { i: number; n: number; onStep: (d: number) => void; dark?: boolean }) {
-    const btn: CSSProperties = { width: 32, height: 32, border: 'none', background: 'transparent', color: dark ? S.white : S.g900, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0, cursor: 'pointer' };
+    const btn: CSSProperties = { width: 32, height: 32, border: 'none', background: 'transparent', color: dark ? SEED.color.gray00 : SEED.color.gray900, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0, cursor: 'pointer' };
     return (
-        <div style={{ display: 'flex', alignItems: 'center', height: 32, borderRadius: 9999, background: dark ? 'rgba(33,33,36,0.6)' : S.white, boxShadow: dark ? 'none' : `inset 0 0 0 1px ${S.g200}` }}>
+        <div style={{ display: 'flex', alignItems: 'center', height: 32, borderRadius: 9999, background: dark ? 'rgba(33,33,36,0.6)' : SEED.color.gray00, boxShadow: dark ? 'none' : `inset 0 0 0 1px ${SEED.color.gray200}` }}>
             <button type="button" aria-label="前へ" onClick={() => onStep(-1)} style={btn}><SIcon d={HI.prev} size={14} width={2} /></button>
-            <span style={{ fontSize: 13, fontWeight: 700, color: dark ? S.white : S.g700 }}>{i + 1}<span style={{ color: dark ? 'rgba(255,255,255,0.6)' : S.g400, margin: '0 4px' }}>|</span>{n}</span>
+            <span style={{ fontSize: 13, fontWeight: 700, color: dark ? SEED.color.gray00 : SEED.color.gray700 }}>{i + 1}<span style={{ color: dark ? 'rgba(255,255,255,0.6)' : SEED.color.gray400, margin: '0 4px' }}>|</span>{n}</span>
             <button type="button" aria-label="次へ" onClick={() => onStep(1)} style={btn}><SIcon d={HI.next} size={14} width={2} /></button>
         </div>
     );
@@ -176,18 +176,18 @@ export function BenefitBandDesktop() {
     const [i, setI] = useState(0);
     const n = bands.length;
     const b = bands[i % n];
-    const circle = (size: number): CSSProperties => ({ position: 'relative', display: 'block', width: size, height: size, borderRadius: 9999, overflow: 'hidden', background: S.g100, flex: 'none' });
+    const circle = (size: number): CSSProperties => ({ position: 'relative', display: 'block', width: size, height: size, borderRadius: 9999, overflow: 'hidden', background: SEED.color.gray100, flex: 'none' });
     return (
-        <section aria-roledescription="carousel" aria-label="特典のご案内" style={{ marginTop: 96, background: S.brand50 }}>
+        <section aria-roledescription="carousel" aria-label="特典のご案内" style={{ marginTop: 96, background: SEED.color.mint50 }}>
             <div style={{ ...WRAP, minHeight: 180, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 40, paddingTop: 20, paddingBottom: 20 }}>
                 <a {...linkTo(go, b.path)} style={{ display: 'flex', flexDirection: 'column', gap: 10, textDecoration: 'none', minWidth: 0 }}>
-                    <span style={{ fontSize: 26, fontWeight: 700, lineHeight: 1.4, color: S.g900, whiteSpace: 'pre-line' }}>{b.title}</span>
-                    {b.tags && <span style={{ fontSize: 15, color: S.g700 }}>{b.tags}</span>}
+                    <span style={{ fontSize: 26, fontWeight: 700, lineHeight: 1.4, color: SEED.color.gray900, whiteSpace: 'pre-line' }}>{b.title}</span>
+                    {b.tags && <span style={{ fontSize: 15, color: SEED.color.gray700 }}>{b.tags}</span>}
                 </a>
                 <div style={{ display: 'flex', alignItems: 'flex-end', gap: 24, flex: 'none' }}>
                     <a {...linkTo(go, b.path)} tabIndex={-1} aria-hidden="true" style={{ display: 'flex', alignItems: 'flex-start' }}>
                         <span style={circle(150)}><MPhoto src={b.img} sizes="150px" /></span>
-                        <span style={{ ...circle(96), marginLeft: -28, marginTop: 54, border: `4px solid ${S.white}`, boxSizing: 'border-box' }}><MPhoto src={b.img2} sizes="96px" /></span>
+                        <span style={{ ...circle(96), marginLeft: -28, marginTop: 54, border: `4px solid ${SEED.color.gray00}`, boxSizing: 'border-box' }}><MPhoto src={b.img2} sizes="96px" /></span>
                     </a>
                     {n > 1 && <Pager i={i % n} n={n} onStep={(d) => setI((v) => (v + d + n) % n)} />}
                 </div>
@@ -228,12 +228,12 @@ export function PickDesktop({ products, categories }: { products: HomeProduct[];
     };
 
     return (
-        <section aria-label="今月のおすすめ PICK" style={{ background: S.g50, padding: '72px 0 64px' }}>
+        <section aria-label="今月のおすすめ PICK" style={{ background: SEED.color.gray50, padding: '72px 0 64px' }}>
             <div style={{ ...WRAP, display: 'flex', gap: 40 }}>
                 <div style={{ flex: '0 0 220px', display: 'flex', flexDirection: 'column', gap: 28 }}>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                        <h2 style={{ margin: 0, fontSize: 26, fontWeight: 700, lineHeight: 1.35, color: S.g900 }}>今月のおすすめ<br />PICK</h2>
-                        <p style={{ margin: 0, fontSize: 15, color: S.g700 }}>今シーズンおすすめのモンゴル旅行</p>
+                        <h2 style={{ margin: 0, fontSize: 26, fontWeight: 700, lineHeight: 1.35, color: SEED.color.gray900 }}>今月のおすすめ<br />PICK</h2>
+                        <p style={{ margin: 0, fontSize: 15, color: SEED.color.gray700 }}>今シーズンおすすめのモンゴル旅行</p>
                     </div>
                     {tabs.length > 0 && (
                         <div role="tablist" aria-orientation="vertical" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -248,12 +248,12 @@ export function PickDesktop({ products, categories }: { products: HomeProduct[];
                                         onClick={() => select(t.id)}
                                         style={{
                                             position: 'relative', width: 190, height: 52, padding: 0, borderRadius: 9999, overflow: 'hidden', cursor: 'pointer', fontFamily: 'inherit',
-                                            border: on ? `2px solid ${S.brand400}` : '2px solid transparent', background: S.g700,
+                                            border: on ? `2px solid ${SEED.color.mint400}` : '2px solid transparent', background: SEED.color.gray700,
                                         }}
                                     >
                                         {t.img && <MPhoto src={t.img} sizes="190px" />}
                                         <span style={{ position: 'absolute', inset: 0, background: on ? 'rgba(7,118,97,0.45)' : 'rgba(23,23,26,0.55)' }} />
-                                        <span style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, height: '100%', color: S.white, fontSize: 15, fontWeight: 700 }}>
+                                        <span style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, height: '100%', color: SEED.color.gray00, fontSize: 15, fontWeight: 700 }}>
                                             {on && <SIcon d={HI.check} size={16} width={2.4} />}
                                             {t.label}
                                         </span>
@@ -266,12 +266,12 @@ export function PickDesktop({ products, categories }: { products: HomeProduct[];
                 <div style={{ flex: '1 1 auto', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 28 }}>
                     <div ref={trackRef} onScroll={onScroll} className="sh-hscroll" style={{ ...TRACK, gap: 24 }}>
                         {list.map((p) => (
-                            <a key={p.id} {...linkTo(go, `/products/${p.id}`)} style={{ flex: '0 0 384px', scrollSnapAlign: 'start', display: 'flex', flexDirection: 'column', gap: 8, color: S.g900, textDecoration: 'none' }}>
+                            <a key={p.id} {...linkTo(go, `/products/${p.id}`)} style={{ flex: '0 0 384px', scrollSnapAlign: 'start', display: 'flex', flexDirection: 'column', gap: 8, color: SEED.color.gray900, textDecoration: 'none' }}>
                                 <span style={{ marginBottom: 10 }}>
                                     <SeedCollage imgs={collage(p)} height={230} gap={8} alt={`${p.name}｜モンゴルツアー`} sizes="200px" />
                                 </span>
                                 <span style={{ fontSize: 20, fontWeight: 700, lineHeight: 1.4, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{p.name}</span>
-                                <span style={{ fontSize: 14, color: S.g700 }}>{hashtags(p)}</span>
+                                <span style={{ fontSize: 14, color: SEED.color.gray700 }}>{hashtags(p)}</span>
                                 <SeedPrice n={p.price} size={22} tilde={15} style={{ alignSelf: 'flex-end' }} />
                             </a>
                         ))}
@@ -289,7 +289,7 @@ export function PickDesktop({ products, categories }: { products: HomeProduct[];
                                 setPos(v);
                                 if (el) el.scrollTo({ left: ((el.scrollWidth - el.clientWidth) * v) / 100, behavior: 'auto' });
                             }}
-                            style={{ width: '100%', maxWidth: 760, accentColor: S.g900, cursor: 'pointer' }}
+                            style={{ width: '100%', maxWidth: 760, accentColor: SEED.color.gray900, cursor: 'pointer' }}
                         />
                     )}
                 </div>
@@ -323,20 +323,20 @@ export function ReviewsDesktop({ reviews, products }: { reviews: HomeReview[]; p
                     {list.map((r) => {
                         const t = tour(r);
                         return (
-                            <a key={r.id} {...linkTo(go, '/reviews')} style={{ flex: '0 0 240px', scrollSnapAlign: 'start', display: 'flex', flexDirection: 'column', border: `1px solid ${S.g200}`, borderRadius: 12, overflow: 'hidden', background: S.white, textDecoration: 'none', color: S.g900 }}>
-                                <span style={{ position: 'relative', display: 'block', aspectRatio: '1 / 1', background: S.g100 }}>
+                            <a key={r.id} {...linkTo(go, '/reviews')} style={{ flex: '0 0 240px', scrollSnapAlign: 'start', display: 'flex', flexDirection: 'column', border: `1px solid ${SEED.color.gray200}`, borderRadius: SEED.radius.medium, overflow: 'hidden', background: SEED.color.gray00, textDecoration: 'none', color: SEED.color.gray900 }}>
+                                <span style={{ position: 'relative', display: 'block', aspectRatio: '1 / 1', background: SEED.color.gray100 }}>
                                     <MPhoto src={photo(r)} alt="" sizes="240px" />
                                 </span>
                                 <span style={{ flex: '1 1 auto', display: 'flex', flexDirection: 'column', gap: 10, padding: 14 }}>
                                     <SeedStars rating={r.rating} size={14} />
                                     <span style={{ fontSize: 14, lineHeight: 1.55, minHeight: 65, ...CLAMP(3) }}>{r.content}</span>
-                                    <span style={{ marginTop: 'auto', paddingTop: 12, borderTop: `1px solid ${S.g200}`, display: 'flex', alignItems: 'center', gap: 10 }}>
-                                        <span style={{ position: 'relative', flex: 'none', width: 36, height: 36, borderRadius: 6, overflow: 'hidden', background: S.g100 }}>
+                                    <span style={{ marginTop: 'auto', paddingTop: 12, borderTop: `1px solid ${SEED.color.gray200}`, display: 'flex', alignItems: 'center', gap: 10 }}>
+                                        <span style={{ position: 'relative', flex: 'none', width: 36, height: 36, borderRadius: 6, overflow: 'hidden', background: SEED.color.gray100 }}>
                                             <MPhoto src={firstImage(t)} sizes="36px" />
                                         </span>
                                         <span style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
-                                            <span style={{ fontSize: 13, color: S.g700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{r.productName || t?.name}</span>
-                                            {r.author && <span style={{ fontSize: 12, color: S.g600 }}>{r.author}さん</span>}
+                                            <span style={{ fontSize: 13, color: SEED.color.gray700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{r.productName || t?.name}</span>
+                                            {r.author && <span style={{ fontSize: 12, color: SEED.color.gray600 }}>{r.author}さん</span>}
                                         </span>
                                     </span>
                                 </span>
@@ -346,7 +346,7 @@ export function ReviewsDesktop({ reviews, products }: { reviews: HomeReview[]; p
                 </div>
                 <SideArrows start={start} end={end} move={move} top={120} />
             </div>
-            <a {...linkTo(go, '/reviews')} style={{ alignSelf: 'center', width: 176, height: 52, borderRadius: 9999, border: `1px solid ${S.g300}`, boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center', color: S.g900, fontSize: 15, fontWeight: 700, textDecoration: 'none' }}>
+            <a {...linkTo(go, '/reviews')} style={{ alignSelf: 'center', width: 176, height: 52, borderRadius: 9999, border: `1px solid ${SEED.color.gray300}`, boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center', color: SEED.color.gray900, fontSize: 15, fontWeight: 700, textDecoration: 'none' }}>
                 口コミをもっと見る
             </a>
         </section>
@@ -363,12 +363,12 @@ export function MagazineDesktop({ magazines, top = 0 }: { magazines: HomeData['m
     const pad = (v: number) => String(v).padStart(2, '0');
     const controls: ReactNode = n > 1 && (
         <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
-            <span style={{ flex: 'none', fontSize: 14, fontWeight: 700, color: S.g900 }}>
-                {pad(first + 1)} <span style={{ color: S.g400 }}>/ {pad(n)}</span>
+            <span style={{ flex: 'none', fontSize: 14, fontWeight: 700, color: SEED.color.gray900 }}>
+                {pad(first + 1)} <span style={{ color: SEED.color.gray400 }}>/ {pad(n)}</span>
             </span>
             <span aria-hidden="true" style={{ flex: '1 1 auto', display: 'flex', gap: 4 }}>
                 {list.map((m, k) => (
-                    <span key={m.id} style={{ flex: '1 1 0', height: 2, borderRadius: 2, background: k <= first ? S.g900 : S.g200, transition: 'background .3s' }} />
+                    <span key={m.id} style={{ flex: '1 1 0', height: 2, borderRadius: 2, background: k <= first ? SEED.color.gray900 : SEED.color.gray200, transition: 'background .3s' }} />
                 ))}
             </span>
             <span style={{ display: 'flex', gap: 8 }}>
@@ -384,10 +384,10 @@ export function MagazineDesktop({ magazines, top = 0 }: { magazines: HomeData['m
                 {list.map((m, k) => {
                     const tint = MAG_TINTS[k % MAG_TINTS.length];
                     return (
-                        <a key={m.id} {...linkTo(go, `/travel-guide/${m.id}`)} style={{ position: 'relative', flex: '0 0 340px', height: 452, scrollSnapAlign: 'start', borderRadius: 12, overflow: 'hidden', display: 'block', textDecoration: 'none', background: S.g900 }}>
+                        <a key={m.id} {...linkTo(go, `/travel-guide/${m.id}`)} style={{ position: 'relative', flex: '0 0 340px', height: 452, scrollSnapAlign: 'start', borderRadius: SEED.radius.medium, overflow: 'hidden', display: 'block', textDecoration: 'none', background: SEED.color.gray900 }}>
                             <MPhoto src={m.image} alt="" sizes="340px" />
                             <span style={{ position: 'absolute', inset: 0, background: `linear-gradient(180deg, rgba(${tint},0) 42%, rgba(${tint},0.85) 64%, rgb(${tint}) 76%)` }} />
-                            <span style={{ position: 'absolute', left: 32, right: 32, bottom: 36, display: 'flex', flexDirection: 'column', gap: 8, color: S.white }}>
+                            <span style={{ position: 'absolute', left: 32, right: 32, bottom: 36, display: 'flex', flexDirection: 'column', gap: 8, color: SEED.color.gray00 }}>
                                 {m.category && <span style={{ fontSize: 14, color: 'rgba(255,255,255,0.88)' }}>{m.category}</span>}
                                 <span style={{ fontSize: 21, fontWeight: 700, lineHeight: 1.45, ...CLAMP(3) }}>{cleanTitle(m.title)}</span>
                             </span>
