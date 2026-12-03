@@ -1,9 +1,9 @@
-import qmTours from '../../assets/mobile/quick-menu/tours.webp';
-import qmQuote from '../../assets/mobile/quick-menu/quote.webp';
-import qmMates from '../../assets/mobile/quick-menu/mates.webp';
-import qmMagazine from '../../assets/mobile/quick-menu/magazine.webp';
-import qmReviews from '../../assets/mobile/quick-menu/reviews.webp';
-import qmEvent from '../../assets/mobile/quick-menu/event.webp';
+import qmTours from '../../assets/mobile/quick-menu/tours.svg';
+import qmQuote from '../../assets/mobile/quick-menu/quote.svg';
+import qmMates from '../../assets/mobile/quick-menu/mates.svg';
+import qmMagazine from '../../assets/mobile/quick-menu/magazine.svg';
+import qmReviews from '../../assets/mobile/quick-menu/reviews.svg';
+import qmEvent from '../../assets/mobile/quick-menu/event.svg';
 
 /**
  * Constants for the mobile redesign (Claude Design: "Milkyway Japan Mobile").
@@ -44,12 +44,12 @@ export interface QuickMenuItem {
     isNew?: boolean;
 }
 
-/** Home quick menu and the drawer's MENU grid share these six entries. */
+/** Home shortcut menu (labels as in Claude Design 「홈·공통」 HomeMobile). */
 export const QUICK_MENU: QuickMenuItem[] = [
-    { key: 'tours', label: 'ツアー商品', path: '/products', icon: qmTours },
+    { key: 'tours', label: 'ツアー一覧', path: '/products', icon: qmTours },
     { key: 'quote', label: 'お見積もり', path: '/custom-estimate', icon: qmQuote, tag: 'PICK' },
-    { key: 'mates', label: '同行者募集', path: '/travel-mates', icon: qmMates, isNew: true },
-    { key: 'magazine', label: '旅マガジン', path: '/travel-guide', icon: qmMagazine },
-    { key: 'reviews', label: '旅行レビュー', path: '/reviews', icon: qmReviews },
-    { key: 'event', label: '旅行企画展', path: '/promotions', icon: qmEvent, tag: 'EVENT' },
+    { key: 'mates', label: '旅仲間募集', path: '/travel-mates', icon: qmMates, isNew: true },
+    { key: 'magazine', label: '旅行ガイド', path: '/travel-guide', icon: qmMagazine },
+    { key: 'reviews', label: '口コミ', path: '/reviews', icon: qmReviews },
+    { key: 'event', label: '特集', path: '/promotions', icon: qmEvent, tag: 'EVENT' },
 ];

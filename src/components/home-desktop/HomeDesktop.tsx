@@ -1,33 +1,32 @@
 import type { HomeData } from '../../hooks/useHomeData';
+import { S_FONT } from '../common-shell/seed';
 import { HeroCarouselDesktop } from './HeroCarousel.desktop';
-import { TourTabsSectionDesktop } from './TourTabsSection.desktop';
-import { ThemeRowSectionDesktop } from './ThemeRowSection.desktop';
-import { MagazineCardsDesktop } from './MagazineCards.desktop';
-import { ReviewCardsDesktop } from './ReviewCards.desktop';
-import { categoryImage, inCategory, isPublished, useHomeReviews } from './homeDesktopData';
+import {
+    BenefitBandDesktop,
+    MagazineDesktop,
+    PickDesktop,
+    ReviewsDesktop,
+    SeasonToursDesktop,
+    ThemesDesktop,
+} from './HomeSections.desktop';
+import { isPublished, useHomeReviews } from './homeDesktopData';
 
 interface Props {
     data: HomeData;
     isLoading: boolean;
 }
 
-/** PC home page (Claude Design "Milkyway Japan Home"). */
+/**
+ * PC home body (Claude Design 「홈·공통」 Home); the header, Connect band and footer come from the
+ * layout. The design's video PLAY LIST stays hidden until there are videos.
+ */
 export function HomeDesktop({ data, isLoading }: Props) {
-    const { reviews, stats } = useHomeReviews();
+    const { reviews } = useHomeReviews();
     const { categories, magazines } = data;
     const products = data.products.filter(isPublished);
 
-    const cat = (id: string) => categories.find((c) => c.id === id);
-    const gobi = cat('gobi-desert');
-    const horse = cat('horse-riding-tour');
-    const central = cat('central-mongolia');
-
-    const gobiRow = products.filter((p) => (gobi && inCategory(p, gobi)) || (horse && inCategory(p, horse)));
-    const centralRow = central ? products.filter((p) => inCategory(p, central)) : [];
-    const firstImage = (list: typeof products) => list.find((p) => p.mainImages[0])?.mainImages[0] || '';
-
     return (
-        <>
+        <div style={{ fontFamily: S_FONT }}>
             <HeroCarouselDesktop products={products} />
 
             {/* SEO H1 — visible to crawlers, visually offscreen */}
@@ -40,34 +39,15 @@ export function HomeDesktop({ data, isLoading }: Props) {
 
             {!isLoading && (
                 <>
-                    <TourTabsSectionDesktop products={products} categories={categories} />
-
-                    <section style={{ maxWidth: 1200, margin: '0 auto', padding: '96px 24px 0', display: 'flex', flexDirection: 'column', gap: 72 }}>
-                        <ThemeRowSectionDesktop
-                            title="MILKYWAY × GOBI"
-                            subtitle="砂丘・奇岩・恐竜化石の地を巡るゴビ砂漠ツアー"
-                            products={gobiRow}
-                            stats={stats}
-                            image={categoryImage(gobi) || firstImage(gobiRow)}
-                            imageAlt="ゴビ砂漠ツアー｜モンゴル旅行"
-                            link="/category/gobi-desert"
-                        />
-                        <ThemeRowSectionDesktop
-                            title="星空に出会う、中央モンゴル"
-                            subtitle="大草原・ハラホリン・ゴルヒ渓谷を巡るゲル宿泊ツアー"
-                            products={centralRow}
-                            stats={stats}
-                            image={categoryImage(central) || firstImage(centralRow)}
-                            imageAlt="中央モンゴルツアー｜モンゴル旅行"
-                            link="/category/central-mongolia"
-                            reverse
-                        />
-                    </section>
+                    <SeasonToursDesktop products={products} categories={categories} />
+                    <ThemesDesktop products={products} categories={categories} />
+                    <BenefitBandDesktop />
+                    <PickDesktop products={products} categories={categories} />
+                    <ReviewsDesktop reviews={reviews} products={products} />
                 </>
             )}
 
-            <MagazineCardsDesktop magazines={magazines} />
-            <ReviewCardsDesktop reviews={reviews} />
-        </>
+            <MagazineDesktop magazines={magazines} />
+        </div>
     );
 }

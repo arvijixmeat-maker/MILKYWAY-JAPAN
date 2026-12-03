@@ -1,257 +1,110 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
-import { api } from '../../lib/api';
+import { useEffect, useRef, useState } from 'react';
 import type { HomeData } from '../../hooks/useHomeData';
-import { MW, isUsableImage, yen } from '../desktop-primitives/mwTokens';
+import { S } from '../common-shell/seed';
+import { SIcon } from '../common-shell/ShellIcons';
+import { isUsableImage } from '../desktop-primitives/mwTokens';
+import { HI } from '../home-seed/seedHome';
+import { linkTo, useGo, useHeroSlides, type HeroSlide } from '../home-mobile/homeMobileData';
+import { MPhoto } from '../mobile/mobileUi';
 
-interface ApiBanner {
-    id: string;
-    image?: string;
-    image_url?: string;
-    pc_image?: string;
-    pcImage?: string;
-    tag?: string;
-    title?: string;
-    subtitle?: string;
-    link?: string;
-    pc_title?: string;
-    pcTitle?: string;
-    pc_subtitle?: string;
-    pcSubtitle?: string;
-    pc_tag?: string;
-    pcTag?: string;
+/* Claude Design 「홈·공통」 Home: an 840×380 banner with its neighbours peeking on both sides. */
+const W = 'min(840px, calc(100% - 112px))';
+const BOX = { flex: 'none', width: W, aspectRatio: '840 / 380', borderRadius: 16, overflow: 'hidden', position: 'relative', background: S.g100 } as const;
+const SIDE_SHADE = 'linear-gradient(90deg, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.25) 45%, rgba(0,0,0,0) 70%)';
+const SHADE = 'linear-gradient(90deg, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.25) 40%, rgba(0,0,0,0) 65%)';
+const SLIDE_MS = 5000;
+
+const alt = (s: HeroSlide) => `${s.title.replace(/\n/g, ' ')}｜モンゴル旅行・モンゴルツアー専門 Milkyway Japan`;
+
+/** A neighbour slide: photo and copy only; clicking it moves the carousel. */
+function Side({ s, label, onClick }: { s: HeroSlide; label: string; onClick: () => void }) {
+    return (
+        <button type="button" aria-label={label} onClick={onClick} style={{ ...BOX, padding: 0, border: 'none', cursor: 'pointer', textAlign: 'left' }}>
+            {isUsableImage(s.img) && <MPhoto src={s.img} sizes="840px" />}
+            <span style={{ position: 'absolute', inset: 0, background: SIDE_SHADE }} />
+            <span style={{ position: 'absolute', left: 44, top: 44, maxWidth: 420, display: 'flex', flexDirection: 'column', gap: 10, color: S.white }}>
+                {s.sub && <span style={{ fontSize: 16, color: 'rgba(255,255,255,0.9)' }}>{s.sub}</span>}
+                <span style={{ fontSize: 34, fontWeight: 700, lineHeight: 1.3, whiteSpace: 'pre-line' }}>{s.title}</span>
+            </span>
+        </button>
+    );
 }
 
-interface Slide {
-    key: string;
-    img: string;
-    eyebrow: string;
-    title: string;
-    sub: string;
-    label: string;
-    path: string;
-}
-
-// Strings the admin tooling inserts as placeholders that we should never display.
-const DEFAULT_TEXTS = new Set(['New Tag', 'new tag', '새로운 배너 타이틀', '배너 설명을 입력하세요', 'Premium Trip']);
-const clean = (v?: string) => {
-    const s = (v || '').trim();
-    return s && !DEFAULT_TEXTS.has(s) ? s : '';
-};
-
-/** Banner links are stored as absolute production URLs; route them in-app. */
-const toPath = (link?: string) => {
-    const l = (link || '').trim();
-    if (!l) return '/products';
-    try {
-        const u = new URL(l, window.location.origin);
-        if (u.hostname === window.location.hostname || u.hostname.endsWith('mongolryokou.com')) {
-            return u.pathname + u.search;
-        }
-        return l;
-    } catch {
-        return l.startsWith('/') ? l : '/products';
-    }
-};
-
-const FALLBACK: Slide = {
-    key: 'fallback',
-    img: '',
-    eyebrow: 'CUSTOM TOUR',
-    title: 'あなただけの特別なプランを、\n1分でリクエスト',
-    sub: '日本語スタッフが24時間以内にご返信。お見積もりは無料です。',
-    label: 'お見積もり無料',
-    path: '/custom-estimate',
-};
-
-const GAP = 16;
-const W = 'min(880px, calc(100vw - 96px))';
-
-interface Props {
-    products: HomeData['products'];
-}
-
-export function HeroCarouselDesktop({ products }: Props) {
-    const navigate = useNavigate();
-
-    const { data: banners = [] } = useQuery<ApiBanner[]>({
-        queryKey: ['heroBannersDesktop'],
-        queryFn: async () => {
-            const data = await api.banners.get();
-            return Array.isArray(data?.banners) ? data.banners : [];
-        },
-        staleTime: 1000 * 60 * 5,
-    });
-
-    const slides: Slide[] = banners.length === 0
-        ? [FALLBACK]
-        : banners.slice(0, 6).map((b, i) => {
-            const path = toPath(b.link);
-            // Banners that point at a tour pick up its category, length and price.
-            const productId = path.match(/^\/products\/([^/?#]+)/)?.[1];
-            const product = productId ? products.find((p) => p.id === productId) : undefined;
-            const tag = clean(b.pc_tag || b.pcTag) || clean(b.tag);
-            const sub = clean(b.pc_subtitle || b.pcSubtitle) || clean(b.subtitle);
-            return {
-                key: b.id || String(i),
-                img: b.pc_image || b.pcImage || b.image || b.image_url || '',
-                eyebrow: tag || (product ? [product.category, product.duration].filter(Boolean).join('・') : ''),
-                title: clean(b.pc_title || b.pcTitle) || clean(b.title) || product?.name || 'モンゴル旅行',
-                sub: sub || (product ? `${yen(product.price)}〜` : ''),
-                label: product?.category || 'モンゴル旅行',
-                path,
-            };
-        });
-
+/** PC hero banners from 「홈 화면 관리 › 메인 배너」; advances every 5s unless hovered. */
+export function HeroCarouselDesktop({ products }: { products: HomeData['products'] }) {
+    const go = useGo();
+    const { slides } = useHeroSlides(products, true);
     const n = slides.length;
-    const looping = n > 1;
-    // Three copies of the slide list; the index lives in the middle copy and
-    // silently snaps back there after each transition for an endless loop.
-    const [idx, setIdx] = useState(n);
-    const [animate, setAnimate] = useState(true);
-    const idxRef = useRef(idx);
-    useEffect(() => {
-        idxRef.current = idx;
-    }, [idx]);
-    const paused = useRef(false);
-    const snapTimer = useRef<number | undefined>(undefined);
+    const [i, setI] = useState(0);
+    const hover = useRef(false);
+    const cur = slides[i % n];
+    const move = (to: number) => setI(((to % n) + n) % n);
 
     useEffect(() => {
-        setIdx(n);
-    }, [n]);
-
-    const goTo = useCallback((i: number) => {
-        window.clearTimeout(snapTimer.current);
-        setAnimate(true);
-        setIdx(i);
-        snapTimer.current = window.setTimeout(() => {
-            if (i >= n && i < 2 * n) return;
-            setAnimate(false);
-            setIdx(n + (((i - n) % n) + n) % n);
-            requestAnimationFrame(() => requestAnimationFrame(() => setAnimate(true)));
-        }, 620);
-    }, [n]);
-
-    useEffect(() => {
-        if (!looping) return;
+        if (n < 2) return;
         const t = window.setInterval(() => {
-            if (!paused.current && document.visibilityState === 'visible') goTo(idxRef.current + 1);
-        }, 5000);
+            if (!hover.current && document.visibilityState === 'visible') setI((v) => (v + 1) % n);
+        }, SLIDE_MS);
         return () => window.clearInterval(t);
-    }, [looping, goTo]);
-
-    useEffect(() => () => window.clearTimeout(snapTimer.current), []);
-
-    const active = looping ? (((idx - n) % n) + n) % n : 0;
-    const track = looping ? [0, 1, 2].flatMap((c) => slides.map((s, k) => ({ s, k, pos: c * n + k }))) : slides.map((s, k) => ({ s, k, pos: k }));
-    const offset = looping ? idx : 0;
+    }, [n]);
 
     return (
         <section
             aria-roledescription="carousel"
-            aria-label="おすすめ特集"
-            style={{ padding: '40px 0 0', overflow: 'hidden', background: '#FFFFFF' }}
-            onMouseEnter={() => { paused.current = true; }}
-            onMouseLeave={() => { paused.current = false; }}
+            aria-label="特集"
+            onMouseEnter={() => { hover.current = true; }}
+            onMouseLeave={() => { hover.current = false; }}
+            style={{ padding: n > 1 ? '20px 0 0' : '20px 0 40px', overflow: 'hidden' }}
         >
-            <div style={{ position: 'relative', height: 'clamp(300px,36vw,400px)' }}>
-                <div
-                    style={{
-                        position: 'absolute',
-                        top: 0,
-                        left: '50%',
-                        height: '100%',
-                        display: 'flex',
-                        gap: GAP,
-                        transform: `translateX(calc(${W} / -2 - ${offset} * (${W} + ${GAP}px)))`,
-                        transition: animate ? 'transform .6s cubic-bezier(.22,.7,.2,1)' : 'none',
-                    }}
-                >
-                    {track.map(({ s, k, pos }) => {
-                        const isCurrent = pos === offset;
-                        // Only the middle copy is exposed to crawlers / screen readers.
-                        const isPrimary = !looping || (pos >= n && pos < 2 * n);
-                        // Loop clones render titles as plain text: one heading per banner.
-                        const Heading = isPrimary ? 'h2' : 'div';
-                        return (
-                            <div
-                                key={pos}
-                                role="group"
-                                aria-roledescription="slide"
-                                aria-hidden={!isPrimary || undefined}
-                                onClick={() => (isCurrent ? navigate(s.path) : goTo(pos))}
-                                style={{
-                                    position: 'relative',
-                                    flex: `0 0 ${W}`,
-                                    width: W,
-                                    height: '100%',
-                                    borderRadius: 28,
-                                    overflow: 'hidden',
-                                    color: '#fff',
-                                    cursor: 'pointer',
-                                    background: `linear-gradient(135deg, ${MW.navySoft} 0%, ${MW.mintDeep} 100%)`,
-                                }}
-                            >
-                                {isUsableImage(s.img) && (
-                                    <img
-                                        src={s.img}
-                                        alt={isPrimary ? `${s.title.replace(/\n/g, ' ')}｜モンゴル旅行・モンゴルツアー専門 Milkyway Japan` : ''}
-                                        // Copies share URLs, so eager loading costs one fetch per banner
-                                        // and neighbours are already painted when they slide in.
-                                        loading="eager"
-                                        fetchPriority={isPrimary && k === 0 ? 'high' : 'auto'}
-                                        decoding="async"
-                                        style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }}
-                                    />
-                                )}
-                                <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', background: 'linear-gradient(90deg,rgba(10,31,46,0.72) 0%,rgba(10,31,46,0.35) 45%,rgba(10,31,46,0) 75%)' }} />
-                                <div style={{ position: 'absolute', inset: 0, padding: 'clamp(24px,4vw,44px)', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', pointerEvents: 'none' }}>
-                                    <div style={{ display: 'flex', flexDirection: 'column', gap: 12, maxWidth: 560 }}>
-                                        {s.eyebrow && (
-                                            <span style={{ alignSelf: 'flex-start', fontSize: 'clamp(12px,1.2vw,14px)', fontWeight: 700, color: MW.navy, background: MW.mint, padding: '5px 12px', borderRadius: 999 }}>
-                                                {s.eyebrow}
-                                            </span>
-                                        )}
-                                        <Heading
-                                            style={{ margin: 0, fontSize: 'clamp(24px,3vw,36px)', lineHeight: 1.35, fontWeight: 900, whiteSpace: 'pre-line', wordBreak: 'keep-all', overflowWrap: 'anywhere' }}
-                                        >
-                                            {s.title}
-                                        </Heading>
-                                        {s.sub && <span style={{ fontSize: 'clamp(12px,1.1vw,14px)', color: '#CDD8DF' }}>{s.sub}</span>}
-                                    </div>
-                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 12 }}>
-                                        <span style={{ fontSize: 'clamp(16px,1.6vw,20px)', fontWeight: 700 }}>{s.label}</span>
-                                        <span style={{ fontSize: 13, fontWeight: 700, background: 'rgba(255,255,255,0.16)', border: '1px solid rgba(255,255,255,0.4)', padding: '6px 14px', borderRadius: 999 }}>
-                                            詳細を見る →
-                                        </span>
-                                    </div>
-                                </div>
-                            </div>
-                        );
-                    })}
+            <div style={{ display: 'flex', justifyContent: 'center', gap: 12 }}>
+                {n > 1 && <Side s={slides[(i - 1 + n) % n]} label="前の特集を見る" onClick={() => move(i - 1)} />}
+                <div aria-roledescription="slide" aria-label={`${(i % n) + 1} / ${n}`} style={BOX}>
+                    {isUsableImage(cur.img) && <MPhoto key={cur.key} src={cur.img} alt={alt(cur)} priority={i === 0} sizes="840px" />}
+                    <div style={{ position: 'absolute', inset: 0, background: SHADE }} />
+                    <div style={{ position: 'absolute', left: 44, top: 44, bottom: 36, maxWidth: 440, display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 10, color: S.white }}>
+                        {cur.eyebrow && (
+                            <span style={{ height: 26, padding: '0 10px', display: 'inline-flex', alignItems: 'center', borderRadius: 6, background: S.brand700, color: S.white, fontSize: 12, fontWeight: 700 }}>{cur.eyebrow}</span>
+                        )}
+                        {cur.sub && <p style={{ margin: '4px 0 0', fontSize: 16, color: 'rgba(255,255,255,0.9)' }}>{cur.sub}</p>}
+                        <h2 style={{ margin: 0, fontSize: 34, fontWeight: 700, lineHeight: 1.3, color: S.white, whiteSpace: 'pre-line' }}>{cur.title}</h2>
+                        <a {...linkTo(go, cur.path)} style={{ marginTop: 'auto', display: 'inline-flex', alignItems: 'center', gap: 6, height: 44, padding: '0 18px', borderRadius: 9999, background: S.white, color: S.g900, fontSize: 15, fontWeight: 700, textDecoration: 'none' }}>
+                            詳しく見る<SIcon d={HI.next} size={16} width={2} />
+                        </a>
+                    </div>
+                    {n > 1 && (
+                        <div style={{ position: 'absolute', right: 20, bottom: 20, display: 'flex', alignItems: 'center', gap: 8 }}>
+                            <span style={{ height: 32, padding: '0 12px', display: 'inline-flex', alignItems: 'center', borderRadius: 9999, background: 'rgba(0,0,0,0.5)', color: S.white, fontSize: 13, fontWeight: 700 }}>
+                                {(i % n) + 1} / {n}
+                            </span>
+                            {(['prev', 'next'] as const).map((d) => (
+                                <button
+                                    key={d}
+                                    type="button"
+                                    aria-label={d === 'prev' ? '前の特集' : '次の特集'}
+                                    onClick={() => move(d === 'prev' ? i - 1 : i + 1)}
+                                    style={{ width: 44, height: 44, border: 'none', borderRadius: 9999, background: S.white, color: S.g900, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', padding: 0 }}
+                                >
+                                    <SIcon d={d === 'prev' ? HI.prev : HI.next} size={20} width={1.8} />
+                                </button>
+                            ))}
+                        </div>
+                    )}
                 </div>
+                {n > 1 && <Side s={slides[(i + 1) % n]} label="次の特集を見る" onClick={() => move(i + 1)} />}
             </div>
-            {looping && (
-                <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 6, padding: '16px 0 0' }}>
+            {n > 1 && (
+                <div style={{ display: 'flex', justifyContent: 'center', gap: 6, padding: '16px 0 40px' }}>
                     {slides.map((s, k) => (
                         <button
                             key={s.key}
                             type="button"
-                            aria-label={`スライド ${k + 1}`}
-                            aria-current={k === active || undefined}
-                            onClick={() => goTo(n + k)}
-                            style={{
-                                width: k === active ? 28 : 6,
-                                height: 6,
-                                borderRadius: 3,
-                                border: 0,
-                                padding: 0,
-                                background: k === active ? MW.mint : MW.dot,
-                                cursor: 'pointer',
-                                transition: 'width .3s',
-                            }}
-                        />
+                            aria-label={`特集${k + 1}を見る`}
+                            aria-current={k === i % n || undefined}
+                            onClick={() => move(k)}
+                            style={{ width: 32, height: 20, border: 'none', background: 'transparent', padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}
+                        >
+                            <span style={{ display: 'block', width: k === i % n ? 24 : 6, height: 6, borderRadius: 9999, background: k === i % n ? S.brand500 : S.g400, transition: 'width .3s' }} />
+                        </button>
                     ))}
                 </div>
             )}

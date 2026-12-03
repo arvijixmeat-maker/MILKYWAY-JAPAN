@@ -43,8 +43,8 @@ export const isUsableImage = (url?: string): url is string =>
 export const MW_EYEBROW = { fontFamily: MW_FONT_EN, fontSize: 13, fontWeight: 600, letterSpacing: '0.06em', color: MW.mintDeep } as const;
 export const MW_SEE_ALL = { fontSize: 14, fontWeight: 700, color: MW.navy, whiteSpace: 'nowrap', textDecoration: 'none' } as const;
 
-/** Height of the sticky PC nav bar (56px + top/bottom borders); offset for sticky page elements. */
-export const MW_STICKY_TOP = 58;
+/** Height of the sticky PC nav bar (56px + bottom border); offset for sticky page elements. */
+export const MW_STICKY_TOP = 57;
 
 /** Drop leading zero-width spaces / emoji flags that some admin-entered titles start with. */
 export const cleanTitle = (t: string) => t.replace(/^[\s\u200B-\u200D\uFEFF]*(?:[\p{Extended_Pictographic}\p{Regional_Indicator}\uFE0F]+\s*)*/u, '').trim();

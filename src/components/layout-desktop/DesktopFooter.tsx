@@ -1,177 +1,148 @@
+import type { CSSProperties } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { MW, MW_FONT_EN, MW_GRADIENT } from '../desktop-primitives/mwTokens';
+import { ConnectSection, SNS_LINKS } from '../common-shell/ConnectSection';
+import { LINE_URL, PHONE_HQ, S, S_FONT } from '../common-shell/seed';
+import { KoreaFlag, MongoliaFlag, SIcon } from '../common-shell/ShellIcons';
 
 interface FooterLink {
     label: string;
     path?: string;
-    onClick?: () => void;
+    href?: string;
 }
 
+const COLS: { h: string; items: FooterLink[] }[] = [
+    {
+        h: 'ツアー・旅行商品',
+        items: [
+            { label: 'モンゴル旅行ガイド', path: '/travel-guide' },
+            { label: 'ツアー一覧', path: '/products' },
+            { label: '乗馬旅行', path: '/category/horse-riding-tour' },
+            { label: 'ゴビ砂漠ツアー', path: '/category/gobi-desert' },
+        ],
+    },
+    {
+        h: 'ご予約・ご利用',
+        items: [
+            { label: 'お見積もり依頼', path: '/custom-estimate' },
+            { label: '旅仲間募集', path: '/travel-mates' },
+            { label: 'ご予約の流れ', path: '/booking-flow' },
+            { label: '予約履歴の確認', path: '/mypage/reservations' },
+        ],
+    },
+    {
+        h: '会社情報',
+        items: [
+            { label: '会社概要', path: '/about' },
+            { label: '口コミ', path: '/reviews' },
+            { label: 'よくある質問', path: '/faq' },
+            { label: 'LINEでお問い合わせ', href: LINE_URL },
+        ],
+    },
+];
+
+const SEP = <span aria-hidden="true" style={{ color: S.g300, margin: '0 6px' }}>|</span>;
+
+/** PC site footer (Claude Design 「홈·공통」). The home page also gets the SNS / contact band above it. */
 export function DesktopFooter() {
     const navigate = useNavigate();
-    // The quote page is itself the CTA target, so it skips the band.
-    const showCta = !useLocation().pathname.startsWith('/custom-estimate');
+    const { pathname } = useLocation();
+    // The SNS / contact band: home and the tour detail (Claude Design 「홈·공통」).
+    const isHome = pathname === '/' || /^\/products\/[^/]+\/?$/.test(pathname);
 
-    const onConsult = () => {
-        if (typeof window.openChannelTalk === 'function') {
-            window.openChannelTalk();
-        } else {
-            navigate('/custom-estimate');
-        }
-    };
-
-    const cols: { h: string; items: FooterLink[] }[] = [
-        {
-            h: 'サービス',
-            items: [
-                { label: 'モンゴル旅行ガイド', path: '/travel-guide' },
-                { label: 'モンゴルツアー商品一覧', path: '/products' },
-                { label: 'モンゴル乗馬旅行', path: '/category/horse-riding-tour' },
-                { label: 'ゴビ砂漠ツアー', path: '/category/gobi-desert' },
-                { label: '同行者を探す', path: '/travel-mates' },
-                { label: 'お見積もりリクエスト', path: '/custom-estimate' },
-            ],
-        },
-        {
-            h: 'ご利用案内',
-            items: [
-                { label: 'ご予約の流れ', path: '/booking-flow' },
-                { label: 'よくある質問 (FAQ)', path: '/faq' },
-                { label: '利用規約', path: '/terms-of-service' },
-                { label: 'プライバシーポリシー', path: '/privacy-policy' },
-                { label: 'ご予約状況の確認', path: '/mypage/reservations' },
-            ],
-        },
-        {
-            h: '会社情報',
-            items: [
-                { label: '会社案内', path: '/about' },
-                { label: 'ガイド募集', path: '/guide-apply' },
-                { label: 'お客様のレビュー', path: '/reviews' },
-                { label: 'マイページ', path: '/mypage' },
-                { label: 'お問い合わせ', onClick: onConsult },
-            ],
-        },
-    ];
+    const link = (l: FooterLink, style: CSSProperties) =>
+        l.href ? (
+            <a key={l.label} href={l.href} target="_blank" rel="noopener noreferrer" className="sh-link" style={style}>{l.label}</a>
+        ) : (
+            <a key={l.label} href={l.path} onClick={(e) => { e.preventDefault(); if (l.path) navigate(l.path); }} className="sh-link" style={style}>{l.label}</a>
+        );
 
     return (
         <>
-            {/* Custom tour CTA */}
-            {showCta && (
-                <section
-                    style={{
-                        background:
-                            'radial-gradient(600px 320px at 88% 0%,rgba(39,171,143,0.14),rgba(39,171,143,0) 70%),radial-gradient(420px 260px at 0% 100%,rgba(109,219,190,0.10),rgba(109,219,190,0) 70%),#FFFFFF',
-                        color: MW.navy,
-                        borderTop: `1px solid ${MW.line}`,
-                    }}
-                >
-                    <div style={{ maxWidth: 1200, margin: '0 auto', padding: '64px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 32, flexWrap: 'wrap' }}>
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                            <span style={{ fontFamily: MW_FONT_EN, fontSize: 13, fontWeight: 600, letterSpacing: '0.06em', color: MW.mintDeep }}>CUSTOM TOUR</span>
-                            <h2 style={{ margin: 0, fontSize: 30, fontWeight: 900, lineHeight: 1.35 }}>あなただけの特別なプランを、1分でリクエスト</h2>
-                            <p style={{ margin: 0, fontSize: 14, color: MW.mute }}>日本語スタッフが24時間以内にご返信。お見積もりは無料です。</p>
-                        </div>
-                        <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-                            <button
-                                type="button"
-                                onClick={() => navigate('/custom-estimate')}
-                                style={{ background: MW_GRADIENT, color: MW.navy, fontWeight: 700, fontSize: 15, padding: '15px 30px', borderRadius: 999, border: 0, cursor: 'pointer', fontFamily: 'inherit', boxShadow: '0 8px 20px rgba(39,171,143,0.3)' }}
-                                onMouseEnter={(e) => (e.currentTarget.style.background = 'linear-gradient(135deg,#1C8571 0%,#3FC2A4 100%)')}
-                                onMouseLeave={(e) => (e.currentTarget.style.background = MW_GRADIENT)}
-                            >
-                                お見積もり
-                            </button>
-                            <button
-                                type="button"
-                                onClick={onConsult}
-                                style={{ border: `1.5px solid ${MW.navy}`, background: 'transparent', color: MW.navy, fontWeight: 700, fontSize: 15, padding: '14px 30px', borderRadius: 999, cursor: 'pointer', fontFamily: 'inherit' }}
-                                onMouseEnter={(e) => (e.currentTarget.style.background = 'rgba(10,31,46,0.08)')}
-                                onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
-                            >
-                                相談
-                            </button>
-                        </div>
-                    </div>
-                </section>
-            )}
-
-            <footer style={{ background: '#FFFFFF', color: MW.ink3, borderTop: `1px solid ${MW.line}` }}>
-                <div style={{ maxWidth: 1200, margin: '0 auto', padding: '64px 24px 32px', display: 'flex', flexDirection: 'column', gap: 40 }}>
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(200px,1fr))', gap: 40 }}>
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-                            <span style={{ fontFamily: MW_FONT_EN, fontWeight: 700, fontSize: 19, color: MW.navy }}>
-                                Milkyway<span style={{ color: MW.mint }}> Japan</span>
-                            </span>
-                            <span style={{ fontSize: 12, color: MW.mute }}>Mongolia Milky Way (SUUN ZAM)</span>
-                            <p style={{ margin: 0, fontSize: 13, lineHeight: 1.8 }}>
-                                モンゴル旅行・モンゴルツアー専門の現地旅行社です。日本語堪能な専門ガイドが同行し、安心・安全なご旅行をご提案します。
-                            </p>
-                        </div>
-                        {cols.map((c) => (
-                            <div key={c.h} style={{ display: 'flex', flexDirection: 'column', gap: 12, fontSize: 13 }}>
-                                <span style={{ fontSize: 14, fontWeight: 700, color: MW.navy, marginBottom: 4 }}>{c.h}</span>
-                                {c.items.map((item) => (
-                                    <button
-                                        key={item.label}
-                                        type="button"
-                                        onClick={item.onClick ? item.onClick : () => item.path && navigate(item.path)}
-                                        style={linkBtn}
-                                        onMouseEnter={(e) => (e.currentTarget.style.color = MW.mintDeep)}
-                                        onMouseLeave={(e) => (e.currentTarget.style.color = MW.ink3)}
-                                    >
-                                        {item.label}
-                                    </button>
-                                ))}
+            {isHome && <ConnectSection />}
+            <footer lang="ja" style={{ width: '100%', boxSizing: 'border-box', background: S.white, color: S.g900, fontFamily: S_FONT, borderTop: isHome ? 'none' : `1px solid ${S.g200}` }}>
+                <div style={{ maxWidth: 1120, margin: '0 auto', padding: '0 32px', boxSizing: 'border-box' }}>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: 40, padding: '48px 0 36px' }}>
+                        <div style={{ flex: '1 1 300px', maxWidth: 380, display: 'flex', flexDirection: 'column', gap: 14 }}>
+                            <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: S.g900 }}>サポートのご案内</h2>
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 15, lineHeight: 1.6, color: S.g900 }}>
+                                <p style={{ margin: 0 }}>
+                                    LINEで相談{' '}
+                                    <a href={LINE_URL} target="_blank" rel="noopener noreferrer" style={{ color: S.g900, fontWeight: 700, textDecoration: 'none' }}>公式アカウント</a>
+                                </p>
+                                <p style={{ margin: 0 }}>お急ぎのご相談はLINE公式アカウントへどうぞ</p>
+                                <p style={{ margin: 0 }}>モンゴル本社 {PHONE_HQ}</p>
                             </div>
-                        ))}
-                    </div>
-
-                    <div
-                        style={{
-                            display: 'grid',
-                            gridTemplateColumns: 'repeat(auto-fit,minmax(300px,1fr))',
-                            gap: 32,
-                            paddingTop: 32,
-                            borderTop: `1px solid ${MW.line}`,
-                            fontSize: 12,
-                            lineHeight: 1.9,
-                            color: MW.mute,
-                        }}
-                    >
-                        <div>
-                            <strong style={{ color: MW.navy }}>[モンゴル本社]</strong>
-                            <br />商号: Mongolia Milky Way (SUUN ZAM) | 代表者: Davaasuren Bilguun
-                            <br />事業者登録番号: 9011640064 | 観光事業登録番号: 6124313
-                            <br />電話: +976 9594 5838 | Tel: +976-8010-7766
-                            <br />所在地: ウランバートル バヤンズルフ区 13棟 DACOセンター 3階 306
+                            <a
+                                href="/contact"
+                                onClick={(e) => { e.preventDefault(); navigate('/contact'); }}
+                                style={{ alignSelf: 'flex-start', marginTop: 6, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', minWidth: 140, height: 44, padding: '0 20px', border: `1px solid ${S.g300}`, borderRadius: 6, color: S.g900, fontSize: 14, fontWeight: 700, textDecoration: 'none' }}
+                            >
+                                カスタマーセンター
+                            </a>
                         </div>
-                        <div>
-                            <strong style={{ color: MW.navy }}>[韓国代理店]</strong>
-                            <br />商号: Hello Bolor | 代表者: Davaasuren Bolor
-                            <br />事業者登録番号: 730-54-00614 | 通信販売業番号: 第2022-ソウル中浪-1776号
-                            <br />メール: bolor1@hanmail.net
-                            <br />お問い合わせ: 公式LINE またはチャットでお問い合わせください。
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '32px 40px' }}>
+                            {COLS.map((c) => (
+                                <div key={c.h} style={{ flex: '0 0 160px', display: 'flex', flexDirection: 'column', gap: 14 }}>
+                                    <h3 style={{ margin: '0 0 4px', fontSize: 15, fontWeight: 700, color: S.g700 }}>{c.h}</h3>
+                                    {c.items.map((l) => link(l, { color: S.g700, fontSize: 14, textDecoration: 'none' }))}
+                                </div>
+                            ))}
                         </div>
                     </div>
 
-                    <div
-                        style={{
-                            display: 'flex',
-                            justifyContent: 'space-between',
-                            gap: 16,
-                            flexWrap: 'wrap',
-                            paddingTop: 24,
-                            borderTop: `1px solid ${MW.line}`,
-                            fontSize: 12,
-                            color: MW.mute,
-                        }}
-                    >
-                        <span>© 2026 Mongolia Milky Way. All rights reserved.</span>
-                        <div style={{ display: 'flex', gap: 20 }}>
-                            <button type="button" onClick={() => navigate('/about')} style={legalBtn}>会社案内</button>
-                            <button type="button" onClick={() => navigate('/terms-of-service')} style={legalBtn}>利用規約</button>
-                            <button type="button" onClick={() => navigate('/privacy-policy')} style={legalBtn}>個人情報処理方針</button>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 16, padding: '18px 0', borderTop: `1px solid ${S.g200}` }}>
+                        <nav aria-label="規約" style={{ display: 'flex', flexWrap: 'wrap', gap: '8px 28px', fontSize: 14 }}>
+                            {link({ label: '利用規約', path: '/terms-of-service' }, { color: S.g700, textDecoration: 'none' })}
+                            {link({ label: 'プライバシーポリシー', path: '/privacy-policy' }, { color: S.g900, fontWeight: 700, textDecoration: 'none' })}
+                            {link({ label: 'キャンセル・返金ポリシー', path: '/terms-of-service' }, { color: S.g700, textDecoration: 'none' })}
+                        </nav>
+                        <nav aria-label="SNS" style={{ display: 'flex', gap: 4 }}>
+                            {SNS_LINKS.map((s) => {
+                                const ext = s.href.startsWith('http');
+                                return (
+                                    <a
+                                        key={s.label}
+                                        href={s.href}
+                                        aria-label={s.label}
+                                        target={ext ? '_blank' : undefined}
+                                        rel={ext ? 'noopener noreferrer' : undefined}
+                                        onClick={ext ? undefined : (e) => { e.preventDefault(); navigate(s.href); }}
+                                        className="sh-link"
+                                        style={{ width: 36, height: 36, display: 'flex', alignItems: 'center', justifyContent: 'center', color: S.g500 }}
+                                    >
+                                        <SIcon d={s.icon} size={22} />
+                                    </a>
+                                );
+                            })}
+                        </nav>
+                    </div>
+
+                    <div style={{ padding: '6px 0 48px' }}>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: 14, fontSize: 12, lineHeight: 1.8, color: S.g600 }}>
+                            <div>
+                                <p style={{ margin: 0, display: 'flex', alignItems: 'center', gap: 6, fontWeight: 700, color: S.g700 }}>
+                                    <MongoliaFlag height={9} />モンゴル本社
+                                </p>
+                                <p style={{ margin: 0 }}>
+                                    商号 Mongolia Milky Way（SUUN ZAM）{SEP}代表 Davaasuren Bilguun{SEP}事業者登録番号 9011640064{SEP}観光事業登録番号 6124313
+                                </p>
+                                <p style={{ margin: 0 }}>
+                                    住所 ウランバートル市バヤンズルフ区第13ホロー DACOセンター3階306号{SEP}電話 +976 9594 5838 · +976 8010 7766
+                                </p>
+                            </div>
+                            <div>
+                                <p style={{ margin: 0, display: 'flex', alignItems: 'center', gap: 6, fontWeight: 700, color: S.g700 }}>
+                                    <KoreaFlag height={9} />韓国代理店
+                                </p>
+                                <p style={{ margin: 0 }}>
+                                    商号 Hello Bolor{SEP}代表 Davaasuren Bolor{SEP}事業者登録番号 730-54-00614{SEP}通信販売業申告番号 第2022-ソウル中浪-1776号
+                                </p>
+                                <p style={{ margin: 0 }}>
+                                    メール bolor1@hanmail.net{SEP}お問い合わせ{' '}
+                                    <a href={LINE_URL} target="_blank" rel="noopener noreferrer" style={{ color: S.g700, fontWeight: 700, textDecoration: 'underline', textUnderlineOffset: 3 }}>LINE公式アカウント</a>
+                                </p>
+                            </div>
+                            <p style={{ margin: 0, color: S.g500 }}>© 2026 Mongolia Milky Way. All rights reserved.</p>
                         </div>
                     </div>
                 </div>
@@ -179,25 +150,3 @@ export function DesktopFooter() {
         </>
     );
 }
-
-const linkBtn = {
-    background: 'none',
-    border: 'none',
-    padding: 0,
-    fontSize: 13,
-    color: MW.ink3,
-    cursor: 'pointer',
-    fontFamily: 'inherit',
-    textAlign: 'left',
-    transition: 'color 150ms',
-} as const;
-
-const legalBtn = {
-    background: 'none',
-    border: 'none',
-    padding: 0,
-    fontSize: 12,
-    color: MW.mute,
-    cursor: 'pointer',
-    fontFamily: 'inherit',
-} as const;

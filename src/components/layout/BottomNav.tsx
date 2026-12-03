@@ -7,7 +7,7 @@ import { MobileTabBar } from '../mobile/MobileTabBar';
  */
 export const BottomNav: React.FC = () => (
     <>
-        <div aria-hidden="true" style={{ height: 'calc(66px + env(safe-area-inset-bottom))' }} />
+        <div aria-hidden="true" style={{ height: 'calc(64px + env(safe-area-inset-bottom))' }} />
         <MobileTabBar fixed />
     </>
 );

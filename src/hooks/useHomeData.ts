@@ -118,7 +118,11 @@ export const useHomeData = () => {
                     isActive: c.is_active !== false,
                     type: c.type || 'product',
                     landing_hero_images: ensureStringArray(c.landing_hero_images),
-                    landing_hero_image: c.landing_hero_image || undefined
+                    landing_hero_image: c.landing_hero_image || undefined,
+                    // Copy written in カテゴリー管理; the home 「テーマで選ぶ旅」 banners show it.
+                    landing_hero_tagline: c.landing_hero_tagline || undefined,
+                    landing_hero_title: c.landing_hero_title || undefined,
+                    landing_hero_subtitle: c.landing_hero_subtitle || undefined,
                 }));
 
             return { products, tabs, magazines, categories };
