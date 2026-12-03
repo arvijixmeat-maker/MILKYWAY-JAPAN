@@ -2,20 +2,20 @@ import React from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useIsDesktop } from '../hooks/useIsDesktop';
 import { DesktopLayout } from '../components/layout-desktop/DesktopLayout';
-import { MyPageDesktop } from '../components/mypage-desktop/MyPageDesktop';
-import { MyTripsMobile } from '../components/mypage-mobile/MyTripsMobile';
+import { MyBookings } from '../components/mypage-seed/MyBookings';
+import { MyQuotes } from '../components/mypage-seed/MyQuotes';
 
 export const MyReservations: React.FC = () => {
     const isDesktop = useIsDesktop();
     const [searchParams] = useSearchParams();
     // Old links used ?tab=quotes for the quote list.
-    const quotes = searchParams.get('tab') === 'quotes';
+    const Screen = searchParams.get('tab') === 'quotes' ? MyQuotes : MyBookings;
     if (isDesktop) {
         return (
             <DesktopLayout>
-                <MyPageDesktop tab={quotes ? 'estimates' : 'reservations'} />
+                <Screen pc />
             </DesktopLayout>
         );
     }
-    return <MyTripsMobile tab={quotes ? 'quote' : 'bookings'} />;
+    return <Screen pc={false} />;
 };

@@ -7,7 +7,7 @@ import { isUsableImage } from '../desktop-primitives/mwTokens';
 import type { HomeData } from '../../hooks/useHomeData';
 import type { HomeProduct, HomeReview } from '../home-desktop/homeDesktopData';
 import { SeedChip, SeedCollage, SeedPrice, SeedStars, SeedTourCard } from '../home-seed/SeedParts';
-import { HI, MAG_TINTS, byPick, categoryChips, collage, firstImage, hashtags, pickProducts, themeBlocks, useBenefitBands } from '../home-seed/seedHome';
+import { HEAD_IMG, HI, MAG_TINTS, byPick, categoryChips, collage, firstImage, hashtags, pickProducts, themeBlocks, useBenefitBands } from '../home-seed/seedHome';
 import { QUICK_MENU } from '../mobile/mobileTheme';
 import { MPhoto } from '../mobile/mobileUi';
 import { linkTo, useGo } from './homeMobileData';
@@ -19,13 +19,15 @@ const cleanTitle = (t: string) => t.split(String.fromCharCode(0x200b)).join('').
 
 const ROW = { display: 'flex', overflowX: 'auto', padding: '0 20px', scrollPadding: 20 } as const;
 
-function Head({ icon, title, sub, more, circle }: { icon: string; title: string; sub?: string; more?: string; circle?: boolean }) {
+function Head({ icon, image, title, sub, more, circle }: { icon: string; image?: string; title: string; sub?: string; more?: string; circle?: boolean }) {
     const go = useGo();
     return (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4, padding: '0 20px' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, minHeight: 32 }}>
                 <h2 style={{ margin: 0, minWidth: 0, display: 'flex', alignItems: 'center', gap: 6, fontSize: 'clamp(15px, 4.4vw, 18px)', fontWeight: 700, lineHeight: 1.35, letterSpacing: '-0.03em', whiteSpace: 'nowrap', color: S.g900 }}>
-                    <SIcon d={icon} size={22} width={1.7} />
+                    {image
+                        ? <img src={image} alt="" width={34} height={34} style={{ width: 34, height: 34, margin: '-4px 0', objectFit: 'contain', flex: 'none' }} />
+                        : <SIcon d={icon} size={22} width={1.7} />}
                     <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{title}</span>
                 </h2>
                 {more && (circle ? (
@@ -86,7 +88,7 @@ export function SeasonToursMobile({ products, categories }: { products: HomeProd
     const list = current ? current.list : byPick(products);
     return (
         <section aria-label="今が旬のモンゴルツアー" style={{ paddingTop: 40, display: 'flex', flexDirection: 'column', gap: 16 }}>
-            <Head icon={HI.trophy} title="今が旬のモンゴルツアー" more={current ? `/category/${current.id}` : '/products'} />
+            <Head icon={HI.trophy} image={HEAD_IMG.trophy} title="今が旬のモンゴルツアー" more={current ? `/category/${current.id}` : '/products'} />
             <Chips>
                 <SeedChip on={!current} onClick={() => setTab('rec')}>おすすめ {products.length}</SeedChip>
                 {chips.map((c) => (
@@ -167,7 +169,7 @@ export function PickMobile({ products, categories }: { products: HomeProduct[]; 
     if (picks.length === 0) return null;
     return (
         <section aria-label="今月のおすすめ PICK" style={{ background: S.g50, padding: '40px 0 36px', display: 'flex', flexDirection: 'column', gap: 16 }}>
-            <Head icon={HI.pin} title="今月のおすすめ PICK" sub="今シーズンおすすめのモンゴル旅行" />
+            <Head icon={HI.pin} image={HEAD_IMG.pick} title="今月のおすすめ PICK" sub="今シーズンおすすめのモンゴル旅行" />
             {chips.length > 1 && (
                 <Chips>
                     <SeedChip on={!current} onClick={() => setTab('all')}>すべて</SeedChip>
@@ -198,7 +200,7 @@ export function ReviewsMobile({ reviews, products }: { reviews: HomeReview[]; pr
     const photo = (r: HomeReview) => r.images.find(isUsableImage) || firstImage(products.find((p) => p.id === r.productId));
     return (
         <section aria-label="口コミ" style={{ paddingTop: 44, display: 'flex', flexDirection: 'column', gap: 16 }}>
-            <Head icon={HI.review} title="信頼できる旅の口コミ、REAL VIEW" sub="実際に旅したお客様の、リアルな口コミです" more="/reviews" circle />
+            <Head icon={HI.review} image={HEAD_IMG.review} title="信頼できる旅の口コミ、REAL VIEW" sub="実際に旅したお客様の、リアルな口コミです" more="/reviews" circle />
             <div className="sh-hscroll" style={{ ...ROW, gap: 12 }}>
                 {list.map((r) => (
                     <a key={r.id} {...linkTo(go, '/reviews')} style={{ flex: '0 0 240px', display: 'flex', flexDirection: 'column', border: `1px solid ${S.g200}`, borderRadius: 12, overflow: 'hidden', background: S.white, textDecoration: 'none', color: S.g900 }}>
@@ -227,7 +229,7 @@ export function MagazineMobile({ magazines }: { magazines: HomeData['magazines']
     if (list.length === 0) return null;
     return (
         <section aria-label="旅行マガジン" style={{ padding: '44px 0 8px', display: 'flex', flexDirection: 'column', gap: 16 }}>
-            <Head icon={HI.book} title="モンゴル旅行マガジン" sub="出発前に知っておきたい、モンゴル旅のお役立ち情報" more="/travel-guide" />
+            <Head icon={HI.book} image={HEAD_IMG.magazine} title="モンゴル旅行マガジン" sub="出発前に知っておきたい、モンゴル旅のお役立ち情報" more="/travel-guide" />
             <div className="sh-hscroll" style={{ ...ROW, gap: 12 }}>
                 {list.map((m, k) => {
                     const tint = MAG_TINTS[k % MAG_TINTS.length];

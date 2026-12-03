@@ -92,6 +92,19 @@ app.get('/', requireAdmin, async (c) => {
     } catch (e: unknown) {
         migrationResults.push(`Skipped reviews.comments: ${e instanceof Error ? e.message : String(e)}`);
     }
+    // Reviews: optional "with whom" and "what was good" answers from the review form.
+    try {
+        await c.env.DB.prepare('ALTER TABLE reviews ADD COLUMN companion TEXT').run();
+        migrationResults.push('Added reviews.companion');
+    } catch (e: unknown) {
+        migrationResults.push(`Skipped reviews.companion: ${e instanceof Error ? e.message : String(e)}`);
+    }
+    try {
+        await c.env.DB.prepare("ALTER TABLE reviews ADD COLUMN highlights TEXT DEFAULT '[]'").run();
+        migrationResults.push('Added reviews.highlights');
+    } catch (e: unknown) {
+        migrationResults.push(`Skipped reviews.highlights: ${e instanceof Error ? e.message : String(e)}`);
+    }
     try {
         await c.env.DB.prepare(`
             CREATE TABLE IF NOT EXISTS review_helpful (
@@ -464,6 +477,7 @@ app.get('/', requireAdmin, async (c) => {
         "location_hours TEXT",          // JSON: { mon: '09:00-17:00', ... }
         "map_embed_url TEXT",           // Google Maps embed iframe src
         "map_query TEXT",               // Address or "lat,lng" for directions URL
+        "blog_meta TEXT",               // JSON for translated Naver blog posts (functions/lib/blogSeed.ts)
     ];
     for (const colDef of magazineLocationColumns) {
         try {

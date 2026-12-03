@@ -3,6 +3,7 @@ import { api } from '../../lib/api';
 import { shouldShowTitle } from '../review/ReviewStars';
 import { isUsableImage } from '../desktop-primitives/mwTokens';
 import { ANIMALS, type Animal } from './AnimalAvatar';
+import { cleanCompanion, cleanHighlights, type ReviewHighlightKey } from '../../constants/reviewTags';
 
 export interface RawReview {
     id?: string | number;
@@ -17,6 +18,8 @@ export interface RawReview {
     created_at?: string;
     comments?: string | RawComment[];
     helpful_count?: number;
+    companion?: string | null;
+    highlights?: string | string[] | null;
 }
 
 /** Comments are stored as a JSON array; mobile writes author/date, older PC code wrote user_name/created_at. */
@@ -47,6 +50,10 @@ export interface DesktopReview {
     productId: string;
     images: string[];
     helpful: number;
+    /** 「どなたとの旅行」 answer, empty when not given. */
+    companion: string;
+    /** 「よかったところ」 keys picked on the form. */
+    highlights: ReviewHighlightKey[];
 }
 
 export function parseJsonArray<T>(val: unknown): T[] {
@@ -92,6 +99,8 @@ export function mapReview(r: RawReview, index: number): DesktopReview {
         productId: r.product_id || '',
         images: parseJsonArray<string>(r.images).filter(isUsableImage),
         helpful: Number(r.helpful_count || 0),
+        companion: cleanCompanion(r.companion),
+        highlights: cleanHighlights(parseJsonArray<string>(r.highlights)),
     };
 }
 

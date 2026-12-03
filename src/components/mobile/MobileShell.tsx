@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import logoSquare from '../../assets/new_logo_2026.png';
 import steppeImg from '../../assets/common/contact-steppe.jpg';
 import desertImg from '../../assets/common/contact-desert.jpg';
+import searchBanner from '../../assets/common/search-horse.jpg';
 import { api } from '../../lib/api';
 import { useNotification } from '../../contexts/NotificationContext';
 import { MW, MW_FONT_EN, isUsableImage, yen } from '../desktop-primitives/mwTokens';
@@ -44,6 +45,7 @@ const FIXES: Record<string, string> = {
     'らくだ': 'ラクダ', 'てれるじ': 'テレルジ', 'とれっきんぐ': 'トレッキング', gobi: 'ゴビ砂漠',
 };
 const BACK_BAR_H = 49;
+const KW_BTN: CSSProperties = { display: 'flex', alignItems: 'center', gap: 12, width: '100%', minHeight: 40, padding: 0, border: 0, background: 'transparent', color: S.g900, fontFamily: 'inherit', fontSize: 15, textAlign: 'left', cursor: 'pointer' };
 const BAR_BTN: CSSProperties = { width: 44, height: 44, border: 0, borderRadius: '50%', background: 'transparent', color: S.g900, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', padding: 0 };
 
 const NAV_ROW = [{ label: 'ホーム', path: '/', match: (p: string) => p === '/' }, ...MAIN_NAV];
@@ -116,6 +118,7 @@ export function MobileShell({ children, home = false, title, onBack, barActions,
     const [menuOpen, setMenuOpen] = useState(false);
     const [searchOpen, setSearchOpen] = useState(false);
     const [panelOpen, setPanelOpen] = useState(false);
+    const [searchTab, setSearchTab] = useState<'rec' | 'recent'>('rec');
     const [text, setText] = useState('');
     const [recent, setRecent] = useState<string[]>(readRecent);
     const [infoOpen, setInfoOpen] = useState(false);
@@ -138,6 +141,7 @@ export function MobileShell({ children, home = false, title, onBack, barActions,
             (e as CustomEvent<{ handled: boolean }>).detail.handled = true;
             setSearchOpen(true);
             setPanelOpen(true);
+            setSearchTab('rec');
             window.scrollTo(0, 0);
             window.setTimeout(() => inputRef.current?.focus(), 0);
         };
@@ -274,6 +278,7 @@ export function MobileShell({ children, home = false, title, onBack, barActions,
                                     const next = !searchOpen;
                                     setSearchOpen(next);
                                     setPanelOpen(next);
+                                    setSearchTab('rec');
                                     if (next) window.setTimeout(() => inputRef.current?.focus(), 0);
                                 }}
                                 style={iconBtn}
@@ -320,29 +325,82 @@ export function MobileShell({ children, home = false, title, onBack, barActions,
                             </form>
 
                             {panelOpen && (
-                                <div style={{ position: 'absolute', left: 20, right: 20, top: 56, zIndex: 25, background: S.white, border: `1px solid ${S.g200}`, borderRadius: 12, boxShadow: '0 8px 24px rgba(0,0,0,0.12)', padding: '16px 0 8px', maxHeight: '70vh', overflowY: 'auto' }}>
+                                <div id="mw-search-panel" style={{ position: 'absolute', left: 20, right: 20, top: 56, zIndex: 25, background: S.white, border: `1px solid ${S.g200}`, borderRadius: 12, boxShadow: '0 8px 24px rgba(0,0,0,0.12)', padding: q ? '16px 0 8px' : 0, maxHeight: '70vh', overflowY: 'auto' }}>
+                                    {/* Empty box: the same panel as the PC header — おすすめキーワード / 最近の検索 tabs, then the 乗馬ツアー banner. */}
                                     {!q && (
                                         <>
-                                            {recent.length > 0 && (
-                                                <>
-                                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0 16px 8px' }}>
-                                                        <span style={{ fontSize: 13, fontWeight: 700, color: S.g900 }}>最近の検索</span>
-                                                        <button type="button" onClick={() => { setRecent([]); writeRecent([]); }} style={{ minHeight: 32, border: 0, background: 'transparent', fontFamily: 'inherit', fontSize: 12, color: S.g600, cursor: 'pointer' }}>すべて削除</button>
-                                                    </div>
-                                                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, padding: '0 16px 14px' }}>
-                                                        {recent.map((r) => (
-                                                            <button key={r} type="button" onClick={() => runSearch(r)} style={{ height: 32, padding: '0 12px', border: `1px solid ${S.g200}`, borderRadius: 999, background: S.white, fontFamily: 'inherit', fontSize: 13, color: S.g700, cursor: 'pointer' }}>{r}</button>
-                                                        ))}
-                                                    </div>
-                                                </>
-                                            )}
-                                            <span style={{ display: 'block', padding: '0 16px 6px', fontSize: 13, fontWeight: 700, color: S.g900 }}>今が旬のモンゴル旅行</span>
-                                            {REC_KEYWORDS.map((w, i) => (
-                                                <button key={w} type="button" onClick={() => runSearch(w)} style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 14, height: 40, padding: '0 16px', border: 0, background: 'transparent', fontFamily: 'inherit', fontSize: 15, color: S.g900, cursor: 'pointer', textAlign: 'left' }}>
-                                                    <span style={{ width: 14, fontWeight: 700 }}>{i + 1}</span>
-                                                    {w}
+                                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 4px 0 16px', borderBottom: `1px solid ${S.g200}` }}>
+                                                <div role="tablist" style={{ display: 'flex', gap: 20 }}>
+                                                    {([['rec', 'おすすめキーワード'], ['recent', '最近の検索']] as const).map(([k, label]) => {
+                                                        const on = searchTab === k;
+                                                        return (
+                                                            <button
+                                                                key={k}
+                                                                type="button"
+                                                                role="tab"
+                                                                aria-selected={on}
+                                                                onClick={() => setSearchTab(k)}
+                                                                style={{ height: 48, padding: '0 2px', border: 'none', borderBottom: `2px solid ${on ? S.g900 : 'transparent'}`, background: 'transparent', color: on ? S.g900 : S.g600, fontFamily: 'inherit', fontSize: 14, fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap' }}
+                                                            >
+                                                                {label}
+                                                            </button>
+                                                        );
+                                                    })}
+                                                </div>
+                                                <button type="button" aria-label="検索パネルを閉じる" onClick={() => setPanelOpen(false)} style={{ ...iconBtn, color: S.g600 }}>
+                                                    <SIcon d={SI.close} size={20} width={1.8} />
                                                 </button>
-                                            ))}
+                                            </div>
+                                            <div style={{ padding: '16px 16px 16px' }}>
+                                                {searchTab === 'rec' && (
+                                                    <>
+                                                        <p style={{ margin: '0 0 8px', fontSize: 15, fontWeight: 700, color: S.g900 }}>今が旬のモンゴル旅行</p>
+                                                        <ol style={{ margin: 0, padding: 0, listStyle: 'none', display: 'grid', gridTemplateRows: 'repeat(4, auto)', gridAutoFlow: 'column', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', columnGap: 16 }}>
+                                                            {REC_KEYWORDS.map((w, i) => (
+                                                                <li key={w}>
+                                                                    <button type="button" onClick={() => runSearch(w)} style={KW_BTN}>
+                                                                        <span style={{ width: 14, flex: 'none', fontWeight: 700 }}>{i + 1}</span>
+                                                                        <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{w}</span>
+                                                                    </button>
+                                                                </li>
+                                                            ))}
+                                                        </ol>
+                                                    </>
+                                                )}
+                                                {searchTab === 'recent' && recent.length === 0 && (
+                                                    <p style={{ margin: 0, padding: '32px 0', textAlign: 'center', fontSize: 14, color: S.g600 }}>最近の検索履歴はありません</p>
+                                                )}
+                                                {searchTab === 'recent' && recent.length > 0 && (
+                                                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                                                        {recent.map((r) => (
+                                                            <button key={r} type="button" onClick={() => runSearch(r)} style={KW_BTN}>
+                                                                <SIcon d={SI.history} size={18} style={{ color: S.g500, flex: 'none' }} />
+                                                                <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r}</span>
+                                                            </button>
+                                                        ))}
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => { setRecent([]); writeRecent([]); }}
+                                                            style={{ alignSelf: 'flex-end', minHeight: 40, border: 0, background: 'transparent', fontFamily: 'inherit', fontSize: 13, color: S.g600, cursor: 'pointer' }}
+                                                        >
+                                                            すべて削除
+                                                        </button>
+                                                    </div>
+                                                )}
+                                                <a
+                                                    href="/category/horse-riding-tour"
+                                                    onClick={(e) => { e.preventDefault(); go('/category/horse-riding-tour'); }}
+                                                    style={{ position: 'relative', display: 'block', marginTop: 16, height: 88, borderRadius: 12, overflow: 'hidden', textDecoration: 'none' }}
+                                                >
+                                                    <img src={searchBanner} alt="草原を馬で駆ける旅行者たち" loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+                                                    <span style={{ position: 'absolute', inset: 0, background: 'linear-gradient(90deg, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0.2) 60%, rgba(0,0,0,0) 85%)' }} />
+                                                    <span style={{ position: 'absolute', left: 16, top: 0, bottom: 0, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 2, color: S.white }}>
+                                                        <span style={{ fontSize: 11, color: 'rgba(255,255,255,0.9)' }}>草原を駆ける旅</span>
+                                                        <span style={{ fontSize: 16, fontWeight: 700 }}>モンゴル乗馬ツアー</span>
+                                                        <span style={{ fontSize: 12, color: 'rgba(255,255,255,0.9)' }}>大草原を馬で駆け抜ける旅</span>
+                                                    </span>
+                                                </a>
+                                            </div>
                                         </>
                                     )}
                                     {!!q && (

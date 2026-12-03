@@ -1,17 +1,16 @@
 import React from 'react';
 import { useIsDesktop } from '../hooks/useIsDesktop';
 import { DesktopLayout } from '../components/layout-desktop/DesktopLayout';
-import { UserReviewsDesktop } from '../components/reviews-desktop/UserReviewsDesktop';
-import { UserReviewsMobile } from '../components/reviews-mobile/UserReviewsMobile';
+import { ReviewsList } from '../components/reviews-seed/ReviewsList';
 
 export const UserReviews: React.FC = () => {
     const isDesktop = useIsDesktop();
     if (isDesktop) {
         return (
             <DesktopLayout>
-                <UserReviewsDesktop />
+                <ReviewsList pc />
             </DesktopLayout>
         );
     }
-    return <UserReviewsMobile />;
+    return <ReviewsList pc={false} />;
 };

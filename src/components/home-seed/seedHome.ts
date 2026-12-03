@@ -13,6 +13,14 @@ import horseImg from '../../assets/common/search-horse.jpg';
  */
 
 /** Stroke icon paths used by the home section headings and controls (24×24 grid). */
+/** Colour 3D icons next to the home section titles (same pictures as the Korean site). */
+export const HEAD_IMG = {
+    trophy: '/img/home/icons/trophy.svg',
+    pick: '/img/home/icons/pick-heart.webp',
+    review: '/img/home/icons/review.webp',
+    magazine: '/img/home/icons/magazine.webp',
+} as const;
+
 export const HI = {
     trophy: 'M8 4h8v6a4 4 0 0 1-8 0zM8 6H4.5a.5.5 0 0 0-.5.5C4 9 5.5 10.5 8 10.5M16 6h3.5a.5.5 0 0 1 .5.5c0 2.5-1.5 4-4 4M12 14v3M8.5 20.5h7M10 17h4l.5 3.5h-5z',
     pin: 'M9 3h6l-1 6 3 3v2H7v-2l3-3zM12 14v7',

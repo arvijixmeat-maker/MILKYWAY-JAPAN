@@ -25,6 +25,8 @@ export interface MyReservation {
     /** Total price (0 when the reservation has no price breakdown) and how much of it is paid. */
     payTotal: number;
     payPercent: number;
+    /** Deposit paid by PayPal (0 without a price breakdown). */
+    deposit: number;
     createdAt: string;
 }
 
@@ -34,6 +36,8 @@ export interface MyQuote {
     destination: string;
     period: string;
     headcount: string;
+    /** Total of the sent quotation (0 until the staff fills it in). */
+    price: number;
     createdAt: string;
 }
 
@@ -133,6 +137,7 @@ export function useMyPageData(me: MeUser | null | undefined) {
                 reviewed: Array.isArray(r.history) && (r.history as Row[]).some((h) => h && h.type === 'review_submitted'),
                 payTotal: readBreakdown(r)?.total ?? 0,
                 payPercent: paymentSummary(r).percent,
+                deposit: readBreakdown(r)?.deposit ?? 0,
                 createdAt: str(r, 'createdAt', 'created_at'),
             }))
             .sort(byNewest),
@@ -149,6 +154,7 @@ export function useMyPageData(me: MeUser | null | undefined) {
                 destination: str(q, 'destination'),
                 period: str(q, 'period', 'travel_dates', 'travelDates'),
                 headcount: str(q, 'headcount', 'travelers'),
+                price: num(q, 'confirmedPrice', 'confirmed_price'),
                 createdAt: str(q, 'createdAt', 'created_at'),
             }))
             .sort(byNewest),

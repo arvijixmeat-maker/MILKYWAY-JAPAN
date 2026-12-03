@@ -1,5 +1,6 @@
 import { Hono } from 'hono';
 import { requireAdmin } from '../lib/adminAuth';
+import { BLOG_ID_PREFIX, seedBlogPostsOnce } from '../lib/blogSeed';
 
 const app = new Hono<{ Bindings: Env }>();
 
@@ -18,11 +19,19 @@ const sanitizeEmbedUrl = (raw: string | null | undefined): string | null => {
     return url;
 };
 
-// GET /api/magazines
+// GET /api/magazines  (?summary=1 leaves out the article bodies)
 app.get('/', async (c) => {
     const db = c.env.DB;
+    try { await seedBlogPostsOnce(db); } catch (e) { console.error('[magazines blog seed] failed', e); }
     try {
         const result = await db.prepare('SELECT * FROM magazines ORDER BY created_at DESC').all();
+        if (c.req.query('summary')) {
+            return c.json((result.results || []).map((row: Record<string, unknown>) => {
+                const rest = { ...row };
+                delete rest.content;
+                return rest;
+            }));
+        }
         return c.json(result.results);
     } catch (e: any) {
         return c.json({ error: e.message }, 500);
@@ -33,6 +42,9 @@ app.get('/', async (c) => {
 app.get('/:id', async (c) => {
     const id = c.req.param('id');
     const db = c.env.DB;
+    if (id.startsWith(BLOG_ID_PREFIX)) {
+        try { await seedBlogPostsOnce(db); } catch (e) { console.error('[magazines blog seed] failed', e); }
+    }
     try {
         const result = await db.prepare('SELECT * FROM magazines WHERE id=?').bind(id).first();
         if (!result) return c.json({ error: 'Not found' }, 404);

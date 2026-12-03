@@ -3,6 +3,7 @@ import { products } from '../src/db/schema/products';
 
 import { eq } from 'drizzle-orm';
 import { SEO_CONSTANTS } from '../src/constants/seo';
+import { BLOG_ID_PREFIX, seedBlogPostsOnce } from './lib/blogSeed';
 
 interface Env {
     DB: D1Database;
@@ -13,6 +14,11 @@ const getAbsoluteImageUrl = (url: string) => {
     if (!url) return `${SEO_CONSTANTS.SITE_URL}${SEO_CONSTANTS.OG_IMAGE}`;
     if (url.startsWith('http')) return url;
     return `${SEO_CONSTANTS.SITE_URL}${url.startsWith('/') ? url : `/${url}`}`;
+};
+
+/** Original (Korean) post URL of a translated magazine post. */
+const blogSource = (raw: unknown): string | undefined => {
+    try { const m = typeof raw === 'string' ? JSON.parse(raw) : null; return typeof m?.source === 'string' ? m.source : undefined; } catch { return undefined; }
 };
 
 // 301 redirects from legacy hand-coded SEO pages.
@@ -35,6 +41,14 @@ const STATIC_PAGE_META: Record<string, { title: string; description: string }> =
         title: 'モンゴル旅行ガイド | Milkyway Japan',
         description: 'モンゴルの大自然、遊牧文化、おすすめスポット、持ち物リストなど、モンゴル旅行前に知っておきたい情報をまとめてご紹介。'
     },
+    '/travel-guide/list': {
+        title: '旅行ガイド記事一覧 | Milkyway Japan',
+        description: 'モンゴル旅行ガイドと旅行マガジンの記事一覧。キーワード検索やカテゴリで記事を探せます。'
+    },
+    '/travel-guide/magazine': {
+        title: '旅行マガジン | モンゴリア銀河系 | Milkyway Japan',
+        description: 'モンゴル現地旅行会社のスタッフが書いた、フブスグル・ゴビ砂漠・ウランバートルの体験記と旅のヒント。'
+    },
     '/faq': {
         title: 'よくある質問（FAQ） | Milkyway Japan',
         description: 'モンゴル旅行に関するよくある質問と回答。予約方法、ツアー内容、持ち物、ビザ、決済・キャンセルなど、モンゴルツアーの疑問を解決します。'
@@ -44,8 +58,8 @@ const STATIC_PAGE_META: Record<string, { title: string; description: string }> =
         description: 'モンゴルツアーに参加されたお客様のリアルな旅行レビュー。実際の体験談でツアー選びの参考にしてください。'
     },
     '/custom-estimate': {
-        title: 'オーダーメイド見積もり | Milkyway Japan',
-        description: 'お客様のご要望に合わせたモンゴルツアーのオーダーメイドプランをご提案。日程・予算・目的地を自由にカスタマイズ。'
+        title: 'モンゴル旅行の無料お見積もり｜オーダーメイド・貸切ツアー | Milkyway Japan',
+        description: '人数・日程・行きたい場所をお知らせいただくだけで、モンゴル旅行のオーダーメイドお見積書を無料でお作りします。専用車・日本語ガイド付きの貸切ツアー。'
     },
     '/travel-mates': {
         title: '同行者募集 | Milkyway Japan',
@@ -213,9 +227,11 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
         // --- Logic for Travel Guides (Magazines) ---
         else {
             const guideMatch = path.match(/^\/travel-guide\/([^/]+)$/);
-            if (guideMatch) {
+            if (guideMatch && !STATIC_PAGE_META[normalizedPath]) {
                 const guideId = guideMatch[1];
                 try {
+                    // Translated blog posts are seeded on first read — make sure they exist before the lookup.
+                    if (guideId.startsWith(BLOG_ID_PREFIX)) await seedBlogPostsOnce(context.env.DB);
                     // Fetch magazine using raw D1 prepare as Drizzle schema limits import
                     const guide = await context.env.DB.prepare("SELECT * FROM magazines WHERE id = ?").bind(guideId).first();
                     if (guide) {
@@ -251,6 +267,7 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
                             mainEntityOfPage: { '@type': 'WebPage', '@id': canonicalUrl },
                             articleSection: guide.category || undefined,
                             inLanguage: 'ja',
+                            ...(blogSource(guide.blog_meta) ? { isBasedOn: blogSource(guide.blog_meta) } : {}),
                         };
                         extraJsonLd.push(JSON.stringify(articleLd));
 
