@@ -1,241 +1,175 @@
-import { useMemo, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
 import { useHomeData } from '../../hooks/useHomeData';
-import { MW, MW_FONT_EN, MW_GRADIENT, isUsableImage } from '../desktop-primitives/mwTokens';
-import { categoryImage, inCategory, isPublished, useHomeReviews, type HomeProduct } from '../home-desktop/homeDesktopData';
-import { TourCardDesktop } from './TourCardDesktop';
+import { useWishlist } from '../../hooks/useWishlist';
+import { S, S_FONT } from '../common-shell/seed';
+import { BenefitBandDesktop, MagazineDesktop } from '../home-desktop/HomeSections.desktop';
+import { SeedRoundButton } from '../home-seed/SeedParts';
+import { MLoading, MPhoto } from '../mobile/mobileUi';
+import { BestList, CountPill, Crumbs, PlanRadios, QueryChip, SortSelect, SuggestList, ToursEmpty, TourListCard } from '../tours-seed/ToursParts';
+import { useTourList, type TourList } from '../tours-seed/toursSeed';
 
-type Sort = 'rec' | 'low' | 'high' | 'rating' | 'reviews';
+/* PC tour list (Claude Design 「홈·공통」 Tours). */
 
-/**
- * Trip-type cards, driven by each tour's 여행 타입 set in the admin (packageType).
- * They always filter; a type with no tours yet shows the empty state, whose quote
- * button carries that type's stays (?stay=).
- */
-const TRIP_TYPES = [
-    { key: 'full', label: 'フルパッケージ旅行', sub: '4つ星ホテル＋デラックスゲル宿泊', tier: 'PREMIUM', stays: ['4つ星ホテル', 'デラックスゲル'], dark: true },
-    { key: 'value', label: 'コスパ重視の旅行', sub: '3つ星ホテル＋スタンダードゲル宿泊', tier: 'STANDARD', stays: ['3つ星ホテル', 'スタンダードゲル'], dark: false },
-];
+const CIRCLE = 180;
+// 32 (the design has 40) lets five areas fit the 1056px column without arrows.
+const CIRCLE_GAP = 32;
 
-export function TourListDesktop() {
-    const navigate = useNavigate();
-    const [params, setParams] = useSearchParams();
-    const { data, isLoading } = useHomeData();
-    const { stats } = useHomeReviews();
-    const { categories } = data;
-    const products = useMemo(() => data.products.filter(isPublished), [data.products]);
-
-    const query = (params.get('q') || '').trim();
-    const cat = params.get('category') || 'all';
-    const [sort, setSort] = useState<Sort>('rec');
-    const [type, setType] = useState('');
-
-    const setParam = (key: string, value: string) => {
-        const next = new URLSearchParams(params);
-        if (value) next.set(key, value);
-        else next.delete(key);
-        setParams(next, { replace: true });
+/** Round area photos; arrows appear when they do not all fit. */
+function RegionCircles({ t }: { t: TourList }) {
+    const ref = useRef<HTMLDivElement>(null);
+    const [edge, setEdge] = useState({ start: true, end: true });
+    const read = () => {
+        const el = ref.current;
+        if (el) setEdge({ start: el.scrollLeft <= 2, end: el.scrollLeft + el.clientWidth >= el.scrollWidth - 2 });
     };
-
-    const currentCat = categories.find((c) => c.id === cat);
-
-    const items = useMemo(() => {
-        const words = query.toLowerCase().split(/[\s\u3000]+/).filter(Boolean);
-        const tripType = TRIP_TYPES.find((t) => t.key === type);
-        const list = products.filter((p) => {
-            if (currentCat && !inCategory(p, currentCat)) return false;
-            if (tripType && p.packageType !== tripType.key) return false;
-            if (words.length) {
-                const hay = `${p.name} ${p.tags.join(' ')} ${p.category} ${p.duration}`.toLowerCase();
-                if (!words.every((w) => hay.includes(w))) return false;
-            }
-            return true;
-        });
-        const rank = (p: HomeProduct) => Number(p.isPopular) * 2 + Number(p.isFeatured);
-        const sorters: Record<Sort, (a: HomeProduct, b: HomeProduct) => number> = {
-            rec: (a, b) => rank(b) - rank(a),
-            low: (a, b) => a.price - b.price,
-            high: (a, b) => b.price - a.price,
-            rating: (a, b) => (stats[b.id]?.avg ?? 0) - (stats[a.id]?.avg ?? 0) || (stats[b.id]?.count ?? 0) - (stats[a.id]?.count ?? 0),
-            reviews: (a, b) => (stats[b.id]?.count ?? 0) - (stats[a.id]?.count ?? 0),
-        };
-        return [...list].sort(sorters[sort]);
-    }, [products, currentCat, type, query, sort, stats]);
-
-    const dests = [
-        { id: 'all', label: 'すべて', img: products.find((p) => p.mainImages[0])?.mainImages[0] || '' },
-        ...categories.map((c) => ({
-            id: c.id,
-            label: c.name,
-            img: categoryImage(c) || products.find((p) => inCategory(p, c) && p.mainImages[0])?.mainImages[0] || '',
-        })),
-    ];
-
-    const selectedType = TRIP_TYPES.find((t) => t.key === type);
-    const quotePath = selectedType ? `/custom-estimate?stay=${encodeURIComponent(selectedType.stays.join(','))}` : '/custom-estimate';
-
-    const reset = () => {
-        setType('');
-        setParams({}, { replace: true });
-    };
-
+    useEffect(() => {
+        const el = ref.current;
+        if (!el) return;
+        // The row grows once the categories load, so watch the circles as well as the viewport.
+        const ro = new ResizeObserver(read);
+        ro.observe(el);
+        if (el.firstElementChild) ro.observe(el.firstElementChild);
+        return () => ro.disconnect();
+    }, []);
+    const move = (d: number) => ref.current?.scrollBy({ left: d * (CIRCLE + CIRCLE_GAP), behavior: 'smooth' });
+    const fits = edge.start && edge.end;
     return (
-        <section style={{ maxWidth: 1200, margin: '0 auto', padding: '24px 24px 104px', display: 'flex', flexDirection: 'column', gap: 40 }}>
-            <nav aria-label="パンくずリスト" style={{ display: 'flex', gap: 8, fontSize: 13, color: MW.mute }}>
-                <a href="/" onClick={(e) => { e.preventDefault(); navigate('/'); }} style={{ color: MW.mute, textDecoration: 'none' }}>ホーム</a>
-                <span>›</span>
-                <span style={{ color: MW.navy, fontWeight: 700 }}>ツアー商品</span>
-            </nav>
-
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 14, marginTop: -8 }}>
-                <span style={{ fontFamily: MW_FONT_EN, fontSize: 12, fontWeight: 600, letterSpacing: '0.06em', color: MW.mintDeep }}>TOURS</span>
-                <h1 style={{ margin: 0, fontSize: 'clamp(32px,4.2vw,48px)', fontWeight: 900, lineHeight: 1.2 }}>モンゴルツアー商品一覧</h1>
-                <p style={{ margin: 0, fontSize: 15, lineHeight: 1.8, color: MW.mute, maxWidth: 640 }}>
-                    日本語ガイド同行、ゲル宿泊・遊牧民文化体験込みのモンゴルツアー。テーマと日程からお選びいただけます。
-                </p>
-            </div>
-
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,300px),1fr))', gap: 16 }}>
-                {TRIP_TYPES.map((t) => {
-                    const on = type === t.key;
-                    return (
-                        <button
-                            key={t.key}
-                            type="button"
-                            onClick={() => setType(on ? '' : t.key)}
-                            aria-pressed={on}
-                            style={{
-                                position: 'relative',
-                                display: 'flex',
-                                justifyContent: 'space-between',
-                                alignItems: 'center',
-                                gap: 16,
-                                height: 96,
-                                padding: '0 28px',
-                                borderRadius: 18,
-                                border: `2px solid ${on ? (t.dark ? MW.navy : MW.mint) : t.dark ? 'transparent' : MW.mintTint}`,
-                                background: t.dark ? 'linear-gradient(180deg,#1C8571 0%,#27AB8F 45%,#3FC2A4 100%)' : 'linear-gradient(180deg,#F1FCF8 0%,#FFFFFF 100%)',
-                                cursor: 'pointer',
-                                fontFamily: 'inherit',
-                                textAlign: 'left',
-                                boxShadow: on ? '0 10px 24px rgba(39,171,143,0.28)' : '0 2px 10px rgba(10,31,46,0.06)',
-                                transition: 'border-color .15s,box-shadow .15s',
-                            }}
-                        >
-                            <span style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                                <span style={{ fontFamily: MW_FONT_EN, fontSize: 18, fontWeight: 700, letterSpacing: '-0.01em', color: t.dark ? '#FFFFFF' : MW.navy }}>
-                                    Milkyway<span style={{ color: t.dark ? '#A3ECD6' : MW.mintDeep }}>.</span>
-                                </span>
-                                <span style={{ alignSelf: 'flex-start', fontFamily: MW_FONT_EN, fontSize: 10, fontWeight: 600, letterSpacing: '0.08em', color: t.dark ? '#FFFFFF' : MW.mintDeep, background: t.dark ? 'rgba(255,255,255,0.18)' : MW.mintTint, padding: '3px 8px', borderRadius: 999 }}>
-                                    {t.tier}
-                                </span>
-                            </span>
-                            <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 4 }}>
-                                <span style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 17, fontWeight: 900, color: t.dark ? '#FFFFFF' : MW.navy }}>
-                                    {t.label}
-                                    <span aria-hidden="true" style={{ width: 20, height: 20, borderRadius: '50%', background: on ? (t.dark ? '#FFFFFF' : MW.mintDeep) : 'transparent', color: t.dark ? MW.mintDeep : '#FFFFFF', fontSize: 11, fontWeight: 900, lineHeight: '20px', textAlign: 'center' }}>
-                                        {on ? '✓' : ''}
-                                    </span>
-                                </span>
-                                <span style={{ fontSize: 13, fontWeight: 700, color: t.dark ? MW.mintTint : MW.ink3 }}>{t.sub}</span>
-                            </span>
-                        </button>
-                    );
-                })}
-            </div>
-
-            <div role="tablist" aria-label="行き先" style={{ display: 'flex', gap: 10, overflowX: 'auto', scrollbarWidth: 'none', padding: '4px 2px', margin: '-8px -2px 0' }}>
-                {dests.map((d) => {
-                    const on = d.id === (currentCat ? cat : 'all');
-                    return (
-                        <button
-                            key={d.id}
-                            type="button"
-                            role="tab"
-                            aria-selected={on}
-                            onClick={() => setParam('category', d.id === 'all' ? '' : d.id)}
-                            style={{ flexShrink: 0, display: 'flex', alignItems: 'center', gap: 10, height: 52, padding: '0 20px 0 6px', borderRadius: 999, border: `1.5px solid ${on ? MW.navy : MW.line}`, background: on ? MW.navy : '#FFFFFF', color: on ? '#FFFFFF' : MW.navy, fontSize: 15, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', whiteSpace: 'nowrap', transition: 'all .15s' }}
-                        >
-                            <span style={{ position: 'relative', width: 40, height: 40, borderRadius: '50%', overflow: 'hidden', flexShrink: 0, background: MW.mintTint }}>
-                                {isUsableImage(d.img) && <img src={d.img} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />}
-                                {on && (
-                                    <span style={{ position: 'absolute', inset: 0, borderRadius: '50%', background: 'rgba(10,31,46,0.45)', color: '#fff', fontSize: 16, fontWeight: 900, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>✓</span>
-                                )}
-                            </span>
-                            {d.label}
-                        </button>
-                    );
-                })}
-            </div>
-
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 16, flexWrap: 'wrap', paddingBottom: 16, borderBottom: `1px solid ${MW.line}` }}>
-                    <span style={{ fontSize: 15, color: MW.mute }}>
-                        <strong style={{ fontSize: 20, fontWeight: 900, color: MW.navy }}>{items.length}</strong> 件のツアー
-                    </span>
-                    <label style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 13, color: MW.mute }}>
-                        並び替え
-                        <select
-                            value={sort}
-                            onChange={(e) => setSort(e.target.value as Sort)}
-                            style={{ height: 44, padding: '0 36px 0 16px', border: `1.5px solid ${MW.line2}`, borderRadius: 999, background: '#fff', fontSize: 14, fontWeight: 700, color: MW.navy, cursor: 'pointer', appearance: 'none', fontFamily: 'inherit', backgroundImage: `linear-gradient(45deg,transparent 50%,${MW.navy} 50%),linear-gradient(135deg,${MW.navy} 50%,transparent 50%)`, backgroundPosition: 'calc(100% - 20px) 19px,calc(100% - 15px) 19px', backgroundSize: '5px 5px', backgroundRepeat: 'no-repeat' }}
-                        >
-                            <option value="rec">おすすめ順</option>
-                            <option value="low">料金が安い順</option>
-                            <option value="high">料金が高い順</option>
-                            <option value="rating">評価が高い順</option>
-                            <option value="reviews">レビュー数順</option>
-                        </select>
-                    </label>
-                </div>
-
-                {query && (
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: -8, fontSize: 14, color: MW.mute }}>
-                        <span>「<strong style={{ color: MW.navy }}>{query}</strong>」の検索結果</span>
-                        <button type="button" onClick={() => setParam('q', '')} style={chipBtn}>クリア ×</button>
-                    </div>
-                )}
-                {type && (
-                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: -8 }}>
-                        <button type="button" onClick={() => setType('')} style={chipBtn}>
-                            {TRIP_TYPES.find((t) => t.key === type)?.label} ×
-                        </button>
-                    </div>
-                )}
-
-                {!isLoading && items.length > 0 && (
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(min(100%,250px),1fr))', gap: '40px 20px' }}>
-                        {items.map((p) => (
-                            <TourCardDesktop key={p.id} p={p} />
-                        ))}
-                    </div>
-                )}
-
-                {!isLoading && items.length === 0 && (
-                    <div style={{ borderRadius: 28, background: `linear-gradient(135deg,${MW.mintBg},#FFFFFF)`, border: `1px solid ${MW.mintTint}`, padding: '64px 24px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14, textAlign: 'center' }}>
-                        <p style={{ margin: 0, fontSize: 16, fontWeight: 700, color: MW.navy }}>
-                            {selectedType && products.every((p) => p.packageType !== type)
-                                ? `「${selectedType.label}」のツアーは準備中です。`
-                                : '条件に合うツアーが見つかりませんでした。'}
-                        </p>
-                        <p style={{ margin: 0, fontSize: 14, color: MW.mute }}>ご希望に合わせたプランは、お見積もりでご相談ください。</p>
-                        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', justifyContent: 'center', marginTop: 6 }}>
-                            <button type="button" onClick={reset} style={{ height: 44, padding: '0 22px', border: `1.5px solid ${MW.mint}`, borderRadius: 999, background: '#fff', fontSize: 14, fontWeight: 700, color: MW.mintDeep, cursor: 'pointer', fontFamily: 'inherit' }}>
-                                条件をリセット
-                            </button>
-                            <a
-                                href={quotePath}
-                                onClick={(e) => { e.preventDefault(); navigate(quotePath); }}
-                                style={{ display: 'inline-flex', alignItems: 'center', height: 44, padding: '0 22px', borderRadius: 999, background: MW_GRADIENT, fontSize: 14, fontWeight: 700, color: MW.navy, textDecoration: 'none' }}
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 20 }}>
+            {!fits && <SeedRoundButton dir="prev" label="前のエリア" disabled={edge.start} onClick={() => move(-1)} style={{ boxShadow: '0 1px 3px rgba(0,0,0,0.06)', border: `1px solid ${S.g200}` }} />}
+            <div ref={ref} onScroll={read} className="sh-hscroll" style={{ flex: '1 1 auto', minWidth: 0, overflowX: 'auto', scrollBehavior: 'smooth', padding: '8px 6px' }}>
+                <div role="radiogroup" aria-label="エリア" style={{ display: 'flex', gap: CIRCLE_GAP, width: 'max-content', margin: '0 auto' }}>
+                    {t.regions.map((r) => {
+                        const on = r.id === t.areaId;
+                        return (
+                            <button
+                                key={r.id}
+                                type="button"
+                                role="radio"
+                                aria-checked={on}
+                                onClick={() => t.setArea(r.id)}
+                                style={{
+                                    flex: 'none', position: 'relative', width: CIRCLE, height: CIRCLE, padding: 0, border: 'none', borderRadius: 9999, overflow: 'hidden',
+                                    background: S.g200, fontFamily: 'inherit', cursor: 'pointer', outline: on ? `3px solid ${S.brand400}` : 'none', outlineOffset: 3,
+                                }}
                             >
-                                お見積もり
-                            </a>
-                        </div>
-                    </div>
-                )}
+                                <MPhoto src={r.img} sizes={`${CIRCLE}px`} />
+                                <span aria-hidden="true" style={{ position: 'absolute', inset: 0, background: `rgba(0,0,0,${on ? 0.28 : 0.4})` }} />
+                                <span style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '0 18px', textAlign: 'center', color: S.white, textShadow: '0 1px 4px rgba(0,0,0,0.35)', fontSize: 20, fontWeight: 700, lineHeight: 1.25, wordBreak: 'keep-all' }}>
+                                    {r.label}
+                                </span>
+                            </button>
+                        );
+                    })}
+                </div>
             </div>
-        </section>
+            {!fits && <SeedRoundButton dir="next" label="次のエリア" disabled={edge.end} onClick={() => move(1)} style={{ boxShadow: '0 1px 3px rgba(0,0,0,0.06)', border: `1px solid ${S.g200}` }} />}
+        </div>
     );
 }
 
-const chipBtn = { border: 0, background: MW.mintTint, color: MW.mintDeep, fontSize: 12, fontWeight: 700, borderRadius: 999, padding: '6px 12px', cursor: 'pointer', fontFamily: 'inherit' } as const;
+/** Once the area circles scroll away, a bar with area tabs, plan and sort sticks under the header. */
+function StuckBar({ t }: { t: TourList }) {
+    const [top, setTop] = useState<number | null>(null);
+    useEffect(() => {
+        const onScroll = () => {
+            const header = document.querySelector('header');
+            setTop(window.scrollY > 420 ? Math.max(0, header?.getBoundingClientRect().bottom ?? 0) : null);
+        };
+        onScroll();
+        window.addEventListener('scroll', onScroll, { passive: true });
+        return () => window.removeEventListener('scroll', onScroll);
+    }, []);
+    if (top === null) return null;
+    return (
+        <nav aria-label="エリアから探す" style={{ position: 'fixed', top, left: 0, right: 0, zIndex: 40, background: S.white, borderBottom: `1px solid ${S.g200}`, boxShadow: '0 2px 6px rgba(0,0,0,0.06)' }}>
+            <div style={{ maxWidth: 1120, margin: '0 auto', padding: '0 32px', boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 24 }}>
+                <div className="sh-hscroll" style={{ display: 'flex', alignItems: 'stretch', gap: 36, overflowX: 'auto', minWidth: 0 }}>
+                    {t.regions.map((r) => {
+                        const on = r.id === t.areaId;
+                        return (
+                            <button
+                                key={r.id}
+                                type="button"
+                                aria-pressed={on}
+                                onClick={() => t.setArea(r.id)}
+                                style={{
+                                    flex: 'none', height: 64, padding: '3px 4px 0', border: 'none', borderBottom: `3px solid ${on ? S.brand500 : 'transparent'}`, background: 'transparent',
+                                    fontFamily: 'inherit', fontSize: 16, lineHeight: 1, fontWeight: on ? 700 : 400, color: on ? S.g900 : S.g600, cursor: 'pointer', whiteSpace: 'nowrap', boxSizing: 'border-box',
+                                }}
+                            >
+                                {r.label}
+                            </button>
+                        );
+                    })}
+                </div>
+                <div style={{ flex: 'none', display: 'flex', alignItems: 'center', gap: 12 }}>
+                    <PlanRadios plan={t.plan} onPlan={t.setPlan} height={36} />
+                    <SortSelect sort={t.sort} onSort={t.setSort} height={36} />
+                </div>
+            </div>
+        </nav>
+    );
+}
+
+export function TourListDesktop() {
+    const t = useTourList();
+    const wishlist = useWishlist();
+    const { data } = useHomeData();
+
+    return (
+        <div style={{ fontFamily: S_FONT }}>
+            <StuckBar t={t} />
+            <div style={{ maxWidth: 1120, margin: '0 auto', padding: '32px 32px 0', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 32 }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                    <Crumbs pc />
+                    <h1 style={{ margin: 0, fontSize: 32, fontWeight: 700, lineHeight: 1.3, color: S.g900 }}>モンゴルツアー一覧</h1>
+                    <QueryChip query={t.query} onClear={t.clearQuery} />
+                </div>
+
+                <RegionCircles t={t} />
+
+                <section aria-label="ツアーを探す" style={{ border: `1px solid ${S.g200}`, borderRadius: 16, padding: '8px 24px' }}>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '12px 16px', padding: '14px 0' }}>
+                        <span style={{ flex: 'none', width: 72, fontSize: 14, fontWeight: 700, color: S.g900 }}>プラン</span>
+                        <div style={{ flex: '1 1 auto' }}>
+                            <PlanRadios plan={t.plan} onPlan={t.setPlan} height={40} />
+                        </div>
+                        <label style={{ display: 'inline-flex', alignItems: 'center', gap: 10, fontSize: 14, fontWeight: 700, color: S.g900 }}>
+                            並び替え
+                            <SortSelect sort={t.sort} onSort={t.setSort} height={40} />
+                        </label>
+                    </div>
+                </section>
+
+                {t.isLoading ? (
+                    <MLoading />
+                ) : (
+                    <>
+                        <BestList title={t.bestTitle} list={t.best} categories={t.categories} pc />
+
+                        <section aria-label="ツアー一覧" style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+                            <h2 style={{ margin: 0, display: 'flex', alignItems: 'center', gap: 10, fontSize: 24, fontWeight: 700, lineHeight: 1.35, color: S.g900 }}>
+                                {t.listTitle}<CountPill n={t.items.length} pc />
+                            </h2>
+                            {t.items.length > 0 ? (
+                                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: '40px 24px' }}>
+                                    {t.items.map((p, i) => (
+                                        <TourListCard key={p.id} p={p} pc categories={t.categories} eager={i < 6} fav={wishlist.has(p.id)} onFav={() => wishlist.toggle(p)} />
+                                    ))}
+                                </div>
+                            ) : (
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: 40, padding: '24px 0 8px' }}>
+                                    <ToursEmpty title={t.emptyTitle} onShowAll={t.showAll} pc />
+                                    <SuggestList list={t.suggest} />
+                                </div>
+                            )}
+                        </section>
+                    </>
+                )}
+            </div>
+
+            <BenefitBandDesktop />
+            <MagazineDesktop magazines={data.magazines} top={80} />
+        </div>
+    );
+}
