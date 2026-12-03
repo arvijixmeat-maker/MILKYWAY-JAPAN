@@ -12,6 +12,7 @@ import { useMe } from '../mypage-desktop/useMyPageData';
 import { ConnectSection } from '../common-shell/ConnectSection';
 import { LINE_URL, MAIN_NAV, PROMO_NAV, REC_KEYWORDS, S, S_FONT, SHELL_CSS, SI } from '../common-shell/seed';
 import { KoreaFlag, MongoliaFlag, SIcon } from '../common-shell/ShellIcons';
+import { AppInstallBanner } from './AppInstallBanner';
 import { MobileShellContext } from './mobileShellContext';
 import { MobileTabBar, OPEN_SEARCH_EVENT } from './MobileTabBar';
 
@@ -253,6 +254,8 @@ export function MobileShell({ children, home = false, title, onBack, barActions,
         <MobileShellContext.Provider value={shell}>
             <style>{SHELL_CSS}</style>
             <div data-mw-actionbar={bottomBar ? '' : undefined} style={{ position: 'relative', minHeight: '100dvh', display: 'flex', flexDirection: 'column', background: S.white, color: S.g900, fontFamily: S_FONT, WebkitFontSmoothing: 'antialiased' }}>
+                {/* Add to home screen strip (2026-12-03) — above the sticky header, so it scrolls away. */}
+                <AppInstallBanner />
                 <header ref={hdrRef} style={{ position: 'sticky', top: 0, zIndex: 20, background: S.white, borderBottom: showNavRow ? 'none' : `1px solid ${S.g200}` }}>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: 56, padding: '0 8px 0 20px' }}>
                         <a
