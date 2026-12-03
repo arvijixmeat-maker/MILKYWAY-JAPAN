@@ -1,38 +1,4 @@
-import type { CSSProperties } from 'react';
 import { SEED } from '../../design-system';
-
-/**
- * Site shell tokens (Claude Design: "마이페이지 개선" › 홈·공통).
- * Seed-style gray scale plus the green brand scale the design calls "carrot".
- * Used by the PC header/footer, the Connect band and the mobile shell.
- */
-export const S = {
-    white: '#ffffff',
-    g50: '#f7f8fa',
-    g100: '#f2f3f6',
-    g200: '#eaebee',
-    g300: '#dcdee3',
-    g400: '#d1d3d8',
-    g500: '#adb1ba',
-    g600: '#868b94',
-    g700: '#4d5159',
-    g800: '#393A40',
-    g900: '#212124',
-    brand50: '#ECFDF7',
-    brand200: '#A8F2D7',
-    brand400: '#36D1A7',
-    brand500: '#12B28C',
-    brand600: '#079475',
-    brand700: '#067661',
-    brand800: '#075E4E',
-} as const;
-
-/** Pretendard JP first so kanji take Japanese forms (loaded in index.html). */
-export const S_FONT =
-    "'Pretendard JP Variable', 'Pretendard JP', -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic UI', Meiryo, sans-serif";
-
-/** Width of the centered PC column in the design. */
-export const S_CONTAINER: CSSProperties = { maxWidth: 1120, margin: '0 auto', padding: '0 32px', boxSizing: 'border-box' };
 
 export const LINE_URL = 'https://line.me/ti/p/2mQyucsGcT';
 export const PHONE_HQ = '+976 9594 5838';
