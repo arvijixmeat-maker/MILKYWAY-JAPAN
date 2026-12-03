@@ -15,6 +15,10 @@ import { UserProvider } from './contexts/UserContext'
 import { HelmetProvider } from 'react-helmet-async'
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { initAppInstall } from './lib/appInstall'
+
+// The install signal (add to home screen) can come before the first render — listen first.
+initAppInstall()
 
 
 
