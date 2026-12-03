@@ -1,7 +1,6 @@
 import { useEffect, useMemo, type MouseEvent } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
-import { S, S_FONT } from '../common-shell/seed';
 import { googleLoginUrl, loginReturnPath } from '../mypage-mobile/googleLogin';
 import { useMe } from '../mypage-desktop/useMyPageData';
 import gerRiver from '../../assets/quote/ger-river.jpg';
@@ -10,6 +9,7 @@ import erdeneZuu from '../../assets/quote/region-erdene-zuu.jpg';
 import gerCamp from '../../assets/quote/why-ger-camp.jpg';
 import sunsetCamel from '../../assets/quote/why-sunset-camel.jpg';
 import logo from '../../assets/logo_ja_white.png';
+import { SEED } from '../../design-system';
 
 /** Photos chosen by the owner; any photo put in assets/login/ is added to the wall as well. */
 const EXTRA_PHOTOS = Object.values(import.meta.glob<string>('../../assets/login/*.{jpg,jpeg,png,webp}', { eager: true, import: 'default' }));
@@ -22,7 +22,7 @@ const CSS = `
 .lw-col { animation: lw-up linear infinite; will-change: transform }
 .lw-col[data-dir="down"] { animation-name: lw-down }
 .lw-in { opacity: 0; animation: lw-in .7s ease-out forwards }
-.lw-google:hover { background: #F4F6F8 }
+@media (hover: hover) { .lw-google:hover { background: ${SEED.color.gray100} } }
 .lw-google:active { transform: scale(.98) }
 .lw-back:hover { background: rgba(255,255,255,0.12) }
 @media (prefers-reduced-motion: reduce) { .lw-col { animation: none } .lw-in { opacity: 1; animation: none } }
@@ -35,7 +35,7 @@ function PhotoColumn({ photos, dir, seconds, offset }: { photos: string[]; dir: 
         <div style={{ flex: 1, minWidth: 0, position: 'relative', overflow: 'hidden', marginTop: offset }}>
             <div className="lw-col" data-dir={dir} style={{ animationDuration: `${seconds}s`, display: 'flex', flexDirection: 'column' }}>
                 {twice.map((src, i) => (
-                    <div key={i} style={{ aspectRatio: '3 / 4', borderRadius: 18, overflow: 'hidden', background: '#1B2530', marginBottom: 12, flexShrink: 0 }}>
+                    <div key={i} style={{ aspectRatio: '3 / 4', borderRadius: SEED.radius.medium, overflow: 'hidden', background: '#1B2530', marginBottom: 12, flexShrink: 0 }}>
                         <img src={src} alt="" loading={i < 3 ? 'eager' : 'lazy'} decoding="async" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
                     </div>
                 ))}
@@ -99,7 +99,7 @@ export function LoginWall({ pc }: { pc: boolean }) {
     const link = { color: 'rgba(255,255,255,0.78)', textDecoration: 'underline', textUnderlineOffset: 2 } as const;
 
     return (
-        <div data-mw-overlay="" style={{ position: 'fixed', inset: 0, zIndex: 60, background: '#05090D', overflow: 'hidden', fontFamily: S_FONT, color: S.white }}>
+        <div data-mw-overlay="" style={{ position: 'fixed', inset: 0, zIndex: 60, background: '#05090D', overflow: 'hidden', fontFamily: SEED.font, color: SEED.color.gray00 }}>
             <style>{CSS}</style>
 
             <div aria-hidden="true" style={{ position: 'absolute', inset: pc ? '-40px -20px' : '-40px -12px', display: 'flex', gap: 12, opacity: 0.62, pointerEvents: 'none' }}>
@@ -114,7 +114,7 @@ export function LoginWall({ pc }: { pc: boolean }) {
                 className="lw-back"
                 aria-label="戻る"
                 onClick={back}
-                style={{ position: 'absolute', top: 'max(12px, env(safe-area-inset-top))', left: 12, zIndex: 2, width: 44, height: 44, padding: 0, border: 0, borderRadius: '50%', background: 'transparent', color: S.white, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}
+                style={{ position: 'absolute', top: 'max(12px, env(safe-area-inset-top))', left: 12, zIndex: 2, width: 44, height: 44, padding: 0, border: 0, borderRadius: '50%', background: 'transparent', color: SEED.color.gray00, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}
             >
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>
             </button>
@@ -122,7 +122,7 @@ export function LoginWall({ pc }: { pc: boolean }) {
             <main style={{ position: 'relative', zIndex: 1, height: '100%', overflowY: 'auto', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '72px 24px calc(32px + env(safe-area-inset-bottom))', boxSizing: 'border-box', textAlign: 'center' }}>
                 <div className="lw-in" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
                     <img src={logo} alt="モンゴリア銀河 — モンゴル現地専門旅行会社" style={{ width: pc ? 176 : 150, height: 'auto', filter: 'drop-shadow(0 4px 16px rgba(0,0,0,0.45))' }} />
-                    <h1 style={{ margin: pc ? '28px 0 0' : '22px 0 0', fontSize: pc ? 40 : 30, fontWeight: 900, lineHeight: 1.35, letterSpacing: '0.01em', textShadow: '0 2px 18px rgba(0,0,0,0.5)' }}>
+                    <h1 style={{ margin: pc ? '28px 0 0' : '22px 0 0', fontSize: pc ? 40 : 30, fontWeight: 700, lineHeight: 1.35, letterSpacing: '0.01em', textShadow: '0 2px 18px rgba(0,0,0,0.5)' }}>
                         夢に見たモンゴル、<br />旅のはじまり
                     </h1>
                     <p style={{ margin: '14px 0 0', fontSize: pc ? 16 : 14, lineHeight: 1.75, color: 'rgba(255,255,255,0.85)', textShadow: '0 1px 10px rgba(0,0,0,0.5)' }}>
@@ -135,7 +135,7 @@ export function LoginWall({ pc }: { pc: boolean }) {
                         type="button"
                         className="lw-google"
                         onClick={() => { window.location.href = googleLoginUrl(target); }}
-                        style={{ width: '100%', height: 56, border: 0, borderRadius: 9999, background: S.white, color: S.g900, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 12, fontFamily: 'inherit', fontSize: 16, fontWeight: 700, cursor: 'pointer', boxShadow: '0 10px 30px rgba(0,0,0,0.35)', transition: 'transform .15s ease, background .15s ease' }}
+                        style={{ width: '100%', height: 56, border: 0, borderRadius: 9999, background: SEED.color.gray00, color: SEED.color.gray900, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 12, fontFamily: 'inherit', fontSize: 16, fontWeight: 700, cursor: 'pointer', boxShadow: '0 10px 30px rgba(0,0,0,0.35)', transition: 'transform .15s ease, background .15s ease' }}
                     >
                         <GoogleMark />
                         Googleで5秒ではじめる
