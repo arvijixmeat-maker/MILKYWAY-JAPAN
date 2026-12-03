@@ -42,6 +42,35 @@ export function BoxButton({
     );
 }
 
+export interface BoxButtonLinkProps extends Omit<ComponentPropsWithRef<'a'>, 'prefix'> {
+    size?: BoxButtonSize;
+    variant?: BoxButtonVariant;
+    fullWidth?: boolean;
+    prefix?: ReactNode;
+    suffix?: ReactNode;
+}
+
+/** BoxButton look for a link (PayPal, LINE …). External links open in a new tab with rel=noopener. */
+export function BoxButtonLink({
+    size = 'medium', variant = 'primary', fullWidth = false, prefix, suffix, className, children, target, rel, ...rest
+}: BoxButtonLinkProps) {
+    return (
+        <a
+            {...rest}
+            target={target}
+            rel={target === '_blank' ? rel ?? 'noopener noreferrer' : rel}
+            data-size={size}
+            data-variant={variant}
+            data-full={flag(fullWidth)}
+            className={cx('sd-box-btn', className)}
+        >
+            {prefix ? <span className="sd-icon-slot">{prefix}</span> : null}
+            {children}
+            {suffix ? <span className="sd-icon-slot">{suffix}</span> : null}
+        </a>
+    );
+}
+
 export interface TextButtonProps extends ButtonBase {
     size?: 'small' | 'medium' | 'large';
     variant?: 'primary' | 'secondary' | 'secondary-low' | 'accent' | 'danger';

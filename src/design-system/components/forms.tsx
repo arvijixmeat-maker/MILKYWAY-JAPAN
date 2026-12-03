@@ -42,12 +42,14 @@ export interface TextFieldProps extends InputBase, FieldFrame {
     variant?: 'outlined' | 'underlined';
     prefix?: ReactNode;
     suffix?: ReactNode;
+    /** Extra style for the <input> itself (style / className go to the outer box). */
+    inputStyle?: CSSProperties;
 }
 
 /** One-line input with label, help / error text and an optional character counter (maxLength). */
 export function TextField({
     size = 'medium', variant = 'outlined', label, indicator, description, errorMessage, invalid = false,
-    prefix, suffix, className, style, id, disabled, readOnly, maxLength, value, defaultValue, onChange, ...rest
+    prefix, suffix, inputStyle, className, style, id, disabled, readOnly, maxLength, value, defaultValue, onChange, ...rest
 }: TextFieldProps) {
     const ids = useFieldIds(id);
     const [innerLen, setInnerLen] = useState(() => lengthOf(defaultValue));
@@ -70,6 +72,7 @@ export function TextField({
                     {...rest}
                     id={ids.controlId}
                     className="sd-field__input"
+                    style={inputStyle}
                     disabled={disabled}
                     readOnly={readOnly}
                     maxLength={maxLength}

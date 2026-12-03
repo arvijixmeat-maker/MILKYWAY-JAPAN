@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { S } from '../common-shell/seed';
 import { SIcon } from '../common-shell/ShellIcons';
 import { AsideRow, BkButton, BookingPagePC, PayTotals, PcColumns, SectionPC, SummaryCardPC } from '../reservation-shared/BookingParts';
 import { OptionList, PickedRange, RateList, RateNote, SeedCalendar, TierGridPC } from '../reservation-shared/BookingPickers';
@@ -8,6 +7,7 @@ import {
     BI, BK_CSS, addDays, balanceOf, bareName, durationLabel, findOption, fmtShort, optionPriceLabel, periodShort, sortTiers, summaryChips,
     useRegionName, yenJa, type ReservationStepProps,
 } from '../reservation-shared/bookingShared';
+import { SEED } from '../../design-system';
 
 /**
  * STEP 1 on PC (Claude Design: Booking) — departure date, head count and any options, with the sticky summary.
@@ -50,7 +50,7 @@ export function ReservationDesktop({
             aria-expanded={tipOpen}
             onClick={() => (tipOpen ? setTipOpen(false) : openTip())}
             onMouseEnter={openTip}
-            style={{ height: 30, padding: '0 12px', border: 'none', borderRadius: 9999, background: S.g100, color: S.g700, fontFamily: 'inherit', fontSize: 13, fontWeight: 500, display: 'inline-flex', alignItems: 'center', gap: 4, cursor: 'pointer' }}
+            style={{ height: 30, padding: '0 12px', border: 'none', borderRadius: 9999, background: SEED.color.gray100, color: SEED.color.gray700, fontFamily: 'inherit', fontSize: 13, fontWeight: 400, display: 'inline-flex', alignItems: 'center', gap: 4, cursor: 'pointer' }}
         >
             <SIcon d={BI.coin} size={15} width={1.6} />
             人数別の料金
@@ -74,23 +74,23 @@ export function ReservationDesktop({
                     {tiers.length > 0 ? (
                         <TierGridPC tiers={tiers} people={totalPeople} onPick={setTotalPeople} />
                     ) : (
-                        <p style={{ margin: 0, fontSize: 14, color: S.g600 }}>このツアーの料金はお見積もりでご案内しています。</p>
+                        <p style={{ margin: 0, fontSize: 14, color: SEED.color.gray600 }}>このツアーの料金はお見積もりでご案内しています。</p>
                     )}
-                    <p style={{ margin: '14px 0 0', fontSize: 12, color: S.g600 }}>
+                    <p style={{ margin: '14px 0 0', fontSize: 12, color: SEED.color.gray600 }}>
                         {max ? `${max + 1}名様以上の団体は ` : '団体でのご旅行は '}
-                        <a href="/custom-estimate" onClick={(e) => { e.preventDefault(); navigate('/custom-estimate'); }} style={{ color: S.g900, fontWeight: 700 }}>お見積もり</a>
+                        <a href="/custom-estimate" onClick={(e) => { e.preventDefault(); navigate('/custom-estimate'); }} style={{ color: SEED.color.gray900, fontWeight: 700 }}>お見積もり</a>
                         でご相談ください。
                     </p>
                 </SectionPC>
                 {tipOpen && tiers.length > 1 && (
-                    <div role="dialog" aria-label="人数別の料金" style={{ position: 'absolute', right: 32, width: 360, top: 72, zIndex: 30, background: S.white, border: `1px solid ${S.g200}`, borderRadius: 16, boxShadow: '0 16px 40px rgba(0,0,0,0.12)', padding: '18px 18px 16px', boxSizing: 'border-box' }}>
-                        <span aria-hidden="true" style={{ position: 'absolute', right: 56, top: -6, width: 10, height: 10, background: S.white, borderLeft: `1px solid ${S.g200}`, borderTop: `1px solid ${S.g200}`, transform: 'rotate(45deg)' }} />
+                    <div role="dialog" aria-label="人数別の料金" style={{ position: 'absolute', right: 32, width: 360, top: 72, zIndex: 30, background: SEED.color.gray00, border: `1px solid ${SEED.color.gray200}`, borderRadius: 8, boxShadow: '0 16px 40px rgba(0,0,0,0.12)', padding: '18px 18px 16px', boxSizing: 'border-box' }}>
+                        <span aria-hidden="true" style={{ position: 'absolute', right: 56, top: -6, width: 10, height: 10, background: SEED.color.gray00, borderLeft: `1px solid ${SEED.color.gray200}`, borderTop: `1px solid ${SEED.color.gray200}`, transform: 'rotate(45deg)' }} />
                         <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8, marginBottom: 14 }}>
                             <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                                <span style={{ fontSize: 15, fontWeight: 700, color: S.g900 }}>人数別のお一人様料金</span>
-                                {groupSaves && <span style={{ fontSize: 12, color: S.g600 }}>一緒に行く人数が多いほどお得です</span>}
+                                <span style={{ fontSize: 15, fontWeight: 700, color: SEED.color.gray900 }}>人数別のお一人様料金</span>
+                                {groupSaves && <span style={{ fontSize: 12, color: SEED.color.gray600 }}>一緒に行く人数が多いほどお得です</span>}
                             </span>
-                            <button type="button" aria-label="閉じる" onClick={() => setTipOpen(false)} style={{ flex: 'none', width: 28, height: 28, margin: '-4px -6px 0 0', border: 'none', background: 'transparent', color: S.g600, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', padding: 0 }}>
+                            <button type="button" aria-label="閉じる" onClick={() => setTipOpen(false)} style={{ flex: 'none', width: 28, height: 28, margin: '-4px -6px 0 0', border: 'none', background: 'transparent', color: SEED.color.gray600, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', padding: 0 }}>
                                 <SIcon d={BI.close} size={18} width={1.8} />
                             </button>
                         </div>
@@ -149,7 +149,7 @@ export function ReservationDesktop({
             ) : (
                 <BkButton disabled>出発日を選択してください</BkButton>
             )}
-            {priceBreakdown.deposit > 0 && <p style={{ margin: 0, textAlign: 'center', fontSize: 12, color: S.g600 }}>予約金はキャンセル時も返金されません</p>}
+            {priceBreakdown.deposit > 0 && <p style={{ margin: 0, textAlign: 'center', fontSize: 12, color: SEED.color.gray600 }}>予約金はキャンセル時も返金されません</p>}
         </SummaryCardPC>
     );
 
