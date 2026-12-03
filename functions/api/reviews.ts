@@ -1,5 +1,6 @@
 import { Hono } from 'hono';
 import { requireAuth } from '../lib/userAuth';
+import { REVIEW_TITLE_MAX, cleanCompanion, cleanHighlights } from '../../src/constants/reviewTags';
 
 type Variables = { user: { id: string; name?: string; email?: string; avatarUrl?: string; role?: string } };
 
@@ -15,6 +16,23 @@ function parseHistory(value: unknown): Array<Record<string, unknown>> {
         return Array.isArray(parsed) ? parsed : [];
     } catch {
         return [];
+    }
+}
+
+/**
+ * Saves the optional "with whom" / "what was good" answers. The columns come from
+ * /api/migrate-db; until it has run the answers are skipped and the review still posts.
+ */
+async function saveReviewTags(db: D1Database, id: string, data: Record<string, unknown>) {
+    const companion = cleanCompanion(data.companion);
+    const highlights = cleanHighlights(data.highlights);
+    if (!companion && highlights.length === 0) return;
+    try {
+        await db.prepare('UPDATE reviews SET companion = ?, highlights = ? WHERE id = ?')
+            .bind(companion, JSON.stringify(highlights), id)
+            .run();
+    } catch (e: unknown) {
+        console.warn('Review tags not saved (run /api/migrate-db):', e instanceof Error ? e.message : e);
     }
 }
 
@@ -113,6 +131,7 @@ app.post('/reservation/:reservationId', requireAuth, async (c) => {
 
     const id = crypto.randomUUID();
     const productName = reservation.product_name || 'モンゴルツアー';
+    const ownTitle = typeof data.title === 'string' ? data.title.trim().slice(0, REVIEW_TITLE_MAX) : '';
     const userName = sessionUser.name || reservation.customer_name || sessionUser.email?.split('@')[0] || '';
     const submittedAt = new Date().toISOString();
     const nextHistory = history.concat({ type: 'review_submitted', date: submittedAt, reviewId: id });
@@ -129,7 +148,7 @@ app.post('/reservation/:reservationId', requireAuth, async (c) => {
                 reservation.product_id || '',
                 productName,
                 rating,
-                `${productName} レビュー`,
+                ownTitle || `${productName} レビュー`,
                 content,
                 JSON.stringify(images),
                 1,
@@ -138,9 +157,21 @@ app.post('/reservation/:reservationId', requireAuth, async (c) => {
             db.prepare('UPDATE reservations SET history = ? WHERE id = ?')
                 .bind(JSON.stringify(nextHistory), reservation.id),
         ]);
+        await saveReviewTags(db, id, data);
         return c.json({ id });
     } catch (e: unknown) {
         return c.json({ error: e instanceof Error ? e.message : 'Failed to save review' }, 500);
+    }
+});
+
+// GET /api/reviews/helpful/mine — ids of the reviews the signed-in member marked helpful.
+app.get('/helpful/mine', requireAuth, async (c) => {
+    const user = c.get('user');
+    try {
+        const { results } = await c.env.DB.prepare('SELECT review_id FROM review_helpful WHERE user_id = ?').bind(user.id).all();
+        return c.json({ ids: (results || []).map((r) => String((r as { review_id: unknown }).review_id)) });
+    } catch {
+        return c.json({ ids: [] });
     }
 });
 
@@ -266,6 +297,7 @@ app.post('/', requireAuth, async (c) => {
             isApproved ? 1 : 0,
             data.created_at || new Date().toISOString()
         ).run();
+        await saveReviewTags(db, id, data);
         return c.json({ id });
     } catch (e: any) {
         return c.json({ error: e.message }, 500);
