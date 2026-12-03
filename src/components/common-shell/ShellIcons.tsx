@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { S } from './seed';
+import { SEED } from '../../design-system';
 
 /** Stroke icon drawn from SI path data; colour follows currentColor. */
 export function SIcon({ d, size = 24, width = 1.6, style }: { d: string; size?: number; width?: number; style?: CSSProperties }) {
@@ -39,7 +39,7 @@ export function KoreaFlag({ height = 9 }: { height?: number }) {
     const full: [number, number][] = [[-3.6, 7.2]];
     const split: [number, number][] = [[-3.6, 3.1], [0.5, 3.1]];
     return (
-        <svg width={height * 1.5} height={height} viewBox="0 0 36 24" role="img" aria-label="韓国国旗" style={{ flex: 'none', borderRadius: 2, boxShadow: `0 0 0 1px ${S.g300}` }}>
+        <svg width={height * 1.5} height={height} viewBox="0 0 36 24" role="img" aria-label="韓国国旗" style={{ flex: 'none', borderRadius: 2, boxShadow: `0 0 0 1px ${SEED.color.gray300}` }}>
             <rect width="36" height="24" fill="#ffffff" />
             <g transform="rotate(33.69 18 12)">
                 <circle cx="18" cy="12" r="6" fill="#0047A0" />

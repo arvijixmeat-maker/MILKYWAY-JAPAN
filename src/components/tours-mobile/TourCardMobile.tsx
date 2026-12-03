@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router-dom';
-import { MW, isUsableImage, yen } from '../desktop-primitives/mwTokens';
+import { isUsableImage, yen } from '../desktop-primitives/mwTokens';
+import { SEED } from '../../design-system';
 import { discountPct, type HomeProduct, type ReviewStat } from '../home-desktop/homeDesktopData';
 import { HeartButton, MPhoto, TypeBadge } from '../mobile/mobileUi';
 
@@ -24,26 +25,26 @@ export function TourCardMobile({ p, eager = false, fav, onFav, stat }: Props) {
         <a
             href={`/products/${p.id}`}
             onClick={(e) => { e.preventDefault(); navigate(`/products/${p.id}`); }}
-            style={{ display: 'flex', flexDirection: 'column', gap: 5, color: MW.navy, minWidth: 0, textDecoration: 'none' }}
+            style={{ display: 'flex', flexDirection: 'column', gap: 5, color: SEED.color.gray900, minWidth: 0, textDecoration: 'none' }}
         >
-            <div style={{ position: 'relative', aspectRatio: '1/1', borderRadius: 18, overflow: 'hidden', background: MW.chip, marginBottom: 6 }}>
+            <div style={{ position: 'relative', aspectRatio: '1/1', borderRadius: SEED.radius.medium, overflow: 'hidden', background: SEED.color.gray100, marginBottom: 6 }}>
                 <MPhoto src={isUsableImage(img) ? img : undefined} alt={`${p.name}｜${p.category}`} eager={eager} />
                 <HeartButton on={fav} onClick={onFav} style={{ position: 'absolute', right: 6, top: 6 }} />
                 <TypeBadge type={p.packageType} style={{ position: 'absolute', left: 8, bottom: 8 }} />
             </div>
-            <span style={{ fontSize: 11, color: MW.mute, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+            <span style={{ fontSize: 11, color: SEED.color.gray600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                 {p.category}
-                {p.category && duration && <span style={{ color: '#C9D0CD' }}> ｜ </span>}
+                {p.category && duration && <span style={{ color: SEED.color.gray300 }}> ｜ </span>}
                 {duration}
             </span>
             <span style={{ fontSize: 14, fontWeight: 700, lineHeight: 1.45, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{p.name}</span>
             <span style={{ display: 'flex', alignItems: 'baseline', gap: 6, flexWrap: 'wrap' }}>
-                {off > 0 && <span style={{ fontSize: 13, fontWeight: 900, color: MW.red }}>{off}%OFF</span>}
-                <span style={{ fontSize: 15, fontWeight: 900 }}>{yen(p.price)}〜</span>
+                {off > 0 && <span style={{ fontSize: 13, fontWeight: 700, color: SEED.color.danger }}>{off}%OFF</span>}
+                <span style={{ fontSize: 15, fontWeight: 700 }}>{yen(p.price)}〜</span>
             </span>
             {stat && stat.count > 0 && (
-                <span style={{ fontSize: 11, color: MW.mute }}>
-                    <span style={{ color: MW.mintDeep }}>★</span> <strong style={{ color: MW.navy }}>{stat.avg.toFixed(1)}</strong> ({stat.count})
+                <span style={{ fontSize: 11, color: SEED.color.gray600 }}>
+                    <span style={{ color: SEED.color.mint700 }}>★</span> <strong style={{ color: SEED.color.gray900 }}>{stat.avg.toFixed(1)}</strong> ({stat.count})
                 </span>
             )}
         </a>

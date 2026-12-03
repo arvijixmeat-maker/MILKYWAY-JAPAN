@@ -1,5 +1,4 @@
 import type { HomeData } from '../../hooks/useHomeData';
-import { S_FONT } from '../common-shell/seed';
 import { isPublished, useHomeReviews } from '../home-desktop/homeDesktopData';
 import { MLoading } from '../mobile/mobileUi';
 import { HeroCarouselMobile } from './HeroCarousel.mobile';
@@ -12,6 +11,7 @@ import {
     ShortcutMenuMobile,
     ThemesMobile,
 } from './HomeSections.mobile';
+import { SEED } from '../../design-system';
 
 interface Props {
     data: HomeData;
@@ -28,7 +28,7 @@ export function HomeMobile({ data, isLoading }: Props) {
     const products = data.products.filter(isPublished);
 
     return (
-        <div style={{ fontFamily: S_FONT }}>
+        <div style={{ fontFamily: SEED.font }}>
             <HeroCarouselMobile products={products} />
             <ShortcutMenuMobile />
 
