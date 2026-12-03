@@ -48,7 +48,7 @@
 /* ───────────────────────── BoxButton ───────────────────────── */
 .sd-box-btn {
   --sd-bg: var(--seed-scale-color-carrot-400);
-  --sd-fg: #ffffff;
+  --sd-fg: var(--seed-semantic-color-on-primary);
   --sd-bd: transparent;
   display: inline-flex;
   align-items: center;
@@ -321,8 +321,10 @@
 }
 .sd-radio[data-size='small'] .sd-radio__dot { width: 7px; height: 7px; }
 .sd-radio[data-size='large'] .sd-radio__dot { width: 10px; height: 10px; }
-.sd-radio[data-on] .sd-radio__ring { border-color: transparent; background: var(--seed-semantic-color-primary); }
-.sd-radio[data-on] .sd-radio__dot { transform: scale(1); }
+.sd-radio[data-on] .sd-radio__ring,
+.sd-radio__ring[data-on] { border-color: transparent; background: var(--seed-semantic-color-primary); }
+.sd-radio[data-on] .sd-radio__dot,
+.sd-radio__ring[data-on] .sd-radio__dot { transform: scale(1); }
 @media (hover: hover) {
   .sd-radio:not([data-disabled]):not([data-on]):hover .sd-radio__ring { background: var(--seed-semantic-color-gray-hover); }
 }
@@ -359,7 +361,7 @@
   width: 26px;
   height: 26px;
   border-radius: var(--seed-radius-full);
-  background: var(--seed-semantic-color-on-primary);
+  background: var(--seed-static-color-static-white);
   transition: transform 150ms var(--seed-timing-function-standard-easing);
 }
 .sd-switch[data-on] .sd-switch__track { background: var(--seed-semantic-color-primary); }

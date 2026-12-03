@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { S } from '../common-shell/seed';
 import { SIcon } from '../common-shell/ShellIcons';
 import { MobileShell } from '../mobile/MobileShell';
 import { BkButton, BottomBarM, CloseBarButton, PayTotals, SectionM, StepperM, TourHeadM } from '../reservation-shared/BookingParts';
@@ -9,6 +8,7 @@ import {
     BI, BK_CSS, addDays, balanceOf, bareName, durationLabel, findOption, packageLabelOf, sortTiers, useRegionName, yenJa,
     type ReservationStepProps,
 } from '../reservation-shared/bookingShared';
+import { SEED } from '../../design-system';
 
 /**
  * STEP 1 on mobile (Claude Design: BookingM1) — departure date, head count, options and the amount,
@@ -50,14 +50,14 @@ export function ReservationMobile({
             footer={false}
             bottomBar={(
                 <BottomBarM
-                    caption={hasDeposit ? <><strong style={{ color: S.g900 }}>今お支払い</strong> · 大人 {totalPeople}名分の予約金</> : `旅行代金の合計（大人 ${totalPeople}名）`}
+                    caption={hasDeposit ? <><strong style={{ color: SEED.color.gray900 }}>今お支払い</strong> · 大人 {totalPeople}名分の予約金</> : `旅行代金の合計（大人 ${totalPeople}名）`}
                     amount={yenJa(hasDeposit ? priceBreakdown.deposit : priceBreakdown.total)}
                     button={ready ? <BkButton onClick={onNext}>次へ</BkButton> : <BkButton disabled>日付を選択</BkButton>}
                 />
             )}
         >
             <style>{BK_CSS}</style>
-            <div lang="ja" style={{ background: S.white, color: S.g900 }}>
+            <div lang="ja" style={{ background: SEED.color.gray00, color: SEED.color.gray900 }}>
                 <TourHeadM image={product.mainImages?.[0]} name={bareName(product.name)} meta={[packageLabelOf(product), region, length].filter(Boolean).join(' · ')} />
                 <StepperM step={1} />
 
@@ -74,13 +74,13 @@ export function ReservationMobile({
                 >
                     {tiers.length > 1 && <TierGridM tiers={tiers} people={totalPeople} onPick={setTotalPeople} />}
                     {per > 0 && (
-                        <div style={{ marginTop: 12, borderRadius: 12, background: S.g50, overflow: 'hidden' }}>
+                        <div style={{ marginTop: 12, borderRadius: 8, background: SEED.color.gray50, overflow: 'hidden' }}>
                             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, padding: '12px 14px' }}>
-                                <span style={{ fontSize: 13, color: S.g700 }}>
-                                    {totalPeople}名でご参加時のお一人様 <strong style={{ color: S.g900, fontVariantNumeric: 'tabular-nums' }}>{yenJa(per)}</strong>
+                                <span style={{ fontSize: 13, color: SEED.color.gray700 }}>
+                                    {totalPeople}名でご参加時のお一人様 <strong style={{ color: SEED.color.gray900, fontVariantNumeric: 'tabular-nums' }}>{yenJa(per)}</strong>
                                 </span>
                                 {tiers.length > 1 && (
-                                    <button type="button" onClick={() => setRatesOpen(!ratesOpen)} aria-expanded={ratesOpen} style={{ flex: 'none', height: 30, padding: '0 8px 0 10px', border: `1px solid ${S.g200}`, borderRadius: 9999, background: S.white, fontFamily: 'inherit', fontSize: 12, fontWeight: 700, color: S.g900, display: 'inline-flex', alignItems: 'center', gap: 2, cursor: 'pointer' }}>
+                                    <button type="button" onClick={() => setRatesOpen(!ratesOpen)} aria-expanded={ratesOpen} style={{ flex: 'none', height: 30, padding: '0 8px 0 10px', border: `1px solid ${SEED.color.gray200}`, borderRadius: 9999, background: SEED.color.gray00, fontFamily: 'inherit', fontSize: 12, fontWeight: 700, color: SEED.color.gray900, display: 'inline-flex', alignItems: 'center', gap: 2, cursor: 'pointer' }}>
                                         料金表
                                         <SIcon d={ratesOpen ? BI.up : BI.down} size={14} width={2} />
                                     </button>
@@ -93,10 +93,10 @@ export function ReservationMobile({
                             )}
                         </div>
                     )}
-                    {tiers.length === 0 && <p style={{ margin: 0, fontSize: 13, color: S.g600 }}>このツアーの料金はお見積もりでご案内しています。</p>}
-                    <p style={{ margin: '10px 0 0', fontSize: 12, color: S.g600 }}>
+                    {tiers.length === 0 && <p style={{ margin: 0, fontSize: 13, color: SEED.color.gray600 }}>このツアーの料金はお見積もりでご案内しています。</p>}
+                    <p style={{ margin: '10px 0 0', fontSize: 12, color: SEED.color.gray600 }}>
                         {max ? `${max + 1}名様以上の団体は ` : '団体でのご旅行は '}
-                        <a href="/custom-estimate" onClick={(e) => { e.preventDefault(); navigate('/custom-estimate'); }} style={{ color: S.g900, fontWeight: 700 }}>お見積もり</a>
+                        <a href="/custom-estimate" onClick={(e) => { e.preventDefault(); navigate('/custom-estimate'); }} style={{ color: SEED.color.gray900, fontWeight: 700 }}>お見積もり</a>
                         でご相談ください。
                     </p>
                 </SectionM>
@@ -121,7 +121,7 @@ export function ReservationMobile({
                         balance={balanceOf(priceBreakdown)}
                     />
                     {hasDeposit && (
-                        <p style={{ margin: '12px 0 0', display: 'flex', gap: 6, fontSize: 12, lineHeight: '18px', color: S.g600 }}>
+                        <p style={{ margin: '12px 0 0', display: 'flex', gap: 6, fontSize: 12, lineHeight: '18px', color: SEED.color.gray600 }}>
                             <span style={{ flex: 'none', height: 18, display: 'flex', alignItems: 'center' }}><SIcon d={BI.info} size={14} width={1.8} /></span>
                             <span>予約金は宿泊施設への前払いに充てられるため、キャンセル時も返金されません。</span>
                         </p>

@@ -85,17 +85,19 @@
   --seed-scale-color-green-800: #06614A;
   --seed-scale-color-green-900: #004F40;
   --seed-scale-color-green-950: #004034;
-  --seed-scale-color-yellow-50: #E2F8F4;
-  --seed-scale-color-yellow-100: #C4F1E8;
-  --seed-scale-color-yellow-200: #AFEFE3;
-  --seed-scale-color-yellow-300: #9EDFD2;
-  --seed-scale-color-yellow-400: #89D4C5;
-  --seed-scale-color-yellow-500: #14C6A4;
-  --seed-scale-color-yellow-600: #0AB494;
-  --seed-scale-color-yellow-700: #059176;
-  --seed-scale-color-yellow-800: #04755F;
-  --seed-scale-color-yellow-900: #035A49;
-  --seed-scale-color-yellow-950: #023F33;
+  /* Milkyway 2026-12-03: the design had turned yellow teal, so warnings looked like plain notes.
+     Warm amber (our own values, not Seed's) so 「注意」 reads as a warning. */
+  --seed-scale-color-yellow-50: #FFF8E6;
+  --seed-scale-color-yellow-100: #FFEFC2;
+  --seed-scale-color-yellow-200: #FFE08A;
+  --seed-scale-color-yellow-300: #FFCF52;
+  --seed-scale-color-yellow-400: #FFB81F;
+  --seed-scale-color-yellow-500: #F5A000;
+  --seed-scale-color-yellow-600: #D98600;
+  --seed-scale-color-yellow-700: #B36B00;
+  --seed-scale-color-yellow-800: #8C5300;
+  --seed-scale-color-yellow-900: #6B3F00;
+  --seed-scale-color-yellow-950: #4A2B00;
   --seed-scale-color-pink-50: #FFF5F5;
   --seed-scale-color-pink-100: #FFDDDB;
   --seed-scale-color-pink-200: #FFBFC5;
@@ -131,9 +133,9 @@
   --seed-scale-color-red-alpha-50: #F1535A0d;
   --seed-scale-color-red-alpha-100: #F1535A1a;
   --seed-scale-color-red-alpha-200: #F1535A33;
-  --seed-scale-color-yellow-alpha-50: #14C6A414;
-  --seed-scale-color-yellow-alpha-100: #14C6A424;
-  --seed-scale-color-yellow-alpha-200: #14C6A43d;
+  --seed-scale-color-yellow-alpha-50: #FFB81F1a;
+  --seed-scale-color-yellow-alpha-100: #FFB81F2e;
+  --seed-scale-color-yellow-alpha-200: #FFB81F47;
   --seed-scale-color-green-alpha-50: #1AA1740d;
   --seed-scale-color-green-alpha-100: #1AA17424;
   --seed-scale-color-green-alpha-200: #1AA17433;

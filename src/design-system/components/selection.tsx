@@ -208,6 +208,18 @@ export function RadioGroup<V extends string = string>({
     );
 }
 
+/**
+ * The radio circle alone, for card-style choices whose own button carries role="radio" (tour head-count / option cards).
+ * Mint ring with a dark dot when checked; decorative (aria-hidden).
+ */
+export function RadioMark({ checked }: { checked: boolean }) {
+    return (
+        <span className="sd-radio__ring" data-on={flag(checked)} aria-hidden="true">
+            <span className="sd-radio__dot" />
+        </span>
+    );
+}
+
 export interface SwitchProps extends InputBase {
     checked?: boolean;
     defaultChecked?: boolean;

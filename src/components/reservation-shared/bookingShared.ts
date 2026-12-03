@@ -1,7 +1,6 @@
-import type { CSSProperties } from 'react';
 import type { AccommodationOption, PackageType, TourPricingOption, VehicleOption } from '../../types/product';
-import { S } from '../common-shell/seed';
 import { useHomeData } from '../../hooks/useHomeData';
+import { SEED } from '../../design-system';
 
 /**
  * Types, copy and pure helpers shared by the PC and mobile booking screens
@@ -270,18 +269,14 @@ export const reservationNotes = (info: CustomerInfo, memo: string): string =>
         memo.trim() && `ご要望: ${memo.trim()}`,
     ].filter(Boolean).join('\n');
 
-export const BK_RED = '#D93B3B';
-
-const INPUT: CSSProperties = { width: '100%', border: `1px solid ${S.g200}`, borderRadius: 12, fontFamily: 'inherit', fontSize: 15, color: S.g900, background: S.white, boxSizing: 'border-box', outline: 'none' };
-
-export const inputStyle = (h: number, error?: boolean): CSSProperties => ({ ...INPUT, height: h, padding: '0 16px', borderColor: error ? BK_RED : S.g200 });
-export const textareaStyle = (h: number): CSSProperties => ({ ...INPUT, height: h, padding: '14px 16px', resize: 'none', lineHeight: 1.6 });
+/** Error text and error borders (design-system danger). */
+export const BK_RED = SEED.color.danger;
 
 /** Hover and the pulsing 「人数別の料金」 hint; rendered once per booking screen. */
 export const BK_CSS = [
-    '.bk-day:not(:disabled):not([data-sel]):hover{background:#f2f3f6!important}',
+    '@media (hover:hover){.bk-day:not(:disabled):not([data-sel]):hover{background:var(--seed-semantic-color-gray-hover)!important}}',
     '.tip-hint{animation:bkTipPulse 1.8s ease-out infinite}',
-    '@keyframes bkTipPulse{0%{box-shadow:0 0 0 0 rgba(54,209,167,.55)}70%{box-shadow:0 0 0 7px rgba(54,209,167,0)}100%{box-shadow:0 0 0 0 rgba(54,209,167,0)}}',
+    '@keyframes bkTipPulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--seed-scale-color-carrot-400) 55%,transparent)}70%{box-shadow:0 0 0 7px transparent}100%{box-shadow:0 0 0 0 transparent}}',
     '@media (prefers-reduced-motion: reduce){.tip-hint{animation:none}}',
     // PC head-count cards: one row of up to 5; a narrow column (1024px window) splits 5 cards 3 + 2.
     '.bk-tierwrap{container-type:inline-size}',
