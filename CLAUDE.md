@@ -229,6 +229,16 @@ Zen Kaku Gothic New / Unbounded, 인라인 SVG 아이콘, 인라인 `style` + `M
 - 견적서·확정일정표(`trip-doc/TripDocument.tsx` + `TripDocSections.tsx`)는 Claude Design 「Japan version Mobile / PC」 시안. 문서 폭 1040px 이상이면 왼쪽 목차 + 720px 본문(PC), 아니면 휴대폰 배치. 사진 출처: 고급·일반 게르 = 호텔 마스터(이름에 高級/一般), 차량 = 관광지 마스터 「차량(vehicle)」 분류(2026-11-17 추가, 일정 선택 목록에서는 제외), 음식 = 「음식」 분류, 허가증 = `src/assets/certs/cert-1*.png`…`cert-5*.png`(넣으면 자동 표시, 없으면 번호 카드).
 - 여행 가이드 리디자인(2026-12-03, Claude Design 「여행 가이드」): 화면은 `src/components/guide-seed/`(홈 `GuideHome` · 전체 목록 `GuideListView` · 旅行マガジン `BlogListView` · 글 `GuideArticle`), 라우트 `/travel-guide` · `/travel-guide/list` · `/travel-guide/magazine` · `/travel-guide/:id`(`pages/TravelGuide.tsx`). 旅行マガジン = 회사 한국어 네이버 블로그 21편을 일본어로 옮긴 것 — `functions/lib/blogSeed.ts`, 사진은 `public/blog/<글 번호>/NN.webp`. `magazines` 표에 ID `blog-<글 번호>`로 GET /api/magazines(· 글 상세 · sitemap · SSR 메타) 때 한 번 자동 등록(`blog-` 글이 하나라도 있으면 건너뜀 — 지운 글은 되살아나지 않음). 분류·시리즈·원문 주소는 새 컬럼 `magazines.blog_meta`(JSON, 원문 주소는 구조화 데이터 isBasedOn 에만 쓰고 화면에 링크하지 않음) — 배포 후 `/api/migrate-db` 한 번. **오너 방침: 고객 화면에 한국어 글자가 나오면 안 됨** — 한국어가 박힌 그림(배너·인포그래픽·후기 캡처·간판·워터마크)은 빼거나 일본어 HTML(표·목록·후기 인용 `.mw-review`)로 바꾸거나 잘라 냄. 같은 이유로 한국어 유튜브 영상 섹션은 넣지 않음. 새 글을 옮길 때도 그림 속 한국어를 반드시 확인할 것. `/api/magazines?summary=1`은 본문 없이 목록만.
 
+## 9.7. 디자인 시스템(Seed · 민트) — 2026-12-03 1단계
+
+오너가 고른 플랫폼 디자인 시스템: Claude 아티팩트 「Seed Design System」(당근 Seed 를 Milky Way 민트로 바꾼 것). 1단계로 토큰 · 공용 컴포넌트만 만들었고 **기존 화면은 아직 바꾸지 않음**(2단계 MW 토큰 화면 이전, 3단계 Tailwind teal · 옛 화면 재작성, 4단계 9.5 가이드 교체 예정).
+
+- 위치: `src/design-system/` — 토큰 `tokens/*.css`(아티팩트 그대로; Seed 의 「carrot」 = 우리 민트, primary = carrot-400 `#36D1A7`; 「yellow」 도 시안에서 청록으로 바뀌어 있음), 진입 `seed.css`(main.tsx 에서 한 번 import, 글꼴 `--seed-font-family` = Pretendard JP), 상태 스타일 `components.css`(`sd-` 접두사, 호버는 hover 가능한 기기만), 인라인 스타일용 `SEED`(`tokens.ts`, 값은 모두 CSS 변수). 아티팩트의 base.css(전역 body)·fonts.css(한국어 Pretendard)는 쓰지 않음.
+- 컴포넌트(`src/design-system/index.ts` 에서 import): BoxButton · TextButton · ChipButton · ChipToggleButton · ChipRadioGroup · BoxToggleButton · Checkbox(shape `squared`/`circular`/`ghost`) · RadioGroup · Switch · TextField · MultilineTextField · SelectBox · Callout / ActionableCallout / DismissableCallout · InlineAlert · Spinner · Snackbar(`SnackbarProvider` + `useSnackbar`) · AlertDialog · BottomSheet · ActionSheet · Tabs · Avatar. 제어/비제어 둘 다 됨. 시트·대화상자는 body 포털 + 화면 고정 + Esc 닫기 + 스크롤 잠금 + `data-mw-overlay`.
+- 확인 화면: `/dev/design-system`(`pages/DesignSystemPreview.tsx`) — 링크·사이트맵 없음, noindex. 미리보기 주소에서도 열림.
+- 기본 문구는 일본어(「閉じる」「選択してください」「読み込み中」). 아이콘 검사(6.5) 때문에 Material Symbols 이름과 같은 따옴표 값(`'square'`·`'circle'`·`'box'` 등)은 쓰지 않음 — Switch 의 role 은 `SWITCH_ROLE`.
+- 미정: 시안의 모양 규칙(카드 그림자 없음 · 6〜8px 라운드 · 굵기 2개 · 이모지 없음)을 기존 화면에도 적용할지 오너 결정 대기. primary 버튼은 시안대로 민트 위 흰 글씨(대비 약 1.9:1 — 접근성 기준 4.5:1 미달)라 2단계 전에 확인 필요.
+
 ## 10. 다른 환경에서 작업 이어가는 법
 
 1. 저장소 클론: `git clone https://github.com/arvijixmeat-maker/MILKYWAY-JAPAN.git`

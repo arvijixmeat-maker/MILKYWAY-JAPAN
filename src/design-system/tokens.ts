@@ -1,0 +1,67 @@
+/**
+ * Design-system tokens for inline styles: each value is the CSS variable from seed.css,
+ * so screens and components stay in step (and a dark scope would flip them together).
+ * Hex values live only in tokens/colors.css.
+ */
+const v = (name: string) => `var(--seed-${name})`;
+
+export const SEED = {
+    color: {
+        primary: v('semantic-color-primary'),
+        primaryHover: v('semantic-color-primary-hover'),
+        primaryLow: v('semantic-color-primary-low'),
+        onPrimary: v('semantic-color-on-primary'),
+        secondary: v('semantic-color-secondary'),
+        secondaryLow: v('semantic-color-secondary-low'),
+        success: v('semantic-color-success'),
+        warning: v('semantic-color-warning'),
+        danger: v('semantic-color-danger'),
+        dangerLow: v('semantic-color-danger-low'),
+        accent: v('semantic-color-accent'),
+        paperDefault: v('semantic-color-paper-default'),
+        paperBackground: v('semantic-color-paper-background'),
+        paperContents: v('semantic-color-paper-contents'),
+        divider1: v('semantic-color-divider-1'),
+        divider2: v('semantic-color-divider-2'),
+        divider3: v('semantic-color-divider-3'),
+        inkText: v('semantic-color-ink-text'),
+        inkTextLow: v('semantic-color-ink-text-low'),
+        overlayDim: v('semantic-color-overlay-dim'),
+        /** Mint scale (called "carrot" in Seed). 400 = primary. */
+        mint50: v('scale-color-carrot-50'),
+        mint100: v('scale-color-carrot-100'),
+        mint200: v('scale-color-carrot-200'),
+        mint400: v('scale-color-carrot-400'),
+        mint500: v('scale-color-carrot-500'),
+        mint600: v('scale-color-carrot-600'),
+        mint700: v('scale-color-carrot-700'),
+        mint800: v('scale-color-carrot-800'),
+        gray00: v('scale-color-gray-00'),
+        gray50: v('scale-color-gray-50'),
+        gray100: v('scale-color-gray-100'),
+        gray200: v('scale-color-gray-200'),
+        gray300: v('scale-color-gray-300'),
+        gray400: v('scale-color-gray-400'),
+        gray500: v('scale-color-gray-500'),
+        gray600: v('scale-color-gray-600'),
+        gray700: v('scale-color-gray-700'),
+        gray800: v('scale-color-gray-800'),
+        gray900: v('scale-color-gray-900'),
+    },
+    radius: {
+        xsmall: v('radius-xsmall'),
+        small: v('radius-small'),
+        medium: v('radius-medium'),
+        large: v('radius-large'),
+        xlarge: v('radius-xlarge'),
+        full: v('radius-full'),
+    },
+    font: v('font-family'),
+    duration: { press: v('duration-press'), fade: v('duration-fade'), transition: v('duration-transition') },
+    easing: {
+        standard: v('timing-function-standard-easing'),
+        entrance: v('timing-function-standard-entrance'),
+        exit: v('timing-function-standard-exit'),
+        spring: v('timing-function-spring-entrance'),
+    },
+} as const;
