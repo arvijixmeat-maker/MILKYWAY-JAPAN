@@ -3,31 +3,25 @@ import React from 'react';
 import { SEO } from '../components/seo/SEO';
 import { useIsDesktop } from '../hooks/useIsDesktop';
 import { DesktopLayout } from '../components/layout-desktop/DesktopLayout';
-import { CustomEstimateDesktop } from '../components/estimate-desktop/CustomEstimateDesktop';
-import { CustomEstimateMobile } from '../components/estimate-mobile/CustomEstimateMobile';
+import { QuoteLandingDesktop, QuoteLandingMobile } from '../components/estimate-seed/QuoteLanding';
 
+/** /custom-estimate — introduction of the free custom quote; the form itself is /custom-estimate/request. */
 export const CustomEstimate: React.FC = () => {
     const isDesktop = useIsDesktop();
-    if (isDesktop) {
-        return (
-            <>
-                <SEO
-                    title="モンゴルオーダーメイド見積もり｜モンゴル銀河旅行社"
-                    description="ご希望に合わせたモンゴル旅行のお見積もりを無料で承ります。"
-                />
-                <DesktopLayout>
-                    <CustomEstimateDesktop />
-                </DesktopLayout>
-            </>
-        );
-    }
     return (
         <>
             <SEO
-                title="モンゴルオーダーメイド見積もり｜モンゴル銀河旅行社"
-                description="ご希望に合わせたモンゴル旅行のお見積もりを無料で承ります。"
+                title="モンゴル旅行の無料お見積もり｜オーダーメイド・貸切ツアー"
+                description="人数・日程・行きたい場所をお知らせいただくだけで、モンゴル旅行のオーダーメイドお見積書を無料でお作りします。専用車・日本語ガイド付きの貸切ツアー。メール・LINEでご返信します。"
+                keywords="モンゴル旅行 見積もり,モンゴル オーダーメイド,モンゴル 貸切ツアー,モンゴル プライベートツアー"
             />
-            <CustomEstimateMobile />
+            {isDesktop ? (
+                <DesktopLayout>
+                    <QuoteLandingDesktop />
+                </DesktopLayout>
+            ) : (
+                <QuoteLandingMobile />
+            )}
         </>
     );
 };
