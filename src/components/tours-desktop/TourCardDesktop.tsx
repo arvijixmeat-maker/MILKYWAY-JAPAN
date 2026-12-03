@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { useWishlist } from '../../hooks/useWishlist';
-import { MW, isUsableImage, yen } from '../desktop-primitives/mwTokens';
+import { isUsableImage, yen } from '../desktop-primitives/mwTokens';
+import { SEED } from '../../design-system';
 import { TypePill } from '../desktop-primitives/TypePill';
 import { discountPct, type HomeProduct, type ReviewStat } from '../home-desktop/homeDesktopData';
 
@@ -21,11 +22,11 @@ export function TourCardDesktop({ p, stat }: Props) {
         <a
             href={`/products/${p.id}`}
             onClick={(e) => { e.preventDefault(); navigate(`/products/${p.id}`); }}
-            style={{ display: 'flex', flexDirection: 'column', gap: 10, color: MW.navy, transition: 'transform .2s', textDecoration: 'none' }}
+            style={{ display: 'flex', flexDirection: 'column', gap: 10, color: SEED.color.gray900, transition: 'transform .2s', textDecoration: 'none' }}
             onMouseEnter={(e) => (e.currentTarget.style.transform = 'translateY(-4px)')}
             onMouseLeave={(e) => (e.currentTarget.style.transform = '')}
         >
-            <div style={{ position: 'relative', aspectRatio: '1/1', borderRadius: 22, overflow: 'hidden', background: MW.mintTint }}>
+            <div style={{ position: 'relative', aspectRatio: '1/1', borderRadius: SEED.radius.medium, overflow: 'hidden', background: SEED.color.mint50 }}>
                 {isUsableImage(img) && (
                     <img src={img} alt={`${p.name}｜${p.category}`} loading="lazy" decoding="async" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
                 )}
@@ -36,17 +37,17 @@ export function TourCardDesktop({ p, stat }: Props) {
                     </div>
                 )}
             </div>
-            <span style={{ fontSize: 12, color: MW.mute, marginTop: 4 }}>{[p.category, p.duration].filter(Boolean).join(' ｜ ')}</span>
+            <span style={{ fontSize: 12, color: SEED.color.gray600, marginTop: 4 }}>{[p.category, p.duration].filter(Boolean).join(' ｜ ')}</span>
             <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700, lineHeight: 1.5, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{p.name}</h3>
             <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' }}>
-                {off > 0 && <span style={{ fontSize: 15, fontWeight: 700, color: MW.red }}>{off}%OFF</span>}
-                <span style={{ fontSize: 20, fontWeight: 900 }}>
+                {off > 0 && <span style={{ fontSize: 15, fontWeight: 700, color: SEED.color.danger }}>{off}%OFF</span>}
+                <span style={{ fontSize: 20, fontWeight: 700 }}>
                     {yen(p.price)}<span style={{ fontSize: 13, fontWeight: 700 }}>〜</span>
                 </span>
             </div>
             {stat && stat.count > 0 && (
-                <span style={{ fontSize: 13, color: MW.mute }}>
-                    <span style={{ color: MW.mintDeep }}>★</span> <strong style={{ color: MW.navy }}>{stat.avg.toFixed(1)}</strong> ({stat.count})
+                <span style={{ fontSize: 13, color: SEED.color.gray600 }}>
+                    <span style={{ color: SEED.color.mint700 }}>★</span> <strong style={{ color: SEED.color.gray900 }}>{stat.avg.toFixed(1)}</strong> ({stat.count})
                 </span>
             )}
         </a>
@@ -80,7 +81,7 @@ export function FavButton({ on, onToggle, variant = 'solid' }: { on: boolean; on
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                color: on ? MW.red : ghost ? '#fff' : MW.ink3,
+                color: on ? SEED.color.danger : ghost ? '#fff' : SEED.color.gray700,
                 textShadow: ghost ? '0 1px 4px rgba(0,0,0,0.4)' : undefined,
             }}
         >

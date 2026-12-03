@@ -1,5 +1,4 @@
 import type { HomeData } from '../../hooks/useHomeData';
-import { S_FONT } from '../common-shell/seed';
 import { HeroCarouselDesktop } from './HeroCarousel.desktop';
 import {
     BenefitBandDesktop,
@@ -10,6 +9,7 @@ import {
     ThemesDesktop,
 } from './HomeSections.desktop';
 import { isPublished, useHomeReviews } from './homeDesktopData';
+import { SEED } from '../../design-system';
 
 interface Props {
     data: HomeData;
@@ -26,7 +26,7 @@ export function HomeDesktop({ data, isLoading }: Props) {
     const products = data.products.filter(isPublished);
 
     return (
-        <div style={{ fontFamily: S_FONT }}>
+        <div style={{ fontFamily: SEED.font }}>
             <HeroCarouselDesktop products={products} />
 
             {/* SEO H1 — visible to crawlers, visually offscreen */}

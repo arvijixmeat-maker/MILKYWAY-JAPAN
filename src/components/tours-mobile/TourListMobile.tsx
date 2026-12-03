@@ -1,11 +1,11 @@
 import { useWishlist } from '../../hooks/useWishlist';
-import { S, S_FONT } from '../common-shell/seed';
 import { BenefitBandMobile, MagazineMobile } from '../home-mobile/HomeSections.mobile';
 import { useHomeData } from '../../hooks/useHomeData';
 import { useMobileShell } from '../mobile/mobileShellContext';
 import { MLoading, MPhoto } from '../mobile/mobileUi';
 import { BestList, CountPill, Crumbs, PlanRadios, QueryChip, SortSelect, ToursEmpty, TourListCard } from '../tours-seed/ToursParts';
 import { useTourList } from '../tours-seed/toursSeed';
+import { SEED } from '../../design-system';
 
 /** Mobile tour list (Claude Design 「홈·공통」 ToursMobile). */
 export function TourListMobile() {
@@ -15,10 +15,10 @@ export function TourListMobile() {
     const { data } = useHomeData();
 
     return (
-        <div style={{ fontFamily: S_FONT }}>
+        <div style={{ fontFamily: SEED.font }}>
             <div style={{ padding: '16px 20px 12px', display: 'flex', flexDirection: 'column', gap: 6 }}>
                 <Crumbs />
-                <h1 style={{ margin: 0, fontSize: 24, fontWeight: 700, color: S.g900 }}>モンゴルツアー一覧</h1>
+                <h1 style={{ margin: 0, fontSize: 24, fontWeight: 700, color: SEED.color.gray900 }}>モンゴルツアー一覧</h1>
                 <QueryChip query={t.query} onClear={t.clearQuery} />
             </div>
 
@@ -35,11 +35,11 @@ export function TourListMobile() {
                                 onClick={() => t.setArea(r.id)}
                                 style={{
                                     flex: 'none', display: 'inline-flex', alignItems: 'center', gap: 10, height: 48, padding: '0 18px 0 4px', borderRadius: 9999,
-                                    border: on ? `1.5px solid ${S.g900}` : `1px solid ${S.g200}`, background: S.white, fontFamily: 'inherit', fontSize: 14,
-                                    fontWeight: on ? 700 : 400, color: S.g900, whiteSpace: 'nowrap', cursor: 'pointer', boxSizing: 'border-box',
+                                    border: on ? `1.5px solid ${SEED.color.gray900}` : `1px solid ${SEED.color.gray200}`, background: SEED.color.gray00, fontFamily: 'inherit', fontSize: 14,
+                                    fontWeight: on ? 700 : 400, color: SEED.color.gray900, whiteSpace: 'nowrap', cursor: 'pointer', boxSizing: 'border-box',
                                 }}
                             >
-                                <span style={{ position: 'relative', flex: 'none', width: 40, height: 40, borderRadius: 9999, overflow: 'hidden', background: S.g100 }}>
+                                <span style={{ position: 'relative', flex: 'none', width: 40, height: 40, borderRadius: 9999, overflow: 'hidden', background: SEED.color.gray100 }}>
                                     <MPhoto src={r.img} sizes="48px" />
                                 </span>
                                 <span>{r.label}</span>
@@ -49,7 +49,7 @@ export function TourListMobile() {
                 </div>
             </div>
 
-            <div style={{ position: 'sticky', top: stickyTop, zIndex: 8, background: S.white, borderBottom: `1px solid ${S.g200}`, padding: '10px 20px 12px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+            <div style={{ position: 'sticky', top: stickyTop, zIndex: 8, background: SEED.color.gray00, borderBottom: `1px solid ${SEED.color.gray200}`, padding: '10px 20px 12px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
                 <PlanRadios plan={t.plan} onPlan={t.setPlan} height={34} style={{ flex: '1 1 auto', minWidth: 0, overflowX: 'auto' }} />
                 <SortSelect sort={t.sort} onSort={t.setSort} height={34} short />
             </div>
@@ -61,7 +61,7 @@ export function TourListMobile() {
                     <BestList title={t.bestTitle} list={t.best} categories={t.categories} />
 
                     <section aria-label="ツアー一覧" style={{ padding: '32px 20px 0', display: 'flex', flexDirection: 'column', gap: 16 }}>
-                        <h2 style={{ margin: 0, display: 'flex', alignItems: 'center', gap: 8, fontSize: 18, fontWeight: 700, color: S.g900 }}>
+                        <h2 style={{ margin: 0, display: 'flex', alignItems: 'center', gap: 8, fontSize: 18, fontWeight: 700, color: SEED.color.gray900 }}>
                             {t.listTitle}<CountPill n={t.items.length} />
                         </h2>
                         {t.items.length > 0 ? (
