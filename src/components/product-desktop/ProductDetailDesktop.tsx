@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
-import { S, S_FONT, SI } from '../common-shell/seed';
+import { SI } from '../common-shell/seed';
 import { SIcon } from '../common-shell/ShellIcons';
 import { MW_STICKY_TOP, cleanTitle } from '../desktop-primitives/mwTokens';
 import { linkTo, useGo } from '../home-mobile/homeMobileData';
@@ -14,6 +14,7 @@ import {
     SectionTitle, TitleBadges, TocBar, TourRow,
 } from '../tour-detail-seed/TourDetailParts';
 import { DETAIL_CSS, PC_TOC_H, useTourDetailView, type PayPlan, type PriceRow } from '../tour-detail-seed/tourDetailSeed';
+import { BoxButton, SEED } from '../../design-system';
 
 /** Where a section heading lands under the sticky nav row + table of contents. */
 const SECTION_OFFSET = MW_STICKY_TOP + PC_TOC_H + 16;
@@ -37,24 +38,24 @@ export function ProductDetailDesktop({ product, reviews, onBook, onShare }: Tour
     const share = async () => {
         if ((await onShare()) === 'copied') setCopied(true);
     };
-    const pill: CSSProperties = { display: 'inline-flex', alignItems: 'center', gap: 6, height: 40, padding: '0 14px', border: `1px solid ${S.g300}`, borderRadius: 9999, background: S.white, color: S.g900, fontFamily: 'inherit', fontSize: 14, fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap' };
+    const pill: CSSProperties = { display: 'inline-flex', alignItems: 'center', gap: 6, height: 40, padding: '0 14px', border: `1px solid ${SEED.color.gray300}`, borderRadius: 9999, background: SEED.color.gray00, color: SEED.color.gray900, fontFamily: 'inherit', fontSize: 14, fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap' };
 
     return (
-        <div lang="ja" style={{ background: S.white, color: S.g900, fontFamily: S_FONT }}>
+        <div lang="ja" style={{ background: SEED.color.gray00, color: SEED.color.gray900, fontFamily: SEED.font }}>
             <style>{DETAIL_CSS}</style>
             <div style={{ maxWidth: 1120, margin: '0 auto', padding: '24px 32px 96px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 24 }}>
-                <nav aria-label="現在地" style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 0, fontSize: 13, color: S.g600, whiteSpace: 'nowrap' }}>
-                    <a {...linkTo(go, '/')} style={{ color: S.g600, textDecoration: 'none' }}>ホーム</a>
+                <nav aria-label="現在地" style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 0, fontSize: 13, color: SEED.color.gray600, whiteSpace: 'nowrap' }}>
+                    <a {...linkTo(go, '/')} style={{ color: SEED.color.gray600, textDecoration: 'none' }}>ホーム</a>
                     <span aria-hidden="true">/</span>
-                    <a {...linkTo(go, '/products')} style={{ color: S.g600, textDecoration: 'none' }}>ツアー一覧</a>
+                    <a {...linkTo(go, '/products')} style={{ color: SEED.color.gray600, textDecoration: 'none' }}>ツアー一覧</a>
                     <span aria-hidden="true">/</span>
-                    <span aria-current="page" style={{ color: S.g900, overflow: 'hidden', textOverflow: 'ellipsis' }}>{title}</span>
+                    <span aria-current="page" style={{ color: SEED.color.gray900, overflow: 'hidden', textOverflow: 'ellipsis' }}>{title}</span>
                 </nav>
 
                 <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between', gap: 16 }}>
                     <div style={{ flex: '1 1 520px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 12 }}>
                         <TitleBadges product={product} categories={v.categories} pc />
-                        <h1 style={{ margin: 0, fontSize: 32, fontWeight: 700, lineHeight: 1.3, color: S.g900 }}>{title}</h1>
+                        <h1 style={{ margin: 0, fontSize: 32, fontWeight: 700, lineHeight: 1.3, color: SEED.color.gray900 }}>{title}</h1>
                     </div>
                     <div style={{ display: 'flex', gap: 8 }}>
                         <button type="button" onClick={v.toggleFav} aria-pressed={v.fav} style={pill}>
@@ -131,7 +132,7 @@ export function ProductDetailDesktop({ product, reviews, onBook, onShare }: Tour
                 </div>
 
                 {(v.similar.items.length > 0 || v.recent.length > 0) && (
-                    <div style={{ marginTop: 56, paddingTop: 40, borderTop: `1px solid ${S.g200}`, display: 'flex', flexDirection: 'column', gap: 48 }}>
+                    <div style={{ marginTop: 56, paddingTop: 40, borderTop: `1px solid ${SEED.color.gray200}`, display: 'flex', flexDirection: 'column', gap: 48 }}>
                         <TourRow title={v.similar.title} items={v.similar.items} pc isFav={v.isFav} onFav={v.onFav} />
                         <TourRow title="最近見たツアー" items={v.recent} pc isFav={v.isFav} onFav={v.onFav} />
                     </div>
@@ -183,7 +184,7 @@ function Gallery({ images, name, onOpenAll }: { images: string[]; name: string; 
     }, [read, images.length]);
 
     if (images.length === 0) {
-        return <div style={{ height: 320, borderRadius: 10, background: S.g100, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14, color: S.g600 }}>写真は準備中です</div>;
+        return <div style={{ height: 320, borderRadius: 8, background: SEED.color.gray100, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14, color: SEED.color.gray600 }}>写真は準備中です</div>;
     }
 
     const photo = (i: number, w: number, h: number) => (
@@ -192,7 +193,7 @@ function Gallery({ images, name, onOpenAll }: { images: string[]; name: string; 
             type="button"
             onClick={onOpenAll}
             aria-label={`写真${i + 1}を見る`}
-            style={{ position: 'relative', flex: 'none', width: w, height: h, padding: 0, border: 'none', borderRadius: 10, overflow: 'hidden', background: S.g100, cursor: 'zoom-in' }}
+            style={{ position: 'relative', flex: 'none', width: w, height: h, padding: 0, border: 'none', borderRadius: 8, overflow: 'hidden', background: SEED.color.gray100, cursor: 'zoom-in' }}
         >
             <MPhoto src={images[i]} alt={tourImageAlt(name, i)} eager={i === 0} priority={i === 0} sizes={`${w}px`} />
         </button>
@@ -200,7 +201,7 @@ function Gallery({ images, name, onOpenAll }: { images: string[]; name: string; 
 
     return (
         <div role="region" aria-label="ツアー写真" style={{ position: 'relative', marginRight: -32 }}>
-            <div ref={ref} onScroll={read} className="sh-hscroll" style={{ display: 'flex', gap: 4, height: 460, overflowX: 'auto', borderRadius: '10px 0 0 10px' }}>
+            <div ref={ref} onScroll={read} className="sh-hscroll" style={{ display: 'flex', gap: 4, height: 460, overflowX: 'auto', borderRadius: '8px 0 0 8px' }}>
                 {tiles(images.length).map((t) =>
                     t.kind === 'pair' ? (
                         <div key={`p${t.i}`} style={{ flex: 'none', display: 'flex', flexDirection: 'column', gap: 4 }}>
@@ -221,7 +222,7 @@ function Gallery({ images, name, onOpenAll }: { images: string[]; name: string; 
             <button
                 type="button"
                 onClick={onOpenAll}
-                style={{ position: 'absolute', right: 48, bottom: 16, display: 'inline-flex', alignItems: 'center', gap: 6, height: 40, padding: '0 14px', border: 'none', borderRadius: 8, background: S.white, color: S.g900, fontFamily: 'inherit', fontSize: 14, fontWeight: 700, cursor: 'pointer', boxShadow: '0 1px 3px rgba(0,0,0,0.2)' }}
+                style={{ position: 'absolute', right: 48, bottom: 16, display: 'inline-flex', alignItems: 'center', gap: 6, height: 40, padding: '0 14px', border: 'none', borderRadius: 8, background: SEED.color.gray00, color: SEED.color.gray900, fontFamily: 'inherit', fontSize: 14, fontWeight: 700, cursor: 'pointer', boxShadow: '0 1px 3px rgba(0,0,0,0.2)' }}
             >
                 <SIcon d="M4 5h16v14H4zM4 15l5-5 4 4 3-3 4 4" size={18} width={1.6} />
                 写真をすべて見る（{images.length}）
@@ -236,14 +237,14 @@ function Gallery({ images, name, onOpenAll }: { images: string[]; name: string; 
 function RatePopover({ rows, people, onPick, onClose, plan, groupSaves }: { rows: PriceRow[]; people: number; onPick: (n: number) => void; onClose: () => void; plan: PayPlan; groupSaves: boolean }) {
     const top = Math.max(...rows.map((r) => r.per), 1);
     return (
-        <div role="dialog" aria-label="人数別の料金" style={{ position: 'absolute', left: -12, right: -12, top: 30, zIndex: 30, background: S.white, border: `1px solid ${S.g200}`, borderRadius: 16, boxShadow: '0 16px 40px rgba(0,0,0,0.12)', padding: '18px 18px 16px' }}>
-            <span aria-hidden="true" style={{ position: 'absolute', left: 66, top: -6, width: 10, height: 10, background: S.white, borderLeft: `1px solid ${S.g200}`, borderTop: `1px solid ${S.g200}`, transform: 'rotate(45deg)' }} />
+        <div role="dialog" aria-label="人数別の料金" style={{ position: 'absolute', left: -12, right: -12, top: 30, zIndex: 30, background: SEED.color.gray00, border: `1px solid ${SEED.color.gray200}`, borderRadius: 8, boxShadow: '0 16px 40px rgba(0,0,0,0.12)', padding: '18px 18px 16px' }}>
+            <span aria-hidden="true" style={{ position: 'absolute', left: 66, top: -6, width: 10, height: 10, background: SEED.color.gray00, borderLeft: `1px solid ${SEED.color.gray200}`, borderTop: `1px solid ${SEED.color.gray200}`, transform: 'rotate(45deg)' }} />
             <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8 }}>
                 <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                    <span style={{ fontSize: 15, fontWeight: 700, color: S.g900 }}>人数別のお一人様料金</span>
-                    {groupSaves && <span style={{ fontSize: 12, color: S.g600 }}>一緒に行く人数が多いほどお得です</span>}
+                    <span style={{ fontSize: 15, fontWeight: 700, color: SEED.color.gray900 }}>人数別のお一人様料金</span>
+                    {groupSaves && <span style={{ fontSize: 12, color: SEED.color.gray600 }}>一緒に行く人数が多いほどお得です</span>}
                 </span>
-                <button type="button" aria-label="閉じる" onClick={onClose} style={{ flex: 'none', width: 28, height: 28, margin: '-4px -6px 0 0', border: 'none', background: 'transparent', color: S.g600, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', padding: 0 }}>
+                <button type="button" aria-label="閉じる" onClick={onClose} style={{ flex: 'none', width: 28, height: 28, margin: '-4px -6px 0 0', border: 'none', background: 'transparent', color: SEED.color.gray600, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', padding: 0 }}>
                     <SIcon d={SI.close} size={18} width={1.8} />
                 </button>
             </div>
@@ -257,26 +258,26 @@ function RatePopover({ rows, people, onPick, onClose, plan, groupSaves }: { rows
                             role="radio"
                             aria-checked={on}
                             onClick={() => onPick(r.people)}
-                            style={{ display: 'grid', gridTemplateColumns: '34px 1fr auto', alignItems: 'center', gap: 12, height: 38, padding: '0 10px', border: 'none', borderRadius: 10, background: on ? S.brand50 : 'transparent', fontFamily: 'inherit', cursor: 'pointer', textAlign: 'left' }}
+                            style={{ display: 'grid', gridTemplateColumns: '34px 1fr auto', alignItems: 'center', gap: 12, height: 38, padding: '0 10px', border: 'none', borderRadius: 8, background: on ? SEED.color.mint50 : 'transparent', fontFamily: 'inherit', cursor: 'pointer', textAlign: 'left' }}
                         >
-                            <span style={{ fontSize: 13, fontWeight: on ? 700 : 500, color: S.g900 }}>{r.people}名</span>
-                            <span aria-hidden="true" style={{ height: 6, borderRadius: 9999, background: S.g100, overflow: 'hidden' }}>
-                                <span style={{ display: 'block', height: '100%', width: `${Math.round((r.per / top) * 100)}%`, borderRadius: 9999, background: on ? S.brand400 : S.g300 }} />
+                            <span style={{ fontSize: 13, fontWeight: on ? 700 : 400, color: SEED.color.gray900 }}>{r.people}名</span>
+                            <span aria-hidden="true" style={{ height: 6, borderRadius: 9999, background: SEED.color.gray100, overflow: 'hidden' }}>
+                                <span style={{ display: 'block', height: '100%', width: `${Math.round((r.per / top) * 100)}%`, borderRadius: 9999, background: on ? SEED.color.mint400 : SEED.color.gray300 }} />
                             </span>
-                            <span style={{ fontSize: 14, fontWeight: 700, color: on ? S.brand700 : S.g900, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>{seedPrice(r.per)}</span>
+                            <span style={{ fontSize: 14, fontWeight: 700, color: on ? SEED.color.mint700 : SEED.color.gray900, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>{seedPrice(r.per)}</span>
                         </button>
                     );
                 })}
             </div>
             {plan.depPer > 0 && (
-                <div style={{ marginTop: 14, padding: '12px 14px', borderRadius: 12, background: S.g50, display: 'flex', flexDirection: 'column', gap: 6, fontSize: 12, lineHeight: '18px', color: S.g700 }}>
+                <div style={{ marginTop: 14, padding: '12px 14px', borderRadius: 8, background: SEED.color.gray50, display: 'flex', flexDirection: 'column', gap: 6, fontSize: 12, lineHeight: '18px', color: SEED.color.gray700 }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
-                        <span><strong style={{ color: S.brand700 }}>予約金</strong> お一人様 {seedPrice(plan.depPer)}</span>
-                        <span style={{ color: S.g600 }}>PayPal · ご予約後にご案内</span>
+                        <span><strong style={{ color: SEED.color.mint700 }}>予約金</strong> お一人様 {seedPrice(plan.depPer)}</span>
+                        <span style={{ color: SEED.color.gray600 }}>PayPal · ご予約後にご案内</span>
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
-                        <span><strong style={{ color: S.g900 }}>残金</strong> 残りの金額</span>
-                        <span style={{ color: S.g600 }}>現地で日本円の現金</span>
+                        <span><strong style={{ color: SEED.color.gray900 }}>残金</strong> 残りの金額</span>
+                        <span style={{ color: SEED.color.gray600 }}>現地で日本円の現金</span>
                     </div>
                 </div>
             )}
@@ -313,16 +314,16 @@ function BookingAside({ pricing, plan, rows, onBook }: { pricing: TourPricing; p
 
     const step = (n: number, on: boolean): CSSProperties => ({
         width: 20, height: 20, borderRadius: 9999, boxSizing: 'border-box', fontSize: 11, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center',
-        background: on ? S.brand500 : S.white, border: on ? 'none' : `1.5px solid ${S.g300}`, color: on ? S.white : S.g700, gridRow: n === 1 ? undefined : undefined,
+        background: on ? SEED.color.primary : SEED.color.gray00, border: on ? 'none' : `1.5px solid ${SEED.color.gray300}`, color: on ? SEED.color.onPrimary : SEED.color.gray700, gridRow: n === 1 ? undefined : undefined,
     });
 
     return (
         <aside ref={asideRef} aria-label="予約" style={{ flex: '0 0 360px', position: 'sticky', top: ASIDE_TOP }}>
-            <div style={{ border: `1px solid ${S.g200}`, borderRadius: 20, background: S.white, boxShadow: '0 8px 24px rgba(0,0,0,0.05)', padding: 24, display: 'flex', flexDirection: 'column', gap: 20 }}>
+            <div style={{ border: `1px solid ${SEED.color.gray200}`, borderRadius: 8, background: SEED.color.gray00, padding: 24, display: 'flex', flexDirection: 'column', gap: 20 }}>
                 <div onMouseLeave={() => setTip(false)} style={{ position: 'relative', display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 12 }}>
                     {tip && rows.length > 1 && <RatePopover rows={rows} people={pricing.people} onPick={pricing.setPeople} onClose={() => setTip(false)} plan={plan} groupSaves={pricing.groupSaves} />}
                     <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                        <span style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 13, color: S.g600 }}>
+                        <span style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 13, color: SEED.color.gray600 }}>
                             お一人様料金
                             {rows.length > 1 && (
                                 <button
@@ -331,47 +332,47 @@ function BookingAside({ pricing, plan, rows, onBook }: { pricing: TourPricing; p
                                     aria-expanded={tip}
                                     onClick={() => (tip ? setTip(false) : openTip())}
                                     onMouseEnter={openTip}
-                                    style={{ height: 22, padding: '0 6px', marginLeft: 2, border: 'none', borderRadius: 6, background: S.g100, color: S.g700, fontFamily: 'inherit', fontSize: 11, fontWeight: 500, display: 'inline-flex', alignItems: 'center', gap: 3, cursor: 'pointer' }}
+                                    style={{ height: 22, padding: '0 6px', marginLeft: 2, border: 'none', borderRadius: 6, background: SEED.color.gray100, color: SEED.color.gray700, fontFamily: 'inherit', fontSize: 11, fontWeight: 400, display: 'inline-flex', alignItems: 'center', gap: 3, cursor: 'pointer' }}
                                 >
                                     <SIcon d="M5 19V9M10 19V5M15 19v-7M20 19v-4" size={12} width={2} />
                                     人数別の料金
                                 </button>
                             )}
                         </span>
-                        <span style={{ fontSize: 26, fontWeight: 700, color: S.g900, letterSpacing: '-0.3px' }}>{seedPrice(plan.per)}</span>
+                        <span style={{ fontSize: 26, fontWeight: 700, color: SEED.color.gray900, letterSpacing: '-0.3px' }}>{seedPrice(plan.per)}</span>
                     </span>
                     {rows.length > 0 && <PeopleStepper people={pricing.people} canDec={pricing.canDec} canInc={pricing.canInc} dec={pricing.dec} inc={pricing.inc} />}
                 </div>
                 {rows.length > 0 && (
-                    <p style={{ margin: '-12px 0 0', fontSize: 12, color: S.g600 }}>
-                        <strong style={{ color: S.g900 }}>{pricing.people}名</strong>でご参加の場合のお一人様料金です。
+                    <p style={{ margin: '-12px 0 0', fontSize: 12, color: SEED.color.gray600 }}>
+                        <strong style={{ color: SEED.color.gray900 }}>{pricing.people}名</strong>でご参加の場合のお一人様料金です。
                     </p>
                 )}
 
-                <div style={{ borderRadius: 14, background: S.g50, padding: '18px 20px', display: 'flex', flexDirection: 'column', gap: 16 }}>
+                <div style={{ borderRadius: 8, background: SEED.color.gray50, padding: '18px 20px', display: 'flex', flexDirection: 'column', gap: 16 }}>
                     <div style={{ display: 'grid', gridTemplateColumns: '1fr auto', rowGap: 2, alignItems: 'center' }}>
-                        <span style={{ fontSize: 14, fontWeight: 700, lineHeight: '22px', color: S.g900 }}>旅行代金の合計</span>
-                        <span style={{ fontSize: 16, fontWeight: 700, lineHeight: '22px', color: S.g900, whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>{seedPrice(plan.total)}</span>
-                        <span style={{ gridColumn: '1 / 3', fontSize: 12, lineHeight: '18px', color: S.g600 }}>{seedPrice(plan.per)} × {pricing.people}名</span>
+                        <span style={{ fontSize: 14, fontWeight: 700, lineHeight: '22px', color: SEED.color.gray900 }}>旅行代金の合計</span>
+                        <span style={{ fontSize: 16, fontWeight: 700, lineHeight: '22px', color: SEED.color.gray900, whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>{seedPrice(plan.total)}</span>
+                        <span style={{ gridColumn: '1 / 3', fontSize: 12, lineHeight: '18px', color: SEED.color.gray600 }}>{seedPrice(plan.per)} × {pricing.people}名</span>
                     </div>
                     {plan.depPer > 0 && (
                         <>
-                            <div style={{ height: 1, background: S.g200 }} />
+                            <div style={{ height: 1, background: SEED.color.gray200 }} />
                             <ol style={{ margin: 0, padding: 0, listStyle: 'none' }}>
                                 <li style={{ position: 'relative', display: 'grid', gridTemplateColumns: '20px 1fr auto', columnGap: 10, rowGap: 2, alignItems: 'center', paddingBottom: 16 }}>
-                                    <span aria-hidden="true" style={{ position: 'absolute', left: 9, top: 24, bottom: 2, width: 2, background: S.g200 }} />
+                                    <span aria-hidden="true" style={{ position: 'absolute', left: 9, top: 24, bottom: 2, width: 2, background: SEED.color.gray200 }} />
                                     <span style={step(1, true)}>1</span>
-                                    <span style={{ fontSize: 14, fontWeight: 700, lineHeight: '22px', color: S.g900, whiteSpace: 'nowrap' }}>予約金</span>
-                                    <span style={{ fontSize: 18, lineHeight: '22px', fontWeight: 700, color: S.brand600, whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums', textAlign: 'right' }}>{seedPrice(plan.depTotal)}</span>
+                                    <span style={{ fontSize: 14, fontWeight: 700, lineHeight: '22px', color: SEED.color.gray900, whiteSpace: 'nowrap' }}>予約金</span>
+                                    <span style={{ fontSize: 18, lineHeight: '22px', fontWeight: 700, color: SEED.color.mint600, whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums', textAlign: 'right' }}>{seedPrice(plan.depTotal)}</span>
                                     <span />
-                                    <span style={{ gridColumn: '2 / 4', fontSize: 12, lineHeight: '18px', color: S.g600 }}><strong style={{ color: S.brand700 }}>今お支払い</strong> · PayPal</span>
+                                    <span style={{ gridColumn: '2 / 4', fontSize: 12, lineHeight: '18px', color: SEED.color.gray600 }}><strong style={{ color: SEED.color.mint700 }}>今お支払い</strong> · PayPal</span>
                                 </li>
                                 <li style={{ display: 'grid', gridTemplateColumns: '20px 1fr auto', columnGap: 10, rowGap: 2, alignItems: 'center' }}>
                                     <span style={step(2, false)}>2</span>
-                                    <span style={{ fontSize: 14, fontWeight: 700, lineHeight: '22px', color: S.g900, whiteSpace: 'nowrap' }}>残金</span>
-                                    <span style={{ fontSize: 16, lineHeight: '22px', fontWeight: 700, color: S.g900, whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums', textAlign: 'right' }}>{seedPrice(plan.balTotal)}</span>
+                                    <span style={{ fontSize: 14, fontWeight: 700, lineHeight: '22px', color: SEED.color.gray900, whiteSpace: 'nowrap' }}>残金</span>
+                                    <span style={{ fontSize: 16, lineHeight: '22px', fontWeight: 700, color: SEED.color.gray900, whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums', textAlign: 'right' }}>{seedPrice(plan.balTotal)}</span>
                                     <span />
-                                    <span style={{ gridColumn: '2 / 4', fontSize: 12, lineHeight: '18px', color: S.g600 }}><strong style={{ color: S.g700 }}>現地でお支払い</strong> · 現金（日本円）</span>
+                                    <span style={{ gridColumn: '2 / 4', fontSize: 12, lineHeight: '18px', color: SEED.color.gray600 }}><strong style={{ color: SEED.color.gray700 }}>現地でお支払い</strong> · 現金（日本円）</span>
                                 </li>
                             </ol>
                         </>
@@ -379,10 +380,10 @@ function BookingAside({ pricing, plan, rows, onBook }: { pricing: TourPricing; p
                 </div>
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                    <button type="button" onClick={onBook} style={{ height: 52, border: 'none', borderRadius: 10, background: S.brand500, color: S.white, fontFamily: 'inherit', fontSize: 16, fontWeight: 700, cursor: 'pointer' }}>予約する</button>
-                    <button type="button" onClick={openConsult} style={{ height: 52, border: 'none', borderRadius: 10, background: S.g100, color: S.g900, fontFamily: 'inherit', fontSize: 16, fontWeight: 700, cursor: 'pointer' }}>無料で相談する</button>
+                    <BoxButton size="large" fullWidth onClick={onBook}>予約する</BoxButton>
+                    <BoxButton size="large" variant="tertiary" fullWidth onClick={openConsult}>無料で相談する</BoxButton>
                 </div>
-                <p style={{ margin: '-6px 0 0', display: 'flex', alignItems: 'flex-start', gap: 6, fontSize: 12, lineHeight: '20px', color: S.g600 }}>
+                <p style={{ margin: '-6px 0 0', display: 'flex', alignItems: 'flex-start', gap: 6, fontSize: 12, lineHeight: '20px', color: SEED.color.gray600 }}>
                     <span style={{ flex: 'none', height: 20, display: 'flex', alignItems: 'center' }}><SIcon d={INFO} size={14} width={1.8} /></span>
                     <span>予約金はホテル・宿泊施設への前払いに充てられるため、キャンセル時も返金されません。</span>
                 </p>
@@ -395,7 +396,7 @@ function BookingAside({ pricing, plan, rows, onBook }: { pricing: TourPricing; p
 
 /** Loading placeholder in the shape of the screen. */
 export function ProductDetailDesktopSkeleton() {
-    const bar = (w: string | number, h: number, r = 8): CSSProperties => ({ width: w, height: h, borderRadius: r, background: S.g100, flexShrink: 0 });
+    const bar = (w: string | number, h: number, r = 8): CSSProperties => ({ width: w, height: h, borderRadius: r, background: SEED.color.gray100, flexShrink: 0 });
     return (
         <section aria-busy="true" aria-label="読み込み中" style={{ maxWidth: 1120, margin: '0 auto', padding: '24px 32px 160px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 24 }}>
             <span style={bar(240, 14)} />
