@@ -1,7 +1,8 @@
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useMe } from '../mypage-desktop/useMyPageData';
-import { S, S_FONT, SI } from '../common-shell/seed';
+import { SI } from '../common-shell/seed';
 import { SIcon } from '../common-shell/ShellIcons';
+import { SEED } from '../../design-system';
 
 /** Fired by the 検索 tab; MobileShell opens its header search and marks the event handled. */
 export const OPEN_SEARCH_EVENT = 'mw:open-search';
@@ -53,7 +54,7 @@ export function MobileTabBar({ fixed = false }: { fixed?: boolean }) {
     return (
         <nav
             aria-label="タブメニュー"
-            style={{ ...(fixed ? FIXED : STICKY), zIndex: 30, boxSizing: 'border-box', display: 'flex', background: S.white, borderTop: `1px solid ${S.g200}`, padding: '0 0 calc(8px + env(safe-area-inset-bottom))', fontFamily: S_FONT }}
+            style={{ ...(fixed ? FIXED : STICKY), zIndex: 30, boxSizing: 'border-box', display: 'flex', background: SEED.color.gray00, borderTop: `1px solid ${SEED.color.gray200}`, padding: '0 0 calc(8px + env(safe-area-inset-bottom))', fontFamily: SEED.font }}
         >
             {TABS.map((t) => {
                 const on = t.match(path);
@@ -63,7 +64,7 @@ export function MobileTabBar({ fixed = false }: { fixed?: boolean }) {
                         href={t.path}
                         aria-current={on ? 'page' : undefined}
                         onClick={(e) => { e.preventDefault(); onTab(t); }}
-                        style={{ flex: '1 1 0', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 2, height: 56, color: on ? S.g900 : S.g600, fontSize: 11, fontWeight: on ? 700 : 400, textDecoration: 'none', whiteSpace: 'nowrap' }}
+                        style={{ flex: '1 1 0', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 2, height: 56, color: on ? SEED.color.gray900 : SEED.color.gray600, fontSize: 11, fontWeight: on ? 700 : 400, textDecoration: 'none', whiteSpace: 'nowrap' }}
                     >
                         <SIcon d={t.icon} size={24} width={on ? 1.9 : 1.6} />
                         <span>{t.label}</span>

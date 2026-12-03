@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { externalBrowserUrl, getInstallPrompt, inAppBrowser, isStandalone, runInstallPrompt, subscribeInstall, wasInstalled } from '../../lib/appInstall';
-import { S } from '../common-shell/seed';
+import { SEED } from '../../design-system';
 
 /**
  * 「ホーム画面に追加」 strip at the very top of mobile screens (2026-12-03, same as the Korean site).
@@ -80,18 +80,18 @@ export function AppInstallBanner() {
     return (
         <>
             {iosHint && <IosAddHint onClose={() => setIosHint(false)} />}
-            <div role="region" aria-label="アプリのご案内" style={{ display: 'flex', alignItems: 'center', gap: 10, minHeight: 60, padding: '8px 14px 8px 6px', background: S.g900, color: S.white }}>
+            <div role="region" aria-label="アプリのご案内" style={{ display: 'flex', alignItems: 'center', gap: 10, minHeight: 60, padding: '8px 14px 8px 6px', background: SEED.color.gray900, color: SEED.color.gray00 }}>
                 <button type="button" onClick={close} aria-label="アプリのご案内を閉じる"
-                    style={{ flex: 'none', width: 32, height: 32, display: 'flex', alignItems: 'center', justifyContent: 'center', border: 'none', background: 'transparent', color: S.g500, padding: 0, cursor: 'pointer' }}>
+                    style={{ flex: 'none', width: 32, height: 32, display: 'flex', alignItems: 'center', justifyContent: 'center', border: 'none', background: 'transparent', color: SEED.color.gray500, padding: 0, cursor: 'pointer' }}>
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
                 </button>
-                <img src={ICON} alt="" width={40} height={40} style={{ flex: 'none', width: 40, height: 40, borderRadius: 10, background: S.white, objectFit: 'cover' }} />
+                <img src={ICON} alt="" width={40} height={40} style={{ flex: 'none', width: 40, height: 40, borderRadius: 10, background: SEED.color.gray00, objectFit: 'cover' }} />
                 <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
-                    <span style={{ fontSize: 12, color: S.g500, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>ホーム画面に追加すると</span>
+                    <span style={{ fontSize: 12, color: SEED.color.gray500, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>ホーム画面に追加すると</span>
                     <span style={{ fontSize: 15, fontWeight: 700, letterSpacing: '-0.02em', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>ワンタップで開けます</span>
                 </span>
                 <button type="button" onClick={() => { void install(); }}
-                    style={{ flex: 'none', height: 36, padding: '0 16px', borderRadius: 9999, border: 'none', background: S.white, color: S.g900, fontFamily: 'inherit', fontSize: 14, fontWeight: 700, letterSpacing: '-0.02em', cursor: 'pointer', whiteSpace: 'nowrap' }}>
+                    style={{ flex: 'none', height: 36, padding: '0 16px', borderRadius: 9999, border: 'none', background: SEED.color.gray00, color: SEED.color.gray900, fontFamily: 'inherit', fontSize: 14, fontWeight: 700, letterSpacing: '-0.02em', cursor: 'pointer', whiteSpace: 'nowrap' }}>
                     追加する
                 </button>
             </div>
@@ -113,22 +113,22 @@ function IosAddHint({ onClose }: { onClose: () => void }) {
     return createPortal(
         <div data-mw-overlay="" onClick={onClose} role="status"
             style={{ position: 'fixed', inset: 0, zIndex: 1000, background: 'rgba(0,0,0,0.35)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-end', padding: '0 16px calc(18px + env(safe-area-inset-bottom))' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '14px 18px', borderRadius: 16, background: S.white, color: S.g900, fontSize: 15, fontWeight: 700, letterSpacing: '-0.02em', whiteSpace: 'nowrap', boxShadow: '0 8px 24px rgba(0,0,0,0.18)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '14px 18px', borderRadius: 16, background: SEED.color.gray00, color: SEED.color.gray900, fontSize: 15, fontWeight: 700, letterSpacing: '-0.02em', whiteSpace: 'nowrap', boxShadow: '0 8px 24px rgba(0,0,0,0.18)' }}>
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={S.brand700} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={MARK}>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={SEED.color.mint700} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={MARK}>
                         <path d="M12 3v12M8 7l4-4 4 4" /><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1" />
                     </svg>
                     共有
                 </span>
-                <span aria-hidden="true" style={{ color: S.g500 }}>→</span>
+                <span aria-hidden="true" style={{ color: SEED.color.gray500 }}>→</span>
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={S.brand700} strokeWidth="2" strokeLinecap="round" aria-hidden="true" style={MARK}>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={SEED.color.mint700} strokeWidth="2" strokeLinecap="round" aria-hidden="true" style={MARK}>
                         <rect x="4" y="4" width="16" height="16" rx="3.5" /><path d="M12 8.5v7M8.5 12h7" />
                     </svg>
                     ホーム画面に追加
                 </span>
             </div>
-            <svg className="mw-ios-hint-arrow" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke={S.white} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ display: 'block', marginTop: 10 }}>
+            <svg className="mw-ios-hint-arrow" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke={SEED.color.gray00} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ display: 'block', marginTop: 10 }}>
                 <path d="M12 4v15M6 13l6 6 6-6" />
             </svg>
             <style>{'@keyframes mwIosHint{0%,100%{transform:translateY(0)}50%{transform:translateY(6px)}}.mw-ios-hint-arrow{animation:mwIosHint 1s ease-in-out infinite}@media (prefers-reduced-motion: reduce){.mw-ios-hint-arrow{animation:none}}'}</style>
