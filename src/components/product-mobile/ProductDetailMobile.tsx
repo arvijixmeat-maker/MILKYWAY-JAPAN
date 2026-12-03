@@ -1,306 +1,354 @@
-import { useEffect, useMemo, useState, type CSSProperties } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { useWishlist } from '../../hooks/useWishlist';
-import { ResponsiveProductImage } from '../common/ResponsiveProductImage';
-import { MW, MW_FONT_EN, cleanTitle, isUsableImage, yen } from '../desktop-primitives/mwTokens';
-import { useHomeReviews } from '../home-desktop/homeDesktopData';
+import { LINE_URL, S, SI } from '../common-shell/seed';
+import { SIcon } from '../common-shell/ShellIcons';
+import { cleanTitle } from '../desktop-primitives/mwTokens';
+import { seedPrice } from '../home-seed/seedHome';
 import { MobileShell } from '../mobile/MobileShell';
 import { useMobileShell } from '../mobile/mobileShellContext';
-import { D, M_GRADIENT } from '../mobile/mobileTheme';
-import { Ico, MPhoto, TypeBadge } from '../mobile/mobileUi';
-import {
-    BookingCard, CancelNote, DetailBlocks, DetailSection, DetailTabsBar, FaqList, IncludedCards, OverviewBody, PhotoOverlay, ReviewsBlock,
-    SaveShareButtons, SectionHead, TourTitleBlock,
-} from '../product/detail/DetailParts';
+import { MPhoto } from '../mobile/mobileUi';
+import { PhotoOverlay } from '../product/detail/DetailParts';
 import { ItineraryAccordion } from '../product/detail/ItineraryAccordion';
+import { tourImageAlt, useTourPricing, type TourDetailViewProps, type TourPricing } from '../product/detail/productDetailData';
 import {
-    detailFlags, detailTabs, summariseReviews, tourFacts, tourGallery, tourImageAlt, useRecentlyViewedTours, useRelatedTours, useSectionTabs,
-    useTourFaqItems, useTourPricing, type RecentlyViewedTour, type TourDetailViewProps, type TourFact, type TourPricing,
-} from '../product/detail/productDetailData';
-import { TourCardMobile } from '../tours-mobile/TourCardMobile';
+    DetailCollapse, FactList, FaqSection, HeartIcon, IncludedAccordion, IntroText, NoticeSection, PayLegend, PeopleStepper, PriceTable, ReviewSection,
+    SectionTitle, TitleBadges, TocBar, TourRow,
+} from '../tour-detail-seed/TourDetailParts';
+import { DETAIL_CSS, payPlan, priceRow, useTourDetailView } from '../tour-detail-seed/tourDetailSeed';
 
-const TAB_ROW_H = 55;
+/** Table of contents row height (46px tabs + 8px gray top border + 1px line). */
+const TOC_H = 55;
+/** The bottom bar slides in once the visitor scrolls past the gallery and title. */
+const BAR_AFTER = 380;
+
+const barBtn: CSSProperties = { width: 44, height: 44, border: 0, borderRadius: '50%', background: 'transparent', color: S.g900, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', padding: 0 };
 
 /**
- * Mobile tour detail (Claude Design: "Milkyway Japan Mobile" — Tour Detail).
- * Owns the shell because the sticky action bar shares the headcount / total with the booking card.
+ * Mobile tour detail (Claude Design 「홈·공통」 TourDetailMobile).
+ * Owns the shell because the bottom bar's sheet shares the headcount with the price table.
  */
 export function ProductDetailMobile(props: TourDetailViewProps) {
-    const { product, onBook } = props;
+    const { product, onBook, onShare } = props;
     const pricing = useTourPricing(product);
     const wishlist = useWishlist();
     const fav = wishlist.has(product.id);
     const toggleFav = () => wishlist.toggle(product);
+    const [copied, setCopied] = useState(false);
 
     // A tour opened from another tour's page starts at the top.
     useEffect(() => {
         window.scrollTo(0, 0);
     }, []);
 
+    const share = async () => {
+        if ((await onShare()) === 'copied') setCopied(true);
+    };
+
     return (
-        <MobileShell title="ツアー詳細" bottomBar={<TourActionBar fav={fav} onFav={toggleFav} people={pricing.people} total={pricing.total} onBook={onBook} />}>
-            <TourDetailBody {...props} pricing={pricing} fav={fav} onFav={toggleFav} />
+        <MobileShell
+            title={copied ? 'リンクをコピーしました' : 'ツアー詳細'}
+            connect
+            barActions={(
+                <>
+                    <button type="button" onClick={share} aria-label="シェア" style={barBtn}>
+                        <SIcon d={SI.share} size={22} width={1.6} />
+                    </button>
+                    <button type="button" onClick={toggleFav} aria-pressed={fav} aria-label={fav ? 'お気に入りから外す' : 'お気に入りに追加'} style={barBtn}>
+                        <HeartIcon on={fav} />
+                    </button>
+                </>
+            )}
+            bottomBar={<BookBar pricing={pricing} fav={fav} onFav={toggleFav} onBook={onBook} />}
+        >
+            <TourDetailBody {...props} pricing={pricing} />
         </MobileShell>
     );
 }
 
-function TourDetailBody({ product, reviews, onBook, onShare, pricing, fav, onFav }: TourDetailViewProps & { pricing: TourPricing; fav: boolean; onFav: () => void }) {
+function TourDetailBody({ product, reviews, pricing }: TourDetailViewProps & { pricing: TourPricing }) {
     const { stickyTop } = useMobileShell();
-    const tabs = useMemo(() => detailTabs(product), [product]);
-    const { active, pick } = useSectionTabs(tabs, stickyTop + TAB_ROW_H + 14);
-    const summary = useMemo(() => summariseReviews(reviews), [reviews]);
-    const gallery = useMemo(() => tourGallery(product), [product]);
-    const faq = useTourFaqItems(product);
-    const flags = detailFlags(product);
-    const facts = tourFacts(product, pricing.minPeople, true);
+    const v = useTourDetailView(product, reviews, pricing, stickyTop + TOC_H + 12);
     const [photosOpen, setPhotosOpen] = useState(false);
     const title = cleanTitle(product.name) || product.name;
+    const pad: CSSProperties = { padding: '32px 20px 0' };
 
     return (
-        <>
-            <section style={{ padding: '20px 16px 0', display: 'flex', flexDirection: 'column', gap: 24 }}>
-                <TourTitleBlock
-                    product={product}
-                    summary={summary}
-                    compact
-                    bookedFrom={5}
-                    onReviews={() => pick('td-rev')}
-                    typeBadge={(
-                        <TypeBadge
-                            type={product.packageType}
-                            style={{ display: 'inline-flex', alignItems: 'center', height: 24, padding: '0 10px', boxSizing: 'border-box', fontSize: 10, letterSpacing: '0.05em', background: product.packageType === 'full' ? MW.mintDeep : '#FFFFFF', border: `1px solid ${product.packageType === 'full' ? MW.mintDeep : '#A6E8D4'}` }}
-                        />
-                    )}
-                    actions={<SaveShareButtons fav={fav} onFav={onFav} onShare={onShare} />}
-                />
-                <TourGallery images={gallery} name={product.name} onOpenAll={() => setPhotosOpen(true)} />
-                {facts.length > 0 && <FactCard facts={facts} />}
+        <div lang="ja" style={{ paddingBottom: 40 }}>
+            <style>{DETAIL_CSS}</style>
+            <Gallery images={v.gallery} name={product.name} onOpenAll={() => setPhotosOpen(true)} />
+
+            <div style={{ padding: '20px 20px 0', display: 'flex', flexDirection: 'column', gap: 10 }}>
+                <TitleBadges product={product} categories={v.categories} />
+                <h1 style={{ margin: 0, fontSize: 21, fontWeight: 700, lineHeight: 1.4, color: S.g900 }}>{title}</h1>
+            </div>
+            <FactList facts={v.facts} />
+
+            {/* A spacer, not a wrapper: the bar must stay a child of the page column to stick. */}
+            <div aria-hidden="true" style={{ height: 24 }} />
+            <TocBar tabs={v.tabs} active={v.active} onPick={v.goTab} top={stickyTop} />
+
+            <section style={{ padding: '28px 20px 0' }}>
+                <SectionTitle id="td-about" title="ツアー紹介" />
+                <IntroText product={product} />
             </section>
 
-            <DetailTabsBar tabs={tabs} active={active} onPick={pick} top={stickyTop} padX={16} />
+            {v.flags.hasDetail && (
+                <section style={{ paddingTop: 32 }}>
+                    <SectionTitle id="td-detail" title="詳細情報" style={{ margin: '0 20px 14px' }} />
+                    <DetailCollapse product={product} open={v.detailOpen} onToggle={v.toggleDetail} />
+                </section>
+            )}
 
-            <section style={{ padding: '36px 16px 0', display: 'flex', flexDirection: 'column', gap: 52 }}>
-                <DetailSection>
-                    <SectionHead id="td-about" eyebrow="ABOUT THIS TOUR" title="概要" compact />
-                    <OverviewBody product={product} compact />
-                </DetailSection>
+            {v.flags.hasItinerary && !v.flags.itineraryInDesign && (
+                <section style={pad}>
+                    <SectionTitle id="td-plan" title="日程" />
+                    <ItineraryAccordion product={product} compact />
+                </section>
+            )}
 
-                {flags.hasDetail && (
-                    <DetailSection>
-                        <SectionHead id="td-detail" eyebrow="TOUR DETAILS" title="詳細情報" compact />
-                        <DetailBlocks product={product} compact />
-                    </DetailSection>
-                )}
+            {v.flags.hasIncluded && (
+                <section style={pad}>
+                    <IncludedAccordion product={product} />
+                </section>
+            )}
 
-                {flags.hasItinerary && !flags.itineraryInDesign && (
-                    <DetailSection>
-                        <SectionHead id="td-plan" eyebrow="ITINERARY" title="日程" compact />
-                        <ItineraryAccordion product={product} compact />
-                    </DetailSection>
-                )}
+            {v.rows.length > 0 && (
+                <section style={pad}>
+                    <SectionTitle id="td-price" title="ツアー料金" sub={pricing.groupSaves ? '人数が多いほど、お一人様の料金がお得になります。' : undefined} />
+                    <PriceTable rows={v.rows} people={pricing.people} onPick={pricing.setPeople} />
+                    <PayLegend />
+                </section>
+            )}
 
-                {flags.hasIncluded && (
-                    <DetailSection>
-                        <SectionHead id="td-incl" eyebrow="WHAT'S INCLUDED" title="含まれるもの" compact />
-                        <IncludedCards product={product} />
-                    </DetailSection>
-                )}
-
-                <DetailSection>
-                    <SectionHead id="td-rev" eyebrow="REVIEWS" title="レビュー" compact right={<AllLink to="/reviews" />} />
-                    <ReviewsBlock summary={summary} compact />
-                </DetailSection>
-
-                <DetailSection>
-                    <SectionHead id="td-faq" eyebrow="NOTES & FAQ" title="ご注意・FAQ" compact />
-                    <FaqList items={faq} />
-                </DetailSection>
-
-                <aside style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                    <BookingCard product={product} pricing={pricing} onBook={onBook} />
-                    <CancelNote />
-                </aside>
+            <section style={pad}>
+                <SectionTitle id="td-rev" title="口コミ" />
+                <ReviewSection summary={v.summary} />
             </section>
 
-            <RelatedTours productId={product.id} category={product.category} />
-            <RecentlyViewed productId={product.id} />
+            <section style={pad}>
+                <NoticeSection notices={v.notices} />
+            </section>
 
-            {photosOpen && <PhotoOverlay title={title} images={gallery} onClose={() => setPhotosOpen(false)} />}
-        </>
+            <section style={pad}>
+                <FaqSection items={v.faq} />
+            </section>
+
+            <TourRow title={v.similar.title} items={v.similar.items} isFav={v.isFav} onFav={v.onFav} />
+            <TourRow title="最近見たツアー" items={v.recent} isFav={v.isFav} onFav={v.onFav} />
+
+            {photosOpen && <PhotoOverlay title={title} images={v.gallery} onClose={() => setPhotosOpen(false)} />}
+        </div>
     );
 }
 
-function AllLink({ to }: { to: string }) {
-    const navigate = useNavigate();
-    return (
-        <a href={to} onClick={(e) => { e.preventDefault(); navigate(to); window.scrollTo(0, 0); }} style={{ fontSize: 13, fontWeight: 700, color: MW.mintDeep, whiteSpace: 'nowrap', textDecoration: 'none' }}>
-            すべて見る →
-        </a>
-    );
-}
-
-/** Swipeable gallery with the "1 / 5" counter; the counter (or a photo) opens every photo. */
-function TourGallery({ images, name, onOpenAll }: { images: string[]; name: string; onOpenAll: () => void }) {
+/** Full-width swipe gallery with the 「1 / N」 counter; a tap opens every photo. */
+function Gallery({ images, name, onOpenAll }: { images: string[]; name: string; onOpenAll: () => void }) {
     const [index, setIndex] = useState(0);
-    const slide: CSSProperties = { position: 'relative', flex: '0 0 100%', aspectRatio: '4/3', scrollSnapAlign: 'start', background: MW.chip };
 
     if (images.length === 0) {
-        return (
-            <div style={{ ...slide, flex: 'none', margin: '0 -16px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, color: MW.mute }}>
-                写真は準備中です
-            </div>
-        );
+        return <div style={{ height: 240, background: S.g100, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, color: S.g600 }}>写真は準備中です</div>;
     }
 
     return (
-        <div style={{ position: 'relative', margin: '0 -16px' }}>
+        <div role="region" aria-roledescription="carousel" aria-label="ツアー写真" style={{ position: 'relative', background: S.g100 }}>
             <div
                 data-noscroll=""
+                className="sh-hscroll"
                 onScroll={(e) => {
                     const el = e.currentTarget;
                     const i = Math.round(el.scrollLeft / (el.clientWidth || 1));
                     if (i !== index) setIndex(i);
                 }}
-                style={{ display: 'flex', overflowX: 'auto', scrollSnapType: 'x mandatory', scrollbarWidth: 'none' }}
+                style={{ display: 'flex', overflowX: 'auto', scrollSnapType: 'x mandatory' }}
             >
                 {images.map((img, i) => (
-                    <div key={i} onClick={onOpenAll} style={slide}>
-                        <ResponsiveProductImage
-                            src={img}
-                            alt={tourImageAlt(name, i)}
-                            loading={i === 0 ? 'eager' : 'lazy'}
-                            fetchPriority={i === 0 ? 'high' : 'auto'}
-                            decoding="async"
-                            onError={(e) => { e.currentTarget.style.visibility = 'hidden'; }}
-                            style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
-                        />
-                    </div>
-                ))}
-            </div>
-            <button
-                type="button"
-                onClick={onOpenAll}
-                aria-label={`全ての写真（${images.length}枚）を見る`}
-                style={{ position: 'absolute', right: 12, bottom: 12, height: 30, padding: '0 12px', border: 0, borderRadius: 999, background: 'rgba(10,31,46,0.7)', fontFamily: MW_FONT_EN, fontSize: 11, fontWeight: 600, color: '#FFFFFF', cursor: 'pointer' }}
-            >
-                {Math.min(index, images.length - 1) + 1} / {images.length}
-            </button>
-        </div>
-    );
-}
-
-/** The compact fact card (期間・ガイド・最少催行・含むもの). */
-function FactCard({ facts }: { facts: TourFact[] }) {
-    return (
-        <div style={{ display: 'grid', gridTemplateColumns: `repeat(${facts.length},minmax(0,1fr))`, borderRadius: 20, background: '#F7FAF9', padding: '16px 4px' }}>
-            {facts.map((f, i) => (
-                <div key={f.label} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, minWidth: 0, padding: '0 4px', textAlign: 'center', borderLeft: i ? `1px solid ${MW.line}` : 0 }}>
-                    <span style={{ width: 40, height: 40, borderRadius: '50%', background: '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                        <Ico d={f.d} size={20} color={MW.mintDeep} />
-                    </span>
-                    <span style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0, width: '100%' }}>
-                        <span style={{ fontSize: 10, color: MW.mute2 }}>{f.label}</span>
-                        <span style={{ fontSize: 12, fontWeight: 900, lineHeight: 1.35, color: MW.navy, wordBreak: 'keep-all', overflowWrap: 'anywhere' }}>{f.value}</span>
-                    </span>
-                </div>
-            ))}
-        </div>
-    );
-}
-
-/** Sticky bottom bar: 保存, the running total and 予約に進む. Replaces the tab bar on this screen. */
-function TourActionBar({ fav, onFav, people, total, onBook }: { fav: boolean; onFav: () => void; people: number; total: number; onBook: () => void }) {
-    return (
-        <div style={{ position: 'sticky', bottom: 0, zIndex: 30, background: 'rgba(255,255,255,0.97)', backdropFilter: 'blur(10px)', borderTop: `1px solid ${MW.line}`, display: 'flex', alignItems: 'center', gap: 10, padding: '10px 16px calc(10px + env(safe-area-inset-bottom))', color: MW.navy }}>
-            <button
-                type="button"
-                onClick={onFav}
-                aria-pressed={fav}
-                aria-label="保存"
-                style={{ width: 48, height: 48, flexShrink: 0, borderRadius: '50%', border: `1.5px solid ${fav ? MW.mint : MW.line}`, background: fav ? MW.mintBg : '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', padding: 0 }}
-            >
-                <Ico d={D.heart} size={20} color={fav ? MW.mint : MW.navy} fill={fav ? MW.mint : 'none'} />
-            </button>
-            <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 1 }}>
-                <span style={{ fontSize: 11, color: MW.mute, whiteSpace: 'nowrap' }}>大人{people}名・合計</span>
-                <span style={{ fontFamily: MW_FONT_EN, fontSize: 17, fontWeight: 600, whiteSpace: 'nowrap' }}>{yen(total)}</span>
-            </span>
-            <button type="button" onClick={onBook} style={{ height: 50, padding: '0 22px', border: 0, borderRadius: 999, background: M_GRADIENT, fontFamily: 'inherit', fontSize: 15, fontWeight: 700, color: MW.navy, cursor: 'pointer', whiteSpace: 'nowrap' }}>
-                予約に進む
-            </button>
-        </div>
-    );
-}
-
-const rowTitle: CSSProperties = { margin: 0, padding: '0 16px', fontSize: 18, fontWeight: 900, lineHeight: 1.4 };
-const rowScroller: CSSProperties = { display: 'flex', gap: 12, overflowX: 'auto', scrollSnapType: 'x mandatory', scrollbarWidth: 'none', padding: '2px 16px 6px', scrollPadding: '0 16px' };
-
-/** こちらのツアーもおすすめ: other published tours of the same category. */
-function RelatedTours({ productId, category }: { productId: string; category: string }) {
-    const tours = useRelatedTours(productId, category, 6);
-    const { stats } = useHomeReviews();
-    const wishlist = useWishlist();
-    if (tours.length === 0) return null;
-    return (
-        <section style={{ paddingTop: 52, display: 'flex', flexDirection: 'column', gap: 16 }}>
-            <h2 style={rowTitle}>こちらのツアーもおすすめ</h2>
-            <div data-noscroll="" style={rowScroller}>
-                {tours.map((p) => (
-                    <div key={p.id} style={{ flex: '0 0 46%', minWidth: 0, scrollSnapAlign: 'start' }}>
-                        <TourCardMobile p={p} stat={stats[p.id]} fav={wishlist.has(p.id)} onFav={() => wishlist.toggle(p)} />
-                    </div>
-                ))}
-            </div>
-        </section>
-    );
-}
-
-/** 最近見た商品 (signed-in visitors only). */
-function RecentlyViewed({ productId }: { productId: string }) {
-    const navigate = useNavigate();
-    const items = useRecentlyViewedTours(productId);
-    if (items.length === 0) return null;
-    const price = (v: RecentlyViewedTour['price']) => (typeof v === 'number' ? `${yen(v)}〜` : `¥${v}〜`);
-    return (
-        <section style={{ paddingTop: 44, display: 'flex', flexDirection: 'column', gap: 16 }}>
-            <h2 style={rowTitle}>最近見た商品</h2>
-            <div data-noscroll="" style={rowScroller}>
-                {items.map((item) => (
-                    <a
-                        key={item.product_id}
-                        href={`/products/${item.product_id}`}
-                        onClick={(e) => { e.preventDefault(); navigate(`/products/${item.product_id}`); }}
-                        style={{ flex: '0 0 132px', minWidth: 0, scrollSnapAlign: 'start', display: 'flex', flexDirection: 'column', gap: 6, color: MW.navy, textDecoration: 'none' }}
+                    <button
+                        key={i}
+                        type="button"
+                        onClick={onOpenAll}
+                        aria-label={`写真${i + 1}を見る`}
+                        style={{ position: 'relative', flex: '0 0 100%', aspectRatio: '390 / 292', padding: 0, border: 0, background: S.g100, scrollSnapAlign: 'start', cursor: 'zoom-in' }}
                     >
-                        <span style={{ position: 'relative', display: 'block', aspectRatio: '1/1', borderRadius: 16, overflow: 'hidden', background: MW.chip }}>
-                            <MPhoto src={isUsableImage(item.image) ? item.image : undefined} alt={`${item.title ?? ''}｜モンゴル旅行・モンゴルツアー`} />
-                        </span>
-                        <span style={{ fontSize: 12, fontWeight: 700, lineHeight: 1.45, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{item.title}</span>
-                        {!!item.price && <span style={{ fontSize: 13, fontWeight: 900 }}>{price(item.price)}</span>}
-                    </a>
+                        <MPhoto src={img} alt={tourImageAlt(name, i)} eager={i === 0} priority={i === 0} sizes="100vw" />
+                    </button>
                 ))}
             </div>
-        </section>
+            <span aria-live="polite" style={{ position: 'absolute', right: 12, bottom: 12, height: 24, padding: '0 10px', borderRadius: 9999, background: 'rgba(0,0,0,0.55)', color: S.white, fontSize: 12, fontWeight: 500, display: 'flex', alignItems: 'center', fontVariantNumeric: 'tabular-nums', pointerEvents: 'none' }}>
+                {Math.min(index, images.length - 1) + 1} / {images.length}
+            </span>
+        </div>
+    );
+}
+
+/**
+ * Bottom bar: LINE, お気に入り and 予約する; the tab above it opens the headcount / deposit sheet.
+ * It appears once the visitor has scrolled past the top of the page.
+ */
+function BookBar({ pricing, fav, onFav, onBook }: { pricing: TourPricing; fav: boolean; onFav: () => void; onBook: () => void }) {
+    const [shown, setShown] = useState(false);
+    const [sheet, setSheet] = useState(false);
+    const [tip, setTip] = useState(false);
+    const [seen, setSeen] = useState(false);
+    const plan = payPlan(pricing);
+    const rows = pricing.options.map(priceRow);
+    const maxPeople = rows.length ? Math.max(...rows.map((r) => r.people)) : 0;
+
+    useEffect(() => {
+        const read = () => setShown(window.scrollY > BAR_AFTER);
+        read();
+        window.addEventListener('scroll', read, { passive: true });
+        return () => window.removeEventListener('scroll', read);
+    }, []);
+
+    const visible = shown || sheet;
+    const round48: CSSProperties = { flex: 'none', width: 48, height: 48, boxSizing: 'border-box', borderRadius: 9999, border: `1px solid ${S.g200}`, background: S.white, color: S.g900, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0, cursor: 'pointer' };
+
+    return (
+        <div
+            inert={!visible}
+            aria-hidden={!visible}
+            style={{ position: 'sticky', bottom: 0, zIndex: 30, transform: visible ? 'none' : 'translateY(100%)', opacity: visible ? 1 : 0, transition: 'transform 0.3s ease, opacity 0.3s ease', marginTop: -1 }}
+        >
+            <div style={{ display: 'flex', justifyContent: 'center', marginBottom: -1, position: 'relative', zIndex: 2 }}>
+                <button
+                    type="button"
+                    onClick={() => setSheet(!sheet)}
+                    aria-expanded={sheet}
+                    aria-label={sheet ? '予約人数・金額を閉じる' : '予約人数・金額を見る'}
+                    style={{ width: 56, height: 20, padding: 0, border: `1px solid ${S.g200}`, borderBottom: 'none', borderRadius: '10px 10px 0 0', background: S.white, color: S.g600, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}
+                >
+                    <SIcon d={sheet ? SI.chevronDown : SI.chevronUp} size={16} width={2} />
+                </button>
+            </div>
+            <div data-mw-overlay={sheet ? '' : undefined} style={{ background: S.white, borderTop: `1px solid ${S.g200}`, boxShadow: '0 -8px 24px rgba(0,0,0,0.06)' }}>
+                {sheet && (
+                    <div style={{ padding: '18px 20px 4px' }}>
+                        <p style={{ margin: '0 0 14px', fontSize: 15, fontWeight: 700, color: S.g900 }}>予約人数</p>
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+                            <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                                <span style={{ fontSize: 12, color: S.g600 }}>大人 · {pricing.people}名でご参加時のお一人様</span>
+                                <strong style={{ fontSize: 18, color: S.g900, fontVariantNumeric: 'tabular-nums' }}>{seedPrice(plan.per)}</strong>
+                            </span>
+                            {rows.length > 0 && <PeopleStepper people={pricing.people} canDec={pricing.canDec} canInc={pricing.canInc} dec={pricing.dec} inc={pricing.inc} round />}
+                        </div>
+
+                        {rows.length > 1 && (
+                            <div style={{ position: 'relative', marginTop: 10 }}>
+                                <button
+                                    type="button"
+                                    className={seen ? undefined : 'td-hint'}
+                                    onClick={() => {
+                                        setTip(!tip);
+                                        setSeen(true);
+                                    }}
+                                    aria-expanded={tip}
+                                    style={{ height: 28, padding: '0 10px', borderRadius: 9999, border: `1px solid ${S.g200}`, background: S.white, fontFamily: 'inherit', fontSize: 12, fontWeight: 700, color: S.g700, display: 'inline-flex', alignItems: 'center', gap: 5, cursor: 'pointer' }}
+                                >
+                                    <SIcon d="M5 19V9M10 19V5M15 19v-7M20 19v-4" size={13} width={2} />
+                                    人数別の料金
+                                </button>
+                                {tip && (
+                                    <div role="dialog" aria-label="人数別のお一人様料金" style={{ position: 'absolute', left: 0, bottom: 36, zIndex: 5, width: 260, padding: '14px 14px 10px', boxSizing: 'border-box', borderRadius: 14, background: S.white, border: `1px solid ${S.g200}`, boxShadow: '0 12px 28px rgba(0,0,0,0.14)' }}>
+                                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
+                                            <strong style={{ fontSize: 13, color: S.g900 }}>人数別のお一人様料金</strong>
+                                            <button type="button" aria-label="閉じる" onClick={() => setTip(false)} style={{ width: 28, height: 28, marginRight: -6, border: 'none', background: 'transparent', color: S.g500, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', padding: 0 }}>
+                                                <SIcon d={SI.close} size={16} width={1.8} />
+                                            </button>
+                                        </div>
+                                        {rows.map((r) => {
+                                            const on = r.people === pricing.people;
+                                            const text: CSSProperties = { fontSize: 13, fontWeight: on ? 700 : 400, color: on ? S.brand700 : S.g700, fontVariantNumeric: 'tabular-nums' };
+                                            return (
+                                                <button
+                                                    key={r.people}
+                                                    type="button"
+                                                    onClick={() => pricing.setPeople(r.people)}
+                                                    aria-pressed={on}
+                                                    style={{ width: '100%', height: 34, padding: '0 8px', margin: '0 -8px', boxSizing: 'content-box', border: 'none', borderRadius: 8, background: on ? S.brand50 : 'transparent', fontFamily: 'inherit', display: 'flex', alignItems: 'center', justifyContent: 'space-between', cursor: 'pointer' }}
+                                                >
+                                                    <span style={text}>{r.people}名</span>
+                                                    <span style={text}>{seedPrice(r.per)}</span>
+                                                </button>
+                                            );
+                                        })}
+                                        {maxPeople > 0 && (
+                                            <p style={{ margin: '6px 0 0', paddingTop: 8, borderTop: `1px solid ${S.g100}`, fontSize: 11, color: S.g500 }}>
+                                                {maxPeople + 1}名様以上は、オーダーメイドのお見積もりでご相談ください。
+                                            </p>
+                                        )}
+                                    </div>
+                                )}
+                            </div>
+                        )}
+
+                        <div style={{ marginTop: 16, paddingTop: 16, borderTop: `1px solid ${S.g100}` }}>
+                            {plan.depPer > 0 ? (
+                                <>
+                                    <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 12 }}>
+                                        <span style={{ fontSize: 15, fontWeight: 700, color: S.g900 }}>今お支払いいただく予約金</span>
+                                        <strong style={{ fontSize: 22, color: S.brand600, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>{seedPrice(plan.depTotal)}</strong>
+                                    </div>
+                                    <div style={{ marginTop: 12, padding: '12px 14px', borderRadius: 10, background: S.g50, display: 'flex', flexDirection: 'column', gap: 6 }}>
+                                        <SheetLine label="旅行代金の合計" value={seedPrice(plan.total)} />
+                                        <SheetLine label="残金 · 現地で日本円の現金払い" value={seedPrice(plan.balTotal)} />
+                                    </div>
+                                </>
+                            ) : (
+                                <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 12 }}>
+                                    <span style={{ fontSize: 15, fontWeight: 700, color: S.g900 }}>旅行代金の合計</span>
+                                    <strong style={{ fontSize: 22, color: S.g900, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>{seedPrice(plan.total)}</strong>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                )}
+
+                <div style={{ padding: '10px 16px calc(14px + env(safe-area-inset-bottom))', display: 'flex', alignItems: 'center', gap: 8 }}>
+                    <a href={LINE_URL} target="_blank" rel="noopener noreferrer" aria-label="LINEで相談" style={{ ...round48, textDecoration: 'none' }}>
+                        <span aria-hidden="true" style={{ width: 26, height: 26, borderRadius: 8, background: '#06C755', color: S.white, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                            <SIcon d={SI.line} size={16} width={1.8} style={{ fill: 'currentColor' }} />
+                        </span>
+                    </a>
+                    <button type="button" onClick={onFav} aria-pressed={fav} aria-label={fav ? 'お気に入りから外す' : 'お気に入りに追加'} style={round48}>
+                        <HeartIcon on={fav} />
+                    </button>
+                    <button type="button" onClick={onBook} style={{ flex: '1 1 auto', height: 52, border: 'none', borderRadius: 9999, background: S.brand500, color: S.white, fontFamily: 'inherit', fontSize: 16, fontWeight: 700, cursor: 'pointer' }}>
+                        予約する
+                    </button>
+                </div>
+            </div>
+        </div>
+    );
+}
+
+function SheetLine({ label, value }: { label: string; value: string }) {
+    return (
+        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, fontSize: 13 }}>
+            <span style={{ color: S.g600 }}>{label}</span>
+            <span style={{ color: S.g800, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>{value}</span>
+        </div>
     );
 }
 
 /** Loading placeholder in the shape of the screen. */
 export function ProductDetailMobileSkeleton() {
-    const bar = (w: string | number, h: number, r = 8): CSSProperties => ({ width: w, height: h, borderRadius: r, background: MW.chip, flexShrink: 0 });
+    const bar = (w: string | number, h: number, r = 6): CSSProperties => ({ width: w, height: h, borderRadius: r, background: S.g100, flexShrink: 0 });
     return (
-        <div aria-busy="true" aria-label="読み込み中" style={{ padding: '20px 16px 40px', display: 'flex', flexDirection: 'column', gap: 16 }}>
-            <div style={{ display: 'flex', gap: 8 }}>
-                <span style={bar(72, 24, 999)} />
-                <span style={bar(96, 24, 999)} />
-                <span style={bar(64, 24, 999)} />
+        <div aria-busy="true" aria-label="読み込み中" style={{ display: 'flex', flexDirection: 'column', gap: 12, paddingBottom: 40 }}>
+            <span style={{ aspectRatio: '390 / 292', background: S.g100 }} />
+            <div style={{ padding: '8px 20px 0', display: 'flex', flexDirection: 'column', gap: 12 }}>
+                <div style={{ display: 'flex', gap: 6 }}>
+                    <span style={bar(56, 24)} />
+                    <span style={bar(84, 24)} />
+                    <span style={bar(56, 24)} />
+                </div>
+                <span style={bar('88%', 24)} />
+                <span style={bar('56%', 24)} />
+                <span style={bar('100%', 80, 10)} />
+                <span style={bar('100%', 15)} />
+                <span style={bar('92%', 15)} />
+                <span style={bar('70%', 15)} />
             </div>
-            <span style={bar('88%', 26)} />
-            <span style={bar('56%', 26)} />
-            <span style={{ aspectRatio: '4/3', margin: '8px -16px 0', background: MW.chip }} />
-            <span style={bar('100%', 104, 20)} />
-            <span style={bar('100%', 16)} />
-            <span style={bar('92%', 16)} />
-            <span style={bar('70%', 16)} />
         </div>
     );
 }

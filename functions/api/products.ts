@@ -43,6 +43,22 @@ const savePackageType = async (db: any, id: string, data: any) => {
     }
 };
 
+/** 注意事項: a JSON object with a sections array, or NULL (= the default notices). */
+const toNotices = (v: unknown) => {
+    const n = safeParse(v, null);
+    return n && Array.isArray(n.sections) && n.sections.length > 0 ? n : null;
+};
+
+const saveNotices = async (db: Env['DB'], id: string, data: { notices?: unknown }) => {
+    if (data.notices === undefined) return;
+    const n = toNotices(data.notices);
+    try {
+        await db.prepare('UPDATE products SET notices = ? WHERE id = ?').bind(n ? JSON.stringify(n) : null, id).run();
+    } catch (e) {
+        console.warn('products.notices not saved (run /api/migrate-db):', e);
+    }
+};
+
 // GET /api/products
 app.get('/', async (c) => {
     const db = c.env.DB;
@@ -77,6 +93,7 @@ app.get('/', async (c) => {
             isPopular: p.is_popular === 1 || p.popular === 1,
             sortOrder: p.sort_order || 0,
             packageType: toPackageType(p.package_type),
+            notices: toNotices(p.notices),
         }));
         return c.json(parsed);
     } catch (e: any) {
@@ -115,6 +132,7 @@ app.get('/:id', async (c) => {
             isPopular: result.is_popular === 1 || result.popular === 1,
             sortOrder: result.sort_order || 0,
             packageType: toPackageType(result.package_type),
+            notices: toNotices(result.notices),
         };
         return c.json(parsed);
     } catch (e: any) {
@@ -228,6 +246,7 @@ app.post('/', requireAdmin, async (c) => {
         }
 
         await savePackageType(db, id, data);
+        await saveNotices(db, id, data);
 
         return c.json({ success: true, id });
     } catch (e: any) {
@@ -395,6 +414,7 @@ app.put('/:id', requireAdmin, async (c) => {
         }
 
         await savePackageType(db, id, data);
+        await saveNotices(db, id, data);
 
         return c.json({ success: true });
     } catch (e: any) {
