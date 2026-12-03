@@ -25,6 +25,7 @@ const ReviewWrite = lazy(() => import('./pages/ReviewWrite').then(module => ({ d
 const ReviewDetail = lazy(() => import('./pages/ReviewDetail').then(module => ({ default: module.ReviewDetail })))
 const CustomEstimate = lazy(() => import('./pages/CustomEstimate').then(module => ({ default: module.CustomEstimate })))
 const EstimateDetail = lazy(() => import('./pages/EstimateDetail').then(module => ({ default: module.EstimateDetail })))
+const CustomEstimateRequest = lazy(() => import('./pages/CustomEstimateRequest').then(module => ({ default: module.CustomEstimateRequest })))
 const EstimateComplete = lazy(() => import('./pages/EstimateComplete').then(module => ({ default: module.EstimateComplete })))
 
 const TravelMates = lazy(() => import('./pages/TravelMates').then(module => ({ default: module.TravelMates })))
@@ -33,6 +34,8 @@ const TravelMateWrite = lazy(() => import('./pages/TravelMateWrite').then(module
 const ChatList = lazy(() => import('./pages/ChatList').then(module => ({ default: module.ChatList })))
 const ChatRoom = lazy(() => import('./pages/ChatRoom').then(module => ({ default: module.ChatRoom })))
 const TravelGuide = lazy(() => import('./pages/TravelGuide').then(module => ({ default: module.TravelGuide })))
+const TravelGuideList = lazy(() => import('./pages/TravelGuide').then(module => ({ default: module.TravelGuideList })))
+const TravelMagazine = lazy(() => import('./pages/TravelGuide').then(module => ({ default: module.TravelMagazine })))
 const TravelGuideDetail = lazy(() => import('./pages/TravelGuideDetail').then(module => ({ default: module.TravelGuideDetail })))
 const FAQPage = lazy(() => import('./pages/FAQ').then(module => ({ default: module.FAQPage })))
 const TermsOfService = lazy(() => import('./pages/TermsOfService').then(module => ({ default: module.TermsOfService })))
@@ -137,6 +140,7 @@ function App() {
             <Route path="/reviews/write" element={<AuthGuard><ReviewWrite /></AuthGuard>} />
             <Route path="/reviews/:id" element={<ReviewDetail />} />
             <Route path="/custom-estimate" element={<CustomEstimate />} />
+            <Route path="/custom-estimate/request" element={<CustomEstimateRequest />} />
             <Route path="/estimate/:id" element={<EstimateDetail />} />
             <Route path="/estimate-complete" element={<EstimateComplete />} />
 
@@ -146,6 +150,8 @@ function App() {
             <Route path="/chats" element={<ChatList />} />
             <Route path="/chats/:id" element={<ChatRoom />} />
             <Route path="/travel-guide" element={<TravelGuide />} />
+            <Route path="/travel-guide/list" element={<TravelGuideList />} />
+            <Route path="/travel-guide/magazine" element={<TravelMagazine />} />
             <Route path="/travel-guide/:id" element={<TravelGuideDetail />} />
             <Route path="/mypage" element={<MyPage />} />
             <Route path="/mypage/travel-mates" element={<AuthGuard><MyTravelMates /></AuthGuard>} />

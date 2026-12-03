@@ -2,6 +2,7 @@ import { drizzle } from 'drizzle-orm/d1';
 import { products } from '../src/db/schema/products';
 import { eq } from 'drizzle-orm';
 import { SEO_CONSTANTS } from '../src/constants/seo';
+import { seedBlogPostsOnce } from './lib/blogSeed';
 
 // Define the Cloudflare Env interface
 interface Env {
@@ -52,6 +53,7 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
             { loc: `${baseUrl}/`, lastmod: today, changefreq: 'daily', priority: '1.0' },
             { loc: `${baseUrl}/products`, lastmod: today, changefreq: 'daily', priority: '0.9' },
             { loc: `${baseUrl}/travel-guide`, lastmod: today, changefreq: 'daily', priority: '0.9' },
+            { loc: `${baseUrl}/travel-guide/magazine`, lastmod: today, changefreq: 'weekly', priority: '0.8' },
             { loc: `${baseUrl}/travel-mates`, lastmod: today, changefreq: 'weekly', priority: '0.8' },
             { loc: `${baseUrl}/reviews`, lastmod: today, changefreq: 'daily', priority: '0.8' },
             { loc: `${baseUrl}/custom-estimate`, lastmod: today, changefreq: 'monthly', priority: '0.7' },
@@ -132,6 +134,8 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
         }
 
         // Add dynamic travel guide (magazine) URLs using raw D1 query (with thumbnail image)
+        // Translated blog posts are seeded on first read; make sure they exist before listing.
+        try { await seedBlogPostsOnce(context.env.DB); } catch (e) { console.error('Blog seed skipped for sitemap:', e); }
         let magazinesResult;
         try {
             magazinesResult = await context.env.DB.prepare(

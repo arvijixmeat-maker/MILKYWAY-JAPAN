@@ -208,6 +208,8 @@ export const api = {
         },
         get: async (id: string) => request(`${API_BASE}/reviews/${id}`),
         getHelpfulStatus: async (id: string) => request(`${API_BASE}/reviews/${encodeURIComponent(id)}/helpful`),
+        /** Ids of the reviews the signed-in member marked helpful. */
+        myHelpful: async (): Promise<{ ids?: string[] }> => request(`${API_BASE}/reviews/helpful/mine`),
         toggleHelpful: async (id: string) => request(`${API_BASE}/reviews/${encodeURIComponent(id)}/helpful`, {
             method: 'POST'
         }),
@@ -290,7 +292,8 @@ export const api = {
         }),
     },
     magazines: {
-        list: async () => request(`${API_BASE}/magazines`),
+        /** `summary` leaves out each article's body (list screens only). */
+        list: async (summary?: boolean) => request(`${API_BASE}/magazines${summary ? '?summary=1' : ''}`),
         get: async (id: string) => request(`${API_BASE}/magazines/${id}`),
         create: async (data: any) => request(`${API_BASE}/magazines`, {
             method: 'POST',
