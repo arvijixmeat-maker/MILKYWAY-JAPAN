@@ -18,6 +18,11 @@ export const Reservation: React.FC = () => {
     const [product, setProduct] = useState<TourProduct | null>(null);
     const [loading, setLoading] = useState(true);
 
+    // Each step is a new URL: start it at the top (the router keeps the previous scroll).
+    useEffect(() => {
+        window.scrollTo(0, 0);
+    }, []);
+
     // State
     const [totalPeople, setTotalPeople] = useState<number>(2);
     const [selectedAccomId, setSelectedAccomId] = useState<string>('');
@@ -182,13 +187,13 @@ export const Reservation: React.FC = () => {
             if (a) accomTotal = a.priceModifier;
         }
 
+        const total = baseTotal + vehicleTotal + accomTotal;
+        // 옵션 추가금은 예약금에 넣지 않고 현지 잔금에 더한다 — 잔금 = 합계 − 예약금 (화면·저장값 일치).
+        // 예약금이 비어 있는 옛 상품은 요금표의 현지 지불액을 그대로 쓴다.
         return {
-            total: baseTotal + vehicleTotal + accomTotal,
-            deposit: baseDeposit, // 예약금 (기본)
-            local: baseLocal,     // 현지 지불 (기본)
-            // Add-ons are usually added to total. 
-            // If add-ons need to be in deposit or local, logic needs to adjust.
-            // For now, assume add-ons are just adding to the Total Price.
+            total,
+            deposit: baseDeposit,
+            local: baseDeposit > 0 ? Math.max(0, total - baseDeposit) : baseLocal + vehicleTotal + accomTotal,
         };
     }, [baseOption, totalPeople, selectedVehicleId, selectedAccomId, product]);
 

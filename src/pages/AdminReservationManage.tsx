@@ -15,6 +15,8 @@ import { toTourDateKey } from '../utils/formatDate';
 // Reservation Interface
 interface Reservation {
     id: string;
+    /** 고객이 예약 때 남긴 여권 영문 이름 · 요청 (notes 컬럼). */
+    notes?: string | null;
     reservationNumber?: string;
     /** product=상품 예약, custom=맞춤견적에서 전환된 예약, quote=아직 견적 단계(견적 테이블 행) */
     type: 'product' | 'quote' | 'custom';
@@ -1510,7 +1512,13 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate, products = [] 
                                 <div className="card-pad" style={{ paddingTop: 14 }}>
                                     <div className="kv"><span>이름</span><b>{reservation.customerName}</b></div>
                                     <div className="kv"><span>연락처</span><b style={{ fontVariantNumeric: 'tabular-nums' }}>{reservation.phone || '—'}</b></div>
-                                    <div className="kv" style={{ borderBottom: 'none' }}><span>이메일</span><b style={{ textAlign: 'right' }}>{reservation.email || '—'}</b></div>
+                                    <div className="kv" style={reservation.notes ? undefined : { borderBottom: 'none' }}><span>이메일</span><b style={{ textAlign: 'right' }}>{reservation.email || '—'}</b></div>
+                                    {reservation.notes && (
+                                        <div style={{ paddingTop: 12 }}>
+                                            <span style={{ display: 'block', fontSize: 13, color: 'var(--text-tertiary)', fontWeight: 600, marginBottom: 6 }}>고객 메모 (영문 이름 · 요청)</span>
+                                            <p style={{ margin: 0, whiteSpace: 'pre-wrap', fontSize: 14, lineHeight: 1.6 }}>{reservation.notes}</p>
+                                        </div>
+                                    )}
                                 </div>
                             </div>
                         </div>
@@ -2351,6 +2359,7 @@ export const AdminReservationManage: React.FC = () => {
                     totalPeople: travelers,
                     phone: r.phone || r.customerPhone || r.customer_phone || r.customer_info?.phone || '',
                     email: r.email || r.customerEmail || r.customer_email || r.customer_info?.email || '',
+                    notes: r.notes || null,
                     manager: r.manager || r.assignedAdmin || r.assigned_admin || 'Admin',
                     userId: r.userId || r.user_id,
                     };

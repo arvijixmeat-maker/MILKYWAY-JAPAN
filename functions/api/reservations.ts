@@ -117,7 +117,18 @@ app.get('/:id', async (c) => {
     }
     // If userId is null (guest reservation), allow public access since the UUID is practically unguessable.
 
+    // 예약금 PayPal 결제 링크 — 예약 완료 화면의 「PayPalで予約金を支払う」 버튼용 (확정일정표와 같은 규칙).
+    // paypal_invoice 컬럼은 drizzle 스키마 밖이라 원시 SQL 로 읽고, 컬럼이 아직 없으면 링크 없이 둔다.
+    let paypalPayUrl: string | null = null;
+    if (result.depositStatus !== 'paid') {
+        try {
+            const row = await c.env.DB.prepare('SELECT paypal_invoice FROM reservations WHERE id = ?').bind(id).first();
+            paypalPayUrl = readInvoice(row)?.payUrl || null;
+        } catch { /* no column yet */ }
+    }
+
     const parsed = {
+        paypalPayUrl,
         ...result,
         email: result.customerEmail,
         phone: result.customerPhone,
