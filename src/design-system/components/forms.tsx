@@ -44,12 +44,14 @@ export interface TextFieldProps extends InputBase, FieldFrame {
     suffix?: ReactNode;
     /** Extra style for the <input> itself (style / className go to the outer box). */
     inputStyle?: CSSProperties;
+    /** Show the n/max counter when maxLength is set (default true). False keeps the limit without the counter. */
+    showCounter?: boolean;
 }
 
 /** One-line input with label, help / error text and an optional character counter (maxLength). */
 export function TextField({
     size = 'medium', variant = 'outlined', label, indicator, description, errorMessage, invalid = false,
-    prefix, suffix, inputStyle, className, style, id, disabled, readOnly, maxLength, value, defaultValue, onChange, ...rest
+    prefix, suffix, inputStyle, showCounter = true, className, style, id, disabled, readOnly, maxLength, value, defaultValue, onChange, ...rest
 }: TextFieldProps) {
     const ids = useFieldIds(id);
     const [innerLen, setInnerLen] = useState(() => lengthOf(defaultValue));
@@ -84,10 +86,10 @@ export function TextField({
                 />
                 {suffix ? <span className="sd-field__affix">{suffix}</span> : null}
             </div>
-            {message || maxLength ? (
+            {message || (maxLength && showCounter) ? (
                 <div className="sd-field__foot">
                     {message ? <span id={ids.messageId} className="sd-field__message">{message}</span> : null}
-                    {maxLength ? <span className="sd-field__count"><span className="sd-field__count-now">{count}</span>/{maxLength}</span> : null}
+                    {maxLength && showCounter ? <span className="sd-field__count"><span className="sd-field__count-now">{count}</span>/{maxLength}</span> : null}
                 </div>
             ) : null}
         </div>

@@ -239,6 +239,7 @@ Zen Kaku Gothic New / Unbounded, 인라인 SVG 아이콘, 인라인 `style` + `M
 - 기본 문구는 일본어(「閉じる」「選択してください」「読み込み中」). 아이콘 검사(6.5) 때문에 Material Symbols 이름과 같은 따옴표 값(`'square'`·`'circle'`·`'box'` 등)은 쓰지 않음 — Switch 의 role 은 `SWITCH_ROLE`.
 - 오너 결정(2026-12-03): ① 민트 채우기 위 글씨·아이콘은 진한 초록 `#032B25`(carrot-950 — `--seed-semantic-color-on-primary` 를 seed.css 에서 덮어씀, 대비 약 8:1, 흰 글씨 금지). ② 경고(yellow) 단계는 시안의 청록 대신 우리 앰버 값(tokens/colors.css 라이트 구역, 400 `#FFB81F`). ③ 모양 규칙(카드 그림자 없음 · 카드/상자 라운드 8 · 작은 썸네일 6 · 알약 9999 · 굵기 400/700 두 개 · 이모지 없음)은 2단계에서 화면을 옮길 때마다 그 화면에 적용(떠 있는 팝오버 그림자는 유지).
 - 2단계 ① 예약 3단계(`reservation-shared` · `reservation-desktop` · `reservation-mobile`): 옛 `S`/`S_FONT` → `SEED`, 버튼 `BkButton`/`LineButton` = BoxButton / BoxButtonLink, 예약자 입력은 `CustomerFields`(TextField · MultilineTextField, PC 2열, `data-payment-field` 유지 — Payment.tsx 의 오류 스크롤이 이것을 찾음), 동의 상자 `AgreeBox` = Checkbox, 인원·옵션 카드의 동그라미 = `RadioMark`(카드 버튼 자체가 role=radio 일 때 쓰는 장식용 원), 「選び直す」 = ChipButton. 금액·요청 로직은 그대로.
+- 2단계 ② 문의 `/contact`(`support-mobile/ContactMobile.tsx` 의 `ContactPanel` — 휴대폰 화면과 PC 본문 `info/ContactInfoBody.tsx` 가 같이 씀): 종류 = ChipRadioGroup, 입력 = TextField · MultilineTextField(이름 · 메일 · 예약번호는 `showCounter={false}` 로 글자 수 제한만 두고 숫자는 숨김), 실패 = Callout(danger) + BoxButtonLink(outlined), 전송 = BoxButton(loading), PC 견적 카드는 그라데이션 대신 mint50 상자. LINE 카드의 LINE 초록 `#06C755` 은 LINE 브랜드 색이라 그대로. 접수 로직(`POST /api/inquiries` · 허니팟 · mailto/LINE 대체)은 그대로. 머리 · 하단 탭 · `ScreenBody` · Info 틀은 공통 단계에서.
 
 ## 10. 다른 환경에서 작업 이어가는 법
 
