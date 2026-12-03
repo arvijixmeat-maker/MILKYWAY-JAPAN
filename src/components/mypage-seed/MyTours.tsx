@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { S } from '../common-shell/seed';
 import { MPhoto } from '../mobile/mobileUi';
 import { useRecentActions } from '../mypage-desktop/useMyPageData';
 import { MIcon, MyButton, MyCard, MyCardHead, MyEmpty, MyLoading, MyMobileFrame, MyPcFrame, PillTabs, Thumb } from './MyParts';
 import { MI, groupByDay, recentCard, tourCard, useMyGo, useMyModel, type MyModel, type TourCard } from './mySeed';
+import { SEED } from '../../design-system';
 
 type Plan = 'all' | 'full' | 'value';
 
@@ -28,7 +28,7 @@ export function MyWishlist({ pc }: { pc: boolean }) {
         <MyEmpty pc={pc} d={MI.heart} title="まだお気に入りのツアーはありません" text="ツアー詳細で♡を押すと、ここに保存できます。" action={{ label: 'ツアーを見る', onClick: () => go('/products') }} />
     );
     const grid = m.wishLoading ? <MyLoading /> : items.length === 0 ? empty : shown.length === 0 ? (
-        <div style={{ padding: '40px 20px', textAlign: 'center', fontSize: 14, color: S.g600 }}>このタイプのツアーはありません。</div>
+        <div style={{ padding: '40px 20px', textAlign: 'center', fontSize: 14, color: SEED.color.gray600 }}>このタイプのツアーはありません。</div>
     ) : (
         <div style={pc ? { marginTop: 20, display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '28px 18px' } : { padding: '16px 20px 28px', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '22px 12px' }}>
             {shown.map((c) => <WishCard key={c.productId} c={c} pc={pc} onRemove={() => toggle(c)} />)}
@@ -60,8 +60,8 @@ function PlanBadge({ c, pc }: { c: TourCard; pc: boolean }) {
     return (
         <span
             style={{
-                position: 'absolute', left: pc ? 10 : 8, top: pc ? 10 : 8, height: pc ? 26 : 22, padding: pc ? '0 9px' : '0 7px', borderRadius: pc ? 7 : 6, display: 'inline-flex', alignItems: 'center', gap: pc ? 4 : 3,
-                background: full ? S.brand600 : S.white, color: full ? S.white : S.g900, fontSize: pc ? 12 : 11, fontWeight: 700, boxShadow: '0 1px 3px rgba(0,0,0,0.12)',
+                position: 'absolute', left: pc ? 10 : 8, top: pc ? 10 : 8, height: pc ? 26 : 22, padding: pc ? '0 9px' : '0 7px', borderRadius: 8, display: 'inline-flex', alignItems: 'center', gap: pc ? 4 : 3,
+                background: full ? SEED.color.primary : SEED.color.gray00, color: full ? SEED.color.onPrimary : SEED.color.gray900, fontSize: pc ? 12 : 11, fontWeight: 700, boxShadow: '0 1px 3px rgba(0,0,0,0.12)',
             }}
         >
             {full && <MIcon d={MI.star} size={pc ? 12 : 11} width={2} />}
@@ -76,7 +76,7 @@ function WishCard({ c, pc, onRemove }: { c: TourCard; pc: boolean; onRemove: () 
     const sub = [c.region, c.days].filter(Boolean).join(' · ');
     return (
         <div style={{ display: 'flex', flexDirection: 'column', gap: pc ? 8 : 6, minWidth: 0 }}>
-            <div style={{ position: 'relative', aspectRatio: pc ? '4 / 3' : '1 / 1', borderRadius: 12, overflow: 'hidden', background: S.g100 }}>
+            <div style={{ position: 'relative', aspectRatio: pc ? '4 / 3' : '1 / 1', borderRadius: 8, overflow: 'hidden', background: SEED.color.gray100 }}>
                 <a href={path} onClick={(e) => { e.preventDefault(); go(path); }} aria-hidden="true" tabIndex={-1} style={{ position: 'absolute', inset: 0 }}>
                     <MPhoto src={c.image || undefined} alt={c.title} sizes={pc ? '280px' : '45vw'} />
                 </a>
@@ -85,25 +85,25 @@ function WishCard({ c, pc, onRemove }: { c: TourCard; pc: boolean; onRemove: () 
                     type="button"
                     aria-label={`${c.title}をお気に入りから外す`}
                     onClick={onRemove}
-                    style={{ position: 'absolute', right: pc ? 8 : 2, top: pc ? 8 : 2, width: pc ? 34 : 44, height: pc ? 34 : 44, padding: 0, border: 0, borderRadius: '50%', background: pc ? S.white : 'transparent', color: S.g900, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}
+                    style={{ position: 'absolute', right: pc ? 8 : 2, top: pc ? 8 : 2, width: pc ? 34 : 44, height: pc ? 34 : 44, padding: 0, border: 0, borderRadius: '50%', background: pc ? SEED.color.gray00 : 'transparent', color: SEED.color.gray900, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}
                 >
-                    <span style={{ width: 30, height: 30, borderRadius: '50%', background: S.white, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d={MI.heart} fill={S.brand500} stroke={S.brand500} strokeWidth="1.6" strokeLinejoin="round" /></svg>
+                    <span style={{ width: 30, height: 30, borderRadius: '50%', background: SEED.color.gray00, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d={MI.heart} fill={SEED.color.mint500} stroke={SEED.color.mint500} strokeWidth="1.6" strokeLinejoin="round" /></svg>
                     </span>
                 </button>
             </div>
-            {sub && <span style={{ fontSize: pc ? 12 : 11, color: S.g600 }}>{sub}</span>}
+            {sub && <span style={{ fontSize: pc ? 12 : 11, color: SEED.color.gray600 }}>{sub}</span>}
             <a
                 href={path}
                 onClick={(e) => { e.preventDefault(); go(path); }}
-                style={{ fontSize: pc ? 15 : 14, fontWeight: 700, lineHeight: 1.45, color: S.g900, textDecoration: 'none', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}
+                style={{ fontSize: pc ? 15 : 14, fontWeight: 700, lineHeight: 1.45, color: SEED.color.gray900, textDecoration: 'none', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}
             >
                 {c.title}
             </a>
             {c.priceText && (
-                <span style={{ fontSize: pc ? 17 : 15, fontWeight: 700, color: S.g900 }}>
+                <span style={{ fontSize: pc ? 17 : 15, fontWeight: 700, color: SEED.color.gray900 }}>
                     {c.priceText}
-                    <span style={{ fontSize: pc ? 13 : 12, fontWeight: 400, color: S.g600 }}> 〜</span>
+                    <span style={{ fontSize: pc ? 13 : 12, fontWeight: 400, color: SEED.color.gray600 }}> 〜</span>
                 </span>
             )}
         </div>
@@ -136,7 +136,7 @@ export function MyRecent({ pc }: { pc: boolean }) {
         <div style={pc ? { marginTop: 12 } : { padding: '0 20px 24px' }}>
             {groups.map((g) => (
                 <div key={g.label} style={{ marginTop: pc ? 20 : 18 }}>
-                    <p style={{ margin: '0 0 4px', fontSize: 13, fontWeight: 700, color: S.g900 }}>{g.label}</p>
+                    <p style={{ margin: '0 0 4px', fontSize: 13, fontWeight: 700, color: SEED.color.gray900 }}>{g.label}</p>
                     {g.cards.map((c) => (
                         <RecentRow key={c.productId} c={c} pc={pc} liked={m.wishlist.has(c.productId)} onLike={() => toggle(c)} onRemove={() => actions.remove(c.productId)} />
                     ))}
@@ -168,31 +168,31 @@ function RecentRow({ c, pc, liked, onLike, onRemove }: { c: TourCard; pc: boolea
     const path = `/products/${c.productId}`;
     const sub = (pc ? [c.planLabel, c.region, c.days] : [c.planLabel, c.days]).filter(Boolean).join(' · ');
     const round = (on?: boolean) => ({
-        width: 36, height: 36, padding: 0, borderRadius: '50%', border: pc ? `1px solid ${S.g200}` : 0, background: pc ? S.white : 'transparent',
-        color: on ? S.brand500 : pc ? S.g900 : S.g900, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0,
+        width: 36, height: 36, padding: 0, borderRadius: '50%', border: pc ? `1px solid ${SEED.color.gray200}` : 0, background: pc ? SEED.color.gray00 : 'transparent',
+        color: on ? SEED.color.mint500 : pc ? SEED.color.gray900 : SEED.color.gray900, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0,
     });
     return (
-        <div style={{ display: 'flex', alignItems: 'center', gap: pc ? 16 : 12, padding: pc ? '14px 0' : '12px 0', borderBottom: `1px solid ${S.g100}` }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: pc ? 16 : 12, padding: pc ? '14px 0' : '12px 0', borderBottom: `1px solid ${SEED.color.gray100}` }}>
             <a href={path} onClick={(e) => { e.preventDefault(); go(path); }} aria-hidden="true" tabIndex={-1}>
-                <Thumb src={c.image} alt={c.title} w={pc ? 96 : 72} h={72} r={10} />
+                <Thumb src={c.image} alt={c.title} w={pc ? 96 : 72} h={72} r={6} />
             </a>
             <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: pc ? 4 : 3 }}>
-                {sub && <span style={{ fontSize: pc ? 12 : 11, color: S.g600 }}>{sub}</span>}
-                <a href={path} onClick={(e) => { e.preventDefault(); go(path); }} style={{ fontSize: pc ? 15 : 14, fontWeight: 700, lineHeight: 1.4, color: S.g900, textDecoration: 'none', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: pc ? 'nowrap' : 'normal' }}>
+                {sub && <span style={{ fontSize: pc ? 12 : 11, color: SEED.color.gray600 }}>{sub}</span>}
+                <a href={path} onClick={(e) => { e.preventDefault(); go(path); }} style={{ fontSize: pc ? 15 : 14, fontWeight: 700, lineHeight: 1.4, color: SEED.color.gray900, textDecoration: 'none', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: pc ? 'nowrap' : 'normal' }}>
                     {c.title}
                 </a>
                 {c.priceText && (
-                    <span style={{ fontSize: pc ? 15 : 14, fontWeight: 700, color: S.g900 }}>
+                    <span style={{ fontSize: pc ? 15 : 14, fontWeight: 700, color: SEED.color.gray900 }}>
                         {c.priceText}
-                        <span style={{ fontSize: pc ? 12 : 11, fontWeight: 400, color: S.g600 }}> 〜</span>
+                        <span style={{ fontSize: pc ? 12 : 11, fontWeight: 400, color: SEED.color.gray600 }}> 〜</span>
                     </span>
                 )}
             </div>
             <div style={{ display: 'flex', gap: pc ? 8 : 2 }}>
                 <button type="button" aria-label={liked ? `${c.title}をお気に入りから外す` : `${c.title}をお気に入りに追加`} aria-pressed={liked} onClick={onLike} style={round(liked)}>
-                    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d={MI.heart} fill={liked ? S.brand500 : 'none'} stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" /></svg>
+                    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d={MI.heart} fill={liked ? SEED.color.mint500 : 'none'} stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" /></svg>
                 </button>
-                <button type="button" aria-label={`${c.title}を履歴から削除`} onClick={onRemove} style={{ ...round(), color: pc ? S.g600 : S.g500 }}>
+                <button type="button" aria-label={`${c.title}を履歴から削除`} onClick={onRemove} style={{ ...round(), color: pc ? SEED.color.gray600 : SEED.color.gray500 }}>
                     <MIcon d={MI.close} size={16} />
                 </button>
             </div>

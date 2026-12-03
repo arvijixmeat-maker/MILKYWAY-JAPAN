@@ -9,10 +9,10 @@ import { useWishlist } from '../../hooks/useWishlist';
 import { toTourDateKey } from '../../utils/formatDate';
 import type { HomeProduct } from '../home-desktop/homeDesktopData';
 import { cleanTitle, isUsableImage } from '../desktop-primitives/mwTokens';
-import { S } from '../common-shell/seed';
 import { packageLabel, seedPrice } from '../home-seed/seedHome';
 import { Q_PHOTOS, Q_REGIONS, type RegionKey } from '../estimate-seed/quoteSeed';
 import { daysUntil, parseDbTime, useMe, useMyPageData, type MyQuote, type MyReservation, type RecentItem } from '../mypage-desktop/useMyPageData';
+import { SEED } from '../../design-system';
 
 /* Data and wording of the redesigned My Page (Claude Design 「JAPAN 개편편」 › マイページ). */
 
@@ -150,9 +150,9 @@ export function ddayText(r: Pick<MyReservation, 'start' | 'end'>, today: string)
 
 /** Chip colors of the design: confirmed = dark fill, finished = muted, the rest outlined. */
 export function chipTone(state: BookingState | 'arrived' | 'plain') {
-    if (state === 'conf' || state === 'arrived') return { border: 'none', background: S.g900, color: S.white };
-    if (state === 'done' || state === 'cancel') return { border: `1px solid ${S.g200}`, background: S.white, color: S.g500 };
-    return { border: `1px solid ${S.g200}`, background: S.white, color: S.g900 };
+    if (state === 'conf' || state === 'arrived') return { border: 'none', background: SEED.color.gray900, color: SEED.color.gray00 };
+    if (state === 'done' || state === 'cancel') return { border: `1px solid ${SEED.color.gray200}`, background: SEED.color.gray00, color: SEED.color.gray500 };
+    return { border: `1px solid ${SEED.color.gray200}`, background: SEED.color.gray00, color: SEED.color.gray900 };
 }
 
 /* ------------------------------------------------------------------ quotes */
