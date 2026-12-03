@@ -1,6 +1,6 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import { useWishlist } from '../../hooks/useWishlist';
-import { LINE_URL, S, SI } from '../common-shell/seed';
+import { LINE_URL, SI } from '../common-shell/seed';
 import { SIcon } from '../common-shell/ShellIcons';
 import { cleanTitle } from '../desktop-primitives/mwTokens';
 import { seedPrice } from '../home-seed/seedHome';
@@ -15,13 +15,14 @@ import {
     SectionTitle, TitleBadges, TocBar, TourRow,
 } from '../tour-detail-seed/TourDetailParts';
 import { DETAIL_CSS, payPlan, priceRow, useTourDetailView } from '../tour-detail-seed/tourDetailSeed';
+import { BoxButton, SEED } from '../../design-system';
 
 /** Table of contents row height (46px tabs + 8px gray top border + 1px line). */
 const TOC_H = 55;
 /** The bottom bar slides in once the visitor scrolls past the gallery and title. */
 const BAR_AFTER = 380;
 
-const barBtn: CSSProperties = { width: 44, height: 44, border: 0, borderRadius: '50%', background: 'transparent', color: S.g900, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', padding: 0 };
+const barBtn: CSSProperties = { width: 44, height: 44, border: 0, borderRadius: '50%', background: 'transparent', color: SEED.color.gray900, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', padding: 0 };
 
 /**
  * Mobile tour detail (Claude Design 「홈·공통」 TourDetailMobile).
@@ -79,7 +80,7 @@ function TourDetailBody({ product, reviews, pricing }: TourDetailViewProps & { p
 
             <div style={{ padding: '20px 20px 0', display: 'flex', flexDirection: 'column', gap: 10 }}>
                 <TitleBadges product={product} categories={v.categories} />
-                <h1 style={{ margin: 0, fontSize: 21, fontWeight: 700, lineHeight: 1.4, color: S.g900 }}>{title}</h1>
+                <h1 style={{ margin: 0, fontSize: 21, fontWeight: 700, lineHeight: 1.4, color: SEED.color.gray900 }}>{title}</h1>
             </div>
             <FactList facts={v.facts} />
 
@@ -146,11 +147,11 @@ function Gallery({ images, name, onOpenAll }: { images: string[]; name: string; 
     const [index, setIndex] = useState(0);
 
     if (images.length === 0) {
-        return <div style={{ height: 240, background: S.g100, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, color: S.g600 }}>写真は準備中です</div>;
+        return <div style={{ height: 240, background: SEED.color.gray100, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, color: SEED.color.gray600 }}>写真は準備中です</div>;
     }
 
     return (
-        <div role="region" aria-roledescription="carousel" aria-label="ツアー写真" style={{ position: 'relative', background: S.g100 }}>
+        <div role="region" aria-roledescription="carousel" aria-label="ツアー写真" style={{ position: 'relative', background: SEED.color.gray100 }}>
             <div
                 data-noscroll=""
                 className="sh-hscroll"
@@ -167,13 +168,13 @@ function Gallery({ images, name, onOpenAll }: { images: string[]; name: string; 
                         type="button"
                         onClick={onOpenAll}
                         aria-label={`写真${i + 1}を見る`}
-                        style={{ position: 'relative', flex: '0 0 100%', aspectRatio: '390 / 292', padding: 0, border: 0, background: S.g100, scrollSnapAlign: 'start', cursor: 'zoom-in' }}
+                        style={{ position: 'relative', flex: '0 0 100%', aspectRatio: '390 / 292', padding: 0, border: 0, background: SEED.color.gray100, scrollSnapAlign: 'start', cursor: 'zoom-in' }}
                     >
                         <MPhoto src={img} alt={tourImageAlt(name, i)} eager={i === 0} priority={i === 0} sizes="100vw" />
                     </button>
                 ))}
             </div>
-            <span aria-live="polite" style={{ position: 'absolute', right: 12, bottom: 12, height: 24, padding: '0 10px', borderRadius: 9999, background: 'rgba(0,0,0,0.55)', color: S.white, fontSize: 12, fontWeight: 500, display: 'flex', alignItems: 'center', fontVariantNumeric: 'tabular-nums', pointerEvents: 'none' }}>
+            <span aria-live="polite" style={{ position: 'absolute', right: 12, bottom: 12, height: 24, padding: '0 10px', borderRadius: 9999, background: 'rgba(0,0,0,0.55)', color: SEED.color.gray00, fontSize: 12, fontWeight: 400, display: 'flex', alignItems: 'center', fontVariantNumeric: 'tabular-nums', pointerEvents: 'none' }}>
                 {Math.min(index, images.length - 1) + 1} / {images.length}
             </span>
         </div>
@@ -201,7 +202,7 @@ function BookBar({ pricing, fav, onFav, onBook }: { pricing: TourPricing; fav: b
     }, []);
 
     const visible = shown || sheet;
-    const round48: CSSProperties = { flex: 'none', width: 48, height: 48, boxSizing: 'border-box', borderRadius: 9999, border: `1px solid ${S.g200}`, background: S.white, color: S.g900, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0, cursor: 'pointer' };
+    const round48: CSSProperties = { flex: 'none', width: 48, height: 48, boxSizing: 'border-box', borderRadius: 9999, border: `1px solid ${SEED.color.gray200}`, background: SEED.color.gray00, color: SEED.color.gray900, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0, cursor: 'pointer' };
 
     return (
         <div
@@ -215,19 +216,19 @@ function BookBar({ pricing, fav, onFav, onBook }: { pricing: TourPricing; fav: b
                     onClick={() => setSheet(!sheet)}
                     aria-expanded={sheet}
                     aria-label={sheet ? '予約人数・金額を閉じる' : '予約人数・金額を見る'}
-                    style={{ width: 56, height: 20, padding: 0, border: `1px solid ${S.g200}`, borderBottom: 'none', borderRadius: '10px 10px 0 0', background: S.white, color: S.g600, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}
+                    style={{ width: 56, height: 20, padding: 0, border: `1px solid ${SEED.color.gray200}`, borderBottom: 'none', borderRadius: '8px 8px 0 0', background: SEED.color.gray00, color: SEED.color.gray600, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}
                 >
                     <SIcon d={sheet ? SI.chevronDown : SI.chevronUp} size={16} width={2} />
                 </button>
             </div>
-            <div data-mw-overlay={sheet ? '' : undefined} style={{ background: S.white, borderTop: `1px solid ${S.g200}`, boxShadow: '0 -8px 24px rgba(0,0,0,0.06)' }}>
+            <div data-mw-overlay={sheet ? '' : undefined} style={{ background: SEED.color.gray00, borderTop: `1px solid ${SEED.color.gray200}` }}>
                 {sheet && (
                     <div style={{ padding: '18px 20px 4px' }}>
-                        <p style={{ margin: '0 0 14px', fontSize: 15, fontWeight: 700, color: S.g900 }}>予約人数</p>
+                        <p style={{ margin: '0 0 14px', fontSize: 15, fontWeight: 700, color: SEED.color.gray900 }}>予約人数</p>
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
                             <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                                <span style={{ fontSize: 12, color: S.g600 }}>大人 · {pricing.people}名でご参加時のお一人様</span>
-                                <strong style={{ fontSize: 18, color: S.g900, fontVariantNumeric: 'tabular-nums' }}>{seedPrice(plan.per)}</strong>
+                                <span style={{ fontSize: 12, color: SEED.color.gray600 }}>大人 · {pricing.people}名でご参加時のお一人様</span>
+                                <strong style={{ fontSize: 18, color: SEED.color.gray900, fontVariantNumeric: 'tabular-nums' }}>{seedPrice(plan.per)}</strong>
                             </span>
                             {rows.length > 0 && <PeopleStepper people={pricing.people} canDec={pricing.canDec} canInc={pricing.canInc} dec={pricing.dec} inc={pricing.inc} round />}
                         </div>
@@ -242,29 +243,29 @@ function BookBar({ pricing, fav, onFav, onBook }: { pricing: TourPricing; fav: b
                                         setSeen(true);
                                     }}
                                     aria-expanded={tip}
-                                    style={{ height: 28, padding: '0 10px', borderRadius: 9999, border: `1px solid ${S.g200}`, background: S.white, fontFamily: 'inherit', fontSize: 12, fontWeight: 700, color: S.g700, display: 'inline-flex', alignItems: 'center', gap: 5, cursor: 'pointer' }}
+                                    style={{ height: 28, padding: '0 10px', borderRadius: 9999, border: `1px solid ${SEED.color.gray200}`, background: SEED.color.gray00, fontFamily: 'inherit', fontSize: 12, fontWeight: 700, color: SEED.color.gray700, display: 'inline-flex', alignItems: 'center', gap: 5, cursor: 'pointer' }}
                                 >
                                     <SIcon d="M5 19V9M10 19V5M15 19v-7M20 19v-4" size={13} width={2} />
                                     人数別の料金
                                 </button>
                                 {tip && (
-                                    <div role="dialog" aria-label="人数別のお一人様料金" style={{ position: 'absolute', left: 0, bottom: 36, zIndex: 5, width: 260, padding: '14px 14px 10px', boxSizing: 'border-box', borderRadius: 14, background: S.white, border: `1px solid ${S.g200}`, boxShadow: '0 12px 28px rgba(0,0,0,0.14)' }}>
+                                    <div role="dialog" aria-label="人数別のお一人様料金" style={{ position: 'absolute', left: 0, bottom: 36, zIndex: 5, width: 260, padding: '14px 14px 10px', boxSizing: 'border-box', borderRadius: 8, background: SEED.color.gray00, border: `1px solid ${SEED.color.gray200}`, boxShadow: '0 12px 28px rgba(0,0,0,0.14)' }}>
                                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
-                                            <strong style={{ fontSize: 13, color: S.g900 }}>人数別のお一人様料金</strong>
-                                            <button type="button" aria-label="閉じる" onClick={() => setTip(false)} style={{ width: 28, height: 28, marginRight: -6, border: 'none', background: 'transparent', color: S.g500, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', padding: 0 }}>
+                                            <strong style={{ fontSize: 13, color: SEED.color.gray900 }}>人数別のお一人様料金</strong>
+                                            <button type="button" aria-label="閉じる" onClick={() => setTip(false)} style={{ width: 28, height: 28, marginRight: -6, border: 'none', background: 'transparent', color: SEED.color.gray500, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', padding: 0 }}>
                                                 <SIcon d={SI.close} size={16} width={1.8} />
                                             </button>
                                         </div>
                                         {rows.map((r) => {
                                             const on = r.people === pricing.people;
-                                            const text: CSSProperties = { fontSize: 13, fontWeight: on ? 700 : 400, color: on ? S.brand700 : S.g700, fontVariantNumeric: 'tabular-nums' };
+                                            const text: CSSProperties = { fontSize: 13, fontWeight: on ? 700 : 400, color: on ? SEED.color.mint700 : SEED.color.gray700, fontVariantNumeric: 'tabular-nums' };
                                             return (
                                                 <button
                                                     key={r.people}
                                                     type="button"
                                                     onClick={() => pricing.setPeople(r.people)}
                                                     aria-pressed={on}
-                                                    style={{ width: '100%', height: 34, padding: '0 8px', margin: '0 -8px', boxSizing: 'content-box', border: 'none', borderRadius: 8, background: on ? S.brand50 : 'transparent', fontFamily: 'inherit', display: 'flex', alignItems: 'center', justifyContent: 'space-between', cursor: 'pointer' }}
+                                                    style={{ width: '100%', height: 34, padding: '0 8px', margin: '0 -8px', boxSizing: 'content-box', border: 'none', borderRadius: 8, background: on ? SEED.color.mint50 : 'transparent', fontFamily: 'inherit', display: 'flex', alignItems: 'center', justifyContent: 'space-between', cursor: 'pointer' }}
                                                 >
                                                     <span style={text}>{r.people}名</span>
                                                     <span style={text}>{seedPrice(r.per)}</span>
@@ -272,7 +273,7 @@ function BookBar({ pricing, fav, onFav, onBook }: { pricing: TourPricing; fav: b
                                             );
                                         })}
                                         {maxPeople > 0 && (
-                                            <p style={{ margin: '6px 0 0', paddingTop: 8, borderTop: `1px solid ${S.g100}`, fontSize: 11, color: S.g500 }}>
+                                            <p style={{ margin: '6px 0 0', paddingTop: 8, borderTop: `1px solid ${SEED.color.gray100}`, fontSize: 11, color: SEED.color.gray500 }}>
                                                 {maxPeople + 1}名様以上は、オーダーメイドのお見積もりでご相談ください。
                                             </p>
                                         )}
@@ -281,22 +282,22 @@ function BookBar({ pricing, fav, onFav, onBook }: { pricing: TourPricing; fav: b
                             </div>
                         )}
 
-                        <div style={{ marginTop: 16, paddingTop: 16, borderTop: `1px solid ${S.g100}` }}>
+                        <div style={{ marginTop: 16, paddingTop: 16, borderTop: `1px solid ${SEED.color.gray100}` }}>
                             {plan.depPer > 0 ? (
                                 <>
                                     <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 12 }}>
-                                        <span style={{ fontSize: 15, fontWeight: 700, color: S.g900 }}>今お支払いいただく予約金</span>
-                                        <strong style={{ fontSize: 22, color: S.brand600, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>{seedPrice(plan.depTotal)}</strong>
+                                        <span style={{ fontSize: 15, fontWeight: 700, color: SEED.color.gray900 }}>今お支払いいただく予約金</span>
+                                        <strong style={{ fontSize: 22, color: SEED.color.mint600, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>{seedPrice(plan.depTotal)}</strong>
                                     </div>
-                                    <div style={{ marginTop: 12, padding: '12px 14px', borderRadius: 10, background: S.g50, display: 'flex', flexDirection: 'column', gap: 6 }}>
+                                    <div style={{ marginTop: 12, padding: '12px 14px', borderRadius: 8, background: SEED.color.gray50, display: 'flex', flexDirection: 'column', gap: 6 }}>
                                         <SheetLine label="旅行代金の合計" value={seedPrice(plan.total)} />
                                         <SheetLine label="残金 · 現地で日本円の現金払い" value={seedPrice(plan.balTotal)} />
                                     </div>
                                 </>
                             ) : (
                                 <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 12 }}>
-                                    <span style={{ fontSize: 15, fontWeight: 700, color: S.g900 }}>旅行代金の合計</span>
-                                    <strong style={{ fontSize: 22, color: S.g900, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>{seedPrice(plan.total)}</strong>
+                                    <span style={{ fontSize: 15, fontWeight: 700, color: SEED.color.gray900 }}>旅行代金の合計</span>
+                                    <strong style={{ fontSize: 22, color: SEED.color.gray900, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>{seedPrice(plan.total)}</strong>
                                 </div>
                             )}
                         </div>
@@ -305,16 +306,16 @@ function BookBar({ pricing, fav, onFav, onBook }: { pricing: TourPricing; fav: b
 
                 <div style={{ padding: '10px 16px calc(14px + env(safe-area-inset-bottom))', display: 'flex', alignItems: 'center', gap: 8 }}>
                     <a href={LINE_URL} target="_blank" rel="noopener noreferrer" aria-label="LINEで相談" style={{ ...round48, textDecoration: 'none' }}>
-                        <span aria-hidden="true" style={{ width: 26, height: 26, borderRadius: 8, background: '#06C755', color: S.white, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                        <span aria-hidden="true" style={{ width: 26, height: 26, borderRadius: 8, background: '#06C755', color: SEED.color.gray00, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                             <SIcon d={SI.line} size={16} width={1.8} style={{ fill: 'currentColor' }} />
                         </span>
                     </a>
                     <button type="button" onClick={onFav} aria-pressed={fav} aria-label={fav ? 'お気に入りから外す' : 'お気に入りに追加'} style={round48}>
                         <HeartIcon on={fav} />
                     </button>
-                    <button type="button" onClick={onBook} style={{ flex: '1 1 auto', height: 52, border: 'none', borderRadius: 9999, background: S.brand500, color: S.white, fontFamily: 'inherit', fontSize: 16, fontWeight: 700, cursor: 'pointer' }}>
+                    <BoxButton size="large" onClick={onBook} style={{ flex: '1 1 auto', minWidth: 0 }}>
                         予約する
-                    </button>
+                    </BoxButton>
                 </div>
             </div>
         </div>
@@ -324,18 +325,18 @@ function BookBar({ pricing, fav, onFav, onBook }: { pricing: TourPricing; fav: b
 function SheetLine({ label, value }: { label: string; value: string }) {
     return (
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, fontSize: 13 }}>
-            <span style={{ color: S.g600 }}>{label}</span>
-            <span style={{ color: S.g800, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>{value}</span>
+            <span style={{ color: SEED.color.gray600 }}>{label}</span>
+            <span style={{ color: SEED.color.gray800, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>{value}</span>
         </div>
     );
 }
 
 /** Loading placeholder in the shape of the screen. */
 export function ProductDetailMobileSkeleton() {
-    const bar = (w: string | number, h: number, r = 6): CSSProperties => ({ width: w, height: h, borderRadius: r, background: S.g100, flexShrink: 0 });
+    const bar = (w: string | number, h: number, r = 6): CSSProperties => ({ width: w, height: h, borderRadius: r, background: SEED.color.gray100, flexShrink: 0 });
     return (
         <div aria-busy="true" aria-label="読み込み中" style={{ display: 'flex', flexDirection: 'column', gap: 12, paddingBottom: 40 }}>
-            <span style={{ aspectRatio: '390 / 292', background: S.g100 }} />
+            <span style={{ aspectRatio: '390 / 292', background: SEED.color.gray100 }} />
             <div style={{ padding: '8px 20px 0', display: 'flex', flexDirection: 'column', gap: 12 }}>
                 <div style={{ display: 'flex', gap: 6 }}>
                     <span style={bar(56, 24)} />

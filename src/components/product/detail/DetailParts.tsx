@@ -2,7 +2,7 @@ import { useEffect, useState, type CSSProperties } from 'react';
 import type { DesignBlockContent, DetailContentBlock, DetailSlide, DividerContent, TourProduct } from '../../../types/product';
 import { ImageLightbox } from '../../common/ImageLightbox';
 import { ResponsiveProductImage } from '../../common/ResponsiveProductImage';
-import { MW, MW_FONT_EN } from '../../desktop-primitives/mwTokens';
+import { SEED } from '../../../design-system';
 import DesignBlockView from '../designTemplates/DesignBlockView';
 import { DesignItinerary } from '../designTemplates/DesignItinerary';
 import { priceRowsFromOptions } from '../designTemplates/pricing';
@@ -23,18 +23,18 @@ export function SlideGroup({ slide, productName, compact, bleed = false }: { sli
     if (images.length === 0) return null;
     const alt = (i: number) => `${slide.title || productName} ${i + 1}｜モンゴル旅行・モンゴルツアー`;
     const counter = (i: number) => (
-        <span style={{ position: 'absolute', right: 10, bottom: 10, height: 24, padding: '0 10px', borderRadius: 999, background: 'rgba(10,31,46,0.7)', display: 'flex', alignItems: 'center', fontFamily: MW_FONT_EN, fontSize: 10, fontWeight: 600, color: '#FFFFFF' }}>
+        <span style={{ position: 'absolute', right: 10, bottom: 10, height: 24, padding: '0 10px', borderRadius: 999, background: 'rgba(10,31,46,0.7)', display: 'flex', alignItems: 'center', fontSize: 10, fontWeight: 700, color: '#FFFFFF' }}>
             {i + 1} / {images.length}
         </span>
     );
     return (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12, padding: bleed ? '0 16px' : 0, minWidth: 0 }}>
-            {slide.title && <h3 style={{ margin: 0, fontSize: compact ? 16 : 18, fontWeight: 900, lineHeight: 1.4 }}>{slide.title}</h3>}
+            {slide.title && <h3 style={{ margin: 0, fontSize: compact ? 16 : 18, fontWeight: 700, lineHeight: 1.4 }}>{slide.title}</h3>}
             {compact ? (
                 <div data-noscroll="" style={{ display: 'flex', gap: 10, overflowX: 'auto', scrollSnapType: 'x mandatory', scrollbarWidth: 'none', ...(bleed ? { margin: '0 -16px', padding: '0 16px', scrollPadding: '0 16px' } : null) }}>
                     {images.map((img, i) => (
                         <div key={i} style={{ position: 'relative', flex: images.length === 1 ? '0 0 100%' : '0 0 85%', scrollSnapAlign: 'start' }}>
-                            <ResponsiveProductImage src={img} alt={alt(i)} loading="lazy" decoding="async" onError={hideBroken} style={{ width: '100%', height: 'auto', display: 'block', borderRadius: 16 }} />
+                            <ResponsiveProductImage src={img} alt={alt(i)} loading="lazy" decoding="async" onError={hideBroken} style={{ width: '100%', height: 'auto', display: 'block', borderRadius: 8 }} />
                             {images.length > 1 && counter(i)}
                         </div>
                     ))}
@@ -42,14 +42,14 @@ export function SlideGroup({ slide, productName, compact, bleed = false }: { sli
             ) : (
                 <div style={{ display: 'grid', gridTemplateColumns: images.length === 1 ? 'minmax(0,1fr)' : 'repeat(2,minmax(0,1fr))', gap: 12 }}>
                     {images.map((img, i) => (
-                        <div key={i} style={{ position: 'relative', aspectRatio: images.length === 1 ? '16/9' : '3/4', borderRadius: 20, overflow: 'hidden', background: MW.chip }}>
+                        <div key={i} style={{ position: 'relative', aspectRatio: images.length === 1 ? '16/9' : '3/4', borderRadius: 8, overflow: 'hidden', background: SEED.color.gray100 }}>
                             <ResponsiveProductImage src={img} alt={alt(i)} loading="lazy" decoding="async" onError={hideBroken} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
                             {images.length > 2 && counter(i)}
                         </div>
                     ))}
                 </div>
             )}
-            {slide.description && <p style={{ margin: 0, fontSize: compact ? 13 : 14, lineHeight: 1.8, color: MW.ink3, whiteSpace: 'pre-wrap' }}>{slide.description}</p>}
+            {slide.description && <p style={{ margin: 0, fontSize: compact ? 13 : 14, lineHeight: 1.8, color: SEED.color.gray700, whiteSpace: 'pre-wrap' }}>{slide.description}</p>}
         </div>
     );
 }
@@ -62,7 +62,7 @@ export function DetailBlocks({ product, compact = false }: { product: TourProduc
     const blocks: DetailContentBlock[] = product.detailBlocks ?? [];
     const { hasItinerary } = detailFlags(product);
     const variant = compact ? 'mobile' : 'desktop';
-    const imageStyle: CSSProperties = { width: '100%', height: 'auto', display: 'block', borderRadius: compact ? 0 : 16 };
+    const imageStyle: CSSProperties = { width: '100%', height: 'auto', display: 'block', borderRadius: compact ? 0 : 8 };
     // Mobile detail content runs edge to edge, like the uploaded long artwork it usually is.
     const wrap: CSSProperties = { display: 'flex', flexDirection: 'column', gap: compact ? 24 : 28, margin: compact ? '0 -16px' : 0, minWidth: 0 };
     const priceRows = priceRowsFromOptions(product.pricingOptions);
@@ -82,11 +82,11 @@ export function DetailBlocks({ product, compact = false }: { product: TourProduc
                     if (b.type === 'slide') return <SlideGroup key={key} slide={b.content as DetailSlide} productName={product.name} compact={compact} bleed={compact} />;
                     if (b.type === 'divider') {
                         const divider = b.content as DividerContent;
-                        return <div key={key} style={{ height: divider.height, margin: compact ? '0 16px' : 0, borderBottom: divider.style === 'line' ? `1px solid ${MW.line}` : 'none' }} />;
+                        return <div key={key} style={{ height: divider.height, margin: compact ? '0 16px' : 0, borderBottom: divider.style === 'line' ? `1px solid ${SEED.color.gray200}` : 'none' }} />;
                     }
                     if (b.type === 'design') {
                         return (
-                            <div key={key} style={{ borderRadius: compact ? 0 : 20, overflow: 'hidden' }}>
+                            <div key={key} style={{ borderRadius: compact ? 0 : 8, overflow: 'hidden' }}>
                                 <DesignBlockView
                                     content={b.content as DesignBlockContent}
                                     variant={variant}
@@ -146,7 +146,7 @@ export function PhotoOverlay({ title, images, onClose }: { title: string; images
             <div style={{ flex: 1, overflowY: 'auto', padding: '0 24px 32px' }}>
                 <div style={{ maxWidth: 1000, margin: '0 auto', display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(min(100%,300px),1fr))', gap: 10 }}>
                     {images.map((img, i) => (
-                        <button key={i} type="button" onClick={() => setZoom(i)} aria-label={`写真${i + 1}を拡大`} style={{ position: 'relative', width: '100%', aspectRatio: '4/3', borderRadius: 16, overflow: 'hidden', background: '#1F3647', border: 0, padding: 0, cursor: 'zoom-in' }}>
+                        <button key={i} type="button" onClick={() => setZoom(i)} aria-label={`写真${i + 1}を拡大`} style={{ position: 'relative', width: '100%', aspectRatio: '4/3', borderRadius: 8, overflow: 'hidden', background: '#1F3647', border: 0, padding: 0, cursor: 'zoom-in' }}>
                             <ResponsiveProductImage src={img} alt={tourImageAlt(title, i)} loading="lazy" decoding="async" onError={hideBroken} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
                         </button>
                     ))}
