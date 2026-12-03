@@ -1,6 +1,6 @@
 import { useRef, useState, type CSSProperties } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { LINE_URL, S, S_FONT } from '../common-shell/seed';
+import { LINE_URL } from '../common-shell/seed';
 import { SIcon } from '../common-shell/ShellIcons';
 import { MW_STICKY_TOP } from '../desktop-primitives/mwTokens';
 import { MobileShell } from '../mobile/MobileShell';
@@ -13,6 +13,7 @@ import {
     type QuoteRequest,
 } from './quoteSeed';
 import { Q_CSS, Q_INPUT, Q_RED, errBorder, scrollToSection, useQGo, useStickyTop } from './quoteUi';
+import { BoxButton, SEED } from '../../design-system';
 
 /*
  * /custom-estimate/request — the quote request form (Claude Design Quote / QuoteMobile).
@@ -98,9 +99,9 @@ function QuoteSections({ q, pc }: { q: QuoteRequest; pc: boolean }) {
                     {CAR_OPTS.map(([label, sub]) => {
                         const on = f.car === label;
                         return (
-                            <button key={label} type="button" role="radio" aria-checked={on} onClick={() => q.set('car', label)} style={{ minHeight: 64, padding: '10px 14px', borderRadius: 12, border: on ? `1.5px solid ${S.g900}` : `1px solid ${S.g200}`, background: S.white, fontFamily: 'inherit', textAlign: 'left', cursor: 'pointer', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 2 }}>
-                                <span style={{ fontSize: pc ? 14 : 13, fontWeight: 700, color: S.g900, lineHeight: 1.35 }}>{label.split('（')[0]}</span>
-                                <span style={{ fontSize: 12, color: S.g600 }}>{sub}</span>
+                            <button key={label} type="button" role="radio" aria-checked={on} onClick={() => q.set('car', label)} style={{ minHeight: 64, padding: '10px 14px', borderRadius: SEED.radius.medium, border: on ? `1.5px solid ${SEED.color.gray900}` : `1px solid ${SEED.color.gray200}`, background: SEED.color.gray00, fontFamily: 'inherit', textAlign: 'left', cursor: 'pointer', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 2 }}>
+                                <span style={{ fontSize: pc ? 14 : 13, fontWeight: 700, color: SEED.color.gray900, lineHeight: 1.35 }}>{label.split('（')[0]}</span>
+                                <span style={{ fontSize: 12, color: SEED.color.gray600 }}>{sub}</span>
                             </button>
                         );
                     })}
@@ -109,7 +110,7 @@ function QuoteSections({ q, pc }: { q: QuoteRequest; pc: boolean }) {
             </QSection>
 
             <QSection index={5} done={q.done[5]} pc={pc}>
-                <p style={{ margin: '-8px 0 14px', fontSize: 13, lineHeight: 1.6, color: S.g600 }}>すでに発券済みの場合は、到着・出発の日時をお知らせください。お見積書と送迎のご案内に反映します。</p>
+                <p style={{ margin: '-8px 0 14px', fontSize: 13, lineHeight: 1.6, color: SEED.color.gray600 }}>すでに発券済みの場合は、到着・出発の日時をお知らせください。お見積書と送迎のご案内に反映します。</p>
                 <QChips opts={FLIGHT_OPTS} pc {...one('airTicket')} />
                 {f.airTicket === FLIGHT_YES && (
                     <>
@@ -174,48 +175,42 @@ function PrevLink({ prev, small }: { prev: { id: string; date: string } | null; 
     if (!prev) return null;
     const to = `/estimate/${prev.id}`;
     return (
-        <a href={to} onClick={(e) => { e.preventDefault(); go(to); }} style={{ marginTop: small ? 14 : 18, display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: small ? 12 : 13, color: S.g700, textDecoration: 'underline', textUnderlineOffset: 3 }}>
+        <a href={to} onClick={(e) => { e.preventDefault(); go(to); }} style={{ marginTop: small ? 14 : 18, display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: small ? 12 : 13, color: SEED.color.gray700, textDecoration: 'underline', textUnderlineOffset: 3 }}>
             以前のお見積もりを見る{prev.date && `（${prev.date}依頼）`}
         </a>
     );
 }
 
-const submitStyle = (enabled: boolean): CSSProperties => ({
-    width: '100%', height: 52, border: 'none', borderRadius: 12, fontFamily: 'inherit', fontSize: 16, fontWeight: 700,
-    background: enabled ? S.brand500 : S.g200, color: enabled ? S.white : S.g500, cursor: enabled ? 'pointer' : 'not-allowed',
-});
-
 /* ------------------------------------------------------------------ PC */
 
 export function QuoteFormDesktop() {
     const { q, prev, send } = useQuoteForm();
-    const sendLabel = q.sending ? '送信中…' : '無料でお見積もりを依頼する';
     const asideRef = useRef<HTMLElement>(null);
     const asideTop = useStickyTop(asideRef, MW_STICKY_TOP + 24);
     return (
-        <main lang="ja" style={{ background: S.g50, color: S.g900, fontFamily: S_FONT }}>
+        <main lang="ja" style={{ background: SEED.color.gray50, color: SEED.color.gray900, fontFamily: SEED.font }}>
             <style>{Q_CSS}</style>
-            <section style={{ background: S.white, borderBottom: `1px solid ${S.g200}` }}>
+            <section style={{ background: SEED.color.gray00, borderBottom: `1px solid ${SEED.color.gray200}` }}>
                 <div style={{ maxWidth: 1120, margin: '0 auto', padding: '20px 32px 32px', boxSizing: 'border-box' }}>
                     <QCrumbs trail={[{ label: 'ホーム', to: '/' }, { label: 'オーダーメイド見積もり', to: '/custom-estimate' }, { label: 'お見積もり依頼' }]} />
                     <div style={{ marginTop: 20, display: 'flex', alignItems: 'center', gap: 48 }}>
                         <div style={{ flex: '1 1 auto', minWidth: 0 }}>
-                            <span style={{ display: 'inline-flex', height: 26, padding: '0 10px', borderRadius: 9999, border: `1px solid ${S.g200}`, fontSize: 12, fontWeight: 700, color: S.g700, alignItems: 'center' }}>100%プライベートツアー</span>
-                            <h1 style={{ margin: '14px 0 10px', fontSize: 36, fontWeight: 700, lineHeight: 1.3, letterSpacing: -0.5, color: S.g900 }}>思いのままに、<br />私たちだけのモンゴル旅行</h1>
-                            <p style={{ margin: 0, fontSize: 15, lineHeight: 1.7, color: S.g600 }}>人数・日程・行きたい場所をお知らせください。<br />日本語スタッフが24時間以内にオーダーメイドのお見積書を作成し、メール・LINEでお知らせします。</p>
+                            <span style={{ display: 'inline-flex', height: 26, padding: '0 10px', borderRadius: 9999, border: `1px solid ${SEED.color.gray200}`, fontSize: 12, fontWeight: 700, color: SEED.color.gray700, alignItems: 'center' }}>100%プライベートツアー</span>
+                            <h1 style={{ margin: '14px 0 10px', fontSize: 36, fontWeight: 700, lineHeight: 1.3, letterSpacing: -0.5, color: SEED.color.gray900 }}>思いのままに、<br />私たちだけのモンゴル旅行</h1>
+                            <p style={{ margin: 0, fontSize: 15, lineHeight: 1.7, color: SEED.color.gray600 }}>人数・日程・行きたい場所をお知らせください。<br />日本語スタッフが24時間以内にオーダーメイドのお見積書を作成し、メール・LINEでお知らせします。</p>
                             <QFlow variant="pcRow" />
                             <PrevLink prev={prev} />
                         </div>
                         <div aria-hidden="true" style={{ flex: '0 0 420px', height: 300, position: 'relative' }}>
-                            <span style={{ position: 'absolute', left: 0, top: 0, width: 280, height: 300, borderRadius: 20, overflow: 'hidden' }}>
+                            <span style={{ position: 'absolute', left: 0, top: 0, width: 280, height: 300, borderRadius: SEED.radius.medium, overflow: 'hidden' }}>
                                 <QPhoto src={Q_PHOTOS.steppeRide} alt="" h="100%" r={20} eager />
                             </span>
-                            <span style={{ position: 'absolute', right: 0, bottom: 0, width: 180, height: 200, borderRadius: 18, overflow: 'hidden', border: `6px solid ${S.white}`, boxShadow: '0 12px 30px rgba(0,0,0,0.15)' }}>
+                            <span style={{ position: 'absolute', right: 0, bottom: 0, width: 180, height: 200, borderRadius: SEED.radius.medium, overflow: 'hidden', border: `6px solid ${SEED.color.gray00}`, boxShadow: '0 12px 30px rgba(0,0,0,0.15)' }}>
                                 <QPhoto src={Q_PHOTOS.camel} alt="" h="100%" r={12} eager />
                             </span>
-                            <span style={{ position: 'absolute', right: 20, top: 24, padding: '10px 14px', borderRadius: 14, background: S.white, boxShadow: '0 8px 24px rgba(0,0,0,0.12)', display: 'flex', flexDirection: 'column', gap: 2 }}>
-                                <span style={{ fontSize: 11, color: S.g600 }}>お見積書が届くまで</span>
-                                <strong style={{ fontSize: 18, color: S.brand600 }}>24時間以内</strong>
+                            <span style={{ position: 'absolute', right: 20, top: 24, padding: '10px 14px', borderRadius: SEED.radius.medium, background: SEED.color.gray00, boxShadow: '0 8px 24px rgba(0,0,0,0.12)', display: 'flex', flexDirection: 'column', gap: 2 }}>
+                                <span style={{ fontSize: 11, color: SEED.color.gray600 }}>お見積書が届くまで</span>
+                                <strong style={{ fontSize: 18, color: SEED.color.mint600 }}>24時間以内</strong>
                             </span>
                         </div>
                     </div>
@@ -230,40 +225,40 @@ export function QuoteFormDesktop() {
                     {q.ready ? (
                         <>
                             <QReceipt q={q} pc />
-                            <button type="button" onClick={send} disabled={q.sending} style={{ ...submitStyle(!q.sending), marginTop: 22 }}>{sendLabel}</button>
+                            <BoxButton size="large" fullWidth loading={q.sending} onClick={send} style={{ marginTop: 22 }}>無料でお見積もりを依頼する</BoxButton>
                             {q.error && <p role="alert" style={{ margin: 0, fontSize: 12, lineHeight: 1.5, color: Q_RED }}>{q.error}</p>}
-                            <button type="button" onClick={() => scrollToSection(Q_SECTIONS[0].id)} style={{ marginTop: 2, padding: 0, border: 'none', background: 'transparent', fontFamily: 'inherit', fontSize: 12, color: S.g600, textDecoration: 'underline', textUnderlineOffset: 3, cursor: 'pointer' }}>内容を修正する</button>
+                            <button type="button" onClick={() => scrollToSection(Q_SECTIONS[0].id)} style={{ marginTop: 2, padding: 0, border: 'none', background: 'transparent', fontFamily: 'inherit', fontSize: 12, color: SEED.color.gray600, textDecoration: 'underline', textUnderlineOffset: 3, cursor: 'pointer' }}>内容を修正する</button>
                         </>
                     ) : (
                         <>
-                            <div style={{ background: S.white, border: `1px solid ${S.g200}`, borderRadius: 20, overflow: 'hidden', boxShadow: '0 8px 24px rgba(0,0,0,0.05)' }}>
+                            <div style={{ background: SEED.color.gray00, border: `1px solid ${SEED.color.gray200}`, borderRadius: SEED.radius.medium, overflow: 'hidden', boxShadow: '0 8px 24px rgba(0,0,0,0.05)' }}>
                                 <QTripHead q={q} pc />
                                 <div style={{ padding: '20px 22px 0' }}>
                                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                                        <span style={{ fontSize: 12, color: S.g600 }}>入力状況</span>
-                                        <span style={{ fontSize: 12, color: S.g600 }}><strong style={{ color: S.g900 }}>{q.doneCount}</strong> / 8</span>
+                                        <span style={{ fontSize: 12, color: SEED.color.gray600 }}>入力状況</span>
+                                        <span style={{ fontSize: 12, color: SEED.color.gray600 }}><strong style={{ color: SEED.color.gray900 }}>{q.doneCount}</strong> / 8</span>
                                     </div>
                                     <QSegments done={q.done} style={{ marginTop: 8 }} />
                                 </div>
                                 <div style={{ padding: '20px 22px 22px' }}>
-                                    <button type="button" disabled style={submitStyle(false)}>お見積もりを依頼する</button>
-                                    <p style={{ margin: '8px 0 0', textAlign: 'center', fontSize: 12, lineHeight: 1.5, color: S.g600 }}>
+                                    <BoxButton size="large" fullWidth disabled>お見積もりを依頼する</BoxButton>
+                                    <p style={{ margin: '8px 0 0', textAlign: 'center', fontSize: 12, lineHeight: 1.5, color: SEED.color.gray600 }}>
                                         未入力:{' '}
                                         {q.leftNames.map((n, i) => (
                                             <span key={n}>
                                                 {i > 0 && '、'}
-                                                <button type="button" onClick={() => scrollToSection(Q_SECTIONS.find((s) => s.name === n)?.id || '')} style={{ padding: 0, border: 'none', background: 'transparent', fontFamily: 'inherit', fontSize: 12, color: S.g700, textDecoration: 'underline', textUnderlineOffset: 2, cursor: 'pointer' }}>{n}</button>
+                                                <button type="button" onClick={() => scrollToSection(Q_SECTIONS.find((s) => s.name === n)?.id || '')} style={{ padding: 0, border: 'none', background: 'transparent', fontFamily: 'inherit', fontSize: 12, color: SEED.color.gray700, textDecoration: 'underline', textUnderlineOffset: 2, cursor: 'pointer' }}>{n}</button>
                                             </span>
                                         ))}
                                     </p>
                                 </div>
                             </div>
-                            <div style={{ padding: '16px 18px', border: `1px solid ${S.g200}`, borderRadius: 16, background: S.white, display: 'flex', alignItems: 'center', gap: 12 }}>
+                            <div style={{ padding: '16px 18px', border: `1px solid ${SEED.color.gray200}`, borderRadius: SEED.radius.medium, background: SEED.color.gray00, display: 'flex', alignItems: 'center', gap: 12 }}>
                                 <span style={{ flex: '1 1 auto', display: 'flex', flexDirection: 'column', gap: 2 }}>
-                                    <span style={{ fontSize: 13, fontWeight: 700, color: S.g900 }}>無料 · お気軽に</span>
-                                    <span style={{ fontSize: 12, color: S.g600 }}>24時間以内に日本語スタッフがご返信します</span>
+                                    <span style={{ fontSize: 13, fontWeight: 700, color: SEED.color.gray900 }}>無料 · お気軽に</span>
+                                    <span style={{ fontSize: 12, color: SEED.color.gray600 }}>24時間以内に日本語スタッフがご返信します</span>
                                 </span>
-                                <a href={LINE_URL} target="_blank" rel="noopener noreferrer" style={{ flex: 'none', height: 36, padding: '0 12px 0 8px', border: `1px solid ${S.g200}`, borderRadius: 9999, display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 700, color: S.g900, textDecoration: 'none' }}>
+                                <a href={LINE_URL} target="_blank" rel="noopener noreferrer" style={{ flex: 'none', height: 36, padding: '0 12px 0 8px', border: `1px solid ${SEED.color.gray200}`, borderRadius: 9999, display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 700, color: SEED.color.gray900, textDecoration: 'none' }}>
                                     <LineMark size={20} />LINE
                                 </a>
                             </div>
@@ -298,18 +293,18 @@ function HeroCarousel() {
                     <div key={s.sub} role="group" aria-roledescription="スライド" aria-label={`${i + 1} / ${SLIDES.length}`} style={{ position: 'relative', flex: '0 0 100%', height: 300, scrollSnapAlign: 'start' }}>
                         <QPhoto src={s.img} alt={s.alt} h="100%" r={0} eager={i === 0} sizes="100vw" />
                         <span aria-hidden="true" style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(0,0,0,0) 35%, rgba(0,0,0,0.62) 100%)' }} />
-                        <div style={{ position: 'absolute', left: 20, right: 72, bottom: 22, color: S.white }}>
+                        <div style={{ position: 'absolute', left: 20, right: 72, bottom: 22, color: SEED.color.gray00 }}>
                             {i === 0 ? (
-                                <h1 style={{ margin: 0, fontSize: 22, fontWeight: 700, lineHeight: 1.35, letterSpacing: -0.3, color: S.white, textShadow: '0 1px 6px rgba(0,0,0,0.25)' }}>{s.title}</h1>
+                                <h1 style={{ margin: 0, fontSize: 22, fontWeight: 700, lineHeight: 1.35, letterSpacing: -0.3, color: SEED.color.gray00, textShadow: '0 1px 6px rgba(0,0,0,0.25)' }}>{s.title}</h1>
                             ) : (
-                                <p style={{ margin: 0, fontSize: 22, fontWeight: 700, lineHeight: 1.35, letterSpacing: -0.3, color: S.white, textShadow: '0 1px 6px rgba(0,0,0,0.25)' }}>{s.title}</p>
+                                <p style={{ margin: 0, fontSize: 22, fontWeight: 700, lineHeight: 1.35, letterSpacing: -0.3, color: SEED.color.gray00, textShadow: '0 1px 6px rgba(0,0,0,0.25)' }}>{s.title}</p>
                             )}
                             <p style={{ margin: '6px 0 0', fontSize: 14, color: 'rgba(255,255,255,0.85)' }}>{s.sub}</p>
                         </div>
                     </div>
                 ))}
             </div>
-            <span aria-hidden="true" style={{ position: 'absolute', right: 16, bottom: 22, height: 24, padding: '0 10px', borderRadius: 9999, background: 'rgba(0,0,0,0.45)', color: S.white, fontSize: 12, display: 'inline-flex', alignItems: 'center', gap: 4, fontVariantNumeric: 'tabular-nums' }}>
+            <span aria-hidden="true" style={{ position: 'absolute', right: 16, bottom: 22, height: 24, padding: '0 10px', borderRadius: 9999, background: 'rgba(0,0,0,0.45)', color: SEED.color.gray00, fontSize: 12, display: 'inline-flex', alignItems: 'center', gap: 4, fontVariantNumeric: 'tabular-nums' }}>
                 <strong>{idx + 1}</strong>
                 <span style={{ opacity: 0.7 }}>/ {SLIDES.length}</span>
             </span>
@@ -321,27 +316,27 @@ function BottomBarQuote({ q, onSend }: { q: QuoteRequest; onSend: () => void }) 
     const next = q.firstLeft >= 0 ? Q_SECTIONS[q.firstLeft] : null;
     const enabled = q.ready && !q.sending;
     return (
-        <div style={{ position: 'sticky', bottom: 0, zIndex: 30, background: S.white, borderTop: `1px solid ${S.g200}`, padding: '0 16px calc(12px + env(safe-area-inset-bottom))' }}>
+        <div style={{ position: 'sticky', bottom: 0, zIndex: 30, background: SEED.color.gray00, borderTop: `1px solid ${SEED.color.gray200}`, padding: '0 16px calc(12px + env(safe-area-inset-bottom))' }}>
             <QSegments done={q.done} h={3} gap={2} round={false} style={{ margin: '0 -16px' }} />
             <div style={{ height: 40, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
                 {next ? (
-                    <button type="button" onClick={() => scrollToSection(next.id)} style={{ minWidth: 0, padding: 0, border: 'none', background: 'transparent', fontFamily: 'inherit', display: 'flex', alignItems: 'center', gap: 4, fontSize: 13, color: S.g700, whiteSpace: 'nowrap', cursor: 'pointer' }}>
-                        <strong style={{ color: S.g900 }}>{next.name}</strong>からご入力ください
+                    <button type="button" onClick={() => scrollToSection(next.id)} style={{ minWidth: 0, padding: 0, border: 'none', background: 'transparent', fontFamily: 'inherit', display: 'flex', alignItems: 'center', gap: 4, fontSize: 13, color: SEED.color.gray700, whiteSpace: 'nowrap', cursor: 'pointer' }}>
+                        <strong style={{ color: SEED.color.gray900 }}>{next.name}</strong>からご入力ください
                         <SIcon d={BI.next} size={14} width={2} />
                     </button>
                 ) : (
-                    <span style={{ fontSize: 13, fontWeight: 700, color: S.g900 }}>すべての項目を入力しました</span>
+                    <span style={{ fontSize: 13, fontWeight: 700, color: SEED.color.gray900 }}>すべての項目を入力しました</span>
                 )}
-                <span style={{ flex: 'none', fontSize: 12, color: S.g500 }}><strong style={{ color: S.g900 }}>{q.doneCount}</strong>/8 完了</span>
+                <span style={{ flex: 'none', fontSize: 12, color: SEED.color.gray500 }}><strong style={{ color: SEED.color.gray900 }}>{q.doneCount}</strong>/8 完了</span>
             </div>
             {q.error && <p role="alert" style={{ margin: '0 0 8px', fontSize: 12, lineHeight: 1.5, color: Q_RED }}>{q.error}</p>}
             <div style={{ display: 'flex', gap: 8 }}>
-                <a href={LINE_URL} target="_blank" rel="noopener noreferrer" aria-label="LINEで相談" style={{ flex: 'none', width: 52, height: 52, borderRadius: 12, border: `1px solid ${S.g200}`, boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <a href={LINE_URL} target="_blank" rel="noopener noreferrer" aria-label="LINEで相談" style={{ flex: 'none', width: 56, height: 56, borderRadius: SEED.radius.medium, border: `1px solid ${SEED.color.gray200}`, boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                     <LineMark size={24} />
                 </a>
-                <button type="button" disabled={!enabled} onClick={onSend} style={{ ...submitStyle(enabled), flex: '1 1 auto', width: 'auto' }}>
-                    {q.sending ? '送信中…' : q.ready ? '無料でお見積もりを依頼する' : 'お見積もりを依頼する'}
-                </button>
+                <BoxButton size="large" disabled={!enabled} loading={q.sending} onClick={onSend} style={{ flex: '1 1 auto', minWidth: 0 }}>
+                    {q.ready ? '無料でお見積もりを依頼する' : 'お見積もりを依頼する'}
+                </BoxButton>
             </div>
         </div>
     );
@@ -351,22 +346,22 @@ export function QuoteFormMobile() {
     const { q, prev, send } = useQuoteForm();
     return (
         <MobileShell title="お見積もり依頼" footer={false} bottomBar={<BottomBarQuote q={q} onSend={send} />}>
-            <div lang="ja" style={{ background: S.white, color: S.g900 }}>
+            <div lang="ja" style={{ background: SEED.color.gray00, color: SEED.color.gray900 }}>
                 <HeroCarousel />
-                <section style={{ padding: '20px 20px 24px', borderBottom: `8px solid ${S.g50}` }}>
+                <section style={{ padding: '20px 20px 24px', borderBottom: `8px solid ${SEED.color.gray50}` }}>
                     <QFlow variant="mCards" />
                     <PrevLink prev={prev} small />
                 </section>
                 <QuoteSections q={q} pc={false} />
-                <section aria-label={q.ready ? 'お見積もり依頼フォーム' : '入力状況'} style={{ padding: q.ready ? '24px 20px 40px' : '24px 20px 32px', background: S.g50 }}>
+                <section aria-label={q.ready ? 'お見積もり依頼フォーム' : '入力状況'} style={{ padding: q.ready ? '24px 20px 40px' : '24px 20px 32px', background: SEED.color.gray50 }}>
                     {q.ready ? (
                         <QReceipt q={q} pc={false} />
                     ) : (
-                        <div style={{ background: S.white, border: `1px solid ${S.g200}`, borderRadius: 16, padding: '18px 18px 16px' }}>
+                        <div style={{ background: SEED.color.gray00, border: `1px solid ${SEED.color.gray200}`, borderRadius: SEED.radius.medium, padding: '18px 18px 16px' }}>
                             <QTripHead q={q} pc={false} />
                         </div>
                     )}
-                    <p style={{ margin: q.ready ? '24px 0 0' : '14px 0 0', fontSize: 12, lineHeight: 1.6, color: S.g600 }}>
+                    <p style={{ margin: q.ready ? '24px 0 0' : '14px 0 0', fontSize: 12, lineHeight: 1.6, color: SEED.color.gray600 }}>
                         <Req /> は必須項目です。お見積もりは無料です。
                     </p>
                 </section>

@@ -1,15 +1,15 @@
 import { useCallback, useEffect, useState, type CSSProperties, type RefObject } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { S } from '../common-shell/seed';
+import { SEED } from '../../design-system';
 
 /* Style constants and helpers of the custom-quote pages (kept out of the component files for fast refresh). */
 
 export const Q_CHECK = 'M5 12.5l4.5 4.5L19 7.5';
-export const Q_RED = '#E5484D';
+export const Q_RED = SEED.color.danger;
 
 export const Q_INPUT: CSSProperties = {
-    width: '100%', height: 50, boxSizing: 'border-box', padding: '0 16px', border: `1px solid ${S.g200}`, borderRadius: 12,
-    fontFamily: 'inherit', fontSize: 15, color: S.g900, background: S.white, outline: 'none',
+    width: '100%', height: 50, boxSizing: 'border-box', padding: '0 16px', border: `1px solid ${SEED.color.gray200}`, borderRadius: SEED.radius.medium,
+    fontFamily: 'inherit', fontSize: 15, color: SEED.color.gray900, background: SEED.color.gray00, outline: 'none',
 };
 
 export const errBorder = (bad: boolean): CSSProperties => (bad ? { borderColor: Q_RED } : {});
