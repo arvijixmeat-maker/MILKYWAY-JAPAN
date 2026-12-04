@@ -1,5 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { SI } from '../common-shell/seed';
+import { SIcon } from '../common-shell/ShellIcons';
+import { BoxButton, BoxButtonLink, SEED } from '../../design-system';
 
 export interface LocationInfo {
     name?: string;
@@ -14,6 +17,9 @@ export interface LocationInfo {
 interface LocationCardProps {
     location: LocationInfo;
 }
+
+// Hover only on devices that can hover (Seed rule).
+const LOC_CSS = `@media (hover: hover) { .mw-loc .mw-loc-link:hover { color: ${SEED.color.mint700}; } .mw-loc .mw-loc-under:hover { text-decoration: underline; } }`;
 
 // — helpers —
 
@@ -109,76 +115,62 @@ export const LocationCard: React.FC<LocationCardProps> = ({ location }) => {
         }
     };
 
+    const C = SEED.color;
+    const rowLabel: React.CSSProperties = { fontSize: 12.5, fontWeight: 700, color: C.gray500 };
+    const rowValue: React.CSSProperties = { fontSize: 13.5, color: C.gray900, lineHeight: 1.7, overflowWrap: 'anywhere' };
+    const row: React.CSSProperties = { display: 'grid', gridTemplateColumns: '44px 1fr', alignItems: 'start', gap: 8 };
+
     return (
-        <section className="not-prose my-7">
+        <section className="not-prose mw-loc" style={{ margin: '28px 0', fontFamily: SEED.font }}>
+            <style>{LOC_CSS}</style>
             {/* Section header */}
-            <div className="flex items-center justify-between mb-3">
-                <div className="flex items-center gap-1.5">
-                    <span
-                        className="material-symbols-outlined text-[20px]"
-                        style={{ fontVariationSettings: "'FILL' 1", color: 'var(--seed-scale-color-carrot-700)' }}
-                    >
-                        place
-                    </span>
-                    <h3 className="text-[18px] font-bold text-slate-900 dark:text-white tracking-tight">
-                        {location.name || t('magazine.location.title', { defaultValue: '位置' })}
-                    </h3>
-                </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 12 }}>
+                <SIcon d={SI.mapPin} size={20} width={1.8} style={{ color: C.mint700 }} />
+                <h3 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: C.gray900 }}>
+                    {location.name || t('magazine.location.title', { defaultValue: '位置' })}
+                </h3>
             </div>
 
             {/* Map */}
             {embedSrc && (
-                <div
-                    className="relative w-full rounded-lg overflow-hidden border border-slate-200 dark:border-slate-700"
-                    style={{ aspectRatio: '16 / 11' }}
-                >
+                <div style={{ position: 'relative', width: '100%', aspectRatio: '16 / 11', borderRadius: SEED.radius.medium, overflow: 'hidden', border: `1px solid ${C.gray200}` }}>
                     <iframe
                         src={embedSrc}
                         loading="lazy"
                         referrerPolicy="no-referrer-when-downgrade"
                         allowFullScreen
-                        className="absolute inset-0 w-full h-full border-0"
+                        style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', border: 0 }}
                         title={location.name || 'map'}
                     />
                 </div>
             )}
 
-            {/* Info card (gray bg, label/value rows) */}
+            {/* Info box (gray50, label/value rows) */}
             {(location.address || location.phone || location.website) && (
-                <div className="mt-4 rounded-lg bg-slate-100 dark:bg-slate-800/60 p-4 space-y-3">
+                <div style={{ marginTop: 16, borderRadius: SEED.radius.medium, background: C.gray50, padding: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>
                     {location.address && (
-                        <div className="grid grid-cols-[44px_1fr] items-start gap-2">
-                            <span className="text-[12.5px] font-bold text-slate-500 dark:text-slate-400 pt-0.5">
-                                {t('magazine.location.address', { defaultValue: '住所' })}
-                            </span>
-                            <span className="text-[13.5px] text-slate-800 dark:text-slate-200 leading-relaxed break-words">
-                                {location.address}
-                            </span>
+                        <div style={row}>
+                            <span style={{ ...rowLabel, paddingTop: 2 }}>{t('magazine.location.address', { defaultValue: '住所' })}</span>
+                            <span style={rowValue}>{location.address}</span>
                         </div>
                     )}
                     {location.phone && (
-                        <div className="grid grid-cols-[44px_1fr] items-center gap-2">
-                            <span className="text-[12.5px] font-bold text-slate-500 dark:text-slate-400">
-                                {t('magazine.location.phone', { defaultValue: '電話' })}
-                            </span>
-                            <a
-                                href={`tel:${location.phone.replace(/\s/g, '')}`}
-                                className="text-[13.5px] text-slate-800 dark:text-slate-200 hover:text-[color:var(--seed-scale-color-carrot-700)] tabular-nums break-all"
-                            >
+                        <div style={{ ...row, alignItems: 'center' }}>
+                            <span style={rowLabel}>{t('magazine.location.phone', { defaultValue: '電話' })}</span>
+                            <a href={`tel:${location.phone.replace(/\s/g, '')}`} className="mw-loc-link" style={{ ...rowValue, textDecoration: 'none', fontVariantNumeric: 'tabular-nums' }}>
                                 {location.phone}
                             </a>
                         </div>
                     )}
                     {location.website && (
-                        <div className="grid grid-cols-[44px_1fr] items-center gap-2">
-                            <span className="text-[12.5px] font-bold text-slate-500 dark:text-slate-400">
-                                {t('magazine.location.website', { defaultValue: 'ホーム' })}
-                            </span>
+                        <div style={{ ...row, alignItems: 'center' }}>
+                            <span style={rowLabel}>{t('magazine.location.website', { defaultValue: 'ホーム' })}</span>
                             <a
                                 href={location.website}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="text-[13.5px] font-bold text-[color:var(--seed-scale-color-carrot-700)] hover:underline truncate"
+                                className="mw-loc-under"
+                                style={{ fontSize: 13.5, fontWeight: 700, color: C.mint700, textDecoration: 'none', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
                             >
                                 {location.website.replace(/^https?:\/\//, '').replace(/\/$/, '')}
                             </a>
@@ -188,94 +180,60 @@ export const LocationCard: React.FC<LocationCardProps> = ({ location }) => {
             )}
 
             {/* Action buttons */}
-            <div className="mt-3 grid grid-cols-2 gap-2">
-                <button
-                    type="button"
+            <div style={{ marginTop: 12, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+                <BoxButton
+                    variant="outlined"
+                    size="large"
                     onClick={handleCopyAddress}
                     disabled={!location.address && !location.name}
-                    className="inline-flex items-center justify-center gap-1.5 h-12 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 font-bold text-[14px] hover:bg-slate-50 dark:hover:bg-slate-700 active:scale-[0.98] transition-all disabled:opacity-50"
+                    prefix={<SIcon d={copied ? SI.check : SI.copy} size={18} width={1.8} />}
                 >
-                    <span className="material-symbols-outlined text-[18px]">
-                        {copied ? 'check' : 'content_copy'}
-                    </span>
                     {copied
                         ? t('magazine.location.copied', { defaultValue: 'コピー済み' })
                         : t('magazine.location.copy_address', { defaultValue: '住所をコピー' })}
-                </button>
-                <a
+                </BoxButton>
+                <BoxButtonLink
                     href={directionsUrl}
                     target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-1.5 h-12 rounded-lg bg-[color:var(--seed-semantic-color-primary)] text-[color:var(--seed-semantic-color-on-primary)] font-bold text-[14px] hover:bg-[color:var(--seed-semantic-color-primary-hover)] active:scale-[0.98] transition-all"
+                    size="large"
+                    prefix={<SIcon d={SI.navigate} size={18} width={1.8} />}
                 >
-                    <span
-                        className="material-symbols-outlined text-[18px]"
-                        style={{ fontVariationSettings: "'FILL' 1" }}
-                    >
-                        directions
-                    </span>
                     {t('magazine.location.directions', { defaultValue: '経路を見る' })}
-                </a>
+                </BoxButtonLink>
             </div>
 
             {/* Hours (collapsible, today's hours always visible as preview) */}
             {hoursRows.length > 0 && (
-                <div className="mt-5 border-t border-slate-200 dark:border-slate-700 pt-4">
+                <div style={{ marginTop: 20, borderTop: `1px solid ${C.gray200}`, paddingTop: 16 }}>
                     <button
                         type="button"
                         onClick={() => setHoursOpen(!hoursOpen)}
-                        className="w-full flex items-center justify-between text-left"
                         aria-expanded={hoursOpen}
+                        style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', textAlign: 'left', border: 'none', background: 'transparent', padding: 0, cursor: 'pointer', fontFamily: 'inherit' }}
                     >
-                        <h4 className="text-[15px] font-bold text-slate-900 dark:text-white">
+                        <h4 style={{ margin: 0, fontSize: 15, fontWeight: 700, color: C.gray900 }}>
                             {t('magazine.location.hours_title', { defaultValue: '営業時間 · 休業日' })}
                         </h4>
-                        <span
-                            className={`material-symbols-outlined text-[22px] text-slate-500 transition-transform duration-200 ${
-                                hoursOpen ? 'rotate-180' : ''
-                            }`}
-                        >
-                            expand_more
-                        </span>
+                        <SIcon d={SI.chevronDown} size={20} width={1.8} style={{ color: C.gray500, transition: 'transform .2s', transform: hoursOpen ? 'rotate(180deg)' : 'none' }} />
                     </button>
 
                     {/* Today's hours preview (always visible) */}
                     {todayRow && (
-                        <div className="mt-2.5 flex items-center gap-2 text-[14px]">
-                            <span className="text-[color:var(--seed-scale-color-carrot-700)] font-bold">
-                                {t('magazine.location.today', { defaultValue: '本日' })}
-                            </span>
-                            <span className="text-slate-700 dark:text-slate-300 tabular-nums">
-                                {todayRow.value}
-                            </span>
+                        <div style={{ marginTop: 10, display: 'flex', alignItems: 'center', gap: 8, fontSize: 14 }}>
+                            <span style={{ color: C.mint700, fontWeight: 700 }}>{t('magazine.location.today', { defaultValue: '本日' })}</span>
+                            <span style={{ color: C.gray700, fontVariantNumeric: 'tabular-nums' }}>{todayRow.value}</span>
                         </div>
                     )}
 
                     {/* Full week list when expanded */}
                     {hoursOpen && (
-                        <div className="mt-3 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-[13.5px]">
-                            {hoursRows.map((row, i) => {
+                        <div style={{ marginTop: 12, display: 'grid', gridTemplateColumns: 'auto 1fr', columnGap: 24, rowGap: 8, fontSize: 13.5, fontVariantNumeric: 'tabular-nums' }}>
+                            {hoursRows.map((r, i) => {
                                 const isToday = i === todayIdx;
                                 return (
                                     <React.Fragment key={i}>
-                                        <div
-                                            className={`tabular-nums ${
-                                                isToday
-                                                    ? 'text-[color:var(--seed-scale-color-carrot-700)] font-bold'
-                                                    : 'text-slate-500 dark:text-slate-400'
-                                            }`}
-                                        >
-                                            {row.label}
-                                        </div>
-                                        <div
-                                            className={`tabular-nums ${
-                                                isToday
-                                                    ? 'text-slate-900 dark:text-white font-bold'
-                                                    : 'text-slate-700 dark:text-slate-300'
-                                            }`}
-                                        >
-                                            {row.value}
-                                        </div>
+                                        <div style={{ color: isToday ? C.mint700 : C.gray500, fontWeight: isToday ? 700 : 400 }}>{r.label}</div>
+                                        <div style={{ color: isToday ? C.gray900 : C.gray700, fontWeight: isToday ? 700 : 400 }}>{r.value}</div>
                                     </React.Fragment>
                                 );
                             })}
@@ -290,10 +248,11 @@ export const LocationCard: React.FC<LocationCardProps> = ({ location }) => {
                     href={placeViewUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-3 inline-flex items-center gap-1 text-[12.5px] font-bold text-[color:var(--seed-scale-color-carrot-700)] hover:underline"
+                    className="mw-loc-under"
+                    style={{ marginTop: 12, display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 12.5, fontWeight: 700, color: C.mint700, textDecoration: 'none' }}
                 >
                     {t('magazine.location.open_in_maps', { defaultValue: 'Google マップで開く' })}
-                    <span className="material-symbols-outlined text-[14px]">open_in_new</span>
+                    <SIcon d={SI.external} size={14} width={1.8} />
                 </a>
             )}
         </section>
