@@ -6,7 +6,15 @@ export interface ChatRoomRow {
     last_message?: string;
     last_message_at?: string;
     updated_at?: string;
+    /** Added by the server for the viewer: the other person and the post that links the two. */
+    partner_id?: string;
+    partner_name?: string;
+    mate_id?: string;
+    mate_title?: string;
 }
+
+/** The other person's name, or a neutral label when the post no longer tells it. */
+export const partnerLabel = (name?: string) => (name || '').trim() || '旅仲間';
 
 /** Messages as `/api/messages` returns them. */
 export interface ChatMessageRow {

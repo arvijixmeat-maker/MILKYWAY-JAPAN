@@ -5,6 +5,8 @@ import { BoxButton, SEED, TextButton } from '../../design-system';
 import { MW_STICKY_TOP, cleanTitle, isUsableImage } from '../desktop-primitives/mwTokens';
 import { DETAIL_STATUS_PILL, PANEL_BG } from '../mates-mobile/matesMobileTheme';
 import { JoinRequesterList } from './JoinRequesterList';
+import { HostMessageButton } from './MateMessageButton';
+import { useStartChat } from '../chat-seed/useStartChat';
 import { joinNote, type JoinRequestState } from './joinRequest';
 import { AGE_LABEL, GENDER_LABEL, STATUS_LABEL, hideBroken, matePhoto, seatText, timeAgo, toMatePost, useMatePosts, type ApiMatePost } from './matesData';
 import { HostAvatar } from './TravelMatesDesktop';
@@ -50,6 +52,7 @@ export function TravelMateDetailDesktop({ post, comments, userId, userName, isOw
     const navigate = useNavigate();
     const { pick } = useSpotImages();
     const { data: all = [] } = useMatePosts();
+    const chat = useStartChat();
     const p = useMemo(() => toMatePost(post), [post]);
     const [draft, setDraft] = useState('');
     const [posting, setPosting] = useState(false);
@@ -296,7 +299,8 @@ export function TravelMateDetailDesktop({ post, comments, userId, userName, isOw
                                 {userId ? '参加リクエストを送る' : 'ログインして参加を希望する'}
                             </BoxButton>
                         )}
-                        {join.requesters && <JoinRequesterList count={join.count} requesters={join.requesters} />}
+                        {!isOwner && !!userId && join.mine && !!p.userId && <HostMessageButton busy={!!chat.busy} onClick={() => chat.start(p.userId, p.id)} />}
+                        {join.requesters && <JoinRequesterList count={join.count} requesters={join.requesters} onMessage={isOwner ? (r) => chat.start(r.id, p.id) : undefined} busyId={chat.busy} />}
                         <button
                             type="button"
                             onClick={() => window.openChannelTalk?.()}

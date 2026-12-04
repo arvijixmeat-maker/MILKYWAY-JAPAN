@@ -1,5 +1,6 @@
 import { Hono } from 'hono';
 import { requireAuth } from '../lib/userAuth';
+import { chatLinks, findChatLink, linkMap, type ChatLink } from '../lib/chatLinks';
 
 type Bindings = {
     DB: D1Database;
@@ -11,6 +12,21 @@ const chats = new Hono<{ Bindings: Bindings; Variables: { user: any } }>();
 chats.use('*', requireAuth);
 
 const isParticipant = (room: any, userId: string) => room.user1_id === userId || room.user2_id === userId;
+
+/** Partner name and the post the two are linked by, as the viewer may see them. */
+type RoomRow = Record<string, unknown> & { user1_id: string; user2_id: string };
+const withPartner = (room: RoomRow, viewerId: string, links: Map<string, ChatLink>) => {
+    if (!isParticipant(room, viewerId)) return room;
+    const partnerId = room.user1_id === viewerId ? room.user2_id : room.user1_id;
+    const link = links.get(partnerId);
+    return {
+        ...room,
+        partner_id: partnerId,
+        partner_name: link?.partner_name || '',
+        mate_id: link?.mate_id || '',
+        mate_title: link?.mate_title || '',
+    };
+};
 
 // Create chats table if it doesn't exist
 const ensureTable = async (db: D1Database) => {
@@ -54,9 +70,23 @@ chats.get('/', async (c) => {
              ORDER BY last_message_at DESC`
         ).bind(userId, userId).all();
 
-        return c.json(results || []);
+        const links = linkMap(await chatLinks(db, userId));
+        return c.json(((results || []) as RoomRow[]).map((room) => withPartner(room, userId, links)));
     } catch (error) {
         console.error('Error fetching chat rooms:', error);
+        return c.json([]);
+    }
+});
+
+// People the signed-in user may start a chat with: hosts of posts they asked to join,
+// and members who asked to join their posts. Registered before '/:id'.
+chats.get('/partners', async (c) => {
+    const db = c.env.DB;
+    const user = c.get('user');
+    try {
+        return c.json(await chatLinks(db, user.id));
+    } catch (error) {
+        console.error('Error fetching chat partners:', error);
         return c.json([]);
     }
 });
@@ -68,7 +98,7 @@ chats.get('/:id', async (c) => {
     const id = c.req.param('id');
 
     try {
-        const room = await db.prepare('SELECT * FROM chat_rooms WHERE id = ?').bind(id).first();
+        const room = await db.prepare('SELECT * FROM chat_rooms WHERE id = ?').bind(id).first<RoomRow>();
         if (!room) {
             return c.json({ error: 'Room not found' }, 404);
         }
@@ -76,7 +106,8 @@ chats.get('/:id', async (c) => {
         if (user.role !== 'admin' && !isParticipant(room, user.id)) {
             return c.json({ error: 'Forbidden' }, 403);
         }
-        return c.json(room);
+        const links = isParticipant(room, user.id) ? linkMap(await chatLinks(db, user.id)) : new Map<string, ChatLink>();
+        return c.json(withPartner(room, user.id, links));
     } catch (error) {
         console.error('Error fetching chat room:', error);
         return c.json({ error: 'Failed to fetch room' }, 500);
@@ -90,22 +121,31 @@ chats.post('/', async (c) => {
 
     try {
         const body = await c.req.json();
-        const { partner_id } = body;
+        const partner_id = typeof body?.partner_id === 'string' ? body.partner_id : '';
+        const mate_id = typeof body?.mate_id === 'string' ? body.mate_id : undefined;
         // The room is always opened by the signed-in user, whatever the body says.
-        const user_id = c.get('user').id;
+        const user = c.get('user');
+        const user_id = user.id;
 
         if (!partner_id || partner_id === user_id) {
             return c.json({ error: 'partner_id is required' }, 400);
         }
 
+        // Members may only message the host of a post they asked to join, or someone who asked to join theirs.
+        if (user.role !== 'admin' && !(await findChatLink(db, user_id, partner_id, mate_id))) {
+            return c.json({ error: '参加リクエストでつながった方とのみメッセージを始められます。' }, 403);
+        }
+
+        const links = linkMap(await chatLinks(db, user_id));
+
         // Check if room already exists between these two users
         const existingRoom = await db.prepare(
             `SELECT * FROM chat_rooms 
              WHERE (user1_id = ? AND user2_id = ?) OR (user1_id = ? AND user2_id = ?)`
-        ).bind(user_id, partner_id, partner_id, user_id).first();
+        ).bind(user_id, partner_id, partner_id, user_id).first<RoomRow>();
 
         if (existingRoom) {
-            return c.json(existingRoom);
+            return c.json(withPartner(existingRoom, user_id, links));
         }
 
         // Create new room
@@ -114,8 +154,8 @@ chats.post('/', async (c) => {
             `INSERT INTO chat_rooms (id, user1_id, user2_id) VALUES (?, ?, ?)`
         ).bind(id, user_id, partner_id).run();
 
-        const newRoom = await db.prepare('SELECT * FROM chat_rooms WHERE id = ?').bind(id).first();
-        return c.json(newRoom);
+        const newRoom = await db.prepare('SELECT * FROM chat_rooms WHERE id = ?').bind(id).first<RoomRow>();
+        return c.json(newRoom ? withPartner(newRoom, user_id, links) : null);
     } catch (error) {
         console.error('Error creating chat room:', error);
         return c.json({ error: 'Failed to create chat room' }, 500);

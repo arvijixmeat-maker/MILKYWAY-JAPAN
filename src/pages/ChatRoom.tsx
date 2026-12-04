@@ -1,9 +1,11 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
 import { api } from '../lib/api';
 import { useUser } from '../contexts/UserContext';
 import { ChatEmpty, ChatFrame } from '../components/chat-seed/chatParts';
-import { CHAT_ICON, SEND_ICON, chatStamp, type ChatMessageRow } from '../components/chat-seed/chatUtils';
+import { CHAT_ICON, SEND_ICON, chatStamp, partnerLabel, type ChatMessageRow, type ChatRoomRow } from '../components/chat-seed/chatUtils';
+import { cleanTitle } from '../components/desktop-primitives/mwTokens';
 import { SIcon } from '../components/common-shell/ShellIcons';
 import { SEED, Spinner } from '../design-system';
 import { useIsDesktop } from '../hooks/useIsDesktop';
@@ -18,6 +20,14 @@ export const ChatRoom: React.FC = () => {
     const [newMessage, setNewMessage] = useState('');
     const [sending, setSending] = useState(false);
     const messagesEndRef = useRef<HTMLDivElement>(null);
+
+    // The other person's name and the post that links the two (added by the server).
+    const { data: room, isError: roomMissing, isLoading: roomLoading } = useQuery<ChatRoomRow>({
+        queryKey: ['chatRoom', roomId, user?.id],
+        enabled: !!user && !!roomId,
+        retry: false,
+        queryFn: () => api.chats.get(roomId as string),
+    });
 
     useEffect(() => {
         if (userLoading || !roomId || !user) return;
@@ -68,7 +78,7 @@ export const ChatRoom: React.FC = () => {
     };
 
     const canSend = !!newMessage.trim() && !sending;
-    const inputBar = user ? (
+    const inputBar = user && !roomMissing ? (
         <form
             onSubmit={handleSendMessage}
             style={{ position: 'sticky', bottom: 0, zIndex: 30, display: 'flex', alignItems: 'center', gap: 8, background: SEED.color.gray00, borderTop: `1px solid ${SEED.color.gray200}`, padding: isDesktop ? '12px 0 0' : '10px 16px calc(10px + env(safe-area-inset-bottom))' }}
@@ -79,6 +89,7 @@ export const ChatRoom: React.FC = () => {
                 onChange={(e) => setNewMessage(e.target.value)}
                 placeholder="メッセージを入力"
                 aria-label="メッセージ"
+                maxLength={2000}
                 style={{ flex: 1, minWidth: 0, height: 44, padding: '0 16px', borderRadius: 999, border: `1px solid ${SEED.color.gray300}`, background: SEED.color.gray50, fontFamily: 'inherit', fontSize: 16, color: SEED.color.gray900, outline: 'none' }}
             />
             <button
@@ -93,7 +104,7 @@ export const ChatRoom: React.FC = () => {
     ) : undefined;
 
     let body: React.ReactNode;
-    if (userLoading || (user && loading)) {
+    if (userLoading || (user && (loading || roomLoading))) {
         body = <div style={{ display: 'flex', justifyContent: 'center', padding: '64px 0' }}><Spinner /></div>;
     } else if (!user) {
         body = (
@@ -102,6 +113,15 @@ export const ChatRoom: React.FC = () => {
                 title="ログインが必要です"
                 text="メッセージを見るにはログインしてください。"
                 action={{ label: 'ログインする', onClick: () => navigate('/login', { state: { from: `/chats/${roomId}` } }) }}
+            />
+        );
+    } else if (roomMissing) {
+        body = (
+            <ChatEmpty
+                icon={CHAT_ICON}
+                title="このメッセージは表示できません"
+                text="メッセージが削除されたか、表示する権限がありません。"
+                action={{ label: 'メッセージ一覧へ', onClick: () => navigate('/chats') }}
             />
         );
     } else if (messages.length === 0) {
@@ -132,8 +152,21 @@ export const ChatRoom: React.FC = () => {
         );
     }
 
+    const postLink = room?.mate_id && !roomMissing ? (
+        <a
+            href={`/travel-mates/${room.mate_id}`}
+            onClick={(e) => { e.preventDefault(); navigate(`/travel-mates/${room.mate_id}`); }}
+            style={{ display: 'flex', alignItems: 'center', gap: 6, margin: isDesktop ? '0 0 8px' : '12px 16px 0', padding: '10px 14px', borderRadius: 8, background: SEED.color.gray50, fontSize: 13, color: SEED.color.gray700, textDecoration: 'none' }}
+        >
+            <span style={{ flexShrink: 0, fontWeight: 700, color: SEED.color.mint700 }}>募集</span>
+            <span style={{ flex: 1, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{cleanTitle(room.mate_title || '') || '旅仲間募集'}</span>
+            <span aria-hidden="true" style={{ flexShrink: 0, color: SEED.color.gray500 }}>›</span>
+        </a>
+    ) : null;
+
     return (
-        <ChatFrame title="メッセージ" onBack={() => navigate('/chats')} bottomBar={inputBar}>
+        <ChatFrame title={room && !roomMissing ? partnerLabel(room.partner_name) : 'メッセージ'} onBack={() => navigate('/chats')} bottomBar={inputBar}>
+            {postLink}
             {body}
         </ChatFrame>
     );
