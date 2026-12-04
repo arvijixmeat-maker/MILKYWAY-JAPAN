@@ -213,7 +213,7 @@ export const TouristSpotPickerModal: React.FC<TouristSpotPickerModalProps> = ({
                                                 {(s.images || []).length}장
                                             </td>
                                             <td className="px-4 py-3 text-right">
-                                                <span className="inline-block px-3 py-1 rounded bg-[var(--mw-primary)] text-[color:var(--mw-accent)] text-xs font-bold">
+                                                <span className="inline-block px-3 py-1 rounded bg-[var(--mw-primary)] text-[color:var(--mw-on-primary)] text-xs font-bold">
                                                     선택
                                                 </span>
                                             </td>

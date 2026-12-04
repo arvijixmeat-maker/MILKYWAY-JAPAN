@@ -85,7 +85,7 @@ body {
     width: 100%;
     min-height: 100dvh;
     position: relative;
-    font-family: "Pretendard", -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+    font-family: var(--font-sans);
 }
 
 /* Standalone printable documents must not inherit the 480px mobile frame. */
@@ -112,7 +112,7 @@ body {
 .admin-app-wrapper button,
 .admin-app-wrapper select,
 .admin-app-wrapper textarea {
-    font-family: "Pretendard", -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif !important;
+    font-family: var(--font-sans) !important;
 }
 
 .magazine-card {

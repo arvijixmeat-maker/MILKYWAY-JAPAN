@@ -119,7 +119,7 @@ export const TourFAQEditor: React.FC = () => {
                         type="button"
                         onClick={handleSave}
                         disabled={saving}
-                        className="px-4 py-2 text-sm font-bold bg-[var(--mw-primary)] hover:bg-[var(--mw-primary-hover)] disabled:opacity-50 text-[color:var(--mw-accent)] rounded-lg transition-colors"
+                        className="px-4 py-2 text-sm font-bold bg-[var(--mw-primary)] hover:bg-[var(--mw-primary-hover)] disabled:opacity-50 text-[color:var(--mw-on-primary)] rounded-lg transition-colors"
                     >
                         {saving ? '저장 중...' : '전체 저장'}
                     </button>

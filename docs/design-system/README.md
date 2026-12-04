@@ -18,7 +18,7 @@
 적용 범위:
 
 - **고객 화면** — 이 문서.
-- **관리자 화면** — 별도 시스템. `styles/admin-console.css` 의 `--mw-*` 토큰과 `components/admin/ui/` (CLAUDE.md 9.6 「관리자 콘솔 리디자인」).
+- **관리자 화면** — 2026-12-04 부터 같은 Seed 값. `styles/admin-console.css` 맨 위 `--mw-*` 토큰이 Seed 변수를 가리키고(값을 따로 적지 않음), 부품은 `components/admin/ui/`(CSS 클래스). 라운드 8 · 입력 6 · 굵기 400/700 · 카드 그림자 없음 · 호버는 hover 기기만은 고객 화면과 같음. 다른 점: 글자는 한국어, 아이콘은 lucide-react, 선택된 칩 · 탭 · 확정 표시는 gray900(`--mw-accent`). 진행 기록은 CLAUDE.md 9.8.
 - **견적서 · 확정일정표 · 계약서 등 문서** — 각자 스타일(Noto Sans JP 를 스스로 불러옴). 인쇄물이라 그대로 둠.
 - **관리자가 만든 저장 데이터의 색**(상품 디자인 블록, 카테고리 랜딩 색, 매거진 본문 삽입 블록) — 저장 값이므로 바꾸지 않음.
 
@@ -119,7 +119,7 @@ import { BoxButton, SEED } from '../../design-system';
 1. **고객 화면 새 코드 — 인라인 SVG 선 아이콘**: `common-shell/ShellIcons` 의 `SIcon` + 경로 모음 `SI`(`common-shell/seed.ts`), 휴대폰은 `mobile/mobileUi` 의 `Ico` + `D`(`mobileTheme.ts`). 24 격자, 선 굵기 1.6〜1.8, 색은 `currentColor`.
 2. **Material Symbols Outlined** — 옛 화면 · 문서 화면에 남아 있음. 서브셋 폰트라 새 이름을 쓰면 `index.html` 두 곳의 `icon_names` 에 등록해야 함(CLAUDE.md 6.5, `npm run check:icons`). 색은 `text-…` 클래스나 인라인 `color` 가 먹지만, **크기는 24px 고정**이라 바꾸려면 인라인 `fontSize`.
 3. **퀵 메뉴 3D 아이콘** — `src/assets/mobile/quick-menu/*.svg`, 홈 퀵 메뉴 칸 전용.
-4. 관리자 화면은 lucide-react(굵기 1.5).
+4. 관리자 화면은 lucide-react(굵기 1.5) — 색은 Seed 토큰(`--mw-*`)을 따름.
 
 아이콘 검사는 따옴표 문자열을 아이콘 이름으로 오인합니다 — `'book'` · `'square'` · `'circle'` · `'host'` 처럼 Material 이름과 같은 따옴표 값을 코드에 쓰지 마세요.
 

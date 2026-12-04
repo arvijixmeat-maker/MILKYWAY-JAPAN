@@ -13,5 +13,5 @@ user-invocable: true
 - **버튼 · 입력 · 칩 · 안내 상자 · 시트는 디자인 시스템 컴포넌트**(BoxButton · TextField · ChipToggleButton · Callout · BottomSheet …). hex 대신 `SEED.color.*`.
 - **호버는 `@media (hover: hover)` 안에서만**, JS 호버 금지.
 - **카피는 일본어 정중체**, 브랜드 1인칭(私たち) 없음, 이모지 없음, **한국어 글자 노출 금지**, 가격 `¥NNN,NNN〜`.
-- 관리자 화면(`admin-console.css` 의 `--mw-*`)과 문서 화면(견적서 · 계약서)은 각자 시스템 — 이 규칙을 덮어쓰지 않음.
+- 관리자 화면도 같은 Seed 값(`admin-console.css` 의 `--mw-*` 가 Seed 변수를 가리킴, 글자는 한국어 · 아이콘 lucide). 문서 화면(견적서 · 계약서)만 각자 시스템 — 이 규칙을 덮어쓰지 않음.
 - 옛 teal `#0f766e` 가이드는 폐기됨.
