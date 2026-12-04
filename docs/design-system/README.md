@@ -1,238 +1,145 @@
-# Milkyway Japan — Design System
+# Milkyway Japan — 디자인 시스템 (Seed · 민트)
 
-**Milkyway Japan / モンゴリア銀河系 / Mongolia Milky Way** is a Mongolia-based travel agency specializing in **Mongolia tours for Japanese-speaking travelers**. The product is a mobile-first, Japanese-language booking platform at [mongolryokou.com](https://mongolryokou.com/) that sells guided tours (horseback riding, Gobi Desert, Terelj National Park, Lake Khuvsgul, stargazing, ger-stays), lets customers request custom quotes, find travel companions ("同行者募集"), and read reviews.
+고객 화면(일본어)을 만들거나 고칠 때 따르는 기준입니다. 2026-12-03 오너가 고른 Claude 아티팩트 「Seed Design System」(당근 Seed 를 Milky Way 민트로 바꾼 것)을 코드로 옮긴 것이며, 2026-12-04 까지 모든 고객 화면을 이 시스템으로 옮겼습니다(이전 이력은 CLAUDE.md 9.7).
 
-Primary audience: Japanese outbound travelers planning a Mongolia trip, booking from their phone. The vibe is **reassuring, warm, practical** — the brand leans on one big promise: **日本語完全対応** (full Japanese-language support) + 現地旅行社 (local agency). The visual tone is clean Japanese e-commerce (Toss / Hotel-style card systems) grounded in authentic real-photography of steppe / desert / horseback imagery — not illustrated, not gradient-soaked.
+> 예전 teal `#0f766e` 가이드(Noto Sans JP · `rounded-xl` · `shadow-toss` · 480px 모바일 틀)는 **폐기**되었습니다. 그 값을 다시 쓰지 마세요.
 
-## Sources
+## 1. 어디에 무엇이 있나
 
-This system was built by reading the production React/Vite/Tailwind codebase:
+| 무엇 | 위치 |
+|---|---|
+| 토큰(색 · 글꼴 · 라운드 · 모션) | `src/design-system/tokens/*.css` — hex 값은 여기에만 |
+| 토큰 진입점 · 오너 결정 덮어쓰기 | `src/design-system/seed.css` (`main.tsx` 에서 한 번 import) |
+| 인라인 스타일용 토큰 | `SEED` (`src/design-system/tokens.ts`) — 값은 모두 CSS 변수 |
+| 컴포넌트 | `src/design-system/index.ts` 에서 import |
+| 상태 스타일(호버 · 눌림 · 포커스 · 비활성) | `src/design-system/components.css` (`sd-` 접두사) |
+| 확인 화면 | `/dev/design-system` (`pages/DesignSystemPreview.tsx`, noindex · 링크 없음) |
 
-- **GitHub repo:** [`arvijixmeat-maker/MILKYWAY-JAPAN`](https://github.com/arvijixmeat-maker/MILKYWAY-JAPAN) (default branch `main`)
-- **Live site:** https://mongolryokou.com/
-- **Stack:** React 19 + Vite + Tailwind CSS 3 + React Router + i18next (ja/ko) + Cloudflare Workers. Icons via Google Material Symbols Outlined. Fonts: Noto Sans JP (primary), FlightSans + Pretendard (fallbacks in-repo).
-- **Key files we read:** `tailwind.config.js`, `src/index.css`, `src/App.tsx`, `src/components/home/*`, `src/components/layout/*`, `src/components/product/ProductCard.tsx`, `src/pages/Home.tsx`, `src/pages/Login.tsx`, `src/pages/MyPage.tsx`, `src/locales/ja.json`.
+적용 범위:
 
-## Products / surfaces represented
+- **고객 화면** — 이 문서.
+- **관리자 화면** — 별도 시스템. `styles/admin-console.css` 의 `--mw-*` 토큰과 `components/admin/ui/` (CLAUDE.md 9.6 「관리자 콘솔 리디자인」).
+- **견적서 · 확정일정표 · 계약서 등 문서** — 각자 스타일(Noto Sans JP 를 스스로 불러옴). 인쇄물이라 그대로 둠.
+- **관리자가 만든 저장 데이터의 색**(상품 디자인 블록, 카테고리 랜딩 색, 매거진 본문 삽입 블록) — 저장 값이므로 바꾸지 않음.
 
-The codebase ships **two product surfaces** — we reproduce the customer surface:
+## 2. 색
 
-1. **Customer mobile web app** (`/` and public routes) — a mobile-width (max 480px) PWA-like shell with a sticky header, dropdown menu, home feed (hero carousel, quick-links, theme tabs, promo banner, category rows, magazine, reviews) and a bottom nav (Home / Products / Travel Mates / Reviews / My Page). **This is the UI kit we reproduce.**
-2. **Admin dashboard** (`/admin/*`) — full-width desktop CRUD for products/quotes/reservations/banners/etc. Noted but not reproduced; visually plainer.
+**primary 하나 — 민트 `#36D1A7`.** 나머지는 회색. Seed 의 「carrot」 스케일이 우리 민트입니다.
 
-## Index — files in this system
+| 토큰 | 값 | 쓰는 곳 |
+|---|---|---|
+| `SEED.color.primary` (carrot-400) | `#36D1A7` | 주 버튼 · 선택 표시 · 진행 바 · 민트 배지 |
+| `SEED.color.onPrimary` (carrot-950) | `#032B25` | **민트 채우기 위 글씨 · 아이콘** (대비 약 8:1) |
+| `SEED.color.mint50` | `#ECFDF7` | 옅은 민트 상자(견적 안내 카드 등) |
+| `SEED.color.mint100` / `mint200` | `#D2F9E9` / `#A8F2D7` | 옅은 배지 바탕 · 테두리 |
+| `SEED.color.mint600` | `#079475` | 필수 표시 `*` 등 작은 강조 |
+| `SEED.color.mint700` | `#067661` | **흰 바탕 위 민트 글씨**(영문 소제목 · 링크 · 숫자) |
+| `SEED.color.mint800` | `#075E4E` | 진한 민트 판(그라데이션 대신 쓰는 단색 띠) |
+| `SEED.color.gray00`〜`gray900` | `#ffffff`〜`#212124` | 바탕 · 테두리 · 글씨. 본문 gray900, 보조 gray600, 테두리 gray200, 옅은 바탕 gray50 |
+| `SEED.color.danger` | red-600 | 오류 · 삭제 · 찜 하트 |
+| `SEED.color.warning` (yellow-400) | `#FFB81F` | 「残りわずか」 등 주의 — 시안의 청록 대신 **앰버**(오너 결정) |
 
-- [`README.md`](README.md) — this file. Read the **Content Fundamentals**, **Visual Foundations**, and **Iconography** sections before designing.
-- [`colors_and_type.css`](colors_and_type.css) — all CSS custom properties for color, type, shadow, radius, spacing tokens. Import this at the top of any HTML file you create.
-- [`SKILL.md`](SKILL.md) — entry point if used as a Claude Agent Skill.
-- [`fonts/`](fonts/) — in-repo webfonts: FlightSans (Regular/Bold/Title), Pretendard (Regular/Medium/Bold). **Noto Sans JP is the primary type face and is loaded from Google Fonts.**
-- [`assets/`](assets/) — logos, favicons, hero photography, icon set.
-  - `logo_square.png` — primary brand mark (teal hand-drawn Korean 몽골리아 은하수 여행 brush + crescent + star)
-  - `logo_horizontal.png` — horizontal lockup with Japanese tagline
-  - `logo_white_full.png` — white version (nearly invisible on light bg; use on photography)
-  - `favicon.png`
-  - `bg_steppe.jpg`, `bg_horse.jpg`, `bg_ger.jpg`, `bg_desert.jpg` — login / hero background photography (real, warm, saturated)
-  - `icons/` — 3D iconography set (plasticine Blender-style) used for Quick Links, My Page shortcuts
-  - `social_icons/` — flat brand icons (Instagram, Line, Kakao, Channel Talk, Facebook)
-- [`preview/`](preview/) — small HTML cards powering the Design System tab.
-- [`ui_kits/customer-web/`](ui_kits/customer-web/) — React recreation of the mobile customer app, with `index.html` as a click-through prototype.
+규칙:
 
----
+- **민트 채우기 위에는 흰 글씨 금지** — 항상 `onPrimary`(진한 초록). 흰 글씨는 대비 약 1.9:1.
+- 흰 바탕 위 민트 글씨는 `primary` 가 아니라 `mint700` (primary 는 글씨로 쓰기엔 옅음).
+- **그라데이션 금지.** 예전 남색→민트 그라데이션 판은 `mint800` 단색, 옅은 머리 띠는 `gray50` 단색. 장식용 빛 번짐 · 원도 넣지 않음.
+- 예외: 사진 위 글씨를 위한 **보호 그라데이션**(검정 계열, 아래에서 위로)은 유지.
+- 예외: LINE 버튼의 LINE 초록 `#06C755`, Google 로그인 버튼 로고 색 — 다른 회사 브랜드 색.
+- 다크 모드는 없음(토큰 파일에 다크 값이 있지만 켜지 않음).
 
-## Content Fundamentals
+## 3. 글꼴
 
-**Language.** Primary is **Japanese (ja)**. Korean (ko) exists as a secondary locale. Copy is written **directly in Japanese** — never translated from English with English rhythm. The `locales/ja.json` is the source of truth.
+- **한 글꼴: Pretendard JP** (`SEED.font` = `--seed-font-family`). 사이트 `body` · Tailwind `font-sans` 도 같은 순서.
+- **굵기는 400 · 700 두 개만.** 500 · 600 · 800 쓰지 않음.
+- **Unbounded**(`MW_FONT_EN`, `desktop-primitives/mwTokens.ts`)는 로고 「Milkyway Japan」과 장식 글자(会社案内의 마퀴 단어 · 큰 번호, 기획전 카드의 art_text)에만. 영문 소제목(`CUSTOM TOUR`, `THIS TRIP` 등)은 Pretendard 700 + `mint700` + `letterSpacing 0.06em`.
+- 고객 화면에서 Noto Sans JP 를 지정하지 말 것(문서 화면만 예외).
 
-**Tone of voice.**
+## 4. 모양
 
-- **Polite, service-oriented, reassuring.** Heavy use of 丁寧語 (polite form): `〜します`, `〜ください`, `ご案内します`, `ご提案します`, `ご相談ください`. Never casual/plain form.
-- **Company-first, not "you vs me."** The brand is always referred to in third person as **Milkyway Japan** or **モンゴリア銀河系** (Mongolia Galaxy). When addressing the user, it's the implied honorific "お客様" — so UI copy says things like "人数の選択" ("Select number of guests") rather than "あなたの人数を選択". No first-person pronouns from the brand. No "we" or "私たち" in UI copy.
-- **Direct, numbered, benefit-led on the trust section.** `1. 日本語完全対応 / 2. 24時間サポート / 3. 日本人向けの食事対応 / 4. 安全第一の車両管理`. Short benefit title + 1 sentence of reassurance.
-- **Enthusiastic headlines with line breaks.** Hero titles use poetic two-line breaks: `地平線の果てで出会う\n太古の大自然、モンゴル` and `夜空を彩る\n降り注ぐ星空探検`. Keep them.
-- **Product titles are formulaic.** `[期間] 商品名` — `[3泊4日] ゴビ砂漠銀河ツアー` (duration in square brackets, then product name).
-- **Prices are yen, comma-grouped, with `〜` suffix.** `¥78,000〜` and `250,000円〜` are both used. Settle on `¥NNN,NNN〜` for card UI.
-- **Uppercase Latin tags for English badges.** `PREMIUM TRIP`, `NEW`, `HOT`, `GOBI ADVENTURE` — always on the banner tag chip (letter-spacing widened). Japanese tags (人気, おすすめ) are not cased specially.
+| 무엇 | 값 |
+|---|---|
+| 카드 · 상자 · 사진 · 히어로 라운드 | **8** |
+| 작은 썸네일 | 6 (최대 8) |
+| 알약(칩 · 배지 · 아바타) | 999 |
+| 카드 테두리 | `1px solid gray200` (또는 gray100) |
+| 카드 그림자 | **없음** |
+| 그림자를 남기는 곳 | 떠 있는 것만 — 검색 · 요금 팝오버, 사진 위 버튼(찜 등), 시트 · 대화상자 |
+| 이모지 | **없음** (헤딩 · 버튼 · 칩 모두). 저장된 값에 이모지가 있으면 화면에서만 뺌 |
 
-**Casing.**
+## 5. 컴포넌트
 
-- Japanese body: mixed kanji + hiragana + katakana as natural (`モンゴル旅行専門の現地旅行社`). No forced all-caps on Japanese.
-- Roman tag chips: ALL CAPS + `tracking-wider` / `letter-spacing: 0.08em`.
-- Company names use Roman form in footers and formal contexts: `Mongolia Milky Way (SUUN ZAM)`, `Hello Bolor`.
+`import { BoxButton, SEED, … } from '../../design-system';` — 새 고객 화면은 아래 컴포넌트로 만들고, 같은 역할의 버튼 · 입력창을 직접 그리지 않습니다. 제어/비제어 둘 다 됩니다.
 
-**I vs. you.** No first-person brand pronouns. User-facing actions are written as infinitive UI labels: `予約する` (Book), `相談する` (Consult), `すべて見る` (View All), `ログイン` (Login). Never `あなたの予約` — instead `MY予約` or `マイページ`.
+| 컴포넌트 | 쓰는 곳 |
+|---|---|
+| `BoxButton` | 주 버튼. size xsmall 32 · small 40 · medium 48 · large 56 · xlarge 64, 라운드 8, 700. variant `primary`(민트 + 진한 글씨) · `secondary` · `tertiary`(회색) · `outlined` · `ghost` · `danger`. `loading` 은 스피너 + 클릭 막기, `fullWidth`, `prefix`/`suffix` 아이콘. 기본 `type="button"` |
+| `BoxButtonLink` | BoxButton 모양의 `<a>` — PayPal · LINE · 메일 · 내부 링크(onClick 에서 navigate) |
+| `TextButton` | 글자 버튼(「すべて見る」 · 로그아웃 · 삭제(`variant="danger"`)) |
+| `ChipButton` | 누르면 동작하는 칩(「選び直す」 · 「絞り込み」 + `count`) |
+| `ChipToggleButton` | 켜고 끄는 칩(필터 · 탭 모양 칩). 선택 = gray900 채우기 |
+| `ChipRadioGroup` | 하나만 고르는 칩 묶음(문의 종류 · 지역 · 성별) |
+| `BoxToggleButton` · `Checkbox` · `RadioGroup` · `Switch` | 선택 입력. Checkbox shape `squared`/`circular`/`ghost`. Switch 의 role 은 `SWITCH_ROLE` 상수(아이콘 검사 때문) |
+| `RadioMark` | 카드 버튼 자체가 role=radio 일 때 넣는 장식용 원 |
+| `TextField` · `MultilineTextField` · `SelectBox` | 입력. `label` · `indicator`(필수 등) · `description` · `errorMessage` · `suffix` · `maxLength` + `showCounter`. `style` 은 바깥 틀에 붙음 |
+| `Callout` · `ActionableCallout` · `DismissableCallout` · `InlineAlert` | 안내 · 오류 상자(variant `normal` · `info` · `success` · `danger`) |
+| `Spinner` | 로딩(role=status, 기본 라벨 「読み込み中」) |
+| `SnackbarProvider` + `useSnackbar` · `Snackbar` | 짧은 알림 |
+| `AlertDialog` · `BottomSheet` · `ActionSheet` | 겹쳐 뜨는 창. body 포털 · 화면 고정 · Esc 닫기 · 스크롤 잠금 · `data-mw-overlay`(플로팅 LINE/채널톡 버튼을 숨김) |
+| `Tabs` · `Avatar` | 탭 · 프로필 원 |
+| `CloseGlyph` · `CheckGlyph` · `ChevronDownGlyph` · `ChevronRightGlyph` | 컴포넌트 안에서 쓰는 작은 SVG |
 
-**Emoji.** Used **sparingly and only in filter chips / style tags**, not in headings or marketing copy. Seen examples: `🏞️ ヒーリング / 📸 人生ショット / 💪 アクティビティ / 🍽️ グルメ / ⛺ キャンプ` in travel-mate filter chips, and `🔥` / `📚` / `💡` / `👀` in a handful of secondary headings. **Never** in hero titles, CTAs, or product names.
+기본 문구는 일본어입니다(「閉じる」「選択してください」「読み込み中」).
 
-**Vibe.** Safe, honest, homey. The brand does NOT lean on hype words ("amazing", "revolutionary"). It leans on practical reassurance ("日本語ガイド同行", "24時間サポート", "衛生管理を徹底") combined with awestruck descriptions of nature ("満天の星空", "太古の大自然", "地平線の果て"). Legal fine-print is thorough and present (travel-agency registration numbers, disclaimers about resale agent vs. direct seller).
+## 6. 스타일 쓰는 법
 
-**Examples from the codebase.**
+```tsx
+import { BoxButton, SEED } from '../../design-system';
 
-> モンゴルツアー・モンゴル旅行専門の現地旅行社 (hero H1)
-> 日本語完全対応 (trust badge 1)
-> 日本語堪能な専門ガイドが同行し、言葉の壁なく安心して楽しめます。 (trust copy)
-> 実際の旅行者のレビュー (section header)
-> あなただけの特別なプランをご提案します (banner)
-> 1分でリクエスト (CTA)
-> 地平線の果てで出会う太古の大自然、モンゴル (hero headline)
-
----
-
-## Visual Foundations
-
-### Color
-
-**One primary color, everywhere: teal.** The codebase hard-codes `--primary: #0f766e` (Tailwind teal-700) with a darker `--primary-dark: #115e59`. Teal is used for: logo, active nav, active tab chip, prices, "view all" links, CTA outlines, the loading spinner, focus rings, favorite/star fills, category tag chips. **There is no second accent color** — no "secondary brand." Everything else is neutral.
-
-Neutrals are **slate** (Tailwind's slate-50 → slate-900). Text uses `#191f28` (close to Toss's signature main text) and `#8b95a1` (muted). Surfaces are pure `#ffffff` on a `#f3f4f6` app background to produce the floating-app-on-desktop look (see `.mobile-app-wrapper`).
-
-Semantic colors are Tailwind defaults (yellow-400 for review stars, green-600 for success, red-500 for danger). The only "colorful" touch in the UI is the `#E8EFF5` soft-blue chip used for the footer's Line/Kakao/email contact buttons.
-
-### Type
-
-- **Primary:** Noto Sans JP (Google Fonts), weights 400/500/700. Loaded as `font-family: "Noto Sans JP", ...` on `body`.
-- **Fallbacks stack:** FlightSans (custom, in-repo), Pretendard (Korean fallback, in-repo), system fonts (`-apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic"`).
-- **Weights used:** 400 body, 500 meta, 700 headings + prices + CTAs. Weight 700 is the workhorse — most emphasis is weight-based, not color-based.
-- **Sizes (px at mobile):** banner title 24; section title 20; card title 15; body 14; meta 13; caption 12; tag/nano 10–11. Line-height tight (1.15–1.3) for headings; 1.5 body.
-- **Letter-spacing:** default, except uppercase roman tag chips which use `tracking-wider`.
-
-### Spacing
-
-- **Outer gutter:** 20px (`px-5`) on the mobile frame.
-- **Section vertical rhythm:** sections use `py-8` to `py-12` (32–48px) with `mb-6` (24px) between header and content.
-- **Card internal padding:** 12px (p-3) for product cards, 24px (p-6) for review cards.
-- **Grid gaps:** 12px in the 3-up quick-links grid; 20px horizontal between review cards in the scroll rail.
-
-### Backgrounds
-
-- **App frame:** `.mobile-app-wrapper` is `max-width: 480px`, `background: #ffffff`, centered with `box-shadow: 0 0 40px rgba(0,0,0,0.08)` on a `#f3f4f6` desktop page background. On mobile it fills the screen.
-- **Section backgrounds:** almost always pure white. Occasional `bg-slate-50` (`#f8fafc`) for footer and skeleton states. No gradients as section backgrounds. No repeating patterns. No illustrated decor.
-- **Banner/hero backgrounds:** always real photography filling a `rounded-3xl` (24px radius) container, with a protection gradient overlay `from-black/70 via-black/10 to-transparent` burning up from the bottom so white text is always legible.
-- **No textures, no grain, no brand pattern tile.**
-
-### Animation
-
-- **Duration:** 150–300ms for UI; 500ms for scroll-reveal fades.
-- **Easing:** default CSS `ease` for transitions; `cubic-bezier(0.16, 1, 0.3, 1)` for reveal (imported as `--ease-out`).
-- **No bounces, no springs, no scale-up on load.** Images use opacity fade-in on load (`opacity-0` → `opacity-100`).
-- **One named keyframe:** `scroll-vertical` for auto-scrolling testimonial columns. Everything else is transition-based.
-- **Hover / active effects are subtle:** `hover:-translate-y-1` on review cards; `active:scale-95` on product cards and icon buttons; `hover:scale-110` on social icons in footer.
-
-### Hover & press states
-
-- **Hover (desktop):** small shadow bump (`shadow-sm` → `shadow-lg`), a tiny `-translate-y-1` lift on review cards, opacity tweak (`hover:opacity-90`) on dark CTAs.
-- **Press (mobile):** `active:scale-95` (product cards, quick-link buttons) or `active:scale-[0.98]` (banners). No color change on press. No haptic styling.
-- **Active nav:** icon fills via `'FILL' 1` variable-font axis on Material Symbols + text color to `var(--primary)`. The inactive state uses `'FILL' 0` and `text-slate-400`.
-
-### Borders
-
-- **Card borders:** always `1px solid var(--border-subtle)` (`#f1f5f9`, slate-100). Soft, nearly invisible — the shadow does the heavy lifting.
-- **Divider lines:** `1px` slate-200 inside review cards ("product name" footer strip) and slate-100 in the footer address blocks.
-- **No outlines, no focus rings in the design** (accessibility improvement opportunity — flagged).
-
-### Shadows (elevation system)
-
-From lowest to highest:
-
-1. **Flat** — no shadow. Used inside mobile when bottom-nav is flush.
-2. **`shadow-toss`** `0 2px 8px 0 rgba(0,0,0,0.04)` — default card elevation.
-3. **`shadow-soft`** `0 4px 20px -2px rgba(0,0,0,0.05)` — home feed cards.
-4. **`shadow-review`** `0 4px 15px rgba(0,0,0,0.05)` — review cards.
-5. **`shadow-toss-hover`** `0 4px 16px 0 rgba(0,0,0,0.08)` — on hover.
-6. **`shadow-2xl shadow-slate-200`** — hero banner float (big soft colored shadow).
-7. **`shadow-frame`** `0 0 40px rgba(0,0,0,0.08)` — the desktop wrapper around the mobile frame.
-
-**Inner shadows are not used.** Protection gradients (`from-black/70 via-black/10 to-transparent`) are used **instead of solid capsule chips on photos** when text sits directly on imagery.
-
-### Layout rules
-
-- **Fixed max width 480px.** The site is mobile-first and does not have a desktop-specific layout — on desktop it remains a 480px column centered with a soft shadow.
-- **Sticky top Header (`sticky top-0 z-50`)** — 64px tall, white, thin bottom border.
-- **Fixed Bottom Nav (`fixed bottom-0`)** — 84px tall, 5 icons, flush white. Always visible on public routes (hidden on Admin).
-- **Horizontal scroll rails** for hero banners, review cards, tab chips, and theme tabs. `snap-x snap-mandatory` is used on hero and reviews.
-- **Content uses CSS `content-visibility: auto`** aggressively for performance.
-
-### Transparency & blur
-
-- **`backdrop-blur-[2px]` + `bg-black/20`** on the dropdown-menu scrim (very restrained blur).
-- **`backdrop-blur-sm`** on the favorite-button pill sitting on product images.
-- **No frosted-glass headers.** No hero blur. Blur is rare and deliberate.
-
-### Color vibe of imagery
-
-Saturated, warm, real. Every hero photo features **humans in the Mongolian landscape**: riders on horseback against a huge green steppe + dramatic sky, girls in front of rust-orange desert canyons, women in traditional Mongol silk costumes in front of temples. Skies are deep blue with big cumulus clouds; grass is electric green; deserts are sunset-orange. No B&W. No grain. No filter. Shot like a travel Instagram feed.
-
-### Corner radii
-
-- `rounded-xl` (12px) — product cards
-- `rounded-2xl` (16px) — review cards, dropdown menu
-- `rounded-3xl` (24px) — hero banners, category banners
-- `rounded-full` — chips, pills, avatars, CTAs in the footer
-- `rounded` (4px) — tiny uppercase Roman tag chips
-
-### What a card looks like
-
-Default card = white background + `rounded-xl` (12px) + `border border-slate-100` + `shadow-toss` (`0 2px 8px rgba(0,0,0,0.04)`). Image at top (aspect-square or fixed height), thin meta line under the image, bold title, bold teal price. Favorite heart sits `absolute top-2 right-2` inside a `rounded-full bg-black/20 backdrop-blur-sm` pill.
-
----
-
-## Iconography
-
-**The product uses three layered icon systems.** Follow this order when choosing an icon:
-
-### 1. Google Material Symbols Outlined (primary UI icons)
-
-Loaded via Google Fonts in `index.html` with `opsz,wght,FILL,GRAD@24,400,0,0`. Used everywhere for inline UI icons: nav, headers, chips, buttons (`home`, `inventory_2`, `group`, `rate_review`, `person`, `menu`, `chat_bubble`, `favorite`, `star`, `arrow_forward`, `grid_view`, `hiking`, `landscape`, `expand_more`). Active states toggle `'FILL' 1` via variable-font axes. Weight stays at 400.
-
-**Use this first.** It is the authoritative icon set.
-
-CDN load:
-
-```html
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=swap" />
+<section style={{ borderRadius: 8, border: `1px solid ${SEED.color.gray200}`, background: SEED.color.gray00, color: SEED.color.gray900 }}>
+    <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.06em', color: SEED.color.mint700 }}>CUSTOM TOUR</span>
+    <BoxButton size="large" fullWidth onClick={go}>お見積もり</BoxButton>
+</section>
 ```
 
-Then: `<span class="material-symbols-outlined">home</span>`.
+- 고객 화면은 인라인 `style` + `SEED` 가 기본. hex 를 직접 쓰지 말 것.
+- Tailwind 를 쓰는 옛 화면에서 Seed 색이 필요하면 `bg-[color:var(--seed-semantic-color-primary)]` 처럼 `color:` 힌트를 붙인 임의 값으로. Tailwind 의 브랜드 색 클래스(`bg-primary` 등)는 **없음**(2026-12-04 삭제).
+- **호버는 hover 가능한 기기만**: CSS 의 `@media (hover: hover)` 안에서. JS `onMouseEnter` 로 색을 바꾸지 않음(휴대폰에서 눌린 채 남음).
+- 포커스 링 · 눌림 · 비활성 모양은 컴포넌트에 들어 있음 — 컴포넌트를 쓰면 따로 만들 필요 없음.
 
-### 2. In-repo 3D plasticine icons (feature shortcuts)
+## 7. 레이아웃
 
-Big soft 3D rendered objects (looks Blender-modeled with a matte plasticine material: orange/blue/green smiling blobs for travel mates, a yellow shopping tag for products, a 3D bell for notifications, a heart for wishlist, etc.). Used only on the **Quick Links** home-row and **My Page** shortcuts — never inline in text. Always displayed at 64×64px inside an invisible `p-2` padding box.
+- 화면 파일(`src/pages/*`)은 `useIsDesktop()` 으로 PC · 휴대폰 화면을 나누기만 함(CLAUDE.md 9.6).
+- 휴대폰: `mobile/MobileShell`(머리 · 뒤로 가기 바 · 하단 탭 · `bottomBar`), 공용 조각 `mobile/mobileUi.tsx`(`MPills` · `MEmpty` · `MLoading` · `MPhoto` · `TypeBadge` …). 사진은 `MPhoto`(화면 크기에 맞는 축소본).
+- PC: `layout-desktop/DesktopLayout`(머리 · 바닥 포함), 본문 폭은 화면마다(대개 1180〜1200).
+- 하단 고정 버튼이 있는 휴대폰 화면은 `data-mw-actionbar`.
 
-Files: `assets/icons/business_quote.png`, `faq.png`, `notification-bell-3d.png`, `recent.png`, `review.png`, `support.png`, `tour_quote.png`, `travel_mates.png`, `wishlist.png`. Copy them in — **do NOT substitute with Material icons when the design calls for the 3D shortcut row**.
+## 8. 아이콘
 
-### 3. Brand social icons (footer / share)
+1. **고객 화면 새 코드 — 인라인 SVG 선 아이콘**: `common-shell/ShellIcons` 의 `SIcon` + 경로 모음 `SI`(`common-shell/seed.ts`), 휴대폰은 `mobile/mobileUi` 의 `Ico` + `D`(`mobileTheme.ts`). 24 격자, 선 굵기 1.6〜1.8, 색은 `currentColor`.
+2. **Material Symbols Outlined** — 옛 화면 · 문서 화면에 남아 있음. 서브셋 폰트라 새 이름을 쓰면 `index.html` 두 곳의 `icon_names` 에 등록해야 함(CLAUDE.md 6.5, `npm run check:icons`). 색은 `text-…` 클래스나 인라인 `color` 가 먹지만, **크기는 24px 고정**이라 바꾸려면 인라인 `fontSize`.
+3. **퀵 메뉴 3D 아이콘** — `src/assets/mobile/quick-menu/*.svg`, 홈 퀵 메뉴 칸 전용.
+4. 관리자 화면은 lucide-react(굵기 1.5).
 
-Flat color PNG icons for Instagram, Line, Channel Talk, Kakao, Facebook — in `assets/social_icons/`. Each is 40×40 flat brand-colored. Never mix these with Material Symbols.
+아이콘 검사는 따옴표 문자열을 아이콘 이름으로 오인합니다 — `'book'` · `'square'` · `'circle'` · `'host'` 처럼 Material 이름과 같은 따옴표 값을 코드에 쓰지 마세요.
 
-### Not used
+## 9. 카피
 
-- **Emoji as icons** — only in filter chip labels (see Content Fundamentals). Never as UI icons.
-- **Unicode glyphs as icons** (•, ★, etc.) — use Material Symbols instead.
-- **Custom hand-rolled SVGs** — the brand has none; do not invent any. If you need an icon Material doesn't provide, flag it.
+- **일본어 정중체**(`〜ください` · `ご〜します`). 브랜드 1인칭(`私たち`) 쓰지 않음. 회사는 「Milkyway Japan」.
+- **고객 화면에 한국어 글자가 나오면 안 됨**(그림 속 글자 포함).
+- 가격 `¥NNN,NNN〜` (`yen()` in `mwTokens.ts`).
+- 버튼은 동작을 짧게: 「予約する」「お見積もり」「すべて見る」「メッセージ」.
+- 법적 문구(약관 · 개인정보 · 계약서)는 실제 문구 그대로 — 디자인 시안의 문구는 샘플.
+- 가짜 캠페인 · 가짜 후기 · 가짜 숫자 금지.
 
-### Logo
+## 10. 사진
 
-The square mark (`logo_square.png`) is the face of the brand: a **hand-drawn Korean brush-script reading "몽골리아 은하수 여행" (Mongolia Milky Way Travel)** set against a large teal crescent moon with a small star, all in `#0f766e`. It is playful and hand-made, deliberately at odds with the rest of the otherwise slick-e-commerce UI — this is intentional and gives the brand warmth. Use it at 36–48px in headers, larger on login/splash.
+실사 사진(몽골 풍경 · 사람) 위주. 일러스트 · 그라데이션 배경으로 대신하지 않음. 사진이 없을 때는 `gray100` 바탕(또는 `mint800` 단색 판).
 
-`logo_horizontal.png` adds a "MILKY WAY MONGOLIA" English line plus Japanese tagline (`モンゴル旅行はモンゴリア銀河水`). Use it only on wide surfaces (footer, emails).
+## 11. 하지 말 것 (요약)
 
-`logo_white_full.png` is a white-on-transparent variant — verify against photography before use (it's very sparse and tends to disappear on light skies).
-
----
-
-## Font-file substitution note
-
-Noto Sans JP is the intended primary face and is loaded from **Google Fonts** — no licensing risk. The in-repo webfonts (`FlightSans`, `Pretendard`) are present as fallbacks; FlightSans-Title is used nowhere in the current codebase that I could find, but I've kept it for future use. **I did not need to substitute any fonts** — all requested families are available.
-
----
-
-## Usage
-
-```html
-<link rel="stylesheet" href="./colors_and_type.css" />
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" />
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=swap" />
-```
-
-Then style with the CSS custom properties — e.g. `color: var(--primary); background: var(--bg-surface); border-radius: var(--radius-xl);`.
+- teal `#0f766e` · 남색 `#0A1F2E` · 옛 민트 `#27AB8F` 등 옛 색 hex
+- 민트 위 흰 글씨, 그라데이션 판, 카드 그림자, 라운드 12 이상의 카드
+- 굵기 500 · 600 · 800, Noto Sans JP 지정, Unbounded 를 본문 · 소제목에
+- 이모지, 한국어 문구, JS 호버
+- 버튼 · 입력창을 직접 그리기(컴포넌트 사용)
