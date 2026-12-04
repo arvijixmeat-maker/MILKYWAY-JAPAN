@@ -432,7 +432,7 @@ export const AdminHotelManage: React.FC = () => {
                                                     height: 24,
                                                     borderRadius: '50%',
                                                     border: 'none',
-                                                    background: 'rgba(255,79,79,0.9)',
+                                                    background: 'var(--mw-error)',
                                                     color: 'var(--mw-on-dark)',
                                                     cursor: 'pointer',
                                                     display: 'grid',

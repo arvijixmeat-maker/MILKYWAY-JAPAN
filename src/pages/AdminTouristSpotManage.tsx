@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { X } from 'lucide-react';
 import { AdminLayout } from '../components/admin/AdminLayout';
 import { Icon } from '../components/admin/console/Icon';
 import { api } from '../lib/api';
@@ -207,7 +208,7 @@ export const AdminTouristSpotManage: React.FC = () => {
                     <div role="status" style={{ marginBottom: 12, padding: '12px 16px', borderRadius: 8, background: autoMsg.ok ? 'var(--mw-green-50)' : 'var(--mw-error-soft)', color: autoMsg.ok ? 'var(--mw-green-700)' : 'var(--mw-error-ink)', fontSize: 13, fontWeight: 700 }}>
                         <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
                             <span style={{ flex: 1 }}>{autoMsg.text}</span>
-                            {!autoBusy && <button type="button" onClick={() => setAutoMsg(null)} style={{ border: 0, background: 'transparent', color: 'inherit', cursor: 'pointer', fontWeight: 700 }}>✕</button>}
+                            {!autoBusy && <button type="button" onClick={() => setAutoMsg(null)} style={{ border: 0, background: 'transparent', color: 'inherit', cursor: 'pointer', display: 'inline-flex' }} aria-label="닫기"><X size={14} strokeWidth={1.5} /></button>}
                         </div>
                         {!!autoMsg.names?.length && <div style={{ marginTop: 6, fontSize: 12, fontWeight: 400, color: 'var(--mw-gray-700)', lineHeight: 1.7 }}>{autoMsg.names.join('  ·  ')}</div>}
                     </div>
@@ -484,7 +485,7 @@ export const AdminTouristSpotManage: React.FC = () => {
                                                 type="button"
                                                 onClick={() => removeImage(i)}
                                                 title="삭제"
-                                                style={{ position: 'absolute', top: 4, right: 4, width: 26, height: 26, borderRadius: 8, border: 'none', background: 'rgba(255,79,79,0.92)', color: 'var(--mw-on-dark)', cursor: 'pointer', display: 'grid', placeItems: 'center' }}
+                                                style={{ position: 'absolute', top: 4, right: 4, width: 26, height: 26, borderRadius: 8, border: 'none', background: 'var(--mw-error)', color: 'var(--mw-on-dark)', cursor: 'pointer', display: 'grid', placeItems: 'center' }}
                                             >
                                                 <Icon name="close" style={{ fontSize: 16 }} />
                                             </button>

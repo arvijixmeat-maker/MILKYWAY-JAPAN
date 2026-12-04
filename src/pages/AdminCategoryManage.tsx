@@ -862,7 +862,7 @@ const HeroImagesEditor: React.FC<HeroImagesEditorProps> = ({ images, onChange, u
                                 <button
                                     type="button"
                                     onClick={() => removeImage(idx)}
-                                    style={{ padding: 4, borderRadius: 6, border: 'none', background: 'rgba(255,79,79,0.9)', color: 'var(--mw-on-dark)', cursor: 'pointer', display: 'grid', placeItems: 'center' }}
+                                    style={{ padding: 4, borderRadius: 6, border: 'none', background: 'var(--mw-error)', color: 'var(--mw-on-dark)', cursor: 'pointer', display: 'grid', placeItems: 'center' }}
                                     aria-label="delete"
                                 >
                                     <Icon name="close" />

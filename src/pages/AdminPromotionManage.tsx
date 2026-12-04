@@ -343,7 +343,7 @@ const PromotionEditor: React.FC<EditorProps> = ({ initial, products, groups, onC
                                                 display: 'flex', alignItems: 'flex-end', height: 54, padding: '7px 10px', borderRadius: 8, cursor: 'pointer',
                                                 background: t.bg, color: t.fg, font: 'inherit', fontSize: 12, fontWeight: 700, textAlign: 'left',
                                                 border: '1px solid var(--border-default)',
-                                                boxShadow: picked ? '0 0 0 2px #fff, 0 0 0 4px var(--mrt-blue)' : 'none',
+                                                boxShadow: picked ? '0 0 0 2px var(--mw-surface), 0 0 0 4px var(--mrt-blue)' : 'none',
                                             }}
                                         >
                                             {THEME_LABELS[key]}

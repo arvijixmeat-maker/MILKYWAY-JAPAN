@@ -24,8 +24,10 @@ export interface KoItinerary {
 
 const W = 900;          // 그림 폭 (CSS px) — 2배로 그려 선명하게
 const PAD = 40;
-const FONT = '"Pretendard", "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
-const C = { ink: '#0F2A2A', sub: '#5B6B6B', faint: '#94A3A3', line: '#E3ECEB', mint: '#00A88B', mintBg: '#EAF7F4', amber: '#8A5A00', amberBg: '#FFF4D6', dark: '#123B3A', card: '#FFFFFF', bg: '#F6F9F9' };
+// Seed 글꼴: Pretendard JP(일본어 · 영문) → 한글은 같은 디자인의 Pretendard
+const FONT = '"Pretendard JP Variable", "Pretendard JP", "Pretendard", "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
+// 캔버스라 CSS 변수를 못 씀 — 값은 Seed 단계 그대로(gray900 · gray700 · gray500 · gray200 · mint700 · mint50 · yellow800 · yellow100 · mint800 · white · gray50)
+const C = { ink: '#212124', sub: '#4D5159', faint: '#ADB1BA', line: '#EAEBEE', mint: '#067661', mintBg: '#ECFDF7', amber: '#8C5300', amberBg: '#FFEFC2', dark: '#075E4E', card: '#FFFFFF', bg: '#F7F8FA' };
 
 /** 글을 폭에 맞게 줄바꿈 (한국어·일본어는 글자 단위, 영어는 단어가 끊길 수 있음 — 관리자용이라 충분) */
 function wrap(ctx: CanvasRenderingContext2D, text: string, max: number): string[] {
@@ -55,9 +57,9 @@ function paint(ctx: CanvasRenderingContext2D, it: KoItinerary, dry: boolean): nu
 
     // 머리글
     font(700, 13); text('MILKYWAY JAPAN · 견적 담당자용 일정표 (한국어)', PAD, y, C.mint); y += 24;
-    font(800, 26);
+    font(700, 26);
     for (const l of wrap(ctx, it.title || '일정표', W - PAD * 2)) { text(l, PAD, y, C.ink); y += 36; }
-    font(500, 14);
+    font(400, 14);
     const meta = it.meta.filter(Boolean).join('   ·   ');
     if (meta) for (const l of wrap(ctx, meta, W - PAD * 2)) { text(l, PAD, y, C.sub); y += 22; }
     y += 14;
@@ -72,23 +74,23 @@ function paint(ctx: CanvasRenderingContext2D, it: KoItinerary, dry: boolean): nu
         const body = (draw: boolean, top: number) => {
             const on = draw && !dry; let yy = top + ip;
             const t = (s: string, x: number, yv: number, color: string) => { if (on) { ctx.fillStyle = color; ctx.fillText(s, x, yv); } };
-            font(800, 12); const lw = ctx.measureText('고객 요청 정리').width + 18;
+            font(700, 12); const lw = ctx.measureText('고객 요청 정리').width + 18;
             if (on) { ctx.beginPath(); ctx.roundRect(cx + ip, yy, lw, 24, 12); ctx.fillStyle = C.amberBg; ctx.fill(); }
             t('고객 요청 정리', cx + ip + 9, yy + 6, C.amber);
             yy += 34;
-            if (rq.headline) { font(800, 18); for (const l of wrap(ctx, rq.headline, tw)) { t(l, cx + ip, yy, C.ink); yy += 26; } }
-            if (rq.who) { font(500, 13); for (const l of wrap(ctx, rq.who, tw)) { t(l, cx + ip, yy, C.sub); yy += 20; } }
+            if (rq.headline) { font(700, 18); for (const l of wrap(ctx, rq.headline, tw)) { t(l, cx + ip, yy, C.ink); yy += 26; } }
+            if (rq.who) { font(400, 13); for (const l of wrap(ctx, rq.who, tw)) { t(l, cx + ip, yy, C.sub); yy += 20; } }
             // 묶음마다 색 상자 — 편집기 카드처럼 두 칸으로 나란히
-            const tones: [string, string][] = [[C.mintBg, '#007F75'], [C.amberBg, C.amber], ['#FFF1F0', '#B42318'], ['#F3F6F5', C.sub]];
+            const tones: [string, string][] = [[C.mintBg, C.mint], [C.amberBg, C.amber], ['#FEF3F3', '#9D2E34'], ['#F2F3F6', C.sub]];
             const boxes = rq.groups.map((g, i) => ({ k: g[0], items: g[1], tone: tones[i % tones.length] })).filter(g => g.items.length);
             const gap = 10, bp = 14;
             const box = (g: typeof boxes[number], x: number, top2: number, w: number, h: number) => {
                 // h 가 0 이면 높이만 잰다
                 const go = on && h > 0;
-                if (go) { ctx.beginPath(); ctx.roundRect(x, top2, w, h, 12); ctx.fillStyle = g.tone[0]; ctx.fill(); }
+                if (go) { ctx.beginPath(); ctx.roundRect(x, top2, w, h, 8); ctx.fillStyle = g.tone[0]; ctx.fill(); }
                 let by = top2 + bp;
-                font(800, 13); if (go) { ctx.fillStyle = g.tone[1]; ctx.fillText(`${g.k} ${g.items.length}`, x + bp, by); } by += 24;
-                font(500, 14);
+                font(700, 13); if (go) { ctx.fillStyle = g.tone[1]; ctx.fillText(`${g.k} ${g.items.length}`, x + bp, by); } by += 24;
+                font(400, 14);
                 for (const item of g.items) {
                     wrap(ctx, item, w - bp * 2 - 14).forEach((l, i) => {
                         if (go) { if (i === 0) { ctx.fillStyle = g.tone[1]; ctx.fillText('·', x + bp + 1, by); } ctx.fillStyle = C.ink; ctx.fillText(l, x + bp + 14, by); }
@@ -110,7 +112,7 @@ function paint(ctx: CanvasRenderingContext2D, it: KoItinerary, dry: boolean): nu
             return yy + ip - top;
         };
         const h = body(false, y);
-        rect(cx, y, cw, h, 16, C.card, C.line);
+        rect(cx, y, cw, h, 8, C.card, C.line);
         body(true, y);
         y += h + 14;
     }
@@ -121,19 +123,19 @@ function paint(ctx: CanvasRenderingContext2D, it: KoItinerary, dry: boolean): nu
         const body = (draw: boolean, top: number) => {
             const on = draw && !dry; let yy = top + ip;
             const t = (s: string, x: number, yv: number, color: string) => { if (on) { ctx.fillStyle = color; ctx.fillText(s, x, yv); } };
-            font(800, 12); const lw = ctx.measureText(d.label).width + 18;
+            font(700, 12); const lw = ctx.measureText(d.label).width + 18;
             if (on) { ctx.beginPath(); ctx.roundRect(cx + ip, yy, lw, 24, 12); ctx.fillStyle = C.dark; ctx.fill(); }
             t(d.label, cx + ip + 9, yy + 6, '#FFFFFF');
             yy += 34;
-            font(800, 19);
+            font(700, 19);
             for (const l of wrap(ctx, d.title || '-', tw)) { t(l, cx + ip, yy, C.ink); yy += 27; }
-            if (d.sub) { font(500, 13); t(d.sub, cx + ip, yy, C.faint); yy += 22; }
+            if (d.sub) { font(400, 13); t(d.sub, cx + ip, yy, C.faint); yy += 22; }
             yy += 6;
-            font(500, 15);
+            font(400, 15);
             d.lines.forEach((line, i) => {
                 const ls = wrap(ctx, line, tw - 26);
                 ls.forEach((l, k) => {
-                    if (k === 0) { font(800, 13); t(String(i + 1), cx + ip, yy + 1, C.mint); font(500, 15); }
+                    if (k === 0) { font(700, 13); t(String(i + 1), cx + ip, yy + 1, C.mint); font(400, 15); }
                     t(l, cx + ip + 26, yy, C.ink); yy += 24;
                 });
                 yy += 2;
@@ -144,8 +146,8 @@ function paint(ctx: CanvasRenderingContext2D, it: KoItinerary, dry: boolean): nu
             const boxTop = yy;
             let by = boxTop + 12;
             const row = (k: string, v: string) => {
-                font(800, 13); t(k, cx + ip + 14, by + 1, C.mint);
-                font(600, 14);
+                font(700, 13); t(k, cx + ip + 14, by + 1, C.mint);
+                font(700, 14);
                 const ls = wrap(ctx, v || '-', tw - 28 - 56);
                 ls.forEach(l => { t(l, cx + ip + 14 + 56, by, C.ink); by += 22; });
             };
@@ -158,8 +160,8 @@ function paint(ctx: CanvasRenderingContext2D, it: KoItinerary, dry: boolean): nu
             return { h: yy - top, boxTop, boxH };
         };
         const m = body(false, y);
-        rect(cx, y, cw, m.h, 16, C.card, C.line);
-        rect(cx + ip, m.boxTop, tw, m.boxH, 10, C.mintBg);
+        rect(cx, y, cw, m.h, 8, C.card, C.line);
+        rect(cx + ip, m.boxTop, tw, m.boxH, 8, C.mintBg);
         body(true, y);
         y += m.h + 14;
     }
@@ -167,8 +169,8 @@ function paint(ctx: CanvasRenderingContext2D, it: KoItinerary, dry: boolean): nu
     // 포함 · 불포함 · 메모
     const list = (k: string, items: string[]) => {
         if (!items.length) return;
-        font(800, 14); text(k, PAD, y, C.dark); y += 22;
-        font(500, 14);
+        font(700, 14); text(k, PAD, y, C.dark); y += 22;
+        font(400, 14);
         for (const l of wrap(ctx, items.join(' · '), W - PAD * 2)) { text(l, PAD, y, C.sub); y += 22; }
         y += 10;
     };
@@ -176,7 +178,7 @@ function paint(ctx: CanvasRenderingContext2D, it: KoItinerary, dry: boolean): nu
     list('포함', it.included);
     list('불포함', it.excluded);
     if (it.note) list('메모', [it.note]);
-    font(500, 11); text('※ 관리자 확인용 — 고객에게는 일본어 견적서가 나갑니다.', PAD, y + 4, C.faint);
+    font(400, 11); text('※ 관리자 확인용 — 고객에게는 일본어 견적서가 나갑니다.', PAD, y + 4, C.faint);
     return y + 4 + 18 + PAD;
 }
 
