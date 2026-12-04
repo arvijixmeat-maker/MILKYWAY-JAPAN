@@ -3,10 +3,10 @@ import { useNavigate } from 'react-router-dom';
 import { api } from '../lib/api';
 import { useUser } from '../contexts/UserContext';
 import { ChatEmpty, ChatFrame } from '../components/chat-seed/chatParts';
-import { CHAT_ICON, chatDate, chatStamp, type ChatRoomRow } from '../components/chat-seed/chatUtils';
-import { SIcon } from '../components/common-shell/ShellIcons';
-import { SI } from '../components/common-shell/seed';
-import { SEED, Spinner } from '../design-system';
+import { CHAT_ICON, chatDate, chatStamp, partnerLabel, type ChatRoomRow } from '../components/chat-seed/chatUtils';
+import { cleanTitle } from '../components/desktop-primitives/mwTokens';
+import { PlusGlyph } from '../components/mates-mobile/matesMobileUi';
+import { BoxButton, SEED, Spinner } from '../design-system';
 
 export const ChatList: React.FC = () => {
     const navigate = useNavigate();
@@ -52,12 +52,18 @@ export const ChatList: React.FC = () => {
             <ChatEmpty
                 icon={CHAT_ICON}
                 title="メッセージはまだありません"
-                text="旅仲間募集で、一緒に旅する仲間を探してみてください。"
-                action={{ label: '旅仲間募集を見る', onClick: () => navigate('/travel-mates') }}
+                text="旅仲間募集の参加リクエストでつながった方とメッセージができます。"
+                action={{ label: 'メッセージを始める', onClick: () => navigate('/chats/new') }}
             />
         );
     } else {
         body = (
+            <>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', padding: '12px 16px 4px' }}>
+                <BoxButton size="small" variant="tertiary" prefix={<PlusGlyph />} onClick={() => navigate('/chats/new')}>
+                    新しいメッセージ
+                </BoxButton>
+            </div>
             <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
                 {sorted.map((room) => (
                     <li key={room.id} style={{ borderBottom: `1px solid ${SEED.color.gray100}` }}>
@@ -66,14 +72,17 @@ export const ChatList: React.FC = () => {
                             onClick={() => navigate(`/chats/${room.id}`)}
                             style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', padding: '14px 16px', border: 0, background: 'transparent', textAlign: 'left', fontFamily: 'inherit', color: SEED.color.gray900, cursor: 'pointer' }}
                         >
-                            <span style={{ width: 48, height: 48, flexShrink: 0, borderRadius: 999, background: SEED.color.mint50, color: SEED.color.mint700, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                                <SIcon d={SI.mates} size={24} />
+                            <span aria-hidden="true" style={{ width: 48, height: 48, flexShrink: 0, borderRadius: 999, background: SEED.color.mint50, color: SEED.color.mint700, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 17, fontWeight: 700 }}>
+                                {partnerLabel(room.partner_name).charAt(0).toUpperCase()}
                             </span>
                             <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
                                 <span style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 8 }}>
-                                    <span style={{ fontSize: 15, fontWeight: 700 }}>旅仲間とのメッセージ</span>
+                                    <span style={{ minWidth: 0, fontSize: 15, fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{partnerLabel(room.partner_name)}</span>
                                     <span style={{ flexShrink: 0, fontSize: 12, color: SEED.color.gray500 }}>{chatStamp(room.last_message_at || room.updated_at)}</span>
                                 </span>
+                                {room.mate_title && (
+                                    <span style={{ fontSize: 12, color: SEED.color.mint700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{cleanTitle(room.mate_title)}</span>
+                                )}
                                 <span style={{ fontSize: 14, color: SEED.color.gray600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                                     {room.last_message || 'まだメッセージはありません'}
                                 </span>
@@ -82,6 +91,7 @@ export const ChatList: React.FC = () => {
                     </li>
                 ))}
             </ul>
+            </>
         );
     }
 

@@ -4,6 +4,8 @@ import { useSpotImages } from '../../hooks/useSpotImages';
 import { BoxButton, SEED, TextButton } from '../../design-system';
 import { cleanTitle } from '../desktop-primitives/mwTokens';
 import { JoinRequesterList } from '../mates-desktop/JoinRequesterList';
+import { HostMessageButton } from '../mates-desktop/MateMessageButton';
+import { useStartChat } from '../chat-seed/useStartChat';
 import { JOIN_CANCEL_CONFIRM, joinNote } from '../mates-desktop/joinRequest';
 import { AGE_LABEL, GENDER_LABEL, STATUS_LABEL, matePhoto, seatText, timeAgo, toMatePost, type MatePost } from '../mates-desktop/matesData';
 import { MobileShell } from '../mobile/MobileShell';
@@ -55,6 +57,7 @@ function MateDetailBody({ p, detail }: { p: MatePost; detail: ReturnType<typeof 
     const navigate = useNavigate();
     const { pick } = useSpotImages();
     const { comments, userId, userName, isOwner, canManage, join } = detail;
+    const chat = useStartChat();
     const [draft, setDraft] = useState('');
     const [focused, setFocused] = useState(false);
     const [posting, setPosting] = useState(false);
@@ -166,14 +169,15 @@ function MateDetailBody({ p, detail }: { p: MatePost; detail: ReturnType<typeof 
                         </div>
                     </>
                 )}
-                {join.requesters && <JoinRequesterList count={join.count} requesters={join.requesters} />}
+                {!isOwner && !!userId && join.mine && !!p.userId && <HostMessageButton busy={!!chat.busy} onClick={() => chat.start(p.userId, p.id)} />}
+                {join.requesters && <JoinRequesterList count={join.count} requesters={join.requesters} onMessage={isOwner ? (r) => chat.start(r.id, p.id) : undefined} busyId={chat.busy} />}
                 <button type="button" onClick={() => window.openChannelTalk?.()} style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, height: 48, border: '1px solid rgba(255,255,255,0.35)', borderRadius: 8, background: 'transparent', fontFamily: 'inherit', fontSize: 14, fontWeight: 700, color: SEED.color.gray00, cursor: 'pointer', whiteSpace: 'nowrap' }}>
                     <Ico d={MATE_ICON.chat} size={16} color="currentColor" />
                     旅の手配をmilkywayに相談
                 </button>
                 <span style={{ position: 'relative', fontSize: 11, lineHeight: 1.7, color: SEED.color.mint100 }}>
                     {joinNote({ host: isOwner, closed: p.status === 'done', mine: join.mine })}
-                    {!isOwner && p.status !== 'done' && join.mine && 'ボタンをもう一度押すと取り消せます。'}
+                    {!isOwner && p.status !== 'done' && join.mine && '画面下のボタンをもう一度押すと取り消せます。'}
                 </span>
             </div>
 

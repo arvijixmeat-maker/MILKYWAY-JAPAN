@@ -16,7 +16,7 @@ import { SEED } from '../../design-system';
 
 /* Data and wording of the redesigned My Page (Claude Design 「JAPAN 개편편」 › マイページ). */
 
-export type MyKey = 'top' | 'bookings' | 'quotes' | 'wishlist' | 'recent' | 'mates' | 'reviews' | 'notices';
+export type MyKey = 'top' | 'bookings' | 'quotes' | 'wishlist' | 'recent' | 'mates' | 'chats' | 'reviews' | 'notices';
 
 /** Stroke icons (24px grid) copied from the design. */
 export const MI = {
@@ -73,6 +73,7 @@ export const MY_MENU: Array<{ group: string; items: MyMenuItem[] }> = [
         group: 'コミュニティ',
         items: [
             { key: 'mates', label: '旅仲間募集の投稿', path: '/mypage/travel-mates', d: MI.mates },
+            { key: 'chats', label: 'メッセージ', path: '/chats', d: MI.chat },
             { key: 'reviews', label: 'わたしの口コミ', path: '/mypage/reviews', d: MI.reviews },
         ],
     },
@@ -216,6 +217,7 @@ export const NOTICE_TABS: Array<[NoticeTab, string]> = [['all', 'すべて'], ['
 export function noticeKind(n: Notification): { key: 'resv' | 'quote' | 'mate' | 'event' | 'info'; label: string; d: string } {
     const link = n.link || '';
     if (link.startsWith('/estimate') || link.startsWith('/mypage/estimates')) return { key: 'quote', label: 'お見積もり', d: MI.quotes };
+    if (link.startsWith('/chats')) return { key: 'mate', label: 'メッセージ', d: MI.chat };
     if (n.type === 'comment' || link.startsWith('/travel-mates')) return { key: 'mate', label: '旅仲間募集', d: MI.mates };
     if (n.type === 'event') return { key: 'event', label: 'キャンペーン', d: MI.heart };
     if (n.type === 'reservation' || link.startsWith('/mypage/reservations') || link.startsWith('/documents')) return { key: 'resv', label: '予約', d: MI.bookings };

@@ -31,6 +31,17 @@ async function request(url: string, options?: RequestInit) {
     return res.json();
 }
 
+/** Someone the signed-in member may start a chat with (GET /api/chats/partners). */
+export interface ChatPartner {
+    partner_id: string;
+    partner_name: string;
+    /** true = the partner hosts the post; false = the partner asked to join my post. */
+    partner_is_host: boolean;
+    mate_id: string;
+    mate_title: string;
+    created_at: string;
+}
+
 export const api = {
     auth: {
         me: async () => {
@@ -453,7 +464,10 @@ export const api = {
     chats: {
         list: async () => request(`${API_BASE}/chats`),
         get: async (id: string) => request(`${API_BASE}/chats/${id}`),
-        create: async (data: any) => request(`${API_BASE}/chats`, {
+        /** People the signed-in member may message: hosts of posts they asked to join, and members who asked to join theirs. */
+        partners: async (): Promise<ChatPartner[]> => request(`${API_BASE}/chats/partners`),
+        /** Opens (or finds) the room with `partner_id`; the server checks the 参加リクエスト link on `mate_id`. */
+        create: async (data: { partner_id: string; mate_id?: string }) => request(`${API_BASE}/chats`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(data)
