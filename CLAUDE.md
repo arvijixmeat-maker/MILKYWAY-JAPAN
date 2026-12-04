@@ -218,6 +218,7 @@ Zen Kaku Gothic New / Unbounded, 인라인 SVG 아이콘, 인라인 `style` + `M
   `'book'`, `loop`, `role="switch"`처럼 Material Symbols 이름과 같은 표기는 피할 것.
 - `/api/faq-categories`는 2026-10-12에 추가됨(`faq_categories` 테이블 — 배포 후 `/api/migrate-db` 한 번 필요). 테이블이 비어 있으면 FAQ 페이지는 질문에 적힌 카테고리로 대체.
 - API 권한(2026-10-12 점검): 관리자용 쓰기 라우트는 모두 `requireAdmin`(`functions/lib/adminAuth.ts`). `/api/migrate-db`·`/api/test-paypal`도 관리자 로그인 필요. 새 라우터를 만들 때 쓰기 라우트에 권한 검사를 반드시 붙일 것(전역 미들웨어 없음).
+- 가이드 모집 신청(`/guide-apply`, 2026-12-04): 로그인 없는 화면이라 `/api/upload` 를 쓰지 않고, 프로필 사진을 신청과 함께 multipart 로 `POST /api/tour-guides/apply` 에 보냄(폼이 800px · WebP 로 줄임). 서버는 이름 · 전화 필수, 사진 webp/jpg/png 1.5MB 이하, 같은 전화번호 시간당 3건 · 사이트 전체 시간당 20건 제한을 통과한 뒤에만 R2 `guides/apply_<신청 ID>` 에 저장. 신청자가 보낸 URL 은 받지 않음. `guides` 폴더를 `/api/upload` 의 공개 폴더에 넣지 말 것(회원이 관리자 가이드 폴더에 쓰게 됨).
 - 고객 메일(`/api/notifications/email`)은 비관리자의 경우 예약 접수·견적 접수 두 템플릿만, 저장된 예약/견적 내용으로 서버가 다시 구성해 보냄. 예약 생성(`POST /api/reservations`)은 로그인 필수이며 `user_id`·`status`는 서버가 정함.
 - SEO 컴포넌트는 `canonical`을 지정하지 않으면 현재 경로를 대표 주소로 씀(예전에는 홈 주소였음).
 - 모바일 사진은 `MPhoto`(`mobile/mobileUi.tsx`)가 `utils/productImage.ts`로 화면 크기에 맞는 축소본을 요청함(`sizes` prop으로 표시 폭 전달). 모바일 화면에 `<img>`를 직접 쓰지 말고 `MPhoto`를 쓸 것.

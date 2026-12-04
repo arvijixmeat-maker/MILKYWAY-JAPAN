@@ -1,5 +1,5 @@
 import { useRef, useState, type ChangeEvent, type CSSProperties, type FormEvent } from 'react';
-import { uploadImage } from '../../utils/upload';
+import imageCompression from 'browser-image-compression';
 import { BoxButton, Callout, ChipToggleButton, MultilineTextField, SEED, TextField } from '../../design-system';
 import { SIcon } from '../common-shell/ShellIcons';
 
@@ -8,6 +8,7 @@ const SPECIALTIES = ['ゴビ砂漠', 'ホブスゴル', 'テレルジ', '乗馬'
 
 const PERSON = 'M12 12a4 4 0 100-8 4 4 0 000 8zM4 20c0-3.3 3.6-6 8-6s8 2.7 8 6';
 const UPLOAD = 'M12 16V4M7 9l5-5 5 5M5 20h14';
+const PHOTO_TYPES = ['image/webp', 'image/jpeg', 'image/png'];
 const CHECK = 'M5 12.5l4.5 4.5L19 7.5';
 
 const labelText: CSSProperties = { fontSize: 14, fontWeight: 700, color: SEED.color.gray900 };
@@ -34,11 +35,12 @@ export function GuideApplyForm({ compact = false }: { compact?: boolean }) {
         phone: '',
         bio: '',
         experience_years: '',
-        image: '',
         languages: [] as string[],
         specialties: [] as string[],
     });
     const [imagePreview, setImagePreview] = useState('');
+    // Sent with the application itself (the page has no sign-in, so /api/upload is not used).
+    const [photo, setPhoto] = useState<File | null>(null);
     const [imageUploading, setImageUploading] = useState(false);
     const [submitted, setSubmitted] = useState(false);
     const [loading, setLoading] = useState(false);
@@ -56,14 +58,20 @@ export function GuideApplyForm({ compact = false }: { compact?: boolean }) {
 
     const handleImageChange = async (e: ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
+        e.target.value = '';
         if (!file) return;
-        setImagePreview(URL.createObjectURL(file));
+        setError('');
         setImageUploading(true);
         try {
-            const url = await uploadImage(file, 'guides');
-            setForm((prev) => ({ ...prev, image: url }));
+            // A small WebP is enough for a profile photo and stays well under the server limit (1.5MB).
+            const blob = await imageCompression(file, { maxWidthOrHeight: 800, maxSizeMB: 0.4, fileType: 'image/webp', initialQuality: 0.85, useWebWorker: true });
+            if (!PHOTO_TYPES.includes(blob.type) || blob.size > 1.5 * 1024 * 1024) throw new Error('unsupported');
+            setPhoto(new File([blob], 'photo.webp', { type: blob.type }));
+            setImagePreview(URL.createObjectURL(blob));
         } catch {
-            setError('画像のアップロードに失敗しました。もう一度お試しください。');
+            setPhoto(null);
+            setImagePreview('');
+            setError('写真を読み込めませんでした。JPG・PNG・WEBP の写真をお選びください。');
         } finally {
             setImageUploading(false);
         }
@@ -76,21 +84,29 @@ export function GuideApplyForm({ compact = false }: { compact?: boolean }) {
             return;
         }
         if (imageUploading) {
-            setError('画像のアップロードが完了するまでお待ちください。');
+            setError('写真の準備が終わるまでお待ちください。');
             return;
         }
         setLoading(true);
         setError('');
         try {
-            const res = await fetch('/api/tour-guides/apply', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    ...form,
-                    experience_years: form.experience_years ? Number(form.experience_years) : 0,
-                }),
-            });
-            if (!res.ok) throw new Error('送信に失敗しました。');
+            const body = new FormData();
+            body.append('name', form.name.trim());
+            body.append('phone', form.phone.trim());
+            body.append('bio', form.bio);
+            body.append('experience_years', form.experience_years || '0');
+            body.append('languages', JSON.stringify(form.languages));
+            body.append('specialties', JSON.stringify(form.specialties));
+            if (photo) body.append('photo', photo);
+            const res = await fetch('/api/tour-guides/apply', { method: 'POST', body });
+            if (!res.ok) {
+                const code = (await res.json().catch(() => null))?.code;
+                throw new Error(
+                    code === 'RATE_LIMITED' ? '短時間に多くの申請が届いています。しばらくしてから再度お試しください。'
+                        : code === 'BAD_PHOTO' || code === 'TOO_LARGE' ? '写真を送信できませんでした。別の写真をお選びください。'
+                            : '送信に失敗しました。',
+                );
+            }
             setSubmitted(true);
         } catch (err) {
             setError((err instanceof Error && err.message) || '送信に失敗しました。もう一度お試しください。');
@@ -143,7 +159,7 @@ export function GuideApplyForm({ compact = false }: { compact?: boolean }) {
                         </BoxButton>
                         <input ref={fileRef} type="file" accept="image/*" onChange={handleImageChange} disabled={imageUploading} tabIndex={-1} aria-hidden="true" style={{ display: 'none' }} />
                         <span style={{ fontSize: 12, color: SEED.color.gray600 }}>
-                            {imageUploading ? 'アップロード中です…' : 'JPG、PNG、WEBPに対応'}
+                            {imageUploading ? '写真を準備しています…' : 'JPG、PNG、WEBPに対応'}
                         </span>
                     </div>
                 </div>
