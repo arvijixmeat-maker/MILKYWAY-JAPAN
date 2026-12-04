@@ -161,7 +161,7 @@ export const AdminDesignSpotManage: React.FC = () => {
             {/* 새 여행지 등록 */}
             <div className="card" style={{ padding: 16, marginBottom: 16 }}>
                 <div className="row" style={{ gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
-                    <label title="사진 업로드" style={{ flex: 'none', width: 72, height: 72, borderRadius: 12, overflow: 'hidden', border: newImage ? '2px solid var(--mw-primary)' : '2px dashed var(--border-default)', cursor: 'pointer', display: 'grid', placeItems: 'center', background: 'var(--bg-muted, var(--mw-gray-50))' }}>
+                    <label title="사진 업로드" style={{ flex: 'none', width: 72, height: 72, borderRadius: 8, overflow: 'hidden', border: newImage ? '2px solid var(--mw-primary)' : '2px dashed var(--border-default)', cursor: 'pointer', display: 'grid', placeItems: 'center', background: 'var(--bg-muted, var(--mw-gray-50))' }}>
                         {uploadingNew
                             ? <Icon name="progress_activity" style={{ fontSize: 20, color: 'var(--mw-green-700)' }} />
                             : newImage
@@ -213,7 +213,7 @@ export const AdminDesignSpotManage: React.FC = () => {
                             <div style={{ padding: '8px 10px' }}>
                                 <div className="row" style={{ gap: 6, alignItems: 'center' }}>
                                     <div style={{ flex: 1, minWidth: 0 }}>
-                                        <div style={{ fontSize: 14, fontWeight: 800, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{s.name}</div>
+                                        <div style={{ fontSize: 14, fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{s.name}</div>
                                         {s.en && <div className="cell-muted" style={{ fontSize: 11.5, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{s.en}</div>}
                                     </div>
                                     <button type="button" className="act-btn" title="삭제" onClick={() => removeSpot(s.id)}>

@@ -1590,7 +1590,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({ product, categories,
                     <button onClick={onClose} className="act-btn" title="목록으로" type="button">
                         <Icon name="arrow_back" />
                     </button>
-                    <h2 style={{ fontSize: 18, fontWeight: 800, color: 'var(--text-strong)', margin: 0 }}>
+                    <h2 style={{ fontSize: 18, fontWeight: 700, color: 'var(--text-strong)', margin: 0 }}>
                         {product ? '상품 수정' : '상품 추가'}
                     </h2>
                     <div className="spacer" />
@@ -1636,7 +1636,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({ product, categories,
 
                                 <div className="field">
                                     <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                                        <span>상품 설명 / 概要 <span className="muted" style={{ fontWeight: 500 }}>(PC 상세페이지 「概要」 + 검색 결과·공유 미리보기)</span></span>
+                                        <span>상품 설명 / 概要 <span className="muted" style={{ fontWeight: 400 }}>(PC 상세페이지 「概要」 + 검색 결과·공유 미리보기)</span></span>
                                         <span className="muted" style={{ color: (formData.description?.length || 0) > 160 ? 'var(--mrt-red)' : undefined }}>
                                             {formData.description?.length || 0} / 160
                                         </span>
@@ -2814,7 +2814,7 @@ const ItineraryQuickActions: React.FC<ItineraryQuickActionsProps> = ({
                     </div>
                 </div>
                 <div className="row" style={{ gap: 8, flex: 'none' }}>
-                    <label style={{ fontSize: 12, fontWeight: 600, color: 'var(--mw-gray-800)' }}>일수</label>
+                    <label style={{ fontSize: 12, fontWeight: 700, color: 'var(--mw-gray-800)' }}>일수</label>
                     <select
                         value={skeletonDays}
                         onChange={(e) => setSkeletonDays(Number(e.target.value))}

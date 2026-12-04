@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { api } from '../../lib/api';
-import { Spinner } from '../../design-system';
+import { SEED, Spinner } from '../../design-system';
 
 interface AuthGuardProps {
     children: React.ReactNode;
@@ -39,7 +39,7 @@ export const AuthGuard: React.FC<AuthGuardProps> = ({ children }) => {
 
     if (isLoading) {
         return (
-            <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-900">
+            <div className="min-h-screen flex items-center justify-center" style={{ background: SEED.color.gray50 }}>
                 <div className="flex flex-col items-center gap-3">
                     <Spinner />
                 </div>

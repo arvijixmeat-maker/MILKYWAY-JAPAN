@@ -22,7 +22,7 @@ export const ItineraryImportModal: React.FC<ItineraryImportModalProps> = ({ open
     if (!open) return null;
     return (
         <div className="fixed inset-0 z-[230] bg-[rgba(0,0,0,0.45)] flex items-center justify-center p-6" onClick={onClose}>
-            <div className="bg-[var(--mw-surface)] rounded-2xl shadow-2xl w-full max-w-3xl max-h-[85vh] flex flex-col overflow-hidden" onClick={(e) => e.stopPropagation()}>
+            <div className="bg-[var(--mw-surface)] rounded-lg shadow-2xl w-full max-w-3xl max-h-[85vh] flex flex-col overflow-hidden" onClick={(e) => e.stopPropagation()}>
                 <div className="flex items-center justify-between px-6 py-4 border-b border-[color:var(--mw-line)]">
                     <div>
                         <h2 className="text-lg font-bold text-[color:var(--mw-ink)]">일정표 불러오기</h2>
@@ -146,7 +146,7 @@ function DayPicker({ currentProductId, onPick }: { currentProductId?: string; on
                                                         {d.tags.length > 0 && (
                                                             <div data-import-tags className="text-[11.5px] font-bold text-[color:var(--mw-green-700)] tracking-tight">{d.tags.join(' / ')}</div>
                                                         )}
-                                                        <div className="font-semibold text-[color:var(--mw-ink)]">
+                                                        <div className="font-bold text-[color:var(--mw-ink)]">
                                                             {d.dayLabel && <span className="text-[11px] font-bold text-[color:var(--mw-gray-500)] mr-1.5">{d.dayLabel}</span>}
                                                             {d.title || '(제목 없음)'}
                                                         </div>
@@ -171,9 +171,9 @@ function DayPicker({ currentProductId, onPick }: { currentProductId?: string; on
                 </div>
                 <div className="flex items-center gap-2">
                     {selected.length > 0 && (
-                        <button type="button" onClick={() => setSelected([])} className="px-3 py-2 rounded-lg text-xs font-semibold text-[color:var(--mw-muted)] hover:bg-[var(--mw-gray-100)]">선택 해제</button>
+                        <button type="button" onClick={() => setSelected([])} className="px-3 py-2 rounded-lg text-xs font-bold text-[color:var(--mw-muted)] hover:bg-[var(--mw-gray-100)]">선택 해제</button>
                     )}
-                    <button type="button" onClick={submit} disabled={selected.length === 0} data-import-submit className="px-4 py-2 rounded-lg bg-[var(--mw-primary)] text-[color:var(--mw-on-primary)] text-sm font-semibold hover:bg-[var(--mw-primary-hover)] disabled:opacity-40 disabled:cursor-not-allowed">
+                    <button type="button" onClick={submit} disabled={selected.length === 0} data-import-submit className="px-4 py-2 rounded-lg bg-[var(--mw-primary)] text-[color:var(--mw-on-primary)] text-sm font-bold hover:bg-[var(--mw-primary-hover)] disabled:opacity-40 disabled:cursor-not-allowed">
                         선택한 일차 불러오기
                     </button>
                 </div>

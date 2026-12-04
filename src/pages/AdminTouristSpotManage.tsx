@@ -204,12 +204,12 @@ export const AdminTouristSpotManage: React.FC = () => {
         >
             <div className="route-anim">
                 {autoMsg && (
-                    <div role="status" style={{ marginBottom: 12, padding: '12px 16px', borderRadius: 12, background: autoMsg.ok ? 'var(--mw-green-50)' : 'var(--mw-error-soft)', color: autoMsg.ok ? 'var(--mw-green-700)' : 'var(--mw-error-ink)', fontSize: 13, fontWeight: 700 }}>
+                    <div role="status" style={{ marginBottom: 12, padding: '12px 16px', borderRadius: 8, background: autoMsg.ok ? 'var(--mw-green-50)' : 'var(--mw-error-soft)', color: autoMsg.ok ? 'var(--mw-green-700)' : 'var(--mw-error-ink)', fontSize: 13, fontWeight: 700 }}>
                         <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
                             <span style={{ flex: 1 }}>{autoMsg.text}</span>
                             {!autoBusy && <button type="button" onClick={() => setAutoMsg(null)} style={{ border: 0, background: 'transparent', color: 'inherit', cursor: 'pointer', fontWeight: 700 }}>✕</button>}
                         </div>
-                        {!!autoMsg.names?.length && <div style={{ marginTop: 6, fontSize: 12, fontWeight: 500, color: 'var(--mw-gray-700)', lineHeight: 1.7 }}>{autoMsg.names.join('  ·  ')}</div>}
+                        {!!autoMsg.names?.length && <div style={{ marginTop: 6, fontSize: 12, fontWeight: 400, color: 'var(--mw-gray-700)', lineHeight: 1.7 }}>{autoMsg.names.join('  ·  ')}</div>}
                     </div>
                 )}
                 {/* Toolbar: search + region select + 사용여부 select + add button */}
@@ -249,7 +249,7 @@ export const AdminTouristSpotManage: React.FC = () => {
                         <option value="active">사용중</option>
                         <option value="inactive">미사용</option>
                     </select>
-                    <div className="cell-muted" style={{ fontSize: 13, fontWeight: 600 }}>
+                    <div className="cell-muted" style={{ fontSize: 13, fontWeight: 700 }}>
                         전체 {spots.length}개 중 <b className="cell-strong">{filtered.length}</b>개
                     </div>
                     <div className="spacer" />

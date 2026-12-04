@@ -478,7 +478,7 @@ export const AdminCalendar: React.FC = () => {
                                     }}
                                 >
                                     <b>{e.itemType === 'quote' ? '견적' : '예약'} · {e.customerName}</b>
-                                    <div style={{ opacity: 0.85, fontWeight: 600 }}>
+                                    <div style={{ opacity: 0.85, fontWeight: 700 }}>
                                         {e.headcount} · {e.assignedGuide?.name || '미배정'}
                                     </div>
                                 </div>
@@ -547,7 +547,7 @@ export const AdminCalendar: React.FC = () => {
                                         onClick={() => setSelectedEvent(item)}
                                         type="button"
                                     >
-                                        <span className={`qi badge ${action.tone}`} style={{ borderRadius: 12 }}>
+                                        <span className={`qi badge ${action.tone}`} style={{ borderRadius: 8 }}>
                                             <Icon name={action.icon} />
                                         </span>
                                         <div className="qtext">

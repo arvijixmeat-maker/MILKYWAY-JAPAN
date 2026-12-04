@@ -121,13 +121,13 @@ const MigrationNotice: React.FC<{ onRetry?: () => void }> = ({ onRetry }) => (
     <div
         style={{
             display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', padding: '14px 16px', marginBottom: 16,
-            background: 'var(--mw-warn-soft)', border: '1px solid var(--mw-line)', borderRadius: 'var(--r-md)', color: 'var(--mw-gray-800)', fontSize: 13.5, fontWeight: 600, lineHeight: 1.55,
+            background: 'var(--mw-warn-soft)', border: '1px solid var(--mw-line)', borderRadius: 'var(--r-md)', color: 'var(--mw-gray-800)', fontSize: 13.5, fontWeight: 700, lineHeight: 1.55,
         }}
     >
         <Icon name="warning" style={{ fontSize: 20, flex: 'none' }} />
         <div style={{ flex: 1, minWidth: 240 }}>
             {MIGRATION_TEXT}
-            <div style={{ fontWeight: 500 }}>열린 화면에 결과(JSON)가 나오면 완료입니다. 한 번만 하면 됩니다.</div>
+            <div style={{ fontWeight: 400 }}>열린 화면에 결과(JSON)가 나오면 완료입니다. 한 번만 하면 됩니다.</div>
         </div>
         <a className="btn btn-ink btn-sm" href="/api/migrate-db" target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'none' }}>
             <Icon name="open_in_new" />/api/migrate-db 열기
@@ -340,8 +340,8 @@ const PromotionEditor: React.FC<EditorProps> = ({ initial, products, groups, onC
                                             onClick={() => patch({ theme: key })}
                                             aria-pressed={picked}
                                             style={{
-                                                display: 'flex', alignItems: 'flex-end', height: 54, padding: '7px 10px', borderRadius: 12, cursor: 'pointer',
-                                                background: t.bg, color: t.fg, font: 'inherit', fontSize: 12, fontWeight: 800, textAlign: 'left',
+                                                display: 'flex', alignItems: 'flex-end', height: 54, padding: '7px 10px', borderRadius: 8, cursor: 'pointer',
+                                                background: t.bg, color: t.fg, font: 'inherit', fontSize: 12, fontWeight: 700, textAlign: 'left',
                                                 border: '1px solid var(--border-default)',
                                                 boxShadow: picked ? '0 0 0 2px #fff, 0 0 0 4px var(--mrt-blue)' : 'none',
                                             }}
@@ -371,7 +371,7 @@ const PromotionEditor: React.FC<EditorProps> = ({ initial, products, groups, onC
                         </div>
 
                         <div className="field">
-                            <label>상품 선택 <span className="cell-muted" style={{ fontWeight: 600 }}>· {form.product_ids.length}개 선택 · 위에서부터 순서대로 노출</span></label>
+                            <label>상품 선택 <span className="cell-muted" style={{ fontWeight: 700 }}>· {form.product_ids.length}개 선택 · 위에서부터 순서대로 노출</span></label>
                             <div className="stack" style={{ gap: 6 }}>
                                 {form.product_ids.map((id, index) => {
                                     const p = productById.get(id);
@@ -472,7 +472,7 @@ const PromotionEditor: React.FC<EditorProps> = ({ initial, products, groups, onC
                 </div>
 
                 <div className="drawer-foot">
-                    <div style={{ flex: 1, minWidth: 0, fontSize: 13, fontWeight: 600, color: 'var(--mrt-red)' }}>
+                    <div style={{ flex: 1, minWidth: 0, fontSize: 13, fontWeight: 700, color: 'var(--mrt-red)' }}>
                         {error}
                         {error === MIGRATION_TEXT && (
                             <a href="/api/migrate-db" target="_blank" rel="noopener noreferrer" style={{ marginLeft: 8, color: 'var(--mrt-blue-strong)' }}>/api/migrate-db 열기</a>

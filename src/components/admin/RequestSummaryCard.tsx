@@ -46,10 +46,10 @@ export const RequestSummaryCard: React.FC<{ quoteId: string }> = ({ quoteId }) =
     useEffect(() => { void load(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [quoteId]);
 
     if (state === 'empty') return null; // 고객이 적은 요청 글이 없는 견적
-    const box: React.CSSProperties = { padding: '18px 24px', borderRadius: 20, background: 'var(--mw-surface)', border: `1px solid ${C.line}`, display: 'flex', flexDirection: 'column', gap: 14 };
+    const box: React.CSSProperties = { padding: '18px 24px', borderRadius: 8, background: 'var(--mw-surface)', border: `1px solid ${C.line}`, display: 'flex', flexDirection: 'column', gap: 14 };
     const group = (title: string, items: string[], bg: string, fg: string) => items.length > 0 && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 6, padding: '12px 14px', borderRadius: 14, background: bg, minWidth: 0 }}>
-            <span style={{ fontSize: 12, fontWeight: 700, color: fg }}>{title} <span style={{ fontWeight: 600, opacity: 0.7 }}>{items.length}</span></span>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 6, padding: '12px 14px', borderRadius: 8, background: bg, minWidth: 0 }}>
+            <span style={{ fontSize: 12, fontWeight: 700, color: fg }}>{title} <span style={{ fontWeight: 700, opacity: 0.7 }}>{items.length}</span></span>
             {items.map((t, i) => (
                 <span key={i} style={{ display: 'flex', gap: 8, fontSize: 13, lineHeight: 1.6, color: C.ink }}>
                     <span style={{ flex: 'none', color: fg }}>·</span><span style={{ minWidth: 0 }}>{t}</span>
@@ -75,7 +75,7 @@ export const RequestSummaryCard: React.FC<{ quoteId: string }> = ({ quoteId }) =
                 )}
             </div>
 
-            {open && state === 'failed' && <span style={{ fontSize: 12.5, fontWeight: 600, color: C.redFg }}>{error}</span>}
+            {open && state === 'failed' && <span style={{ fontSize: 12.5, fontWeight: 700, color: C.redFg }}>{error}</span>}
             {open && state === 'ready' && sum && (
                 <>
                     {sum.whoKo && <span style={{ fontSize: 13, color: C.body }}>{sum.whoKo}</span>}
@@ -91,7 +91,7 @@ export const RequestSummaryCard: React.FC<{ quoteId: string }> = ({ quoteId }) =
                                 style={{ alignSelf: 'flex-start', display: 'flex', alignItems: 'center', gap: 6, height: 28, padding: 0, border: 0, background: 'transparent', fontSize: 12, fontWeight: 700, color: C.sub, cursor: 'pointer' }}>
                                 <Chevron open={showFull} />요청 전문 번역 {showFull ? '접기' : '보기'}
                             </button>
-                            {showFull && <div style={{ padding: '14px 16px', borderRadius: 14, background: C.bg, fontSize: 13, lineHeight: 1.8, color: C.body, whiteSpace: 'pre-wrap' }}>{sum.translationKo}</div>}
+                            {showFull && <div style={{ padding: '14px 16px', borderRadius: 8, background: C.bg, fontSize: 13, lineHeight: 1.8, color: C.body, whiteSpace: 'pre-wrap' }}>{sum.translationKo}</div>}
                         </div>
                     )}
                     <span style={{ fontSize: 11, color: C.mute }}>AI가 고객 요청 글을 한국어로 옮겨 정리한 것입니다 · 관리자만 보이며 고객에게 나가지 않습니다</span>

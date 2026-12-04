@@ -5,6 +5,8 @@ export default {
     "./src/**/*.{js,ts,jsx,tsx}",
   ],
   darkMode: "class",
+  // Seed: hover styles only on devices that can hover (no sticky hover on phones)
+  future: { hoverOnlyWhenSupported: true },
   theme: {
     extend: {
       colors: {

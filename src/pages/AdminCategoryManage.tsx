@@ -207,7 +207,7 @@ export const AdminCategoryManage: React.FC = () => {
         >
             <div className="route-anim">
                 <div className="toolbar">
-                    <div className="cell-muted" style={{ fontSize: 13.5, fontWeight: 600 }}>
+                    <div className="cell-muted" style={{ fontSize: 13.5, fontWeight: 700 }}>
                         순서 버튼으로 노출 순서를 변경할 수 있습니다.
                     </div>
                     <div className="spacer" />
@@ -633,7 +633,7 @@ const LandingPageEditor: React.FC<LandingEditorProps> = ({ formData, setFormData
                                     type="color"
                                     className="inp"
                                     style={{ padding: 4 }}
-                                    value={formData.landing_accent_color || '#0f766e'}
+                                    value={formData.landing_accent_color || '#067661'}
                                     onChange={(e) => setFormData({ ...formData, landing_accent_color: e.target.value })}
                                 />
                             </div>

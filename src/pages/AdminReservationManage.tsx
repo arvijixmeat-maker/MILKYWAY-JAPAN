@@ -1049,7 +1049,7 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate, products = [] 
         const html = `<!doctype html><html><head><meta charset="utf-8">
         <style>
           table{border-collapse:collapse;font-family:Arial,'Malgun Gothic',sans-serif;font-size:11pt}
-          th{background:#0f766e;color:#fff;font-weight:700;border:1px solid #0b5f59;padding:6px 8px;white-space:nowrap}
+          th{background:#075E4E;color:#fff;font-weight:700;border:1px solid #074D41;padding:6px 8px;white-space:nowrap}
           td{border:1px solid #cbd5e1;padding:6px 8px;white-space:pre-wrap;vertical-align:top}
           .meta td{background:#f8fafc;font-weight:700}
         </style></head><body>
@@ -1426,7 +1426,7 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate, products = [] 
                 <div className="drawer-head">
                     {productImage && (
                         <img src={productImage} alt={reservation.productName} loading="lazy"
-                            style={{ width: 52, height: 52, flex: 'none', borderRadius: 12, objectFit: 'cover', border: '1px solid var(--mw-gray-200)' }} />
+                            style={{ width: 52, height: 52, flex: 'none', borderRadius: 8, objectFit: 'cover', border: '1px solid var(--mw-gray-200)' }} />
                     )}
                     <div style={{ minWidth: 0, flex: 1 }}>
                         <div className="row" style={{ gap: 8, marginBottom: 5, flexWrap: 'wrap' }}>
@@ -1455,7 +1455,7 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate, products = [] 
                             <span className="nb-desc">{nextStep.description}</span>
                         </>
                     ) : (
-                        <span className="row" style={{ gap: 6, fontSize: 13, fontWeight: 800, color: 'var(--mrt-green)' }}>
+                        <span className="row" style={{ gap: 6, fontSize: 13, fontWeight: 700, color: 'var(--mrt-green)' }}>
                             <Icon name="check_circle" fill />모든 운영 단계가 완료되었습니다
                         </span>
                     )}
@@ -1515,7 +1515,7 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate, products = [] 
                                     <div className="kv" style={reservation.notes ? undefined : { borderBottom: 'none' }}><span>이메일</span><b style={{ textAlign: 'right' }}>{reservation.email || '—'}</b></div>
                                     {reservation.notes && (
                                         <div style={{ paddingTop: 12 }}>
-                                            <span style={{ display: 'block', fontSize: 13, color: 'var(--text-tertiary)', fontWeight: 600, marginBottom: 6 }}>고객 메모 (영문 이름 · 요청)</span>
+                                            <span style={{ display: 'block', fontSize: 13, color: 'var(--text-tertiary)', fontWeight: 700, marginBottom: 6 }}>고객 메모 (영문 이름 · 요청)</span>
                                             <p style={{ margin: 0, whiteSpace: 'pre-wrap', fontSize: 14, lineHeight: 1.6 }}>{reservation.notes}</p>
                                         </div>
                                     )}
@@ -1643,7 +1643,7 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate, products = [] 
                                 <div className="grid-2" style={{ gridTemplateColumns: '1fr 1fr', gap: 12 }}>
                                     <div className={`pay-cell${editForm.depositStatus === 'paid' ? ' paid' : ''}`}>
                                         <div className="row" style={{ justifyContent: 'space-between', marginBottom: 6 }}>
-                                            <span style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--text-secondary)' }}>예약금</span>
+                                            <span style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--text-secondary)' }}>예약금</span>
                                             <span className={`badge ${editForm.depositStatus === 'paid' ? 'b-green' : 'b-amber'}`}>
                                                 {editForm.depositStatus === 'paid' ? '입금' : '미납'}
                                             </span>
@@ -1678,7 +1678,7 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate, products = [] 
                                     </div>
                                     <div className={`pay-cell${editForm.balanceStatus === 'paid' ? ' paid' : ''}`}>
                                         <div className="row" style={{ justifyContent: 'space-between', marginBottom: 6 }}>
-                                            <span style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--text-secondary)' }}>잔금</span>
+                                            <span style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--text-secondary)' }}>잔금</span>
                                             <span className={`badge ${editForm.balanceStatus === 'paid' ? 'b-green' : 'b-amber'}`}>
                                                 {editForm.balanceStatus === 'paid' ? '입금' : '미납'}
                                             </span>
@@ -1788,7 +1788,7 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate, products = [] 
                                                 <div className="accom-day" key={day}>
                                                     <span className="th-day" style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 1 }}>
                                                         <span>{day}일차</span>
-                                                        {stayDateLabel(day) && <span style={{ fontSize: 10, fontWeight: 600, color: 'var(--mrt-gray-400)' }}>{stayDateLabel(day)} 밤</span>}
+                                                        {stayDateLabel(day) && <span style={{ fontSize: 10, fontWeight: 700, color: 'var(--mrt-gray-400)' }}>{stayDateLabel(day)} 밤</span>}
                                                     </span>
                                                     {assigned ? (
                                                         <div className="assign-row" style={{ flex: 1, padding: 0 }}>
@@ -1800,7 +1800,7 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate, products = [] 
                                                             <div style={{ minWidth: 0, flex: 1 }}>
                                                                 <div className="cell-strong">
                                                                     {assigned.accommodation.name}
-                                                                    {overNights && <span style={{ marginLeft: 6, fontSize: 10, fontWeight: 800, padding: '1px 6px', borderRadius: 999, background: 'var(--mw-error-soft)', color: 'var(--mw-error-ink)' }}>박수 초과 · 출발일</span>}
+                                                                    {overNights && <span style={{ marginLeft: 6, fontSize: 10, fontWeight: 700, padding: '1px 6px', borderRadius: 999, background: 'var(--mw-error-soft)', color: 'var(--mw-error-ink)' }}>박수 초과 · 출발일</span>}
                                                                 </div>
                                                                 <div className="cell-muted" style={{ fontSize: 12 }}>{assigned.accommodation.location || '—'}</div>
                                                                 {(() => {
@@ -1811,8 +1811,8 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate, products = [] 
                                                                     if (!bs && !rooms) return null;
                                                                     return (
                                                                         <div style={{ display: 'flex', alignItems: 'center', gap: 7, marginTop: 4, flexWrap: 'wrap' }}>
-                                                                            {bs && <span style={{ fontSize: 10, fontWeight: 800, padding: '2px 8px', borderRadius: 999, background: bs.bg, color: bs.fg }}>{bs.label}</span>}
-                                                                            {rooms && <span style={{ fontSize: 11.5, fontWeight: 600, color: 'var(--mrt-gray-500)' }}>{rooms}</span>}
+                                                                            {bs && <span style={{ fontSize: 10, fontWeight: 700, padding: '2px 8px', borderRadius: 999, background: bs.bg, color: bs.fg }}>{bs.label}</span>}
+                                                                            {rooms && <span style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--mrt-gray-500)' }}>{rooms}</span>}
                                                                         </div>
                                                                     );
                                                                 })()}
@@ -3040,7 +3040,7 @@ export const AdminReservationManage: React.FC = () => {
         const html = `<!doctype html><html><head><meta charset="utf-8">
         <style>
           table{border-collapse:collapse;font-family:Arial,'Malgun Gothic',sans-serif;font-size:11pt}
-          th{background:#0f766e;color:#fff;font-weight:700;border:1px solid #0b5f59;padding:6px 8px;white-space:nowrap}
+          th{background:#075E4E;color:#fff;font-weight:700;border:1px solid #074D41;padding:6px 8px;white-space:nowrap}
           td{border:1px solid #cbd5e1;padding:6px 8px;white-space:pre-wrap;vertical-align:top}
           .meta td{background:#f8fafc;font-weight:700}
         </style></head><body>

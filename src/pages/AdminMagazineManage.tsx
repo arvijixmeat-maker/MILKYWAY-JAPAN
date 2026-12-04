@@ -1029,11 +1029,11 @@ export const AdminMagazineManage: React.FC = () => {
 
                                     <div className="stack" style={{ gap: 10 }}>
                                         <label className="toggle-row" style={{ justifyContent: 'space-between', cursor: 'pointer' }}>
-                                            <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-secondary)' }}>발행 상태</span>
+                                            <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-secondary)' }}>발행 상태</span>
                                             <input type="checkbox" checked={formData.isActive} onChange={(e) => setFormData(prev => ({ ...prev, isActive: e.target.checked }))} style={{ width: 16, height: 16 }} />
                                         </label>
                                         <label className="toggle-row" style={{ justifyContent: 'space-between', cursor: 'pointer' }}>
-                                            <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-secondary)' }}>인기 게시물</span>
+                                            <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-secondary)' }}>인기 게시물</span>
                                             <input type="checkbox" checked={formData.isFeatured} onChange={(e) => setFormData(prev => ({ ...prev, isFeatured: e.target.checked }))} style={{ width: 16, height: 16 }} />
                                         </label>
                                     </div>
@@ -1051,7 +1051,7 @@ export const AdminMagazineManage: React.FC = () => {
                                         type="text"
                                         value={formData.title}
                                         onChange={(e) => setFormData(prev => ({ ...prev, title: e.target.value }))}
-                                        style={{ width: '100%', fontSize: 26, fontWeight: 800, letterSpacing: '-0.02em', color: 'var(--text-strong)', border: 'none', outline: 'none', background: 'transparent' }}
+                                        style={{ width: '100%', fontSize: 26, fontWeight: 700, letterSpacing: '-0.02em', color: 'var(--text-strong)', border: 'none', outline: 'none', background: 'transparent' }}
                                         placeholder="제목을 입력하세요"
                                     />
                                 </div>
@@ -1062,7 +1062,7 @@ export const AdminMagazineManage: React.FC = () => {
                                         value={editorContent}
                                         onChange={setEditorContent}
                                         modules={modules}
-                                        className="bg-white rounded-xl overflow-hidden flex flex-col"
+                                        className="bg-white rounded-lg overflow-hidden flex flex-col"
                                     />
                                     <input type="file" ref={sliderInputRef} onChange={handleSliderFiles} multiple accept="image/*" className="hidden" style={{ display: 'none' }} />
                                 </div>
@@ -1128,7 +1128,7 @@ export const AdminMagazineManage: React.FC = () => {
                                 </div>
                             </div>
                             <div className="field">
-                                <label>Google 지도 임베드 <span className="muted" style={{ fontWeight: 600, fontSize: 11 }}>— iframe 코드 또는 src URL</span></label>
+                                <label>Google 지도 임베드 <span className="muted" style={{ fontWeight: 700, fontSize: 11 }}>— iframe 코드 또는 src URL</span></label>
                                 <textarea
                                     className="inp"
                                     value={locationModalForm.mapEmbedUrl}
@@ -1138,7 +1138,7 @@ export const AdminMagazineManage: React.FC = () => {
                                 />
                             </div>
                             <div className="field">
-                                <label>길찾기 검색어 <span className="muted" style={{ fontWeight: 600, fontSize: 11 }}>— 좌표 또는 주소</span></label>
+                                <label>길찾기 검색어 <span className="muted" style={{ fontWeight: 700, fontSize: 11 }}>— 좌표 또는 주소</span></label>
                                 <input
                                     className="inp"
                                     type="text"
@@ -1148,7 +1148,7 @@ export const AdminMagazineManage: React.FC = () => {
                                 />
                             </div>
                             <div className="field" style={{ marginBottom: 0 }}>
-                                <label>운영시간 <span className="muted" style={{ fontWeight: 600, fontSize: 11 }}>— 요일별 1줄씩</span></label>
+                                <label>운영시간 <span className="muted" style={{ fontWeight: 700, fontSize: 11 }}>— 요일별 1줄씩</span></label>
                                 <textarea
                                     className="inp"
                                     value={locationModalForm.hours}
@@ -1195,7 +1195,7 @@ export const AdminMagazineManage: React.FC = () => {
                                     onChange={(e) => setCategoryForm({ ...categoryForm, isActive: e.target.checked })}
                                     style={{ width: 16, height: 16 }}
                                 />
-                                <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-secondary)' }}>활성화</span>
+                                <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-secondary)' }}>활성화</span>
                             </label>
                         </div>
                         <div className="drawer-foot" style={{ justifyContent: 'flex-end' }}>
