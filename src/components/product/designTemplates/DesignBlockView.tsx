@@ -3,6 +3,7 @@ import type { DesignBlockContent } from '../../../types/product';
 import { getDesignTemplate } from './registry';
 import { baseKey, scopeOf, visibleInstances } from './sections';
 import { useDesignGlobalDefaults } from './globalDefaults';
+import { useDesignFonts } from './designFonts';
 
 /**
  * 고정폭 캔버스 디자인을 컨테이너 폭에 맞춰 축소해 보여주는 래퍼.
@@ -40,23 +41,6 @@ export function ScaledDesign({ canvasWidth, children }: { canvasWidth: number; c
             </div>
         </div>
     );
-}
-
-/**
- * 디자인 원본(Claude Design)이 로드하던 Noto Sans JP 중 사이트 전역 서브셋(400/500/700/800)에
- * 없는 600 웨이트를 디자인 블록이 마운트될 때만 추가 로드한다.
- * 빠지면 브라우저가 500/700으로 대체해 글자 폭·줄바꿈이 원본 디자인과 미묘하게 달라진다.
- */
-function useDesignFonts() {
-    useEffect(() => {
-        const id = 'design-tpl-noto-600';
-        if (document.getElementById(id)) return;
-        const link = document.createElement('link');
-        link.id = id;
-        link.rel = 'stylesheet';
-        link.href = 'https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@600&display=swap';
-        document.head.appendChild(link);
-    }, []);
 }
 
 /**

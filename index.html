@@ -98,13 +98,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 
-  <!-- Noto Sans JP — only the weights we actually use (400 for body, 500 + 700 + 800 for UI emphasis).
-       Trimming from the full 100..900 range cuts the font CSS by ~55% and reduces unused CSS flagged by Lighthouse. -->
-  <link rel="preload" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;800&display=swap"
-    as="style" />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;800&display=swap" rel="stylesheet">
-
-  <!-- Site shell typography (Pretendard JP, Claude Design 「홈·공통」). Dynamic subset: only the glyph ranges a page uses are fetched. -->
+  <!-- Site base typography (Pretendard JP — body · Tailwind font-sans · design-system --seed-font-family). Dynamic subset: only the glyph ranges a page uses are fetched. -->
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-jp-dynamic-subset.min.css"
     rel="preload" as="style" onload="this.onload=null;this.rel='stylesheet'">
@@ -112,8 +106,6 @@
        font files are only fetched on the desktop layout, which is the only place they are used. -->
   <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Unbounded:wght@500;600;700&display=swap"
     rel="preload" as="style" onload="this.onload=null;this.rel='stylesheet'">
-
-  <link rel="preload" href="/fonts/FlightSans-Regular.woff2" as="font" type="font/woff2" crossorigin />
 
   <!-- Material Symbols — SUBSET via icon_names: only the icons actually used in src/
        (full font = 3.9MB → subset ≈ 80KB; the 4s FOUT-guard timeout below used to fire
@@ -162,7 +154,7 @@
     }
 
     :root {
-      font-family: 'Noto Sans JP', sans-serif;
+      font-family: 'Pretendard JP Variable', 'Pretendard JP', -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic UI', Meiryo, sans-serif;
       --primary: #0f766e;
     }
 
