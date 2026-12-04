@@ -3,6 +3,7 @@ import { products } from '../src/db/schema/products';
 import { eq } from 'drizzle-orm';
 import { SEO_CONSTANTS } from '../src/constants/seo';
 import { seedBlogPostsOnce } from './lib/blogSeed';
+import { seedSiteArticlesOnce } from './lib/articleSeed';
 
 // Define the Cloudflare Env interface
 interface Env {
@@ -136,6 +137,7 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
         // Add dynamic travel guide (magazine) URLs using raw D1 query (with thumbnail image)
         // Translated blog posts are seeded on first read; make sure they exist before listing.
         try { await seedBlogPostsOnce(context.env.DB); } catch (e) { console.error('Blog seed skipped for sitemap:', e); }
+        try { await seedSiteArticlesOnce(context.env.DB); } catch (e) { console.error('Article seed skipped for sitemap:', e); }
         let magazinesResult;
         try {
             magazinesResult = await context.env.DB.prepare(

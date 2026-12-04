@@ -1,6 +1,7 @@
 import { Hono } from 'hono';
 import { requireAdmin } from '../lib/adminAuth';
 import { BLOG_ID_PREFIX, seedBlogPostsOnce } from '../lib/blogSeed';
+import { SITE_ARTICLE_IDS, seedSiteArticlesOnce } from '../lib/articleSeed';
 
 const app = new Hono<{ Bindings: Env }>();
 
@@ -23,6 +24,7 @@ const sanitizeEmbedUrl = (raw: string | null | undefined): string | null => {
 app.get('/', async (c) => {
     const db = c.env.DB;
     try { await seedBlogPostsOnce(db); } catch (e) { console.error('[magazines blog seed] failed', e); }
+    try { await seedSiteArticlesOnce(db); } catch (e) { console.error('[magazines article seed] failed', e); }
     try {
         const result = await db.prepare('SELECT * FROM magazines ORDER BY created_at DESC').all();
         if (c.req.query('summary')) {
@@ -44,6 +46,9 @@ app.get('/:id', async (c) => {
     const db = c.env.DB;
     if (id.startsWith(BLOG_ID_PREFIX)) {
         try { await seedBlogPostsOnce(db); } catch (e) { console.error('[magazines blog seed] failed', e); }
+    }
+    if (SITE_ARTICLE_IDS.has(id)) {
+        try { await seedSiteArticlesOnce(db); } catch (e) { console.error('[magazines article seed] failed', e); }
     }
     try {
         const result = await db.prepare('SELECT * FROM magazines WHERE id=?').bind(id).first();
