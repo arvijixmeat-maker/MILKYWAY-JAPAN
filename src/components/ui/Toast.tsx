@@ -40,7 +40,7 @@ const ToastItem: React.FC<{ toast: Toast; onClose: () => void }> = ({ toast, onC
     };
 
     // Seed snackbar: one dark bar, the type shows only in the icon colour.
-    // Inline colour: index.css gives .material-symbols-outlined `color: inherit` after the Tailwind utilities.
+    // Colours as Seed variables, set inline on the icon.
     const iconColors = {
         success: 'var(--seed-scale-color-carrot-300)',
         error: 'var(--seed-scale-color-red-300)',

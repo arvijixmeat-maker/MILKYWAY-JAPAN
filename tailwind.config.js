@@ -8,19 +8,9 @@ export default {
   theme: {
     extend: {
       colors: {
-        "primary": "#0f766e",
-        "primary-dark": "#115e59",
+        // 브랜드 색은 디자인 시스템(SEED, src/design-system)에서만 — 옛 teal primary 는 2026-12-04 삭제
         "background-light": "#ffffff",
         "background-dark": "#12201d",
-        "surface-light": "#ffffff",
-        "surface-dark": "#1e1e1e",
-        // Travel Mates specific
-        "card-light": "#ffffff",
-        "card-dark": "#1b2733",
-        "text-main-light": "#191f28",
-        "text-main-dark": "#eef1f4",
-        "text-sub-light": "#8b95a1",
-        "text-sub-dark": "#9aaab9",
       },
       boxShadow: {
         'soft': '0 4px 20px -2px rgba(0, 0, 0, 0.05)',

@@ -26,29 +26,12 @@
     font-display: swap;
 }
 
-/* ============================================================
-   Desktop design tokens (from milky-way-pc handoff)
-   Used by *.desktop.tsx components only — mobile components
-   continue to use existing Tailwind classes.
-   ============================================================ */
+/* Shared border / easing values still used by older screens. Colours: SEED (src/design-system). */
 :root {
-    --primary-dark: #115e59;
-    --primary-soft: #ccfbf1;
-    --primary-tint: rgba(15, 118, 110, 0.06);
-    --primary-ring: rgba(15, 118, 110, 0.20);
-    --bg-muted: #f8fafc;
-    --fg-1: #0e1a18;
-    --fg-2: #191f28;
-    --fg-3: #334155;
-    --fg-4: #64748b;
-    --fg-5: #8b95a1;
-    --fg-6: #9ca3af;
     --border-subtle: #f1f5f9;
     --border: #e2e8f0;
     --border-strong: #cbd5e1;
     --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-    --shadow-toss: 0 2px 8px 0 rgba(0, 0, 0, 0.04);
-    --shadow-review: 0 4px 15px rgba(0, 0, 0, 0.05);
 }
 
 .scrollbar-hide::-webkit-scrollbar {
@@ -179,9 +162,8 @@ body {
     -webkit-font-feature-settings: 'liga';
     -webkit-font-smoothing: antialiased;
     user-select: none;
-    /* Hide the literal ligature text while font is still downloading.
-       Browser replaces this color once the icon glyphs render. */
-    color: inherit;
+    /* No color here: icons inherit the text color, and Tailwind text-* color classes on the
+       icon itself apply (a color: inherit here used to override them). Size stays 24px below. */
     font-variation-settings:
         'FILL' 0,
         'wght' 400,
@@ -250,131 +232,6 @@ img {
     }
 }
 
-/* PC magazine article body (admin-authored HTML) — Claude Design typography. */
-.mw-article {
-    counter-reset: mwsec;
-    display: flex;
-    flex-direction: column;
-    gap: 26px;
-    font-size: 16px;
-    line-height: 2.05;
-    color: #23323D;
-    overflow-wrap: anywhere;
-}
-.mw-article > div {
-    display: flex;
-    flex-direction: column;
-    gap: 22px;
-}
-.mw-article p {
-    margin: 0;
-}
-.mw-article h2 {
-    counter-increment: mwsec;
-    margin: 28px 0 0;
-    display: flex;
-    align-items: baseline;
-    gap: 14px;
-    font-size: 26px;
-    font-weight: 900;
-    line-height: 1.4;
-    color: #0A1F2E;
-    scroll-margin-top: 90px;
-}
-.mw-article h2::before {
-    content: counter(mwsec, decimal-leading-zero);
-    font-family: 'Unbounded', 'Zen Kaku Gothic New', sans-serif;
-    font-size: 14px;
-    font-weight: 600;
-    color: #1C8571;
-    flex-shrink: 0;
-}
-.mw-article h3 {
-    margin: 4px 0 0;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-size: 18px;
-    font-weight: 700;
-    line-height: 1.5;
-    color: #0A1F2E;
-    scroll-margin-top: 90px;
-}
-.mw-article h3::before {
-    content: '';
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: #27AB8F;
-    flex-shrink: 0;
-}
-.mw-article h4 {
-    margin: 0;
-    font-size: 16px;
-    font-weight: 700;
-    color: #0A1F2E;
-}
-.mw-article strong,
-.mw-article b {
-    color: #0A1F2E;
-}
-.mw-article a {
-    color: #1C8571;
-    text-decoration: underline;
-    text-underline-offset: 3px;
-}
-.mw-article img {
-    display: block;
-    max-width: 100%;
-    height: auto;
-    border-radius: 20px;
-}
-.mw-article ul,
-.mw-article ol {
-    margin: 0;
-    padding-left: 1.4em;
-}
-.mw-article ul {
-    list-style: disc;
-}
-.mw-article ol {
-    list-style: decimal;
-}
-.mw-article li::marker {
-    color: #27AB8F;
-}
-.mw-article blockquote {
-    margin: 0;
-    padding: 18px 22px;
-    border-radius: 20px;
-    background: #F1FCF8;
-    border: 1px solid #D1F6EA;
-    color: #0A1F2E;
-}
-.mw-article table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 15px;
-    line-height: 1.7;
-}
-.mw-article th,
-.mw-article td {
-    padding: 12px 16px;
-    border-top: 1px solid #D1F6EA;
-    text-align: left;
-    vertical-align: top;
-}
-.mw-article th {
-    color: #1C8571;
-    font-weight: 700;
-    white-space: nowrap;
-}
-.mw-article hr {
-    border: 0;
-    border-top: 1px solid #E3E6E2;
-    margin: 12px 0;
-}
-
 .mw-faq summary::-webkit-details-marker {
     display: none;
 }
@@ -413,16 +270,6 @@ img {
     display: none;
 }
 
-/* Mobile magazine article body: the PC .mw-article typography scaled for phone widths. */
-.mw-article.mw-article-m { gap: 20px; font-size: 15px; line-height: 1.95; }
-.mw-article.mw-article-m > div { gap: 20px; }
-.mw-article.mw-article-m h2 { margin: 14px 0 0; gap: 10px; font-size: 20px; }
-.mw-article.mw-article-m h2::before { font-size: 12px; }
-.mw-article.mw-article-m h3 { margin: 0; gap: 8px; font-size: 16px; align-items: flex-start; }
-.mw-article.mw-article-m h3::before { width: 7px; height: 7px; margin-top: calc(0.75em - 3.5px); }
-.mw-article.mw-article-m h4 { font-size: 15px; }
-.mw-article.mw-article-m img { border-radius: 16px; }
-.mw-article.mw-article-m iframe, .mw-article.mw-article-m video { max-width: 100%; }
 .mw-article.mw-article-m blockquote { padding: 14px 16px; border-radius: 16px; font-size: 14px; line-height: 1.7; }
 .mw-article.mw-article-m table { font-size: 14px; }
 .mw-article.mw-article-m th, .mw-article.mw-article-m td { padding: 10px 12px; }
