@@ -9,18 +9,21 @@ import {
     ThemesDesktop,
 } from './HomeSections.desktop';
 import { isPublished, useHomeReviews } from './homeDesktopData';
+import { HomeLoadError } from '../home-seed/HomeLoadError';
 import { SEED } from '../../design-system';
 
 interface Props {
     data: HomeData;
     isLoading: boolean;
+    /** The tour list could not be loaded: show a reload notice instead of the tour sections. */
+    loadFailed?: boolean;
 }
 
 /**
  * PC home body (Claude Design 「홈·공통」 Home); the header, Connect band and footer come from the
  * layout. The design's video PLAY LIST stays hidden until there are videos.
  */
-export function HomeDesktop({ data, isLoading }: Props) {
+export function HomeDesktop({ data, isLoading, loadFailed = false }: Props) {
     const { reviews } = useHomeReviews();
     const { categories, magazines } = data;
     const products = data.products.filter(isPublished);
@@ -37,7 +40,8 @@ export function HomeDesktop({ data, isLoading }: Props) {
                 </p>
             </section>
 
-            {!isLoading && (
+            {loadFailed && <HomeLoadError pc />}
+            {!isLoading && !loadFailed && (
                 <>
                     <SeasonToursDesktop products={products} categories={categories} />
                     <ThemesDesktop products={products} categories={categories} />

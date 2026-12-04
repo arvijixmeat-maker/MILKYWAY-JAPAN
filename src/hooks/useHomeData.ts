@@ -21,13 +21,6 @@ function ensureStringArray(val: any): string[] {
     return [];
 }
 
-interface CategoryTab {
-    id: string;
-    name: string;
-    title: string;
-    subtitle: string;
-    bannerImage: string;
-}
 
 interface Product {
     id: string;
@@ -55,7 +48,6 @@ interface Magazine {
 
 export interface HomeData {
     products: Product[];
-    tabs: CategoryTab[];
     magazines: Magazine[];
     categories: Category[];
 }
@@ -64,13 +56,18 @@ export const useHomeData = () => {
     const { data: queryData, isLoading, error } = useQuery({
         queryKey: ['homeData'],
         queryFn: async () => {
-            // Fetch all data in parallel using Promise.all
-            const [productsData, bannersData, magazinesData, categoriesData] = await Promise.all([
+            // Tours are the point of every page that uses this, so their failure fails the query
+            // (retried, then the home shows a reload notice). Magazines and categories only decorate
+            // the page: if one of them fails, the rest still shows. (Banners have their own query.)
+            const [productsRes, magazinesRes, categoriesRes] = await Promise.allSettled([
                 api.products.list(),
-                api.banners.get(),
                 api.magazines.list(),
                 api.categories.list()
             ]);
+            if (productsRes.status === 'rejected') throw productsRes.reason;
+            const productsData = productsRes.value;
+            const magazinesData = magazinesRes.status === 'fulfilled' ? magazinesRes.value : [];
+            const categoriesData = categoriesRes.status === 'fulfilled' ? categoriesRes.value : [];
 
             const products: Product[] = (Array.isArray(productsData) ? productsData : []).map((p: any) => ({
                 id: p.id,
@@ -87,14 +84,6 @@ export const useHomeData = () => {
                 tags: p.tags || []
             }));
 
-            const tabsArray = Array.isArray(bannersData) ? bannersData.filter((b: any) => b.type === 'category') : [];
-            const tabs: CategoryTab[] = tabsArray.map((t: any) => ({
-                id: t.id,
-                name: t.name,
-                title: t.title,
-                subtitle: t.subtitle,
-                bannerImage: t.image_url
-            }));
 
             const magazines: Magazine[] = (Array.isArray(magazinesData) ? magazinesData.filter((m: any) => m.is_active || m.is_published) : []).map((m: any) => ({
                 id: m.id,
@@ -125,7 +114,7 @@ export const useHomeData = () => {
                     landing_hero_subtitle: c.landing_hero_subtitle || undefined,
                 }));
 
-            return { products, tabs, magazines, categories };
+            return { products, magazines, categories };
         },
         staleTime: 1000 * 30, // 30 seconds
         gcTime: 1000 * 60 * 30,   // 30 minutes
@@ -135,7 +124,6 @@ export const useHomeData = () => {
     // Provide default empty values to match previous interface
     const data: HomeData = queryData || {
         products: [],
-        tabs: [],
         magazines: [],
         categories: []
     };

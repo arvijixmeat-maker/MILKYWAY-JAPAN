@@ -38,25 +38,6 @@ export const Payment: React.FC = () => {
         window.scrollTo(0, 0);
     }, []);
 
-    // Auto-fill user info
-    useEffect(() => {
-        const loadUserInfo = async () => {
-            try {
-                const me = await api.auth.me();
-                if (me) {
-                    setCustomerInfo(prev => ({
-                        ...prev,
-                        name: me.name || me.full_name || prev.name,
-                        email: me.email || prev.email,
-                        phone: me.phone || prev.phone
-                    }));
-                }
-            } catch (e) {
-                // Ignore if not logged in
-            }
-        };
-        loadUserInfo();
-    }, []);
 
     // Extract reservation data from navigation state
     const reservationData = location.state as {
@@ -82,19 +63,41 @@ export const Payment: React.FC = () => {
     const parsedDuration = reservationData?.parsedDuration;
     const priceBreakdown = reservationData?.priceBreakdown;
 
+    /** Where to come back to after logging in: STEP 1 keeps the tour choices in its draft. */
+    const loginReturn = isQuote
+        ? (quoteId ? `/estimate/${quoteId}` : '/mypage/estimates')
+        : (product?.id ? `/reservation/${product.id}` : '/products');
+
+    // Booking needs a member account: send a logged-out visitor to the login screen before they
+    // type anything here (they come back to STEP 1, whose draft restores their choices).
+    // Otherwise pre-fill the contact fields from the account.
+    useEffect(() => {
+        if (!reservationData) return;
+        let cancelled = false;
+        (async () => {
+            const me = await api.auth.me();
+            if (cancelled) return;
+            if (!me) {
+                navigate('/login', { replace: true, state: { from: loginReturn } });
+                return;
+            }
+            setCustomerInfo(prev => ({
+                ...prev,
+                name: me.name || me.full_name || prev.name,
+                email: me.email || prev.email,
+                phone: me.phone || prev.phone
+            }));
+        })();
+        return () => { cancelled = true; };
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- once per visit to this step
+    }, []);
+
     useEffect(() => {
         if (!fieldError || fieldError.field === 'form') return;
         const target = document.querySelector(`[data-payment-field="${fieldError.field}"]`);
         target?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }, [fieldError]);
 
-    // Safety check for 0 won payments (especially for quotes)
-    useEffect(() => {
-        if (priceBreakdown && priceBreakdown.total <= 0) {
-            console.error('[payment] Invalid price breakdown', priceBreakdown);
-            navigate(-1);
-        }
-    }, [priceBreakdown, navigate]);
 
     // Auto-fill customer info from quote if passed
     useEffect(() => {
@@ -176,8 +179,9 @@ export const Payment: React.FC = () => {
             setIsProcessing(true);
             const me = await api.auth.me();
             if (!me) {
-                setFieldError({ field: 'form', msg: '予約を続けるにはログインしてください。' });
+                // The session ended while this step was open: log in again and come back.
                 setIsProcessing(false);
+                navigate('/login', { state: { from: loginReturn } });
                 return;
             }
 

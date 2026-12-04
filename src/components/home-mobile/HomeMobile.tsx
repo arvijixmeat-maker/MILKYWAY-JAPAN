@@ -11,18 +11,21 @@ import {
     ShortcutMenuMobile,
     ThemesMobile,
 } from './HomeSections.mobile';
+import { HomeLoadError } from '../home-seed/HomeLoadError';
 import { SEED } from '../../design-system';
 
 interface Props {
     data: HomeData;
     isLoading: boolean;
+    /** The tour list could not be loaded: show a reload notice instead of the tour sections. */
+    loadFailed?: boolean;
 }
 
 /**
  * Mobile home body (Claude Design 「홈·공통」 HomeMobile); the header, Connect band, footer and tab
  * bar come from MobileShell. The design's video PLAY LIST stays hidden until there are videos.
  */
-export function HomeMobile({ data, isLoading }: Props) {
+export function HomeMobile({ data, isLoading, loadFailed = false }: Props) {
     const { reviews } = useHomeReviews();
     const { categories, magazines } = data;
     const products = data.products.filter(isPublished);
@@ -34,6 +37,8 @@ export function HomeMobile({ data, isLoading }: Props) {
 
             {isLoading ? (
                 <MLoading />
+            ) : loadFailed ? (
+                <HomeLoadError pc={false} />
             ) : (
                 <>
                     <SeasonToursMobile products={products} categories={categories} />

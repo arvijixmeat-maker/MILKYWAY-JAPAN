@@ -7,7 +7,9 @@ import { HomeDesktop } from '../components/home-desktop/HomeDesktop';
 import { HomeMobile } from '../components/home-mobile/HomeMobile';
 
 export const Home: React.FC = () => {
-    const { data, isLoading } = useHomeData();
+    const { data, isLoading, error } = useHomeData();
+    // The tour list itself failed (not just an empty catalogue): say so instead of 「掲載中のツアーはありません」.
+    const loadFailed = !!error && data.products.length === 0;
     const { t } = useTranslation();
     const isDesktop = useIsDesktop();
 
@@ -64,7 +66,7 @@ export const Home: React.FC = () => {
         return (
             <>
                 {seo}
-                <HomeDesktop data={data} isLoading={isLoading} />
+                <HomeDesktop data={data} isLoading={isLoading} loadFailed={loadFailed} />
             </>
         );
     }
@@ -82,7 +84,7 @@ export const Home: React.FC = () => {
                 </p>
             </section>
 
-            <HomeMobile data={data} isLoading={isLoading} />
+            <HomeMobile data={data} isLoading={isLoading} loadFailed={loadFailed} />
         </>
     );
 };

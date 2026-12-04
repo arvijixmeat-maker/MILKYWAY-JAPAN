@@ -22,6 +22,7 @@ export const ReservationComplete: React.FC = () => {
     const [reservation, setReservation] = useState<any>(null);
     const [loading, setLoading] = useState(true);
     const [tries, setTries] = useState(0);
+    const [loadFailed, setLoadFailed] = useState(false);
 
     // Each step is a new URL: start it at the top (the router keeps the previous scroll).
     useEffect(() => {
@@ -37,17 +38,22 @@ export const ReservationComplete: React.FC = () => {
             return;
         }
 
+        // This page only opens after the booking was saved, so a failed read must not look like a
+        // failed booking (the customer would book again): try once more, then say it was received.
         const fetchReservation = async () => {
-            try {
-                const data = await api.reservations.get(reservationId);
-                setReservation(data);
-            } catch (error) {
-                console.error('Error fetching reservation:', error);
-                alert('予約情報の読み込みに失敗しました。');
-                navigate('/', { replace: true });
-            } finally {
-                setLoading(false);
+            for (let attempt = 0; attempt < 2; attempt++) {
+                try {
+                    const data = await api.reservations.get(reservationId);
+                    setReservation(data);
+                    setLoading(false);
+                    return;
+                } catch (error) {
+                    console.error('Error fetching reservation:', error);
+                    if (attempt === 0) await new Promise((r) => window.setTimeout(r, 1500));
+                }
             }
+            setLoadFailed(true);
+            setLoading(false);
         };
 
         fetchReservation();
@@ -71,6 +77,16 @@ export const ReservationComplete: React.FC = () => {
     }, [waitingForLink, tries, reservationId]);
 
     if (loading) return <BookingFallback pc={isDesktop} />;
+
+    if (loadFailed) {
+        return (
+            <BookingFallback
+                pc={isDesktop}
+                text="ご予約を受け付けました。予約内容の表示に時間がかかっています。ご予約の詳細とお支払い方法は、マイページの予約一覧でご確認ください。"
+                action={{ label: '予約一覧を見る', onClick: () => navigate('/mypage/reservations') }}
+            />
+        );
+    }
 
     if (!reservation) return null;
 
