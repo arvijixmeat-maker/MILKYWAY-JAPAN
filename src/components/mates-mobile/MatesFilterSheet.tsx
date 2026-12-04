@@ -1,6 +1,4 @@
-import { useEffect } from 'react';
-import { MW, MW_FONT } from '../desktop-primitives/mwTokens';
-import { M_GRADIENT, M_HAIR } from '../mobile/mobileTheme';
+import { BottomSheet, BoxButton, ChipToggleButton, SEED } from '../../design-system';
 import type { MateFilterGroup, MateFilterKey } from './useMatesList';
 
 interface Props {
@@ -16,66 +14,35 @@ interface Props {
 
 /** Bottom sheet with the five filter groups. Mounted only while open. */
 export function MatesFilterSheet({ groups, has, toggle, activeCount, resultCount, onReset, onClose }: Props) {
-    // Lock the page behind the sheet; Escape closes it.
-    useEffect(() => {
-        const prev = document.body.style.overflow;
-        document.body.style.overflow = 'hidden';
-        const onKey = (e: KeyboardEvent) => {
-            if (e.key === 'Escape') onClose();
-        };
-        document.addEventListener('keydown', onKey);
-        return () => {
-            document.body.style.overflow = prev;
-            document.removeEventListener('keydown', onKey);
-        };
-    }, [onClose]);
-
     const found = resultCount > 0;
-
     return (
-        <div role="dialog" aria-modal="true" aria-label="絞り込み" data-mw-overlay="" style={{ position: 'fixed', inset: 0, zIndex: 10000, display: 'flex', justifyContent: 'center', alignItems: 'flex-end', fontFamily: MW_FONT, color: MW.navy }}>
-            <div onClick={onClose} style={{ position: 'absolute', inset: 0, background: 'rgba(10,31,46,0.45)' }} />
-            <div style={{ position: 'relative', width: '100%', maxWidth: 480, maxHeight: '84vh', background: '#FFFFFF', borderRadius: '24px 24px 0 0', display: 'flex', flexDirection: 'column' }}>
-                <div style={{ display: 'flex', justifyContent: 'center', padding: '10px 0 0' }}>
-                    <span style={{ width: 40, height: 4, borderRadius: 999, background: MW.line2 }} />
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 16px 12px' }}>
-                    <span style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
-                        <span style={{ fontSize: 18, fontWeight: 900 }}>絞り込み</span>
-                        {activeCount > 0 && <span style={{ fontSize: 12, fontWeight: 700, color: MW.mintDeep }}>{activeCount}件の条件</span>}
-                    </span>
-                    <button type="button" onClick={onClose} aria-label="閉じる" style={{ width: 44, height: 44, border: 0, background: 'transparent', fontSize: 22, color: MW.navy, cursor: 'pointer', marginRight: -10, padding: 0 }}>×</button>
-                </div>
-                <div style={{ flex: 1, overflowY: 'auto', overscrollBehavior: 'contain', padding: '0 16px 8px' }}>
-                    {groups.map((g) => (
-                        <div key={g.key} style={{ display: 'flex', flexDirection: 'column', gap: 10, padding: '16px 0', borderTop: `1px solid ${M_HAIR}` }}>
-                            <span style={{ fontSize: 14, fontWeight: 900 }}>{g.title}</span>
-                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,minmax(0,1fr))', gap: 6 }}>
-                                {g.opts.map(([v, label]) => {
-                                    const on = has(g.key, v);
-                                    return (
-                                        <button
-                                            key={v}
-                                            type="button"
-                                            aria-pressed={on}
-                                            onClick={() => toggle(g.key, v)}
-                                            style={{ height: 40, padding: '0 6px', borderRadius: 12, border: `1.5px solid ${on ? MW.mint : MW.line}`, background: on ? MW.mintTint : '#FFFFFF', fontFamily: 'inherit', fontSize: 12, fontWeight: on ? 700 : 500, color: on ? MW.mintDeep : MW.ink3, cursor: 'pointer', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}
-                                        >
-                                            {label}
-                                        </button>
-                                    );
-                                })}
-                            </div>
-                        </div>
-                    ))}
-                </div>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 2fr', gap: 8, padding: '12px 16px calc(14px + env(safe-area-inset-bottom))', borderTop: `1px solid ${M_HAIR}` }}>
-                    <button type="button" onClick={onReset} style={{ height: 52, border: `1px solid ${MW.line}`, borderRadius: 999, background: '#fff', fontFamily: 'inherit', fontSize: 14, fontWeight: 700, color: MW.navy, cursor: 'pointer' }}>リセット</button>
-                    <button type="button" onClick={onClose} style={{ height: 52, border: 0, borderRadius: 999, background: found ? M_GRADIENT : MW.chip, fontFamily: 'inherit', fontSize: 15, fontWeight: 700, color: found ? MW.navy : MW.mute2, cursor: 'pointer', whiteSpace: 'nowrap' }}>
+        <BottomSheet
+            open
+            tall
+            onClose={onClose}
+            title="絞り込み"
+            description={activeCount > 0 ? `${activeCount}件の条件` : undefined}
+            footer={
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 2fr', gap: 8, width: '100%' }}>
+                    <BoxButton size="large" variant="tertiary" onClick={onReset}>リセット</BoxButton>
+                    <BoxButton size="large" variant={found ? 'primary' : 'tertiary'} onClick={onClose} style={{ whiteSpace: 'nowrap' }}>
                         {found ? `${resultCount}件の募集を表示` : '該当する募集がありません'}
-                    </button>
+                    </BoxButton>
                 </div>
-            </div>
-        </div>
+            }
+        >
+            {groups.map((g, i) => (
+                <div key={g.key} style={{ display: 'flex', flexDirection: 'column', gap: 10, padding: '16px 0', borderTop: i ? `1px solid ${SEED.color.gray100}` : 0 }}>
+                    <span style={{ fontSize: 14, fontWeight: 700, color: SEED.color.gray900 }}>{g.title}</span>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                        {g.opts.map(([v, label]) => (
+                            <ChipToggleButton key={v} size="small" selected={has(g.key, v)} onSelectedChange={() => toggle(g.key, v)}>
+                                {label}
+                            </ChipToggleButton>
+                        ))}
+                    </div>
+                </div>
+            ))}
+        </BottomSheet>
     );
 }

@@ -1,35 +1,34 @@
-import { MW } from '../desktop-primitives/mwTokens';
-import { M_AMBER } from '../mobile/mobileTheme';
+import { SEED } from '../../design-system';
 import type { MateStatus } from '../mates-desktop/matesData';
 
 /**
- * Constants for the mobile 同行者募集 screens (Claude Design: "Milkyway Japan Mobile").
- * Values are copied from the design file; data comes from mates-desktop/matesData.
+ * Constants for the 同行者募集 screens (PC and mobile). Colours are design-system (Seed · mint) tokens;
+ * data comes from mates-desktop/matesData.
  */
 
 export const LIST_PATH = '/travel-mates';
 export const WRITE_PATH = '/travel-mates/write';
 
-/** Navy → mint panel ("THIS TRIP", hero stats) and the photo fallback. */
-export const PANEL_BG = 'linear-gradient(160deg,#0F2A3B 0%,#1C8571 100%)';
-export const MINT_SOLID = '#3FC2A4';
-const AMBER_INK = '#9A5B00';
+/** Dark mint panel ('THIS TRIP', list stats) and the photo fallback. */
+export const PANEL_BG = SEED.color.mint800;
+const AMBER_50 = 'var(--seed-scale-color-yellow-50)';
+const AMBER_INK = 'var(--seed-scale-color-yellow-800)';
 
 /** Status pill on a card photo: [background, text]. */
 export const CARD_STATUS_PILL: Record<MateStatus, [string, string]> = {
-    open: [MINT_SOLID, MW.navy],
-    few: [M_AMBER, MW.navy],
-    done: ['rgba(10,31,46,0.72)', '#FFFFFF'],
+    open: [SEED.color.primary, SEED.color.onPrimary],
+    few: [SEED.color.warning, SEED.color.gray900],
+    done: ['rgba(10,31,46,0.72)', SEED.color.gray00],
 };
 
-/** Status pill in the detail header: [background, text]. */
+/** Status pill next to the post title: [background, text]. */
 export const DETAIL_STATUS_PILL: Record<MateStatus, [string, string]> = {
-    open: [MW.mintTint, MW.mintDeep],
-    few: ['#FFF2DC', AMBER_INK],
-    done: [MW.chip, MW.mute],
+    open: [SEED.color.mint50, SEED.color.mint700],
+    few: [AMBER_50, AMBER_INK],
+    done: [SEED.color.gray100, SEED.color.gray600],
 };
 
-export const SEAT_FG: Record<MateStatus, string> = { open: MW.mintDeep, few: AMBER_INK, done: MW.mute2 };
+export const SEAT_FG: Record<MateStatus, string> = { open: SEED.color.mint700, few: AMBER_INK, done: SEED.color.gray500 };
 
 /** Seat dots drawn on a card photo / member circles in the detail panel. */
 export const MAX_SEAT_DOTS = 6;
