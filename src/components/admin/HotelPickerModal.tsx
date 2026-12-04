@@ -69,7 +69,7 @@ export const HotelPickerModal: React.FC<HotelPickerModalProps> = ({
             onClick={onClose}
         >
             <div
-                className="bg-[var(--mw-surface)] rounded-2xl shadow-2xl w-full max-w-4xl max-h-[85vh] flex flex-col overflow-hidden"
+                className="bg-[var(--mw-surface)] rounded-lg shadow-2xl w-full max-w-4xl max-h-[85vh] flex flex-col overflow-hidden"
                 onClick={(e) => e.stopPropagation()}
             >
                 {/* Header */}
@@ -115,11 +115,11 @@ export const HotelPickerModal: React.FC<HotelPickerModalProps> = ({
                         <table className="w-full text-sm">
                             <thead className="bg-[var(--mw-gray-50)] sticky top-0">
                                 <tr className="text-xs text-[color:var(--mw-muted)]">
-                                    <th className="text-left px-4 py-2.5 font-medium w-16">대표</th>
-                                    <th className="text-left px-4 py-2.5 font-medium">호텔명</th>
-                                    <th className="text-left px-4 py-2.5 font-medium">주소</th>
-                                    <th className="text-center px-4 py-2.5 font-medium w-16">사진</th>
-                                    <th className="text-right px-4 py-2.5 font-medium w-24">선택</th>
+                                    <th className="text-left px-4 py-2.5 font-normal w-16">대표</th>
+                                    <th className="text-left px-4 py-2.5 font-normal">호텔명</th>
+                                    <th className="text-left px-4 py-2.5 font-normal">주소</th>
+                                    <th className="text-center px-4 py-2.5 font-normal w-16">사진</th>
+                                    <th className="text-right px-4 py-2.5 font-normal w-24">선택</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -140,7 +140,7 @@ export const HotelPickerModal: React.FC<HotelPickerModalProps> = ({
                                                     )}
                                                 </div>
                                             </td>
-                                            <td className="px-4 py-3 font-medium text-[color:var(--mw-ink)]">
+                                            <td className="px-4 py-3 font-normal text-[color:var(--mw-ink)]">
                                                 {h.name_kr}
                                                 {h.name_local && (
                                                     <span className="ml-2 text-xs font-normal text-[color:var(--mw-muted)]">{h.name_local}</span>

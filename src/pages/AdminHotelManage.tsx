@@ -452,7 +452,7 @@ export const AdminHotelManage: React.FC = () => {
                                                         background: 'var(--mrt-ink)',
                                                         color: 'var(--mw-on-dark)',
                                                         fontSize: 10,
-                                                        fontWeight: 800,
+                                                        fontWeight: 700,
                                                     }}
                                                 >
                                                     대표

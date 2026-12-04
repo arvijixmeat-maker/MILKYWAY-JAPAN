@@ -158,7 +158,7 @@ export const ConvertSelectionModal: React.FC<{
 
     return (
         <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-[rgba(0,0,0,0.45)] backdrop-blur-sm">
-            <div className="bg-[var(--mw-surface)] rounded-2xl shadow-2xl w-full max-w-md overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+            <div className="bg-[var(--mw-surface)] rounded-lg shadow-2xl w-full max-w-md overflow-hidden animate-in fade-in zoom-in-95 duration-200">
                 <div className="p-5 border-b border-[color:var(--mw-line)] flex items-center justify-between bg-[var(--mw-gray-50)]">
                     <h3 className="text-lg font-bold text-[color:var(--mw-ink)] flex items-center gap-2">
                         <Icon name="sync_alt" className="text-[color:var(--mw-green-700)]" />
@@ -175,12 +175,12 @@ export const ConvertSelectionModal: React.FC<{
                         견적 값이 미리 채워져 있으니 날짜·금액만 확인해 주세요.
                     </div>
                     {convertDays > 0 ? (
-                        <div className="flex items-start gap-2 rounded-lg border border-[color:var(--mw-line)] bg-[var(--mw-gray-100)] p-3 text-xs font-semibold text-[color:var(--mw-gray-800)]">
+                        <div className="flex items-start gap-2 rounded-lg border border-[color:var(--mw-line)] bg-[var(--mw-gray-100)] p-3 text-xs font-bold text-[color:var(--mw-gray-800)]">
                             <Icon name="task_alt" className="text-[16px]" />
                             <span>고객정보·인원·금액과 견적서 일정 <b>{convertDays}일</b>(관광지·숙소 사진 포함)이 <b>확정일정표로 그대로</b> 옮겨집니다. 전환 후 새 예약이 열리면 바로 발송할 수 있습니다.</span>
                         </div>
                     ) : (
-                        <div className="flex items-start gap-2 rounded-lg border border-[color:var(--mw-line)] bg-[var(--mw-gray-100)] p-3 text-xs font-semibold text-[color:var(--mw-gray-800)]">
+                        <div className="flex items-start gap-2 rounded-lg border border-[color:var(--mw-line)] bg-[var(--mw-gray-100)] p-3 text-xs font-bold text-[color:var(--mw-gray-800)]">
                             <Icon name="warning" className="text-[16px]" />
                             <span>아직 견적서 일정이 없습니다. 전환은 되지만 확정일정표는 예약 화면에서 새로 작성해야 합니다. 먼저 「견적 제안서 작성」을 하는 것을 권장합니다.</span>
                         </div>
@@ -252,14 +252,14 @@ export const ConvertSelectionModal: React.FC<{
                     </div>
 
                     {/* Balance Preview */}
-                    <div className={`p-4 rounded-xl border flex items-center justify-between transition-all ${totalAmount - deposit < 0 ? 'bg-[var(--mw-error-soft)] border-[color:var(--mw-line)]' : 'bg-[var(--mw-green-50)] border-[color:var(--mw-green-700)]'}`}>
+                    <div className={`p-4 rounded-lg border flex items-center justify-between transition-all ${totalAmount - deposit < 0 ? 'bg-[var(--mw-error-soft)] border-[color:var(--mw-line)]' : 'bg-[var(--mw-green-50)] border-[color:var(--mw-green-700)]'}`}>
                         <div className="flex flex-col">
                             <span className={`text-[10px] font-bold uppercase tracking-wider ${totalAmount - deposit < 0 ? 'text-[color:var(--mw-error-ink)]' : 'text-[color:var(--mw-green-700)]'}`}>예상 현지 지불 잔금</span>
                             {totalAmount - deposit < 0 && (
                                 <span className="text-[9px] text-[color:var(--mw-error-ink)] font-bold mt-0.5 animate-pulse">! 예약금이 총액을 초과했습니다</span>
                             )}
                         </div>
-                        <span className={`text-base font-extrabold ${totalAmount - deposit < 0 ? 'text-[color:var(--mw-error-ink)]' : 'text-[color:var(--mw-green-700)]'}`}>
+                        <span className={`text-base font-bold ${totalAmount - deposit < 0 ? 'text-[color:var(--mw-error-ink)]' : 'text-[color:var(--mw-green-700)]'}`}>
                             {typeof totalAmount === 'number' && typeof deposit === 'number' && !isNaN(totalAmount) && !isNaN(deposit) ? (totalAmount - deposit).toLocaleString() : 0}원
                         </span>
                     </div>
@@ -280,7 +280,7 @@ export const ConvertSelectionModal: React.FC<{
                             }
                             onConvert({ startDate, endDate, totalAmount, deposit });
                         }}
-                        className="px-4 py-2 bg-[var(--mw-primary)] hover:bg-[var(--mw-primary-hover)] text-[color:var(--mw-on-primary)] font-bold rounded-lg text-sm shadow-lg "
+                        className="px-4 py-2 bg-[var(--mw-primary)] hover:bg-[var(--mw-primary-hover)] text-[color:var(--mw-on-primary)] font-bold rounded-lg text-sm "
                     >
                         예약 생성 및 확정
                     </button>
@@ -740,7 +740,7 @@ export const QuoteDetailModal: React.FC<{
                             <span className="nb-desc">{nextAction.desc}</span>
                         </>
                     ) : (
-                        <span className="row" style={{ gap: 6, fontSize: 13, fontWeight: 800, color: 'var(--mrt-green)' }}>
+                        <span className="row" style={{ gap: 6, fontSize: 13, fontWeight: 700, color: 'var(--mrt-green)' }}>
                             <Icon name="check_circle" style={{ fontSize: 17 }} />예약 전환까지 완료된 견적입니다
                         </span>
                     )}
@@ -808,24 +808,24 @@ export const QuoteDetailModal: React.FC<{
                             </div>
                             <div className="card-pad" style={{ paddingTop: 12 }}>
                                 <div className="grid-2" style={{ gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-                                    <label className="field" style={{ marginBottom: 0 }}><span style={{ display: 'block', fontSize: 11, fontWeight: 800, color: 'var(--text-tertiary)', marginBottom: 5 }}>시작일</span>
+                                    <label className="field" style={{ marginBottom: 0 }}><span style={{ display: 'block', fontSize: 11, fontWeight: 700, color: 'var(--text-tertiary)', marginBottom: 5 }}>시작일</span>
                                         <input type="date" className="inp" value={confirmedStartDate} onChange={(e) => setConfirmedStartDate(e.target.value)} /></label>
-                                    <label className="field" style={{ marginBottom: 0 }}><span style={{ display: 'block', fontSize: 11, fontWeight: 800, color: 'var(--text-tertiary)', marginBottom: 5 }}>종료일</span>
+                                    <label className="field" style={{ marginBottom: 0 }}><span style={{ display: 'block', fontSize: 11, fontWeight: 700, color: 'var(--text-tertiary)', marginBottom: 5 }}>종료일</span>
                                         <input type="date" className="inp" value={confirmedEndDate} onChange={(e) => setConfirmedEndDate(e.target.value)} /></label>
                                 </div>
                                 <div className="grid-2" style={{ gridTemplateColumns: '1fr 1fr', gap: 12, marginTop: 12 }}>
                                     <div className="pay-cell">
-                                        <div className="row" style={{ justifyContent: 'space-between', marginBottom: 6 }}><span style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--text-secondary)' }}>1인 기준가</span></div>
+                                        <div className="row" style={{ justifyContent: 'space-between', marginBottom: 6 }}><span style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--text-secondary)' }}>1인 기준가</span></div>
                                         <div className="row" style={{ gap: 4 }}>
-                                            <input type="text" className="inp" style={{ textAlign: 'right', fontWeight: 800 }} value={formatNumber(priceDetail.pricePerPerson)} placeholder="0"
+                                            <input type="text" className="inp" style={{ textAlign: 'right', fontWeight: 700 }} value={formatNumber(priceDetail.pricePerPerson)} placeholder="0"
                                                 onChange={(e) => updatePricePerPerson(unformatNumber(e.target.value))} />
                                             <span className="cell-muted" style={{ fontSize: 12, flex: 'none' }}>엔</span>
                                         </div>
                                     </div>
                                     <div className="pay-cell">
-                                        <div className="row" style={{ justifyContent: 'space-between', marginBottom: 6 }}><span style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--text-secondary)' }}>인원</span></div>
+                                        <div className="row" style={{ justifyContent: 'space-between', marginBottom: 6 }}><span style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--text-secondary)' }}>인원</span></div>
                                         <div className="row" style={{ gap: 4 }}>
-                                            <input type="number" min={1} className="inp" style={{ textAlign: 'right', fontWeight: 800 }} value={priceDetail.peopleCount}
+                                            <input type="number" min={1} className="inp" style={{ textAlign: 'right', fontWeight: 700 }} value={priceDetail.peopleCount}
                                                 onChange={(e) => updatePeopleCount(Number(e.target.value))} />
                                             <span className="cell-muted" style={{ fontSize: 12, flex: 'none' }}>명</span>
                                         </div>
@@ -834,23 +834,23 @@ export const QuoteDetailModal: React.FC<{
                                 <div className="grid-2" style={{ gridTemplateColumns: '1fr 1fr', gap: 12, marginTop: 12 }}>
                                     <div className="pay-cell">
                                         <div className="row" style={{ justifyContent: 'space-between', marginBottom: 6 }}>
-                                            <span style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--text-secondary)' }}>총 견적금액</span>
-                                            <label className="row" style={{ gap: 5, fontSize: 11, fontWeight: 800, color: 'var(--text-tertiary)' }}>
+                                            <span style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--text-secondary)' }}>총 견적금액</span>
+                                            <label className="row" style={{ gap: 5, fontSize: 11, fontWeight: 700, color: 'var(--text-tertiary)' }}>
                                                 <input type="checkbox" checked={priceDetail.manualTotal} onChange={(e) => updateManualTotal(e.target.checked)} />
                                                 직접 입력
                                             </label>
                                         </div>
                                         <div className="row" style={{ gap: 4 }}>
-                                            <input type="text" className="inp" style={{ textAlign: 'right', fontWeight: 800 }} value={formatNumber(priceDetail.totalAmount)} placeholder="0"
+                                            <input type="text" className="inp" style={{ textAlign: 'right', fontWeight: 700 }} value={formatNumber(priceDetail.totalAmount)} placeholder="0"
                                                 disabled={!priceDetail.manualTotal}
                                                 onChange={(e) => setPriceDetail(prev => ({ ...prev, totalAmount: unformatNumber(e.target.value) }))} />
                                             <span className="cell-muted" style={{ fontSize: 12, flex: 'none' }}>엔</span>
                                         </div>
                                     </div>
                                     <div className="pay-cell paid">
-                                        <div className="row" style={{ justifyContent: 'space-between', marginBottom: 6 }}><span style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--text-secondary)' }}>예약금</span></div>
+                                        <div className="row" style={{ justifyContent: 'space-between', marginBottom: 6 }}><span style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--text-secondary)' }}>예약금</span></div>
                                         <div className="row" style={{ gap: 4 }}>
-                                            <input type="text" className="inp" style={{ textAlign: 'right', fontWeight: 800 }} value={formatNumber(priceDetail.deposit)} placeholder="0"
+                                            <input type="text" className="inp" style={{ textAlign: 'right', fontWeight: 700 }} value={formatNumber(priceDetail.deposit)} placeholder="0"
                                                 onChange={(e) => setPriceDetail({ ...priceDetail, deposit: unformatNumber(e.target.value) })} />
                                             <span className="cell-muted" style={{ fontSize: 12, flex: 'none' }}>엔</span>
                                         </div>
@@ -953,12 +953,12 @@ export const QuoteDetailModal: React.FC<{
                     </div>
 
                     <div className="action-rail-group">
-                        <h3>외부 견적서 링크 <span style={{ fontWeight: 600, color: 'var(--text-tertiary)' }}>(선택)</span></h3>
+                        <h3>외부 견적서 링크 <span style={{ fontWeight: 700, color: 'var(--text-tertiary)' }}>(선택)</span></h3>
                         <input type="url" className="inp" value={estimateUrl} onChange={(e) => setEstimateUrl(e.target.value)} placeholder="https://... (비우면 시스템 견적 페이지)" />
                     </div>
 
                     <div className="action-rail-group">
-                        <h3>고객 안내문 <span style={{ fontWeight: 600, color: 'var(--text-tertiary)' }}>(선택)</span></h3>
+                        <h3>고객 안내문 <span style={{ fontWeight: 700, color: 'var(--text-tertiary)' }}>(선택)</span></h3>
                         <div className="row" style={{ gap: 5, marginBottom: 6, flexWrap: 'wrap' }}>
                             {quickNotes.map((note) => (
                                 <button key={note.label} className="btn btn-sm btn-ghost" onClick={() => setAdminNote(note.text)}>{note.label}</button>

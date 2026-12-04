@@ -34,8 +34,8 @@ export const AdminLogin: React.FC = () => {
                     <div className="row" style={{ gap: 12 }}>
                         <span className="brand-mark" style={{ width: 46, height: 46 }}><Icon name="flight_takeoff" /></span>
                         <div>
-                            <div style={{ fontSize: 22, fontWeight: 800, letterSpacing: '-0.03em' }}>MILKYWAY</div>
-                            <div style={{ fontSize: 12, fontWeight: 600, opacity: 0.7 }}>Admin Console</div>
+                            <div style={{ fontSize: 22, fontWeight: 700, letterSpacing: '-0.03em' }}>MILKYWAY</div>
+                            <div style={{ fontSize: 12, fontWeight: 700, opacity: 0.7 }}>Admin Console</div>
                         </div>
                     </div>
                     <div style={{ flex: 1 }} />
@@ -52,14 +52,14 @@ export const AdminLogin: React.FC = () => {
             <div className="login-form-side">
                 <form className="login-card" onSubmit={handleLogin}>
                     <div className="eyebrow"><span className="dot" />관리자 로그인</div>
-                    <h2 style={{ fontSize: 27, fontWeight: 800, letterSpacing: '-0.03em', color: 'var(--text-strong)', margin: '6px 0 6px' }}>운영을 시작합니다</h2>
+                    <h2 style={{ fontSize: 27, fontWeight: 700, letterSpacing: '-0.03em', color: 'var(--text-strong)', margin: '6px 0 6px' }}>운영을 시작합니다</h2>
                     <p style={{ fontSize: 14, color: 'var(--text-tertiary)', margin: '0 0 26px' }}>관리자 계정으로 로그인해 주세요.</p>
 
                     {error && (
                         <div style={{
                             marginBottom: 18, padding: '12px 14px', borderRadius: 'var(--r-md)',
                             background: 'var(--mrt-red-soft)', color: 'var(--mrt-red)',
-                            fontSize: 13, fontWeight: 600, lineHeight: 1.5,
+                            fontSize: 13, fontWeight: 700, lineHeight: 1.5,
                         }}>{error}</div>
                     )}
 
@@ -84,7 +84,7 @@ export const AdminLogin: React.FC = () => {
 
                     <p style={{ textAlign: 'center', marginTop: 18 }}>
                         <button type="button" onClick={() => { window.location.href = '/'; }}
-                            style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 12.5, color: 'var(--text-tertiary)', fontWeight: 600 }}>
+                            style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 12.5, color: 'var(--text-tertiary)', fontWeight: 700 }}>
                             사용자 사이트로 돌아가기
                         </button>
                     </p>

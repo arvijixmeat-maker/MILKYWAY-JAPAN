@@ -95,7 +95,7 @@ export const TouristSpotPickerModal: React.FC<TouristSpotPickerModalProps> = ({
             onClick={onClose}
         >
             <div
-                className="bg-[var(--mw-surface)] rounded-2xl shadow-2xl w-full max-w-4xl max-h-[85vh] flex flex-col overflow-hidden"
+                className="bg-[var(--mw-surface)] rounded-lg shadow-2xl w-full max-w-4xl max-h-[85vh] flex flex-col overflow-hidden"
                 onClick={(e) => e.stopPropagation()}
             >
                 <div className="flex items-center justify-between px-6 py-4 border-b border-[color:var(--mw-line)]">
@@ -129,14 +129,14 @@ export const TouristSpotPickerModal: React.FC<TouristSpotPickerModalProps> = ({
                                 key={tab.value}
                                 type="button"
                                 onClick={() => setRegion(tab.value)}
-                                className={`shrink-0 px-3 pb-2.5 -mb-px text-sm font-medium border-b-2 transition-colors ${
+                                className={`shrink-0 px-3 pb-2.5 -mb-px text-sm font-normal border-b-2 transition-colors ${
                                     on
                                         ? 'border-[color:var(--mw-green-700)] text-[color:var(--mw-green-700)]'
                                         : 'border-transparent text-[color:var(--mw-muted)] hover:text-[color:var(--mw-ink)]'
                                 }`}
                             >
                                 {tab.label}
-                                <span className={`ml-1.5 text-[10px] font-semibold px-1.5 py-0.5 rounded-full ${
+                                <span className={`ml-1.5 text-[10px] font-bold px-1.5 py-0.5 rounded-full ${
                                     on ? 'bg-[var(--mw-green-50)] text-[color:var(--mw-green-700)]' : 'bg-[var(--mw-gray-100)] text-[color:var(--mw-muted)]'
                                 }`}>
                                     {count}
@@ -170,11 +170,11 @@ export const TouristSpotPickerModal: React.FC<TouristSpotPickerModalProps> = ({
                         <table className="w-full text-sm">
                             <thead className="bg-[var(--mw-gray-50)] sticky top-0">
                                 <tr className="text-xs text-[color:var(--mw-muted)]">
-                                    <th className="text-left px-4 py-2.5 font-medium w-16">대표</th>
-                                    <th className="text-left px-4 py-2.5 font-medium">관광지명</th>
-                                    <th className="text-left px-4 py-2.5 font-medium">주소</th>
-                                    <th className="text-center px-4 py-2.5 font-medium w-16">사진</th>
-                                    <th className="text-right px-4 py-2.5 font-medium w-24">선택</th>
+                                    <th className="text-left px-4 py-2.5 font-normal w-16">대표</th>
+                                    <th className="text-left px-4 py-2.5 font-normal">관광지명</th>
+                                    <th className="text-left px-4 py-2.5 font-normal">주소</th>
+                                    <th className="text-center px-4 py-2.5 font-normal w-16">사진</th>
+                                    <th className="text-right px-4 py-2.5 font-normal w-24">선택</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -195,9 +195,9 @@ export const TouristSpotPickerModal: React.FC<TouristSpotPickerModalProps> = ({
                                                     )}
                                                 </div>
                                             </td>
-                                            <td className="px-4 py-3 font-medium text-[color:var(--mw-ink)]">
+                                            <td className="px-4 py-3 font-normal text-[color:var(--mw-ink)]">
                                                 {regionLabel(s.region) && (
-                                                    <span className="inline-block mr-2 px-1.5 py-0.5 rounded bg-[var(--mw-gray-100)] text-[10px] font-semibold text-[color:var(--mw-muted)] align-middle">
+                                                    <span className="inline-block mr-2 px-1.5 py-0.5 rounded bg-[var(--mw-gray-100)] text-[10px] font-bold text-[color:var(--mw-muted)] align-middle">
                                                         {regionLabel(s.region)}
                                                     </span>
                                                 )}

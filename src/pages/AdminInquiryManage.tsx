@@ -45,13 +45,13 @@ const MigrationNotice: React.FC<{ onRetry: () => void }> = ({ onRetry }) => (
     <div
         style={{
             display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', padding: '14px 16px', marginBottom: 16,
-            background: 'var(--mw-warn-soft)', border: '1px solid var(--mw-line)', borderRadius: 'var(--r-md)', color: 'var(--mw-gray-800)', fontSize: 13.5, fontWeight: 600, lineHeight: 1.55,
+            background: 'var(--mw-warn-soft)', border: '1px solid var(--mw-line)', borderRadius: 'var(--r-md)', color: 'var(--mw-gray-800)', fontSize: 13.5, fontWeight: 700, lineHeight: 1.55,
         }}
     >
         <Icon name="warning" style={{ fontSize: 20, flex: 'none' }} />
         <div style={{ flex: 1, minWidth: 240 }}>
             {MIGRATION_TEXT}
-            <div style={{ fontWeight: 500 }}>열린 화면에 결과(JSON)가 나오면 완료입니다. 배포 후 한 번만 하면 됩니다. 그 전에는 고객의 문의 폼 전송이 실패합니다.</div>
+            <div style={{ fontWeight: 400 }}>열린 화면에 결과(JSON)가 나오면 완료입니다. 배포 후 한 번만 하면 됩니다. 그 전에는 고객의 문의 폼 전송이 실패합니다.</div>
         </div>
         <a className="btn btn-ink btn-sm" href="/api/migrate-db" target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'none' }}>
             <Icon name="open_in_new" />/api/migrate-db 열기
@@ -148,7 +148,7 @@ const InquiryDrawer: React.FC<DrawerProps> = ({ inquiry, busy, onClose, onStatus
                     </div>
 
                     <div className="field" style={{ marginBottom: 0 }}>
-                        <label>관리자 메모 <span className="cell-muted" style={{ fontWeight: 600 }}>· 고객에게 보이지 않습니다</span></label>
+                        <label>관리자 메모 <span className="cell-muted" style={{ fontWeight: 700 }}>· 고객에게 보이지 않습니다</span></label>
                         <textarea
                             className="inp"
                             rows={4}

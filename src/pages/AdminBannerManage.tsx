@@ -528,7 +528,7 @@ export const AdminBannerManage: React.FC = () => {
                             <div className="row" style={{ alignItems: 'flex-start', gap: 14 }}>
                                 <div
                                     className="metric-ico tint-ink"
-                                    style={{ width: 56, height: 56, borderRadius: 14, cursor: 'pointer', overflow: 'hidden', flex: 'none' }}
+                                    style={{ width: 56, height: 56, borderRadius: 8, cursor: 'pointer', overflow: 'hidden', flex: 'none' }}
                                     onClick={() => { setSelectedId(link.id); iconFileInputRef.current?.click(); }}
                                     title="이미지 변경"
                                 >

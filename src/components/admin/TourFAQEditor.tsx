@@ -97,11 +97,11 @@ export const TourFAQEditor: React.FC = () => {
 
     return (
         <div className="space-y-4">
-            <div className="flex items-start justify-between gap-4 p-4 rounded-xl bg-[var(--mw-gray-100)] border border-[color:var(--mw-line)]">
+            <div className="flex items-start justify-between gap-4 p-4 rounded-lg bg-[var(--mw-gray-100)] border border-[color:var(--mw-line)]">
                 <div className="flex gap-3 items-start text-sm text-[color:var(--mw-gray-800)]">
                     <Icon name="info" className="text-base mt-0.5" />
                     <div>
-                        <div className="font-semibold mb-1">상품 페이지 하단 FAQ — 한 번 작성하면 모든 상품에 적용</div>
+                        <div className="font-bold mb-1">상품 페이지 하단 FAQ — 한 번 작성하면 모든 상품에 적용</div>
                         <ul className="space-y-1 text-xs leading-relaxed">
                             <li>• 여기에 등록한 FAQ 가 <strong>모든 상품 상세 페이지</strong>의 「ご注意・よくある質問」섹션에 자동으로 표시됩니다.</li>
                             <li>• 특정 상품에만 다른 FAQ 를 보여주려면 해당 상품 편집 페이지에서 별도로 입력 (그 상품에서는 우선 적용).</li>
@@ -130,7 +130,7 @@ export const TourFAQEditor: React.FC = () => {
                 {rows.map((row, i) => (
                     <div
                         key={i}
-                        className="bg-[var(--mw-surface)] border border-[color:var(--mw-line)] rounded-xl p-5 shadow-sm"
+                        className="bg-[var(--mw-surface)] border border-[color:var(--mw-line)] rounded-lg p-5"
                     >
                         <div className="flex items-center justify-between mb-3">
                             <span className="text-xs font-bold text-[color:var(--mw-green-700)]">
@@ -166,7 +166,7 @@ export const TourFAQEditor: React.FC = () => {
                             </div>
                         </div>
 
-                        <label className="block text-xs font-medium text-[color:var(--mw-muted)] mb-1.5">
+                        <label className="block text-xs font-normal text-[color:var(--mw-muted)] mb-1.5">
                             질문 (일본어)
                         </label>
                         <input
@@ -177,7 +177,7 @@ export const TourFAQEditor: React.FC = () => {
                             className="w-full px-3 py-2 mb-3 border border-[color:var(--mw-line)] rounded-lg bg-[var(--mw-surface)] text-sm focus:ring-2 focus:ring-[color:var(--mw-green-700)] outline-none"
                         />
 
-                        <label className="block text-xs font-medium text-[color:var(--mw-muted)] mb-1.5">
+                        <label className="block text-xs font-normal text-[color:var(--mw-muted)] mb-1.5">
                             답변 (일본어)
                         </label>
                         <textarea
@@ -191,7 +191,7 @@ export const TourFAQEditor: React.FC = () => {
                 ))}
 
                 {rows.length === 0 && (
-                    <div className="text-center py-12 text-[color:var(--mw-gray-500)] bg-[var(--mw-gray-50)] rounded-xl border border-dashed border-[color:var(--mw-gray-300)]">
+                    <div className="text-center py-12 text-[color:var(--mw-gray-500)] bg-[var(--mw-gray-50)] rounded-lg border border-dashed border-[color:var(--mw-gray-300)]">
                         등록된 FAQ 가 없습니다. 아래 "질문 추가" 버튼으로 시작하세요.
                     </div>
                 )}
@@ -199,7 +199,7 @@ export const TourFAQEditor: React.FC = () => {
                 <button
                     type="button"
                     onClick={addRow}
-                    className="w-full py-4 border-2 border-dashed border-[color:var(--mw-gray-300)] rounded-xl text-sm font-medium text-[color:var(--mw-muted)] hover:border-[color:var(--mw-green-700)] hover:text-[color:var(--mw-green-700)] hover:bg-[var(--mw-green-50)] transition-colors flex items-center justify-center gap-2"
+                    className="w-full py-4 border-2 border-dashed border-[color:var(--mw-gray-300)] rounded-lg text-sm font-normal text-[color:var(--mw-muted)] hover:border-[color:var(--mw-green-700)] hover:text-[color:var(--mw-green-700)] hover:bg-[var(--mw-green-50)] transition-colors flex items-center justify-center gap-2"
                 >
                     <Icon name="add" className="text-base" />
                     질문 추가

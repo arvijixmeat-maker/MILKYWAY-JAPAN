@@ -238,7 +238,7 @@ export const AdminReviewManage: React.FC = () => {
                                     <td>
                                         <span className="row" style={{ gap: 3 }}>
                                             <Icon name="star" fill style={{ fontSize: 16, color: 'var(--mrt-star)' }} />
-                                            <b style={{ fontWeight: 800 }}>{Number(review.rating).toFixed(1)}</b>
+                                            <b style={{ fontWeight: 700 }}>{Number(review.rating).toFixed(1)}</b>
                                         </span>
                                     </td>
                                     <td className="cell-muted" style={{ maxWidth: 320 }}>

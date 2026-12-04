@@ -179,7 +179,7 @@ function MapStopsField({ value, onChange }: { value: string; onChange: (next: st
                 const { ko, ja, img } = parseLine(line);
                 return (
                     <div key={`${ko}-${i}`} className="row" style={{ gap: 6, alignItems: 'center', padding: '6px 8px', border: '1px solid var(--border-default)', borderRadius: 8, background: 'var(--bg-muted, var(--mw-gray-50))' }}>
-                        <span style={{ flex: 'none', width: 20, height: 20, borderRadius: '50%', background: 'var(--mw-primary)', color: 'var(--mw-on-dark)', fontSize: 11, fontWeight: 800, display: 'grid', placeItems: 'center' }}>{i + 1}</span>
+                        <span style={{ flex: 'none', width: 20, height: 20, borderRadius: '50%', background: 'var(--mw-primary)', color: 'var(--mw-on-primary)', fontSize: 11, fontWeight: 700, display: 'grid', placeItems: 'center' }}>{i + 1}</span>
                         {/* 원형 버블에 표시될 사진 — 클릭해서 업로드/변경 */}
                         <label title={img ? '사진 변경' : '사진 업로드 (지도 원형에 표시)'} style={{ flex: 'none', width: 34, height: 34, borderRadius: '50%', overflow: 'hidden', border: img ? '2px solid var(--mw-primary)' : '2px dashed var(--border-default)', cursor: 'pointer', display: 'grid', placeItems: 'center', background: 'var(--mw-surface)' }}>
                             {uploadingIdx === i
@@ -195,7 +195,7 @@ function MapStopsField({ value, onChange }: { value: string; onChange: (next: st
                             />
                         </label>
                         <span style={{ flex: 1, minWidth: 0, fontSize: 13, fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                            {ko}{ja ? <span className="cell-muted" style={{ fontWeight: 500, marginLeft: 6 }}>{ja}</span> : null}
+                            {ko}{ja ? <span className="cell-muted" style={{ fontWeight: 400, marginLeft: 6 }}>{ja}</span> : null}
                         </span>
                         {img && (
                             <button type="button" className="act-btn" title="사진 제거" onClick={() => setLineImage(i, '')}><Icon name="image" style={{ fontSize: 15, color: 'var(--mrt-red)' }} /></button>
@@ -603,7 +603,7 @@ export function DesignTemplateBlockEditor({
                             selectedField={selectedField}
                             valueOverrides={valueOverrides}
                             itinerarySlot={(
-                                <div style={{ padding: '28px 16px', background: 'var(--mw-gray-50)', border: '2px dashed var(--mw-gray-300)', borderRadius: 12, margin: '8px 0', textAlign: 'center', color: 'var(--mw-muted)', fontSize: 14 }}>
+                                <div style={{ padding: '28px 16px', background: 'var(--mw-gray-50)', border: '2px dashed var(--mw-gray-300)', borderRadius: 8, margin: '8px 0', textAlign: 'center', color: 'var(--mw-muted)', fontSize: 14 }}>
                                     📋 이 자리에 상품의 <b>일정탭</b>에서 작성한 일정표가 표시됩니다
                                 </div>
                             )}
@@ -701,7 +701,7 @@ export function DesignTemplateBlockEditor({
                                                             />
                                                             <span
                                                                 title="공통 이미지를 사용 중입니다. 이 상품만 다르게 하려면 업로드하세요."
-                                                                style={{ position: 'absolute', left: -4, bottom: -6, padding: '1px 6px', borderRadius: 500, background: 'var(--mw-primary)', color: 'var(--mw-on-dark)', fontSize: 10, fontWeight: 800 }}
+                                                                style={{ position: 'absolute', left: -4, bottom: -6, padding: '1px 6px', borderRadius: 500, background: 'var(--mw-primary)', color: 'var(--mw-on-primary)', fontSize: 10, fontWeight: 700 }}
                                                             >
                                                                 공통
                                                             </span>
