@@ -191,33 +191,36 @@ const SPOT_REGIONS: Array<[string, string]> = [...SPOT_REGION_OPTIONS.filter(o =
 const customKo = (labels: string[]) => new Map(labels.map(l => l.split('\t')).filter(p => p.length === 2) as Array<[string, string]>);
 const splitLines = (t?: string) => String(t || '').split(/\r?\n/).map(x => x.replace(/^[・•\-*]\s*/, '').trim()).filter(Boolean);
 
-// ── 디자인 토큰 — Claude Design 「Quote Editor」 시안 (민트 · 네이비) ──
+// ── 디자인 토큰 — Seed(관리자 --mw-* 토큰). 배치는 Claude Design 「Quote Editor」 시안 그대로 ──
 const C = {
     ink: 'var(--mw-accent)', sub: 'var(--mw-muted)', mute: 'var(--mw-gray-500)', body: 'var(--mw-gray-700)', faint: 'var(--mw-gray-300)',
     line: 'var(--mw-gray-200)', line2: 'var(--mw-gray-100)', cardLine: 'var(--mw-gray-200)', bg: 'var(--mw-gray-50)',
     mint: 'var(--mw-green-700)', mintDeep: 'var(--mw-green-700)', mintHi: 'var(--mw-green-700)', mintBg: 'var(--mw-green-50)', mintBg2: 'var(--mw-green-50)', mintLine: 'var(--mw-green-80)', glow: 'var(--mw-accent-soft)',
     amberBg: 'var(--mw-warn-soft)', amberFg: 'var(--mw-gray-800)', grayBg: 'var(--mw-gray-100)',
 };
-const EN = "'Inter',sans-serif";
-const JP = "'Noto Sans JP','Pretendard JP Variable','Pretendard JP',sans-serif";
+// 글꼴은 하나(관리자 --font-sans = Pretendard JP → 한글은 Pretendard). 예전 Inter · Noto Sans JP 구분은 쓰지 않음.
+const EN = 'var(--font-sans)';
+const JP = 'var(--font-sans)';
 const EDITOR_CSS = `
-.qe{font-family:'Pretendard Variable',Pretendard,'Noto Sans JP','Pretendard JP Variable',sans-serif;color:${C.ink};-webkit-font-smoothing:antialiased;word-break:keep-all}
+.qe{font-family:var(--font-sans);color:${C.ink};-webkit-font-smoothing:antialiased;word-break:keep-all}
 .qe input,.qe select,.qe textarea,.qe button{font-family:inherit}
-.qe input:focus,.qe select:focus,.qe textarea:focus{outline:none;border-color:${C.mintHi} !important;box-shadow:var(--ring-blue)}
+.qe input:focus,.qe select:focus,.qe textarea:focus{outline:none;border-color:var(--border-focus) !important;box-shadow:none}
 .qe .qe-bare:focus{box-shadow:none !important}
 .qe-noscroll{scrollbar-width:none}.qe-noscroll::-webkit-scrollbar{display:none}
+@media (hover: hover){
 .qe-hbd:hover{border-color:${C.mintHi} !important}
 .qe-hbg:hover{background:${C.bg} !important}
 .qe-hmint:hover{background:${C.mintBg2} !important}
 .qe-hred:hover{background:var(--mw-error-soft) !important}
 .qe-hdark:hover{background:var(--mw-accent) !important}
+}
 `;
 const fieldStyle = (extra?: React.CSSProperties): React.CSSProperties => ({
-    height: 46, padding: '0 14px', border: `1px solid ${C.line}`, borderRadius: 12, background: 'var(--mw-surface)',
+    height: 46, padding: '0 14px', border: '1px solid var(--mw-field-line)', borderRadius: 6, background: 'var(--mw-surface)',
     fontSize: 15, color: C.ink, boxSizing: 'border-box', width: '100%', ...extra,
 });
 const Lbl: React.FC<{ children: React.ReactNode; note?: string }> = ({ children, note }) => (
-    <span style={{ fontSize: 12, fontWeight: 600, color: C.sub, whiteSpace: 'nowrap' }}>{children}{note && <span style={{ fontWeight: 500, color: C.mute }}> · {note}</span>}</span>
+    <span style={{ fontSize: 12, fontWeight: 700, color: C.sub, whiteSpace: 'nowrap' }}>{children}{note && <span style={{ fontWeight: 400, color: C.mute }}> · {note}</span>}</span>
 );
 const Chevron: React.FC<{ open: boolean; size?: number; color?: string }> = ({ open, size = 14, color = 'currentColor' }) => (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden
@@ -245,7 +248,7 @@ const SecHead: React.FC<{ n: string; title: React.ReactNode; hint?: string; righ
         {right}
     </div>
 );
-const sectionStyle: React.CSSProperties = { scrollMarginTop: 12, padding: 24, borderRadius: 20, background: 'var(--mw-surface)', border: `1px solid ${C.cardLine}`, display: 'flex', flexDirection: 'column', gap: 18 };
+const sectionStyle: React.CSSProperties = { scrollMarginTop: 12, padding: 24, borderRadius: 8, background: 'var(--mw-surface)', border: `1px solid ${C.cardLine}`, display: 'flex', flexDirection: 'column', gap: 18 };
 
 /** 숙소 종류 — 호텔 마스터에 종류 칸이 없어 이름으로 나눈다 */
 type HotelKind = 'ger' | 'premium' | 'hotel';
@@ -768,7 +771,7 @@ export const ReservationDocumentEditor: React.FC<Props> = ({
         setNotice('바꾸기 전 일정으로 되돌렸습니다.');
     };
     const isTimeLike = (v: string) => !v || /^\d{1,2}:\d{2}$/.test(v.trim());
-    const smallBtn: React.CSSProperties = { height: 38, padding: '0 12px', border: `1px solid ${C.line}`, borderRadius: 10, background: 'var(--mw-surface)', fontSize: 12, fontWeight: 600, color: C.ink, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap' };
+    const smallBtn: React.CSSProperties = { height: 38, padding: '0 12px', border: `1px solid ${C.line}`, borderRadius: 8, background: 'var(--mw-surface)', fontSize: 12, fontWeight: 700, color: C.ink, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap' };
     const iconBtn: React.CSSProperties = { width: 32, height: 32, border: 0, borderRadius: 8, background: 'transparent', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' };
 
     return (
@@ -778,7 +781,7 @@ export const ReservationDocumentEditor: React.FC<Props> = ({
             {/* ── 머리 (고정) ── */}
             <header style={{ flex: 'none', background: 'rgba(255,255,255,0.96)', borderBottom: `1px solid ${C.line}` }}>
                 <div style={{ padding: '0 20px', height: 64, display: 'flex', alignItems: 'center', gap: 12 }}>
-                    <button type="button" aria-label="뒤로" onClick={onClose} className="qe-hbg" style={{ ...iconBtn, width: 40, height: 40, borderRadius: 12 }}>
+                    <button type="button" aria-label="뒤로" onClick={onClose} className="qe-hbg" style={{ ...iconBtn, width: 40, height: 40, borderRadius: 8 }}>
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={C.ink} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M15 5l-7 7 7 7" /></svg>
                     </button>
                     <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
@@ -790,19 +793,19 @@ export const ReservationDocumentEditor: React.FC<Props> = ({
                         <span style={{ fontSize: 16, fontWeight: 700, letterSpacing: '-0.02em', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{title}</span>
                     </div>
                     {onAssignGuide && (
-                        <button type="button" onClick={onAssignGuide} className="qe-hbd" style={{ ...smallBtn, height: 40, borderRadius: 12, fontSize: 13 }}>
+                        <button type="button" onClick={onAssignGuide} className="qe-hbd" style={{ ...smallBtn, height: 40, borderRadius: 8, fontSize: 13 }}>
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><circle cx="12" cy="8" r="4" /><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" /></svg>
                             {assignedGuide?.name || '가이드 배정'}
                         </button>
                     )}
                     <button type="button" onClick={() => setPreviewOpen(v => !v)} aria-pressed={previewOpen} className="qe-hbd"
-                        style={{ ...smallBtn, height: 40, borderRadius: 12, fontSize: 13, fontWeight: 700, ...(previewOpen ? { background: C.ink, color: 'var(--mw-on-dark)', borderColor: C.ink } : {}) }}>
+                        style={{ ...smallBtn, height: 40, borderRadius: 8, fontSize: 13, fontWeight: 700, ...(previewOpen ? { background: C.ink, color: 'var(--mw-on-dark)', borderColor: C.ink } : {}) }}>
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5" /></svg>
                         {previewOpen ? '미리보기 닫기' : '고객 화면 보기'}
                     </button>
-                    <button type="button" onClick={onClose} className="qe-hbg" style={{ flex: 'none', height: 40, padding: '0 12px', border: 0, borderRadius: 12, background: 'transparent', fontSize: 13, fontWeight: 600, color: C.sub, cursor: 'pointer', whiteSpace: 'nowrap' }}>취소</button>
+                    <button type="button" onClick={onClose} className="qe-hbg" style={{ flex: 'none', height: 40, padding: '0 12px', border: 0, borderRadius: 8, background: 'transparent', fontSize: 13, fontWeight: 700, color: C.sub, cursor: 'pointer', whiteSpace: 'nowrap' }}>취소</button>
                     <button type="button" onClick={handleSave} disabled={saving} className="qe-hdark"
-                        style={{ flex: 'none', height: 40, padding: '0 18px', border: 0, borderRadius: 12, background: C.ink, fontSize: 13, fontWeight: 700, color: 'var(--mw-on-dark)', cursor: saving ? 'wait' : 'pointer', whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: 6, opacity: saving ? 0.7 : 1 }}>
+                        style={{ flex: 'none', height: 40, padding: '0 18px', border: 0, borderRadius: 8, background: C.ink, fontSize: 13, fontWeight: 700, color: 'var(--mw-on-dark)', cursor: saving ? 'wait' : 'pointer', whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: 6, opacity: saving ? 0.7 : 1 }}>
                         <Check size={16} w={2.4} />{saving ? '저장 중…' : '저장'}
                     </button>
                 </div>
@@ -813,7 +816,7 @@ export const ReservationDocumentEditor: React.FC<Props> = ({
                             <span style={{ width: 20, height: 20, borderRadius: '50%', background: s.ok ? C.mint : C.line2, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: EN, fontSize: 10, fontWeight: 700, color: s.ok ? 'var(--mw-surface)' : C.sub }}>
                                 {s.ok ? <Check size={10} /> : s.n}
                             </span>
-                            <span style={{ fontSize: 12, fontWeight: 600 }}>{s.label}</span>
+                            <span style={{ fontSize: 12, fontWeight: 700 }}>{s.label}</span>
                             {s.meta && <span style={{ fontSize: 11, color: C.mute }}>{s.meta}</span>}
                         </button>
                     ))}
@@ -846,7 +849,7 @@ export const ReservationDocumentEditor: React.FC<Props> = ({
                     <div style={{ background: 'var(--mw-surface)', borderBottom: `1px solid ${C.line}` }}>
                         <div style={{ maxWidth: 880, margin: '0 auto', padding: '14px 24px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 12 }}>
                             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                                <span style={{ flex: 'none', width: 28, height: 28, borderRadius: '50%', background: `linear-gradient(135deg,${C.mint} 0%,${C.mintHi} 100%)`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Check size={12} /></span>
+                                <span style={{ flex: 'none', width: 28, height: 28, borderRadius: '50%', background: C.mint, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Check size={12} /></span>
                                 <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 1 }}>
                                     <span style={{ fontSize: 14, fontWeight: 700, whiteSpace: 'nowrap' }}>AI 초안을 넣었어요{aiInfo.fromCache ? ' (앞서 만든 초안)' : ''}</span>
                                     <span style={{ fontSize: 12, color: C.sub, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
@@ -876,17 +879,17 @@ export const ReservationDocumentEditor: React.FC<Props> = ({
                                     {(aiInfo.base || aiInfo.budget || aiInfo.budgetNote) && (
                                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,240px),1fr))', gap: 8, paddingLeft: 38 }}>
                                             {aiInfo.base && (
-                                                <div style={{ display: 'flex', flexDirection: 'column', gap: 4, padding: '12px 14px', borderRadius: 12, background: C.bg }}>
+                                                <div style={{ display: 'flex', flexDirection: 'column', gap: 4, padding: '12px 14px', borderRadius: 8, background: C.bg }}>
                                                     <span style={{ fontSize: 11, fontWeight: 700, color: C.mute }}>참고 상품</span>
                                                     <span style={{ fontFamily: JP, fontSize: 13, fontWeight: 700 }}>{aiInfo.base.name}</span>
                                                     <span style={{ fontSize: 12, color: C.sub }}>
                                                         {aiInfo.base.duration && <span style={{ fontFamily: JP }}>{aiInfo.base.duration}</span>}
-                                                        {aiInfo.base.price ? <> · 1인 <span style={{ fontFamily: EN, fontWeight: 600, color: C.ink }}>¥{yen(aiInfo.base.price)}</span></> : null}
+                                                        {aiInfo.base.price ? <> · 1인 <span style={{ fontFamily: EN, fontWeight: 700, color: C.ink }}>¥{yen(aiInfo.base.price)}</span></> : null}
                                                     </span>
                                                 </div>
                                             )}
                                             {(aiInfo.budget || aiInfo.budgetNote) && (
-                                                <div style={{ display: 'flex', flexDirection: 'column', gap: 4, padding: '12px 14px', borderRadius: 12, background: C.bg }}>
+                                                <div style={{ display: 'flex', flexDirection: 'column', gap: 4, padding: '12px 14px', borderRadius: 8, background: C.bg }}>
                                                     <span style={{ fontSize: 11, fontWeight: 700, color: C.mute }}>예산</span>
                                                     <span style={{ fontSize: 13, fontWeight: 700 }}>{aiInfo.budgetNote || aiInfo.budget}</span>
                                                     {aiInfo.budget && aiInfo.budgetNote && <span style={{ fontSize: 12, color: C.sub }}>고객이 적은 예산: {aiInfo.budget}</span>}
@@ -934,7 +937,7 @@ export const ReservationDocumentEditor: React.FC<Props> = ({
 
                 <div style={{ maxWidth: 880, width: '100%', margin: '0 auto', padding: '16px 24px 48px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 16 }}>
                     {!templateMode && days.length === 0 && !aiBusy && (
-                        <div style={{ padding: '12px 16px', borderRadius: 14, background: C.amberBg, fontSize: 12, fontWeight: 600, color: C.amberFg }}>
+                        <div style={{ padding: '12px 16px', borderRadius: 8, background: C.amberBg, fontSize: 12, fontWeight: 700, color: C.amberFg }}>
                             일정표가 비어 있어요 — 그대로 저장할 수 있지만 고객 화면에 일정이 나오지 않아요. 「상품에서 불러오기」{aiDraftQuoteId ? '나 「AI 초안 만들기」' : ''}로 채울 수 있어요.
                         </div>
                     )}
@@ -946,21 +949,21 @@ export const ReservationDocumentEditor: React.FC<Props> = ({
                             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,160px),1fr))', gap: 14 }}>
                                 <div style={{ display: 'flex', flexDirection: 'column', gap: 6, gridColumn: 'span 2' }}>
                                     <Lbl>고객 이름</Lbl>
-                                    <span style={{ ...fieldStyle(), display: 'flex', alignItems: 'center', background: C.bg, fontWeight: 600 }}>{customer?.name || '—'}</span>
+                                    <span style={{ ...fieldStyle(), display: 'flex', alignItems: 'center', background: C.bg, fontWeight: 700 }}>{customer?.name || '—'}</span>
                                 </div>
                                 <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                                     <Lbl>인원</Lbl>
-                                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: 46, padding: '0 6px', border: `1px solid ${C.line}`, borderRadius: 12, boxSizing: 'border-box' }}>
+                                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: 46, padding: '0 6px', border: `1px solid ${C.line}`, borderRadius: 8, boxSizing: 'border-box' }}>
                                         <button type="button" aria-label="인원 줄이기" onClick={() => { const n = Math.max(1, people - 1); setDeposit(depPer * n); setPeople(n); }}
-                                            style={{ width: 34, height: 34, border: 0, borderRadius: 10, background: C.bg, fontSize: 18, color: C.ink, cursor: 'pointer' }}>−</button>
-                                        <span style={{ fontFamily: EN, fontSize: 15, fontWeight: 700, whiteSpace: 'nowrap' }}>{people}<span style={{ fontFamily: 'inherit', fontSize: 12, fontWeight: 500, color: C.sub }}> 명</span></span>
+                                            style={{ width: 34, height: 34, border: 0, borderRadius: 8, background: C.bg, fontSize: 18, color: C.ink, cursor: 'pointer' }}>−</button>
+                                        <span style={{ fontFamily: EN, fontSize: 15, fontWeight: 700, whiteSpace: 'nowrap' }}>{people}<span style={{ fontFamily: 'inherit', fontSize: 12, fontWeight: 400, color: C.sub }}> 명</span></span>
                                         <button type="button" aria-label="인원 늘리기" onClick={() => { const n = Math.min(60, people + 1); setDeposit(depPer * n); setPeople(n); }}
-                                            style={{ width: 34, height: 34, border: 0, borderRadius: 10, background: C.mintBg, fontSize: 18, color: C.mintDeep, cursor: 'pointer' }}>+</button>
+                                            style={{ width: 34, height: 34, border: 0, borderRadius: 8, background: C.mintBg, fontSize: 18, color: C.mintDeep, cursor: 'pointer' }}>+</button>
                                     </div>
                                 </div>
                                 <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                                     <Lbl note="자동">기간</Lbl>
-                                    <span style={{ height: 46, padding: '0 14px', borderRadius: 12, background: C.mintBg2, display: 'flex', alignItems: 'center', fontFamily: nights != null && nights >= 0 ? JP : 'inherit', fontSize: nights != null && nights >= 0 ? 15 : 13, fontWeight: 700, color: C.mintDeep, whiteSpace: 'nowrap' }}>
+                                    <span style={{ height: 46, padding: '0 14px', borderRadius: 8, background: C.mintBg2, display: 'flex', alignItems: 'center', fontFamily: nights != null && nights >= 0 ? JP : 'inherit', fontSize: nights != null && nights >= 0 ? 15 : 13, fontWeight: 700, color: C.mintDeep, whiteSpace: 'nowrap' }}>
                                         {nights != null && nights >= 0 ? `${nights}泊${nights + 1}日` : '날짜를 넣으면 자동'}
                                     </span>
                                 </div>
@@ -982,23 +985,23 @@ export const ReservationDocumentEditor: React.FC<Props> = ({
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,220px),1fr))', gap: 14 }}>
                             <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}><Lbl>1인 요금</Lbl>
                                 <span style={{ position: 'relative', display: 'block' }}>
-                                    <span style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)', fontFamily: EN, fontSize: 15, fontWeight: 600, color: C.mute }}>¥</span>
+                                    <span style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)', fontFamily: EN, fontSize: 15, fontWeight: 700, color: C.mute }}>¥</span>
                                     <input inputMode="numeric" value={perPerson ? perPerson.toLocaleString('ja-JP') : ''} placeholder="128,000"
                                         onChange={e => setDs(s => ({ ...s, overview: { ...s.overview, pricePerPerson: String(num(e.target.value)) } }))}
-                                        style={fieldStyle({ padding: '0 14px 0 30px', fontFamily: EN, fontWeight: 600 })} />
+                                        style={fieldStyle({ padding: '0 14px 0 30px', fontFamily: EN, fontWeight: 700 })} />
                                 </span></label>
                             {!templateMode && (
                                 <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}><Lbl note="PayPal">1인 예약금</Lbl>
                                     <span style={{ position: 'relative', display: 'block' }}>
-                                        <span style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)', fontFamily: EN, fontSize: 15, fontWeight: 600, color: C.mute }}>¥</span>
+                                        <span style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)', fontFamily: EN, fontSize: 15, fontWeight: 700, color: C.mute }}>¥</span>
                                         <input inputMode="numeric" value={depPer ? depPer.toLocaleString('ja-JP') : ''} placeholder={perPerson ? Math.round(perPerson * 0.1).toLocaleString('ja-JP') : '20,000'}
                                             onChange={e => setDeposit(num(e.target.value) * people)}
-                                            style={fieldStyle({ padding: '0 14px 0 30px', fontFamily: EN, fontWeight: 600 })} />
+                                            style={fieldStyle({ padding: '0 14px 0 30px', fontFamily: EN, fontWeight: 700 })} />
                                     </span></label>
                             )}
                         </div>
                         {!templateMode && (
-                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,180px),1fr))', borderRadius: 16, overflow: 'hidden' }}>
+                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,180px),1fr))', borderRadius: 8, overflow: 'hidden' }}>
                                 <div style={{ display: 'flex', flexDirection: 'column', gap: 4, padding: '16px 18px', background: C.ink, color: 'var(--mw-on-dark)' }}>
                                     <span style={{ fontSize: 12, color: C.faint, whiteSpace: 'nowrap' }}>총액 · {people}명</span>
                                     <span style={{ fontFamily: EN, fontSize: 24, fontWeight: 700, letterSpacing: '-0.02em' }}>¥{yen(total)}</span>
@@ -1014,7 +1017,7 @@ export const ReservationDocumentEditor: React.FC<Props> = ({
                             </div>
                         )}
                         <button type="button" onClick={() => setShowMore(v => !v)}
-                            style={{ alignSelf: 'flex-start', display: 'flex', alignItems: 'center', gap: 6, height: 32, padding: '0 4px', border: 0, background: 'transparent', fontSize: 12, fontWeight: 600, color: C.sub, cursor: 'pointer', whiteSpace: 'nowrap' }}>
+                            style={{ alignSelf: 'flex-start', display: 'flex', alignItems: 'center', gap: 6, height: 32, padding: '0 4px', border: 0, background: 'transparent', fontSize: 12, fontWeight: 700, color: C.sub, cursor: 'pointer', whiteSpace: 'nowrap' }}>
                             <Chevron open={showMore} />추가·할인 · 비고 · 숙박 등급 (선택)
                         </button>
                         {showMore && (
@@ -1055,7 +1058,7 @@ export const ReservationDocumentEditor: React.FC<Props> = ({
                                     const v = e.target.value; setProductId(v);
                                     const p = products.find(x => x.id === v);
                                     if (p) applyProduct(p);
-                                }} style={{ height: 38, maxWidth: 240, padding: '0 10px', border: `1px solid ${C.line}`, borderRadius: 10, background: 'var(--mw-surface)', fontSize: 12, fontWeight: 600, color: C.ink }}>
+                                }} style={{ height: 38, maxWidth: 240, padding: '0 10px', border: `1px solid ${C.line}`, borderRadius: 8, background: 'var(--mw-surface)', fontSize: 12, fontWeight: 700, color: C.ink }}>
                                     <option value="">{loadingProducts ? '상품 불러오는 중…' : '상품에서 불러오기'}</option>
                                     {products.map(p => { const st = productStats(p); return <option key={p.id} value={p.id}>{p.name} ({st.days}일)</option>; })}
                                 </select>
@@ -1064,7 +1067,7 @@ export const ReservationDocumentEditor: React.FC<Props> = ({
 
                         {aiDraftQuoteId && !templateMode && days.length > 0 && (
                             // 「AI로 수정」 — 한국어로 적으면 AI 가 그 부분만 고친다 (사진·설명은 바뀌지 않은 줄 그대로)
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: 10, padding: 16, borderRadius: 16, background: `linear-gradient(165deg,${C.mintBg2} 0%,var(--mw-surface) 100%)`, border: '1px solid var(--mw-green-80)' }}>
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: 10, padding: 16, borderRadius: 8, background: C.mintBg2, border: '1px solid var(--mw-green-80)' }}>
                                 <span style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
                                     <span style={{ flex: 'none', width: 26, height: 26, borderRadius: 8, background: C.ink, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Sparkle size={14} /></span>
                                     <span style={{ flex: 'none', whiteSpace: 'nowrap', fontSize: 13, fontWeight: 700 }}>AI로 일정 수정</span>
@@ -1074,12 +1077,12 @@ export const ReservationDocumentEditor: React.FC<Props> = ({
                                     <textarea rows={2} value={reviseText} disabled={aiBusy} onChange={e => setReviseText(e.target.value)}
                                         onKeyDown={e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); void runAiRevise(); } }}
                                         placeholder="예: 2일차 테를지 대신 엘승타사르해로 바꾸고, 마지막 날 국영백화점 쇼핑 넣어 줘."
-                                        style={{ flex: 1, minWidth: 0, minHeight: 68, padding: '12px 14px', border: `1px solid ${C.line}`, borderRadius: 12, background: 'var(--mw-surface)', fontSize: 13, lineHeight: 1.6, color: C.ink, resize: 'vertical', boxSizing: 'border-box' }} />
+                                        style={{ flex: 1, minWidth: 0, minHeight: 68, padding: '12px 14px', border: `1px solid ${C.line}`, borderRadius: 8, background: 'var(--mw-surface)', fontSize: 13, lineHeight: 1.6, color: C.ink, resize: 'vertical', boxSizing: 'border-box' }} />
                                     {(() => {
                                         const on = !!reviseText.trim() && !aiBusy;
                                         return (
                                             <button type="button" onClick={() => void runAiRevise()} disabled={!on} title="적은 부분만 고칩니다 (Ctrl+Enter)"
-                                                style={{ flex: 'none', width: 96, height: 68, border: 0, borderRadius: 12, background: on ? `linear-gradient(135deg,${C.mint} 0%,${C.mintHi} 100%)` : C.line, fontSize: 13, fontWeight: 700, color: on ? 'var(--mw-surface)' : C.mute, cursor: on ? 'pointer' : 'not-allowed' }}>
+                                                style={{ flex: 'none', width: 96, height: 68, border: 0, borderRadius: 8, background: on ? C.mint : C.line, fontSize: 13, fontWeight: 700, color: on ? 'var(--mw-surface)' : C.mute, cursor: on ? 'pointer' : 'not-allowed' }}>
                                                 {aiBusy ? '수정 중…' : 'AI로 수정'}
                                             </button>
                                         );
@@ -1103,11 +1106,11 @@ export const ReservationDocumentEditor: React.FC<Props> = ({
                                     <div key={i}
                                         // 이 DAY 를 고치면 미리보기가 같은 DAY 로 이동해 펼쳐진다 (제목·여행지 고르기는 일정 사진 카드로)
                                         onFocusCapture={e => { if (!(e.target as HTMLElement).closest('[data-film-focus]')) focusDay(d.day); }}
-                                        style={{ borderRadius: 16, border: `1.5px solid ${isOpen ? C.mintHi : C.cardLine}`, background: 'var(--mw-surface)', overflow: 'hidden', transition: 'border-color .2s' }}>
+                                        style={{ borderRadius: 8, border: `1.5px solid ${isOpen ? C.mintHi : C.cardLine}`, background: 'var(--mw-surface)', overflow: 'hidden', transition: 'border-color .2s' }}>
                                         <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 10px 10px 12px' }}>
                                             <button type="button" onClick={() => { setOpenDay(isOpen ? -1 : i); setTitlePick(null); setHotelPick(null); if (!isOpen) focusDay(d.day); }}
                                                 style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 12, padding: '2px 0', border: 0, background: 'transparent', textAlign: 'left', cursor: 'pointer', color: C.ink }}>
-                                                <span style={{ flex: 'none', width: 44, height: 44, borderRadius: 12, background: isOpen ? C.ink : C.mintBg, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
+                                                <span style={{ flex: 'none', width: 44, height: 44, borderRadius: 8, background: isOpen ? C.ink : C.mintBg, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
                                                     <span style={{ fontFamily: EN, fontSize: 9, fontWeight: 700, letterSpacing: '0.08em', color: isOpen ? C.glow : C.mintDeep }}>DAY</span>
                                                     <span style={{ fontFamily: EN, fontSize: 16, fontWeight: 700, lineHeight: 1, color: isOpen ? 'var(--mw-surface)' : C.ink }}>{d.day}</span>
                                                 </span>
@@ -1145,17 +1148,17 @@ export const ReservationDocumentEditor: React.FC<Props> = ({
                                                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,150px),1fr))', gap: 12, paddingTop: 12 }}>
                                                     <div style={{ display: 'flex', flexDirection: 'column', gap: 6, gridColumn: 'span 2', minWidth: 0 }}>
                                                         <Lbl note={spotPool.length ? '▾ 를 눌러 여행지에서 고르기' : undefined}>DAY 제목</Lbl>
-                                                        <span data-film-focus="" style={{ display: 'flex', alignItems: 'center', gap: 8, height: 46, padding: '0 6px', border: `1px solid ${C.line}`, borderRadius: 12, boxSizing: 'border-box' }}>
+                                                        <span data-film-focus="" style={{ display: 'flex', alignItems: 'center', gap: 8, height: 46, padding: '0 6px', border: `1px solid ${C.line}`, borderRadius: 8, boxSizing: 'border-box' }}>
                                                             <button type="button" aria-label="여행지에서 고르기" disabled={!spotPool.length}
                                                                 onClick={() => { setTitlePick(picking ? null : i); focusDay(d.day, true); }}
                                                                 style={{ flex: 'none', padding: 0, border: 0, borderRadius: '50%', background: 'transparent', cursor: spotPool.length ? 'pointer' : 'default' }}>
                                                                 <Thumb src={d.titleImage} size={34} />
                                                             </button>
                                                             <input className="qe-bare" value={d.title} placeholder="ウランバートル" onChange={e => patchDay(i, { title: e.target.value })} onFocus={() => focusDay(d.day, true)}
-                                                                style={{ flex: 1, minWidth: 0, height: 40, border: 0, padding: '0 4px', fontFamily: JP, fontSize: 14, fontWeight: 600, color: C.ink, background: 'transparent' }} />
+                                                                style={{ flex: 1, minWidth: 0, height: 40, border: 0, padding: '0 4px', fontFamily: JP, fontSize: 14, fontWeight: 700, color: C.ink, background: 'transparent' }} />
                                                             {spotPool.length > 0 && (
                                                                 <button type="button" aria-label="여행지 목록 열기" onClick={() => { setTitlePick(picking ? null : i); focusDay(d.day, true); }}
-                                                                    style={{ flex: 'none', width: 34, height: 34, border: 0, borderRadius: 10, background: picking ? C.ink : C.mintBg, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                                                    style={{ flex: 'none', width: 34, height: 34, border: 0, borderRadius: 8, background: picking ? C.ink : C.mintBg, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                                                                     <Chevron open={picking} size={16} color={picking ? 'var(--mw-surface)' : C.mintDeep} />
                                                                 </button>
                                                             )}
@@ -1179,7 +1182,7 @@ export const ReservationDocumentEditor: React.FC<Props> = ({
 
                                                 {picking && (
                                                     // 관광지 마스터에서 고르면 DAY 제목(일본어)과 사진이 함께 들어간다
-                                                    <div data-film-focus="" style={{ display: 'flex', flexDirection: 'column', gap: 10, padding: 14, borderRadius: 14, background: C.bg }}>
+                                                    <div data-film-focus="" style={{ display: 'flex', flexDirection: 'column', gap: 10, padding: 14, borderRadius: 8, background: C.bg }}>
                                                         <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                                                             <span style={{ flex: 1, fontSize: 11, color: C.sub }}>고르면 DAY 제목과 견적서 일정 카드 사진이 함께 바뀌어요</span>
                                                             {d.titleImage && <button type="button" onClick={() => { patchDay(i, { titleImage: undefined }); focusDay(d.day, true); }} style={{ flex: 'none', height: 26, padding: '0 10px', border: 0, borderRadius: 999, background: 'var(--mw-surface)', fontSize: 11, fontWeight: 700, color: C.sub, cursor: 'pointer' }}>사진 빼기</button>}
@@ -1210,10 +1213,10 @@ export const ReservationDocumentEditor: React.FC<Props> = ({
                                                                 setItemDraft(m => ({ ...m, [i]: text }));
                                                                 patchDay(i, { activities: linesToActivities(text, d.activities) });
                                                             }}
-                                                            style={{ flex: 1, minHeight: 150, padding: '12px 14px', border: `1px solid ${C.line}`, borderRadius: 12, fontFamily: JP, fontSize: 13, lineHeight: 1.85, color: C.ink, resize: 'vertical', boxSizing: 'border-box' }} />
+                                                            style={{ flex: 1, minHeight: 150, padding: '12px 14px', border: `1px solid ${C.line}`, borderRadius: 8, fontFamily: JP, fontSize: 13, lineHeight: 1.85, color: C.ink, resize: 'vertical', boxSizing: 'border-box' }} />
                                                     </label>
                                                     <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}><Lbl note="관리자만 보여요">한국어 뜻</Lbl>
-                                                        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 2, padding: '10px 14px', borderRadius: 12, background: C.bg, minHeight: 60 }}>
+                                                        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 2, padding: '10px 14px', borderRadius: 8, background: C.bg, minHeight: 60 }}>
                                                             {d.activities.length === 0 && <span style={{ fontSize: 12, color: C.mute }}>일정을 적으면 여기에 줄 번호가 나와요</span>}
                                                             {d.activities.map((a, j) => (
                                                                 <span key={j} style={{ display: 'flex', gap: 10, padding: '3px 0', fontSize: 12, lineHeight: 1.6, color: a.ko ? C.body : C.faint }}>
@@ -1231,8 +1234,8 @@ export const ReservationDocumentEditor: React.FC<Props> = ({
                                                         <button type="button" onClick={() => setPhotoOpen(m => ({ ...m, [i]: !linesOpen }))} aria-expanded={linesOpen}
                                                             style={{ alignSelf: 'flex-start', display: 'flex', alignItems: 'center', gap: 6, height: 30, padding: '0 4px', border: 0, background: 'transparent', cursor: 'pointer', whiteSpace: 'nowrap' }}>
                                                             <Chevron open={linesOpen} color={C.sub} />
-                                                            <span style={{ fontSize: 12, fontWeight: 600, color: C.sub }}>줄별 사진</span>
-                                                            <span style={{ fontSize: 12, fontWeight: 500, color: C.mute }}>· 선택</span>
+                                                            <span style={{ fontSize: 12, fontWeight: 700, color: C.sub }}>줄별 사진</span>
+                                                            <span style={{ fontSize: 12, fontWeight: 400, color: C.mute }}>· 선택</span>
                                                             <span style={{ height: 20, padding: '0 7px', borderRadius: 999, background: withImg.length ? C.mintBg : C.grayBg, fontSize: 11, fontWeight: 700, color: withImg.length ? C.mintDeep : C.mute, display: 'inline-flex', alignItems: 'center' }}>관광지 {withImg.length}개</span>
                                                         </button>
                                                         {linesOpen && (
@@ -1260,7 +1263,7 @@ export const ReservationDocumentEditor: React.FC<Props> = ({
                                                                 </div>
                                                                 {d.activities.map((a, j) => descOpen === `${i}-${j}` && (
                                                                     <textarea key={j} value={a.description} placeholder={`「${a.title}」 설명 (볼거리 카드에 표시)`} onChange={e => patchAct(i, j, { description: e.target.value })}
-                                                                        style={{ minHeight: 64, padding: '10px 12px', border: `1px solid ${C.line}`, borderRadius: 12, fontSize: 12, lineHeight: 1.6, color: C.body, resize: 'vertical', boxSizing: 'border-box' }} />
+                                                                        style={{ minHeight: 64, padding: '10px 12px', border: `1px solid ${C.line}`, borderRadius: 8, fontSize: 12, lineHeight: 1.6, color: C.body, resize: 'vertical', boxSizing: 'border-box' }} />
                                                                 ))}
                                                             </>
                                                         )}
@@ -1286,7 +1289,7 @@ export const ReservationDocumentEditor: React.FC<Props> = ({
                                                                 </button>
                                                             </span>
                                                         </span>
-                                                        <span style={{ display: 'flex', alignItems: 'center', gap: 8, height: 46, padding: '0 6px', border: `1px solid ${C.line}`, borderRadius: 12, boxSizing: 'border-box' }}>
+                                                        <span style={{ display: 'flex', alignItems: 'center', gap: 8, height: 46, padding: '0 6px', border: `1px solid ${C.line}`, borderRadius: 8, boxSizing: 'border-box' }}>
                                                             <Thumb src={stayImg} size={34} round={false} radius={10} />
                                                             <input className="qe-bare" value={d.accommodation?.name || ''} placeholder={assigned?.name ? `배정: ${assigned.name}` : '고르거나 직접 입력'}
                                                                 onChange={e => {
@@ -1298,7 +1301,7 @@ export const ReservationDocumentEditor: React.FC<Props> = ({
                                                                     // 마스터에서 고른 호텔 이름을 바꾸면 그 호텔 사진은 떼어 낸다
                                                                     patchDay(i, { accommodation: nm ? (acc && acc.name === nm ? acc : { name: nm, images: acc?.id ? [] : (acc?.images || []) }) : null });
                                                                 }}
-                                                                style={{ flex: 1, minWidth: 0, height: 40, border: 0, padding: '0 4px', fontFamily: `${EN},'Noto Sans JP',sans-serif`, fontSize: 13, fontWeight: 600, color: C.ink, background: 'transparent' }} />
+                                                                style={{ flex: 1, minWidth: 0, height: 40, border: 0, padding: '0 4px', fontFamily: EN, fontSize: 13, fontWeight: 700, color: C.ink, background: 'transparent' }} />
                                                         </span>
                                                     </div>
                                                     <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
@@ -1310,7 +1313,7 @@ export const ReservationDocumentEditor: React.FC<Props> = ({
                                                                 const known = !v || isO || MEAL_KO.some(([ja]) => ja === v);
                                                                 const shown = !v ? '없음' : isO ? '포함' : (KO_OF.get(v) || v);
                                                                 const editing = mealEdit === `${d.day}-${k}`;
-                                                                const tile: React.CSSProperties = { position: 'relative', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 1, height: 46, padding: '0 10px', border: `1px solid ${v ? C.mintLine : C.line}`, borderRadius: 12, background: v ? C.mintBg2 : 'var(--mw-surface)', boxSizing: 'border-box', cursor: 'pointer', minWidth: 0 };
+                                                                const tile: React.CSSProperties = { position: 'relative', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 1, height: 46, padding: '0 10px', border: `1px solid ${v ? C.mintLine : C.line}`, borderRadius: 8, background: v ? C.mintBg2 : 'var(--mw-surface)', boxSizing: 'border-box', cursor: 'pointer', minWidth: 0 };
                                                                 if (editing) {
                                                                     return (
                                                                         // 직접 입력 — 고객 화면에 그대로 나가므로 일본어. Enter·칸 밖 클릭으로 확정
@@ -1347,7 +1350,7 @@ export const ReservationDocumentEditor: React.FC<Props> = ({
                                                     const list = hotels.filter(h => hotelKindTab === 'all' || hotelKindOf(h) === hotelKindTab);
                                                     const pickSelf = (nm: string) => { patchDay(i, { accommodation: { name: nm, images: [] } }); setHotelPick(null); };
                                                     return (
-                                                        <div style={{ display: 'flex', flexDirection: 'column', gap: 10, padding: 14, borderRadius: 14, background: C.bg, marginTop: -6 }}>
+                                                        <div style={{ display: 'flex', flexDirection: 'column', gap: 10, padding: 14, borderRadius: 8, background: C.bg, marginTop: -6 }}>
                                                             <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                                                                 <span style={{ flex: 1, minWidth: 0, fontSize: 11, color: C.sub, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>고르면 숙소 이름과 사진이 함께 바뀌어요 · 다음 날 조식이 비어 있으면 호텔식으로</span>
                                                                 <div style={{ display: 'flex', gap: 4 }}>
@@ -1363,10 +1366,10 @@ export const ReservationDocumentEditor: React.FC<Props> = ({
                                                                     const [tl, tb, tf] = HOTEL_KIND[hotelKindOf(h)];
                                                                     return (
                                                                         <button key={h.id} type="button" onClick={() => { fillFromHotel(i, h); setHotelPick(null); focusDay(d.day); }}
-                                                                            style={{ display: 'flex', alignItems: 'center', gap: 10, padding: 8, border: `1.5px solid ${on ? C.mintHi : 'var(--mw-surface)'}`, borderRadius: 14, background: on ? C.mintBg2 : 'var(--mw-surface)', textAlign: 'left', cursor: 'pointer', minWidth: 0 }}>
+                                                                            style={{ display: 'flex', alignItems: 'center', gap: 10, padding: 8, border: `1.5px solid ${on ? C.mintHi : 'var(--mw-surface)'}`, borderRadius: 8, background: on ? C.mintBg2 : 'var(--mw-surface)', textAlign: 'left', cursor: 'pointer', minWidth: 0 }}>
                                                                             <Thumb src={h.images?.[0]} size={52} round={false} radius={10} />
                                                                             <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 3 }}>
-                                                                                <span style={{ fontFamily: `${EN},'Noto Sans JP',sans-serif`, fontSize: 13, fontWeight: 700, color: C.ink, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{h.name_kr}</span>
+                                                                                <span style={{ fontFamily: EN, fontSize: 13, fontWeight: 700, color: C.ink, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{h.name_kr}</span>
                                                                                 <span style={{ display: 'flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap', minWidth: 0 }}>
                                                                                     <span style={{ flex: 'none', height: 18, padding: '0 6px', borderRadius: 5, background: tb, fontSize: 10, fontWeight: 700, color: tf, display: 'inline-flex', alignItems: 'center' }}>{tl}</span>
                                                                                     <span style={{ fontSize: 11, color: C.mute, overflow: 'hidden', textOverflow: 'ellipsis' }}>{[h.city, h.star_rating ? `${h.star_rating}★` : ''].filter(Boolean).join(' · ')}</span>
@@ -1381,8 +1384,8 @@ export const ReservationDocumentEditor: React.FC<Props> = ({
                                                                     const [tl, tb, tf] = HOTEL_KIND.self;
                                                                     return (
                                                                         <button key={nm} type="button" onClick={() => pickSelf(nm)}
-                                                                            style={{ display: 'flex', alignItems: 'center', gap: 10, padding: 8, border: `1.5px solid ${on ? C.mintHi : 'var(--mw-surface)'}`, borderRadius: 14, background: on ? C.mintBg2 : 'var(--mw-surface)', textAlign: 'left', cursor: 'pointer' }}>
-                                                                            <span style={{ flex: 'none', width: 52, height: 52, borderRadius: 10, background: C.amberBg, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 18, color: C.amberFg }}>—</span>
+                                                                            style={{ display: 'flex', alignItems: 'center', gap: 10, padding: 8, border: `1.5px solid ${on ? C.mintHi : 'var(--mw-surface)'}`, borderRadius: 8, background: on ? C.mintBg2 : 'var(--mw-surface)', textAlign: 'left', cursor: 'pointer' }}>
+                                                                            <span style={{ flex: 'none', width: 52, height: 52, borderRadius: 8, background: C.amberBg, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 18, color: C.amberFg }}>—</span>
                                                                             <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 3 }}>
                                                                                 <span style={{ fontFamily: JP, fontSize: 13, fontWeight: 700, color: C.ink }}>{nm}</span>
                                                                                 <span style={{ alignSelf: 'flex-start', height: 18, padding: '0 6px', borderRadius: 5, background: tb, fontSize: 10, fontWeight: 700, color: tf, display: 'inline-flex', alignItems: 'center' }}>{tl}</span>
@@ -1401,7 +1404,7 @@ export const ReservationDocumentEditor: React.FC<Props> = ({
                                 );
                             })}
                             <button type="button" onClick={addDay} className="qe-hmint"
-                                style={{ height: 52, border: `1.5px dashed ${C.mintLine}`, borderRadius: 16, background: 'transparent', fontSize: 13, fontWeight: 700, color: C.mintDeep, cursor: 'pointer' }}>
+                                style={{ height: 52, border: `1.5px dashed ${C.mintLine}`, borderRadius: 8, background: 'transparent', fontSize: 13, fontWeight: 700, color: C.mintDeep, cursor: 'pointer' }}>
                                 ＋ {days.length ? 'DAY 추가' : '첫 DAY 추가 (또는 위에서 상품 불러오기)'}
                             </button>
                         </div>
@@ -1435,12 +1438,12 @@ export const ReservationDocumentEditor: React.FC<Props> = ({
                                 <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                                     <input value={custom[kind].ko} placeholder="직접 추가 — 한국어 (관리자용)"
                                         onChange={e => { const v = e.target.value; setCustom(c => ({ ...c, [kind]: { ...c[kind], ko: v } })); }}
-                                        style={{ flex: '1 1 180px', minWidth: 0, height: 38, padding: '0 12px', border: `1px solid ${C.line}`, borderRadius: 10, fontSize: 12, color: C.ink }} />
+                                        style={{ flex: '1 1 180px', minWidth: 0, height: 38, padding: '0 12px', border: `1px solid ${C.line}`, borderRadius: 8, fontSize: 12, color: C.ink }} />
                                     <input value={custom[kind].ja} placeholder="日本語（お客様画面）"
                                         onChange={e => { const v = e.target.value; setCustom(c => ({ ...c, [kind]: { ...c[kind], ja: v } })); }}
                                         onKeyDown={e => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); addCustom(kind); } }}
-                                        style={{ flex: '1 1 180px', minWidth: 0, height: 38, padding: '0 12px', border: `1px solid ${C.line}`, borderRadius: 10, fontFamily: JP, fontSize: 12, color: C.ink }} />
-                                    <button type="button" onClick={() => addCustom(kind)} style={{ flex: 'none', height: 38, padding: '0 14px', border: 0, borderRadius: 10, background: C.mintBg, fontSize: 12, fontWeight: 700, color: C.mintDeep, cursor: 'pointer' }}>추가</button>
+                                        style={{ flex: '1 1 180px', minWidth: 0, height: 38, padding: '0 12px', border: `1px solid ${C.line}`, borderRadius: 8, fontFamily: JP, fontSize: 12, color: C.ink }} />
+                                    <button type="button" onClick={() => addCustom(kind)} style={{ flex: 'none', height: 38, padding: '0 14px', border: 0, borderRadius: 8, background: C.mintBg, fontSize: 12, fontWeight: 700, color: C.mintDeep, cursor: 'pointer' }}>추가</button>
                                 </div>
                             </div>
                         ))}
@@ -1449,7 +1452,7 @@ export const ReservationDocumentEditor: React.FC<Props> = ({
                     {/* 05 대표 여행지 (見どころ) */}
                     <section id="qe-spot" style={{ ...sectionStyle, gap: 16 }} onFocusCapture={() => setFocus({ section: 'q-spot', at: Date.now() })}>
                         <SecHead n={templateMode ? '04' : '05'}
-                            title={<>대표 여행지 <span style={{ fontFamily: JP, fontWeight: 500, color: C.mute }}>見どころ</span></>}
+                            title={<>대표 여행지 <span style={{ fontFamily: JP, fontWeight: 400, color: C.mute }}>見どころ</span></>}
                             hint={spotsPicked.length ? '고른 순서대로 고객 화면에 나가요' : '고르지 않으면 고객 화면에 나오지 않아요'}
                             right={
                                 <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
