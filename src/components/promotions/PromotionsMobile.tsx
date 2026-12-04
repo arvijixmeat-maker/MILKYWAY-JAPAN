@@ -1,8 +1,9 @@
 import { useNavigate } from 'react-router-dom';
-import { MW, MW_FONT_EN } from '../desktop-primitives/mwTokens';
+import { SEED } from '../../design-system';
 import { useMobileShell } from '../mobile/mobileShellContext';
 import { MEmpty, MLoading } from '../mobile/mobileUi';
 import { PromoCard } from './PromoCard';
+import { PromoTab } from './PromoTab';
 import { usePromoFilter, usePromotions } from './promotionsData';
 
 /** Mobile 旅行企画展: heading, sticky group tabs + count, and the campaign card grid. */
@@ -13,17 +14,17 @@ export function PromotionsMobile() {
     const { tabs, current, setCurrent, list } = usePromoFilter(items, groups);
 
     const count = (
-        <span style={{ flexShrink: 0, fontSize: 12, color: MW.mute, whiteSpace: 'nowrap' }}>
-            全 <strong style={{ color: MW.navy, fontWeight: 900 }}>{list.length}</strong>件
+        <span style={{ flexShrink: 0, fontSize: 13, color: SEED.color.gray600, whiteSpace: 'nowrap' }}>
+            全 <strong style={{ color: SEED.color.gray900, fontWeight: 700 }}>{list.length}</strong>件
         </span>
     );
 
     return (
         <>
-            <section style={{ padding: '16px 16px 0', display: 'flex', flexDirection: 'column', gap: 6 }}>
-                <span style={{ fontFamily: MW_FONT_EN, fontSize: 10, fontWeight: 600, letterSpacing: '0.08em', color: MW.mintDeep }}>SPECIAL EXHIBITION</span>
-                <h1 style={{ margin: 0, fontSize: 26, fontWeight: 900, lineHeight: 1.25, whiteSpace: 'nowrap' }}>旅行企画展</h1>
-                <p style={{ margin: 0, fontSize: 12, lineHeight: 1.7, color: MW.mute, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+            <section style={{ padding: '16px 16px 0', display: 'flex', flexDirection: 'column', gap: 6, color: SEED.color.gray900 }}>
+                <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.08em', color: SEED.color.mint700 }}>SPECIAL EXHIBITION</span>
+                <h1 style={{ margin: 0, fontSize: 26, fontWeight: 700, lineHeight: 1.25, whiteSpace: 'nowrap' }}>旅行企画展</h1>
+                <p style={{ margin: 0, fontSize: 13, lineHeight: 1.7, color: SEED.color.gray600 }}>
                     モンゴル旅行の特集・キャンペーンをまとめてご紹介します。
                 </p>
             </section>
@@ -37,29 +38,17 @@ export function PromotionsMobile() {
             ) : (
                 <>
                     {tabs.length > 0 ? (
-                        <div style={{ position: 'sticky', top: stickyTop, zIndex: 9, background: 'rgba(255,255,255,0.97)', backdropFilter: 'blur(10px)', borderBottom: `1px solid ${MW.line}`, marginTop: 12, display: 'flex', alignItems: 'center', gap: 12, paddingRight: 16 }}>
-                            <div role="tablist" data-noscroll="" style={{ flex: 1, minWidth: 0, display: 'flex', gap: 20, overflowX: 'auto', scrollbarWidth: 'none', padding: '0 16px' }}>
-                                {tabs.map((c) => {
-                                    const on = c === current;
-                                    return (
-                                        <button
-                                            key={c}
-                                            type="button"
-                                            role="tab"
-                                            aria-selected={on}
-                                            onClick={() => setCurrent(c)}
-                                            style={{ flexShrink: 0, height: 46, padding: '0 2px', border: 0, borderBottom: `3px solid ${on ? MW.mint : 'transparent'}`, background: 'transparent', fontFamily: 'inherit', fontSize: 14, fontWeight: on ? 700 : 500, color: on ? MW.navy : MW.mute, cursor: 'pointer', whiteSpace: 'nowrap' }}
-                                        >
-                                            {c}
-                                        </button>
-                                    );
-                                })}
+                        <div style={{ position: 'sticky', top: stickyTop, zIndex: 9, background: SEED.color.gray00, borderBottom: `1px solid ${SEED.color.gray200}`, marginTop: 12, display: 'flex', alignItems: 'center', gap: 12, paddingRight: 16 }}>
+                            <div role="tablist" aria-label="企画展の種類" data-noscroll="" style={{ flex: 1, minWidth: 0, display: 'flex', gap: 20, overflowX: 'auto', scrollbarWidth: 'none', padding: '0 16px' }}>
+                                {tabs.map((c) => (
+                                    <PromoTab key={c} label={c} on={c === current} onSelect={() => setCurrent(c)} height={46} fontSize={14} />
+                                ))}
                             </div>
                             {count}
                         </div>
                     ) : (
                         // One group only: no tabs to switch, just the count on the divider line.
-                        <div style={{ marginTop: 12, padding: '0 16px 12px', borderBottom: `1px solid ${MW.line}`, display: 'flex', justifyContent: 'flex-end' }}>{count}</div>
+                        <div style={{ marginTop: 12, padding: '0 16px 12px', borderBottom: `1px solid ${SEED.color.gray200}`, display: 'flex', justifyContent: 'flex-end' }}>{count}</div>
                     )}
 
                     <section style={{ padding: '16px 16px 36px', display: 'grid', gridTemplateColumns: 'repeat(2,minmax(0,1fr))', gap: 10 }}>

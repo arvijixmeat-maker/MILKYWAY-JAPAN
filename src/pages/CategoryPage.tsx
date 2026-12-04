@@ -6,7 +6,7 @@ import { SEO } from '../components/seo/SEO';
 import { toTourProduct, type CategoryLandingContent, type RawProduct } from '../components/category/categoryContent';
 import { CategoryLandingDesktop } from '../components/category-desktop/CategoryLandingDesktop';
 import { CategoryLandingMobile } from '../components/category-mobile/CategoryLandingMobile';
-import { MW, MW_GRADIENT } from '../components/desktop-primitives/mwTokens';
+import { SEED, Spinner } from '../design-system';
 import { useIsDesktop } from '../hooks/useIsDesktop';
 import type { Category } from '../types/category';
 
@@ -59,8 +59,8 @@ export const CategoryPage: React.FC = () => {
 
     if (isLoadingCategory) {
         return (
-            <div style={{ minHeight: '60vh', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14, color: MW.mute }}>
-                読み込み中…
+            <div style={{ minHeight: '60vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <Spinner />
             </div>
         );
     }
@@ -68,9 +68,9 @@ export const CategoryPage: React.FC = () => {
     if (!category || !slug) {
         return (
             <div style={{ minHeight: '60vh', padding: isDesktop ? '96px 24px' : '72px 16px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 10, textAlign: 'center' }}>
-                <p style={{ margin: 0, fontSize: 18, fontWeight: 900, color: MW.navy }}>カテゴリが見つかりません</p>
-                <p style={{ margin: 0, fontSize: 14, color: MW.mute }}>URLをご確認ください。</p>
-                <Link to="/products" style={{ marginTop: 12, display: 'flex', alignItems: 'center', height: 46, padding: '0 22px', borderRadius: 999, background: MW_GRADIENT, fontSize: 14, fontWeight: 700, color: MW.navy, textDecoration: 'none' }}>
+                <p style={{ margin: 0, fontSize: 18, fontWeight: 700, color: SEED.color.gray900 }}>カテゴリが見つかりません</p>
+                <p style={{ margin: 0, fontSize: 14, color: SEED.color.gray600 }}>URLをご確認ください。</p>
+                <Link to="/products" style={{ marginTop: 12, display: 'flex', alignItems: 'center', height: 48, padding: '0 22px', borderRadius: 8, background: SEED.color.primary, fontSize: 16, fontWeight: 700, color: SEED.color.onPrimary, textDecoration: 'none' }}>
                     ツアー商品一覧を見る
                 </Link>
             </div>

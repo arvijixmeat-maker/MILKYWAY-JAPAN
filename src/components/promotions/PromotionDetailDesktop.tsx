@@ -1,14 +1,12 @@
 import type { CSSProperties } from 'react';
-import { MW, MW_FONT_EN, MW_GRADIENT } from '../desktop-primitives/mwTokens';
+import { BoxButtonLink, SEED, Spinner } from '../../design-system';
 import { useHomeReviews } from '../home-desktop/homeDesktopData';
 import { linkTo, useGo } from '../home-mobile/homeMobileData';
 import { TourCardDesktop } from '../tours-desktop/TourCardDesktop';
 import { PromoHero } from './PromoHero';
 import type { PromotionDetailView } from './promotionsData';
 
-const crumb: CSSProperties = { color: MW.mute, textDecoration: 'none' };
-const outlineBtn: CSSProperties = { display: 'inline-flex', alignItems: 'center', height: 44, padding: '0 22px', border: `1.5px solid ${MW.mint}`, borderRadius: 999, background: '#FFFFFF', fontSize: 14, fontWeight: 700, color: MW.mintDeep, textDecoration: 'none', whiteSpace: 'nowrap' };
-const solidBtn: CSSProperties = { display: 'inline-flex', alignItems: 'center', height: 44, padding: '0 22px', borderRadius: 999, background: MW_GRADIENT, fontSize: 14, fontWeight: 700, color: MW.navy, textDecoration: 'none', whiteSpace: 'nowrap' };
+const crumb: CSSProperties = { color: SEED.color.gray600, textDecoration: 'none' };
 
 /** PC 旅行企画展 detail: breadcrumb, the promotion's card as a hero, then its tours in the tour-list grid. */
 export function PromotionDetailDesktop({ view }: { view: PromotionDetailView }) {
@@ -19,43 +17,43 @@ export function PromotionDetailDesktop({ view }: { view: PromotionDetailView }) 
     const link = (path: string) => linkTo((to) => { go(to); window.scrollTo(0, 0); }, path);
 
     return (
-        <section style={{ maxWidth: 1200, margin: '0 auto', padding: '24px 24px 104px', display: 'flex', flexDirection: 'column', gap: 32 }}>
-            <nav aria-label="パンくずリスト" style={{ display: 'flex', gap: 8, fontSize: 13, color: MW.mute, minWidth: 0 }}>
+        <section style={{ maxWidth: 1200, margin: '0 auto', padding: '24px 24px 104px', display: 'flex', flexDirection: 'column', gap: 32, color: SEED.color.gray900 }}>
+            <nav aria-label="パンくずリスト" style={{ display: 'flex', gap: 8, fontSize: 13, color: SEED.color.gray600, minWidth: 0 }}>
                 <a {...link('/')} style={crumb}>ホーム</a>
-                <span>›</span>
+                <span aria-hidden="true">›</span>
                 <a {...link('/promotions')} style={{ ...crumb, flexShrink: 0 }}>旅行企画展</a>
                 {item && (
                     <>
-                        <span>›</span>
-                        <span style={{ color: MW.navy, fontWeight: 700, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{item.title}</span>
+                        <span aria-hidden="true">›</span>
+                        <span style={{ color: SEED.color.gray900, fontWeight: 700, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{item.title}</span>
                     </>
                 )}
             </nav>
 
             {isLoading ? (
-                <p style={{ margin: 0, padding: '80px 0', textAlign: 'center', fontSize: 14, color: MW.mute }}>読み込み中…</p>
+                <div style={{ display: 'flex', justifyContent: 'center', padding: '80px 0' }}><Spinner /></div>
             ) : !item ? (
-                <div style={{ border: `1px dashed ${MW.line2}`, borderRadius: 16, padding: '64px 24px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, textAlign: 'center' }}>
-                    <h1 style={{ margin: 0, fontSize: 18, fontWeight: 900 }}>お探しの企画展は見つかりませんでした。</h1>
-                    <p style={{ margin: 0, fontSize: 14, color: MW.mute }}>公開が終了している場合がございます。開催中の企画展は一覧からご覧ください。</p>
-                    <a {...link('/promotions')} style={{ ...solidBtn, marginTop: 8 }}>旅行企画展の一覧へ</a>
+                <div style={{ borderRadius: 8, background: SEED.color.gray50, padding: '64px 24px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, textAlign: 'center' }}>
+                    <h1 style={{ margin: 0, fontSize: 18, fontWeight: 700 }}>お探しの企画展は見つかりませんでした。</h1>
+                    <p style={{ margin: 0, fontSize: 14, color: SEED.color.gray600 }}>公開が終了している場合がございます。開催中の企画展は一覧からご覧ください。</p>
+                    <BoxButtonLink {...link('/promotions')} size="medium" style={{ marginTop: 8 }}>旅行企画展の一覧へ</BoxButtonLink>
                 </div>
             ) : (
                 <>
                     <PromoHero item={item} pc />
 
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 24, marginTop: 8 }}>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 16, flexWrap: 'wrap', paddingBottom: 16, borderBottom: `1px solid ${MW.line}` }}>
-                            <h2 style={{ margin: 0, fontSize: 24, fontWeight: 900, lineHeight: 1.3 }}>この企画展のツアー</h2>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 16, flexWrap: 'wrap', paddingBottom: 16, borderBottom: `1px solid ${SEED.color.gray200}` }}>
+                            <h2 style={{ margin: 0, fontSize: 24, fontWeight: 700, lineHeight: 1.3 }}>この企画展のツアー</h2>
                             {!toursLoading && tours.length > 0 && (
-                                <span style={{ fontSize: 15, color: MW.mute }}>
-                                    <strong style={{ fontSize: 20, fontWeight: 900, color: MW.navy }}>{tours.length}</strong> 件のツアー
+                                <span style={{ fontSize: 15, color: SEED.color.gray600 }}>
+                                    <strong style={{ fontSize: 20, fontWeight: 700, color: SEED.color.gray900 }}>{tours.length}</strong> 件のツアー
                                 </span>
                             )}
                         </div>
 
                         {toursLoading ? (
-                            <p style={{ margin: 0, padding: '56px 0', textAlign: 'center', fontSize: 14, color: MW.mute }}>読み込み中…</p>
+                            <div style={{ display: 'flex', justifyContent: 'center', padding: '56px 0' }}><Spinner /></div>
                         ) : tours.length > 0 ? (
                             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(min(100%,250px),1fr))', gap: '40px 20px' }}>
                                 {tours.map((p) => (
@@ -63,30 +61,30 @@ export function PromotionDetailDesktop({ view }: { view: PromotionDetailView }) 
                                 ))}
                             </div>
                         ) : (
-                            <div style={{ borderRadius: 28, background: `linear-gradient(135deg,${MW.mintBg},#FFFFFF)`, border: `1px solid ${MW.mintTint}`, padding: '64px 24px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14, textAlign: 'center' }}>
-                                <p style={{ margin: 0, fontSize: 16, fontWeight: 700, color: MW.navy }}>この企画展のツアーは、ただいま準備中です。</p>
-                                <p style={{ margin: 0, fontSize: 14, color: MW.mute }}>ほかのツアーをご覧いただくか、ご希望に合わせたお見積もりをご利用ください。</p>
+                            <div style={{ borderRadius: 8, background: SEED.color.mint50, padding: '64px 24px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14, textAlign: 'center' }}>
+                                <p style={{ margin: 0, fontSize: 16, fontWeight: 700 }}>この企画展のツアーは、ただいま準備中です。</p>
+                                <p style={{ margin: 0, fontSize: 14, color: SEED.color.gray600 }}>ほかのツアーをご覧いただくか、ご希望に合わせたお見積もりをご利用ください。</p>
                                 <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', justifyContent: 'center', marginTop: 6 }}>
-                                    <a {...link('/products')} style={outlineBtn}>ツアー商品を見る</a>
-                                    <a {...link('/custom-estimate')} style={solidBtn}>お見積もり</a>
+                                    <BoxButtonLink {...link('/products')} size="medium" variant="outlined">ツアー商品を見る</BoxButtonLink>
+                                    <BoxButtonLink {...link('/custom-estimate')} size="medium">お見積もり</BoxButtonLink>
                                 </div>
                             </div>
                         )}
                     </div>
 
                     <div style={{ display: 'flex', justifyContent: 'center' }}>
-                        <a {...link('/promotions')} style={{ fontSize: 14, fontWeight: 700, color: MW.navy, textDecoration: 'none' }}>← 旅行企画展の一覧へ</a>
+                        <a {...link('/promotions')} style={{ fontSize: 14, fontWeight: 700, color: SEED.color.gray900, textDecoration: 'none' }}>← 旅行企画展の一覧へ</a>
                     </div>
 
                     {/* The empty state already offers the quote button. */}
                     {tours.length > 0 && (
-                        <div style={{ borderRadius: 28, padding: '36px 40px', background: 'radial-gradient(360px 220px at 100% 0%,rgba(39,171,143,0.18),rgba(39,171,143,0) 70%),#FFFFFF', border: `1.5px solid ${MW.mintTint}`, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 24, flexWrap: 'wrap' }}>
+                        <div style={{ borderRadius: 8, padding: '36px 40px', background: SEED.color.mint50, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 24, flexWrap: 'wrap' }}>
                             <div style={{ display: 'flex', flexDirection: 'column', gap: 10, minWidth: 0 }}>
-                                <span style={{ fontFamily: MW_FONT_EN, fontSize: 11, fontWeight: 600, letterSpacing: '0.06em', color: MW.mintDeep }}>CUSTOM TOUR</span>
-                                <span style={{ fontSize: 22, fontWeight: 900, lineHeight: 1.45 }}>あなただけの特別なプランを、1分でリクエスト</span>
-                                <span style={{ fontSize: 14, lineHeight: 1.7, color: MW.mute }}>日本語スタッフが24時間以内にご返信。お見積もりは無料です。</span>
+                                <span style={{ fontSize: 12, fontWeight: 700, letterSpacing: '0.06em', color: SEED.color.mint700 }}>CUSTOM TOUR</span>
+                                <span style={{ fontSize: 22, fontWeight: 700, lineHeight: 1.45 }}>あなただけの特別なプランを、1分でリクエスト</span>
+                                <span style={{ fontSize: 14, lineHeight: 1.7, color: SEED.color.gray600 }}>日本語スタッフが24時間以内にご返信。お見積もりは無料です。</span>
                             </div>
-                            <a {...link('/custom-estimate')} style={{ ...solidBtn, height: 52, padding: '0 36px', fontSize: 15, boxShadow: '0 8px 20px rgba(39,171,143,0.28)' }}>お見積もり</a>
+                            <BoxButtonLink {...link('/custom-estimate')} size="large" style={{ padding: '0 36px' }}>お見積もり</BoxButtonLink>
                         </div>
                     )}
                 </>

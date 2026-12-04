@@ -1,6 +1,7 @@
 import { CATEGORY_LINEUP_ID, type CategoryLandingProps } from '../category/categoryContent';
 import { CategoryExperiences, CategoryHeader, CategoryHero, CategoryLineupEmpty, CategoryLineupHead, CategoryQuoteCta } from '../category/CategoryParts';
-import { MW, MW_STICKY_TOP } from '../desktop-primitives/mwTokens';
+import { MW_STICKY_TOP } from '../desktop-primitives/mwTokens';
+import { Spinner } from '../../design-system';
 import { useHomeReviews } from '../home-desktop/homeDesktopData';
 import { TourCardDesktop } from '../tours-desktop/TourCardDesktop';
 
@@ -20,7 +21,7 @@ export function CategoryLandingDesktop({ slug, content, products, isLoadingProdu
             <section id={CATEGORY_LINEUP_ID} style={{ maxWidth: 1200, margin: '0 auto', padding: '96px 24px 0', display: 'flex', flexDirection: 'column', gap: 28, scrollMarginTop: MW_STICKY_TOP + 32 }}>
                 <CategoryLineupHead title={content.productGridTitle || `${content.name}のツアー`} count={isLoadingProducts ? undefined : products.length} />
                 {isLoadingProducts ? (
-                    <div style={{ padding: '72px 24px', textAlign: 'center', fontSize: 14, color: MW.mute }}>読み込み中…</div>
+                    <div style={{ display: 'flex', justifyContent: 'center', padding: '72px 24px' }}><Spinner /></div>
                 ) : products.length > 0 ? (
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(min(100%,260px),1fr))', gap: '36px 20px' }}>
                         {products.map((p) => (

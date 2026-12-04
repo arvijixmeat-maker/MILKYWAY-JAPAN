@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../lib/api';
 import { useHomeData } from '../../hooks/useHomeData';
 import { yen } from '../desktop-primitives/mwTokens';
+import { SEED } from '../../design-system';
 import { categoryImage, inCategory, isPublished, type HomeProduct } from '../home-desktop/homeDesktopData';
 import { PROMO_THEME_KEYS, type Promotion, type PromoThemeKey } from './promotionTypes';
 
@@ -14,21 +15,26 @@ export interface PromoTheme {
     artShadow: string;
     badgeBg: string;
     badgeFg: string;
-    glow: string;
     edge: string;
 }
 
-/** The design's eight card themes, in the order of `PROMO_THEME_KEYS` (mint, navy, jade, deep, light, paper, night, soft). */
+const mint = (n: number) => `var(--seed-scale-color-carrot-${n})`;
+const { gray00, gray200, gray300, gray600, gray700, gray900, primary, onPrimary } = SEED.color;
+
+/**
+ * Eight card themes, in the order of `PROMO_THEME_KEYS` (mint, navy, jade, deep, light, paper, night, soft).
+ * Solid Seed colours (2026-12-04): mint fills carry the dark-green text, never white; navy is now charcoal (gray900).
+ */
 export const PROMO_THEMES: PromoTheme[] = [
-    ['linear-gradient(160deg,#6DDBBE 0%,#A3ECD6 100%)', '#0A1F2E', '#23323D', '#FFFFFF', '#1C8571', '#0A1F2E', '#FFFFFF', 'rgba(255,255,255,0.35)', 'transparent'],
-    ['linear-gradient(160deg,#0A1F2E 0%,#16344A 100%)', '#FFFFFF', '#C4D0D8', '#6DDBBE', '#1C8571', '#0A1F2E', '#6DDBBE', 'rgba(109,219,190,0.18)', 'transparent'],
-    ['linear-gradient(160deg,#27AB8F 0%,#1C8571 100%)', '#FFFFFF', '#D1F6EA', '#FFFFFF', '#0A1F2E', '#0A1F2E', '#FFFFFF', 'rgba(255,255,255,0.18)', 'transparent'],
-    ['linear-gradient(160deg,#1C8571 0%,#0A1F2E 100%)', '#FFFFFF', '#D1F6EA', '#A3ECD6', '#0A1F2E', '#0A1F2E', '#A3ECD6', 'rgba(163,236,214,0.16)', 'transparent'],
-    ['linear-gradient(160deg,#D1F6EA 0%,#F1FCF8 100%)', '#0A1F2E', '#33434F', '#27AB8F', '#0A1F2E', '#FFFFFF', '#0A1F2E', 'rgba(109,219,190,0.35)', '#D1F6EA'],
-    ['linear-gradient(160deg,#FFFFFF 0%,#F1FCF8 100%)', '#0A1F2E', '#5C6B75', '#0A1F2E', '#A3ECD6', '#27AB8F', '#0A1F2E', 'rgba(163,236,214,0.45)', '#E3E6E2'],
-    ['radial-gradient(120% 80% at 50% 0%,#16344A 0%,#0A1F2E 70%)', '#FFFFFF', '#C4D0D8', '#FFFFFF', '#27AB8F', '#27AB8F', '#0A1F2E', 'rgba(39,171,143,0.22)', 'transparent'],
-    ['linear-gradient(160deg,#A3ECD6 0%,#F1FCF8 100%)', '#0A1F2E', '#33434F', '#1C8571', '#FFFFFF', '#0A1F2E', '#FFFFFF', 'rgba(255,255,255,0.45)', 'transparent'],
-].map(([bg, fg, subFg, artFg, artShadow, badgeBg, badgeFg, glow, edge]) => ({ bg, fg, subFg, artFg, artShadow, badgeBg, badgeFg, glow, edge }));
+    [primary, onPrimary, mint(900), gray00, mint(600), onPrimary, gray00, 'transparent'],
+    [gray900, gray00, gray300, mint(300), mint(700), primary, onPrimary, 'transparent'],
+    [mint(700), gray00, mint(100), gray00, mint(900), gray00, mint(800), 'transparent'],
+    [mint(800), gray00, mint(100), mint(200), mint(950), mint(200), mint(950), 'transparent'],
+    [mint(100), gray900, gray700, mint(600), mint(200), gray900, gray00, mint(200)],
+    [gray00, gray900, gray600, gray900, mint(200), primary, onPrimary, gray200],
+    [mint(950), gray00, mint(100), gray00, mint(700), primary, onPrimary, 'transparent'],
+    [mint(50), gray900, gray700, mint(700), gray00, gray900, gray00, mint(100)],
+].map(([bg, fg, subFg, artFg, artShadow, badgeBg, badgeFg, edge]) => ({ bg, fg, subFg, artFg, artShadow, badgeBg, badgeFg, edge }));
 
 /** Theme key stored on a promotion → its card colours. Unknown keys fall back to mint. */
 export const themeOf = (key?: string | null): PromoTheme => PROMO_THEMES[PROMO_THEME_KEYS.indexOf(key as PromoThemeKey)] ?? PROMO_THEMES[0];
