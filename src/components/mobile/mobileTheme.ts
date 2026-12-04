@@ -4,20 +4,23 @@ import qmMates from '../../assets/mobile/quick-menu/mates.svg';
 import qmMagazine from '../../assets/mobile/quick-menu/magazine.svg';
 import qmReviews from '../../assets/mobile/quick-menu/reviews.svg';
 import qmEvent from '../../assets/mobile/quick-menu/event.svg';
+import { SEED } from '../../design-system';
 
 /**
- * Constants for the mobile redesign (Claude Design: "Milkyway Japan Mobile").
- * Colours beyond the shared MW palette, icon path data and the quick-menu entries.
+ * Constants for the mobile redesign (Claude Design: "Milkyway Japan Mobile"):
+ * icon path data, the quick-menu entries and a few colour names, which now point to Seed tokens.
  */
 
-export const M_GRADIENT = 'linear-gradient(135deg,#27AB8F 0%,#3FC2A4 100%)';
-/** Soft page background used behind card lists (my page sub screens). */
-export const M_PAPER = '#F7FAF9';
+/** Was the mint gradient; a solid primary since the design system (no gradients). */
+export const M_GRADIENT = SEED.color.primary;
+/** Soft page background used behind card lists. */
+export const M_PAPER = SEED.color.gray50;
 /** Hairline between rows inside a card. */
-export const M_HAIR = '#EEF1EF';
+export const M_HAIR = SEED.color.gray100;
 /** Neutral tile background (quick menu, placeholders). */
-export const M_TILE = '#F7F7F7';
-export const M_AMBER = '#F2B544';
+export const M_TILE = SEED.color.gray50;
+/** Warning amber (Seed yellow 400). */
+export const M_AMBER = 'var(--seed-scale-color-yellow-400)';
 
 export const LINE_CHAT_URL = 'https://line.me/ti/p/2mQyucsGcT';
 

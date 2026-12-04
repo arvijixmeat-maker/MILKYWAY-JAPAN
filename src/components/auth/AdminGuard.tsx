@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useUser } from '../../contexts/UserContext';
+import { Spinner } from '../../design-system';
 
 interface AdminGuardProps {
     children: React.ReactNode;
@@ -24,7 +25,7 @@ export const AdminGuard: React.FC<AdminGuardProps> = ({ children }) => {
         return (
             <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-900">
                 <div className="flex flex-col items-center gap-3">
-                    <div className="w-10 h-10 border-4 border-primary/30 border-t-primary rounded-full animate-spin"></div>
+                    <Spinner label="권한 확인 중" />
                     <p className="text-slate-500 font-medium text-sm">권한 확인 중...</p>
                 </div>
             </div>

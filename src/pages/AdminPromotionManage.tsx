@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AdminLayout } from '../components/admin/AdminLayout';
 import { Icon } from '../components/admin/console/Icon';
-import { MW_FONT, isUsableImage, yen } from '../components/desktop-primitives/mwTokens';
+import { isUsableImage, yen } from '../components/desktop-primitives/mwTokens';
+import { SEED } from '../design-system';
 import { PromoCard } from '../components/promotions/PromoCard';
 import { promoItemOf, themeOf } from '../components/promotions/promotionsData';
 import { PROMO_THEME_KEYS, type Promotion, type PromoThemeKey } from '../components/promotions/promotionTypes';
@@ -461,7 +462,7 @@ const PromotionEditor: React.FC<EditorProps> = ({ initial, products, groups, onC
                             ))}
                         </div>
                         {/* The card is a link on the public page; here it is display only. */}
-                        <div style={{ width: preview.width, maxWidth: '100%', margin: '0 auto', display: 'grid', fontFamily: MW_FONT, pointerEvents: 'none' }} aria-hidden="true" inert>
+                        <div style={{ width: preview.width, maxWidth: '100%', margin: '0 auto', display: 'grid', fontFamily: SEED.font, pointerEvents: 'none' }} aria-hidden="true" inert>
                             <PromoCard item={toPreviewItem(form, onSaleCount)} variant={variant} />
                         </div>
                         <div className="cell-muted" style={{ ...hintStyle, marginTop: 14 }}>

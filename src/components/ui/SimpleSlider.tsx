@@ -47,7 +47,7 @@ export const SimpleSlider: React.FC<SimpleSliderProps> = ({ images, altPrefix = 
                             data-slide
                             className="flex-shrink-0 w-[88%] aspect-[4/3] snap-center"
                         >
-                            <div className="relative w-full h-full rounded-2xl overflow-hidden shadow-sm">
+                            <div className="relative w-full h-full rounded-lg overflow-hidden">
                                 <img
                                     src={optimizedUrl}
                                     alt={`${altPrefix} 写真${index + 1}｜モンゴル旅行ガイド`}
@@ -62,7 +62,7 @@ export const SimpleSlider: React.FC<SimpleSliderProps> = ({ images, altPrefix = 
             </div>
 
             {/* Counter Badge */}
-            <div className="absolute top-3 right-[8%] bg-black/55 backdrop-blur-md text-white text-[11px] font-semibold px-2 py-0.5 rounded-full z-10 pointer-events-none">
+            <div className="absolute top-3 right-[8%] bg-black/55 backdrop-blur-md text-white text-[11px] font-bold px-2 py-0.5 rounded-full z-10 pointer-events-none">
                 {activeIndex + 1} / {images.length}
             </div>
 
@@ -76,7 +76,7 @@ export const SimpleSlider: React.FC<SimpleSliderProps> = ({ images, altPrefix = 
                             aria-label={`Go to slide ${i + 1}`}
                             className={`h-1.5 rounded-full transition-all ${
                                 i === activeIndex
-                                    ? 'w-5 bg-primary'
+                                    ? 'w-5 bg-[color:var(--seed-semantic-color-primary)]'
                                     : 'w-1.5 bg-slate-300 dark:bg-slate-600'
                             }`}
                         />

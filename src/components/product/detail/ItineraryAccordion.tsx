@@ -118,7 +118,7 @@ function TimelineEvent({ block, index, productName, compact, onOpen }: { block: 
     );
 }
 
-const tile: CSSProperties = { display: 'flex', flexDirection: 'column', gap: 10, padding: '16px 18px', borderRadius: 8, background: '#F7FAF9', minWidth: 0 };
+const tile: CSSProperties = { display: 'flex', flexDirection: 'column', gap: 10, padding: '16px 18px', borderRadius: 8, background: SEED.color.gray50, minWidth: 0 };
 const tileLabel: CSSProperties = { display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, fontWeight: 700, color: SEED.color.mint700 };
 
 /** 宿泊 tile. Older itineraries stored only the hotel id, so photos / description fall back to the hotel master. */

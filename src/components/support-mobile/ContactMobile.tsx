@@ -4,15 +4,17 @@ import { api } from '../../lib/api';
 import {
     BoxButton, BoxButtonLink, Callout, ChipRadioGroup, MultilineTextField, SEED, TextField,
 } from '../../design-system';
-import { ICON } from '../mypage-desktop/myPageTheme';
 import { useMe } from '../mypage-desktop/useMyPageData';
 import { MobileShell } from '../mobile/MobileShell';
 import { LINE_CHAT_URL } from '../mobile/mobileTheme';
 import { Ico, SubPageBar } from '../mobile/mobileUi';
-import { ScreenBody } from '../mylists-mobile/myListsUi';
+import { ScreenBody } from './ScreenBody';
 import {
     INQUIRY_EMAIL, INQUIRY_MAX, INQUIRY_NAME_MAX, INQUIRY_NO_MAX, INQUIRY_TYPES, inquiryMailto, isInquiryEmail, type Inquiry, type InquiryType,
 } from './contactMail';
+
+/** Speech-bubble icon for the LINE / chat card. */
+const CHAT_ICON = 'M4 5h16v11H9l-5 4zM8 9h8M8 12h5';
 
 const TICK = 'M5 12.5l4.5 4.5L19 7.5';
 const LINE_GREEN = '#06C755';
@@ -109,7 +111,7 @@ export function ContactPanel() {
                     <span style={{ fontSize: 12, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>平均3時間以内に返信</span>
                 </a>
                 <button type="button" className="sd-reset-btn sd-focus" onClick={() => window.openChannelTalk?.()} style={{ ...box, display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 6, padding: 16, color: SEED.color.gray900, textAlign: 'left', cursor: 'pointer', minWidth: 0 }}>
-                    <Ico d={ICON.chat} size={20} color={SEED.color.mint700} />
+                    <Ico d={CHAT_ICON} size={20} color={SEED.color.mint700} />
                     <span style={{ fontSize: 15, fontWeight: 700, whiteSpace: 'nowrap' }}>チャットで相談</span>
                     <span style={{ maxWidth: '100%', fontSize: 12, color: SEED.color.gray600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>この画面でそのまま相談</span>
                 </button>

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { api } from '../../lib/api';
+import { Spinner } from '../../design-system';
 
 interface AuthGuardProps {
     children: React.ReactNode;
@@ -40,7 +41,7 @@ export const AuthGuard: React.FC<AuthGuardProps> = ({ children }) => {
         return (
             <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-900">
                 <div className="flex flex-col items-center gap-3">
-                    <div className="w-10 h-10 border-4 border-primary/30 border-t-primary rounded-full animate-spin"></div>
+                    <Spinner />
                 </div>
             </div>
         );
