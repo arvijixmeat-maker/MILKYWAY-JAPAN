@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react';
-import { MW, MW_FONT_EN, isUsableImage } from '../desktop-primitives/mwTokens';
+import { MW_FONT_EN, isUsableImage } from '../desktop-primitives/mwTokens';
+import { SEED } from '../../design-system';
 import { artScale, type PromoItem } from './promotionsData';
 
 const FADE_UP = 'linear-gradient(180deg,transparent 0%,#000 60%)';
@@ -29,15 +30,15 @@ export function PromoHero({ item, pc = false }: { item: PromoItem; pc?: boolean 
                     style={{
                         fontFamily: MW_FONT_EN, fontWeight: 700, lineHeight: 0.95, letterSpacing: '-0.02em', textAlign: 'center', whiteSpace: 'pre-line',
                         fontSize: pc ? `clamp(${44 * scale}px,${5 * scale}vw,${64 * scale}px)` : Math.round(44 * scale),
-                        color: photo ? '#FFFFFF' : t.artFg,
-                        textShadow: photo ? `0 ${drop}px 0 rgba(10,31,46,0.5), 0 0 18px rgba(10,31,46,0.35)` : `0 ${drop}px 0 ${t.artShadow}`,
+                        color: photo ? SEED.color.gray00 : t.artFg,
+                        textShadow: photo ? `0 ${drop}px 0 rgba(0,0,0,0.45), 0 0 18px rgba(0,0,0,0.3)` : `0 ${drop}px 0 ${t.artShadow}`,
                     }}
                 >
                     {item.art}
                 </span>
             )}
             {item.badge && (
-                <span style={{ fontSize: pc ? 15 : 12, fontWeight: 900, color: t.badgeFg, background: t.badgeBg, padding: pc ? '6px 14px' : '4px 11px', borderRadius: 999, transform: 'rotate(4deg)', whiteSpace: 'nowrap' }}>{item.badge}</span>
+                <span style={{ fontSize: pc ? 15 : 12, fontWeight: 700, color: t.badgeFg, background: t.badgeBg, padding: pc ? '6px 14px' : '4px 11px', borderRadius: 999, transform: 'rotate(4deg)', whiteSpace: 'nowrap' }}>{item.badge}</span>
             )}
         </div>
     );
@@ -45,7 +46,7 @@ export function PromoHero({ item, pc = false }: { item: PromoItem; pc?: boolean 
     const tags = item.tags.length > 0 && (
         <div style={{ position: 'relative', display: 'flex', gap: 6, flexWrap: 'wrap' }}>
             {item.tags.map((tg) => (
-                <span key={tg} style={{ fontSize: pc ? 13 : 11, fontWeight: 700, color: MW.navy, background: '#FFFFFF', padding: pc ? '6px 13px' : '4px 10px', borderRadius: 999, whiteSpace: 'nowrap' }}>{tg}</span>
+                <span key={tg} style={{ fontSize: pc ? 13 : 11, fontWeight: 700, color: SEED.color.gray900, background: SEED.color.gray00, padding: pc ? '6px 13px' : '4px 10px', borderRadius: 999, whiteSpace: 'nowrap' }}>{tg}</span>
             ))}
         </div>
     );
@@ -53,7 +54,7 @@ export function PromoHero({ item, pc = false }: { item: PromoItem; pc?: boolean 
     const copy = (
         <div style={{ position: 'relative', display: 'flex', flexDirection: 'column', gap: pc ? 12 : 6, minWidth: 0 }}>
             <span style={{ fontSize: pc ? 13 : 11, fontWeight: 700, opacity: 0.85 }}>{item.group}</span>
-            <h1 style={{ margin: 0, fontSize: pc ? 'clamp(30px,3.4vw,44px)' : 23, fontWeight: 900, lineHeight: pc ? 1.25 : 1.35, overflowWrap: 'anywhere' }}>{item.title}</h1>
+            <h1 style={{ margin: 0, fontSize: pc ? 'clamp(30px,3.4vw,44px)' : 23, fontWeight: 700, lineHeight: pc ? 1.25 : 1.35, overflowWrap: 'anywhere' }}>{item.title}</h1>
             {item.sub && <p style={{ margin: 0, fontSize: pc ? 16 : 13, lineHeight: 1.75, color: t.subFg }}>{item.sub}</p>}
         </div>
     );
@@ -65,7 +66,6 @@ export function PromoHero({ item, pc = false }: { item: PromoItem; pc?: boolean 
                     <img src={item.image} alt="" decoding="async" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
                 </span>
             )}
-            <span style={{ position: 'absolute', right: pc ? -50 : -30, top: pc ? -50 : -30, width: pc ? 240 : 140, height: pc ? 240 : 140, borderRadius: '50%', background: t.glow, pointerEvents: 'none' }} />
         </>
     );
 
@@ -73,7 +73,7 @@ export function PromoHero({ item, pc = false }: { item: PromoItem; pc?: boolean 
 
     if (pc) {
         return (
-            <header style={{ ...frame, borderRadius: 28, minHeight: visual ? 320 : undefined, display: 'grid', gridTemplateColumns: visual ? 'minmax(0,1.15fr) minmax(0,0.85fr)' : 'minmax(0,1fr)', alignItems: 'center' }}>
+            <header style={{ ...frame, borderRadius: 8, minHeight: visual ? 320 : undefined, display: 'grid', gridTemplateColumns: visual ? 'minmax(0,1.15fr) minmax(0,0.85fr)' : 'minmax(0,1fr)', alignItems: 'center' }}>
                 {decor}
                 <div style={{ position: 'relative', display: 'flex', flexDirection: 'column', gap: 22, padding: visual ? '48px 0 48px 48px' : 48, minWidth: 0 }}>
                     {copy}
@@ -87,7 +87,7 @@ export function PromoHero({ item, pc = false }: { item: PromoItem; pc?: boolean 
     }
 
     return (
-        <header style={{ ...frame, borderRadius: 22, padding: '20px 18px 18px', minHeight: visual ? 256 : undefined, display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <header style={{ ...frame, borderRadius: 8, padding: '20px 18px 18px', minHeight: visual ? 256 : undefined, display: 'flex', flexDirection: 'column', gap: 14 }}>
             {decor}
             {copy}
             {visual && (

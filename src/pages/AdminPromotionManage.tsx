@@ -29,7 +29,7 @@ const EMPTY_FORM: PromoForm = {
 const GROUP_SUGGESTIONS = ['割引', 'パッケージ', '季節限定', 'ファミリー'];
 
 const THEME_LABELS: Record<PromoThemeKey, string> = {
-    mint: '민트', navy: '네이비', jade: '그린', deep: '딥 그린', light: '연민트', paper: '화이트', night: '나이트', soft: '소프트 민트',
+    mint: '민트', navy: '차콜', jade: '그린', deep: '딥 그린', light: '연민트', paper: '화이트', night: '나이트', soft: '소프트 민트',
 };
 
 const PREVIEWS: { variant: PreviewVariant; label: string; width: number }[] = [

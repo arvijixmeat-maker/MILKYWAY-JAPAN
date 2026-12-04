@@ -1,5 +1,5 @@
 import type { HighlightCardData, HighlightSectionData } from '../../types/category';
-import { MW } from '../desktop-primitives/mwTokens';
+import { SEED } from '../../design-system';
 import type { HomeProduct } from '../home-desktop/homeDesktopData';
 
 /**
@@ -60,7 +60,7 @@ const LEGACY_ACCENT = '#0f766e';
 /** Admin accent colour when one was chosen on purpose; the redesign's mint otherwise. */
 export const accentOf = (c: CategoryLandingContent): string => {
     const a = (c.accentColor || '').trim();
-    return /^#[0-9a-f]{3,8}$/i.test(a) && a.toLowerCase() !== LEGACY_ACCENT ? a : MW.mintDeep;
+    return /^#[0-9a-f]{3,8}$/i.test(a) && a.toLowerCase() !== LEGACY_ACCENT ? a : SEED.color.mint700;
 };
 
 /** Highlight card links are admin-entered: site paths or full URLs. */
