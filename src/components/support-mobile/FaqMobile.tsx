@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { MW, MW_FONT_EN } from '../desktop-primitives/mwTokens';
+import { BoxButtonLink, SEED } from '../../design-system';
+import { SIcon } from '../common-shell/ShellIcons';
 import { MobileShell } from '../mobile/MobileShell';
-import { M_HAIR, M_PAPER } from '../mobile/mobileTheme';
-import { Ico, MEmpty, MLoading, MPills, SubPageBar } from '../mobile/mobileUi';
+import { MEmpty, MLoading, MPills, SubPageBar } from '../mobile/mobileUi';
 import { ScreenBody } from '../mylists-mobile/myListsUi';
 
 export interface FaqCategory {
@@ -63,26 +63,26 @@ export function FaqPanel({ faqs, categories, loading, bare = false }: FaqProps &
             <>
                 {categories.length > 0 && <MPills items={chips} value={cat} onChange={pick} style={bare ? { flexWrap: 'wrap' } : { margin: '0 -16px', padding: '0 16px' }} />}
                 {loading ? <MLoading /> : items.length > 0 ? (
-                    <div style={{ border: `1px solid ${MW.line}`, borderRadius: 18, background: '#fff', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+                    <div style={{ border: `1px solid ${SEED.color.gray200}`, borderRadius: 8, background: SEED.color.gray00, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
                         {items.map((f, i) => {
                             const open = openId === f.id;
                             return (
-                                <div key={f.id} style={{ borderTop: `1px solid ${i ? M_HAIR : 'transparent'}` }}>
+                                <div key={f.id} style={{ borderTop: `1px solid ${i ? SEED.color.gray100 : 'transparent'}` }}>
                                     <button
                                         type="button"
                                         onClick={() => setOpenId(open ? null : f.id)}
                                         aria-expanded={open}
                                         aria-controls={`faq-a-${f.id}`}
-                                        style={{ width: '100%', display: 'flex', alignItems: 'flex-start', gap: 10, padding: 16, border: 0, background: 'transparent', fontFamily: 'inherit', textAlign: 'left', cursor: 'pointer', color: MW.navy }}
+                                        style={{ width: '100%', display: 'flex', alignItems: 'flex-start', gap: 10, padding: 16, border: 0, background: 'transparent', fontFamily: 'inherit', textAlign: 'left', cursor: 'pointer', color: SEED.color.gray900 }}
                                     >
-                                        <span style={{ fontFamily: MW_FONT_EN, fontSize: 13, fontWeight: 600, color: MW.mintDeep, lineHeight: 1.5 }}>Q</span>
+                                        <span style={{ fontSize: 14, fontWeight: 700, color: SEED.color.mint700, lineHeight: 1.55 }}>Q</span>
                                         <span style={{ flex: 1, minWidth: 0, fontSize: 14, fontWeight: 700, lineHeight: 1.55 }}>{f.question}</span>
-                                        <Ico d="M6 9l6 6 6-6" size={16} color={MW.mute2} width={2} style={{ flexShrink: 0, marginTop: 3, transform: `rotate(${open ? 180 : 0}deg)`, transition: 'transform .2s' }} />
+                                        <SIcon d="M6 9l6 6 6-6" size={16} width={2} style={{ color: SEED.color.gray500, marginTop: 3, transform: `rotate(${open ? 180 : 0}deg)`, transition: 'transform .2s' }} />
                                     </button>
                                     {/* Kept in the DOM while closed so the answers stay readable to crawlers. */}
-                                    <div id={`faq-a-${f.id}`} style={{ display: open ? 'flex' : 'none', gap: 10, margin: '0 16px 16px', padding: 14, borderRadius: 14, background: M_PAPER }}>
-                                        <span style={{ fontFamily: MW_FONT_EN, fontSize: 13, fontWeight: 600, color: MW.mute, lineHeight: 1.6 }}>A</span>
-                                        <p style={{ flex: 1, minWidth: 0, margin: 0, fontSize: 13, lineHeight: 1.8, color: MW.ink3, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{f.answer}</p>
+                                    <div id={`faq-a-${f.id}`} style={{ display: open ? 'flex' : 'none', gap: 10, margin: '0 16px 16px', padding: 14, borderRadius: 8, background: SEED.color.gray50 }}>
+                                        <span style={{ fontSize: 14, fontWeight: 700, color: SEED.color.gray500, lineHeight: 1.6 }}>A</span>
+                                        <p style={{ flex: 1, minWidth: 0, margin: 0, fontSize: 13, lineHeight: 1.8, color: SEED.color.gray700, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{f.answer}</p>
                                     </div>
                                 </div>
                             );
@@ -94,13 +94,15 @@ export function FaqPanel({ faqs, categories, loading, bare = false }: FaqProps &
                         action={cat === ALL ? undefined : { label: 'すべて表示', onClick: () => pick(ALL) }}
                     />
                 )}
-                <a
+                <BoxButtonLink
                     href="/contact"
                     onClick={(e) => { e.preventDefault(); navigate('/contact'); window.scrollTo(0, 0); }}
-                    style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, height: 50, border: `1.5px solid ${MW.navy}`, borderRadius: 999, background: '#fff', fontSize: 14, fontWeight: 700, color: MW.navy, textDecoration: 'none', boxSizing: 'border-box' }}
+                    size="large"
+                    variant="outlined"
+                    fullWidth
                 >
-                    お問い合わせはこちら →
-                </a>
+                    お問い合わせはこちら
+                </BoxButtonLink>
             </>
     );
 
