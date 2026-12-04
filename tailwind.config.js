@@ -28,8 +28,9 @@ export default {
         'toss-hover': '0 4px 16px 0 rgba(0, 0, 0, 0.08)',
       },
       fontFamily: {
-        "display": ["Noto Sans JP", "FlightSans", "sans-serif"],
-        "sans": ["Noto Sans JP", "FlightSans", "sans-serif"],
+        // 사이트 기본 글꼴 = 디자인 시스템 --seed-font-family 와 같은 Pretendard JP (2026-12-03)
+        "display": ["Pretendard JP Variable", "Pretendard JP", "-apple-system", "BlinkMacSystemFont", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", "sans-serif"],
+        "sans": ["Pretendard JP Variable", "Pretendard JP", "-apple-system", "BlinkMacSystemFont", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", "sans-serif"],
       },
       borderRadius: {
         "DEFAULT": "0.25rem",

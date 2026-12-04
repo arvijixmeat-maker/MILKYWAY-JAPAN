@@ -199,9 +199,9 @@ const C = {
     amberBg: 'var(--mw-warn-soft)', amberFg: 'var(--mw-gray-800)', grayBg: 'var(--mw-gray-100)',
 };
 const EN = "'Inter',sans-serif";
-const JP = "'Noto Sans JP',sans-serif";
+const JP = "'Noto Sans JP','Pretendard JP Variable','Pretendard JP',sans-serif";
 const EDITOR_CSS = `
-.qe{font-family:'Pretendard Variable',Pretendard,'Noto Sans JP',sans-serif;color:${C.ink};-webkit-font-smoothing:antialiased;word-break:keep-all}
+.qe{font-family:'Pretendard Variable',Pretendard,'Noto Sans JP','Pretendard JP Variable',sans-serif;color:${C.ink};-webkit-font-smoothing:antialiased;word-break:keep-all}
 .qe input,.qe select,.qe textarea,.qe button{font-family:inherit}
 .qe input:focus,.qe select:focus,.qe textarea:focus{outline:none;border-color:${C.mintHi} !important;box-shadow:var(--ring-blue)}
 .qe .qe-bare:focus{box-shadow:none !important}
