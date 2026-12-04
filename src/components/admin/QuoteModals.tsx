@@ -280,7 +280,7 @@ export const ConvertSelectionModal: React.FC<{
                             }
                             onConvert({ startDate, endDate, totalAmount, deposit });
                         }}
-                        className="px-4 py-2 bg-[var(--mw-primary)] hover:bg-[var(--mw-primary-hover)] text-[color:var(--mw-accent)] font-bold rounded-lg text-sm shadow-lg "
+                        className="px-4 py-2 bg-[var(--mw-primary)] hover:bg-[var(--mw-primary-hover)] text-[color:var(--mw-on-primary)] font-bold rounded-lg text-sm shadow-lg "
                     >
                         예약 생성 및 확정
                     </button>

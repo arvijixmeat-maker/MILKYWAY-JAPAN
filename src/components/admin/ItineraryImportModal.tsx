@@ -173,7 +173,7 @@ function DayPicker({ currentProductId, onPick }: { currentProductId?: string; on
                     {selected.length > 0 && (
                         <button type="button" onClick={() => setSelected([])} className="px-3 py-2 rounded-lg text-xs font-semibold text-[color:var(--mw-muted)] hover:bg-[var(--mw-gray-100)]">선택 해제</button>
                     )}
-                    <button type="button" onClick={submit} disabled={selected.length === 0} data-import-submit className="px-4 py-2 rounded-lg bg-[var(--mw-primary)] text-[color:var(--mw-accent)] text-sm font-semibold hover:bg-[var(--mw-primary-hover)] disabled:opacity-40 disabled:cursor-not-allowed">
+                    <button type="button" onClick={submit} disabled={selected.length === 0} data-import-submit className="px-4 py-2 rounded-lg bg-[var(--mw-primary)] text-[color:var(--mw-on-primary)] text-sm font-semibold hover:bg-[var(--mw-primary-hover)] disabled:opacity-40 disabled:cursor-not-allowed">
                         선택한 일차 불러오기
                     </button>
                 </div>
