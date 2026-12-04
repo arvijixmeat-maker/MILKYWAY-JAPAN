@@ -33,7 +33,7 @@ function Side({ s, label, onClick }: { s: HeroSlide; label: string; onClick: () 
 /** PC hero banners from 「홈 화면 관리 › 메인 배너」; advances every 5s unless hovered. */
 export function HeroCarouselDesktop({ products }: { products: HomeData['products'] }) {
     const go = useGo();
-    const { slides } = useHeroSlides(products, true);
+    const { slides, isLoading } = useHeroSlides(products, true);
     const n = slides.length;
     const [i, setI] = useState(0);
     const hover = useRef(false);
@@ -47,6 +47,17 @@ export function HeroCarouselDesktop({ products }: { products: HomeData['products
         }, SLIDE_MS);
         return () => window.clearInterval(t);
     }, [n]);
+
+    // Same footprint as a single banner while the admin's banners load, so nothing jumps.
+    if (isLoading) {
+        return (
+            <section aria-hidden="true" style={{ padding: '20px 0 76px', overflow: 'hidden' }}>
+                <div style={{ display: 'flex', justifyContent: 'center' }}>
+                    <div style={BOX} />
+                </div>
+            </section>
+        );
+    }
 
     return (
         <section

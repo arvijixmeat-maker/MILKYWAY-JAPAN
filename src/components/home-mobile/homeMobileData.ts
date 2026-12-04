@@ -107,7 +107,19 @@ export function useHomeBanners() {
             };
         },
         staleTime: 1000 * 60 * 5,
+        // A blip should not leave the hardcoded fallbacks up for the whole visit: try a few more times
+        // (about 1s, 2s, 4s apart) while the hero and benefit band keep their empty placeholders.
+        retry: 3,
     });
+}
+
+/**
+ * True while the banners are still on their way. A failed request counts as settled (the fallbacks
+ * show), and so does a request paused for being offline, so the placeholders never stay up forever.
+ */
+export function useHomeBannersLoading() {
+    const { isPending, fetchStatus } = useHomeBanners();
+    return isPending && fetchStatus !== 'paused';
 }
 
 /**
@@ -115,7 +127,10 @@ export function useHomeBanners() {
  * fallback; `pc` flips that order.
  */
 export function useHeroSlides(products: HomeProduct[], pc = false) {
-    const { data, isLoading } = useHomeBanners();
+    // Until the request settles the hero shows an empty box, never FALLBACK: the custom-tour slide
+    // is only for a site with no banners (or a failed request), not a stand-in while they load.
+    const { data } = useHomeBanners();
+    const isLoading = useHomeBannersLoading();
     const banners = data?.banners;
 
     const slides: HeroSlide[] = !banners || banners.length === 0

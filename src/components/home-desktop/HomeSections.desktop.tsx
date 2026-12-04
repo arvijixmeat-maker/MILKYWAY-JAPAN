@@ -172,11 +172,13 @@ function Pager({ i, n, onStep, dark }: { i: number; n: number; onStep: (d: numbe
 /** 「特典のご案内」 band: copy on the left, two round photos and a pager on the right. */
 export function BenefitBandDesktop() {
     const go = useGo();
-    const bands = useBenefitBands();
+    const { bands, isLoading } = useBenefitBands();
     const [i, setI] = useState(0);
     const n = bands.length;
     const b = bands[i % n];
     const circle = (size: number): CSSProperties => ({ position: 'relative', display: 'block', width: size, height: size, borderRadius: 9999, overflow: 'hidden', background: SEED.color.gray100, flex: 'none' });
+    // Empty band of the same height until the admin's event banners arrive (no fallback flash).
+    if (isLoading) return <section aria-hidden="true" style={{ marginTop: 96, background: SEED.color.mint50, minHeight: 190 }} />;
     return (
         <section aria-roledescription="carousel" aria-label="特典のご案内" style={{ marginTop: 96, background: SEED.color.mint50 }}>
             <div style={{ ...WRAP, minHeight: 180, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 40, paddingTop: 20, paddingBottom: 20 }}>
