@@ -1949,7 +1949,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({ product, categories,
                                                 className="select"
                                                 style={{ height: 36, fontSize: 13 }}
                                             >
-                                                <option value="" disabled>📅 일차 추가</option>
+                                                <option value="" disabled>일차 추가</option>
                                                 <option value="1日目">1日目</option>
                                                 <option value="2日目">2日目</option>
                                                 <option value="3日目">3日目</option>
@@ -1975,7 +1975,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({ product, categories,
                                                     className="select"
                                                     style={{ height: 36, fontSize: 13 }}
                                                 >
-                                                    <option value="" disabled>✨ 디자인 템플릿</option>
+                                                    <option value="" disabled>디자인 템플릿</option>
                                                     {designTemplates.map(t => (
                                                         <option key={t.id} value={t.id}>{t.name}</option>
                                                     ))}
@@ -2122,7 +2122,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({ product, categories,
                                                                     <input type="text" className="inp" value={(block.content as DayInfoContent).description || ''} onChange={(e) => updateBlockContent(index, { ...(block.content as DayInfoContent), description: e.target.value })} placeholder="대형마트, 테렐지 국립공원, 거북 바위..." />
                                                                 </div>
                                                                 <div>
-                                                                    <label className="cell-strong" style={{ fontSize: 12.5, display: 'block', marginBottom: 6 }}>🍽 식사 정보</label>
+                                                                    <label className="cell-strong" style={{ fontSize: 12.5, display: 'block', marginBottom: 6 }}>식사 정보</label>
                                                                     <div className="meal-grid" style={{ gridTemplateColumns: 'repeat(3, 1fr)' }}>
                                                                         <div className="inp-mini"><span className="pre" style={{ fontSize: 11 }}>조식</span><input value={(block.content as DayInfoContent).meals?.breakfast || ''} onChange={(e) => updateBlockContent(index, { ...(block.content as DayInfoContent), meals: { ...(block.content as DayInfoContent).meals, breakfast: e.target.value } })} placeholder="캠프식" /></div>
                                                                         <div className="inp-mini"><span className="pre" style={{ fontSize: 11 }}>중식</span><input value={(block.content as DayInfoContent).meals?.lunch || ''} onChange={(e) => updateBlockContent(index, { ...(block.content as DayInfoContent), meals: { ...(block.content as DayInfoContent).meals, lunch: e.target.value } })} placeholder="현지식" /></div>
@@ -2130,7 +2130,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({ product, categories,
                                                                     </div>
                                                                 </div>
                                                                 <div>
-                                                                    <label className="cell-strong" style={{ fontSize: 12.5, display: 'block', marginBottom: 6 }}>🏠 숙소 정보</label>
+                                                                    <label className="cell-strong" style={{ fontSize: 12.5, display: 'block', marginBottom: 6 }}>숙소 정보</label>
                                                                     <div className="inp-mini"><span className="pre"><Icon name="hotel" style={{ fontSize: 14 }} /></span><input value={(block.content as DayInfoContent).accommodation || ''} onChange={(e) => updateBlockContent(index, { ...(block.content as DayInfoContent), accommodation: e.target.value })} placeholder="개별화장실과 샤워실이 구비된 디럭스게르" /></div>
                                                                 </div>
                                                             </div>

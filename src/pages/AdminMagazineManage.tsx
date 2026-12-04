@@ -54,16 +54,13 @@ class SliderBlot extends BlockEmbed {
 
         // Container
         const container = document.createElement('div');
-        container.style.cssText = 'padding: 1rem; border: 2px dashed #cbd5e1; border-radius: 0.75rem; background-color: #f8fafc; text-align: center; margin: 1rem 0; position: relative;';
+        container.style.cssText = 'padding: 1rem; border: 2px dashed var(--mw-gray-300); border-radius: 8px; background-color: var(--mw-gray-50); text-align: center; margin: 1rem 0; position: relative;';
 
         // Remove Button
         const removeBtn = document.createElement('div');
-        const removeBtnIcon = document.createElement('span');
-        removeBtnIcon.className = 'material-symbols-outlined';
-        removeBtnIcon.style.fontSize = '16px';
-        removeBtnIcon.textContent = 'close';
-        removeBtn.appendChild(removeBtnIcon);
-        removeBtn.style.cssText = 'position: absolute; top: -10px; right: -10px; width: 24px; height: 24px; background-color: #ef4444; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 2px 5px rgba(0,0,0,0.2); z-index: 10;';
+        removeBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+        removeBtn.setAttribute('aria-label', '삭제');
+        removeBtn.style.cssText = 'position: absolute; top: -10px; right: -10px; width: 24px; height: 24px; background-color: var(--mw-error); color: var(--mw-on-dark); border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 2px 5px rgba(0,0,0,0.2); z-index: 10;';
 
         // Add click listener to remove the blot
         removeBtn.addEventListener('click', (e) => {
@@ -79,11 +76,10 @@ class SliderBlot extends BlockEmbed {
         const content = document.createElement('div');
 
         const label = document.createElement('div');
-        label.style.cssText = 'font-weight: bold; color: #64748b; margin-bottom: 0.5rem; display: flex; align-items: center; justify-content: center; gap: 0.5rem;';
+        label.style.cssText = 'font-weight: 700; color: var(--mw-muted); margin-bottom: 0.5rem; display: flex; align-items: center; justify-content: center; gap: 0.5rem;';
         const labelIcon = document.createElement('span');
-        labelIcon.className = 'material-symbols-outlined';
-        labelIcon.style.fontSize = '1.25rem';
-        labelIcon.textContent = 'photo_library';
+        labelIcon.style.cssText = 'display: inline-flex;';
+        labelIcon.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 22H4a2 2 0 0 1-2-2V6"/><path d="m22 13-1.3-1.3a2.4 2.4 0 0 0-3.4 0L11 18"/><circle cx="12" cy="8" r="2"/><rect width="16" height="16" x="6" y="2" rx="2"/></svg>';
         const labelText = document.createElement('span');
         labelText.textContent = `이미지 슬라이더 (${images.length}장)`;
         label.appendChild(labelIcon);
@@ -94,7 +90,7 @@ class SliderBlot extends BlockEmbed {
         images.forEach(url => {
             const img = document.createElement('img');
             img.src = url.trim();
-            img.style.cssText = 'height: 60px; width: 60px; object-fit: cover; border-radius: 0.5rem; border: 1px solid #e2e8f0;';
+            img.style.cssText = 'height: 60px; width: 60px; object-fit: cover; border-radius: 6px; border: 1px solid var(--mw-line);';
             thumbnails.appendChild(img);
         });
 
@@ -134,16 +130,13 @@ class LocationBlot extends BlockEmbed {
 
         // Container
         const container = document.createElement('div');
-        container.style.cssText = 'padding: 1rem 1.25rem; border: 2px dashed #14b8a6; border-radius: 0.75rem; background-color: #f0fdfa; margin: 1rem 0; position: relative;';
+        container.style.cssText = 'padding: 1rem 1.25rem; border: 2px dashed var(--mw-primary); border-radius: 8px; background-color: var(--mw-green-50); margin: 1rem 0; position: relative;';
 
         // Remove button
         const removeBtn = document.createElement('div');
-        const removeIcon = document.createElement('span');
-        removeIcon.className = 'material-symbols-outlined';
-        removeIcon.style.fontSize = '16px';
-        removeIcon.textContent = 'close';
-        removeBtn.appendChild(removeIcon);
-        removeBtn.style.cssText = 'position: absolute; top: -10px; right: -10px; width: 24px; height: 24px; background-color: #ef4444; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 2px 5px rgba(0,0,0,0.2); z-index: 10;';
+        removeBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+        removeBtn.setAttribute('aria-label', '삭제');
+        removeBtn.style.cssText = 'position: absolute; top: -10px; right: -10px; width: 24px; height: 24px; background-color: var(--mw-error); color: var(--mw-on-dark); border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 2px 5px rgba(0,0,0,0.2); z-index: 10;';
         removeBtn.addEventListener('click', (e) => {
             e.stopPropagation();
             node.remove();
@@ -153,35 +146,34 @@ class LocationBlot extends BlockEmbed {
         const header = document.createElement('div');
         header.style.cssText = 'display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;';
         const pin = document.createElement('span');
-        pin.className = 'material-symbols-outlined';
-        pin.style.cssText = 'font-size: 20px; color: #0f766e;';
-        pin.textContent = 'place';
+        pin.style.cssText = 'display: inline-flex; color: var(--mw-green-700);';
+        pin.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 4.99-5.54 10.19-7.4 11.8a1 1 0 0 1-1.2 0C9.54 20.19 4 14.99 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>';
         const titleEl = document.createElement('div');
-        titleEl.style.cssText = 'font-weight: bold; color: #0f766e; font-size: 14px;';
+        titleEl.style.cssText = 'font-weight: 700; color: var(--mw-green-700); font-size: 14px;';
         titleEl.textContent = parsed.name || '(이름 없음)';
         header.appendChild(pin);
         header.appendChild(titleEl);
 
         // Body: address + extras
         const body = document.createElement('div');
-        body.style.cssText = 'font-size: 12px; color: #475569; line-height: 1.5;';
+        body.style.cssText = 'font-size: 12px; color: var(--mw-gray-700); line-height: 1.5;';
         if (parsed.address) {
             const addrLine = document.createElement('div');
-            addrLine.textContent = `📍 ${parsed.address}`;
+            addrLine.textContent = `주소 ${parsed.address}`;
             body.appendChild(addrLine);
         }
         if (parsed.phone) {
             const phoneLine = document.createElement('div');
-            phoneLine.textContent = `📞 ${parsed.phone}`;
+            phoneLine.textContent = `전화 ${parsed.phone}`;
             body.appendChild(phoneLine);
         }
         const extras: string[] = [];
-        if (parsed.mapEmbedUrl) extras.push('🗺️ 지도');
-        if (parsed.hours) extras.push('🕐 운영시간');
-        if (parsed.website) extras.push('🌐 홈페이지');
+        if (parsed.mapEmbedUrl) extras.push('지도');
+        if (parsed.hours) extras.push('운영시간');
+        if (parsed.website) extras.push('홈페이지');
         if (extras.length > 0) {
             const extraLine = document.createElement('div');
-            extraLine.style.cssText = 'margin-top: 4px; color: #64748b; font-size: 11px;';
+            extraLine.style.cssText = 'margin-top: 4px; color: var(--mw-muted); font-size: 11px;';
             extraLine.textContent = extras.join('  ·  ');
             body.appendChild(extraLine);
         }
@@ -1062,7 +1054,7 @@ export const AdminMagazineManage: React.FC = () => {
                                         value={editorContent}
                                         onChange={setEditorContent}
                                         modules={modules}
-                                        className="bg-white rounded-lg overflow-hidden flex flex-col"
+                                        className="bg-[var(--mw-surface)] rounded-lg overflow-hidden flex flex-col"
                                     />
                                     <input type="file" ref={sliderInputRef} onChange={handleSliderFiles} multiple accept="image/*" className="hidden" style={{ display: 'none' }} />
                                 </div>

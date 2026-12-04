@@ -787,15 +787,15 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate, products = [] 
             <ul style="margin:0;padding-left:18px">${d.memos.map((m) => `<li style="margin:4px 0;font-size:12.5px;line-height:1.5;white-space:pre-wrap">${esc(m)}</li>`).join('')}</ul>` : '';
         const html = `<!doctype html><html lang="mn"><head><meta charset="utf-8"><title>Зочид буудлын захиалга ${esc(d.number)}</title>
         <style>
-          *{box-sizing:border-box} body{font-family:'Noto Sans','Arial','Malgun Gothic',sans-serif;color:#111;margin:0;padding:28px 32px}
-          h1{font-size:20px;margin:0 0 4px} .sub{color:#666;font-size:12px;margin:0 0 18px}
+          *{box-sizing:border-box} body{font-family:'Pretendard JP Variable','Pretendard JP','Pretendard','Noto Sans','Arial','Malgun Gothic',sans-serif;color:#212124;margin:0;padding:28px 32px}
+          h1{font-size:20px;margin:0 0 4px} .sub{color:#868B94;font-size:12px;margin:0 0 18px}
           .meta{width:100%;border-collapse:collapse;margin-bottom:18px}
-          .meta td{border:1px solid #d7dee8;padding:8px 10px;font-size:13px}
-          .meta td.k{background:#eef4ff;color:#1656d6;font-weight:700;width:135px;white-space:nowrap}
-          h2{font-size:14px;margin:18px 0 8px;color:#0b1b45;border-left:4px solid #287dfa;padding-left:8px}
-          table{width:100%;border-collapse:collapse} th,td{border:1px solid #d7dee8;padding:7px 9px;font-size:12.5px;text-align:left}
-          th{background:#f4f8ff;color:#0b1b45;font-weight:700} td.c{text-align:center} td.b{font-weight:700} td.up{text-transform:uppercase}
-          .foot{margin-top:22px;color:#888;font-size:11px;border-top:1px solid #e5e9f0;padding-top:10px}
+          .meta td{border:1px solid #EAEBEE;padding:8px 10px;font-size:13px}
+          .meta td.k{background:#ECFDF7;color:#067661;font-weight:700;width:135px;white-space:nowrap}
+          h2{font-size:14px;margin:18px 0 8px;color:#212124;border-left:4px solid #36D1A7;padding-left:8px}
+          table{width:100%;border-collapse:collapse} th,td{border:1px solid #EAEBEE;padding:7px 9px;font-size:12.5px;text-align:left}
+          th{background:#F7F8FA;color:#212124;font-weight:700} td.c{text-align:center} td.b{font-weight:700} td.up{text-transform:uppercase}
+          .foot{margin-top:22px;color:#868B94;font-size:11px;border-top:1px solid #EAEBEE;padding-top:10px}
           @media print{body{padding:0} @page{margin:14mm}}
         </style></head><body>
           <h1>Зочид буудлын захиалгын хүсэлт</h1>
@@ -894,51 +894,34 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate, products = [] 
             // 긴 이름은 한 줄에 들어올 때까지 자동 축소한다.
             const nameMaxWidth = canvas.width * 0.92;
             let nameFontSize = Math.round(canvas.width * 0.17);
-            const nameFontFamily = '"Arial Black", Impact, "Noto Sans JP", "Helvetica Neue", Arial, sans-serif';
+            // Seed: 글꼴 하나(Pretendard JP 700), 단색 민트(그라데이션 · 빛 테두리 없음). 캔버스는 쓰는 글자를 미리 불러와야 함.
+            const nameFontFamily = '"Pretendard JP Variable", "Pretendard JP", "Pretendard", sans-serif';
+            try { await document.fonts?.load(`700 64px ${nameFontFamily}`, `${customerName}${period}`); } catch { /* 시스템 글꼴로 계속 진행 */ }
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
-            ctx.font = `900 ${nameFontSize}px ${nameFontFamily}`;
+            ctx.font = `700 ${nameFontSize}px ${nameFontFamily}`;
             while (ctx.measureText(customerName).width > nameMaxWidth && nameFontSize > 62) {
                 nameFontSize -= 2;
-                ctx.font = `900 ${nameFontSize}px ${nameFontFamily}`;
+                ctx.font = `700 ${nameFontSize}px ${nameFontFamily}`;
             }
             const nameY = canvas.height * 0.625;
-            const nameGradient = ctx.createLinearGradient(
-                0,
-                nameY - nameFontSize * 0.58,
-                0,
-                nameY + nameFontSize * 0.58,
-            );
-            nameGradient.addColorStop(0, '#F7FFFD');
-            nameGradient.addColorStop(0.38, '#D2F8F1');
-            nameGradient.addColorStop(1, '#5CCDBB');
             ctx.save();
-            ctx.shadowColor = 'rgba(0, 18, 20, 0.72)';
-            ctx.shadowBlur = Math.max(4, canvas.width * 0.004);
-            ctx.shadowOffsetY = Math.max(4, canvas.height * 0.004);
-            ctx.lineJoin = 'round';
-            ctx.lineWidth = Math.max(1.5, canvas.width * 0.0015);
-            ctx.strokeStyle = 'rgba(226, 255, 250, 0.34)';
-            ctx.fillStyle = nameGradient;
-            ctx.strokeText(customerName, canvas.width / 2, nameY, nameMaxWidth);
+            ctx.fillStyle = '#36D1A7'; // Seed primary(민트 400) — 어두운 포스터 위
             ctx.fillText(customerName, canvas.width / 2, nameY, nameMaxWidth);
             ctx.restore();
 
             // 날짜: 하단 검정 플라크 정중앙.
             const dateMaxWidth = canvas.width * 0.31;
             let dateFontSize = Math.round(canvas.width * 0.033);
-            ctx.font = `900 ${dateFontSize}px "Arial Black", Arial, sans-serif`;
+            ctx.font = `700 ${dateFontSize}px ${nameFontFamily}`;
             while (ctx.measureText(period).width > dateMaxWidth && dateFontSize > 26) {
                 dateFontSize -= 1;
-                ctx.font = `900 ${dateFontSize}px "Arial Black", Arial, sans-serif`;
+                ctx.font = `700 ${dateFontSize}px ${nameFontFamily}`;
             }
             ctx.save();
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
-            ctx.fillStyle = '#8DE6D5';
-            ctx.shadowColor = 'rgba(115, 239, 216, 0.22)';
-            ctx.shadowBlur = Math.max(2, canvas.width * 0.002);
-            ctx.shadowOffsetY = 1;
+            ctx.fillStyle = '#70E5C2'; // Seed 민트 300
             ctx.fillText(period, canvas.width / 2, canvas.height * 0.79, dateMaxWidth);
             ctx.restore();
 
@@ -1050,8 +1033,8 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate, products = [] 
         <style>
           table{border-collapse:collapse;font-family:Arial,'Malgun Gothic',sans-serif;font-size:11pt}
           th{background:#075E4E;color:#fff;font-weight:700;border:1px solid #074D41;padding:6px 8px;white-space:nowrap}
-          td{border:1px solid #cbd5e1;padding:6px 8px;white-space:pre-wrap;vertical-align:top}
-          .meta td{background:#f8fafc;font-weight:700}
+          td{border:1px solid #D1D3D8;padding:6px 8px;white-space:pre-wrap;vertical-align:top}
+          .meta td{background:#F7F8FA;font-weight:700}
         </style></head><body>
           <table class="meta">
             <tr><td>숙소 수배 시트</td><td>${esc(d.number)}</td><td>${esc(d.product)}</td><td>${esc(d.period)}</td></tr>
@@ -3041,8 +3024,8 @@ export const AdminReservationManage: React.FC = () => {
         <style>
           table{border-collapse:collapse;font-family:Arial,'Malgun Gothic',sans-serif;font-size:11pt}
           th{background:#075E4E;color:#fff;font-weight:700;border:1px solid #074D41;padding:6px 8px;white-space:nowrap}
-          td{border:1px solid #cbd5e1;padding:6px 8px;white-space:pre-wrap;vertical-align:top}
-          .meta td{background:#f8fafc;font-weight:700}
+          td{border:1px solid #D1D3D8;padding:6px 8px;white-space:pre-wrap;vertical-align:top}
+          .meta td{background:#F7F8FA;font-weight:700}
         </style></head><body>
           <table class="meta"><tr><td>예약 확정 숙소 수배 통합 시트</td><td>${confirmedReservations.length}건</td><td>${new Date().toISOString().slice(0, 10)}</td></tr></table>
           <br>

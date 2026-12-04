@@ -474,7 +474,7 @@ const TemplatesTab: React.FC = () => {
                         <div key={t.id} className="card" style={{ overflow: 'hidden' }}>
                             <div className="relative h-36 overflow-hidden">
                                 <img src={mongoliaHero} alt="" className="h-full w-full object-cover" />
-                                <div className="absolute inset-0 bg-gradient-to-r from-[#0B1B45]/95 via-[#16275F]/70 to-transparent" />
+                                <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/40 to-transparent" />
                                 <div className="absolute left-5 top-4 text-[color:var(--mw-on-dark)]">
                                     <div className="flex items-center gap-2">
                                         <Icon name="nights_stay" className="text-[24px]" />
@@ -486,7 +486,7 @@ const TemplatesTab: React.FC = () => {
                                     <h3 className="mt-4 max-w-[420px] truncate text-xl font-bold tracking-tight">{t.name}</h3>
                                     {t.description && <p className="mt-1 max-w-[420px] truncate text-xs font-bold text-[color:var(--mw-on-dark)]">{t.description}</p>}
                                 </div>
-                                <span className="absolute right-4 top-4 rounded-xl bg-white/90 px-3 py-1 text-xs font-black text-[#1656D6] shadow-sm">{Math.max(0, t.days.length - 1)}박{t.days.length}일</span>
+                                <span className="absolute right-4 top-4 rounded-lg bg-[var(--mw-surface)] px-3 py-1 text-xs font-bold text-[color:var(--mw-ink)]">{Math.max(0, t.days.length - 1)}박{t.days.length}일</span>
                             </div>
 
                             <div className="card-pad">
@@ -497,7 +497,7 @@ const TemplatesTab: React.FC = () => {
                                         { icon: 'route', label: '상세일정' },
                                         { icon: 'qr_code_2', label: '안내/QR' },
                                     ].map(item => (
-                                        <div key={item.label} className="rounded-xl border border-[#9CC5FF]/80 bg-[#F7FAFA] px-2 py-2 text-center text-[#1656D6]">
+                                        <div key={item.label} className="rounded-lg border border-[color:var(--mw-line)] bg-[var(--mw-gray-50)] px-2 py-2 text-center text-[color:var(--mw-green-700)]">
                                             <Icon name={item.icon} className="text-[20px]" />
                                             <p className="mt-1 text-[10px] font-bold">{item.label}</p>
                                         </div>
@@ -509,7 +509,7 @@ const TemplatesTab: React.FC = () => {
                                     <div className="space-y-1">
                                         {t.days.slice(0, 3).map(d => (
                                             <div key={d.day} className="flex items-center gap-2 text-xs text-[color:var(--mw-muted)]">
-                                                <span className="flex h-7 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-[#287DFA]/15 text-[11px] font-black text-[#1656D6]">{d.day}일</span>
+                                                <span className="flex h-7 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-[var(--mw-green-50)] text-[11px] font-bold text-[color:var(--mw-green-700)]">{d.day}일</span>
                                                 <span className="truncate font-bold">{d.region ? `${d.region} · ` : ''}{d.title || '제목 없음'}</span>
                                                 <span className="flex-shrink-0 text-[color:var(--mw-gray-300)]">({d.activities.length})</span>
                                             </div>

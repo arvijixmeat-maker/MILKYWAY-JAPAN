@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
+import { Check, Plus } from 'lucide-react';
 import type { DesignBlockContent, TourPricingOption } from '../../types/product';
 import type { DesignPreset, DesignTemplateField } from '../product/designTemplates/types';
 import { getDesignTemplate } from '../product/designTemplates/registry';
@@ -316,7 +317,7 @@ function PresetLineChips({ presetLines, value, onChange, separator = '\n' }: { p
                                     : { borderColor: 'var(--border-default)', background: 'transparent', color: 'var(--text-muted)' }),
                             }}
                         >
-                            {on ? '✓ ' : '+ '}{p.label}
+                            {on ? <Check size={12} strokeWidth={2} style={{ marginRight: 4, verticalAlign: -1 }} /> : <Plus size={12} strokeWidth={2} style={{ marginRight: 4, verticalAlign: -1 }} />}{p.label}
                         </button>
                     );
                 })}
@@ -604,7 +605,7 @@ export function DesignTemplateBlockEditor({
                             valueOverrides={valueOverrides}
                             itinerarySlot={(
                                 <div style={{ padding: '28px 16px', background: 'var(--mw-gray-50)', border: '2px dashed var(--mw-gray-300)', borderRadius: 8, margin: '8px 0', textAlign: 'center', color: 'var(--mw-muted)', fontSize: 14 }}>
-                                    📋 이 자리에 상품의 <b>일정탭</b>에서 작성한 일정표가 표시됩니다
+                                    이 자리에 상품의 <b>일정탭</b>에서 작성한 일정표가 표시됩니다
                                 </div>
                             )}
                         />
