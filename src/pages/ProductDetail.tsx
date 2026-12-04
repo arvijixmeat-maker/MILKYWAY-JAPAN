@@ -6,7 +6,7 @@ import { useToast } from '../components/ui/Toast';
 import { useTranslation } from 'react-i18next';
 import { useIsDesktop } from '../hooks/useIsDesktop';
 import { DesktopLayout } from '../components/layout-desktop/DesktopLayout';
-import { MW } from '../components/desktop-primitives/mwTokens';
+import { BoxButton, SEED } from '../design-system';
 import { MobileShell } from '../components/mobile/MobileShell';
 import { MEmpty } from '../components/mobile/mobileUi';
 import { ProductDetailDesktop, ProductDetailDesktopSkeleton } from '../components/product-desktop/ProductDetailDesktop';
@@ -166,10 +166,10 @@ export const ProductDetail: React.FC = () => {
         return isDesktop ? (
             <DesktopLayout>
                 <section style={{ maxWidth: 1200, margin: '0 auto', padding: '120px 24px 160px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 20, textAlign: 'center' }}>
-                    <p style={{ margin: 0, fontSize: 16, color: MW.mute }}>{t('product_detail.error_not_found')}</p>
-                    <button type="button" onClick={toList} style={{ height: 48, padding: '0 24px', border: 0, borderRadius: 999, background: MW.mint, fontFamily: 'inherit', fontSize: 14, fontWeight: 700, color: MW.navy, cursor: 'pointer' }}>
+                    <p style={{ margin: 0, fontSize: 16, color: SEED.color.gray600 }}>{t('product_detail.error_not_found')}</p>
+                    <BoxButton size="large" onClick={toList}>
                         ツアー一覧へ
-                    </button>
+                    </BoxButton>
                 </section>
             </DesktopLayout>
         ) : (

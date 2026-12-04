@@ -1,16 +1,16 @@
 import { useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
 import { productImageSet, productImageUrl } from '../../utils/productImage';
-import { MW, MW_FONT_EN } from '../desktop-primitives/mwTokens';
+import { BoxButton, ChipToggleButton, SEED, Spinner } from '../../design-system';
 import { useMobileShell } from './mobileShellContext';
 import { D, M_AMBER, type QuickMenuItem } from './mobileTheme';
 
 /**
  * Shared atoms for the mobile redesign (Claude Design: "Milkyway Japan Mobile").
- * Same mint + navy tokens as the PC redesign; values are copied from the design file.
+ * Colours are Seed tokens (design system, 2026-12-04); one font, weights 400 / 700.
  */
 
 export function Ico({
-    d, size = 20, color = MW.navy, width = 1.8, fill = 'none', style,
+    d, size = 20, color = 'currentColor', width = 1.8, fill = 'none', style,
 }: { d: string; size?: number; color?: string; width?: number; fill?: string; style?: CSSProperties }) {
     return (
         <svg width={size} height={size} viewBox="0 0 24 24" fill={fill} stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={style}>
@@ -21,7 +21,7 @@ export function Ico({
 
 /** Round white heart button that sits on tour photos. */
 export function HeartButton({
-    on, onClick, size = 36, icon = 17, activeColor = MW.red, style,
+    on, onClick, size = 36, icon = 17, activeColor = SEED.color.danger, style,
 }: { on: boolean; onClick: () => void; size?: number; icon?: number; activeColor?: string; style?: CSSProperties }) {
     const stop = (e: MouseEvent) => {
         e.preventDefault();
@@ -36,7 +36,7 @@ export function HeartButton({
             aria-pressed={on}
             style={{ width: size, height: size, border: 0, borderRadius: '50%', background: 'rgba(255,255,255,0.92)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', padding: 0, ...style }}
         >
-            <Ico d={D.heart} size={icon} fill={on ? activeColor : 'none'} color={on ? activeColor : MW.navy} />
+            <Ico d={D.heart} size={icon} fill={on ? activeColor : 'none'} color={on ? activeColor : SEED.color.gray900} />
         </button>
     );
 }
@@ -48,8 +48,8 @@ export function TypeBadge({ type, style }: { type: 'full' | 'value' | null | und
     return (
         <span
             style={{
-                fontFamily: MW_FONT_EN, fontSize: 9, fontWeight: 700, letterSpacing: '0.04em', padding: '3px 7px', borderRadius: 999,
-                background: full ? MW.mintDeep : 'rgba(255,255,255,0.92)', color: full ? '#FFFFFF' : MW.mintDeep, ...style,
+                fontSize: 10, fontWeight: 700, letterSpacing: '0.04em', padding: '3px 7px', borderRadius: 999,
+                background: full ? SEED.color.primary : 'rgba(255,255,255,0.92)', color: full ? SEED.color.onPrimary : SEED.color.mint700, ...style,
             }}
         >
             {full ? 'PREMIUM' : 'STANDARD'}
@@ -95,8 +95,8 @@ export function QuickMenuBadge({ item, inset = 6 }: { item: QuickMenuItem; inset
             <span
                 style={{
                     position: 'absolute', top: inset, right: inset, height: 16, padding: '0 6px', borderRadius: 999,
-                    background: item.tag === 'PICK' ? MW.mint : M_AMBER, display: 'flex', alignItems: 'center',
-                    fontFamily: MW_FONT_EN, fontSize: 8, fontWeight: 700, color: MW.navy,
+                    background: item.tag === 'PICK' ? SEED.color.primary : M_AMBER, display: 'flex', alignItems: 'center',
+                    fontSize: 9, fontWeight: 700, color: item.tag === 'PICK' ? SEED.color.onPrimary : SEED.color.gray900,
                 }}
             >
                 {item.tag}
@@ -108,8 +108,8 @@ export function QuickMenuBadge({ item, inset = 6 }: { item: QuickMenuItem; inset
             <span
                 aria-label="新着"
                 style={{
-                    position: 'absolute', top: inset, right: inset, width: 16, height: 16, borderRadius: '50%', background: MW.red,
-                    display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: MW_FONT_EN, fontSize: 8, fontWeight: 700, color: '#FFFFFF',
+                    position: 'absolute', top: inset, right: inset, width: 16, height: 16, borderRadius: '50%', background: SEED.color.danger,
+                    display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 9, fontWeight: 700, color: SEED.color.gray00,
                 }}
             >
                 N
@@ -128,15 +128,15 @@ export function SubPageBar({
 }: { title: string; count?: number | string; sub?: ReactNode; onBack: () => void; right?: ReactNode; children?: ReactNode }) {
     const { stickyTop } = useMobileShell();
     return (
-        <div style={{ position: 'sticky', top: stickyTop, zIndex: 10, background: 'rgba(255,255,255,0.97)', backdropFilter: 'blur(10px)', borderBottom: `1px solid ${MW.line}` }}>
+        <div style={{ position: 'sticky', top: stickyTop, zIndex: 10, background: 'rgba(255,255,255,0.97)', backdropFilter: 'blur(10px)', borderBottom: `1px solid ${SEED.color.gray200}`, color: SEED.color.gray900 }}>
             <div style={{ display: 'grid', gridTemplateColumns: '44px minmax(0,1fr) auto', alignItems: 'center', gap: 6, padding: '4px 10px 4px 6px', minHeight: 52, boxSizing: 'border-box' }}>
                 <button type="button" onClick={onBack} aria-label="戻る" style={{ width: 44, height: 44, border: 0, borderRadius: '50%', background: 'transparent', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', padding: 0 }}>
                     <Ico d={D.back} size={22} />
                 </button>
                 <div style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: 1 }}>
-                    <h1 style={{ margin: 0, fontSize: 16, fontWeight: 900, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                    <h1 style={{ margin: 0, fontSize: 16, fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                         {title}
-                        {count !== undefined && <span style={{ fontFamily: MW_FONT_EN, fontSize: 13, fontWeight: 600, color: MW.mintDeep, marginLeft: 6 }}>{count}</span>}
+                        {count !== undefined && <span style={{ fontSize: 14, fontWeight: 700, color: SEED.color.mint700, marginLeft: 6 }}>{count}</span>}
                     </h1>
                     {sub}
                 </div>
@@ -154,34 +154,22 @@ export function BarButton({ children, onClick, disabled }: { children: ReactNode
             type="button"
             onClick={onClick}
             disabled={disabled}
-            style={{ height: 34, padding: '0 12px', border: `1px solid ${MW.line}`, borderRadius: 999, background: '#fff', fontFamily: 'inherit', fontSize: 12, fontWeight: 700, color: disabled ? '#B8C4C1' : MW.mute, cursor: disabled ? 'default' : 'pointer', whiteSpace: 'nowrap' }}
+            style={{ height: 34, padding: '0 12px', border: `1px solid ${SEED.color.gray300}`, borderRadius: 999, background: SEED.color.gray00, fontFamily: 'inherit', fontSize: 12, fontWeight: 700, color: disabled ? SEED.color.gray400 : SEED.color.gray700, cursor: disabled ? 'default' : 'pointer', whiteSpace: 'nowrap' }}
         >
             {children}
         </button>
     );
 }
 
-/** Filter chips row (すべて / 募集中 …) used across list screens. */
+/** Filter chips row (すべて / 募集中 …) used across list screens. Selected = dark gray fill (Seed chip). */
 export function MPills<K extends string>({ items, value, onChange, style }: { items: Array<[K, string]>; value: K; onChange: (k: K) => void; style?: CSSProperties }) {
     return (
-        <div data-noscroll="" style={{ display: 'flex', gap: 6, overflowX: 'auto', scrollbarWidth: 'none', ...style }}>
-            {items.map(([k, label]) => {
-                const on = k === value;
-                return (
-                    <button
-                        key={k}
-                        type="button"
-                        aria-pressed={on}
-                        onClick={() => onChange(k)}
-                        style={{
-                            flexShrink: 0, height: 34, padding: '0 14px', borderRadius: 999, border: `1px solid ${on ? MW.mint : MW.line}`, background: on ? MW.mintTint : '#FFFFFF',
-                            fontFamily: 'inherit', fontSize: 12, fontWeight: 700, color: on ? MW.mintDeep : MW.mute, cursor: 'pointer', whiteSpace: 'nowrap',
-                        }}
-                    >
-                        {label}
-                    </button>
-                );
-            })}
+        <div data-noscroll="" style={{ display: 'flex', gap: 8, overflowX: 'auto', scrollbarWidth: 'none', ...style }}>
+            {items.map(([k, label]) => (
+                <ChipToggleButton key={k} size="small" selected={k === value} onSelectedChange={() => onChange(k)} style={{ flexShrink: 0 }}>
+                    {label}
+                </ChipToggleButton>
+            ))}
         </div>
     );
 }
@@ -189,19 +177,19 @@ export function MPills<K extends string>({ items, value, onChange, style }: { it
 /** White empty-state card with an optional mint action. */
 export function MEmpty({ text, action }: { text: string; action?: { label: string; onClick: () => void } }) {
     return (
-        <div style={{ padding: '44px 20px', borderRadius: 18, background: '#FFFFFF', border: `1px solid ${MW.line}`, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14, textAlign: 'center' }}>
-            <span style={{ fontSize: 13, lineHeight: 1.7, color: MW.mute }}>{text}</span>
-            {action && (
-                <button type="button" onClick={action.onClick} style={{ height: 44, padding: '0 20px', border: 0, borderRadius: 999, background: MW.mint, fontFamily: 'inherit', fontSize: 14, fontWeight: 700, color: MW.navy, cursor: 'pointer' }}>
-                    {action.label}
-                </button>
-            )}
+        <div style={{ padding: '44px 20px', borderRadius: 8, background: SEED.color.gray00, border: `1px solid ${SEED.color.gray200}`, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14, textAlign: 'center' }}>
+            <span style={{ fontSize: 14, lineHeight: 1.7, color: SEED.color.gray600 }}>{text}</span>
+            {action && <BoxButton size="medium" onClick={action.onClick}>{action.label}</BoxButton>}
         </div>
     );
 }
 
 export function MLoading({ pad = 60 }: { pad?: number }) {
-    return <div style={{ padding: `${pad}px 20px`, textAlign: 'center', fontSize: 13, color: MW.mute }}>読み込み中…</div>;
+    return (
+        <div style={{ padding: `${pad}px 20px`, display: 'flex', justifyContent: 'center' }}>
+            <Spinner />
+        </div>
+    );
 }
 
 /**
@@ -214,7 +202,7 @@ export function MPhoto({
     src, alt = '', eager, priority, sizes = '(max-width: 480px) 50vw, 240px', style,
 }: { src?: string; alt?: string; eager?: boolean; priority?: boolean; sizes?: string; style?: CSSProperties }) {
     const [failedSrc, setFailedSrc] = useState<string | null>(null);
-    if (!src) return <span aria-hidden="true" style={{ position: 'absolute', inset: 0, background: MW.chip, ...style }} />;
+    if (!src) return <span aria-hidden="true" style={{ position: 'absolute', inset: 0, background: SEED.color.gray100, ...style }} />;
     const srcSet = failedSrc === src ? undefined : productImageSet(src);
     return (
         <img

@@ -4,7 +4,7 @@ import { BoxButtonLink, SEED } from '../../design-system';
 import { SIcon } from '../common-shell/ShellIcons';
 import { MobileShell } from '../mobile/MobileShell';
 import { MEmpty, MLoading, MPills, SubPageBar } from '../mobile/mobileUi';
-import { ScreenBody } from '../mylists-mobile/myListsUi';
+import { ScreenBody } from './ScreenBody';
 
 export interface FaqCategory {
     id: string;

@@ -6,7 +6,7 @@
     max-width: 760px;
     font-size: 15px;
     line-height: 1.95;
-    color: #33434F;
+    color: var(--seed-scale-color-gray-800);
     overflow-wrap: anywhere;
 }
 
@@ -18,11 +18,11 @@
     gap: 4px 12px;
     margin-bottom: 8px;
     padding: 16px 20px;
-    border-radius: 16px;
-    background: #F7FAF9;
+    border-radius: 8px;
+    background: var(--seed-scale-color-gray-50);
     font-size: 13px;
     line-height: 1.6;
-    color: #5C6B75;
+    color: var(--seed-scale-color-gray-600);
 }
 
 .mw-legal__intro {
@@ -35,9 +35,9 @@
     flex-direction: column;
     gap: 10px;
     padding: 24px 26px;
-    border: 1px solid #E3E6E2;
-    border-radius: 20px;
-    background: #FFFFFF;
+    border: 1px solid var(--seed-scale-color-gray-200);
+    border-radius: 8px;
+    background: var(--seed-scale-color-gray-00);
 }
 
 .mw-legal__head {
@@ -46,17 +46,16 @@
     gap: 12px;
     margin: 0;
     font-size: 17px;
-    font-weight: 900;
+    font-weight: 700;
     line-height: 1.5;
-    color: #0A1F2E;
+    color: var(--seed-scale-color-gray-900);
 }
 
 .mw-legal__no {
     flex-shrink: 0;
-    font-family: 'Unbounded', 'Zen Kaku Gothic New', sans-serif;
-    font-size: 12px;
-    font-weight: 600;
-    color: #1C8571;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--seed-scale-color-carrot-700);
 }
 
 .mw-legal__body {
@@ -102,17 +101,17 @@
     padding-left: 1em;
     font-size: 14px;
     line-height: 1.85;
-    color: #5C6B75;
+    color: var(--seed-scale-color-gray-600);
 }
 
 .mw-legal strong {
     font-weight: 700;
-    color: #0A1F2E;
+    color: var(--seed-scale-color-gray-900);
 }
 
 .mw-legal a {
     font-weight: 700;
-    color: #1C8571;
+    color: var(--seed-scale-color-carrot-700);
     text-decoration: underline;
     text-underline-offset: 3px;
 }
@@ -122,8 +121,8 @@
     flex-direction: column;
     gap: 6px;
     padding: 16px 18px;
-    border-radius: 14px;
-    background: #F7FAF9;
+    border-radius: 8px;
+    background: var(--seed-scale-color-gray-50);
     font-size: 14px;
     line-height: 1.85;
 }
@@ -136,13 +135,13 @@
 
 .mw-legal__label {
     font-weight: 700;
-    color: #0A1F2E;
+    color: var(--seed-scale-color-gray-900);
 }
 
 .mw-legal__note {
     font-size: 12px;
     line-height: 1.7;
-    color: #8A9895;
+    color: var(--seed-scale-color-gray-500);
 }
 
 /* Mobile: tighter cards, the article number sits above its title. */

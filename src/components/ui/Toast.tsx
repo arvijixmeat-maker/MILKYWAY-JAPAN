@@ -39,11 +39,13 @@ const ToastItem: React.FC<{ toast: Toast; onClose: () => void }> = ({ toast, onC
         info: 'info'
     };
 
-    const colors = {
-        success: 'bg-emerald-500',
-        error: 'bg-red-500',
-        warning: 'bg-amber-500',
-        info: 'bg-blue-500'
+    // Seed snackbar: one dark bar, the type shows only in the icon colour.
+    // Inline colour: index.css gives .material-symbols-outlined `color: inherit` after the Tailwind utilities.
+    const iconColors = {
+        success: 'var(--seed-scale-color-carrot-300)',
+        error: 'var(--seed-scale-color-red-300)',
+        warning: 'var(--seed-scale-color-yellow-400)',
+        info: '#FFFFFF'
     };
 
     React.useEffect(() => {
@@ -52,9 +54,9 @@ const ToastItem: React.FC<{ toast: Toast; onClose: () => void }> = ({ toast, onC
     }, [toast.duration, onClose]);
 
     return (
-        <div className={`flex items-center gap-3 px-4 py-3 ${colors[toast.type]} text-white rounded-xl shadow-lg animate-in slide-in-from-top-2 fade-in duration-300`}>
-            <span className="material-symbols-outlined">{icons[toast.type]}</span>
-            <p className="text-sm font-medium">{toast.message}</p>
+        <div className={`flex items-center gap-3 px-4 py-3 bg-[color:var(--seed-scale-color-gray-900)] text-white rounded-lg shadow-lg animate-in slide-in-from-top-2 fade-in duration-300`}>
+            <span className="material-symbols-outlined" style={{ color: iconColors[toast.type] }}>{icons[toast.type]}</span>
+            <p className="text-sm">{toast.message}</p>
             <button onClick={onClose} className="ml-auto p-1 hover:bg-white/20 rounded-lg transition-colors">
                 <span className="material-symbols-outlined text-[18px]">close</span>
             </button>
@@ -81,8 +83,8 @@ const ConfirmModal: React.FC<{
         },
         info: {
             icon: 'info',
-            iconBg: 'bg-teal-100 text-teal-600',
-            confirmBtn: 'bg-teal-500 hover:bg-teal-600 text-white'
+            iconBg: 'bg-[color:var(--seed-scale-color-carrot-100)] text-[color:var(--seed-scale-color-carrot-700)]',
+            confirmBtn: 'bg-[color:var(--seed-semantic-color-primary)] hover:bg-[color:var(--seed-semantic-color-primary-hover)] text-[color:var(--seed-semantic-color-on-primary)]'
         }
     };
 
@@ -90,7 +92,7 @@ const ConfirmModal: React.FC<{
 
     return (
         <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in duration-200">
-            <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden animate-in zoom-in-95 duration-200">
+            <div className="bg-white dark:bg-slate-800 rounded-lg shadow-2xl w-full max-w-sm overflow-hidden animate-in zoom-in-95 duration-200">
                 <div className="p-6 text-center">
                     <div className={`w-16 h-16 mx-auto mb-4 rounded-full ${style.iconBg} flex items-center justify-center`}>
                         <span className="material-symbols-outlined text-3xl">{style.icon}</span>

@@ -115,8 +115,8 @@ export const LocationCard: React.FC<LocationCardProps> = ({ location }) => {
             <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-1.5">
                     <span
-                        className="material-symbols-outlined text-primary text-[20px]"
-                        style={{ fontVariationSettings: "'FILL' 1" }}
+                        className="material-symbols-outlined text-[20px]"
+                        style={{ fontVariationSettings: "'FILL' 1", color: 'var(--seed-scale-color-carrot-700)' }}
                     >
                         place
                     </span>
@@ -129,7 +129,7 @@ export const LocationCard: React.FC<LocationCardProps> = ({ location }) => {
             {/* Map */}
             {embedSrc && (
                 <div
-                    className="relative w-full rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700 shadow-sm"
+                    className="relative w-full rounded-lg overflow-hidden border border-slate-200 dark:border-slate-700"
                     style={{ aspectRatio: '16 / 11' }}
                 >
                     <iframe
@@ -145,7 +145,7 @@ export const LocationCard: React.FC<LocationCardProps> = ({ location }) => {
 
             {/* Info card (gray bg, label/value rows) */}
             {(location.address || location.phone || location.website) && (
-                <div className="mt-4 rounded-2xl bg-slate-100 dark:bg-slate-800/60 p-4 space-y-3">
+                <div className="mt-4 rounded-lg bg-slate-100 dark:bg-slate-800/60 p-4 space-y-3">
                     {location.address && (
                         <div className="grid grid-cols-[44px_1fr] items-start gap-2">
                             <span className="text-[12.5px] font-bold text-slate-500 dark:text-slate-400 pt-0.5">
@@ -163,7 +163,7 @@ export const LocationCard: React.FC<LocationCardProps> = ({ location }) => {
                             </span>
                             <a
                                 href={`tel:${location.phone.replace(/\s/g, '')}`}
-                                className="text-[13.5px] font-medium text-slate-800 dark:text-slate-200 hover:text-primary tabular-nums break-all"
+                                className="text-[13.5px] text-slate-800 dark:text-slate-200 hover:text-[color:var(--seed-scale-color-carrot-700)] tabular-nums break-all"
                             >
                                 {location.phone}
                             </a>
@@ -178,7 +178,7 @@ export const LocationCard: React.FC<LocationCardProps> = ({ location }) => {
                                 href={location.website}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="text-[13.5px] font-medium text-primary hover:underline truncate"
+                                className="text-[13.5px] font-bold text-[color:var(--seed-scale-color-carrot-700)] hover:underline truncate"
                             >
                                 {location.website.replace(/^https?:\/\//, '').replace(/\/$/, '')}
                             </a>
@@ -193,7 +193,7 @@ export const LocationCard: React.FC<LocationCardProps> = ({ location }) => {
                     type="button"
                     onClick={handleCopyAddress}
                     disabled={!location.address && !location.name}
-                    className="inline-flex items-center justify-center gap-1.5 h-12 rounded-xl bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 font-bold text-[14px] hover:bg-slate-50 dark:hover:bg-slate-700 active:scale-[0.98] transition-all disabled:opacity-50"
+                    className="inline-flex items-center justify-center gap-1.5 h-12 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 font-bold text-[14px] hover:bg-slate-50 dark:hover:bg-slate-700 active:scale-[0.98] transition-all disabled:opacity-50"
                 >
                     <span className="material-symbols-outlined text-[18px]">
                         {copied ? 'check' : 'content_copy'}
@@ -206,7 +206,7 @@ export const LocationCard: React.FC<LocationCardProps> = ({ location }) => {
                     href={directionsUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-1.5 h-12 rounded-xl bg-primary text-white font-bold text-[14px] shadow-md shadow-primary/25 hover:bg-primary-dark active:scale-[0.98] transition-all"
+                    className="inline-flex items-center justify-center gap-1.5 h-12 rounded-lg bg-[color:var(--seed-semantic-color-primary)] text-[color:var(--seed-semantic-color-on-primary)] font-bold text-[14px] hover:bg-[color:var(--seed-semantic-color-primary-hover)] active:scale-[0.98] transition-all"
                 >
                     <span
                         className="material-symbols-outlined text-[18px]"
@@ -242,10 +242,10 @@ export const LocationCard: React.FC<LocationCardProps> = ({ location }) => {
                     {/* Today's hours preview (always visible) */}
                     {todayRow && (
                         <div className="mt-2.5 flex items-center gap-2 text-[14px]">
-                            <span className="text-primary font-bold">
+                            <span className="text-[color:var(--seed-scale-color-carrot-700)] font-bold">
                                 {t('magazine.location.today', { defaultValue: '本日' })}
                             </span>
-                            <span className="text-slate-700 dark:text-slate-300 tabular-nums font-medium">
+                            <span className="text-slate-700 dark:text-slate-300 tabular-nums">
                                 {todayRow.value}
                             </span>
                         </div>
@@ -261,7 +261,7 @@ export const LocationCard: React.FC<LocationCardProps> = ({ location }) => {
                                         <div
                                             className={`tabular-nums ${
                                                 isToday
-                                                    ? 'text-primary font-bold'
+                                                    ? 'text-[color:var(--seed-scale-color-carrot-700)] font-bold'
                                                     : 'text-slate-500 dark:text-slate-400'
                                             }`}
                                         >
@@ -290,7 +290,7 @@ export const LocationCard: React.FC<LocationCardProps> = ({ location }) => {
                     href={placeViewUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-3 inline-flex items-center gap-1 text-[12.5px] font-semibold text-primary hover:underline"
+                    className="mt-3 inline-flex items-center gap-1 text-[12.5px] font-bold text-[color:var(--seed-scale-color-carrot-700)] hover:underline"
                 >
                     {t('magazine.location.open_in_maps', { defaultValue: 'Google マップで開く' })}
                     <span className="material-symbols-outlined text-[14px]">open_in_new</span>
