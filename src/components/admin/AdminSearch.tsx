@@ -91,10 +91,7 @@ export const AdminSearch: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                         return (
                             <React.Fragment key={hit.key}>
                                 {head && <div className="cmdk-group">{head}</div>}
-                                <a
-                                    href={hit.href} className={`cmdk-row${i === cursor ? ' on' : ''}`}
-                                    onMouseEnter={() => setCursor(i)}
-                                >
+                                <a href={hit.href} className={`cmdk-row${i === cursor ? ' on' : ''}`}>
                                     <span className="cmdk-ico"><hit.icon size={18} strokeWidth={1.5} /></span>
                                     <span className="cmdk-title">{hit.title}</span>
                                     {hit.meta && <span className="cmdk-meta">{hit.meta}</span>}

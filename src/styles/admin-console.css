@@ -1719,3 +1719,31 @@
   body:has(.admin-app-wrapper .tabbar) #ch-plugin-entry,
   body:has(.admin-app-wrapper .tabbar) #ch-plugin-launcher { display: none !important; }
 }
+
+/* ── 통합 검색: 마우스 강조는 CSS 로만(hover 가능한 기기), 키보드 위치는 .on ── */
+@media (hover: hover) { .admin-app-wrapper .cmdk-row:hover { background: var(--mw-gray-50); } }
+
+/* ── 매거진 본문 편집기(Quill snow 테마)를 Seed 로: 선 gray200 · 라운드 8 · 아이콘 gray700 · 켜짐/호버 mint700 ── */
+.admin-app-wrapper .ql-toolbar.ql-snow { border: 1px solid var(--mw-line); border-radius: 8px 8px 0 0; background: var(--mw-gray-50); font-family: var(--font-sans); }
+.admin-app-wrapper .ql-container.ql-snow { border: 1px solid var(--mw-line); border-top: 0; border-radius: 0 0 8px 8px; font-family: var(--font-sans); }
+.admin-app-wrapper .ql-snow .ql-stroke { stroke: var(--mw-gray-700); }
+.admin-app-wrapper .ql-snow .ql-fill, .admin-app-wrapper .ql-snow .ql-stroke.ql-fill { fill: var(--mw-gray-700); }
+.admin-app-wrapper .ql-snow .ql-picker { color: var(--mw-gray-700); }
+.admin-app-wrapper .ql-snow .ql-picker-options { border-color: var(--mw-line); border-radius: 8px; box-shadow: var(--mw-shadow-pop); }
+.admin-app-wrapper .ql-snow .ql-tooltip { border-color: var(--mw-line); border-radius: 8px; box-shadow: var(--mw-shadow-pop); color: var(--mw-ink); }
+.admin-app-wrapper .ql-snow .ql-tooltip input[type=text] { border-color: var(--mw-field-line); border-radius: 6px; }
+.admin-app-wrapper .ql-snow .ql-tooltip a.ql-action, .admin-app-wrapper .ql-snow .ql-tooltip a.ql-remove, .admin-app-wrapper .ql-snow a { color: var(--mw-green-700); }
+.admin-app-wrapper .ql-editor.ql-blank::before { color: var(--mw-gray-500); font-style: normal; }
+.admin-app-wrapper .ql-snow.ql-toolbar button.ql-active .ql-stroke, .admin-app-wrapper .ql-snow .ql-toolbar button.ql-active .ql-stroke,
+.admin-app-wrapper .ql-snow.ql-toolbar .ql-picker-label.ql-active .ql-stroke, .admin-app-wrapper .ql-snow.ql-toolbar .ql-picker-item.ql-selected .ql-stroke { stroke: var(--mw-green-700); }
+.admin-app-wrapper .ql-snow.ql-toolbar button.ql-active .ql-fill, .admin-app-wrapper .ql-snow .ql-toolbar button.ql-active .ql-fill { fill: var(--mw-green-700); }
+.admin-app-wrapper .ql-snow.ql-toolbar button.ql-active, .admin-app-wrapper .ql-snow.ql-toolbar .ql-picker-label.ql-active, .admin-app-wrapper .ql-snow.ql-toolbar .ql-picker-item.ql-selected { color: var(--mw-green-700); }
+/* Quill 기본 호버(파랑)는 모든 기기에 걸리므로 덮고, hover 가능한 기기에서만 mint700 */
+.admin-app-wrapper .ql-snow.ql-toolbar button:hover:not(.ql-active), .admin-app-wrapper .ql-snow.ql-toolbar .ql-picker-label:hover:not(.ql-active), .admin-app-wrapper .ql-snow.ql-toolbar .ql-picker-item:hover:not(.ql-selected) { color: var(--mw-gray-700); }
+.admin-app-wrapper .ql-snow.ql-toolbar button:hover:not(.ql-active) .ql-stroke, .admin-app-wrapper .ql-snow.ql-toolbar .ql-picker-label:hover:not(.ql-active) .ql-stroke { stroke: var(--mw-gray-700); }
+.admin-app-wrapper .ql-snow.ql-toolbar button:hover:not(.ql-active) .ql-fill { fill: var(--mw-gray-700); }
+@media (hover: hover) {
+  .admin-app-wrapper .ql-snow.ql-toolbar button:hover, .admin-app-wrapper .ql-snow.ql-toolbar .ql-picker-label:hover, .admin-app-wrapper .ql-snow.ql-toolbar .ql-picker-item:hover { color: var(--mw-green-700); }
+  .admin-app-wrapper .ql-snow.ql-toolbar button:hover .ql-stroke, .admin-app-wrapper .ql-snow.ql-toolbar .ql-picker-label:hover .ql-stroke { stroke: var(--mw-green-700); }
+  .admin-app-wrapper .ql-snow.ql-toolbar button:hover .ql-fill { fill: var(--mw-green-700); }
+}
