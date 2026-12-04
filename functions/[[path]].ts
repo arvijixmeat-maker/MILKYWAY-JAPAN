@@ -1,5 +1,6 @@
 import { SEO_CONSTANTS } from '../src/constants/seo';
 import { BLOG_ID_PREFIX, seedBlogPostsOnce } from './lib/blogSeed';
+import { SITE_ARTICLE_IDS, seedSiteArticlesOnce } from './lib/articleSeed';
 import { isAppRoute, oldSiteRedirect } from './lib/siteRoutes';
 import { categoryBody, matchesCategory, notFoundBody, productBody, type ProductRow } from './lib/preRender';
 
@@ -307,6 +308,7 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
                 try {
                     // Translated blog posts are seeded on first read — make sure they exist before the lookup.
                     if (guideId.startsWith(BLOG_ID_PREFIX)) await seedBlogPostsOnce(context.env.DB);
+                    if (SITE_ARTICLE_IDS.has(guideId)) await seedSiteArticlesOnce(context.env.DB);
                     // Fetch magazine using raw D1 prepare as Drizzle schema limits import
                     const guide = await context.env.DB.prepare("SELECT * FROM magazines WHERE id = ?").bind(guideId).first();
                     if (!guide) notFound = true;
