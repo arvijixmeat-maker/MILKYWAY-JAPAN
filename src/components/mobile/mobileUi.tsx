@@ -2,7 +2,7 @@ import { useState, type CSSProperties, type MouseEvent, type ReactNode } from 'r
 import { productImageSet, productImageUrl } from '../../utils/productImage';
 import { BoxButton, ChipToggleButton, SEED, Spinner } from '../../design-system';
 import { useMobileShell } from './mobileShellContext';
-import { D, M_AMBER, type QuickMenuItem } from './mobileTheme';
+import { D, type QuickMenuItem } from './mobileTheme';
 
 /**
  * Shared atoms for the mobile redesign (Claude Design: "Milkyway Japan Mobile").
@@ -95,7 +95,7 @@ export function QuickMenuBadge({ item, inset = 6 }: { item: QuickMenuItem; inset
             <span
                 style={{
                     position: 'absolute', top: inset, right: inset, height: 16, padding: '0 6px', borderRadius: 999,
-                    background: item.tag === 'PICK' ? SEED.color.primary : M_AMBER, display: 'flex', alignItems: 'center',
+                    background: item.tag === 'PICK' ? SEED.color.primary : 'var(--seed-scale-color-yellow-400)', display: 'flex', alignItems: 'center',
                     fontSize: 9, fontWeight: 700, color: item.tag === 'PICK' ? SEED.color.onPrimary : SEED.color.gray900,
                 }}
             >

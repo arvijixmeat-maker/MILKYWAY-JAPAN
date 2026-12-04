@@ -90,7 +90,7 @@ const AdminTourFAQManage = lazy(() => import('./pages/AdminTourFAQManage').then(
 // Loading Component
 const PageLoader = () => (
   <div className="flex h-[50vh] w-full items-center justify-center">
-    <div className="h-8 w-8 animate-spin rounded-full border-4 border-slate-200 border-t-primary"></div>
+    <div className="h-8 w-8 animate-spin rounded-full border-4 border-slate-200 border-t-[color:var(--seed-semantic-color-primary)]"></div>
   </div>
 )
 
