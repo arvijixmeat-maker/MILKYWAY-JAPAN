@@ -2,7 +2,7 @@ import type { Category } from '../../types/category';
 import { LINE_URL } from '../common-shell/seed';
 import { isUsableImage } from '../desktop-primitives/mwTokens';
 import { categoryImage, inCategory, type HomeProduct } from '../home-desktop/homeDesktopData';
-import { cleanAdminText, toPath, useHomeBanners } from '../home-mobile/homeMobileData';
+import { cleanAdminText, toPath, useHomeBanners, useHomeBannersLoading } from '../home-mobile/homeMobileData';
 import steppeImg from '../../assets/common/contact-steppe.jpg';
 import desertImg from '../../assets/common/contact-desert.jpg';
 import horseImg from '../../assets/common/search-horse.jpg';
@@ -124,12 +124,16 @@ const FALLBACK_BANDS: BenefitBand[] = [
     { key: 'line', title: 'ご予約・ご相談は\nLINEでかんたんに', tags: '#LINE公式アカウント #日本語OK', img: steppeImg, img2: desertImg, path: LINE_URL },
 ];
 
-/** 「特典のご案内」 band: the admin's event banners for the home page, else the fallback above. */
-export function useBenefitBands(): BenefitBand[] {
+/**
+ * 「特典のご案内」 band: the admin's event banners for the home page, else the fallback above.
+ * `isLoading` is true until the banners request settles; show an empty band meanwhile, not the fallback.
+ */
+export function useBenefitBands(): { bands: BenefitBand[]; isLoading: boolean } {
     const { data } = useHomeBanners();
+    const isLoading = useHomeBannersLoading();
     const rows = (data?.eventBanners || []).filter((e) => (e.location || 'all') !== 'products' && cleanAdminText(e.title));
-    if (rows.length === 0) return FALLBACK_BANDS;
-    return rows.map((e, i) => {
+    if (rows.length === 0) return { bands: FALLBACK_BANDS, isLoading };
+    const bands = rows.map((e, i) => {
         const own = isUsableImage(e.image) ? e.image : '';
         const spare = FALLBACK_BANDS[i % FALLBACK_BANDS.length];
         return {
@@ -141,6 +145,7 @@ export function useBenefitBands(): BenefitBand[] {
             path: toPath(e.link, '/promotions'),
         };
     });
+    return { bands, isLoading };
 }
 
 /** Bottom tints of the magazine cards, in the design's order. */

@@ -127,11 +127,13 @@ export function ThemesMobile({ products, categories }: { products: HomeProduct[]
 /** 「特典のご案内」 band with a round photo and a small pager. */
 export function BenefitBandMobile() {
     const go = useGo();
-    const bands = useBenefitBands();
+    const { bands, isLoading } = useBenefitBands();
     const [i, setI] = useState(0);
     const n = bands.length;
     const b = bands[i % n];
     const step = (d: number) => setI((v) => (v + d + n) % n);
+    // Empty band of the same height until the admin's event banners arrive (no fallback flash).
+    if (isLoading) return <section aria-hidden="true" style={{ marginTop: 44, background: SEED.color.mint50, minHeight: 128 }} />;
     return (
         <section aria-roledescription="carousel" aria-label="特典のご案内" style={{ marginTop: 44, background: SEED.color.mint50, padding: '22px 20px', display: 'flex', alignItems: 'center', gap: 14 }}>
             <a {...linkTo(go, b.path)} style={{ flex: '1 1 auto', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 6, textDecoration: 'none' }}>
