@@ -719,7 +719,7 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate, products = [] 
             product: reservation.productName || '',
             period: reservation.date || '',
             nights,
-            people: `${reservation.travelers || contractTravelers.length || ''}名`,
+            people: `${reservation.totalPeople || contractTravelers.length || ''}名`,
             arrival: fmtFlightLine(cd.arrival),
             departure: fmtFlightLine(cd.departure),
             travelers: contractTravelers,
@@ -768,7 +768,7 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate, products = [] 
             return s || '-';
         };
         const nightsMn = tripDays > 1 ? `${tripDays - 1} шөнө ${tripDays} өдөр` : '';
-        const peopleCount = reservation.travelers || contractTravelers.length || '';
+        const peopleCount = reservation.totalPeople || contractTravelers.length || '';
         const peopleMn = peopleCount ? `${peopleCount} хүн` : '-';
         const signedMn = contractAgreement?.agreed
             ? `${contractAgreement.name || ''}${contractAgreement.agreedAt ? ` (${contractAgreement.agreedAt.split('T')[0]})` : ''}`
@@ -890,7 +890,7 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate, products = [] 
             if (!ctx) throw new Error('이미지 생성 기능을 사용할 수 없습니다.');
             ctx.drawImage(template, 0, 0);
 
-            // 고객명: 첨부 피켓처럼 포스터 중앙을 가득 채운 민트 그라데이션 타이포.
+            // 고객명: 포스터 중앙을 가득 채운 단색 민트(Seed primary) 타이포.
             // 긴 이름은 한 줄에 들어올 때까지 자동 축소한다.
             const nameMaxWidth = canvas.width * 0.92;
             let nameFontSize = Math.round(canvas.width * 0.17);

@@ -91,7 +91,8 @@ export const AdminSearch: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                         return (
                             <React.Fragment key={hit.key}>
                                 {head && <div className="cmdk-group">{head}</div>}
-                                <a href={hit.href} className={`cmdk-row${i === cursor ? ' on' : ''}`}>
+                                {/* 마우스가 움직인 줄을 Enter 대상으로 맞춤(입력 위치 맞추기 — 호버 스타일은 CSS) */}
+                                <a href={hit.href} className={`cmdk-row${i === cursor ? ' on' : ''}`} onMouseMove={() => { if (i !== cursor) setCursor(i); }}>
                                     <span className="cmdk-ico"><hit.icon size={18} strokeWidth={1.5} /></span>
                                     <span className="cmdk-title">{hit.title}</span>
                                     {hit.meta && <span className="cmdk-meta">{hit.meta}</span>}

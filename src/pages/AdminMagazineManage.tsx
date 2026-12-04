@@ -972,8 +972,8 @@ export const AdminMagazineManage: React.FC = () => {
                                                     flex: '0 0 64px',
                                                     overflow: 'hidden',
                                                     borderRadius: '50%',
-                                                    border: '1px solid var(--border)',
-                                                    background: 'var(--surface-subtle)',
+                                                    border: '1px solid var(--mw-line)',
+                                                    background: 'var(--mw-gray-50)',
                                                 }}
                                             >
                                                 {formData.authorImage ? (
