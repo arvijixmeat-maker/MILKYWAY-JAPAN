@@ -2392,7 +2392,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({ product, categories,
                                                                                 <label title={dc.heroImage ? '사진 변경' : '사진 업로드'} style={{ display: 'block', position: 'relative', width: 120, height: 72, borderRadius: 'var(--r-md)', overflow: 'hidden', border: dc.heroImage ? '2px solid var(--mw-green-700)' : '2px dashed var(--border-default)', cursor: 'pointer', background: 'var(--mw-gray-50)' }}>
                                                                                     {dc.heroImage
                                                                                         ? <img src={getOptimizedImageUrl(dc.heroImage, 'productThumbnail')} alt="히어로" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                                                                                        : <span style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', color: 'var(--text-muted)' }}><Icon name="add_a_photo" style={{ fontSize: 18 }} /></span>}
+                                                                                        : <span style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', color: 'var(--text-tertiary)' }}><Icon name="add_a_photo" style={{ fontSize: 18 }} /></span>}
                                                                                     <input type="file" accept="image/*" style={{ display: 'none' }} onChange={(e) => { handleDayInfoDesignImages(day.dayInfoFlatIndex, 'hero', e.target.files); e.target.value = ''; }} />
                                                                                 </label>
                                                                                 {dc.heroImage && (
@@ -2409,7 +2409,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({ product, categories,
                                                                                         </div>
                                                                                     ))}
                                                                                     {(dc.galleryImages || []).length < 5 && (
-                                                                                        <label title="사진 추가" style={{ width: 72, height: 72, borderRadius: 'var(--r-md)', border: '2px dashed var(--border-default)', cursor: 'pointer', display: 'grid', placeItems: 'center', color: 'var(--text-muted)', background: 'var(--mw-gray-50)' }}>
+                                                                                        <label title="사진 추가" style={{ width: 72, height: 72, borderRadius: 'var(--r-md)', border: '2px dashed var(--border-default)', cursor: 'pointer', display: 'grid', placeItems: 'center', color: 'var(--text-tertiary)', background: 'var(--mw-gray-50)' }}>
                                                                                             <Icon name="add_a_photo" style={{ fontSize: 18 }} />
                                                                                             <input type="file" accept="image/*" multiple style={{ display: 'none' }} onChange={(e) => { handleDayInfoDesignImages(day.dayInfoFlatIndex, 'gallery', e.target.files); e.target.value = ''; }} />
                                                                                         </label>

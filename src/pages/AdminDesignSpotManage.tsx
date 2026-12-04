@@ -166,7 +166,7 @@ export const AdminDesignSpotManage: React.FC = () => {
                             ? <Icon name="progress_activity" style={{ fontSize: 20, color: 'var(--mw-green-700)' }} />
                             : newImage
                                 ? <img src={newImage} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                                : <Icon name="add_a_photo" style={{ fontSize: 22, color: 'var(--text-muted)' }} />}
+                                : <Icon name="add_a_photo" style={{ fontSize: 22, color: 'var(--text-tertiary)' }} />}
                         <input type="file" accept="image/*" style={{ display: 'none' }}
                             onChange={(e) => { handleNewUpload(e.target.files?.[0]); e.target.value = ''; }} />
                     </label>

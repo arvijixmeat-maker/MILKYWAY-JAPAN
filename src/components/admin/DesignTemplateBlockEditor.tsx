@@ -71,7 +71,7 @@ function SpotCardsField({ value, onChange }: { value: string; onChange: (next: s
                                 ? <Icon name="progress_activity" style={{ fontSize: 16, color: 'var(--mw-green-700)' }} />
                                 : img
                                     ? <img src={img} alt={title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                                    : <Icon name="add_a_photo" style={{ fontSize: 15, color: 'var(--text-muted)' }} />}
+                                    : <Icon name="add_a_photo" style={{ fontSize: 15, color: 'var(--text-tertiary)' }} />}
                             <input type="file" accept="image/*" style={{ display: 'none' }}
                                 onChange={(e) => { handleUpload(i, e.target.files?.[0]); e.target.value = ''; }} />
                         </label>
@@ -187,7 +187,7 @@ function MapStopsField({ value, onChange }: { value: string; onChange: (next: st
                                 ? <Icon name="progress_activity" style={{ fontSize: 16, color: 'var(--mw-green-700)' }} />
                                 : img
                                     ? <img src={img} alt={ko} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                                    : <Icon name="add_a_photo" style={{ fontSize: 15, color: 'var(--text-muted)' }} />}
+                                    : <Icon name="add_a_photo" style={{ fontSize: 15, color: 'var(--text-tertiary)' }} />}
                             <input
                                 type="file"
                                 accept="image/*"
@@ -269,7 +269,7 @@ function PresetChips({ presets, value, onPick }: { presets: DesignPreset[]; valu
                             padding: '2px 8px', borderRadius: 500, fontSize: 11.5, fontWeight: 700, cursor: 'pointer',
                             border: '1px solid', ...(value === p.value
                                 ? { borderColor: 'var(--mw-green-700)', background: 'var(--mw-green-50)', color: 'var(--mw-green-700)' }
-                                : { borderColor: 'var(--border-default)', background: 'transparent', color: 'var(--text-muted)' }),
+                                : { borderColor: 'var(--border-default)', background: 'transparent', color: 'var(--text-tertiary)' }),
                         }}
                     >
                         {p.label}
@@ -314,7 +314,7 @@ function PresetLineChips({ presetLines, value, onChange, separator = '\n' }: { p
                                 padding: '2px 8px', borderRadius: 500, fontSize: 11.5, fontWeight: 700, cursor: 'pointer',
                                 border: '1px solid', ...(on
                                     ? { borderColor: 'var(--mw-green-700)', background: 'var(--mw-green-50)', color: 'var(--mw-green-700)' }
-                                    : { borderColor: 'var(--border-default)', background: 'transparent', color: 'var(--text-muted)' }),
+                                    : { borderColor: 'var(--border-default)', background: 'transparent', color: 'var(--text-tertiary)' }),
                             }}
                         >
                             {on ? <Check size={12} strokeWidth={2} style={{ marginRight: 4, verticalAlign: -1 }} /> : <Plus size={12} strokeWidth={2} style={{ marginRight: 4, verticalAlign: -1 }} />}{p.label}
@@ -668,7 +668,7 @@ export function DesignTemplateBlockEditor({
                                                     <div className="muted" style={{ fontSize: 12, marginBottom: 6 }}>
                                                         「가격/옵션」 탭의 인원별 가격이 자동으로 반영됩니다. 수정은 그 탭에서 해 주세요.
                                                     </div>
-                                                    <pre style={{ margin: 0, fontSize: 12, whiteSpace: 'pre-wrap', color: 'var(--text-muted)' }}>{valueOverrides[baseKey(fk)]}</pre>
+                                                    <pre style={{ margin: 0, fontSize: 12, whiteSpace: 'pre-wrap', color: 'var(--text-tertiary)' }}>{valueOverrides[baseKey(fk)]}</pre>
                                                 </div>
                                             ) : f.type === 'image' ? (
                                                 <div
@@ -708,7 +708,7 @@ export function DesignTemplateBlockEditor({
                                                             </span>
                                                         </div>
                                                     ) : (
-                                                        <div style={{ width: 72, height: 72, borderRadius: 'var(--r-md)', border: '1px dashed var(--border-default)', display: 'grid', placeItems: 'center', color: 'var(--text-muted)', flex: 'none' }}>
+                                                        <div style={{ width: 72, height: 72, borderRadius: 'var(--r-md)', border: '1px dashed var(--border-default)', display: 'grid', placeItems: 'center', color: 'var(--text-tertiary)', flex: 'none' }}>
                                                             <Icon name="image" style={{ fontSize: 20 }} />
                                                         </div>
                                                     )}
