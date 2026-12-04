@@ -1,10 +1,25 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, type CSSProperties, type ReactNode } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { api } from '../lib/api';
 import { uploadImage } from '../utils/upload';
 import { useTranslation } from 'react-i18next';
+import { useIsDesktop } from '../hooks/useIsDesktop';
+import { DesktopLayout } from '../components/layout-desktop/DesktopLayout';
+import { MobileShell } from '../components/mobile/MobileShell';
+import { SEO } from '../components/seo/SEO';
+import { SIcon } from '../components/common-shell/ShellIcons';
+import { BoxButton, ChipRadioGroup, ChipToggleButton, MultilineTextField, SEED, TextField } from '../design-system';
 
 const STYLE_KEYS = ['healing', 'photo', 'activity', 'food', 'camping'];
+const GENDER_KEYS = ['any', 'male', 'female'];
+const AGE_KEYS = ['20s', '30s', '40s', '50s_plus'];
+
+const PHOTO_ICON = 'M5 4.5h14a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2zM3 16l5-5 4 4 3-3 5 5M16 9.5h.01';
+const MINUS_ICON = 'M5 12h14';
+const PLUS_ICON = 'M12 5v14M5 12h14';
+
+/** Style labels carry a leading emoji (kept in stored data for filters); the form shows the words only. */
+const plainLabel = (label: string) => label.replace(/^[^\p{L}\p{N}]+/u, '').trim();
 
 /** Stored dates are "M.D" (no year); rebuild YYYY-MM-DD for the date input using the post's creation date. */
 const toInputDate = (value: string | undefined, createdAt: string | undefined): string => {
@@ -34,8 +49,24 @@ const toList = (v: unknown): string[] => {
     return [];
 };
 
+const SECTION_TITLE: CSSProperties = { margin: '0 0 14px', fontSize: 17, fontWeight: 700, color: SEED.color.gray900 };
+const FIELD_LABEL: CSSProperties = { display: 'block', margin: '0 0 8px', fontSize: 14, fontWeight: 700, color: SEED.color.gray900 };
+const CHIP_ROW: CSSProperties = { display: 'flex', flexWrap: 'wrap', gap: 8 };
+const STEP_BTN: CSSProperties = { width: 40, height: 40, borderRadius: 999, border: `1px solid ${SEED.color.gray300}`, background: SEED.color.gray00, color: SEED.color.gray900, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0, cursor: 'pointer' };
+
+/** Mobile: sections separated by a gray band; PC: one column with spacing only. */
+function Section({ title, desktop, children }: { title?: string; desktop: boolean; children: ReactNode }) {
+    return (
+        <section style={{ padding: desktop ? 0 : '24px 16px', borderTop: desktop ? 0 : `8px solid ${SEED.color.gray100}` }}>
+            {title && <h2 style={SECTION_TITLE}>{title}</h2>}
+            {children}
+        </section>
+    );
+}
+
 export const TravelMateWrite: React.FC = () => {
     const navigate = useNavigate();
+    const isDesktop = useIsDesktop();
     const { t } = useTranslation();
     const imageInputRef = useRef<HTMLInputElement>(null);
     // ?edit=<postId> opens the form on an existing post (author or admin only).
@@ -52,6 +83,7 @@ export const TravelMateWrite: React.FC = () => {
     const [selectedRegion, setSelectedRegion] = useState('central_mongolia');
     const [styles, setStyles] = useState<string[]>(['healing']);
     const [image, setImage] = useState('');
+    const [uploading, setUploading] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [loadingPost, setLoadingPost] = useState(!!editId);
 
@@ -119,12 +151,16 @@ export const TravelMateWrite: React.FC = () => {
 
     const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
+        e.target.value = '';
         if (file) {
+            setUploading(true);
             try {
                 const url = await uploadImage(file, 'travel-mates');
                 setImage(url);
-            } catch (error) {
-                alert(t('travel_mates.write.image_upload_fail', { defaultValue: 'Failed to upload image' }));
+            } catch {
+                alert(t('travel_mates.write.image_upload_fail', { defaultValue: '画像のアップロードに失敗しました。' }));
+            } finally {
+                setUploading(false);
             }
         }
     };
@@ -150,7 +186,7 @@ export const TravelMateWrite: React.FC = () => {
         if (selectedRegion) tags.push(`#${t(`travel_mates.tabs.${selectedRegion}`)}`);
 
         styles.forEach(style => {
-            tags.push(`#${t(`travel_mates.filters.style_${style}`).replace(/^[^\w가-힣]+/, '').trim()}`);
+            tags.push(`#${plainLabel(t(`travel_mates.filters.style_${style}`))}`);
         });
         return tags.slice(0, 4);
     };
@@ -227,240 +263,157 @@ export const TravelMateWrite: React.FC = () => {
             navigate('/travel-mates');
         } catch (error) {
             console.error('Failed to save post:', error);
-            alert(editId ? '保存に失敗しました。' : 'Failed to create post');
+            alert(editId ? '保存に失敗しました。' : '投稿に失敗しました。時間をおいて再度お試しください。');
         } finally {
             setIsSubmitting(false);
         }
     };
 
-    return (
-        <div className="bg-background-light dark:bg-background-dark font-display antialiased min-h-screen">
-            <div className="relative min-h-screen max-w-md mx-auto bg-white dark:bg-[#12201d] shadow-xl overflow-hidden flex flex-col">
-                {/* Header */}
-                <header className="sticky top-0 z-30 flex items-center justify-between px-5 py-4 bg-white/90 dark:bg-[#12201d]/90 backdrop-blur-md border-b border-gray-100 dark:border-gray-800/50">
-                    <h1 className="text-xl font-bold text-gray-900 dark:text-white tracking-tight">{editId ? t('travel_mates.write.edit_title', { defaultValue: '投稿を編集' }) : t('travel_mates.post.write_button')}</h1>
+    const heading = editId ? t('travel_mates.write.edit_title', { defaultValue: '投稿を編集' }) : '旅仲間を募集する';
+    const submitLabel = editId ? t('travel_mates.write.edit_submit', { defaultValue: '変更を保存' }) : t('travel_mates.write.submit_btn');
+    const submitButton = (
+        <BoxButton size="large" fullWidth loading={isSubmitting} disabled={loadingPost || uploading} onClick={handleSubmit}>
+            {submitLabel}
+        </BoxButton>
+    );
+
+    const gap = isDesktop ? 40 : 0;
+
+    const form = (
+        <div style={{ display: 'flex', flexDirection: 'column', gap, color: SEED.color.gray900 }}>
+            <section style={{ padding: isDesktop ? 0 : '20px 16px 24px', display: 'flex', flexDirection: 'column', gap: 20 }}>
+                <div>
+                    <span style={FIELD_LABEL}>{t('travel_mates.write.image_label')}</span>
                     <button
-                        onClick={() => navigate(-1)}
-                        className="flex items-center justify-center w-10 h-10 -mr-2 text-gray-500 rounded-full hover:bg-background-light dark:text-gray-400 dark:hover:bg-gray-800 transition-colors"
+                        type="button"
+                        onClick={() => imageInputRef.current?.click()}
+                        disabled={uploading}
+                        aria-label={image ? '代表画像を変更' : '代表画像を選ぶ'}
+                        style={{ position: 'relative', width: '100%', height: isDesktop ? 220 : 168, borderRadius: 8, border: image ? 0 : `1px dashed ${SEED.color.gray400}`, background: SEED.color.gray50, overflow: 'hidden', padding: 0, cursor: uploading ? 'default' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'inherit' }}
                     >
-                        <span className="material-symbols-outlined text-[24px]">close</span>
-                    </button>
-                </header>
-
-                {/* Main Content */}
-                <main className="flex-1 overflow-y-auto pb-32 no-scrollbar">
-                    {/* Image Upload */}
-                    <div className="px-5 pt-6 pb-4">
-                        <label className="block text-xs font-semibold text-gray-500 mb-2 ml-1">{t('travel_mates.write.image_label')}</label>
-                        <div
-                            className="relative w-full h-40 rounded-2xl border-2 border-dashed border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 flex items-center justify-center cursor-pointer overflow-hidden group"
-                            onClick={() => imageInputRef.current?.click()}
-                        >
-                            {image ? (
-                                <>
-                                    <img src={image} alt="Preview" className="w-full h-full object-cover" loading="lazy" decoding="async" />
-                                    <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                                        <span className="text-white font-medium">{t('travel_mates.write.image_upload_btn')}</span>
-                                    </div>
-                                </>
-                            ) : (
-                                <div className="text-center">
-                                    <span className="material-symbols-outlined text-4xl text-gray-400">add_photo_alternate</span>
-                                    <p className="text-xs text-gray-500 mt-1">{t('travel_mates.write.image_upload_desc')}</p>
-                                </div>
-                            )}
-                        </div>
-                        <input
-                            ref={imageInputRef}
-                            type="file"
-                            accept="image/*"
-                            onChange={handleImageUpload}
-                            className="hidden"
-                        />
-                    </div>
-
-                    {/* Title Input */}
-                    <div className="px-5 pb-6">
-                        <label className="sr-only" htmlFor="post-title">{t('travel_mates.write.title_label')}</label>
-                        <textarea
-                            className="w-full text-[22px] font-bold text-gray-900 dark:text-white placeholder:text-gray-300 dark:placeholder:text-gray-600 bg-transparent border-none focus:ring-0 p-0 resize-none leading-tight"
-                            id="post-title"
-                            placeholder={t('travel_mates.write.title_placeholder')}
-                            rows={2}
-                            value={title}
-                            onChange={(e) => setTitle(e.target.value)}
-                        ></textarea>
-                    </div>
-
-                    <div className="h-3 bg-background-light dark:bg-black/20"></div>
-
-                    {/* Schedule */}
-                    <div className="px-5 py-6">
-                        <h2 className="text-lg font-bold text-gray-900 dark:text-white mb-4">{t('travel_mates.write.period_label')}</h2>
-                        <div className="flex gap-3 mb-4">
-                            {/* Start Date */}
-                            <div className="flex-1">
-                                <label className="block text-xs font-semibold text-gray-500 mb-1.5 ml-1">{t('travel_mates.write.start_date')}</label>
-                                <div className="relative group">
-                                    <input
-                                        className="w-full bg-background-light dark:bg-gray-800 text-gray-900 dark:text-white font-medium rounded-xl border-none focus:ring-2 focus:ring-primary/50 py-3.5 pl-10 pr-4"
-                                        type="date"
-                                        value={startDate}
-                                        onChange={(e) => setStartDate(e.target.value)}
-                                    />
-                                    <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-primary text-[20px]">calendar_today</span>
-                                </div>
-                            </div>
-                            {/* End Date */}
-                            <div className="flex-1">
-                                <label className="block text-xs font-semibold text-gray-500 mb-1.5 ml-1">{t('travel_mates.write.end_date')}</label>
-                                <div className="relative group">
-                                    <input
-                                        className="w-full bg-background-light dark:bg-gray-800 text-gray-900 dark:text-white font-medium rounded-xl border-none focus:ring-2 focus:ring-primary/50 py-3.5 pl-4 pr-4"
-                                        type="date"
-                                        value={endDate}
-                                        onChange={(e) => setEndDate(e.target.value)}
-                                    />
-                                </div>
-                            </div>
-                        </div>
-                        {/* Region Selector */}
-                        <div>
-                            <label className="block text-xs font-semibold text-gray-500 mb-2 ml-1">{t('travel_mates.write.region_label')}</label>
-                            <div className="flex gap-2 overflow-x-auto no-scrollbar pb-2 -mx-5 px-5">
-                                {regions.map((region) => (
-                                    <button
-                                        key={region.key}
-                                        onClick={() => setSelectedRegion(region.key)}
-                                        className={`flex-shrink-0 px-4 py-2.5 rounded-xl font-medium text-sm transition-all border ${selectedRegion === region.key
-                                            ? 'bg-primary/10 border-primary text-primary font-semibold'
-                                            : 'bg-background-light dark:bg-gray-800 text-gray-600 dark:text-gray-400 border-transparent hover:bg-gray-100 dark:hover:bg-gray-700'
-                                            }`}
-                                    >
-                                        {t(region.label)}
-                                    </button>
-                                ))}
-                            </div>
-                        </div>
-                    </div>
-
-                    <div className="h-3 bg-background-light dark:bg-black/20"></div>
-
-                    {/* Recruitment Conditions */}
-                    <div className="px-5 py-6">
-                        <h2 className="text-lg font-bold text-gray-900 dark:text-white mb-5">{t('travel_mates.write.count_label')}</h2>
-                        {/* Count */}
-                        <div className="flex items-center justify-between mb-6 p-4 bg-background-light dark:bg-gray-800/50 rounded-2xl">
-                            <div>
-                                <span className="block text-sm font-semibold text-gray-900 dark:text-white">{t('travel_mates.write.count_label')}</span>
-                                <span className="text-xs text-gray-500 dark:text-gray-400">{t('travel_mates.post.person_count', { count: count })}</span>
-                            </div>
-                            <div className="flex items-center gap-4 bg-white dark:bg-gray-800 rounded-xl p-1 shadow-sm border border-gray-100 dark:border-gray-700">
-                                <button
-                                    onClick={() => setCount(Math.max(1, count - 1))}
-                                    disabled={count <= 1}
-                                    className="w-8 h-8 flex items-center justify-center rounded-lg text-gray-400 hover:text-primary transition-colors disabled:opacity-50"
-                                >
-                                    <span className="material-symbols-outlined text-[20px]">remove</span>
-                                </button>
-                                <span className="text-lg font-bold text-gray-900 dark:text-white w-4 text-center">{count}</span>
-                                <button
-                                    onClick={() => setCount(count + 1)}
-                                    className="w-8 h-8 flex items-center justify-center rounded-lg text-white bg-primary shadow-sm hover:bg-primary/90 transition-colors"
-                                >
-                                    <span className="material-symbols-outlined text-[20px]">add</span>
-                                </button>
-                            </div>
-                        </div>
-                        {/* Gender */}
-                        <div className="mb-5">
-                            <p className="text-sm font-semibold text-gray-500 mb-2 ml-1">{t('travel_mates.write.gender_label')}</p>
-                            <div className="flex w-full bg-background-light dark:bg-gray-800 p-1 rounded-xl">
-                                {['any', 'male', 'female'].map((g) => (
-                                    <button
-                                        key={g}
-                                        onClick={() => setGender(g)}
-                                        className={`flex-1 py-2.5 rounded-lg font-medium text-sm transition-all ${gender === g
-                                            ? 'bg-white dark:bg-gray-700 text-primary dark:text-white font-bold shadow-sm'
-                                            : 'text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
-                                            }`}
-                                    >
-                                        {t(`travel_mates.filters.gender_${g}`)}
-                                    </button>
-                                ))}
-                            </div>
-                        </div>
-                        {/* Age */}
-                        <div>
-                            <p className="text-sm font-semibold text-gray-500 mb-2 ml-1">{t('travel_mates.write.age_label')}</p>
-                            <div className="flex flex-wrap gap-2">
-                                {['20s', '30s', '40s', '50s_plus'].map((age) => (
-                                    <button
-                                        key={age}
-                                        onClick={() => toggleAge(age)}
-                                        className={`px-4 py-2 rounded-lg font-medium text-sm transition-all border ${selectedAges.includes(age)
-                                            ? 'bg-primary/10 border-primary/30 text-primary font-semibold'
-                                            : 'bg-background-light dark:bg-gray-800 text-gray-600 dark:text-gray-400 border-transparent hover:bg-gray-100 dark:hover:bg-gray-700'
-                                            }`}
-                                    >
-                                        {t(`travel_mates.filters.age_${age}`)}
-                                    </button>
-                                ))}
-                            </div>
-                        </div>
-                    </div>
-
-                    <div className="h-3 bg-background-light dark:bg-black/20"></div>
-
-                    {/* Travel Style */}
-                    <div className="px-5 py-6">
-                        <h2 className="text-lg font-bold text-gray-900 dark:text-white mb-4">{t('travel_mates.write.style_label')}</h2>
-                        <div className="flex flex-wrap gap-2.5">
-                            {STYLE_KEYS.map((style) => (
-                                <button
-                                    key={style}
-                                    onClick={() => toggleStyle(style)}
-                                    className={`px-4 py-2.5 rounded-full font-medium text-sm border transition-all ${styles.includes(style)
-                                        ? 'bg-primary/10 text-primary border-primary/20 font-semibold'
-                                        : 'bg-background-light dark:bg-gray-800 text-gray-600 dark:text-gray-400 border-transparent hover:bg-gray-100 dark:hover:bg-gray-700'
-                                        }`}
-                                >
-                                    {t(`travel_mates.filters.style_${style}`)}
-                                </button>
-                            ))}
-                        </div>
-                    </div>
-
-                    {/* Description */}
-                    <div className="px-5 py-2">
-                        <h2 className="text-lg font-bold text-gray-900 dark:text-white mb-2">{t('travel_mates.write.description_label')}</h2>
-                        <textarea
-                            className="w-full h-48 p-4 bg-background-light dark:bg-gray-800 rounded-xl border-none focus:ring-1 focus:ring-primary placeholder:text-gray-400 resize-none text-base leading-relaxed"
-                            placeholder={t('travel_mates.write.description_placeholder')}
-                            value={description}
-                            onChange={(e) => setDescription(e.target.value)}
-                        ></textarea>
-                    </div>
-                </main>
-
-                {/* Fixed Footer */}
-                <div className="absolute bottom-0 left-0 right-0 p-5 bg-gradient-to-t from-white via-white to-transparent dark:from-[#12201d] dark:via-[#12201d] pt-10">
-                    <button
-                        onClick={handleSubmit}
-                        disabled={isSubmitting || loadingPost}
-                        className="w-full bg-primary text-white font-bold text-lg py-4 rounded-2xl shadow-lg shadow-primary/20 hover:bg-primary/90 active:scale-[0.98] transition-all flex items-center justify-center gap-2 disabled:opacity-70"
-                    >
-                        {isSubmitting ? (
+                        {image ? (
                             <>
-                                <span className="material-symbols-outlined animate-spin">refresh</span>
-                                <span>{t('travel_mates.write.submitting')}</span>
+                                <img src={image} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} loading="lazy" decoding="async" />
+                                <span style={{ position: 'absolute', right: 10, bottom: 10, padding: '6px 12px', borderRadius: 999, background: 'rgba(0,0,0,0.6)', color: SEED.color.gray00, fontSize: 13, fontWeight: 700 }}>
+                                    {uploading ? 'アップロード中…' : '画像を変更'}
+                                </span>
                             </>
                         ) : (
-                            <span>{editId ? t('travel_mates.write.edit_submit', { defaultValue: '変更を保存' }) : t('travel_mates.write.submit_btn')}</span>
+                            <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, color: SEED.color.gray600 }}>
+                                <SIcon d={PHOTO_ICON} size={32} />
+                                <span style={{ fontSize: 13 }}>{uploading ? 'アップロード中…' : t('travel_mates.write.image_upload_desc')}</span>
+                            </span>
                         )}
                     </button>
+                    <input ref={imageInputRef} type="file" accept="image/*" onChange={handleImageUpload} style={{ display: 'none' }} />
                 </div>
-            </div>
+                <TextField
+                    label={t('travel_mates.write.title_label')}
+                    placeholder={t('travel_mates.write.title_placeholder')}
+                    value={title}
+                    onChange={(e) => setTitle(e.target.value)}
+                />
+            </section>
+
+            <Section desktop={isDesktop} title={t('travel_mates.write.period_label')}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2,minmax(0,1fr))', gap: 12, marginBottom: 20 }}>
+                    <TextField type="date" label={t('travel_mates.write.start_date')} value={startDate} onChange={(e) => setStartDate(e.target.value)} />
+                    <TextField type="date" label={t('travel_mates.write.end_date')} value={endDate} min={startDate || undefined} onChange={(e) => setEndDate(e.target.value)} />
+                </div>
+                <span style={FIELD_LABEL}>{t('travel_mates.write.region_label')}</span>
+                <ChipRadioGroup
+                    aria-label={t('travel_mates.write.region_label')}
+                    items={regions.map((r) => ({ value: r.key, label: t(r.label) }))}
+                    value={selectedRegion}
+                    onValueChange={setSelectedRegion}
+                />
+            </Section>
+
+            <Section desktop={isDesktop} title="募集条件">
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: 16, borderRadius: 8, background: SEED.color.gray50, marginBottom: 20 }}>
+                    <span style={{ fontSize: 14, fontWeight: 700 }}>{t('travel_mates.write.count_label')}</span>
+                    <span style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+                        <button type="button" aria-label="1名減らす" onClick={() => setCount(Math.max(1, count - 1))} disabled={count <= 1} style={{ ...STEP_BTN, opacity: count <= 1 ? 0.4 : 1, cursor: count <= 1 ? 'default' : 'pointer' }}>
+                            <SIcon d={MINUS_ICON} size={18} width={2} />
+                        </button>
+                        <span aria-live="polite" style={{ minWidth: 36, textAlign: 'center', fontSize: 17, fontWeight: 700 }}>{count}名</span>
+                        <button type="button" aria-label="1名増やす" onClick={() => setCount(count + 1)} style={STEP_BTN}>
+                            <SIcon d={PLUS_ICON} size={18} width={2} />
+                        </button>
+                    </span>
+                </div>
+                <span style={FIELD_LABEL}>{t('travel_mates.write.gender_label')}</span>
+                <ChipRadioGroup
+                    aria-label={t('travel_mates.write.gender_label')}
+                    items={GENDER_KEYS.map((g) => ({ value: g, label: t(`travel_mates.filters.gender_${g}`) }))}
+                    value={gender}
+                    onValueChange={setGender}
+                    style={{ marginBottom: 20 }}
+                />
+                <span style={FIELD_LABEL}>{t('travel_mates.write.age_label')}</span>
+                <div style={CHIP_ROW}>
+                    {AGE_KEYS.map((age) => (
+                        <ChipToggleButton key={age} selected={selectedAges.includes(age)} onSelectedChange={() => toggleAge(age)}>
+                            {t(`travel_mates.filters.age_${age}`)}
+                        </ChipToggleButton>
+                    ))}
+                </div>
+            </Section>
+
+            <Section desktop={isDesktop} title={t('travel_mates.write.style_label')}>
+                <div style={CHIP_ROW}>
+                    {STYLE_KEYS.map((style) => (
+                        <ChipToggleButton key={style} selected={styles.includes(style)} onSelectedChange={() => toggleStyle(style)}>
+                            {plainLabel(t(`travel_mates.filters.style_${style}`))}
+                        </ChipToggleButton>
+                    ))}
+                </div>
+            </Section>
+
+            <Section desktop={isDesktop}>
+                <MultilineTextField
+                    label={t('travel_mates.write.description_label')}
+                    placeholder={t('travel_mates.write.description_placeholder')}
+                    rows={8}
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                />
+            </Section>
         </div>
+    );
+
+    const seo = <SEO title={heading} robots="noindex, nofollow" />;
+
+    if (isDesktop) {
+        return (
+            <>
+                {seo}
+                <DesktopLayout>
+                    <div style={{ maxWidth: 720, margin: '0 auto', padding: '40px 24px 96px' }}>
+                        <h1 style={{ margin: '0 0 32px', fontSize: 28, fontWeight: 700, color: SEED.color.gray900 }}>{heading}</h1>
+                        {form}
+                        <div style={{ marginTop: 40, paddingTop: 24, borderTop: `1px solid ${SEED.color.gray200}` }}>{submitButton}</div>
+                    </div>
+                </DesktopLayout>
+            </>
+        );
+    }
+
+    return (
+        <>
+            {seo}
+            <MobileShell
+                title={heading}
+                onBack={() => navigate(-1)}
+                footer={false}
+                bottomBar={
+                    <div style={{ position: 'sticky', bottom: 0, zIndex: 30, background: SEED.color.gray00, borderTop: `1px solid ${SEED.color.gray200}`, padding: '10px 16px calc(10px + env(safe-area-inset-bottom))' }}>
+                        {submitButton}
+                    </div>
+                }
+            >
+                {form}
+            </MobileShell>
+        </>
     );
 };

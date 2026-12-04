@@ -1,152 +1,140 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { api } from '../lib/api'; 
+import { api } from '../lib/api';
 import { useUser } from '../contexts/UserContext';
-
-interface Message {
-    id: string;
-    content: string;
-    user_id: string;
-    created_at: string;
-}
+import { ChatEmpty, ChatFrame } from '../components/chat-seed/chatParts';
+import { CHAT_ICON, SEND_ICON, chatStamp, type ChatMessageRow } from '../components/chat-seed/chatUtils';
+import { SIcon } from '../components/common-shell/ShellIcons';
+import { SEED, Spinner } from '../design-system';
+import { useIsDesktop } from '../hooks/useIsDesktop';
 
 export const ChatRoom: React.FC = () => {
     const { id: roomId } = useParams<{ id: string }>();
     const navigate = useNavigate();
-    const { user } = useUser();
-    const [messages, setMessages] = useState<Message[]>([]);
+    const isDesktop = useIsDesktop();
+    const { user, loading: userLoading } = useUser();
+    const [messages, setMessages] = useState<ChatMessageRow[]>([]);
+    const [loading, setLoading] = useState(true);
     const [newMessage, setNewMessage] = useState('');
-    const [partnerName, setPartnerName] = useState('Chat');
+    const [sending, setSending] = useState(false);
     const messagesEndRef = useRef<HTMLDivElement>(null);
 
-    // Initial Fetch & Partner Info
     useEffect(() => {
-        if (!roomId || !user) return;
+        if (userLoading || !roomId || !user) return;
 
-        // Fetch Partner Info
-        const fetchPartner = async () => {
-            try {
-                // Assuming api.chats.get(id) returns room info including participants
-                const room = await api.chats.get(roomId);
-                if (room && room.chat_participants) {
-                    const partner = room.chat_participants.find((p: any) => p.user_id !== user.id);
-                    if (partner && partner.profiles) {
-                        setPartnerName(partner.profiles.full_name || 'Partner');
-                    }
-                }
-            } catch (e) {
-                console.error("Error fetching partner:", e);
-            }
-        };
-
-        // Fetch Messages
         const fetchMessages = async () => {
             try {
                 const data = await api.messages.list(roomId);
-                if (data) {
+                if (Array.isArray(data)) {
                     setMessages(data);
                 }
             } catch (e) {
-                console.error("Error fetching messages:", e);
+                console.error('Error fetching messages:', e);
             }
+            setLoading(false);
         };
 
-        fetchPartner();
         fetchMessages();
-    }, [roomId, user]);
+    }, [roomId, user, userLoading]);
 
     // Auto Scroll
     useEffect(() => {
-        messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+        if (messages.length) messagesEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
     }, [messages]);
 
     const handleSendMessage = async (e?: React.FormEvent) => {
         e?.preventDefault();
-        if (!newMessage.trim() || !user || !roomId) return;
+        if (!newMessage.trim() || !user || !roomId || sending) return;
 
         const content = newMessage.trim();
         setNewMessage(''); // Optimistic clear
+        setSending(true);
 
         try {
-            const result = await api.messages.create({
-                room_id: roomId,
-                user_id: user.id,
-                content: content
-            });
+            // The server sets the sender from the session.
+            const result = await api.messages.create({ room_id: roomId, content });
 
-            // If backend returns the created message, add it (since realtime is off)
-            if (result) {
+            // No realtime: add the created message ourselves.
+            if (result && result.id) {
                 setMessages(prev => [...prev, result]);
             }
         } catch (error) {
             console.error('Send error:', error);
-            alert('메시지 전송 실패');
+            setNewMessage(content);
+            alert('メッセージを送信できませんでした。時間をおいて再度お試しください。');
+        } finally {
+            setSending(false);
         }
     };
 
-    return (
-        <div className="flex flex-col h-screen bg-white dark:bg-[#12201d]">
-            {/* Header */}
-            <header className="flex items-center gap-3 p-4 border-b border-gray-100 dark:border-gray-800 bg-white dark:bg-[#12201d] sticky top-0 z-10">
-                <button
-                    onClick={() => navigate('/chats')}
-                    className="w-10 h-10 flex items-center justify-center rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
-                >
-                    <span className="material-symbols-outlined text-gray-600 dark:text-gray-300">arrow_back</span>
-                </button>
-                <div className="flex flex-col">
-                    <h1 className="font-bold text-lg dark:text-white leading-tight">{partnerName}</h1>
-                    <span className="text-xs text-green-500 font-medium">온라인</span>
-                </div>
-            </header>
+    const canSend = !!newMessage.trim() && !sending;
+    const inputBar = user ? (
+        <form
+            onSubmit={handleSendMessage}
+            style={{ position: 'sticky', bottom: 0, zIndex: 30, display: 'flex', alignItems: 'center', gap: 8, background: SEED.color.gray00, borderTop: `1px solid ${SEED.color.gray200}`, padding: isDesktop ? '12px 0 0' : '10px 16px calc(10px + env(safe-area-inset-bottom))' }}
+        >
+            <input
+                type="text"
+                value={newMessage}
+                onChange={(e) => setNewMessage(e.target.value)}
+                placeholder="メッセージを入力"
+                aria-label="メッセージ"
+                style={{ flex: 1, minWidth: 0, height: 44, padding: '0 16px', borderRadius: 999, border: `1px solid ${SEED.color.gray300}`, background: SEED.color.gray50, fontFamily: 'inherit', fontSize: 16, color: SEED.color.gray900, outline: 'none' }}
+            />
+            <button
+                type="submit"
+                disabled={!canSend}
+                aria-label="送信"
+                style={{ width: 44, height: 44, flexShrink: 0, borderRadius: 999, border: 0, background: canSend ? SEED.color.primary : SEED.color.gray200, color: canSend ? SEED.color.onPrimary : SEED.color.gray500, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0, cursor: canSend ? 'pointer' : 'default' }}
+            >
+                <SIcon d={SEND_ICON} size={20} width={1.8} />
+            </button>
+        </form>
+    ) : undefined;
 
-            {/* Messages Area */}
-            <main className="flex-1 overflow-y-auto p-4 bg-slate-50 dark:bg-black/20">
-                <div className="flex flex-col gap-3">
-                    {messages.map((msg) => {
-                        const isMe = msg.user_id === user?.id;
-                        return (
+    let body: React.ReactNode;
+    if (userLoading || (user && loading)) {
+        body = <div style={{ display: 'flex', justifyContent: 'center', padding: '64px 0' }}><Spinner /></div>;
+    } else if (!user) {
+        body = (
+            <ChatEmpty
+                icon={CHAT_ICON}
+                title="ログインが必要です"
+                text="メッセージを見るにはログインしてください。"
+                action={{ label: 'ログインする', onClick: () => navigate('/login', { state: { from: `/chats/${roomId}` } }) }}
+            />
+        );
+    } else if (messages.length === 0) {
+        body = <ChatEmpty icon={CHAT_ICON} title="まだメッセージはありません" text="最初のメッセージを送ってみてください。" />;
+    } else {
+        body = (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10, padding: isDesktop ? '8px 0 16px' : '16px' }}>
+                {messages.map((msg) => {
+                    const isMe = msg.sender_id === user.id;
+                    return (
+                        <div key={msg.id} style={{ display: 'flex', alignItems: 'flex-end', gap: 6, flexDirection: isMe ? 'row-reverse' : 'row' }}>
                             <div
-                                key={msg.id}
-                                className={`flex ${isMe ? 'justify-end' : 'justify-start'}`}
+                                style={{
+                                    maxWidth: '75%', padding: '10px 14px', fontSize: 15, lineHeight: 1.6, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere',
+                                    borderRadius: isMe ? '16px 4px 16px 16px' : '4px 16px 16px 16px',
+                                    background: isMe ? SEED.color.primary : SEED.color.gray100,
+                                    color: isMe ? SEED.color.onPrimary : SEED.color.gray900,
+                                }}
                             >
-                                <div
-                                    className={`max-w-[75%] px-4 py-2.5 rounded-2xl text-sm leading-relaxed ${isMe
-                                        ? 'bg-primary text-white rounded-tr-none shadow-md shadow-primary/20'
-                                        : 'bg-white dark:bg-surface-dark border border-gray-100 dark:border-gray-700 rounded-tl-none shadow-sm dark:text-gray-200'
-                                        }`}
-                                >
-                                    {msg.content}
-                                </div>
+                                {msg.content}
                             </div>
-                        );
-                    })}
-                    <div ref={messagesEndRef} />
-                </div>
-            </main>
+                            <span style={{ flexShrink: 0, fontSize: 11, color: SEED.color.gray500 }}>{chatStamp(msg.created_at)}</span>
+                        </div>
+                    );
+                })}
+                <div ref={messagesEndRef} />
+            </div>
+        );
+    }
 
-            {/* Input Area */}
-            <footer className="p-4 bg-white dark:bg-[#12201d] border-t border-gray-100 dark:border-gray-800">
-                <form
-                    onSubmit={handleSendMessage}
-                    className="flex items-center gap-2 bg-gray-100 dark:bg-gray-800 rounded-full px-4 py-2"
-                >
-                    <input
-                        type="text"
-                        value={newMessage}
-                        onChange={(e) => setNewMessage(e.target.value)}
-                        placeholder="메시지를 입력하세요..."
-                        className="flex-1 bg-transparent border-none focus:ring-0 text-sm py-2 dark:text-white"
-                    />
-                    <button
-                        type="submit"
-                        disabled={!newMessage.trim()}
-                        className="w-8 h-8 flex items-center justify-center rounded-full bg-primary text-white disabled:opacity-50 disabled:bg-gray-300 transition-colors"
-                    >
-                        <span className="material-symbols-outlined text-[18px]">send</span>
-                    </button>
-                </form>
-            </footer>
-        </div>
+    return (
+        <ChatFrame title="メッセージ" onBack={() => navigate('/chats')} bottomBar={inputBar}>
+            {body}
+        </ChatFrame>
     );
 };
