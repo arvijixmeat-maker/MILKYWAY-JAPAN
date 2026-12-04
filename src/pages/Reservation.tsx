@@ -200,14 +200,33 @@ export const Reservation: React.FC = () => {
     if (loading) return <BookingFallback pc={isDesktop} />;
     if (!product) return <BookingFallback pc={isDesktop} text={t('reservation.messages.not_found')} />;
 
+    // A tour without a price table cannot be booked online: say so here instead of letting
+    // 「次へ」 bounce off STEP 2 with no explanation.
+    if (!baseOption || priceBreakdown.total <= 0) {
+        return (
+            <BookingFallback
+                pc={isDesktop}
+                text="このツアーは現在オンライン予約の準備中です。ご予約・料金はお問い合わせからご相談ください。"
+                action={{ label: 'お問い合わせ', onClick: () => navigate('/contact') }}
+            />
+        );
+    }
+
     // Shared "Next" handler — used by both mobile and desktop CTAs so any
     // future flow change only needs to be made in one place.
-    const handleNext = () => {
+    const handleNext = async () => {
         if (!selectedStartDate) {
             alert(t('reservation.messages.please_select_date'));
             return;
         }
         saveBookingDraft(product.id, { startDate: selectedStartDate, totalPeople, selectedAccomId, selectedVehicleId });
+        // Booking needs a member account. Ask for the login now, before STEP 2 is filled in;
+        // Google login brings the visitor back here and the draft above restores their choices.
+        const me = await api.auth.me();
+        if (!me) {
+            navigate('/login', { state: { from: `/reservation/${product.id}` } });
+            return;
+        }
         navigate('/payment', {
             state: {
                 product,
