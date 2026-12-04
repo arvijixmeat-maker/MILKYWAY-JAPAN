@@ -165,29 +165,31 @@ sitemap.xml.ts의 try/catch가 에러를 조용히 삼켜서 카테고리 URL이
 - ❌ `main` 직접 푸시 금지
 - ❌ 운영 데이터/스키마 변경은 마이그레이션 통해서만 (`functions/api/migrate-db.ts`)
 
-## 9.5. 디자인 시스템 — UI 작업 시 필독
+## 9.5. 디자인 시스템(Seed · 민트) — UI 작업 시 필독
 
-UI 컴포넌트를 새로 만들거나 디자인을 변경하기 전에 다음 두 파일을 **반드시 먼저 읽을 것**:
+고객 화면을 새로 만들거나 디자인을 바꾸기 전에 **반드시 먼저 읽을 것** (2026-12-04 교체 — 예전 teal `#0f766e` 가이드는 폐기):
 
 - [`docs/design-system/SKILL.md`](docs/design-system/SKILL.md) — 핵심 원칙 요약 (1분)
-- [`docs/design-system/README.md`](docs/design-system/README.md) — 색상/타입/간격/카드/카피 톤 풀 가이드
-- [`docs/design-system/colors_and_type.css`](docs/design-system/colors_and_type.css) — 디자인 토큰 (Tailwind 설정과 일치)
+- [`docs/design-system/README.md`](docs/design-system/README.md) — 색 · 글꼴 · 모양 · 컴포넌트 · 아이콘 · 카피 전체 가이드
+- 코드: `src/design-system/` (토큰 `tokens/*.css` · `SEED` · 컴포넌트), 확인 화면 `/dev/design-system`. 이전 이력은 9.7.
 
 핵심 원칙 (반드시 외워둘 것):
-- **단일 primary 컬러: teal `#0f766e`.** 보조 색상 없음. 나머지는 슬레이트 뉴트럴.
-- **모바일 우선, max-width 480px.** 데스크톱은 480px 컬럼 + soft shadow 프레임.
-- **실사 사진** 위주. 그라데이션/일러스트 X.
-- **Material Symbols Outlined** 일반 UI 아이콘 + **3D plasticine 아이콘**(assets/icons/) 숏컷 행 전용. 절대 직접 SVG 그리지 말 것.
-- **카드**: `rounded-xl` (12px) + `1px slate-100 border` + `shadow-toss`.
-- **Hero 배너**: `rounded-3xl` (24px) + 실사 사진 + 하단 보호 그라데이션.
-- **이모지는 필터 칩 라벨에만.** 헤딩/CTA/상품명 X.
-- **카피는 일본어 정중체** (`〜ください` / `ご〜します`). 1인칭 브랜드 호칭(`私たち`) X.
+- **primary 하나: 민트 `#36D1A7`**(Seed 의 carrot-400). 나머지는 회색(`SEED.color.gray*`). 주의 = 앰버 `#FFB81F`, 오류 = `SEED.color.danger`.
+- **민트 채우기 위 글씨 · 아이콘은 진한 초록 `#032B25`(`SEED.color.onPrimary`) — 흰 글씨 금지.** 흰 바탕 위 민트 글씨는 `mint700`.
+- **그라데이션 · 카드 그림자 없음.** 진한 판은 `mint800` 단색, 옅은 띠는 `gray50`. 사진 위 보호 그라데이션(검정 계열)과 떠 있는 팝오버 · 시트 그림자만 예외.
+- **라운드 8**(작은 썸네일 6, 알약 999). 테두리 `1px gray200`.
+- **글꼴 Pretendard JP 하나, 굵기 400 · 700.** Unbounded(`MW_FONT_EN`)는 로고 · 장식 글자만. Noto Sans JP 는 문서 화면만.
+- **버튼 · 입력 · 칩 · 안내 · 시트는 디자인 시스템 컴포넌트로**(`BoxButton` · `TextField` · `ChipToggleButton` · `Callout` · `BottomSheet` …). 인라인 `style` + `SEED` 토큰, hex 직접 금지. Tailwind 브랜드 색 클래스(`bg-primary`)는 없음.
+- **호버는 `@media (hover: hover)` 안에서만**, JS 호버 금지.
+- **아이콘**: 고객 화면 새 코드는 인라인 SVG(`SIcon` + `SI`, 휴대폰 `Ico` + `D`). Material Symbols 는 옛 화면 · 문서에만(서브셋 등록 6.5, 크기 24px 고정).
+- **이모지 없음.** **카피는 일본어 정중체** (`〜ください` / `ご〜します`), 1인칭 브랜드 호칭(`私たち`) X, **한국어 글자 노출 금지**.
 - 가격 표기: `¥NNN,NNN〜` (일본 엔, 콤마, 〜).
+- 관리자 화면(`admin-console.css` `--mw-*` · `components/admin/ui/`)과 문서 화면(견적서 · 계약서), 관리자가 저장한 색은 각자 규칙 — 이 원칙으로 덮어쓰지 않음.
 
 ## 9.6. 리디자인(Claude Design) 구조 — 2026-10-06 모바일 적용
 
-9.5의 teal 디자인 시스템은 **리디자인 이전 화면에만** 해당한다. PC(2026-09)에 이어 모바일도
-Claude Design 「Milkyway Japan Mobile」 디자인으로 교체됨: 민트 `#27AB8F` + 네이비 `#0A1F2E`,
+(화면 구조 · 기능 기록. **색 · 글꼴은 2026-12 에 Seed(9.5 · 9.7)로 모두 바뀌었으니** 아래의 민트 `#27AB8F` · 네이비 `#0A1F2E` · Zen Kaku Gothic New · `MW` 토큰 이야기는 당시 기록일 뿐 지금 값이 아님.)
+PC(2026-09)에 이어 모바일도 Claude Design 「Milkyway Japan Mobile」 디자인으로 교체됨: 민트 `#27AB8F` + 네이비 `#0A1F2E`,
 Zen Kaku Gothic New / Unbounded, 인라인 SVG 아이콘, 인라인 `style` + `MW` 토큰(`desktop-primitives/mwTokens.ts`).
 
 - 페이지 파일(`src/pages/*`)은 `useIsDesktop()`으로 분기만 하고, 화면은 `*-desktop` / `*-mobile` 폴더에 있음.
@@ -229,9 +231,9 @@ Zen Kaku Gothic New / Unbounded, 인라인 SVG 아이콘, 인라인 `style` + `M
 - 견적서·확정일정표(`trip-doc/TripDocument.tsx` + `TripDocSections.tsx`)는 Claude Design 「Japan version Mobile / PC」 시안. 문서 폭 1040px 이상이면 왼쪽 목차 + 720px 본문(PC), 아니면 휴대폰 배치. 사진 출처: 고급·일반 게르 = 호텔 마스터(이름에 高級/一般), 차량 = 관광지 마스터 「차량(vehicle)」 분류(2026-11-17 추가, 일정 선택 목록에서는 제외), 음식 = 「음식」 분류, 허가증 = `src/assets/certs/cert-1*.png`…`cert-5*.png`(넣으면 자동 표시, 없으면 번호 카드).
 - 여행 가이드 리디자인(2026-12-03, Claude Design 「여행 가이드」): 화면은 `src/components/guide-seed/`(홈 `GuideHome` · 전체 목록 `GuideListView` · 旅行マガジン `BlogListView` · 글 `GuideArticle`), 라우트 `/travel-guide` · `/travel-guide/list` · `/travel-guide/magazine` · `/travel-guide/:id`(`pages/TravelGuide.tsx`). 旅行マガジン = 회사 한국어 네이버 블로그 21편을 일본어로 옮긴 것 — `functions/lib/blogSeed.ts`, 사진은 `public/blog/<글 번호>/NN.webp`. `magazines` 표에 ID `blog-<글 번호>`로 GET /api/magazines(· 글 상세 · sitemap · SSR 메타) 때 한 번 자동 등록(`blog-` 글이 하나라도 있으면 건너뜀 — 지운 글은 되살아나지 않음). 분류·시리즈·원문 주소는 새 컬럼 `magazines.blog_meta`(JSON, 원문 주소는 구조화 데이터 isBasedOn 에만 쓰고 화면에 링크하지 않음) — 배포 후 `/api/migrate-db` 한 번. **오너 방침: 고객 화면에 한국어 글자가 나오면 안 됨** — 한국어가 박힌 그림(배너·인포그래픽·후기 캡처·간판·워터마크)은 빼거나 일본어 HTML(표·목록·후기 인용 `.mw-review`)로 바꾸거나 잘라 냄. 같은 이유로 한국어 유튜브 영상 섹션은 넣지 않음. 새 글을 옮길 때도 그림 속 한국어를 반드시 확인할 것. `/api/magazines?summary=1`은 본문 없이 목록만.
 
-## 9.7. 디자인 시스템(Seed · 민트) — 2026-12-03 1단계 · 2단계 진행 중
+## 9.7. 디자인 시스템(Seed · 민트) 이전 기록 — 2026-12-03〜04 완료
 
-오너가 고른 플랫폼 디자인 시스템: Claude 아티팩트 「Seed Design System」(당근 Seed 를 Milky Way 민트로 바꾼 것). 1단계 토큰 · 공용 컴포넌트, 2단계 MW/S 토큰 화면 이전(화면 묶음마다 PR — 예약 3단계부터, 다음 /contact → 마이페이지 → 투어 상세 → 홈·공통), 3단계 Tailwind teal · 옛 화면 재작성, 4단계 9.5 가이드 교체 예정.
+오너가 고른 플랫폼 디자인 시스템: Claude 아티팩트 「Seed Design System」(당근 Seed 를 Milky Way 민트로 바꾼 것). 1단계 토큰 · 공용 컴포넌트, 2단계 MW/S 토큰 화면 이전(화면 묶음마다 PR — 예약 3단계부터, 다음 /contact → 마이페이지 → 투어 상세 → 홈·공통), 3단계 Tailwind teal · 옛 화면 재작성, 4단계 9.5 가이드 교체 — **모두 완료(2026-12-04)**. 지금 규칙은 9.5 와 `docs/design-system/README.md`, 아래는 단계별 기록.
 
 - 위치: `src/design-system/` — 토큰 `tokens/*.css`(아티팩트 그대로; Seed 의 「carrot」 = 우리 민트, primary = carrot-400 `#36D1A7`; 「yellow」 는 시안의 청록 대신 우리 앰버 — 아래 오너 결정 ②), 진입 `seed.css`(main.tsx 에서 한 번 import, 글꼴 `--seed-font-family` = Pretendard JP), 상태 스타일 `components.css`(`sd-` 접두사, 호버는 hover 가능한 기기만), 인라인 스타일용 `SEED`(`tokens.ts`, 값은 모두 CSS 변수). 아티팩트의 base.css(전역 body)·fonts.css(한국어 Pretendard)는 쓰지 않음.
 - 컴포넌트(`src/design-system/index.ts` 에서 import): BoxButton · BoxButtonLink(같은 모양의 <a>, PayPal·LINE 링크용) · TextButton · ChipButton · ChipToggleButton · ChipRadioGroup · BoxToggleButton · Checkbox(shape `squared`/`circular`/`ghost`) · RadioGroup · Switch · TextField · MultilineTextField · SelectBox · Callout / ActionableCallout / DismissableCallout · InlineAlert · Spinner · Snackbar(`SnackbarProvider` + `useSnackbar`) · AlertDialog · BottomSheet · ActionSheet · Tabs · Avatar. 제어/비제어 둘 다 됨. 시트·대화상자는 body 포털 + 화면 고정 + Esc 닫기 + 스크롤 잠금 + `data-mw-overlay`.
