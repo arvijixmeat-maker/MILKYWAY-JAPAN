@@ -1,20 +1,45 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, type CSSProperties } from 'react';
+import { SI } from '../common-shell/seed';
+import { SIcon } from '../common-shell/ShellIcons';
+import { BoxButtonLink, SEED } from '../../design-system';
 
-const parseArr = (v: any): string[] => {
+/* Guide / stay detail popups (My Page booking detail). Seed: SEED tokens, radius 8, no card
+ * shadow (the floating panel keeps its overlay shadow), inline SVG icons, weights 400/700. */
+
+const parseArr = (v: unknown): string[] => {
     if (!v) return [];
-    if (Array.isArray(v)) return v;
+    if (Array.isArray(v)) return v.map(String);
     if (typeof v === 'string') {
-        try { const p = JSON.parse(v); return Array.isArray(p) ? p : []; } catch { return []; }
+        try { const p = JSON.parse(v); return Array.isArray(p) ? p.map(String) : []; } catch { return []; }
     }
     return [];
 };
 
-const parseImages = (v: any): string[] => {
+const parseImages = (v: unknown): string[] => {
     const arr = parseArr(v);
     if (arr.length > 0) return arr;
     if (typeof v === 'string' && v.startsWith('http')) return [v];
     return [];
 };
+
+// Phone: a sheet from the bottom. 640px and up: a centred panel.
+const CSS = `
+.dm-wrap { position: fixed; inset: 0; z-index: 200; display: flex; align-items: flex-end; justify-content: center; }
+.dm-panel { position: relative; width: 100%; max-height: 92vh; display: flex; flex-direction: column; overflow: hidden;
+  background: ${SEED.color.gray00}; color: ${SEED.color.gray900}; font-family: ${SEED.font};
+  border-radius: ${SEED.radius.medium} ${SEED.radius.medium} 0 0; box-shadow: 0 -8px 32px rgba(0,0,0,0.18); }
+@media (min-width: 640px) {
+  .dm-wrap { align-items: center; padding: 16px; }
+  .dm-panel { max-width: 448px; border-radius: ${SEED.radius.medium}; box-shadow: 0 16px 48px rgba(0,0,0,0.22); }
+}
+.dm-icon-btn { width: 40px; height: 40px; border: none; border-radius: 9999px; background: transparent; color: ${SEED.color.gray600};
+  display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
+@media (hover: hover) { .dm-icon-btn:hover { background: ${SEED.color.gray100}; } .dm-map:hover { color: ${SEED.color.mint700}; } }
+`;
+
+const LABEL: CSSProperties = { margin: '0 0 8px', fontSize: 12, fontWeight: 700, color: SEED.color.gray500 };
+const CHIP: CSSProperties = { display: 'inline-flex', alignItems: 'center', gap: 4, padding: '4px 10px', borderRadius: 9999, fontSize: 12, fontWeight: 700 };
+const BODY_TEXT: CSSProperties = { margin: 0, fontSize: 14, lineHeight: 1.75, color: SEED.color.gray700, whiteSpace: 'pre-wrap' };
 
 // Lock body scroll while a modal is open
 const useLockBodyScroll = (open: boolean) => {
@@ -29,10 +54,11 @@ const useLockBodyScroll = (open: boolean) => {
 interface ModalShellProps {
     open: boolean;
     onClose: () => void;
+    label: string;
     children: React.ReactNode;
 }
 
-const ModalShell: React.FC<ModalShellProps> = ({ open, onClose, children }) => {
+const ModalShell: React.FC<ModalShellProps> = ({ open, onClose, label, children }) => {
     useLockBodyScroll(open);
 
     useEffect(() => {
@@ -44,9 +70,16 @@ const ModalShell: React.FC<ModalShellProps> = ({ open, onClose, children }) => {
 
     if (!open) return null;
     return (
-        <div className="fixed inset-0 z-[200] flex items-end sm:items-center justify-center">
-            <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onClick={onClose} />
-            <div className="relative w-full sm:max-w-md max-h-[92vh] bg-white dark:bg-slate-900 rounded-t-lg sm:rounded-lg shadow-2xl overflow-hidden flex flex-col animate-in slide-in-from-bottom-4 sm:zoom-in-95 fade-in duration-200">
+        <div className="dm-wrap" data-mw-overlay="">
+            <style>{CSS}</style>
+            <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.5)' }} onClick={onClose} />
+            <div className="dm-panel" role="dialog" aria-modal="true" aria-label={label}>
+                <div style={{ padding: '12px 12px 12px 20px', borderBottom: `1px solid ${SEED.color.gray200}`, display: 'flex', alignItems: 'center', justifyContent: 'space-between', flex: 'none' }}>
+                    <p style={{ margin: 0, fontSize: 14, fontWeight: 700, color: SEED.color.gray700 }}>{label}</p>
+                    <button type="button" onClick={onClose} className="dm-icon-btn" aria-label="閉じる">
+                        <SIcon d={SI.close} size={20} width={1.8} />
+                    </button>
+                </div>
                 {children}
             </div>
         </div>
@@ -62,8 +95,8 @@ interface Guide {
     bio?: string;
     phone?: string;
     kakaoId?: string;
-    languages?: any;
-    specialties?: any;
+    languages?: unknown;
+    specialties?: unknown;
     experienceYears?: number;
 }
 
@@ -80,68 +113,56 @@ export const GuideDetailModal: React.FC<GuideDetailModalProps> = ({ guide, open,
     const intro = guide.introduction || guide.bio || '';
 
     return (
-        <ModalShell open={open} onClose={onClose}>
-            {/* Header */}
-            <div className="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between flex-shrink-0">
-                <p className="text-xs font-bold tracking-widest uppercase text-slate-400">担当ガイド</p>
-                <button onClick={onClose} className="w-9 h-9 flex items-center justify-center rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500" aria-label="close">
-                    <span className="material-symbols-outlined">close</span>
-                </button>
-            </div>
-
-            {/* Body */}
-            <div className="flex-1 overflow-y-auto p-5">
-                <div className="flex flex-col items-center text-center mb-5">
+        <ModalShell open={open} onClose={onClose} label="担当ガイド">
+            <div style={{ flex: 1, overflowY: 'auto', padding: 20 }}>
+                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', marginBottom: 20 }}>
                     {guide.image ? (
-                        <img src={guide.image} alt={guide.name} className="w-28 h-28 rounded-full object-cover ring-4 ring-white mb-3" loading="lazy" decoding="async" />
+                        <img src={guide.image} alt={guide.name} loading="lazy" decoding="async" style={{ width: 112, height: 112, borderRadius: 9999, objectFit: 'cover', marginBottom: 12, background: SEED.color.gray100 }} />
                     ) : (
-                        <div className="w-28 h-28 rounded-full flex items-center justify-center text-3xl font-bold mb-3"
-                            style={{ background: 'var(--seed-semantic-color-primary)', color: 'var(--seed-semantic-color-on-primary)' }}>
+                        <div style={{ width: 112, height: 112, borderRadius: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 30, fontWeight: 700, marginBottom: 12, background: SEED.color.primary, color: SEED.color.onPrimary }}>
                             {guide.name?.[0] || '?'}
                         </div>
                     )}
-                    <h2 className="text-xl font-bold text-slate-900 dark:text-white">{guide.name}</h2>
+                    <h2 style={{ margin: 0, fontSize: 20, fontWeight: 700, color: SEED.color.gray900 }}>{guide.name}</h2>
                     {guide.experienceYears != null && guide.experienceYears > 0 && (
-                        <p className="text-xs text-slate-500 mt-1 inline-flex items-center gap-1">
-                            <span className="material-symbols-outlined text-sm text-amber-500">workspace_premium</span>
+                        <p style={{ margin: '6px 0 0', display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 13, color: SEED.color.gray600 }}>
+                            <SIcon d={SI.award} size={15} width={1.8} style={{ color: SEED.color.mint700 }} />
                             ガイド経験 {guide.experienceYears}年
                         </p>
                     )}
                 </div>
 
                 {(languages.length > 0 || specialties.length > 0) && (
-                    <div className="flex flex-wrap gap-1.5 justify-center mb-5">
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, justifyContent: 'center', marginBottom: 20 }}>
                         {languages.map((l, i) => (
-                            <span key={`l-${i}`} className="text-xs font-bold px-2.5 py-1 rounded-full bg-[color:var(--seed-scale-color-carrot-100)] text-[color:var(--seed-scale-color-carrot-700)]">{l}</span>
+                            <span key={`l-${i}`} style={{ ...CHIP, background: SEED.color.mint50, color: SEED.color.mint700 }}>{l}</span>
                         ))}
                         {specialties.map((s, i) => (
-                            <span key={`s-${i}`} className="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">{s}</span>
+                            <span key={`s-${i}`} style={{ ...CHIP, background: SEED.color.gray100, color: SEED.color.gray700 }}>{s}</span>
                         ))}
                     </div>
                 )}
 
                 {intro && (
-                    <div className="bg-slate-50 dark:bg-slate-800/50 rounded-lg p-4 mb-5">
-                        <p className="text-[10px] font-bold tracking-widest uppercase text-slate-400 mb-2">ご紹介</p>
-                        <p className="text-sm text-slate-700 dark:text-slate-200 leading-relaxed whitespace-pre-wrap">{intro}</p>
+                    <div style={{ background: SEED.color.gray50, borderRadius: SEED.radius.medium, padding: 16 }}>
+                        <p style={LABEL}>ご紹介</p>
+                        <p style={BODY_TEXT}>{intro}</p>
                     </div>
                 )}
             </div>
 
-            {/* Actions */}
             {(guide.phone || guide.kakaoId) && (
-                <div className="px-5 py-4 border-t border-slate-100 dark:border-slate-800 flex gap-2 flex-shrink-0">
+                <div style={{ padding: '14px 20px', borderTop: `1px solid ${SEED.color.gray200}`, display: 'flex', gap: 8, flex: 'none' }}>
                     {guide.phone && (
-                        <a href={`tel:${guide.phone}`} className="flex-1 inline-flex items-center justify-center gap-1.5 py-3 bg-[color:var(--seed-semantic-color-primary)] hover:bg-[color:var(--seed-semantic-color-primary-hover)] text-[color:var(--seed-semantic-color-on-primary)] rounded-lg text-sm font-bold transition-colors">
-                            <span className="material-symbols-outlined text-base">call</span>
+                        <BoxButtonLink href={`tel:${guide.phone}`} size="large" style={{ flex: 1 }} prefix={<SIcon d={SI.phone} size={18} width={1.8} />}>
                             電話する
-                        </a>
+                        </BoxButtonLink>
                     )}
                     {guide.kakaoId && (
-                        <button className="flex-1 inline-flex items-center justify-center gap-1.5 py-3 bg-yellow-400 hover:bg-yellow-500 text-yellow-900 rounded-lg text-sm font-bold transition-colors">
-                            <span className="material-symbols-outlined text-base">chat</span>
+                        <span style={{ flex: 1, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6, height: 52, borderRadius: SEED.radius.medium, background: SEED.color.gray100, color: SEED.color.gray900, fontSize: 14, fontWeight: 700 }}>
+                            <SIcon d={SI.chat} size={18} width={1.8} />
                             {guide.kakaoId}
-                        </button>
+                        </span>
                     )}
                 </div>
             )}
@@ -155,9 +176,9 @@ interface Accommodation {
     name?: string;
     type?: string;
     location?: string;
-    images?: any;
+    images?: unknown;
     description?: string;
-    facilities?: any;
+    facilities?: unknown;
     rating?: number;
 }
 
@@ -167,6 +188,12 @@ interface AccommodationDetailModalProps {
     open: boolean;
     onClose: () => void;
 }
+
+const ROUND_BTN: CSSProperties = {
+    position: 'absolute', top: '50%', transform: 'translateY(-50%)', width: 36, height: 36, border: 'none', borderRadius: 9999,
+    background: 'rgba(255,255,255,0.9)', color: SEED.color.gray900, display: 'flex', alignItems: 'center', justifyContent: 'center',
+    cursor: 'pointer', padding: 0, boxShadow: '0 2px 8px rgba(0,0,0,0.18)',
+};
 
 export const AccommodationDetailModal: React.FC<AccommodationDetailModalProps> = ({ accommodation, day, open, onClose }) => {
     const [imageIdx, setImageIdx] = useState(0);
@@ -182,96 +209,67 @@ export const AccommodationDetailModal: React.FC<AccommodationDetailModalProps> =
         ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(accommodation.location)}`
         : null;
 
-    const next = () => setImageIdx(i => (i + 1) % Math.max(images.length, 1));
-    const prev = () => setImageIdx(i => (i - 1 + Math.max(images.length, 1)) % Math.max(images.length, 1));
+    const count = Math.max(images.length, 1);
+    const next = () => setImageIdx(i => (i + 1) % count);
+    const prev = () => setImageIdx(i => (i - 1 + count) % count);
 
     return (
-        <ModalShell open={open} onClose={onClose}>
-            {/* Header */}
-            <div className="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between flex-shrink-0">
-                <p className="text-xs font-bold tracking-widest uppercase text-slate-400">
-                    {day ? `${day}日目の宿泊` : '宿泊先'}
-                </p>
-                <button onClick={onClose} className="w-9 h-9 flex items-center justify-center rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500" aria-label="close">
-                    <span className="material-symbols-outlined">close</span>
-                </button>
-            </div>
-
-            {/* Body */}
-            <div className="flex-1 overflow-y-auto">
-                {/* Image carousel */}
+        <ModalShell open={open} onClose={onClose} label={day ? `${day}日目の宿泊` : '宿泊先'}>
+            <div style={{ flex: 1, overflowY: 'auto' }}>
                 {images.length > 0 ? (
-                    <div className="relative aspect-video bg-slate-100 dark:bg-slate-800">
-                        <img src={images[imageIdx]} alt={accommodation.name} className="w-full h-full object-cover" loading="lazy" decoding="async" />
+                    <div style={{ position: 'relative', aspectRatio: '16 / 9', background: SEED.color.gray100 }}>
+                        <img src={images[imageIdx]} alt={accommodation.name} loading="lazy" decoding="async" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
                         {images.length > 1 && (
                             <>
-                                <button onClick={prev} className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 bg-white/80 hover:bg-white rounded-full flex items-center justify-center shadow-md text-slate-700">
-                                    <span className="material-symbols-outlined">chevron_left</span>
+                                <button type="button" onClick={prev} aria-label="前の写真" style={{ ...ROUND_BTN, left: 12 }}>
+                                    <SIcon d={SI.chevronLeft} size={18} width={2} />
                                 </button>
-                                <button onClick={next} className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 bg-white/80 hover:bg-white rounded-full flex items-center justify-center shadow-md text-slate-700">
-                                    <span className="material-symbols-outlined">chevron_right</span>
+                                <button type="button" onClick={next} aria-label="次の写真" style={{ ...ROUND_BTN, right: 12 }}>
+                                    <SIcon d={SI.chevronRight} size={18} width={2} />
                                 </button>
-                                <div className="absolute bottom-3 right-3 bg-slate-900/70 text-white text-xs font-mono px-2 py-1 rounded-full">
+                                <span style={{ position: 'absolute', right: 12, bottom: 12, padding: '3px 9px', borderRadius: 9999, background: 'rgba(0,0,0,0.6)', color: SEED.color.gray00, fontSize: 12, fontWeight: 700 }}>
                                     {imageIdx + 1} / {images.length}
-                                </div>
-                                <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1">
-                                    {images.map((_, i) => (
-                                        <button
-                                            key={i}
-                                            onClick={() => setImageIdx(i)}
-                                            className={`w-1.5 h-1.5 rounded-full transition-all ${i === imageIdx ? 'bg-white w-4' : 'bg-white/50'}`}
-                                            aria-label={`Image ${i + 1}`}
-                                        />
-                                    ))}
-                                </div>
+                                </span>
                             </>
                         )}
                     </div>
                 ) : (
-                    <div className="aspect-video bg-slate-100 dark:bg-slate-800 flex items-center justify-center">
-                        <span className="material-symbols-outlined text-5xl text-slate-300">hotel</span>
+                    <div style={{ aspectRatio: '16 / 9', background: SEED.color.gray100, color: SEED.color.gray400, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                        <SIcon d={SI.bed} size={44} width={1.4} />
                     </div>
                 )}
 
-                <div className="p-5">
-                    {/* Name + type */}
-                    <div className="flex items-start justify-between gap-3 mb-3">
-                        <div className="min-w-0">
-                            <h2 className="text-lg font-bold text-slate-900 dark:text-white">{accommodation.name}</h2>
+                <div style={{ padding: 20 }}>
+                    <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12, marginBottom: 12 }}>
+                        <div style={{ minWidth: 0 }}>
+                            <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: SEED.color.gray900 }}>{accommodation.name}</h2>
                             {accommodation.type && (
-                                <span className="inline-block mt-1 text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full bg-[color:var(--seed-scale-color-carrot-100)] text-[color:var(--seed-scale-color-carrot-700)]">{accommodation.type}</span>
+                                <span style={{ ...CHIP, marginTop: 6, padding: '2px 8px', fontSize: 11, background: SEED.color.mint50, color: SEED.color.mint700 }}>{accommodation.type}</span>
                             )}
                         </div>
                         {accommodation.rating != null && accommodation.rating > 0 && (
-                            <div className="inline-flex items-center gap-0.5 text-amber-500 flex-shrink-0">
-                                <span className="material-symbols-outlined text-base">star</span>
-                                <span className="text-sm font-bold">{accommodation.rating.toFixed(1)}</span>
-                            </div>
+                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3, flex: 'none', fontSize: 14, fontWeight: 700, color: SEED.color.gray900 }}>
+                                <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" style={{ fill: SEED.color.warning }}><path d={SI.star} /></svg>
+                                {accommodation.rating.toFixed(1)}
+                            </span>
                         )}
                     </div>
 
-                    {/* Location */}
-                    {accommodation.location && (
-                        <a
-                            href={mapsUrl || '#'}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="flex items-start gap-2 mb-4 text-xs text-slate-600 dark:text-slate-300 leading-relaxed hover:text-[color:var(--seed-scale-color-carrot-700)]"
-                        >
-                            <span className="material-symbols-outlined text-base text-slate-400 mt-0.5 flex-shrink-0">location_on</span>
-                            <span className="flex-1">{accommodation.location}</span>
-                            <span className="material-symbols-outlined text-sm text-slate-400">open_in_new</span>
+                    {accommodation.location && mapsUrl && (
+                        <a href={mapsUrl} target="_blank" rel="noopener noreferrer" className="dm-map" style={{ display: 'flex', alignItems: 'flex-start', gap: 6, marginBottom: 16, fontSize: 13, lineHeight: 1.6, color: SEED.color.gray600, textDecoration: 'none' }}>
+                            <SIcon d={SI.mapPin} size={16} width={1.8} style={{ marginTop: 2, color: SEED.color.gray500 }} />
+                            <span style={{ flex: 1 }}>{accommodation.location}</span>
+                            <SIcon d={SI.external} size={14} width={1.8} style={{ marginTop: 3, color: SEED.color.gray500 }} />
                         </a>
                     )}
 
-                    {/* Facilities */}
                     {facilities.length > 0 && (
-                        <div className="mb-4">
-                            <p className="text-[10px] font-bold tracking-widest uppercase text-slate-400 mb-2">設備</p>
-                            <div className="flex flex-wrap gap-1.5">
+                        <div style={{ marginBottom: 16 }}>
+                            <p style={LABEL}>設備</p>
+                            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
                                 {facilities.map((f, i) => (
-                                    <span key={i} className="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
-                                        <span className="material-symbols-outlined text-sm" style={{ color: 'var(--seed-scale-color-carrot-700)' }}>check</span>
+                                    <span key={i} style={{ ...CHIP, background: SEED.color.gray100, color: SEED.color.gray700 }}>
+                                        <SIcon d={SI.check} size={13} width={2.2} style={{ color: SEED.color.mint700 }} />
                                         {f}
                                     </span>
                                 ))}
@@ -279,11 +277,10 @@ export const AccommodationDetailModal: React.FC<AccommodationDetailModalProps> =
                         </div>
                     )}
 
-                    {/* Description */}
                     {accommodation.description && (
                         <div>
-                            <p className="text-[10px] font-bold tracking-widest uppercase text-slate-400 mb-2">ご案内</p>
-                            <p className="text-sm text-slate-700 dark:text-slate-200 leading-relaxed whitespace-pre-wrap">{accommodation.description}</p>
+                            <p style={LABEL}>ご案内</p>
+                            <p style={BODY_TEXT}>{accommodation.description}</p>
                         </div>
                     )}
                 </div>

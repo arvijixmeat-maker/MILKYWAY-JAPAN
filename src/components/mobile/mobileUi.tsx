@@ -61,11 +61,11 @@ export function TypeBadge({ type, style }: { type: 'full' | 'value' | null | und
 export function TravellerAvatar({ size = 96 }: { size?: number }) {
     return (
         <svg width={size} height={size} viewBox="0 0 96 96" aria-hidden="true">
-            <circle cx="48" cy="48" r="48" fill="#D1F6EA" />
+            <circle cx="48" cy="48" r="48" style={{ fill: SEED.color.mint100 }} />
             <circle cx="78" cy="22" r="10" fill="#FFFFFF" opacity="0.7" />
-            <path d="M14 96c2-18 16-28 34-28s32 10 34 28z" fill="#1C8571" />
-            <path d="M48 68l-16 4c4 4 10 7 16 8z" fill="#27AB8F" />
-            <path d="M48 68c6 0 12 1 17 4L44 96h-7z" fill="#27AB8F" />
+            <path d="M14 96c2-18 16-28 34-28s32 10 34 28z" style={{ fill: SEED.color.mint700 }} />
+            <path d="M48 68l-16 4c4 4 10 7 16 8z" style={{ fill: SEED.color.mint500 }} />
+            <path d="M48 68c6 0 12 1 17 4L44 96h-7z" style={{ fill: SEED.color.mint500 }} />
             <path d="M65 72L44 96" stroke="#F2B544" strokeWidth="3.5" fill="none" strokeLinecap="round" />
             <path d="M36 68c3 3 7 4 12 4s9-1 12-4" stroke="#F2B544" strokeWidth="3.5" fill="none" strokeLinecap="round" />
             <circle cx="55" cy="84" r="2" fill="#F2B544" />

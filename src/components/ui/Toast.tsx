@@ -1,4 +1,7 @@
 import React, { createContext, useContext, useState, useCallback, type ReactNode } from 'react';
+import { SI } from '../common-shell/seed';
+import { SIcon } from '../common-shell/ShellIcons';
+import { AlertDialog, SEED } from '../../design-system';
 
 // Toast Types
 interface Toast {
@@ -30,91 +33,42 @@ export const useToast = () => {
     return context;
 };
 
-// Toast Component
+// Seed snackbar: one dark bar, the type shows only in the icon colour.
+const ICONS: Record<Toast['type'], { d: string; color: string }> = {
+    success: { d: SI.checkCircle, color: 'var(--seed-scale-color-carrot-300)' },
+    error: { d: SI.alertCircle, color: 'var(--seed-scale-color-red-300)' },
+    warning: { d: SI.alertTriangle, color: 'var(--seed-scale-color-yellow-400)' },
+    info: { d: SI.info, color: SEED.color.gray00 },
+};
+
+const TOAST_CSS = `
+@keyframes mw-toast-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+.mw-toast-close { width: 28px; height: 28px; margin-left: auto; border: none; border-radius: 9999px; background: transparent;
+  color: inherit; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; flex: none; }
+@media (hover: hover) { .mw-toast-close:hover { background: rgba(255,255,255,0.18); } }
+`;
+
 const ToastItem: React.FC<{ toast: Toast; onClose: () => void }> = ({ toast, onClose }) => {
-    const icons = {
-        success: 'check_circle',
-        error: 'error',
-        warning: 'warning',
-        info: 'info'
-    };
-
-    // Seed snackbar: one dark bar, the type shows only in the icon colour.
-    // Colours as Seed variables, set inline on the icon.
-    const iconColors = {
-        success: 'var(--seed-scale-color-carrot-300)',
-        error: 'var(--seed-scale-color-red-300)',
-        warning: 'var(--seed-scale-color-yellow-400)',
-        info: '#FFFFFF'
-    };
-
     React.useEffect(() => {
         const timer = setTimeout(onClose, toast.duration || 3000);
         return () => clearTimeout(timer);
     }, [toast.duration, onClose]);
 
+    const icon = ICONS[toast.type];
     return (
-        <div className={`flex items-center gap-3 px-4 py-3 bg-[color:var(--seed-scale-color-gray-900)] text-white rounded-lg shadow-lg animate-in slide-in-from-top-2 fade-in duration-300`}>
-            <span className="material-symbols-outlined" style={{ color: iconColors[toast.type] }}>{icons[toast.type]}</span>
-            <p className="text-sm">{toast.message}</p>
-            <button onClick={onClose} className="ml-auto p-1 hover:bg-white/20 rounded-lg transition-colors">
-                <span className="material-symbols-outlined text-[18px]">close</span>
+        <div
+            role={toast.type === 'error' ? 'alert' : 'status'}
+            style={{
+                display: 'flex', alignItems: 'center', gap: 10, minWidth: 240, maxWidth: 'min(420px, calc(100vw - 32px))',
+                padding: '10px 10px 10px 14px', borderRadius: SEED.radius.medium, background: SEED.color.gray900, color: SEED.color.gray00,
+                fontFamily: SEED.font, boxShadow: '0 8px 24px rgba(0,0,0,0.2)', animation: 'mw-toast-in .25s ease-out',
+            }}
+        >
+            <SIcon d={icon.d} size={20} width={1.8} style={{ color: icon.color, flex: 'none' }} />
+            <p style={{ margin: 0, fontSize: 14, lineHeight: 1.5 }}>{toast.message}</p>
+            <button type="button" onClick={onClose} className="mw-toast-close" aria-label="閉じる">
+                <SIcon d={SI.close} size={16} width={1.8} />
             </button>
-        </div>
-    );
-};
-
-// Confirm Modal Component
-const ConfirmModal: React.FC<{
-    options: ConfirmOptions;
-    onConfirm: () => void;
-    onCancel: () => void;
-}> = ({ options, onConfirm, onCancel }) => {
-    const typeStyles = {
-        danger: {
-            icon: 'warning',
-            iconBg: 'bg-red-100 text-red-600',
-            confirmBtn: 'bg-red-500 hover:bg-red-600 text-white'
-        },
-        warning: {
-            icon: 'help',
-            iconBg: 'bg-amber-100 text-amber-600',
-            confirmBtn: 'bg-amber-500 hover:bg-amber-600 text-white'
-        },
-        info: {
-            icon: 'info',
-            iconBg: 'bg-[color:var(--seed-scale-color-carrot-100)] text-[color:var(--seed-scale-color-carrot-700)]',
-            confirmBtn: 'bg-[color:var(--seed-semantic-color-primary)] hover:bg-[color:var(--seed-semantic-color-primary-hover)] text-[color:var(--seed-semantic-color-on-primary)]'
-        }
-    };
-
-    const style = typeStyles[options.type || 'info'];
-
-    return (
-        <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in duration-200">
-            <div className="bg-white dark:bg-slate-800 rounded-lg shadow-2xl w-full max-w-sm overflow-hidden animate-in zoom-in-95 duration-200">
-                <div className="p-6 text-center">
-                    <div className={`w-16 h-16 mx-auto mb-4 rounded-full ${style.iconBg} flex items-center justify-center`}>
-                        <span className="material-symbols-outlined text-3xl">{style.icon}</span>
-                    </div>
-                    <h3 className="text-lg font-bold text-slate-800 dark:text-white mb-2">{options.title}</h3>
-                    <p className="text-sm text-slate-500 dark:text-slate-400 whitespace-pre-line">{options.message}</p>
-                </div>
-                <div className="flex border-t border-slate-100 dark:border-slate-700">
-                    <button
-                        onClick={onCancel}
-                        className="flex-1 py-4 text-slate-500 dark:text-slate-400 font-bold hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors"
-                    >
-                        {options.cancelText || 'キャンセル'}
-                    </button>
-                    <button
-                        onClick={onConfirm}
-                        className={`flex-1 py-4 font-bold transition-colors ${style.confirmBtn}`}
-                    >
-                        {options.confirmText || '確認'}
-                    </button>
-                </div>
-            </div>
         </div>
     );
 };
@@ -128,7 +82,7 @@ export const ToastProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     } | null>(null);
 
     const showToast = useCallback((type: Toast['type'], message: string, duration = 3000) => {
-        const id = Math.random().toString(36).substr(2, 9);
+        const id = Math.random().toString(36).slice(2, 11);
         setToasts(prev => [...prev, { id, type, message, duration }]);
     }, []);
 
@@ -152,27 +106,33 @@ export const ToastProvider: React.FC<{ children: ReactNode }> = ({ children }) =
         setConfirmState(null);
     };
 
+    const opts = confirmState?.options;
+
     return (
         <ToastContext.Provider value={{ showToast, showConfirm }}>
             {children}
 
             {/* Toast Container */}
-            <div className="fixed top-4 right-4 z-[300] flex flex-col gap-2 pointer-events-none">
+            <style>{TOAST_CSS}</style>
+            <div style={{ position: 'fixed', top: 16, right: 16, zIndex: 300, display: 'flex', flexDirection: 'column', gap: 8, pointerEvents: 'none' }}>
                 {toasts.map(toast => (
-                    <div key={toast.id} className="pointer-events-auto">
+                    <div key={toast.id} style={{ pointerEvents: 'auto' }}>
                         <ToastItem toast={toast} onClose={() => removeToast(toast.id)} />
                     </div>
                 ))}
             </div>
 
-            {/* Confirm Modal */}
-            {confirmState && (
-                <ConfirmModal
-                    options={confirmState.options}
-                    onConfirm={handleConfirm}
-                    onCancel={handleCancel}
-                />
-            )}
+            {/* Confirm dialog (Seed AlertDialog) */}
+            <AlertDialog
+                open={!!opts}
+                title={opts?.title}
+                description={opts?.message ? <span style={{ whiteSpace: 'pre-line' }}>{opts.message}</span> : undefined}
+                primaryLabel={opts?.confirmText || '確認'}
+                onPrimaryAction={handleConfirm}
+                secondaryLabel={opts?.cancelText || 'キャンセル'}
+                onSecondaryAction={handleCancel}
+                primaryVariant={opts?.type === 'danger' ? 'danger' : 'primary'}
+            />
         </ToastContext.Provider>
     );
 };

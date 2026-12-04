@@ -1,4 +1,6 @@
 import React from 'react';
+import { SI } from '../common-shell/seed';
+import { SEED } from '../../design-system';
 
 interface ReviewStarsProps {
     rating: number;
@@ -6,32 +8,16 @@ interface ReviewStarsProps {
     className?: string;
 }
 
-// Yellow #facc15 (design system token --star). Uses inline style for color so the
-// component works regardless of which Tailwind utilities make it into the build.
-const FILL_COLOR = '#facc15';
-const EMPTY_COLOR = '#e5e7eb'; // gray-200
-
+// Seed: filled stars in the amber warning colour, empty ones gray200 (inline SVG, no icon font).
 export const ReviewStars: React.FC<ReviewStarsProps> = ({ rating, size = 16, className = '' }) => {
     const filled = Math.round(rating);
     return (
-        <div className={`flex gap-0.5 ${className}`} aria-label={`${rating}/5`}>
-            {[...Array(5)].map((_, i) => {
-                const on = i < filled;
-                return (
-                    <span
-                        key={i}
-                        className="material-symbols-outlined"
-                        style={{
-                            fontSize: `${size}px`,
-                            color: on ? FILL_COLOR : EMPTY_COLOR,
-                            fontVariationSettings: on ? "'FILL' 1" : "'FILL' 0",
-                        }}
-                        aria-hidden="true"
-                    >
-                        star
-                    </span>
-                );
-            })}
+        <div className={className} style={{ display: 'flex', gap: 2 }} role="img" aria-label={`${rating}/5`}>
+            {[...Array(5)].map((_, i) => (
+                <svg key={i} width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" style={{ flex: 'none', fill: i < filled ? SEED.color.warning : SEED.color.gray200 }}>
+                    <path d={SI.star} />
+                </svg>
+            ))}
         </div>
     );
 };
