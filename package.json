@@ -5,8 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "node scripts/check-icon-subset.mjs && vite build",
+    "build": "node scripts/check-icon-subset.mjs && node scripts/check-app-routes.mjs && vite build",
     "check:icons": "node scripts/check-icon-subset.mjs",
+    "check:routes": "node scripts/check-app-routes.mjs",
     "lint": "eslint .",
     "preview": "vite preview"
   },

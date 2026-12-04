@@ -1,9 +1,7 @@
-import { drizzle } from 'drizzle-orm/d1';
-import { products } from '../src/db/schema/products';
-
-import { eq } from 'drizzle-orm';
 import { SEO_CONSTANTS } from '../src/constants/seo';
 import { BLOG_ID_PREFIX, seedBlogPostsOnce } from './lib/blogSeed';
+import { isAppRoute, oldSiteRedirect } from './lib/siteRoutes';
+import { categoryBody, matchesCategory, notFoundBody, productBody, type ProductRow } from './lib/preRender';
 
 interface Env {
     DB: D1Database;
@@ -95,12 +93,22 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
     const url = new URL(context.request.url);
     const path = url.pathname;
 
+    // www.mongolryokou.com served the same site as a second copy (Google counted the pages as
+    // duplicates) — send it to the main host. Preview hosts (*.pages.dev) are left alone.
+    if (url.hostname === `www.${new URL(SEO_CONSTANTS.SITE_URL).hostname}`) {
+        return Response.redirect(`${SEO_CONSTANTS.SITE_URL}${path}${url.search}`, 301);
+    }
+
     // Legacy Redirects
     if (path.startsWith('/shop_view') || url.searchParams.has('idx')) {
         return Response.redirect(`${SEO_CONSTANTS.SITE_URL}/products`, 301);
     }
     if (LEGACY_REDIRECTS[path]) {
         return Response.redirect(`${SEO_CONSTANTS.SITE_URL}${LEGACY_REDIRECTS[path]}`, 301);
+    }
+    const oldPage = oldSiteRedirect(path);
+    if (oldPage) {
+        return Response.redirect(`${SEO_CONSTANTS.SITE_URL}${oldPage}`, 301);
     }
 
     // 1. Get the original response from the asset (usually index.html for unknown routes in an SPA)
@@ -125,6 +133,11 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
     // client-side — schema.org allows multiple valid JSON-LD scripts on one page.
     const extraJsonLd: string[] = [];
 
+    // Page-specific text for the visually hidden `.pre-render-seo` block in index.html. React
+    // replaces it on mount; crawlers reading the first HTML otherwise saw the same home-page
+    // text on every URL (most tour pages were "crawled – currently not indexed").
+    let preRenderHtml: string | null = null;
+
     // Check static routes first
     const normalizedPath = path.replace(/\/$/, '') || '/';
     if (STATIC_PAGE_META[normalizedPath]) {
@@ -132,24 +145,28 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
         pageDescription = STATIC_PAGE_META[normalizedPath].description;
     }
 
-    try {
-        const db = drizzle(context.env.DB);
+    // Paths the app has no screen for answer 404 (they used to be 200 copies of the home page).
+    // Files (anything with an extension, e.g. the Search Console verification .html) are real assets.
+    let notFound = !normalizedPath.includes('.') && !isAppRoute(normalizedPath);
 
+    try {
         // --- Logic for Products ---
         const productMatch = path.match(/^\/products\/([^/]+)$/);
+        const categoryMatch = path.match(/^\/category\/([^/]+)$/);
         if (productMatch) {
-            const productId = productMatch[1];
-            const productArr = await db.select().from(products).where(eq(products.id, productId)).limit(1);
-            if (productArr.length > 0) {
-                const product = productArr[0];
+            const productId = decodeURIComponent(productMatch[1]);
+            const product = await context.env.DB.prepare('SELECT * FROM products WHERE id = ? LIMIT 1').bind(productId).first<ProductRow>();
+            if (!product) notFound = true;
+            if (product) {
                 pageTitle = `${product.name} | Milkyway Japan`;
                 pageDescription = product.description || SEO_CONSTANTS.DESCRIPTION;
+                preRenderHtml = productBody(product);
 
                 // Parse images if stored as stringified JSON
                 let images: string[] = [];
                 try {
-                    images = typeof product.mainImages === 'string' ? JSON.parse(product.mainImages) : (product.mainImages || []);
-                } catch (e) { }
+                    images = typeof product.main_images === 'string' ? JSON.parse(product.main_images) : (product.main_images || []);
+                } catch { /* not JSON — no images */ }
                 const absoluteImages = (Array.isArray(images) ? images : [])
                     .filter((img: string) => img && !img.startsWith('data:'))
                     .map((img: string) => getAbsoluteImageUrl(img));
@@ -163,7 +180,7 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
                 const priceValidUntil = new Date(new Date().setFullYear(new Date().getFullYear() + 1))
                     .toISOString().split('T')[0];
 
-                const productLd: any = {
+                const productLd: Record<string, unknown> = {
                     '@context': 'https://schema.org/',
                     '@type': ['Product', 'TouristTrip'],
                     name: product.name,
@@ -224,6 +241,64 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
                 extraJsonLd.push(JSON.stringify(breadcrumbLd));
             }
         }
+        // --- Logic for Category landing pages ---
+        // (They used to keep the home page's title and description in the first HTML.)
+        else if (categoryMatch) {
+            const slug = decodeURIComponent(categoryMatch[1]);
+            const category = await context.env.DB.prepare('SELECT * FROM categories WHERE id = ? LIMIT 1').bind(slug).first<Record<string, unknown>>();
+            if (!category) notFound = true;
+            if (category) {
+                const name = String(category.name || '');
+                const str = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : '');
+                pageTitle = `${name} | Milkyway Japan`;
+                pageDescription = str(category.landing_hero_subtitle) || str(category.description) || `${name}のモンゴルツアーをご案内します。`;
+
+                let heroImages: string[] = [];
+                try {
+                    const raw = category.landing_hero_images;
+                    const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
+                    if (Array.isArray(parsed)) heroImages = parsed.filter((s): s is string => typeof s === 'string' && !!s && !s.startsWith('data:'));
+                } catch { /* no slider images */ }
+                const hero = heroImages[0] || str(category.landing_hero_image) || str(category.image);
+                if (hero && !hero.startsWith('data:')) pageImage = getAbsoluteImageUrl(hero);
+
+                // Same matching as the category page (src/pages/CategoryPage.tsx).
+                const { results } = await context.env.DB.prepare(
+                    "SELECT id, name, category, tags, duration, price, status FROM products WHERE status = 'active' ORDER BY sort_order ASC"
+                ).all<ProductRow>();
+                const tours = (results || []).filter((p) => matchesCategory(p, slug, name));
+                preRenderHtml = categoryBody({
+                    name,
+                    title: str(category.landing_hero_title) || name,
+                    lead: pageDescription,
+                    gridTitle: str(category.landing_product_grid_title) || `${name}のツアー`,
+                    tours,
+                });
+
+                extraJsonLd.push(JSON.stringify({
+                    '@context': 'https://schema.org',
+                    '@type': 'BreadcrumbList',
+                    itemListElement: [
+                        { '@type': 'ListItem', position: 1, name: 'ホーム', item: `${SEO_CONSTANTS.SITE_URL}/` },
+                        { '@type': 'ListItem', position: 2, name: 'ツアー商品', item: `${SEO_CONSTANTS.SITE_URL}/products` },
+                        { '@type': 'ListItem', position: 3, name, item: canonicalUrl },
+                    ],
+                }));
+                if (tours.length > 0) {
+                    extraJsonLd.push(JSON.stringify({
+                        '@context': 'https://schema.org',
+                        '@type': 'ItemList',
+                        name: `${name}のツアー商品`,
+                        itemListElement: tours.slice(0, 20).map((p, i) => ({
+                            '@type': 'ListItem',
+                            position: i + 1,
+                            url: `${SEO_CONSTANTS.SITE_URL}/products/${p.id}`,
+                            name: p.name,
+                        })),
+                    }));
+                }
+            }
+        }
         // --- Logic for Travel Guides (Magazines) ---
         else {
             const guideMatch = path.match(/^\/travel-guide\/([^/]+)$/);
@@ -234,6 +309,7 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
                     if (guideId.startsWith(BLOG_ID_PREFIX)) await seedBlogPostsOnce(context.env.DB);
                     // Fetch magazine using raw D1 prepare as Drizzle schema limits import
                     const guide = await context.env.DB.prepare("SELECT * FROM magazines WHERE id = ?").bind(guideId).first();
+                    if (!guide) notFound = true;
                     if (guide) {
                         pageTitle = `${guide.title} | Milkyway Japan Travel Guide`;
                         pageDescription = (guide.subtitle || guide.description || SEO_CONSTANTS.DESCRIPTION) as string;
@@ -298,7 +374,19 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
     //    so we must replace — not append — the tags already in index.html.
     const escape = (s: string) => s.replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-    return new HTMLRewriter()
+    // Only the app shell (index.html served for an unknown path) is a 404 — not a real HTML file
+    // Pages serves without its extension (e.g. the Search Console verification file).
+    if (notFound && !(await response.clone().text()).includes('<div id="root">')) notFound = false;
+
+    if (notFound) {
+        pageTitle = 'ページが見つかりません | Milkyway Japan';
+        pageDescription = 'お探しのページは見つかりませんでした。移動または削除された可能性があります。';
+        pageImage = getAbsoluteImageUrl(SEO_CONSTANTS.OG_IMAGE);
+        preRenderHtml = notFoundBody();
+        extraJsonLd.length = 0;
+    }
+
+    const rewritten = new HTMLRewriter()
         .on('title', {
             element(el) { el.setInnerContent(pageTitle); }
         })
@@ -306,7 +394,13 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
             element(el) { el.setAttribute('content', pageDescription); }
         })
         .on('link[rel="canonical"]', {
-            element(el) { el.setAttribute('href', canonicalUrl); }
+            element(el) {
+                if (notFound) el.remove();
+                else el.setAttribute('href', canonicalUrl);
+            }
+        })
+        .on('div.pre-render-seo', {
+            element(el) { if (preRenderHtml) el.setInnerContent(preRenderHtml, { html: true }); }
         })
         // Open Graph — replace existing tags in index.html
         .on('meta[property="og:title"]', {
@@ -335,6 +429,7 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
         // Escape `</script>` inside payloads (JSON.stringify leaves forward slashes raw).
         .on('head', {
             element(el) {
+                if (notFound) el.append('<meta name="robots" content="noindex">', { html: true });
                 for (const ld of extraJsonLd) {
                     const safe = ld.replace(/<\/script>/gi, '<\\/script>');
                     el.append(`<script type="application/ld+json">${safe}</script>`, { html: true });
@@ -342,5 +437,10 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
             }
         })
         .transform(response);
+
+    if (!notFound) return rewritten;
+    const headers = new Headers(rewritten.headers);
+    headers.set('Cache-Control', 'no-cache');
+    return new Response(rewritten.body, { status: 404, headers });
 };
 
