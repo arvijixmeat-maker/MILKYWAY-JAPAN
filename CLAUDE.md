@@ -79,6 +79,14 @@
 - 고정 URL 13개(2026-10-12에 `/promotions`·`/booking-flow`·`/contact` 추가) + 상품·카테고리·기획전 상세·매거진
 - xmlns:image 네임스페이스 선언됨
 
+### 5.4 페이지 함수(`functions/[[path]].ts`) — 첫 HTML · 주소 정리 (2026-12-04)
+
+GSC 진단(색인 28 / 미색인 39 — www 중복, 옛 사이트 주소가 홈 복사본 200, 상품 7개 「크롤링됨 – 색인 안 됨」)에 따라 추가:
+- `www.mongolryokou.com` → `https://mongolryokou.com` 301 (미리보기 `*.pages.dev` 는 그대로).
+- 옛 사이트 주소 301: `/中央モンゴル/…` → `/category/central-mongolia`, `/ゴビ砂漠/…` → `/category/gobi-desert`, `/旅行のレビュー` → `/reviews`, `/home` → `/` (`functions/lib/siteRoutes.ts` 의 `OLD_SITE_REDIRECTS`).
+- 앱에 화면이 없는 주소, DB 에 없는 상품 · 카테고리 · 가이드 글 = **HTTP 404 + noindex**(화면은 `pages/NotFound` 「ページが見つかりません」). 진짜 파일(Search Console 확인 파일 등)은 index.html 이 아니므로 404 로 바꾸지 않음.
+- `index.html` 의 숨은 `.pre-render-seo` 칸을 페이지별 글로 바꿈(`functions/lib/preRender.ts`): 상품 = 이름 · 설명 · 일정 · 요금 · 일차별 일정(itinerary_blocks) · 포함/불포함 · FAQ, 카테고리 = 제목 · 소개 · 해당 투어 링크(카테고리 화면과 같은 매칭). 카테고리는 서버 제목 · 설명 · 이미지 · BreadcrumbList · ItemList 도 넣음(예전엔 홈 것 그대로). 저장된 사실만 쓰고 새 문구를 지어내지 않음.
+
 ## 6. ⚠️ 주의해야 할 함정
 
 ### 6.1 categories 테이블에 `updated_at` / `created_at` 컬럼 **없음**
@@ -115,6 +123,10 @@ sitemap.xml.ts의 try/catch가 에러를 조용히 삼켜서 카테고리 URL이
 ### 6.6 채팅 위젯 (Channel Talk)
 
 `index.html`에서 stub만 inline으로 로드하고, 실제 SDK는 `requestIdleCallback` 또는 5초 후 lazy load. LCP/TBT 보호. 절대 main bundle에 넣지 말 것.
+
+### 6.7 새 화면(라우트)을 만들면 `functions/lib/appRoutes.json` 도 갱신
+
+서버는 이 목록에 없는 주소를 404 로 응답함(5.4). `src/App.tsx` 에 `<Route path>` 를 더하거나 지우면 `node scripts/check-app-routes.mjs --write` 로 목록을 맞출 것 — `npm run build` 가 두 목록이 다르면 실패함(`npm run check:routes`).
 
 ## 7. 최근 작업 이력 (오너가 기억해야 할 것)
 

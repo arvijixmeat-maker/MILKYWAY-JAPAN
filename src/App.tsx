@@ -78,6 +78,7 @@ const AdminDesignSpotManage = lazy(() => import('./pages/AdminDesignSpotManage')
 // 개발 서버 전용 — 견적서·확정일정표 새 디자인 미리보기 (운영 빌드에서는 제거됨)
 const DevTripDocPreview = import.meta.env.DEV ? lazy(() => import('./pages/DevTripDocPreview').then(module => ({ default: module.DevTripDocPreview }))) : null
 // 디자인 시스템 컴포넌트 확인 화면 — 미리보기 주소에서도 볼 수 있게 운영 빌드에도 둠(링크 없음 · noindex)
+const NotFound = lazy(() => import('./pages/NotFound').then(module => ({ default: module.NotFound })))
 const DesignSystemPreview = lazy(() => import('./pages/DesignSystemPreview').then(module => ({ default: module.DesignSystemPreview })))
 const AdminTemplateManage = lazy(() => import('./pages/AdminTemplateManage').then(module => ({ default: module.AdminTemplateManage })))
 const AdminReviewManage = lazy(() => import('./pages/AdminReviewManage').then(module => ({ default: module.AdminReviewManage })))
@@ -204,6 +205,7 @@ function App() {
             <Route path="/booking-flow" element={<BookingFlow />} />
             <Route path="/documents/itinerary/:reservationId" element={<DocumentItinerary />} />
             <Route path="/documents/contract/:reservationId" element={<DocumentContract />} />
+            <Route path="*" element={<NotFound />} />
           </Routes>
         </Suspense>
       </NotificationProvider>
