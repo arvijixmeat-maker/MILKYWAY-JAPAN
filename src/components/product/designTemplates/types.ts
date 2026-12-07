@@ -66,6 +66,11 @@ export interface DesignTemplateProps {
      * 복제본은 같은 섹션을 접미사 붙은 key로 다시 렌더링한다.
      */
     instances?: DesignSectionInstance[];
+    /**
+     * 템플릿이 일정표를 스스로 그릴 때(itineraryBuiltIn) 그 시작 지점에 붙일 id.
+     * 상세페이지의 「日程」 탭이 이 위치로 스크롤한다.
+     */
+    planAnchorId?: string;
 }
 
 /** 템플릿이 가진 섹션 정의 — 관리자에서 복제/삭제하는 단위 */
@@ -90,6 +95,11 @@ export interface DesignTemplateDef {
      * 상세페이지가 itinerarySlot을 넘겨줄 때만 적용된다.
      */
     itineraryAfter?: string;
+    /**
+     * 템플릿 안에 일차별 일정 페이지가 들어 있을 때, 그 첫 섹션(def id).
+     * 이 섹션이 보이면 상품 일정탭의 일정표는 따로 그리지 않고, 「日程」 탭은 이 섹션으로 간다.
+     */
+    itineraryBuiltIn?: string;
     /** 관리자에서 복제·삭제할 수 있는 섹션 목록 (표시 순서) */
     sectionDefs: DesignSectionDef[];
     Component: React.ComponentType<DesignTemplateProps>;

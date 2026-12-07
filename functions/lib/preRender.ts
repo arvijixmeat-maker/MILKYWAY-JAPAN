@@ -4,6 +4,7 @@
  * page's own words instead of the home page's. Only facts already stored for the page — the
  * same text the screen shows — never extra copy.
  */
+import { WINTER_DAYS, WINTER_DEFAULTS, WINTER_TEMPLATE_ID } from './winterDays';
 
 /** products row (snake_case, as D1 returns it). Text columns hold JSON. */
 export interface ProductRow {
@@ -19,6 +20,7 @@ export interface ProductRow {
     included?: string | null;
     excluded?: string | null;
     itinerary_blocks?: string | null;
+    detail_blocks?: string | null;
     faqs?: string | null;
 }
 
@@ -81,6 +83,47 @@ function itinerary(raw: unknown): string {
     return out.length ? `<h2>旅程</h2>${out.join('')}` : '';
 }
 
+interface DesignContent { templateId?: string; values?: Record<string, string>; sections?: { def?: string; hidden?: boolean }[] }
+
+/**
+ * The winter design template draws its own day pages (no itinerary-tab data): the same words
+ * the screen shows — the admin's values, or the design's defaults when a field is empty.
+ */
+function designItinerary(raw: unknown): string {
+    // detail_blocks is sometimes stored JSON-encoded twice
+    let parsed: unknown = raw;
+    for (let i = 0; i < 2 && typeof parsed === 'string'; i++) {
+        try { parsed = JSON.parse(parsed); } catch { return ''; }
+    }
+    const blocks = Array.isArray(parsed) ? (parsed as Block[]) : [];
+    const block = blocks.find((b) => b?.type === 'design' && (b.content as DesignContent)?.templateId === WINTER_TEMPLATE_ID);
+    if (!block) return '';
+    const c = block.content as DesignContent;
+    const hidden = new Set((c.sections ?? []).filter((s) => s?.hidden).map((s) => s.def));
+    const val = (key: string | null) => {
+        if (!key) return '';
+        const v = c.values?.[key];
+        return (typeof v === 'string' && v.trim() ? v : WINTER_DEFAULTS[key] ?? '').trim();
+    };
+    const out: string[] = [];
+    for (const d of WINTER_DAYS) {
+        if (hidden.has(d.section)) continue;
+        out.push(`<h3>${esc(d.heading)}</h3>`);
+        if (d.subtitle) out.push(`<p>${esc(d.subtitle)}</p>`);
+        if (d.desc) out.push(`<p>${text(d.desc)}</p>`);
+        const lines = val(d.keys.lines).split('\n').map((s) => s.trim()).filter(Boolean);
+        if (lines.length) out.push(`<ul>${lines.map((s) => `<li>${esc(s)}</li>`).join('')}</ul>`);
+        const meals = ([['朝食', d.keys.breakfast], ['昼食', d.keys.lunch], ['夕食', d.keys.dinner]] as const)
+            .map(([k, key]) => [k, val(key)] as const)
+            .filter(([, v]) => v && v !== '-')
+            .map(([k, v]) => `${k}：${esc(v)}`);
+        if (meals.length) out.push(`<p>${meals.join(' / ')}</p>`);
+        const stay = val(d.keys.stay);
+        if (stay) out.push(`<p>宿泊：${esc(stay)}</p>`);
+    }
+    return out.length ? `<h2>旅程</h2>${out.join('')}` : '';
+}
+
 const list = (title: string, items: string[]) =>
     items.length ? `<h2>${esc(title)}</h2><ul>${items.map((s) => `<li>${esc(s.trim())}</li>`).join('')}</ul>` : '';
 
@@ -95,7 +138,7 @@ export function productBody(p: ProductRow): string {
         `<h1>${esc(p.name)}</h1>`,
         p.description?.trim() ? `<p>${text(p.description)}</p>` : '',
         facts ? `<ul>${facts}</ul>` : '',
-        itinerary(p.itinerary_blocks),
+        designItinerary(p.detail_blocks) || itinerary(p.itinerary_blocks),
         list('料金に含まれるもの', strings(p.included)),
         list('料金に含まれないもの', strings(p.excluded)),
         faqs.length ? `<h2>よくある質問</h2><dl>${faqs.map((f) => `<dt>${text(f.q)}</dt><dd>${text(f.a)}</dd>`).join('')}</dl>` : '',

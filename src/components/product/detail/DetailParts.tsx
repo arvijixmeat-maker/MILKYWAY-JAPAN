@@ -6,7 +6,7 @@ import { SEED } from '../../../design-system';
 import DesignBlockView from '../designTemplates/DesignBlockView';
 import { DesignItinerary } from '../designTemplates/DesignItinerary';
 import { priceRowsFromOptions } from '../designTemplates/pricing';
-import { designShowsItinerary, detailFlags, tourImageAlt } from './productDetailData';
+import { designHasOwnItinerary, designShowsItinerary, detailFlags, tourImageAlt } from './productDetailData';
 
 /**
  * Admin-authored tour content (detail blocks, photo groups) and the all-photos overlay, shared by
@@ -67,7 +67,8 @@ export function DetailBlocks({ product, compact = false }: { product: TourProduc
     const wrap: CSSProperties = { display: 'flex', flexDirection: 'column', gap: compact ? 24 : 28, margin: compact ? '0 -16px' : 0, minWidth: 0 };
     const priceRows = priceRowsFromOptions(product.pricingOptions);
     // The first template that draws the itinerary carries the 日程 tab's anchor.
-    const planAnchor = blocks.findIndex((b) => b.type === 'design' && designShowsItinerary(b.content as DesignBlockContent));
+    const planAnchor = blocks.findIndex((b) => b.type === 'design'
+        && (designShowsItinerary(b.content as DesignBlockContent) || designHasOwnItinerary(b.content as DesignBlockContent)));
 
     if (blocks.length > 0) {
         return (
@@ -85,12 +86,15 @@ export function DetailBlocks({ product, compact = false }: { product: TourProduc
                         return <div key={key} style={{ height: divider.height, margin: compact ? '0 16px' : 0, borderBottom: divider.style === 'line' ? `1px solid ${SEED.color.gray200}` : 'none' }} />;
                     }
                     if (b.type === 'design') {
+                        // A template with its own day pages (winter) skips the itinerary-tab timeline.
+                        const own = designHasOwnItinerary(b.content as DesignBlockContent);
                         return (
                             <div key={key} style={{ borderRadius: compact ? 0 : 8, overflow: 'hidden' }}>
                                 <DesignBlockView
                                     content={b.content as DesignBlockContent}
                                     variant={variant}
-                                    itinerarySlot={hasItinerary ? (
+                                    planAnchorId={own && i === planAnchor ? 'td-plan' : undefined}
+                                    itinerarySlot={hasItinerary && !own ? (
                                         <div id={i === planAnchor ? 'td-plan' : undefined} style={{ scrollMarginTop: 140 }}>
                                             <DesignItinerary product={product} variant={variant} />
                                         </div>

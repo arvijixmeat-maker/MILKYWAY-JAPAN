@@ -1,0 +1,1047 @@
+{
+ "sectionDefs": [
+  {
+   "id": "01 표지 · 특전",
+   "fieldSections": [
+    "01 표지 · 특전"
+   ],
+   "repeatable": false
+  },
+  {
+   "id": "02 걱정 · 고급 게르 · 전용 차량 · 식사",
+   "fieldSections": [
+    "02 걱정 · 고급 게르 · 전용 차량 · 식사"
+   ],
+   "repeatable": false
+  },
+  {
+   "id": "03 루트 · 일정표",
+   "fieldSections": [
+    "03 루트 · 일정표"
+   ],
+   "repeatable": false
+  },
+  {
+   "id": "04 노천온천 · 어기호수",
+   "fieldSections": [
+    "04 노천온천 · 어기호수"
+   ],
+   "repeatable": false
+  },
+  {
+   "id": "05 테를지 체험",
+   "fieldSections": [
+    "05 테를지 체험"
+   ],
+   "repeatable": false
+  },
+  {
+   "id": "06 밤하늘 · 숙소 · 쇼핑",
+   "fieldSections": [
+    "06 밤하늘 · 숙소 · 쇼핑"
+   ],
+   "repeatable": false
+  },
+  {
+   "id": "07 준비물 · 주의사항 · 난이도",
+   "fieldSections": [
+    "07 준비물 · 주의사항 · 난이도"
+   ],
+   "repeatable": false
+  },
+  {
+   "id": "08 1일차",
+   "fieldSections": [
+    "08 1일차"
+   ],
+   "repeatable": false
+  },
+  {
+   "id": "09 2일차",
+   "fieldSections": [
+    "09 2일차"
+   ],
+   "repeatable": false
+  },
+  {
+   "id": "10 3일차",
+   "fieldSections": [
+    "10 3일차"
+   ],
+   "repeatable": false
+  },
+  {
+   "id": "11 4・5일차",
+   "fieldSections": [
+    "11 4・5일차"
+   ],
+   "repeatable": false
+  },
+  {
+   "id": "12 특별한 순간",
+   "fieldSections": [
+    "12 특별한 순간"
+   ],
+   "repeatable": false
+  }
+ ],
+ "fields": [
+  {
+   "key": "img_005b9b67",
+   "label": "사진 — 雪原と樹氷の木",
+   "type": "image",
+   "section": "01 표지 · 특전",
+   "default": "/designs/winter/005b9b67.webp"
+  },
+  {
+   "key": "perk_period",
+   "label": "특전 적용 기간",
+   "type": "text",
+   "section": "01 표지 · 특전",
+   "default": "",
+   "help": "예: 2027年1月〜2月. 비우면 기간 줄을 숨깁니다"
+  },
+  {
+   "key": "img_9165ff68",
+   "label": "사진 — 空港送迎車の写真",
+   "type": "image",
+   "section": "01 표지 · 특전",
+   "default": "/designs/winter/9165ff68.webp"
+  },
+  {
+   "key": "img_a569def3",
+   "label": "사진 — モカポットの写真",
+   "type": "image",
+   "section": "01 표지 · 특전",
+   "default": "/designs/winter/a569def3.webp"
+  },
+  {
+   "key": "img_6dc0018d",
+   "label": "사진 — キャンプ用チェアの写真",
+   "type": "image",
+   "section": "01 표지 · 특전",
+   "default": "/designs/winter/6dc0018d.webp"
+  },
+  {
+   "key": "img_6c0245f7",
+   "label": "사진 — ラクダ毛の靴下の写真",
+   "type": "image",
+   "section": "01 표지 · 특전",
+   "default": "/designs/winter/6c0245f7.webp"
+  },
+  {
+   "key": "img_817f082d",
+   "label": "사진 — ミネラルウォーターの写真",
+   "type": "image",
+   "section": "01 표지 · 특전",
+   "default": "/designs/winter/817f082d.webp"
+  },
+  {
+   "key": "img_0c459f17",
+   "label": "사진 — 天の川の写真",
+   "type": "image",
+   "section": "01 표지 · 특전",
+   "default": "/designs/winter/0c459f17.webp"
+  },
+  {
+   "key": "ph_0eaf60cc",
+   "label": "사진 — キャンプ料理の写真",
+   "type": "image",
+   "section": "02 걱정 · 고급 게르 · 전용 차량 · 식사",
+   "default": ""
+  },
+  {
+   "key": "ph_d52336c9",
+   "label": "사진 — 雪原の中で湯気が立ちのぼる露天風呂",
+   "type": "image",
+   "section": "04 노천온천 · 어기호수",
+   "default": ""
+  },
+  {
+   "key": "ph_0981219d",
+   "label": "사진 — 雪に覆われた外の景色",
+   "type": "image",
+   "section": "04 노천온천 · 어기호수",
+   "default": ""
+  },
+  {
+   "key": "ph_a9ad1fe9",
+   "label": "사진 — 湯気の立つ温泉の中",
+   "type": "image",
+   "section": "04 노천온천 · 어기호수",
+   "default": ""
+  },
+  {
+   "key": "ph_6a0ba7c9",
+   "label": "사진 — 雪景色を眺めながら温泉に浸かる様子",
+   "type": "image",
+   "section": "04 노천온천 · 어기호수",
+   "default": ""
+  },
+  {
+   "key": "ph_b88034ef",
+   "label": "사진 — 水着の写真",
+   "type": "image",
+   "section": "04 노천온천 · 어기호수",
+   "default": ""
+  },
+  {
+   "key": "ph_54d9523d",
+   "label": "사진 — メッシュバッグの写真",
+   "type": "image",
+   "section": "04 노천온천 · 어기호수",
+   "default": ""
+  },
+  {
+   "key": "ph_ee7fdddc",
+   "label": "사진 — スリッパの写真",
+   "type": "image",
+   "section": "04 노천온천 · 어기호수",
+   "default": ""
+  },
+  {
+   "key": "ph_c91304b5",
+   "label": "사진 — タオルの写真",
+   "type": "image",
+   "section": "04 노천온천 · 어기호수",
+   "default": ""
+  },
+  {
+   "key": "ph_b88034ef_2",
+   "label": "사진 — 水着の写真",
+   "type": "image",
+   "section": "04 노천온천 · 어기호수",
+   "default": ""
+  },
+  {
+   "key": "ph_54d9523d_2",
+   "label": "사진 — メッシュバッグの写真",
+   "type": "image",
+   "section": "04 노천온천 · 어기호수",
+   "default": ""
+  },
+  {
+   "key": "ph_ee7fdddc_2",
+   "label": "사진 — スリッパの写真",
+   "type": "image",
+   "section": "04 노천온천 · 어기호수",
+   "default": ""
+  },
+  {
+   "key": "ph_c91304b5_2",
+   "label": "사진 — タオルの写真",
+   "type": "image",
+   "section": "04 노천온천 · 어기호수",
+   "default": ""
+  },
+  {
+   "key": "ph_bac746b9",
+   "label": "사진 — ジッパー付き袋の写真",
+   "type": "image",
+   "section": "04 노천온천 · 어기호수",
+   "default": ""
+  },
+  {
+   "key": "ph_234997a3",
+   "label": "사진 — 洗面用具の写真",
+   "type": "image",
+   "section": "04 노천온천 · 어기호수",
+   "default": ""
+  },
+  {
+   "key": "ph_724b54b5",
+   "label": "사진 — 上着の写真",
+   "type": "image",
+   "section": "04 노천온천 · 어기호수",
+   "default": ""
+  },
+  {
+   "key": "ph_b88034ef_3",
+   "label": "사진 — 水着の写真",
+   "type": "image",
+   "section": "04 노천온천 · 어기호수",
+   "default": ""
+  },
+  {
+   "key": "ph_bac746b9_2",
+   "label": "사진 — ジッパー付き袋の写真",
+   "type": "image",
+   "section": "04 노천온천 · 어기호수",
+   "default": ""
+  },
+  {
+   "key": "ph_234997a3_2",
+   "label": "사진 — 洗面用具の写真",
+   "type": "image",
+   "section": "04 노천온천 · 어기호수",
+   "default": ""
+  },
+  {
+   "key": "ph_724b54b5_2",
+   "label": "사진 — 上着の写真",
+   "type": "image",
+   "section": "04 노천온천 · 어기호수",
+   "default": ""
+  },
+  {
+   "key": "ph_b88034ef_4",
+   "label": "사진 — 水着の写真",
+   "type": "image",
+   "section": "04 노천온천 · 어기호수",
+   "default": ""
+  },
+  {
+   "key": "ph_78e48f9d",
+   "label": "사진 — 氷の上で遊ぶ様子の写真",
+   "type": "image",
+   "section": "04 노천온천 · 어기호수",
+   "default": ""
+  },
+  {
+   "key": "ph_d852bfaa",
+   "label": "사진 — 氷上釣りの写真",
+   "type": "image",
+   "section": "04 노천온천 · 어기호수",
+   "default": ""
+  },
+  {
+   "key": "ph_352c33de",
+   "label": "사진 — 氷上そりの写真",
+   "type": "image",
+   "section": "04 노천온천 · 어기호수",
+   "default": ""
+  },
+  {
+   "key": "ph_4204d70b",
+   "label": "사진 — 湖トレッキングの写真",
+   "type": "image",
+   "section": "04 노천온천 · 어기호수",
+   "default": ""
+  },
+  {
+   "key": "ph_d852bfaa_2",
+   "label": "사진 — 氷上釣りの写真",
+   "type": "image",
+   "section": "04 노천온천 · 어기호수",
+   "default": ""
+  },
+  {
+   "key": "ph_352c33de_2",
+   "label": "사진 — 氷上そりの写真",
+   "type": "image",
+   "section": "04 노천온천 · 어기호수",
+   "default": ""
+  },
+  {
+   "key": "ph_4204d70b_2",
+   "label": "사진 — 湖トレッキングの写真",
+   "type": "image",
+   "section": "04 노천온천 · 어기호수",
+   "default": ""
+  },
+  {
+   "key": "ph_d852bfaa_3",
+   "label": "사진 — 氷上釣りの写真",
+   "type": "image",
+   "section": "04 노천온천 · 어기호수",
+   "default": ""
+  },
+  {
+   "key": "ph_352c33de_3",
+   "label": "사진 — 氷上そりの写真",
+   "type": "image",
+   "section": "04 노천온천 · 어기호수",
+   "default": ""
+  },
+  {
+   "key": "ph_4204d70b_3",
+   "label": "사진 — 湖トレッキングの写真",
+   "type": "image",
+   "section": "04 노천온천 · 어기호수",
+   "default": ""
+  },
+  {
+   "key": "ph_d852bfaa_4",
+   "label": "사진 — 氷上釣りの写真",
+   "type": "image",
+   "section": "04 노천온천 · 어기호수",
+   "default": ""
+  },
+  {
+   "key": "ph_352c33de_4",
+   "label": "사진 — 氷上そりの写真",
+   "type": "image",
+   "section": "04 노천온천 · 어기호수",
+   "default": ""
+  },
+  {
+   "key": "ph_4204d70b_4",
+   "label": "사진 — 湖トレッキングの写真",
+   "type": "image",
+   "section": "04 노천온천 · 어기호수",
+   "default": ""
+  },
+  {
+   "key": "video_803db7",
+   "label": "동영상 — テレルジの犬ぞり (mp4 주소)",
+   "type": "text",
+   "section": "05 테를지 체험",
+   "default": "",
+   "help": "세로 3:4 mp4 영상 주소. 비우면 이 칸을 숨깁니다"
+  },
+  {
+   "key": "ph_t8d1393",
+   "label": "사진 — 犬ぞり体験の写真",
+   "type": "image",
+   "section": "05 테를지 체험",
+   "default": ""
+  },
+  {
+   "key": "ph_t141e8c",
+   "label": "사진 — 乗馬体験の写真",
+   "type": "image",
+   "section": "05 테를지 체험",
+   "default": ""
+  },
+  {
+   "key": "ph_tb04f5c",
+   "label": "사진 — ワシ体験の写真",
+   "type": "image",
+   "section": "05 테를지 체험",
+   "default": ""
+  },
+  {
+   "key": "ph_tc49255",
+   "label": "사진 — ラクダ体験の写真",
+   "type": "image",
+   "section": "05 테를지 체험",
+   "default": ""
+  },
+  {
+   "key": "ph_tdf310d",
+   "label": "사진 — 遊牧民ゲル訪問の写真",
+   "type": "image",
+   "section": "05 테를지 체험",
+   "default": ""
+  },
+  {
+   "key": "ph_t919159",
+   "label": "사진 — アリヤバル寺院の写真",
+   "type": "image",
+   "section": "05 테를지 체험",
+   "default": ""
+  },
+  {
+   "key": "ph_t02de49",
+   "label": "사진 — 亀石の写真",
+   "type": "image",
+   "section": "05 테를지 체험",
+   "default": ""
+  },
+  {
+   "key": "ph_26542470",
+   "label": "사진 — モンゴルの天の川",
+   "type": "image",
+   "section": "06 밤하늘 · 숙소 · 쇼핑",
+   "default": ""
+  },
+  {
+   "key": "img_f280a584",
+   "label": "사진 — 夜のキャンプ",
+   "type": "image",
+   "section": "06 밤하늘 · 숙소 · 쇼핑",
+   "default": "/designs/winter/f280a584.webp"
+  },
+  {
+   "key": "img_97c723ef",
+   "label": "사진 — ミルキーウェイ",
+   "type": "image",
+   "section": "06 밤하늘 · 숙소 · 쇼핑",
+   "default": "/designs/winter/97c723ef.webp"
+  },
+  {
+   "key": "ph_d9ee26fc",
+   "label": "사진 — 天の川の下のゲル",
+   "type": "image",
+   "section": "06 밤하늘 · 숙소 · 쇼핑",
+   "default": ""
+  },
+  {
+   "key": "ph_t52c1e4",
+   "label": "사진 — 雪に覆われたツーリストゲルキャンプの外観",
+   "type": "image",
+   "section": "06 밤하늘 · 숙소 · 쇼핑",
+   "default": ""
+  },
+  {
+   "key": "ph_t389df9",
+   "label": "사진 — ゲル内のベッド",
+   "type": "image",
+   "section": "06 밤하늘 · 숙소 · 쇼핑",
+   "default": ""
+  },
+  {
+   "key": "ph_t3823e7",
+   "label": "사진 — ゲルのシャワー室・トイレ",
+   "type": "image",
+   "section": "06 밤하늘 · 숙소 · 쇼핑",
+   "default": ""
+  },
+  {
+   "key": "ph_tea623f",
+   "label": "사진 — 湖に沈む夕日とペンション",
+   "type": "image",
+   "section": "06 밤하늘 · 숙소 · 쇼핑",
+   "default": ""
+  },
+  {
+   "key": "ph_t472991",
+   "label": "사진 — ログペンションの内部",
+   "type": "image",
+   "section": "06 밤하늘 · 숙소 · 쇼핑",
+   "default": ""
+  },
+  {
+   "key": "ph_t969da6",
+   "label": "사진 — スーパーの外観",
+   "type": "image",
+   "section": "06 밤하늘 · 숙소 · 쇼핑",
+   "default": ""
+  },
+  {
+   "key": "ph_t5e81a7",
+   "label": "사진 — スーパーの店内",
+   "type": "image",
+   "section": "06 밤하늘 · 숙소 · 쇼핑",
+   "default": ""
+  },
+  {
+   "key": "ph_t7ca30f",
+   "label": "사진 — おみやげ店の店内",
+   "type": "image",
+   "section": "06 밤하늘 · 숙소 · 쇼핑",
+   "default": ""
+  },
+  {
+   "key": "ph_t31e984",
+   "label": "사진 — ラクダのぬいぐるみ売り場",
+   "type": "image",
+   "section": "06 밤하늘 · 숙소 · 쇼핑",
+   "default": ""
+  },
+  {
+   "key": "ph_t580f25",
+   "label": "사진 — ゴビ・カシミヤ店舗の外観",
+   "type": "image",
+   "section": "06 밤하늘 · 숙소 · 쇼핑",
+   "default": ""
+  },
+  {
+   "key": "ph_2e7f6223",
+   "label": "사진 — 雪化粧したモンゴルを見たい方",
+   "type": "image",
+   "section": "07 준비물 · 주의사항 · 난이도",
+   "default": ""
+  },
+  {
+   "key": "ph_d9ee26fc_2",
+   "label": "사진 — 星が降り注ぐ夜",
+   "type": "image",
+   "section": "07 준비물 · 주의사항 · 난이도",
+   "default": ""
+  },
+  {
+   "key": "ph_74e569f3",
+   "label": "사진 — チンギスハーン国際空港",
+   "type": "image",
+   "section": "08 1일차",
+   "default": ""
+  },
+  {
+   "key": "ph_95d28163",
+   "label": "사진 — ウランバートル市内",
+   "type": "image",
+   "section": "08 1일차",
+   "default": ""
+  },
+  {
+   "key": "ph_643a0f12",
+   "label": "사진 — 4つ星ホテル",
+   "type": "image",
+   "section": "08 1일차",
+   "default": ""
+  },
+  {
+   "key": "d1_breakfast",
+   "label": "1일차 아침 식사",
+   "type": "text",
+   "section": "08 1일차",
+   "default": "-",
+   "help": "비우면 칸이 비어 보입니다. 식사가 없으면 「-」"
+  },
+  {
+   "key": "d1_lunch",
+   "label": "1일차 점심 식사",
+   "type": "text",
+   "section": "08 1일차",
+   "default": "-",
+   "help": "비우면 칸이 비어 보입니다. 식사가 없으면 「-」"
+  },
+  {
+   "key": "d1_dinner",
+   "label": "1일차 저녁 식사",
+   "type": "text",
+   "section": "08 1일차",
+   "default": "",
+   "help": "비우면 칸이 비어 보입니다. 식사가 없으면 「-」"
+  },
+  {
+   "key": "d1_stay",
+   "label": "1일차 숙소 이름",
+   "type": "text",
+   "section": "08 1일차",
+   "default": "4つ星ホテル"
+  },
+  {
+   "key": "d1_stay_img",
+   "label": "1일차 숙소 사진 (숙소 이름을 누르면 열리는 칸)",
+   "type": "image",
+   "section": "08 1일차",
+   "default": ""
+  },
+  {
+   "key": "d1_stay_title",
+   "label": "1일차 숙소 팝업 제목",
+   "type": "text",
+   "section": "08 1일차",
+   "default": "ウランバートルの4つ星ホテル"
+  },
+  {
+   "key": "d1_stay_desc",
+   "label": "1일차 숙소 설명",
+   "type": "textarea",
+   "section": "08 1일차",
+   "default": "市内中心部の4つ星ホテルでゆっくりお休みいただけます。"
+  },
+  {
+   "key": "d1_room",
+   "label": "1일차 객실 타입 · 침대 수",
+   "type": "text",
+   "section": "08 1일차",
+   "default": "",
+   "help": "예: ツインルーム（シングルベッド2台）. 비우면 표시하지 않습니다"
+  },
+  {
+   "key": "d1_stay_note",
+   "label": "1일차 숙소 편의 (샤워 · 충전 등)",
+   "type": "text",
+   "section": "08 1일차",
+   "default": "シャワー可 · 充電可"
+  },
+  {
+   "key": "d1_lines",
+   "label": "1일차 일정 (한 줄에 하나)",
+   "type": "textarea",
+   "section": "08 1일차",
+   "default": "チンギスハーン国際空港到着・ガイドと合流\nウランバートルへ移動\nウランバートル市内観光\n4つ星ホテルにチェックイン\n夕食・自由時間"
+  },
+  {
+   "key": "ph_d009c64e",
+   "label": "사진 — ウランバートル市内の全景",
+   "type": "image",
+   "section": "08 1일차",
+   "default": ""
+  },
+  {
+   "key": "ph_8028c8db",
+   "label": "사진 — スフバートル広場",
+   "type": "image",
+   "section": "08 1일차",
+   "default": ""
+  },
+  {
+   "key": "ph_cfd4d758",
+   "label": "사진 — ザイサン展望台",
+   "type": "image",
+   "section": "08 1일차",
+   "default": ""
+  },
+  {
+   "key": "ph_236b6676",
+   "label": "사진 — ツェンヘル露天温泉の全景",
+   "type": "image",
+   "section": "09 2일차",
+   "default": ""
+  },
+  {
+   "key": "ph_edc512ba",
+   "label": "사진 — 湯気の立つ温泉",
+   "type": "image",
+   "section": "09 2일차",
+   "default": ""
+  },
+  {
+   "key": "ph_61c9d460",
+   "label": "사진 — ツェンヘルのゲルキャンプ",
+   "type": "image",
+   "section": "09 2일차",
+   "default": ""
+  },
+  {
+   "key": "d2_breakfast",
+   "label": "2일차 아침 식사",
+   "type": "text",
+   "section": "09 2일차",
+   "default": "ホテル",
+   "help": "비우면 칸이 비어 보입니다. 식사가 없으면 「-」"
+  },
+  {
+   "key": "d2_lunch",
+   "label": "2일차 점심 식사",
+   "type": "text",
+   "section": "09 2일차",
+   "default": "現地料理",
+   "help": "비우면 칸이 비어 보입니다. 식사가 없으면 「-」"
+  },
+  {
+   "key": "d2_dinner",
+   "label": "2일차 저녁 식사",
+   "type": "text",
+   "section": "09 2일차",
+   "default": "キャンプ料理",
+   "help": "비우면 칸이 비어 보입니다. 식사가 없으면 「-」"
+  },
+  {
+   "key": "d2_stay",
+   "label": "2일차 숙소 이름",
+   "type": "text",
+   "section": "09 2일차",
+   "default": "ツーリストゲル"
+  },
+  {
+   "key": "d2_stay_img",
+   "label": "2일차 숙소 사진 (숙소 이름을 누르면 열리는 칸)",
+   "type": "image",
+   "section": "09 2일차",
+   "default": ""
+  },
+  {
+   "key": "d2_stay_title",
+   "label": "2일차 숙소 팝업 제목",
+   "type": "text",
+   "section": "09 2일차",
+   "default": "ツェンヘルのツーリストゲル"
+  },
+  {
+   "key": "d2_stay_desc",
+   "label": "2일차 숙소 설명",
+   "type": "textarea",
+   "section": "09 2일차",
+   "default": "ストーブで暖められたゲルにお泊まりいただきます。"
+  },
+  {
+   "key": "d2_room",
+   "label": "2일차 객실 타입 · 침대 수",
+   "type": "text",
+   "section": "09 2일차",
+   "default": "",
+   "help": "예: ツインルーム（シングルベッド2台）. 비우면 표시하지 않습니다"
+  },
+  {
+   "key": "d2_stay_note",
+   "label": "2일차 숙소 편의 (샤워 · 충전 등)",
+   "type": "text",
+   "section": "09 2일차",
+   "default": "シャワー可 · 充電可"
+  },
+  {
+   "key": "d2_lines",
+   "label": "2일차 일정 (한 줄에 하나)",
+   "type": "textarea",
+   "section": "09 2일차",
+   "default": "朝食後に出発\nツェンヘルへ移動\n昼食\nツェンヘル露天温泉でリラックス\n夕食・自由時間"
+  },
+  {
+   "key": "ph_91272e9e",
+   "label": "사진 — ツェンヘル露天温泉",
+   "type": "image",
+   "section": "09 2일차",
+   "default": ""
+  },
+  {
+   "key": "ph_a43c11bb",
+   "label": "사진 — 雪原の道",
+   "type": "image",
+   "section": "09 2일차",
+   "default": ""
+  },
+  {
+   "key": "ph_5fa2ccf9",
+   "label": "사진 — ゲルの内部",
+   "type": "image",
+   "section": "09 2일차",
+   "default": ""
+  },
+  {
+   "key": "ph_bd6b2e9c",
+   "label": "사진 — ツェンヘルの夜空",
+   "type": "image",
+   "section": "09 2일차",
+   "default": ""
+  },
+  {
+   "key": "ph_5964f215",
+   "label": "사진 — エルデニ・ゾー寺院",
+   "type": "image",
+   "section": "10 3일차",
+   "default": ""
+  },
+  {
+   "key": "ph_93057e87",
+   "label": "사진 — 民族衣装体験",
+   "type": "image",
+   "section": "10 3일차",
+   "default": ""
+  },
+  {
+   "key": "ph_85084d2a",
+   "label": "사진 — オギー湖の氷上釣り",
+   "type": "image",
+   "section": "10 3일차",
+   "default": ""
+  },
+  {
+   "key": "d3_breakfast",
+   "label": "3일차 아침 식사",
+   "type": "text",
+   "section": "10 3일차",
+   "default": "キャンプ料理",
+   "help": "비우면 칸이 비어 보입니다. 식사가 없으면 「-」"
+  },
+  {
+   "key": "d3_lunch",
+   "label": "3일차 점심 식사",
+   "type": "text",
+   "section": "10 3일차",
+   "default": "現地料理",
+   "help": "비우면 칸이 비어 보입니다. 식사가 없으면 「-」"
+  },
+  {
+   "key": "d3_dinner",
+   "label": "3일차 저녁 식사",
+   "type": "text",
+   "section": "10 3일차",
+   "default": "キャンプ料理",
+   "help": "비우면 칸이 비어 보입니다. 식사가 없으면 「-」"
+  },
+  {
+   "key": "d3_stay",
+   "label": "3일차 숙소 이름",
+   "type": "text",
+   "section": "10 3일차",
+   "default": "木造ペンション"
+  },
+  {
+   "key": "d3_stay_title",
+   "label": "3일차 숙소 팝업 제목",
+   "type": "text",
+   "section": "10 3일차",
+   "default": "オギー湖の木造ペンション"
+  },
+  {
+   "key": "d3_stay_desc",
+   "label": "3일차 숙소 설명",
+   "type": "textarea",
+   "section": "10 3일차",
+   "default": "湖畔の暖かな木造ペンションにお泊まりいただきます。"
+  },
+  {
+   "key": "d3_room",
+   "label": "3일차 객실 타입 · 침대 수",
+   "type": "text",
+   "section": "10 3일차",
+   "default": "",
+   "help": "예: ツインルーム（シングルベッド2台）. 비우면 표시하지 않습니다"
+  },
+  {
+   "key": "d3_stay_note",
+   "label": "3일차 숙소 편의 (샤워 · 충전 등)",
+   "type": "text",
+   "section": "10 3일차",
+   "default": "シャワー可 · 充電可"
+  },
+  {
+   "key": "d3_lines",
+   "label": "3일차 일정 (한 줄에 하나)",
+   "type": "textarea",
+   "section": "10 3일차",
+   "default": "朝食後に出発\nハラホリンへ移動・昼食\n民族衣装体験\nエルデニ・ゾー寺院・カラコルム博物館\nオギー湖へ移動\n氷上釣り・氷上そり体験\n夕食・自由時間"
+  },
+  {
+   "key": "ph_d3387a7b",
+   "label": "사진 — エルデニ・ゾー寺院",
+   "type": "image",
+   "section": "10 3일차",
+   "default": ""
+  },
+  {
+   "key": "ph_743612f0",
+   "label": "사진 — デール体験",
+   "type": "image",
+   "section": "10 3일차",
+   "default": ""
+  },
+  {
+   "key": "ph_5404ea2c",
+   "label": "사진 — カラコルム博物館",
+   "type": "image",
+   "section": "10 3일차",
+   "default": ""
+  },
+  {
+   "key": "ph_60d945aa",
+   "label": "사진 — オギー湖の氷の上",
+   "type": "image",
+   "section": "10 3일차",
+   "default": ""
+  },
+  {
+   "key": "ph_ae7f3200",
+   "label": "사진 — テレルジの犬ぞり",
+   "type": "image",
+   "section": "11 4・5일차",
+   "default": ""
+  },
+  {
+   "key": "ph_9d77faa4",
+   "label": "사진 — 亀石",
+   "type": "image",
+   "section": "11 4・5일차",
+   "default": ""
+  },
+  {
+   "key": "ph_b139a7bd",
+   "label": "사진 — アリヤバル寺院",
+   "type": "image",
+   "section": "11 4・5일차",
+   "default": ""
+  },
+  {
+   "key": "d4_breakfast",
+   "label": "4일차 아침 식사",
+   "type": "text",
+   "section": "11 4・5일차",
+   "default": "キャンプ料理",
+   "help": "비우면 칸이 비어 보입니다. 식사가 없으면 「-」"
+  },
+  {
+   "key": "d4_lunch",
+   "label": "4일차 점심 식사",
+   "type": "text",
+   "section": "11 4・5일차",
+   "default": "サムギョプサル",
+   "help": "비우면 칸이 비어 보입니다. 식사가 없으면 「-」"
+  },
+  {
+   "key": "d4_dinner",
+   "label": "4일차 저녁 식사",
+   "type": "text",
+   "section": "11 4・5일차",
+   "default": "ホルホグ",
+   "help": "비우면 칸이 비어 보입니다. 식사가 없으면 「-」"
+  },
+  {
+   "key": "d4_stay",
+   "label": "4일차 숙소 이름",
+   "type": "text",
+   "section": "11 4・5일차",
+   "default": "ツーリストゲル"
+  },
+  {
+   "key": "d4_stay_title",
+   "label": "4일차 숙소 팝업 제목",
+   "type": "text",
+   "section": "11 4・5일차",
+   "default": "テレルジのツーリストゲル"
+  },
+  {
+   "key": "d4_stay_desc",
+   "label": "4일차 숙소 설명",
+   "type": "textarea",
+   "section": "11 4・5일차",
+   "default": "ストーブで暖められたゲルにお泊まりいただきます。"
+  },
+  {
+   "key": "d4_room",
+   "label": "4일차 객실 타입 · 침대 수",
+   "type": "text",
+   "section": "11 4・5일차",
+   "default": "",
+   "help": "예: ツインルーム（シングルベッド2台）. 비우면 표시하지 않습니다"
+  },
+  {
+   "key": "d4_stay_note",
+   "label": "4일차 숙소 편의 (샤워 · 충전 등)",
+   "type": "text",
+   "section": "11 4・5일차",
+   "default": "シャワー可 · 充電可"
+  },
+  {
+   "key": "d4_lines",
+   "label": "4일차 일정 (한 줄에 하나)",
+   "type": "textarea",
+   "section": "11 4・5일차",
+   "default": "朝食後に出発\nテレルジ国立公園へ移動\n昼食\n亀石・アリヤバル寺院\nラクダ・乗馬・ワシ・犬ぞり体験\nキャンプファイヤー\n夕食・自由時間"
+  },
+  {
+   "key": "ph_93ed93fd",
+   "label": "사진 — 亀石",
+   "type": "image",
+   "section": "11 4・5일차",
+   "default": ""
+  },
+  {
+   "key": "ph_1441a7cd",
+   "label": "사진 — アリヤバル寺院の階段",
+   "type": "image",
+   "section": "11 4・5일차",
+   "default": ""
+  },
+  {
+   "key": "ph_fa4f02ed",
+   "label": "사진 — テレルジの犬ぞり",
+   "type": "image",
+   "section": "11 4・5일차",
+   "default": ""
+  },
+  {
+   "key": "ph_44a95e6d",
+   "label": "사진 — キャンプファイヤー",
+   "type": "image",
+   "section": "11 4・5일차",
+   "default": ""
+  },
+  {
+   "key": "ph_c3c80f62",
+   "label": "사진 — チンギスハーン国際空港",
+   "type": "image",
+   "section": "11 4・5일차",
+   "default": ""
+  },
+  {
+   "key": "d5_breakfast",
+   "label": "5일차 아침 식사",
+   "type": "text",
+   "section": "11 4・5일차",
+   "default": "キャンプ料理",
+   "help": "비우면 칸이 비어 보입니다. 식사가 없으면 「-」"
+  },
+  {
+   "key": "d5_lines",
+   "label": "5일차 일정 (한 줄에 하나)",
+   "type": "textarea",
+   "section": "11 4・5일차",
+   "default": "朝食\n空港へ移動\n空港でお見送り・ツアー終了"
+  }
+ ]
+}
