@@ -91,7 +91,7 @@
    "label": "사진 — 雪原と樹氷の木",
    "type": "image",
    "section": "01 표지 · 특전",
-   "default": "/designs/winter/005b9b67.webp"
+   "default": "/api/images/designs/winter/005b9b67-e08430f5.webp"
   },
   {
    "key": "perk_period",
@@ -106,42 +106,42 @@
    "label": "사진 — 空港送迎車の写真",
    "type": "image",
    "section": "01 표지 · 특전",
-   "default": "/designs/winter/9165ff68.webp"
+   "default": "/api/images/designs/winter/9165ff68-c978293e.webp"
   },
   {
    "key": "img_a569def3",
    "label": "사진 — モカポットの写真",
    "type": "image",
    "section": "01 표지 · 특전",
-   "default": "/designs/winter/a569def3.webp"
+   "default": "/api/images/designs/winter/a569def3-2d4f4870.webp"
   },
   {
    "key": "img_6dc0018d",
    "label": "사진 — キャンプ用チェアの写真",
    "type": "image",
    "section": "01 표지 · 특전",
-   "default": "/designs/winter/6dc0018d.webp"
+   "default": "/api/images/designs/winter/6dc0018d-e5e692de.webp"
   },
   {
    "key": "img_6c0245f7",
    "label": "사진 — ラクダ毛の靴下の写真",
    "type": "image",
    "section": "01 표지 · 특전",
-   "default": "/designs/winter/6c0245f7.webp"
+   "default": "/api/images/designs/winter/6c0245f7-610e67df.webp"
   },
   {
    "key": "img_817f082d",
    "label": "사진 — ミネラルウォーターの写真",
    "type": "image",
    "section": "01 표지 · 특전",
-   "default": "/designs/winter/817f082d.webp"
+   "default": "/api/images/designs/winter/817f082d-99c190d9.webp"
   },
   {
    "key": "img_0c459f17",
    "label": "사진 — 天の川の写真",
    "type": "image",
    "section": "01 표지 · 특전",
-   "default": "/designs/winter/0c459f17.webp"
+   "default": "/api/images/designs/winter/0c459f17-486cc018.webp"
   },
   {
    "key": "ph_0eaf60cc",
@@ -450,14 +450,14 @@
    "label": "사진 — 夜のキャンプ",
    "type": "image",
    "section": "06 밤하늘 · 숙소 · 쇼핑",
-   "default": "/designs/winter/f280a584.webp"
+   "default": "/api/images/designs/winter/f280a584-f11569f6.webp"
   },
   {
    "key": "img_97c723ef",
    "label": "사진 — ミルキーウェイ",
    "type": "image",
    "section": "06 밤하늘 · 숙소 · 쇼핑",
-   "default": "/designs/winter/97c723ef.webp"
+   "default": "/api/images/designs/winter/97c723ef-dd0ddaa5.webp"
   },
   {
    "key": "ph_d9ee26fc",

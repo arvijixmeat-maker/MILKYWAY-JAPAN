@@ -1,0 +1,657 @@
+{
+ "sectionDefs": [
+  {
+   "id": "01 안내 · 표지 · 특전",
+   "fieldSections": [
+    "01 안내 · 표지 · 특전"
+   ],
+   "repeatable": false
+  },
+  {
+   "id": "02 걱정 · 고급 게르 · 차량 · 식사 · 하이라이트",
+   "fieldSections": [
+    "02 걱정 · 고급 게르 · 차량 · 식사 · 하이라이트"
+   ],
+   "repeatable": false
+  },
+  {
+   "id": "03 루트",
+   "fieldSections": [
+    "03 루트"
+   ],
+   "repeatable": false
+  },
+  {
+   "id": "04 공항 · 일정",
+   "fieldSections": [
+    "04 공항 · 일정"
+   ],
+   "repeatable": false
+  },
+  {
+   "id": "07 특별한 순간",
+   "fieldSections": [
+    "07 특별한 순간"
+   ],
+   "repeatable": false
+  }
+ ],
+ "fields": [
+  {
+   "key": "img_fe1bbe2f",
+   "label": "사진 — ゴビのフタコブラクダ",
+   "type": "image",
+   "section": "01 안내 · 표지 · 특전",
+   "default": "/api/images/designs/milky3/fe1bbe2f-a9da4503.webp"
+  },
+  {
+   "key": "img_cee1d32c",
+   "label": "사진 — 空港送迎",
+   "type": "image",
+   "section": "01 안내 · 표지 · 특전",
+   "default": "/api/images/designs/milky3/cee1d32c-3233d80e.webp"
+  },
+  {
+   "key": "img_0c4815d8",
+   "label": "사진 — モカポットの写真",
+   "type": "image",
+   "section": "01 안내 · 표지 · 특전",
+   "default": "/api/images/designs/milky3/0c4815d8-39f72f67.webp"
+  },
+  {
+   "key": "img_8706f8ac",
+   "label": "사진 — キャンプ用チェアの写真",
+   "type": "image",
+   "section": "01 안내 · 표지 · 특전",
+   "default": "/api/images/designs/milky3/8706f8ac-7bfa70af.webp"
+  },
+  {
+   "key": "img_3d4b5b06",
+   "label": "사진 — ラクダ毛の靴下の写真",
+   "type": "image",
+   "section": "01 안내 · 표지 · 특전",
+   "default": "/api/images/designs/milky3/3d4b5b06-4c7b2685.webp"
+  },
+  {
+   "key": "img_fd83f68c",
+   "label": "사진 — ミネラルウォーターの写真",
+   "type": "image",
+   "section": "01 안내 · 표지 · 특전",
+   "default": "/api/images/designs/milky3/fd83f68c-998ad4fe.webp"
+  },
+  {
+   "key": "img_8ea98e28",
+   "label": "사진 — 天の川の写真",
+   "type": "image",
+   "section": "01 안내 · 표지 · 특전",
+   "default": "/api/images/designs/milky3/8ea98e28-a063a634.webp"
+  },
+  {
+   "key": "img_b0a95fa2",
+   "label": "사진 — 高級ゲルの室内",
+   "type": "image",
+   "section": "02 걱정 · 고급 게르 · 차량 · 식사 · 하이라이트",
+   "default": "/api/images/designs/milky3/b0a95fa2-8a57df02.webp"
+  },
+  {
+   "key": "img_c111f084",
+   "label": "사진 — ゲル内のトイレ",
+   "type": "image",
+   "section": "02 걱정 · 고급 게르 · 차량 · 식사 · 하이라이트",
+   "default": "/api/images/designs/milky3/c111f084-6fc961e8.webp"
+  },
+  {
+   "key": "img_fdea1dd4",
+   "label": "사진 — 高級ゲルの外観",
+   "type": "image",
+   "section": "02 걱정 · 고급 게르 · 차량 · 식사 · 하이라이트",
+   "default": "/api/images/designs/milky3/fdea1dd4-ed07c7b7.webp"
+  },
+  {
+   "key": "img_27887da1",
+   "label": "사진 — 草原の高級ゲル",
+   "type": "image",
+   "section": "02 걱정 · 고급 게르 · 차량 · 식사 · 하이라이트",
+   "default": "/api/images/designs/milky3/27887da1-1f72a8b2.webp"
+  },
+  {
+   "key": "img_08e5f2c2",
+   "label": "사진 — ホテル外観",
+   "type": "image",
+   "section": "02 걱정 · 고급 게르 · 차량 · 식사 · 하이라이트",
+   "default": "/api/images/designs/milky3/08e5f2c2-b0e1b691.webp"
+  },
+  {
+   "key": "img_f975bf39",
+   "label": "사진 — ツインルーム",
+   "type": "image",
+   "section": "02 걱정 · 고급 게르 · 차량 · 식사 · 하이라이트",
+   "default": "/api/images/designs/milky3/f975bf39-f237bde6.webp"
+  },
+  {
+   "key": "img_8b73dc31",
+   "label": "사진 — 客室の様子",
+   "type": "image",
+   "section": "02 걱정 · 고급 게르 · 차량 · 식사 · 하이라이트",
+   "default": "/api/images/designs/milky3/8b73dc31-12787a99.webp"
+  },
+  {
+   "key": "img_61a55d72",
+   "label": "사진 — ダブルルーム",
+   "type": "image",
+   "section": "02 걱정 · 고급 게르 · 차량 · 식사 · 하이라이트",
+   "default": "/api/images/designs/milky3/61a55d72-e7513d0c.webp"
+  },
+  {
+   "key": "img_478961d5",
+   "label": "사진 — Starex",
+   "type": "image",
+   "section": "02 걱정 · 고급 게르 · 차량 · 식사 · 하이라이트",
+   "default": "/api/images/designs/milky3/478961d5-9df0c46f.webp"
+  },
+  {
+   "key": "img_9707c89c",
+   "label": "사진 — Vellfire",
+   "type": "image",
+   "section": "02 걱정 · 고급 게르 · 차량 · 식사 · 하이라이트",
+   "default": "/api/images/designs/milky3/9707c89c-06fda0ab.webp"
+  },
+  {
+   "key": "img_3b248496",
+   "label": "사진 — Alphard",
+   "type": "image",
+   "section": "02 걱정 · 고급 게르 · 차량 · 식사 · 하이라이트",
+   "default": "/api/images/designs/milky3/3b248496-57e6f303.webp"
+  },
+  {
+   "key": "img_3c4d2872",
+   "label": "사진 — Landcruiser",
+   "type": "image",
+   "section": "02 걱정 · 고급 게르 · 차량 · 식사 · 하이라이트",
+   "default": "/api/images/designs/milky3/3c4d2872-4f387460.webp"
+  },
+  {
+   "key": "img_cae637a3",
+   "label": "사진 — Hiace",
+   "type": "image",
+   "section": "02 걱정 · 고급 게르 · 차량 · 식사 · 하이라이트",
+   "default": "/api/images/designs/milky3/cae637a3-00f8b022.webp"
+  },
+  {
+   "key": "img_a3cb3dcd",
+   "label": "사진 — County",
+   "type": "image",
+   "section": "02 걱정 · 고급 게르 · 차량 · 식사 · 하이라이트",
+   "default": "/api/images/designs/milky3/a3cb3dcd-565446d2.webp"
+  },
+  {
+   "key": "img_3ec2bc70",
+   "label": "사진 — Bus",
+   "type": "image",
+   "section": "02 걱정 · 고급 게르 · 차량 · 식사 · 하이라이트",
+   "default": "/api/images/designs/milky3/3ec2bc70-c291bf72.webp"
+  },
+  {
+   "key": "img_1ccc3202",
+   "label": "사진 — 現地食ツォイワン",
+   "type": "image",
+   "section": "02 걱정 · 고급 게르 · 차량 · 식사 · 하이라이트",
+   "default": "/api/images/designs/milky3/1ccc3202-6717b023.webp"
+  },
+  {
+   "key": "img_bb30c93d",
+   "label": "사진 — キャンプ食",
+   "type": "image",
+   "section": "02 걱정 · 고급 게르 · 차량 · 식사 · 하이라이트",
+   "default": "/api/images/designs/milky3/bb30c93d-4e5103c4.webp"
+  },
+  {
+   "key": "ph_bf6e50d3",
+   "label": "사진 — ホルホグ",
+   "type": "image",
+   "section": "02 걱정 · 고급 게르 · 차량 · 식사 · 하이라이트",
+   "default": ""
+  },
+  {
+   "key": "ph_fb98bd55",
+   "label": "사진 — ラム肉 & 野菜のしゃぶしゃぶ",
+   "type": "image",
+   "section": "02 걱정 · 고급 게르 · 차량 · 식사 · 하이라이트",
+   "default": ""
+  },
+  {
+   "key": "img_10bb7083",
+   "label": "사진 — 亀岩の前の草原",
+   "type": "image",
+   "section": "02 걱정 · 고급 게르 · 차량 · 식사 · 하이라이트",
+   "default": "/api/images/designs/milky3/10bb7083-6d8db542.webp"
+  },
+  {
+   "key": "img_354cf38f",
+   "label": "사진 — 遊牧民のゲル訪問",
+   "type": "image",
+   "section": "02 걱정 · 고급 게르 · 차량 · 식사 · 하이라이트",
+   "default": "/api/images/designs/milky3/354cf38f-9e0c8018.webp"
+  },
+  {
+   "key": "img_6333b017",
+   "label": "사진 — 乗馬体験",
+   "type": "image",
+   "section": "02 걱정 · 고급 게르 · 차량 · 식사 · 하이라이트",
+   "default": "/api/images/designs/milky3/6333b017-8d369a09.webp"
+  },
+  {
+   "key": "img_c4470edb",
+   "label": "사진 — ラクダ乗り体験",
+   "type": "image",
+   "section": "02 걱정 · 고급 게르 · 차량 · 식사 · 하이라이트",
+   "default": "/api/images/designs/milky3/c4470edb-e46b5051.webp"
+  },
+  {
+   "key": "img_bd7aad1a",
+   "label": "사진 — モンゴル伝統衣装体験",
+   "type": "image",
+   "section": "02 걱정 · 고급 게르 · 차량 · 식사 · 하이라이트",
+   "default": "/api/images/designs/milky3/bd7aad1a-c4afa266.webp"
+  },
+  {
+   "key": "img_fbde6e2b",
+   "label": "사진 — イヌワシを腕に乗せて記念撮影",
+   "type": "image",
+   "section": "02 걱정 · 고급 게르 · 차량 · 식사 · 하이라이트",
+   "default": "/api/images/designs/milky3/fbde6e2b-d7c89db1.webp"
+  },
+  {
+   "key": "img_9c719a91",
+   "label": "사진 — 天の川の下のゲル",
+   "type": "image",
+   "section": "02 걱정 · 고급 게르 · 차량 · 식사 · 하이라이트",
+   "default": "/api/images/designs/milky3/9c719a91-abb138f4.webp"
+  },
+  {
+   "key": "img_97672b92",
+   "label": "사진 — 砂丘の上の天の川",
+   "type": "image",
+   "section": "02 걱정 · 고급 게르 · 차량 · 식사 · 하이라이트",
+   "default": "/api/images/designs/milky3/97672b92-d0ab380e.webp"
+  },
+  {
+   "key": "img_1035ca0b",
+   "label": "사진 — ゲルの前で眺める天の川",
+   "type": "image",
+   "section": "02 걱정 · 고급 게르 · 차량 · 식사 · 하이라이트",
+   "default": "/api/images/designs/milky3/1035ca0b-96f71158.webp"
+  },
+  {
+   "key": "ph_bd6b2e9c",
+   "label": "사진 — ツェンヘルの夜空",
+   "type": "image",
+   "section": "02 걱정 · 고급 게르 · 차량 · 식사 · 하이라이트",
+   "default": ""
+  },
+  {
+   "key": "img_f280a584",
+   "label": "사진 — 夜のキャンプ",
+   "type": "image",
+   "section": "02 걱정 · 고급 게르 · 차량 · 식사 · 하이라이트",
+   "default": "/api/images/designs/milky3/f280a584-f11569f6.webp"
+  },
+  {
+   "key": "img_66793730",
+   "label": "사진 — ミニ砂漠でのラクダ乗りの集合写真",
+   "type": "image",
+   "section": "03 루트",
+   "default": "/api/images/designs/milky3/66793730-507a83d6.webp"
+  },
+  {
+   "key": "img_6d1bd1bf",
+   "label": "사진 — チンギス・ハーン空港の写真",
+   "type": "image",
+   "section": "04 공항 · 일정",
+   "default": "/api/images/designs/milky3/6d1bd1bf-845f7bc9.webp"
+  },
+  {
+   "key": "ph_e80e6e8d",
+   "label": "사진 — 空港でウェルカムボードを持つガイド",
+   "type": "image",
+   "section": "04 공항 · 일정",
+   "default": ""
+  },
+  {
+   "key": "img_e97c38d2",
+   "label": "사진 — ゲルのアイコン",
+   "type": "image",
+   "section": "04 공항 · 일정",
+   "default": "/api/images/designs/milky3/e97c38d2-9768cae1.webp"
+  },
+  {
+   "key": "img_04fac742",
+   "label": "사진 — 星空のゲルのアイコン",
+   "type": "image",
+   "section": "04 공항 · 일정",
+   "default": "/api/images/designs/milky3/04fac742-ca53282c.webp"
+  },
+  {
+   "key": "img_9c65327d",
+   "label": "사진 — ラクダのぬいぐるみのアイコン",
+   "type": "image",
+   "section": "04 공항 · 일정",
+   "default": "/api/images/designs/milky3/9c65327d-d6a15142.webp"
+  },
+  {
+   "key": "img_e852b7e9",
+   "label": "사진 — ラクダに乗った子どものアイコン",
+   "type": "image",
+   "section": "04 공항 · 일정",
+   "default": "/api/images/designs/milky3/e852b7e9-69395537.webp"
+  },
+  {
+   "key": "img_74c9f2a5",
+   "label": "사진 — モンゴル国旗のハートのアイコン",
+   "type": "image",
+   "section": "04 공항 · 일정",
+   "default": "/api/images/designs/milky3/74c9f2a5-ce772003.webp"
+  },
+  {
+   "key": "img_b17dce77",
+   "label": "사진 — 旅行車両のアイコン",
+   "type": "image",
+   "section": "04 공항 · 일정",
+   "default": "/api/images/designs/milky3/b17dce77-02496502.webp"
+  },
+  {
+   "key": "img_dd74beb9",
+   "label": "사진 — スフバートル広場の政府宮殿",
+   "type": "image",
+   "section": "04 공항 · 일정",
+   "default": "/api/images/designs/milky3/dd74beb9-bf21e900.webp"
+  },
+  {
+   "key": "img_965d472a",
+   "label": "사진 — ウランバートル市内の通り",
+   "type": "image",
+   "section": "04 공항 · 일정",
+   "default": "/api/images/designs/milky3/965d472a-c6ba5eb5.webp"
+  },
+  {
+   "key": "img_43f3ba6b",
+   "label": "사진 — ガンダン寺が見える通り",
+   "type": "image",
+   "section": "04 공항 · 일정",
+   "default": "/api/images/designs/milky3/43f3ba6b-3428eede.webp"
+  },
+  {
+   "key": "img_4a1d77f7",
+   "label": "사진 — ウランバートル市内の全景",
+   "type": "image",
+   "section": "04 공항 · 일정",
+   "default": "/api/images/designs/milky3/4a1d77f7-25b4f43b.webp"
+  },
+  {
+   "key": "img_e895141a",
+   "label": "사진 — スフバートル広場",
+   "type": "image",
+   "section": "04 공항 · 일정",
+   "default": "/api/images/designs/milky3/e895141a-f1694612.webp"
+  },
+  {
+   "key": "img_efe645e8",
+   "label": "사진 — ザイサン展望台",
+   "type": "image",
+   "section": "04 공항 · 일정",
+   "default": "/api/images/designs/milky3/efe645e8-7a1e368b.webp"
+  },
+  {
+   "key": "img_8b7746f6",
+   "label": "사진 — ブルースカイタワーと街なかの公園",
+   "type": "image",
+   "section": "04 공항 · 일정",
+   "default": "/api/images/designs/milky3/8b7746f6-836d469d.webp"
+  },
+  {
+   "key": "img_2da34ddb",
+   "label": "사진 — どこまでも続く砂丘",
+   "type": "image",
+   "section": "04 공항 · 일정",
+   "default": "/api/images/designs/milky3/2da34ddb-4ab95928.webp"
+  },
+  {
+   "key": "img_84ff2783",
+   "label": "사진 — 砂丘の前を走る車",
+   "type": "image",
+   "section": "04 공항 · 일정",
+   "default": "/api/images/designs/milky3/84ff2783-79400d29.webp"
+  },
+  {
+   "key": "img_97bb2c18",
+   "label": "사진 — 草原でのラクダ乗り",
+   "type": "image",
+   "section": "04 공항 · 일정",
+   "default": "/api/images/designs/milky3/97bb2c18-c355b5fc.webp"
+  },
+  {
+   "key": "img_7aef6e3a",
+   "label": "사진 — 天の川とゲル",
+   "type": "image",
+   "section": "04 공항 · 일정",
+   "default": "/api/images/designs/milky3/7aef6e3a-e678a71d.webp"
+  },
+  {
+   "key": "img_5706698b",
+   "label": "사진 — 草原でのラクダ乗り",
+   "type": "image",
+   "section": "04 공항 · 일정",
+   "default": "/api/images/designs/milky3/5706698b-7391c8c1.webp"
+  },
+  {
+   "key": "img_02857956",
+   "label": "사진 — 砂滑り",
+   "type": "image",
+   "section": "04 공항 · 일정",
+   "default": "/api/images/designs/milky3/02857956-a97ff7c2.webp"
+  },
+  {
+   "key": "img_488637bb",
+   "label": "사진 — ラクダと一緒に",
+   "type": "image",
+   "section": "04 공항 · 일정",
+   "default": "/api/images/designs/milky3/488637bb-bfa113d9.webp"
+  },
+  {
+   "key": "img_5e5f28ee",
+   "label": "사진 — ミニ砂漠の風景",
+   "type": "image",
+   "section": "04 공항 · 일정",
+   "default": "/api/images/designs/milky3/5e5f28ee-d8a68fc4.webp"
+  },
+  {
+   "key": "img_91cdc646",
+   "label": "사진 — ラクダ乗りの集合写真",
+   "type": "image",
+   "section": "04 공항 · 일정",
+   "default": "/api/images/designs/milky3/91cdc646-92f99d17.webp"
+  },
+  {
+   "key": "img_d435c833",
+   "label": "사진 — 夕焼けの砂丘とラクダ",
+   "type": "image",
+   "section": "04 공항 · 일정",
+   "default": "/api/images/designs/milky3/d435c833-8cf3ac3b.webp"
+  },
+  {
+   "key": "img_0be61d07",
+   "label": "사진 — 砂丘の前のラクダの隊列",
+   "type": "image",
+   "section": "04 공항 · 일정",
+   "default": "/api/images/designs/milky3/0be61d07-84888d70.webp"
+  },
+  {
+   "key": "img_d9ee26fc",
+   "label": "사진 — ゲルキャンプの星空",
+   "type": "image",
+   "section": "04 공항 · 일정",
+   "default": "/api/images/designs/milky3/d9ee26fc-4d1d5b0c.webp"
+  },
+  {
+   "key": "img_4ba84cbf",
+   "label": "사진 — テレルジのゲルと馬",
+   "type": "image",
+   "section": "04 공항 · 일정",
+   "default": "/api/images/designs/milky3/4ba84cbf-1c4e7265.webp"
+  },
+  {
+   "key": "img_b066c6a1",
+   "label": "사진 — 亀岩とゲルキャンプ",
+   "type": "image",
+   "section": "04 공항 · 일정",
+   "default": "/api/images/designs/milky3/b066c6a1-986be599.webp"
+  },
+  {
+   "key": "img_78338de3",
+   "label": "사진 — 川を渡る羊の群れ",
+   "type": "image",
+   "section": "04 공항 · 일정",
+   "default": "/api/images/designs/milky3/78338de3-9856d5ea.webp"
+  },
+  {
+   "key": "img_d0996c32",
+   "label": "사진 — 亀岩",
+   "type": "image",
+   "section": "04 공항 · 일정",
+   "default": "/api/images/designs/milky3/d0996c32-e9370b24.webp"
+  },
+  {
+   "key": "img_384c5da0",
+   "label": "사진 — アリヤバル寺院",
+   "type": "image",
+   "section": "04 공항 · 일정",
+   "default": "/api/images/designs/milky3/384c5da0-594a4c7e.webp"
+  },
+  {
+   "key": "img_6daa0a35",
+   "label": "사진 — テレルジでの乗馬",
+   "type": "image",
+   "section": "04 공항 · 일정",
+   "default": "/api/images/designs/milky3/6daa0a35-b04bce89.webp"
+  },
+  {
+   "key": "img_1195df04",
+   "label": "사진 — 遊牧民の暮らし体験",
+   "type": "image",
+   "section": "04 공항 · 일정",
+   "default": "/api/images/designs/milky3/1195df04-2226f850.webp"
+  },
+  {
+   "key": "img_c6fe17f5",
+   "label": "사진 — テレルジの大草原",
+   "type": "image",
+   "section": "04 공항 · 일정",
+   "default": "/api/images/designs/milky3/c6fe17f5-855131a6.webp"
+  },
+  {
+   "key": "img_95d3d12e",
+   "label": "사진 — テレルジの岩山",
+   "type": "image",
+   "section": "04 공항 · 일정",
+   "default": "/api/images/designs/milky3/95d3d12e-cc95c139.webp"
+  },
+  {
+   "key": "img_2a0f0150",
+   "label": "사진 — 草原の羊の群れ",
+   "type": "image",
+   "section": "04 공항 · 일정",
+   "default": "/api/images/designs/milky3/2a0f0150-e05133cf.webp"
+  },
+  {
+   "key": "img_41c78b09",
+   "label": "사진 — チンギスハーン騎馬像",
+   "type": "image",
+   "section": "04 공항 · 일정",
+   "default": "/api/images/designs/milky3/41c78b09-58024137.webp"
+  },
+  {
+   "key": "img_0fac048a",
+   "label": "사진 — キャンプファイヤー",
+   "type": "image",
+   "section": "04 공항 · 일정",
+   "default": "/api/images/designs/milky3/0fac048a-b37c8e7c.webp"
+  },
+  {
+   "key": "img_dc075f5c",
+   "label": "사진 — 空港の飛行機",
+   "type": "image",
+   "section": "04 공항 · 일정",
+   "default": "/api/images/designs/milky3/dc075f5c-992c5738.webp"
+  },
+  {
+   "key": "img_49e765ee",
+   "label": "사진 — 湖畔を歩く旅行者",
+   "type": "image",
+   "section": "07 특별한 순간",
+   "default": "/api/images/designs/milky3/49e765ee-f23a96e9.webp"
+  },
+  {
+   "key": "img_af42e641",
+   "label": "사진 — 草原での乗馬",
+   "type": "image",
+   "section": "07 특별한 순간",
+   "default": "/api/images/designs/milky3/af42e641-bfce9635.webp"
+  },
+  {
+   "key": "img_53bb1773",
+   "label": "사진 — 夕日の中のラクダ乗り",
+   "type": "image",
+   "section": "07 특별한 순간",
+   "default": "/api/images/designs/milky3/53bb1773-1da62d2c.webp"
+  },
+  {
+   "key": "img_6e564b41",
+   "label": "사진 — 赤い断崖",
+   "type": "image",
+   "section": "07 특별한 순간",
+   "default": "/api/images/designs/milky3/6e564b41-6fbaf0c5.webp"
+  },
+  {
+   "key": "img_868bafa0",
+   "label": "사진 — 果てしない砂丘",
+   "type": "image",
+   "section": "07 특별한 순간",
+   "default": "/api/images/designs/milky3/868bafa0-7ecc7e98.webp"
+  },
+  {
+   "key": "img_ab6421c9",
+   "label": "사진 — ラクダと一緒に",
+   "type": "image",
+   "section": "07 특별한 순간",
+   "default": "/api/images/designs/milky3/ab6421c9-deada661.webp"
+  },
+  {
+   "key": "img_5cff0475",
+   "label": "사진 — 空から見た湖",
+   "type": "image",
+   "section": "07 특별한 순간",
+   "default": "/api/images/designs/milky3/5cff0475-8b092757.webp"
+  },
+  {
+   "key": "img_a1dadf60",
+   "label": "사진 — 亀岩",
+   "type": "image",
+   "section": "07 특별한 순간",
+   "default": "/api/images/designs/milky3/a1dadf60-e6822894.webp"
+  },
+  {
+   "key": "img_7aef6e3a_2",
+   "label": "사진 — 天の川の下のゲル",
+   "type": "image",
+   "section": "07 특별한 순간",
+   "default": "/api/images/designs/milky3/7aef6e3a-e678a71d.webp"
+  },
+  {
+   "key": "img_6f011342",
+   "label": "사진 — 森と湖のある草原",
+   "type": "image",
+   "section": "07 특별한 순간",
+   "default": "/api/images/designs/milky3/6f011342-f1a18580.webp"
+  }
+ ]
+}

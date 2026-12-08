@@ -1747,3 +1747,9 @@
   .admin-app-wrapper .ql-snow.ql-toolbar button:hover .ql-stroke, .admin-app-wrapper .ql-snow.ql-toolbar .ql-picker-label:hover .ql-stroke { stroke: var(--mw-green-700); }
   .admin-app-wrapper .ql-snow.ql-toolbar button:hover .ql-fill { fill: var(--mw-green-700); }
 }
+
+/* 일정 탭 「N日目 여행지를 고르세요」 카드 — 누를 수 있는 곳 표시(호버 가능한 기기만) */
+@media (hover: hover) {
+  .admin-app-wrapper .scene-pick:hover { border-color: var(--mw-green-700) !important; }
+}
+.admin-app-wrapper .itin-more > summary::marker { color: var(--mw-gray-500); }

@@ -4,6 +4,7 @@ import { ImageLightbox } from '../../common/ImageLightbox';
 import { ResponsiveProductImage } from '../../common/ResponsiveProductImage';
 import { SEED } from '../../../design-system';
 import DesignBlockView from '../designTemplates/DesignBlockView';
+import { sceneDaysFromItinerary } from '../designTemplates/scenes';
 import { DesignItinerary } from '../designTemplates/DesignItinerary';
 import { priceRowsFromOptions } from '../designTemplates/pricing';
 import { designHasOwnItinerary, designShowsItinerary, detailFlags, tourImageAlt } from './productDetailData';
@@ -66,6 +67,8 @@ export function DetailBlocks({ product, compact = false }: { product: TourProduc
     // Mobile detail content runs edge to edge, like the uploaded long artwork it usually is.
     const wrap: CSSProperties = { display: 'flex', flexDirection: 'column', gap: compact ? 24 : 28, margin: compact ? '0 -16px' : 0, minWidth: 0 };
     const priceRows = priceRowsFromOptions(product.pricingOptions);
+    // 일정 탭에서 장면을 고른 일차들 — 장면 템플릿이 일차 화면으로 그린다
+    const sceneDays = sceneDaysFromItinerary(product.itineraryBlocks);
     // The first template that draws the itinerary carries the 日程 tab's anchor.
     const planAnchor = blocks.findIndex((b) => b.type === 'design'
         && (designShowsItinerary(b.content as DesignBlockContent) || designHasOwnItinerary(b.content as DesignBlockContent)));
@@ -100,6 +103,7 @@ export function DetailBlocks({ product, compact = false }: { product: TourProduc
                                         </div>
                                     ) : undefined}
                                     valueOverrides={priceRows ? { price_rows: priceRows } : undefined}
+                                    days={sceneDays}
                                 />
                             </div>
                         );

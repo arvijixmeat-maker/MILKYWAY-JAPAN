@@ -160,6 +160,13 @@ export interface DayInfoContent {
     accommodationSubtitle?: string;  // hotels.name_local — small caption below the name
     /** 숙소 마스터의 편의시설 스냅샷 (「宿泊のご案内」 박스에 · 항목으로 표시) */
     accommodationAmenities?: string[];
+    /**
+     * 일차 장면 id (designTemplates/scenes) — 상세 정보 탭의 장면 디자인 템플릿이 이 일차를 그 장면으로 그린다.
+     * 장면 안의 이동 시간 · 식사 · 숙소 · 일정 줄은 이 일차의 값을 쓴다.
+     */
+    sceneId?: string;
+    /** 장면 DAY 상자의 이동 시간 (예: 「移動 約5時間」) */
+    moveTime?: string;
     /** 일정 상세 디자인의 히어로(배경) 사진 — 비우면 그 일차의 첫 사진이 자동으로 쓰인다 */
     heroImage?: string;
     /** 일정 상세 디자인의 카드 상단 사진 그리드(최대 5장) — 비우면 이미지 블록 사진이 쓰인다 */

@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
 import { Check, Plus } from 'lucide-react';
-import type { DesignBlockContent, TourPricingOption } from '../../types/product';
+import type { DesignBlockContent, DetailContentBlock, TourPricingOption } from '../../types/product';
+import { sceneDaysFromItinerary } from '../product/designTemplates/scenes';
 import type { DesignPreset, DesignTemplateField } from '../product/designTemplates/types';
 import { getDesignTemplate } from '../product/designTemplates/registry';
 import DesignBlockView from '../product/designTemplates/DesignBlockView';
@@ -340,11 +341,14 @@ export function DesignTemplateBlockEditor({
     content,
     onChange,
     pricingOptions,
+    itineraryBlocks,
 }: {
     content: DesignBlockContent;
     onChange: (next: DesignBlockContent) => void;
     /** 상품 「가격/옵션」 탭의 인원별 가격 — 있으면 디자인 가격표에 자동 반영된다 */
     pricingOptions?: TourPricingOption[];
+    /** 상품 「일정」 탭 — 장면 템플릿 미리보기가 고른 장면으로 일차를 그린다 */
+    itineraryBlocks?: DetailContentBlock[];
 }) {
     const def = getDesignTemplate(content?.templateId);
     // 가격/옵션 탭 값이 있으면 가격표는 자동 반영 (직접 입력 불가)
@@ -603,6 +607,7 @@ export function DesignTemplateBlockEditor({
                             onFieldClick={handlePreviewFieldClick}
                             selectedField={selectedField}
                             valueOverrides={valueOverrides}
+                            days={sceneDaysFromItinerary(itineraryBlocks)}
                             itinerarySlot={(
                                 <div style={{ padding: '28px 16px', background: 'var(--mw-gray-50)', border: '2px dashed var(--mw-gray-300)', borderRadius: 8, margin: '8px 0', textAlign: 'center', color: 'var(--mw-muted)', fontSize: 14 }}>
                                     이 자리에 상품의 <b>일정탭</b>에서 작성한 일정표가 표시됩니다

@@ -1,5 +1,6 @@
 import type React from 'react';
 import type { DesignSectionInstance } from '../../../types/product';
+import type { SceneDay } from './scenes/types';
 
 /**
  * 디자인 템플릿 — 코드로 내장된 상세페이지 디자인.
@@ -71,6 +72,11 @@ export interface DesignTemplateProps {
      * 상세페이지의 「日程」 탭이 이 위치로 스크롤한다.
      */
     planAnchorId?: string;
+    /**
+     * 상품 일정 탭에서 장면을 고른 일차들(scenes/sceneDaysFromItinerary). 장면을 쓰는 템플릿만 읽는다.
+     * 없거나 null 이면 시안의 기본 일차를 그린다.
+     */
+    days?: SceneDay[] | null;
 }
 
 /** 템플릿이 가진 섹션 정의 — 관리자에서 복제/삭제하는 단위 */
@@ -100,6 +106,8 @@ export interface DesignTemplateDef {
      * 이 섹션이 보이면 상품 일정탭의 일정표는 따로 그리지 않고, 「日程」 탭은 이 섹션으로 간다.
      */
     itineraryBuiltIn?: string;
+    /** 일차를 상품 일정 탭에서 고른 「장면」으로 그린다 (scenes/) */
+    usesScenes?: boolean;
     /** 관리자에서 복제·삭제할 수 있는 섹션 목록 (표시 순서) */
     sectionDefs: DesignSectionDef[];
     Component: React.ComponentType<DesignTemplateProps>;
