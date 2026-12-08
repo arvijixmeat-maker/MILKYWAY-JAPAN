@@ -109,7 +109,7 @@ export interface DesignTemplateDef {
     /** 일차를 상품 일정 탭에서 고른 「장면」으로 그린다 (scenes/) */
     usesScenes?: boolean;
     /**
-     * 「시안으로 상품 만들기」에 쓰는 상품 기본값 — 시안 표지에 적힌 그대로(관리자 상품 관리).
+     * 상품 편집 「상세 정보」 탭의 「상세페이지 시안」 카드에 쓰는 상품 기본값 — 시안 표지에 적힌 그대로. 있어야 카드에 나온다.
      * coverKey = 상품 대표 사진으로 쓸 사진 입력칸.
      */
     product?: { name: string; duration: string; category?: string; coverKey?: string };

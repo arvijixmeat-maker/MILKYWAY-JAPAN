@@ -5,7 +5,6 @@ import HorseTrekMobileTemplate from './HorseTrekMobileTemplate';
 import { makeBoardTemplate, type Board, type BoardFieldsFile } from './boards/BoardTemplate';
 import milky3Data from './boards/milky3/fields.json';
 import { SCENE_LIST } from './scenes';
-import { routeFields } from './boards/routeSection';
 
 /*
  * 아티팩트 시안에서 옮긴 디자인(node scripts/import-design.mjs <이름> …). 보드 HTML 은 그 상품을 열 때만 따로 받는다.
@@ -13,13 +12,12 @@ import { routeFields } from './boards/routeSection';
  */
 const milky3 = milky3Data as BoardFieldsFile;
 const MILKY3_PLAN = '04 공항 · 일정';
-/** 루트 섹션은 승마 트레킹 템플릿과 같은 지도 · 관광 스팟 모양으로(일차 장면에서 자동) */
-const MILKY3_ROUTE = '03 루트';
-const milky3Fields = [...milky3.fields, ...routeFields(MILKY3_ROUTE)];
+// 루트 섹션(「03 루트」)은 시안의 디자인 그대로 그린다(2026-12-08 오너 결정) — 승마 트레킹 모양의 지도 · 관광 스팟으로
+// 바꿔 그리려면 makeBoardTemplate 에 route: { section, photoKey } 와 routeFields(section) 입력칸을 준다(boards/routeSection.ts).
+const milky3Fields = milky3.fields;
 const milky3Tpl = makeBoardTemplate({
     sectionDefs: milky3.sectionDefs,
     fields: milky3Fields,
-    route: { section: MILKY3_ROUTE, photoKey: 'img_66793730' },
     itinerarySection: MILKY3_PLAN,
     // 일차는 상품 일정 탭에서 고른 장면으로 그린다(고르지 않았으면 시안의 4일 그대로)
     defaultScenes: SCENE_LIST.filter((s) => s.design === 'milky3').map((s) => s.id),
@@ -58,7 +56,7 @@ export const designTemplates: DesignTemplateDef[] = [
         sectionDefs: milky3.sectionDefs,
         itineraryBuiltIn: MILKY3_PLAN,
         usesScenes: true,
-        // 「시안으로 상품 만들기」 기본값 — 시안 표지의 상품명 · 기간, 대표 사진 = 표지 사진
+        // 상품 편집 「상세 정보」 탭의 시안 카드가 쓰는 기본값 — 시안 표지의 상품명 · 기간, 대표 사진 = 표지 사진
         product: { name: '銀河の大自然満喫ツアー', duration: '3泊4日', category: '中央モンゴル', coverKey: 'img_fe1bbe2f' },
         Component: milky3Tpl.pc,
         mobile: { canvasWidth: 430, Component: milky3Tpl.mobile },
