@@ -56,8 +56,22 @@ export function applyDesign(def: DesignTemplateDef, form: Form, categories: Cate
     return { patch, filled };
 }
 
-/** 방금 넣은 시안 — 되돌릴 값(넣기 전 그대로)과 안내에 쓸 것. 탭을 오가도 남도록 편집 화면이 들고 있는다. */
-export interface DesignPick { id: string; undo: Form; filled: string[]; replaced: number }
+/** 방금 넣은 시안 — 넣은 값(patch) · 되돌릴 값(넣기 전 그대로) · 안내에 쓸 것. 탭을 오가도 남도록 편집 화면이 들고 있는다. */
+export interface DesignPick { id: string; patch: Form; undo: Form; filled: string[]; replaced: number }
+
+const same = (a: unknown, b: unknown) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+
+/**
+ * 되돌리기 — 상세 정보 블록은 넣기 전으로. 상품명 · 기간 · 카테고리 · 대표 사진은 시안이 채운 값 그대로일 때만 되돌린다
+ * (넣은 뒤 관리자가 고쳐 쓴 값 · 더 올린 사진은 지우지 않는다).
+ */
+export function undoDesign(pick: DesignPick, form: Form): Form {
+    const back: Form = {};
+    (Object.keys(pick.patch) as (keyof Form)[]).forEach((k) => {
+        if (k === 'detailBlocks' || same(form[k], pick.patch[k])) (back as Record<string, unknown>)[k] = pick.undo[k];
+    });
+    return back;
+}
 
 export function DesignPagePicker({ form, categories, isNew, onChange, last, onLast: setLast }: {
     form: Form;
@@ -73,7 +87,7 @@ export function DesignPagePicker({ form, categories, isNew, onChange, last, onLa
         const { patch, filled } = applyDesign(def, form, categories, isNew);
         const undo: Form = {};
         (Object.keys(patch) as (keyof Form)[]).forEach((k) => { (undo as Record<string, unknown>)[k] = form[k]; });
-        setLast({ id: def.id, undo, filled, replaced: (form.detailBlocks ?? []).length });
+        setLast({ id: def.id, patch, undo, filled, replaced: (form.detailBlocks ?? []).length });
         onChange(patch);
     };
 
@@ -102,7 +116,7 @@ export function DesignPagePicker({ form, categories, isNew, onChange, last, onLa
                                 </div>
                                 {inUse
                                     ? <div><Badge tone="confirmed"><Check size={13} strokeWidth={2} style={{ marginRight: 4, verticalAlign: '-2px' }} />사용 중</Badge></div>
-                                    : <div><Button variant="primary" size="sm" onClick={() => pick(def)}>이 시안 쓰기</Button></div>}
+                                    : <div><Button variant="soft" size="sm" onClick={() => pick(def)}>이 시안 쓰기</Button></div>}
                             </div>
                         </div>
                     );
@@ -116,7 +130,7 @@ export function DesignPagePicker({ form, categories, isNew, onChange, last, onLa
                         {last.filled.length ? ` — ${last.filled.join(' · ')}도 시안 값으로 채웠습니다` : ''}.
                         {' '}일정 탭은 비워 둬도 시안의 일차가 그대로 나옵니다. 「기본 정보」의 판매가와 「가격/옵션」의 인원별 요금을 넣고 저장하세요 — 인원별 요금이 없으면 고객이 온라인 예약을 할 수 없고 문의 안내가 나옵니다.
                         {' '}
-                        <button type="button" onClick={() => { onChange(last.undo); setLast(null); }} style={{ border: 'none', background: 'none', padding: 0, font: 'inherit', fontWeight: 700, color: 'var(--mw-green-700)', textDecoration: 'underline', cursor: 'pointer' }}>
+                        <button type="button" onClick={() => { onChange(undoDesign(last, form)); setLast(null); }} style={{ border: 'none', background: 'none', padding: 0, font: 'inherit', fontWeight: 700, color: 'var(--mw-green-700)', textDecoration: 'underline', cursor: 'pointer' }}>
                             되돌리기
                         </button>
                     </Notice>

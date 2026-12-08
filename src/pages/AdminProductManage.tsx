@@ -26,6 +26,9 @@ import { DesignPagePicker, type DesignPick } from '../components/admin/DesignPag
 
 
 
+/** 「블록 추가」의 디자인 템플릿 — 섹션형만(통째로 넣는 시안은 상세 정보 탭 맨 위 카드에서) */
+const blockTemplates = designTemplates.filter((t) => !t.product);
+
 export const AdminProductManage: React.FC = () => {
     const [products, setProducts] = useState<TourProduct[]>([]);
     const [categories, setCategories] = useState<Category[]>([]);
@@ -2069,8 +2072,9 @@ export const ProductModal: React.FC<ProductModalProps> = ({ product, categories,
                                             <button type="button" className="chip" onClick={() => addDetailBlock('divider')}>
                                                 <Icon name="horizontal_rule" style={{ fontSize: 16 }} />구분선/여백
                                             </button>
-                                            {designTemplates.length === 1 ? (
-                                                <button type="button" className="chip" onClick={() => addDetailBlock('design', undefined, designTemplates[0].id)}>
+                                            {/* 통째로 넣는 시안(product 가 있는 것)은 맨 위 「상세페이지 시안」에서 — 여기는 섹션형 템플릿만 */}
+                                            {blockTemplates.length === 0 ? null : blockTemplates.length === 1 ? (
+                                                <button type="button" className="chip" onClick={() => addDetailBlock('design', undefined, blockTemplates[0].id)}>
                                                     <Icon name="auto_awesome" style={{ fontSize: 16 }} />디자인 템플릿
                                                 </button>
                                             ) : (
@@ -2081,7 +2085,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({ product, categories,
                                                     style={{ height: 36, fontSize: 13 }}
                                                 >
                                                     <option value="" disabled>디자인 템플릿</option>
-                                                    {designTemplates.map(t => (
+                                                    {blockTemplates.map(t => (
                                                         <option key={t.id} value={t.id}>{t.name}</option>
                                                     ))}
                                                 </select>

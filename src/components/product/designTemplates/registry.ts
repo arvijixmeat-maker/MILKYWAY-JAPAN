@@ -58,7 +58,7 @@ export const designTemplates: DesignTemplateDef[] = [
         sectionDefs: milky3.sectionDefs,
         itineraryBuiltIn: MILKY3_PLAN,
         usesScenes: true,
-        // 「시안으로 상품 만들기」 기본값 — 시안 표지의 상품명 · 기간, 대표 사진 = 표지 사진
+        // 상품 편집 「상세 정보」 탭의 시안 카드가 쓰는 기본값 — 시안 표지의 상품명 · 기간, 대표 사진 = 표지 사진
         product: { name: '銀河の大自然満喫ツアー', duration: '3泊4日', category: '中央モンゴル', coverKey: 'img_fe1bbe2f' },
         Component: milky3Tpl.pc,
         mobile: { canvasWidth: 430, Component: milky3Tpl.mobile },
