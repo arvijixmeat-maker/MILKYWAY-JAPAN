@@ -5,9 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "node scripts/check-icon-subset.mjs && node scripts/check-app-routes.mjs && vite build",
+    "build": "node scripts/check-icon-subset.mjs && node scripts/check-app-routes.mjs && node scripts/check-design-photos.mjs && vite build",
     "check:icons": "node scripts/check-icon-subset.mjs",
     "check:routes": "node scripts/check-app-routes.mjs",
+    "check:design-photos": "node scripts/check-design-photos.mjs",
     "lint": "eslint .",
     "preview": "vite preview"
   },

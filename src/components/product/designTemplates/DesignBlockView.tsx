@@ -34,7 +34,7 @@ export function ScaledDesign({ canvasWidth, children }: { canvasWidth: number; c
     }, [measure]);
 
     return (
-        <div ref={outerRef} style={{ width: '100%', display: 'flex', justifyContent: 'center' }}>
+        <div ref={outerRef} data-design-fit="" style={{ width: '100%', display: 'flex', justifyContent: 'center' }}>
             <div style={{ width: canvasWidth * scale, height, overflow: 'hidden' }}>
                 <div ref={innerRef} style={{ width: canvasWidth, transform: `scale(${scale})`, transformOrigin: 'top left' }}>
                     {children}
