@@ -151,7 +151,12 @@ export function useTourDetailView(product: TourProduct, reviews: RawReview[], pr
     const goTab = (id: DetailSectionId) => {
         if (id === 'td-plan' && flags.itineraryInDesign && !detailOpen) {
             setDetailOpen(true);
-            window.setTimeout(() => pick(id), 60);
+            // The design's own day pages load a little later (winter template): wait for the anchor.
+            const go = (tries: number) => {
+                if (document.getElementById(id) || tries <= 0) pick(id);
+                else window.setTimeout(() => go(tries - 1), 80);
+            };
+            window.setTimeout(() => go(20), 60);
         } else pick(id);
     };
     const toggleDetail = () => {

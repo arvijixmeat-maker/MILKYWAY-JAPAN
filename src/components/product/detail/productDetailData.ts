@@ -93,6 +93,13 @@ export function designShowsItinerary(content: DesignBlockContent | undefined): b
     return visibleInstances(def, content?.sections).some((s) => s.def === def.itineraryAfter);
 }
 
+/** True when a design-template block draws its own day-by-day pages (the winter template). */
+export function designHasOwnItinerary(content: DesignBlockContent | undefined): boolean {
+    const def = getDesignTemplate(content?.templateId ?? '');
+    if (!def?.itineraryBuiltIn) return false;
+    return visibleInstances(def, content?.sections).some((s) => s.def === def.itineraryBuiltIn);
+}
+
 export interface DetailFlags {
     hasDetail: boolean;
     hasItinerary: boolean;
@@ -103,10 +110,11 @@ export interface DetailFlags {
 
 export function detailFlags(product: TourProduct): DetailFlags {
     const blocks = product.detailBlocks ?? [];
+    const ownItinerary = blocks.some((b) => b.type === 'design' && designHasOwnItinerary(b.content as DesignBlockContent));
     return {
         hasDetail: blocks.length > 0 || (product.detailSlides?.length ?? 0) > 0 || (product.detailImages?.length ?? 0) > 0,
-        hasItinerary: ((product.itineraryBlocks ?? []) as ItineraryBlock[]).some(isMeaningfulItineraryBlock) || (product.itineraryImages?.length ?? 0) > 0,
-        itineraryInDesign: blocks.some((b) => b.type === 'design' && designShowsItinerary(b.content as DesignBlockContent)),
+        hasItinerary: ownItinerary || ((product.itineraryBlocks ?? []) as ItineraryBlock[]).some(isMeaningfulItineraryBlock) || (product.itineraryImages?.length ?? 0) > 0,
+        itineraryInDesign: ownItinerary || blocks.some((b) => b.type === 'design' && designShowsItinerary(b.content as DesignBlockContent)),
         hasIncluded: (product.included?.length ?? 0) > 0 || (product.excluded?.length ?? 0) > 0,
     };
 }

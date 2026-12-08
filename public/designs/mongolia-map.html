@@ -259,7 +259,10 @@ d3.json("https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-110m.json").th
 
   const bub = stage.selectAll(".bubble").data(stops).join("div").attr("class", "bubble")
     .style("left", d => d.bx + "px").style("top", d => d.by + "px");
-  bub.filter(d => d.img).append("img").attr("src", d => d.img).attr("alt", d => d.name);
+  // 이름은 아래 말풍선에 있으므로 사진은 장식(alt 비움 — 지역명 키는 한국어라 고객 화면에 나오면 안 됨).
+  // 사진을 못 받으면 번호로 대체
+  bub.filter(d => d.img).append("img").attr("src", d => d.img).attr("alt", "")
+    .on("error", function (_, d) { const b = this.parentNode; this.remove(); d3.select(b).append("div").text(d.no); });
   bub.filter(d => !d.img).append("div").text(d => d.no);
 
   const cap = stage.selectAll(".cap").data(stops).join("div").attr("class", "cap")

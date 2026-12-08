@@ -4,6 +4,7 @@ import { getDesignTemplate } from './registry';
 import { baseKey, scopeOf, visibleInstances } from './sections';
 import { useDesignGlobalDefaults } from './globalDefaults';
 import { useDesignFonts } from './designFonts';
+import type { SceneDay } from './scenes/types';
 
 /**
  * 고정폭 캔버스 디자인을 컨테이너 폭에 맞춰 축소해 보여주는 래퍼.
@@ -48,7 +49,7 @@ export function ScaledDesign({ canvasWidth, children }: { canvasWidth: number; c
  * variant='mobile'이면 템플릿의 모바일 전용 디자인(있을 때)을 렌더링한다.
  * editing=true면 빈 이미지 슬롯에 업로드 안내 placeholder를 표시한다.
  */
-export default function DesignBlockView({ content, editing, variant = 'desktop', onFieldClick, selectedField, itinerarySlot, valueOverrides }: {
+export default function DesignBlockView({ content, editing, variant = 'desktop', onFieldClick, selectedField, itinerarySlot, valueOverrides, planAnchorId, days }: {
     content: DesignBlockContent;
     editing?: boolean;
     variant?: 'desktop' | 'mobile';
@@ -66,6 +67,10 @@ export default function DesignBlockView({ content, editing, variant = 'desktop',
      * 템플릿에 직접 입력한 값보다 우선한다 — 상품 정보 탭이 원본이기 때문.
      */
     valueOverrides?: Record<string, string>;
+    /** 일정표를 스스로 그리는 템플릿(itineraryBuiltIn)의 일정 시작 지점 id — 「日程」 탭 이동용 */
+    planAnchorId?: string;
+    /** 상품 일정 탭에서 장면을 고른 일차들 — 장면 템플릿(usesScenes)만 쓴다 */
+    days?: SceneDay[] | null;
 }) {
     useDesignFonts();
     // 사이트 공통 기본값 — 상품마다 다시 올리지 않아도 되는 사진·문구
@@ -136,7 +141,7 @@ export default function DesignBlockView({ content, editing, variant = 'desktop',
                 if (splitAt === -1) {
                     return (
                         <ScaledDesign canvasWidth={canvasWidth}>
-                            <Tpl v={v} editing={editing} instances={instances} />
+                            <Tpl v={v} editing={editing} instances={instances} planAnchorId={planAnchorId} days={days} />
                         </ScaledDesign>
                     );
                 }
@@ -145,12 +150,12 @@ export default function DesignBlockView({ content, editing, variant = 'desktop',
                 return (
                     <>
                         <ScaledDesign canvasWidth={canvasWidth}>
-                            <Tpl v={v} editing={editing} instances={head} />
+                            <Tpl v={v} editing={editing} instances={head} days={days} />
                         </ScaledDesign>
                         {itinerarySlot}
                         {tail.length > 0 && (
                             <ScaledDesign canvasWidth={canvasWidth}>
-                                <Tpl v={v} editing={editing} instances={tail} />
+                                <Tpl v={v} editing={editing} instances={tail} days={days} />
                             </ScaledDesign>
                         )}
                     </>

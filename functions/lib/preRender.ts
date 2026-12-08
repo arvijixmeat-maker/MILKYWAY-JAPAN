@@ -4,6 +4,8 @@
  * page's own words instead of the home page's. Only facts already stored for the page — the
  * same text the screen shows — never extra copy.
  */
+import { DESIGN_DAYS } from './designDays';
+import { SCENE_SETS, SCENES } from './designScenes';
 
 /** products row (snake_case, as D1 returns it). Text columns hold JSON. */
 export interface ProductRow {
@@ -19,6 +21,7 @@ export interface ProductRow {
     included?: string | null;
     excluded?: string | null;
     itinerary_blocks?: string | null;
+    detail_blocks?: string | null;
     faqs?: string | null;
 }
 
@@ -54,7 +57,7 @@ const NAV = `<nav><ul>
 <li><a href="/faq">よくある質問</a></li>
 </ul></nav>`;
 
-interface DayInfo { dayLabel?: string; title?: string; description?: string; meals?: { breakfast?: string; lunch?: string; dinner?: string }; accommodation?: string }
+interface DayInfo { dayLabel?: string; title?: string; description?: string; meals?: { breakfast?: string; lunch?: string; dinner?: string }; accommodation?: string; sceneId?: string }
 interface Timeline { title?: string; description?: string }
 interface Block { type?: string; content?: unknown }
 
@@ -81,6 +84,117 @@ function itinerary(raw: unknown): string {
     return out.length ? `<h2>旅程</h2>${out.join('')}` : '';
 }
 
+interface DesignContent { templateId?: string; values?: Record<string, string>; sections?: { def?: string; hidden?: boolean }[] }
+
+/**
+ * Design templates imported from artifacts (winter, milky3 …) draw their own day pages (no itinerary-tab
+ * data): the same words
+ * the screen shows — the admin's values, or the design's defaults when a field is empty.
+ */
+function designItinerary(raw: unknown): string {
+    // detail_blocks is sometimes stored JSON-encoded twice
+    let parsed: unknown = raw;
+    for (let i = 0; i < 2 && typeof parsed === 'string'; i++) {
+        try { parsed = JSON.parse(parsed); } catch { return ''; }
+    }
+    const blocks = Array.isArray(parsed) ? (parsed as Block[]) : [];
+    const block = blocks.find((b) => b?.type === 'design' && DESIGN_DAYS.has((b.content as DesignContent)?.templateId ?? ''));
+    if (!block) return '';
+    const design = DESIGN_DAYS.get((block.content as DesignContent).templateId ?? '');
+    if (!design) return '';
+    const c = block.content as DesignContent;
+    const hidden = new Set((c.sections ?? []).filter((s) => s?.hidden).map((s) => s.def));
+    const val = (key: string | null) => {
+        if (!key) return '';
+        const v = c.values?.[key];
+        return (typeof v === 'string' && v.trim() ? v : design.defaults[key] ?? '').trim();
+    };
+    const out: string[] = [];
+    for (const d of design.days) {
+        if (hidden.has(d.section)) continue;
+        out.push(`<h3>${esc(d.heading)}</h3>`);
+        if (d.subtitle) out.push(`<p>${esc(d.subtitle)}</p>`);
+        if (d.desc) out.push(`<p>${text(d.desc)}</p>`);
+        const lines = val(d.keys.lines).split('\n').map((s) => s.trim()).filter(Boolean);
+        if (lines.length) out.push(`<ul>${lines.map((s) => `<li>${esc(s)}</li>`).join('')}</ul>`);
+        const meals = ([['朝食', d.keys.breakfast], ['昼食', d.keys.lunch], ['夕食', d.keys.dinner]] as const)
+            .map(([k, key]) => [k, val(key)] as const)
+            .filter(([, v]) => v && v !== '-')
+            .map(([k, v]) => `${k}：${esc(v)}`);
+        if (meals.length) out.push(`<p>${meals.join(' / ')}</p>`);
+        const stay = val(d.keys.stay);
+        if (stay) out.push(`<p>宿泊：${esc(stay)}</p>`);
+    }
+    return out.length ? `<h2>旅程</h2>${out.join('')}` : '';
+}
+
+/** detail_blocks 를 블록 목록으로 (가끔 JSON 이 두 번 감싸여 저장돼 있음) */
+function blocksOf(raw: unknown): Block[] {
+    let parsed: unknown = raw;
+    for (let i = 0; i < 2 && typeof parsed === 'string'; i++) {
+        try { parsed = JSON.parse(parsed); } catch { return []; }
+    }
+    return Array.isArray(parsed) ? (parsed as Block[]) : [];
+}
+
+/**
+ * 일차를 「장면」으로 그리는 디자인 템플릿(milky3 …): 화면과 같은 글 — 일정 탭에서 장면을 고른 일차는
+ * 장면의 지역 · 소개 + 그 일차의 일정 탭 값(식사 · 숙소 · 일정 줄), 하나도 고르지 않았으면 시안의 기본 일차.
+ */
+function sceneItinerary(detailRaw: unknown, itineraryRaw: unknown): string {
+    const block = blocksOf(detailRaw).find((b) => b?.type === 'design' && SCENE_SETS.has((b.content as DesignContent)?.templateId ?? ''));
+    if (!block) return '';
+    const set = SCENE_SETS.get((block.content as DesignContent).templateId ?? '');
+    if (!set) return '';
+    type Day = { region: string; subtitle: string; desc: string; lines: string[]; meals: [string, string][]; stay: string };
+    const days: Day[] = [];
+    const itin = json<Block>(itineraryRaw);
+    const s = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
+    if (itin.some((b) => b?.type === 'dayInfo' && s((b.content as DayInfo)?.sceneId))) {
+        for (const b of itin) {
+            if (!b || typeof b.content !== 'object' || !b.content) continue;
+            if (b.type === 'dayInfo') {
+                const d = b.content as DayInfo;
+                const scene = SCENES.get(s(d.sceneId));
+                days.push({
+                    region: s(d.title) || scene?.region || '',
+                    subtitle: scene?.subtitle ?? '',
+                    desc: scene ? scene.desc : s(d.description),
+                    lines: [],
+                    meals: [['朝食', s(d.meals?.breakfast)], ['昼食', s(d.meals?.lunch)], ['夕食', s(d.meals?.dinner)]],
+                    stay: s(d.accommodation),
+                });
+            } else if (b.type === 'timeline' && days.length) {
+                const t = s((b.content as Timeline).title);
+                if (t) days[days.length - 1].lines.push(t);
+            }
+        }
+    } else {
+        for (const id of set.defaultScenes) {
+            const sc = SCENES.get(id);
+            if (!sc) continue;
+            const v = sc.defaults;
+            days.push({
+                region: sc.region, subtitle: sc.subtitle, desc: sc.desc,
+                lines: (v.lines ?? '').split(/\r?\n/).map((x) => x.trim()).filter(Boolean),
+                meals: [['朝食', v.breakfast ?? ''], ['昼食', v.lunch ?? ''], ['夕食', v.dinner ?? '']],
+                stay: v.stay ?? '',
+            });
+        }
+    }
+    const out: string[] = [];
+    days.forEach((d, i) => {
+        out.push(`<h3>${esc(`${i + 1}日目 ${d.region}`.trim())}</h3>`);
+        if (d.subtitle) out.push(`<p>${esc(d.subtitle)}</p>`);
+        if (d.desc) out.push(`<p>${text(d.desc)}</p>`);
+        if (d.lines.length) out.push(`<ul>${d.lines.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`);
+        const meals = d.meals.filter(([, v]) => v && v !== '-').map(([k, v]) => `${k}：${esc(v)}`);
+        if (meals.length) out.push(`<p>${meals.join(' / ')}</p>`);
+        if (d.stay) out.push(`<p>宿泊：${esc(d.stay)}</p>`);
+    });
+    return out.length ? `<h2>旅程</h2>${out.join('')}` : '';
+}
+
 const list = (title: string, items: string[]) =>
     items.length ? `<h2>${esc(title)}</h2><ul>${items.map((s) => `<li>${esc(s.trim())}</li>`).join('')}</ul>` : '';
 
@@ -95,7 +209,7 @@ export function productBody(p: ProductRow): string {
         `<h1>${esc(p.name)}</h1>`,
         p.description?.trim() ? `<p>${text(p.description)}</p>` : '',
         facts ? `<ul>${facts}</ul>` : '',
-        itinerary(p.itinerary_blocks),
+        sceneItinerary(p.detail_blocks, p.itinerary_blocks) || designItinerary(p.detail_blocks) || itinerary(p.itinerary_blocks),
         list('料金に含まれるもの', strings(p.included)),
         list('料金に含まれないもの', strings(p.excluded)),
         faqs.length ? `<h2>よくある質問</h2><dl>${faqs.map((f) => `<dt>${text(f.q)}</dt><dd>${text(f.a)}</dd>`).join('')}</dl>` : '',
