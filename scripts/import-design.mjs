@@ -1069,7 +1069,7 @@ export type { DesignDay, DesignDays } from './types';
 
 /** 일차별 일정을 스스로 그리는 디자인 템플릿 — 템플릿 id → 일차별 글 */
 export const DESIGN_DAYS = new Map<string, DesignDays>(
-    [${all.map(identOf).join(', ')}].map((d) => [d.templateId, d]),
+    ([${all.map(identOf).join(', ')}] as DesignDays[]).map((d) => [d.templateId, d]),
 );
 `);
 

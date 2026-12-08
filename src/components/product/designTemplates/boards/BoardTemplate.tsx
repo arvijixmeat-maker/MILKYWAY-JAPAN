@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ComponentType } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentType } from 'react';
 import type { DesignSectionDef, DesignTemplateField, DesignTemplateProps } from '../types';
 import { productImageSet, productImageUrl } from '../../../../utils/productImage';
 import { cachedSceneBoards, getScene, loadSceneBoards, sceneDayFromDefaults, type SceneDay } from '../scenes';
@@ -192,6 +192,10 @@ function makeBoards({ load, sectionDefs, fields, itinerarySection, defaultScenes
             return `${anchor}<style>${b.css}</style>${fill(b.html, v, !!editing, label)}${starts && sceneDays ? daysHtml() : ''}`;
         }).join('');
 
+        // React 19 는 dangerouslySetInnerHTML 객체가 새것이면(글이 같아도) innerHTML 을 다시 넣어 사진을 모두 새로 그린다
+        // — 글이 바뀔 때만 새 객체를 만든다(다시 그리면 사진이 깜빡이고 아래에서 고른 sizes 가 지워짐)
+        const inner = useMemo(() => ({ __html: html }), [html]);
+
         // 관리자 미리보기: 입력할 때마다 HTML 이 새로 그려지므로, 열어 둔 숙소 팝업을 다시 연다
         useEffect(() => {
             const root = ref.current;
@@ -203,6 +207,23 @@ function makeBoards({ load, sectionDefs, fields, itinerarySection, defaultScenes
             root.addEventListener('toggle', onToggle, true);
             return () => root.removeEventListener('toggle', onToggle, true);
         }, [boards]);
+        /**
+         * 사진 크기 고르기: 보드는 화면 폭에 맞춰 줄어들고 사진 칸 크기도 제각각이라, sizes 를 「화면 전체 폭」으로 두면
+         * 휴대폰의 작은 칸(약 140px)도 960〜1280px 사진(200〜400KB)을 받는다. 그리기 직후(사진을 받기 전 — 모두 lazy)
+         * 칸마다 실제로 보이는 폭으로 sizes 를 바꾼다. 화면 밀도는 2배까지만 쳐서 3배 휴대폰이 큰 사진을 받지 않게.
+         */
+        useLayoutEffect(() => {
+            const root = ref.current;
+            if (!root) return;
+            const density = Math.min(window.devicePixelRatio || 1, 2) / (window.devicePixelRatio || 1);
+            // 이 시점에는 캔버스가 아직 줄기 전이라, 줄어들 비율(캔버스를 담는 칸의 폭 / 캔버스 폭)을 곱한다
+            const fit = root.closest<HTMLElement>('[data-design-fit]')?.clientWidth || window.innerWidth;
+            const shrink = Math.min(1, fit / Math.max(root.offsetWidth, 1));
+            root.querySelectorAll<HTMLImageElement>('img[srcset]').forEach((img) => {
+                const w = img.offsetWidth;
+                if (w > 0) img.sizes = `${Math.ceil(w * shrink * density)}px`;
+            });
+        }, [html]);
         useLayoutEffect(() => {
             const root = ref.current;
             if (!root || openDetails.current.size === 0) return;
@@ -272,7 +293,7 @@ function makeBoards({ load, sectionDefs, fields, itinerarySection, defaultScenes
             <>
                 <style>{BASE_CSS}</style>
                 {/* data-df-scope="" — 관리자 미리보기의 선택 표시 · 스크롤이 이 안의 data-df 를 찾는다 */}
-                <div ref={ref} className="wt" data-df-scope="" dangerouslySetInnerHTML={{ __html: html }} />
+                <div ref={ref} className="wt" data-df-scope="" dangerouslySetInnerHTML={inner} />
             </>
         );
     };
