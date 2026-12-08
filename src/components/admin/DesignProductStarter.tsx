@@ -9,7 +9,8 @@ import type { Category } from '../../types/category';
 /**
  * 「시안으로 상품 만들기」 — 시안 하나 = 상품 상세페이지 전체.
  * 시안을 고르면 상품명 · 기간 · 대표 사진 · 상세페이지(디자인 블록)가 채워진 상품 편집 화면이 열리고,
- * 관리자는 판매가만 넣고 저장하면 된다(일차는 시안에 들어 있는 그대로 — 일정 탭을 열 필요 없음).
+ * 관리자는 판매가와 「가격/옵션」 탭의 인원별 요금을 넣고 저장하면 된다(일차는 시안에 들어 있는 그대로 — 일정 탭을 열 필요 없음).
+ * 인원별 요금이 없으면 상세페이지는 나오지만 예약 화면이 「オンライン予約の準備中」 안내로 바뀐다 — 요금 · 예약금은 지어내지 않는다.
  * 이미 있는 상품에 넣을 수도 있다(상세 정보 블록을 시안으로 바꿈 — 저장하기 전에는 반영되지 않음).
  */
 
@@ -49,7 +50,7 @@ export function startFromDesign(def: DesignTemplateDef, target: TourProduct | nu
                 mainImages: cover ? [cover] : [],
                 detailBlocks: [designBlock(def)],
             },
-            note: `시안 「${label(def)}」으로 상품명 · 기간 · 대표 사진 · 상세페이지를 채웠습니다. 판매가만 넣고 저장하면 됩니다(일정은 시안 그대로 나옵니다).`,
+            note: `시안 「${label(def)}」으로 상품명 · 기간 · 대표 사진 · 상세페이지를 채웠습니다. 판매가와 「가격/옵션」 탭의 인원별 요금(1인 가격 · 예약금 · 현지 결제)을 넣고 저장하세요 — 인원별 요금이 없으면 고객이 온라인 예약을 할 수 없고 문의 안내가 나옵니다. 일정은 시안 그대로 나옵니다. 저장하면 바로 판매 중으로 공개됩니다.`,
         };
     }
     const blocks = target.detailBlocks ?? [];
@@ -75,7 +76,7 @@ export function DesignProductStarter({ open, onClose, products, categories, onSt
     const matchOf = (def: DesignTemplateDef) => products.find((p) => p.name?.trim() === def.product?.name && p.duration?.trim() === def.product?.duration)?.id ?? NEW;
 
     return (
-        <Modal open={open} onClose={onClose} title="시안으로 상품 만들기" description="시안을 고르면 상세페이지 전체가 그 시안으로 들어갑니다. 판매가만 넣고 저장하세요.">
+        <Modal open={open} onClose={onClose} title="시안으로 상품 만들기" description="시안을 고르면 상세페이지 전체가 그 시안으로 들어갑니다. 판매가와 인원별 요금을 넣고 저장하세요.">
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                 {STARTER_DESIGNS.map((def) => {
                     const target = picked[def.id] ?? matchOf(def);
