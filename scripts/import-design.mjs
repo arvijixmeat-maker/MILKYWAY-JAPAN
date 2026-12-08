@@ -915,7 +915,8 @@ async function isLive(key) {
 async function putR2({ key, file }) {
     if (await isLive(key)) return;
     const out = await wrangler(['r2', 'object', 'put', `${R2_BUCKET}/${key}`, '--file', file,
-        '--content-type', 'image/webp', '--cache-control', 'public, max-age=31536000', '--remote']);
+        // 띄어쓰기 없이 — Windows 는 shell 로 돌려서 'public, max-age=…' 가 두 인자로 쪼개짐
+        '--content-type', 'image/webp', '--cache-control', 'public,max-age=31536000', '--remote']);
     if (!(await isLive(key))) {
         const lines = out.trim().split('\n');
         throw new Error(`${key}: 올라가지 않음 — ${lines.filter(l => /error/i.test(l)).pop() || lines.pop()}`);
@@ -925,8 +926,10 @@ if (toUpload.length && NO_UPLOAD) {
     warnings.push(`--no-upload: R2 에 올리지 않은 사진 ${toUpload.length}장 — 고객 화면에서 깨져 보임`);
 } else if (toUpload.length) {
     // 먼저 wrangler 가 사이트의 버킷을 볼 수 있는지 확인(다른 Cloudflare 계정으로 로그인돼 있으면 여기서 멈춤)
+    // 버킷 이름만으로는 부족 — 다른 계정에도 같은 이름의 버킷이 있을 수 있어 사이트의 Pages 프로젝트(milkyway-japan)도 확인
     const buckets = await wrangler(['r2', 'bucket', 'list']);
-    if (!new RegExp(`name:\\s*${R2_BUCKET}\\s`).test(`${buckets}\n`)) {
+    const projects = await wrangler(['pages', 'project', 'list']);
+    if (!new RegExp(`name:\\s*${R2_BUCKET}\\s`).test(`${buckets}\n`) || !/│\s*milkyway-japan\s*│/.test(projects)) {
         console.error(`wrangler 로그인 계정에서 R2 버킷 ${R2_BUCKET} 이 보이지 않습니다 — 사이트를 운영하는 Cloudflare 계정으로 npx wrangler login 한 뒤 다시 돌리세요.`);
         console.error('(결과 파일은 쓰지 않았습니다. 업로드 없이 화면만 보려면 --no-upload)');
         process.exit(1);
