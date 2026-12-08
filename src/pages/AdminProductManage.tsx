@@ -1,7 +1,7 @@
 ﻿import React, { useState, useMemo, useEffect } from 'react';
 import { AdminLayout } from '../components/admin/AdminLayout';
-import { ChevronLeft, ChevronRight, Copy, Eye, GripVertical, LayoutTemplate, Luggage, Pencil, Plus, Search, Trash2 } from 'lucide-react';
-import { Button, ChipFilter, EmptyState, Notice } from '../components/admin/ui';
+import { ChevronLeft, ChevronRight, Copy, Eye, GripVertical, Luggage, Pencil, Plus, Search, Trash2 } from 'lucide-react';
+import { Button, ChipFilter, EmptyState } from '../components/admin/ui';
 import { Icon } from '../components/admin/console/Icon';
 import { DesignTemplateBlockEditor } from '../components/admin/DesignTemplateBlockEditor';
 import { designTemplates } from '../components/product/designTemplates/registry';
@@ -22,7 +22,7 @@ import { ProductNoticeEditor } from '../components/admin/ProductNoticeEditor';
 import { ScenePickerPanel, SceneSelect, SceneThumb, breakfastAfter, sceneDayInfoAfter, sceneTimelineBlocks } from '../components/admin/SceneDayPicker';
 import { getScene, type SceneMeta } from '../components/product/designTemplates/scenes';
 import { cleanNotices } from '../components/tour-detail-seed/tourDetailContent';
-import { DesignProductStarter, STARTER_DESIGNS, type DesignStart } from '../components/admin/DesignProductStarter';
+import { DesignPagePicker, type DesignPick } from '../components/admin/DesignPagePicker';
 
 
 
@@ -31,9 +31,6 @@ export const AdminProductManage: React.FC = () => {
     const [categories, setCategories] = useState<Category[]>([]);
     const [selectedProduct, setSelectedProduct] = useState<TourProduct | null>(null);
     const [isModalOpen, setIsModalOpen] = useState(false);
-    // 「시안으로 상품 만들기」 — 고르는 창, 그리고 편집 화면에 넘길 미리 채운 값 · 안내
-    const [starterOpen, setStarterOpen] = useState(false);
-    const [designStart, setDesignStart] = useState<DesignStart | null>(null);
 
 
     // Filters
@@ -342,7 +339,7 @@ export const AdminProductManage: React.FC = () => {
     );
     const priceText = (value: unknown) => `₩${typeof value === 'number' ? value.toLocaleString() : (value || 0)}`;
     const countText = (value: unknown) => (typeof value === 'number' ? value.toLocaleString() : `${value || 0}`);
-    const openEditor = (product: TourProduct) => { setDesignStart(null); setSelectedProduct(product); setIsModalOpen(true); };
+    const openEditor = (product: TourProduct) => { setSelectedProduct(product); setIsModalOpen(true); };
     const pageNumbers = (() => {
         const last = Math.max(totalPages, 1);
         const start = Math.max(1, Math.min(currentPage - 2, last - 4));
@@ -354,14 +351,9 @@ export const AdminProductManage: React.FC = () => {
             activePage="products"
             title={isModalOpen ? (selectedProduct ? '상품 수정' : '상품 추가') : '상품 관리'}
             actions={!isModalOpen && (
-                <>
-                    {STARTER_DESIGNS.length > 0 && (
-                        <Button icon={<LayoutTemplate />} onClick={() => setStarterOpen(true)}>시안으로 상품 만들기</Button>
-                    )}
-                    <Button variant="primary" icon={<Plus />} onClick={() => { setDesignStart(null); setSelectedProduct(null); setIsModalOpen(true); }}>
-                        상품 추가
-                    </Button>
-                </>
+                <Button variant="primary" icon={<Plus />} onClick={() => { setSelectedProduct(null); setIsModalOpen(true); }}>
+                    상품 추가
+                </Button>
             )}
         >
             <div className="prod route-anim" style={{ display: isModalOpen ? 'none' : undefined }}>
@@ -526,13 +518,10 @@ export const AdminProductManage: React.FC = () => {
             {isModalOpen && (
                 <ProductModal
                     product={selectedProduct}
-                    initial={designStart?.initial}
-                    note={designStart?.note}
                     categories={categories}
                     onClose={() => {
                         setIsModalOpen(false);
                         setSelectedProduct(null);
-                        setDesignStart(null);
                     }}
                     onSave={async (product) => {
                         let success = false;
@@ -556,23 +545,10 @@ export const AdminProductManage: React.FC = () => {
                         if (success) {
                             setIsModalOpen(false);
                             setSelectedProduct(null);
-                            setDesignStart(null);
                         }
                     }}
                 />
             )}
-            <DesignProductStarter
-                open={starterOpen}
-                onClose={() => setStarterOpen(false)}
-                products={products}
-                categories={categories}
-                onStart={(start) => {
-                    setStarterOpen(false);
-                    setDesignStart(start);
-                    setSelectedProduct(start.product);
-                    setIsModalOpen(true);
-                }}
-            />
         </AdminLayout>
     );
 };
@@ -580,10 +556,6 @@ export const AdminProductManage: React.FC = () => {
 // Product Modal Component
 interface ProductModalProps {
     product: TourProduct | null;
-    /** 새 상품에 미리 채울 값 (「시안으로 상품 만들기」) */
-    initial?: Partial<TourProduct>;
-    /** 편집 화면 맨 위 안내 (시안으로 채웠을 때) */
-    note?: string;
     categories: Category[];
     onClose: () => void;
     onSave: (product: TourProduct) => void;
@@ -600,7 +572,7 @@ const cleanDayLabels = (p: TourProduct): TourProduct => ({
     }),
 });
 
-export const ProductModal: React.FC<ProductModalProps> = ({ product, initial, note, categories, onClose, onSave }) => {
+export const ProductModal: React.FC<ProductModalProps> = ({ product, categories, onClose, onSave }) => {
     const [formData, setFormData] = useState<Partial<TourProduct>>(
         product ? cleanDayLabels(product) : {
             name: '',
@@ -625,11 +597,12 @@ export const ProductModal: React.FC<ProductModalProps> = ({ product, initial, no
             pricingOptions: [],
             accommodationOptions: [],
             vehicleOptions: [],
-            ...initial
         }
     );
 
     const [currentTab, setCurrentTab] = useState<'basic' | 'details' | 'itinerary' | 'options' | 'includes'>('basic');
+    // 상세 정보 탭에서 방금 넣은 시안(되돌리기 · 안내용)
+    const [designPick, setDesignPick] = useState<DesignPick | null>(null);
 
     // 페이지형 편집 화면 — 목록에서 진입할 때 스크롤을 맨 위로
     useEffect(() => {
@@ -1743,7 +1716,6 @@ export const ProductModal: React.FC<ProductModalProps> = ({ product, initial, no
 
                 <form onSubmit={handleSubmit}>
                     <div className="card-pad">
-                        {note && <div style={{ marginBottom: 16 }}><Notice icon={<LayoutTemplate size={18} strokeWidth={1.5} />}>{note}</Notice></div>}
                         {/* Basic Info Tab */}
                         {currentTab === 'basic' && (
                             <div style={{ maxWidth: 760 }}>
@@ -1968,6 +1940,15 @@ export const ProductModal: React.FC<ProductModalProps> = ({ product, initial, no
                         {/* Details Tab */}
                         {currentTab === 'details' && (
                             <div className="stack" style={{ maxWidth: 860 }}>
+                                {/* 상세페이지 시안 — 누르면 상세페이지 전체가 그 시안으로 */}
+                                <DesignPagePicker
+                                    form={formData}
+                                    categories={categories}
+                                    isNew={!product}
+                                    onChange={(patch) => setFormData((prev) => ({ ...prev, ...patch }))}
+                                    last={designPick}
+                                    onLast={setDesignPick}
+                                />
                                 {/* Tags */}
                                 <div className="field" style={{ marginBottom: 0 }}>
                                     <label>태그</label>
