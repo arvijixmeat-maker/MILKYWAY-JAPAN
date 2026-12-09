@@ -4,6 +4,7 @@ import { productImageSet, productImageUrl } from '../../../../utils/productImage
 import { cachedSceneBoards, getScene, isCustomSceneId, loadSceneBoards, sceneDayFromDefaults, useCustomScenes, type SceneDay } from '../scenes';
 import { CUSTOM_SCENE_DESIGN } from '../scenes/custom';
 import { routeHtml, type RouteOptions } from './routeSection';
+import { PRODUCT_KEYS, splitProductTitle } from './productTitle';
 
 /**
  * Claude 아티팩트 시안(PC 860px · 휴대폰 430px)을 scripts/import-design.mjs 가 Seed 에 맞춰 옮긴
@@ -31,9 +32,32 @@ const HINT = '<span class="wt-hint">[입력]</span>';
 /** 캔버스(PC 860 · 휴대폰 430)가 화면 폭에 맞춰 줄어드므로, 사진은 화면 폭을 넘지 않게 고른다 */
 const SIZES = '(max-width: 860px) 100vw, 860px';
 
+/**
+ * 표지의 투어 이름 {{pn:시안 글}} · 기간 {{pd:앞§시안 기간§뒤}} (productTitle.ts).
+ * 상품 화면이면 상품명 · 기간(기간이 비면 앞뒤 꾸밈까지 숨김), 관리자 템플릿 미리보기 등 상품 값이 없으면 시안 글 그대로.
+ */
+function fillProduct(html: string, v: (k: string) => string): string {
+    if (!html.includes('{{p')) return html;
+    const t = v(PRODUCT_KEYS.has) === '1' ? splitProductTitle(v(PRODUCT_KEYS.name), v(PRODUCT_KEYS.duration)) : null;
+    return html
+        .replace(/\{\{pn:([\s\S]*?)\}\}/g, (_, def: string) => {
+            if (!t?.name) return def;
+            // 시안은 줄바꿈을 손으로 넣은 짧은 이름 + keep-all(띄어쓰기 없는 일본어는 안 꺾임) — 상품명은 구절 단위로 꺾고,
+            // 시안 이름보다 훨씬 길면 조금 줄여 표지 높이 안에 들게(최대 0.6배)
+            const len = (s: string) => [...s.replace(/<[^>]*>/g, '').replace(/\s/g, '')].length;
+            const room = len(def) * 1.3;
+            const k = len(t.name) <= room ? 1 : Math.max(0.6, Math.sqrt(room / len(t.name)));
+            return `<span style="word-break:normal;word-break:auto-phrase;overflow-wrap:anywhere${k < 1 ? `;font-size:${k.toFixed(2)}em` : ''}">${multi(t.name)}</span>`;
+        })
+        .replace(/\{\{pd:([\s\S]*?)§([\s\S]*?)§([\s\S]*?)\}\}/g, (_, pre: string, def: string, post: string) => {
+            const d = t ? esc(t.duration) : def;
+            return d ? `${pre}${d}${post}` : '';
+        });
+}
+
 /** 보드 HTML 의 표시를 입력값으로 채운다. editing = 관리자 미리보기(빈 칸에 안내 표시) */
 function fill(html: string, v: (k: string) => string, editing: boolean, label: Map<string, string>): string {
-    let out = html.replace(/\{\{(t|m|a|br|lines|video):([\w@-]+)\}\}/g, (_, kind: string, key: string) => {
+    let out = fillProduct(html, v).replace(/\{\{(t|m|a|br|lines|video):([\w@-]+)\}\}/g, (_, kind: string, key: string) => {
         const val = v(key).trim();
         switch (kind) {
             case 'video':
@@ -339,7 +363,7 @@ function makeBoards({ load, sectionDefs, fields, itinerarySection, defaultScenes
                     {parts.map((p, i) => (isHtml(p)
                         ? <HtmlPart key={`h${i}`} html={p.html} />
                         // React 일차(DayScreen)는 시안 캔버스 폭(PC 860 · 휴대폰 430)에 맞춰 스스로 그린다 — 캔버스와 같이 줄어든다
-                        : isRoutePart(p) ? <Fragment key="route">{renderRoute?.(variant)}</Fragment>
+                        : isRoutePart(p) ? <Fragment key="route">{renderRoute?.(variant, v)}</Fragment>
                         : <Fragment key={`d${p.day.day}`}>{renderDay?.(p.day, variant)}</Fragment>))}
                 </div>
             </>

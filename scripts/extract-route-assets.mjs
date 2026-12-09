@@ -15,6 +15,8 @@ const tpl = join(root, 'src/components/product/designTemplates');
 const SOURCES = [
     { key: 'milky3', dir: 'milky3', pc: 'k03', mobile: 'km3' },
     { key: 'gobi', dir: 'gobi', pc: 'g03', mobile: 'gm3' },
+    // 중앙몽골 공통 — 글만(일정 탭으로 만드는 자동 루트의 장면별 기본 설명 · 머리 글). 지도는 쓰지 않음
+    { key: 'centralcommon', dir: 'centralcommon', pc: 'c03', mobile: 'cm3', textOnly: true },
 ];
 const MAX_STOPS = 12;
 
@@ -67,12 +69,27 @@ const text = {};
 for (const s of SOURCES) {
     const pc = board(s.dir, 'pc', s.pc);
     const mobile = board(s.dir, 'mobile', s.mobile);
-    svg[s.key] = { pc: svgOf(pc.html), mobile: svgOf(mobile.html) };
+    if (!s.textOnly) svg[s.key] = { pc: svgOf(pc.html), mobile: svgOf(mobile.html) };
     text[s.key] = textOf(pc, mobile);
 }
 
+/*
+ * 자동 루트 지도(routes/AutoRouteMap.tsx)의 바탕 — 은하수 시안 지도의 경위선 · 몽골 윤곽(고비 시안과 같은 좌표계 760×450).
+ * 지점 좌표는 public/designs/mongolia-map.html 의 GAZETTEER(경도 · 위도) → routes/mapPlaces.json
+ */
+const baseSvg = svg.milky3.pc;
+const longPaths = [...baseSvg.matchAll(/ d="([^"]{900,})"/g)].map((m) => m[1]);
+const grid = longPaths.find((d) => d.startsWith('M-'));
+const country = longPaths.find((d) => d.length > 5000);
+if (!grid || !country) throw new Error('지도 바탕(경위선 · 윤곽)을 찾지 못했습니다');
+const mapHtml = readFileSync(join(root, 'public/designs/mongolia-map.html'), 'utf8');
+const gaz = mapHtml.match(/const GAZETTEER = (\{[\s\S]*?\n\});/);
+if (!gaz) throw new Error('mongolia-map.html 의 GAZETTEER 를 찾지 못했습니다');
+const places = Function(`return (${gaz[1]})`)();
+writeFileSync(join(tpl, 'routes/mapPlaces.json'), JSON.stringify(places) + '\n');
+
 // 화면이 루트를 그릴 때만 받는 CSS · 지도와, 첫 HTML(functions)도 읽는 글(작음)을 나눈다
-const assets = { css, svg };
+const assets = { css, svg, base: { grid, country } };
 writeFileSync(join(tpl, 'routes/routeAssets.json'), JSON.stringify(assets));
 writeFileSync(join(tpl, 'routes/routeText.json'), JSON.stringify(text, null, 1) + '\n');
 // 예전 이름(은하수 하나만 있던 때)

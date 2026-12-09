@@ -27,4 +27,6 @@ export default {
     // 허르헉 사진(bf6e50d3)의 필기체 「SW」 서명은 우리 회사 서명이라 그대로 씀(2026-12-09 오너 확인)
     excluded: ['bd6b2e9c', '26542470'],
     video: null,
+    // 표지 · 안내 머리의 투어 이름 → 상품명, 그 아래 기간 줄(시안에 없음 — 상품 기간이 있을 때만)
+    productText: { name: 'ゴビ砂漠<br>大自然ツアー', durationAfterName: true, boards: ['g01', 'g02', 'gm1', 'gm2'] },
 };

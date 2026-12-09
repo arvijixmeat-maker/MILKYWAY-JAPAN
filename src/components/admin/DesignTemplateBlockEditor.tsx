@@ -6,6 +6,7 @@ import type { DesignPreset, DesignTemplateField } from '../product/designTemplat
 import { getDesignTemplate } from '../product/designTemplates/registry';
 import DesignBlockView from '../product/designTemplates/DesignBlockView';
 import { priceRowsFromOptions } from '../product/designTemplates/pricing';
+import { productTitleValues } from '../product/designTemplates/boards/productTitle';
 import { MAP_DESTINATIONS } from '../product/designTemplates/mapDestinations';
 import { baseKey, fieldKeysOfSection, nextCopyId, resolveInstances, scopeOf, scopedKey } from '../product/designTemplates/sections';
 import { saveDesignDefaults, useAllDesignDefaults, useDesignGlobalDefaults } from '../product/designTemplates/globalDefaults';
@@ -342,6 +343,8 @@ export function DesignTemplateBlockEditor({
     onChange,
     pricingOptions,
     itineraryBlocks,
+    productName,
+    productDuration,
 }: {
     content: DesignBlockContent;
     onChange: (next: DesignBlockContent) => void;
@@ -349,11 +352,17 @@ export function DesignTemplateBlockEditor({
     pricingOptions?: TourPricingOption[];
     /** 상품 「일정」 탭 — 장면 템플릿 미리보기가 고른 장면으로 일차를 그린다 */
     itineraryBlocks?: DetailContentBlock[];
+    /** 「기본 정보」 탭의 상품명 · 기간 — 시안 표지의 투어 이름 · 기간 자리에 그대로 나온다 */
+    productName?: string;
+    productDuration?: string;
 }) {
     const def = getDesignTemplate(content?.templateId);
     // 가격/옵션 탭 값이 있으면 가격표는 자동 반영 (직접 입력 불가)
     const autoPriceRows = priceRowsFromOptions(pricingOptions);
-    const valueOverrides = autoPriceRows ? { price_rows: autoPriceRows } : undefined;
+    const valueOverrides: Record<string, string> = {
+        ...productTitleValues(productName, productDuration),
+        ...(autoPriceRows ? { price_rows: autoPriceRows } : {}),
+    };
     const [previewVariant, setPreviewVariant] = useState<'desktop' | 'mobile'>('desktop');
     const [uploadingKey, setUploadingKey] = useState<string | null>(null);
     const [openSection, setOpenSection] = useState<string | null>(null);

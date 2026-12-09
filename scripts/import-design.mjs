@@ -974,8 +974,40 @@ for (const d of days) {
     };
 }
 
+/*
+ * 표지의 투어 이름 · 기간 → 상품 값 표시(BoardTemplate 의 fillProduct). 설정 productText = { name, duration?, boards }:
+ * name = 시안 HTML 그대로의 이름(줄바꿈 <br> 포함), duration = 시안의 「4泊5日」 — 바로 앞 <br> 과 감싼 <span> 까지 한 덩어리로
+ * (상품 기간이 비면 그 줄째 숨김). boards = 바꿀 보드 id(표지 · 안내 머리 — 루트 보드는 자동 루트가 대신 그림).
+ */
+if (CFG.productText && !SCENES_ONLY) {
+    // durationAfterName: 시안에 기간 글이 없을 때(고비 — 「シグネチャーコース」) 이름 바로 뒤에 기간 줄을 더함(시안 값 없음 → 상품 기간이 있을 때만).
+    //   제목(h1) 안이면 중앙몽골 표지처럼 민트 글씨.
+    const { name, duration, durationAfterName, boards: ids } = CFG.productText;
+    const reEsc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const H1_DURATION = '<span style="color:var(--seed-scale-color-carrot-300)">';
+    for (const b of [...pcBoards, ...mobileBoards]) {
+        if (!ids.includes(b.id)) continue;
+        let h = b.html;
+        if (duration) {
+            const re = new RegExp(`<br>(<span[^>]*>)?${reEsc(duration)}(</span>)?`, 'g');
+            const before = h;
+            h = h.replace(re, (_, open = '', close = '') => `{{pd:<br>${open}§${duration}§${close}}}`);
+            if (h === before) warnings.push(`productText: ${b.id} 에 기간 「${duration}」 없음`);
+        }
+        if (!h.includes(name)) warnings.push(`productText: ${b.id} 에 이름 「${name}」 없음`);
+        h = h.split(name).map((part, i, all) => {
+            if (i === all.length - 1) return part;
+            if (!durationAfterName) return `${part}{{pn:${name}}}`;
+            const upto = all.slice(0, i + 1).join(name);
+            const inH1 = upto.lastIndexOf('<h1') > upto.lastIndexOf('</h1>');
+            return `${part}{{pn:${name}}}{{pd:<br>${inH1 ? H1_DURATION : ''}§§${inH1 ? '</span>' : ''}}}`;
+        }).join('');
+        b.html = h;
+    }
+}
+
 /* 쓰기 */
-const banner = `// 자동 생성 파일 — node scripts/import-design.mjs ${NAME} <아티팩트 폴더> 로 다시 만들 것(손으로 고치지 말 것)\n`;
+const banner =`// 자동 생성 파일 — node scripts/import-design.mjs ${NAME} <아티팩트 폴더> 로 다시 만들 것(손으로 고치지 말 것)\n`;
 const fieldList = fieldOrder.map(k => fields.get(k));
 // 장면만 만드는 시안(mode: 'scenes')은 상품 템플릿이 없으므로 보드 · 입력칸 파일을 쓰지 않는다
 if (!SCENES_ONLY) {

@@ -2324,6 +2324,8 @@ export const ProductModal: React.FC<ProductModalProps> = ({ product, categories,
                                                                 onChange={(next) => updateBlockContent(index, next)}
                                                                 pricingOptions={formData.pricingOptions}
                                                                 itineraryBlocks={formData.itineraryBlocks}
+                                                                productName={formData.name}
+                                                                productDuration={formData.duration}
                                                             />
                                                         ) : (
                                                             // DIVIDER BLOCK

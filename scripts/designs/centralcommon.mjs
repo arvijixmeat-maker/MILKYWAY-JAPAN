@@ -27,4 +27,6 @@ export default {
     // 허르헉 사진(bf6e50d3)의 필기체 「SW」 서명은 우리 회사 서명이라 그대로 씀(2026-12-09 오너 확인)
     excluded: ['bd6b2e9c', 'fb98bd55', 'e07b46cb'],
     video: null,
+    // 표지 · 안내 머리의 투어 이름 · 「4泊5日」 → 상품명 · 기간(기간이 비면 그 줄을 숨김)
+    productText: { name: '銀河砂漠＆温泉<br>満喫ツアー', duration: '4泊5日', boards: ['c01', 'c02', 'cm1', 'cm2'] },
 };

@@ -1,19 +1,22 @@
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import type { DesignBlockContent, DetailContentBlock, DetailSlide, DividerContent, TourProduct } from '../../../types/product';
 import { ImageLightbox } from '../../common/ImageLightbox';
 import { ResponsiveProductImage } from '../../common/ResponsiveProductImage';
 import { SEED } from '../../../design-system';
 import DesignBlockView, { ScaledDesign } from '../designTemplates/DesignBlockView';
-import { RouteStack } from '../designTemplates/routes/RouteCanvas';
-import { routeIdsOf } from '../designTemplates/routes/routeBlocks';
-import { sceneDaysFromItinerary } from '../designTemplates/scenes';
+import { RouteCanvas, RouteStack } from '../designTemplates/routes/RouteCanvas';
+import { routeIdsOf, type RouteBlock } from '../designTemplates/routes/routeBlocks';
+import { autoRouteFromDays } from '../designTemplates/routes/autoRoute';
+import routeText from '../designTemplates/routes/routeText.json';
+import { getCustomScene, getScene, isCustomSceneId, sceneDaysFromItinerary, useCustomScenes } from '../designTemplates/scenes';
 import { DesignItinerary } from '../designTemplates/DesignItinerary';
 import { getDesignTemplate } from '../designTemplates/registry';
+import { productTitleValues, splitProductTitle } from '../designTemplates/boards/productTitle';
 import type { SceneDay } from '../designTemplates/scenes/types';
 import { DayScreen } from './DayScreens';
 import { TourItinerary } from './TourItinerary';
 import { priceRowsFromOptions } from '../designTemplates/pricing';
-import { designHasOwnItinerary, designShowsItinerary, designTakesRoute, detailFlags, tourImageAlt } from './productDetailData';
+import { designHasOwnItinerary, designShowsItinerary, designTakesRoute, detailFlags, groupItinerary, tourImageAlt } from './productDetailData';
 
 /**
  * Admin-authored tour content (detail blocks, photo groups) and the all-photos overlay, shared by
@@ -49,7 +52,44 @@ export function DetailBlocks({ product, compact = false }: { product: TourProduc
     // 지역 루트 블록(상품 「상세 정보」 탭에서 고른 것, 순서대로). 시안에 루트 섹션이 있으면(milky3 「03 루트」) 그 자리에, 없으면 블록 위치에 따로
     const routeIds = routeIdsOf(blocks);
     const routeHost = routeIds.length ? blocks.findIndex((b) => b.type === 'design' && designTakesRoute(b.content as DesignBlockContent)) : -1;
-    const renderRoute = (v: 'pc' | 'mobile') => <RouteStack ids={routeIds} variant={v} />;
+    /*
+     * 루트를 고르지 않은 상품: 시안이 autoRoute 이면(고비 · 중앙몽골 공통) 일정 탭의 일차로 루트 목록 · 지도를 만든다(routes/autoRoute.ts).
+     * 일차 번호는 일차 화면(TourItinerary)과 같은 groupItinerary. 지도에 찍히는 곳이 2곳 미만이면 시안의 루트 그대로.
+     */
+    const autoHost = routeIds.length ? -1 : blocks.findIndex((b) => b.type === 'design' && designTakesRoute(b.content as DesignBlockContent)
+        && !!getDesignTemplate((b.content as DesignBlockContent)?.templateId ?? '')?.autoRoute);
+    const days = useMemo(() => groupItinerary(product).days, [product]);
+    const customVersion = useCustomScenes(autoHost >= 0 && days.some((d) => isCustomSceneId(d.info.sceneId)));
+    const auto = useMemo(() => (autoHost < 0 ? null : autoRouteFromDays(days, (id) => {
+        const m = getScene(id);
+        if (!m) return undefined;
+        // 직접 만든 장면은 굵은 한 줄(subtitle)을 설명 기본값으로
+        return { place: m.place, region: m.region, subtitle: m.subtitle || (isCustomSceneId(id) ? getCustomScene(id!)?.subtitle ?? '' : '') };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- customVersion: 직접 만든 장면 목록을 받은 뒤 다시
+    })), [autoHost, days, customVersion]);
+    const autoText = autoHost >= 0 ? routeText[getDesignTemplate((blocks[autoHost].content as DesignBlockContent).templateId)!.autoRoute!.text] : null;
+    const autoRouteOf = (tv: (key: string) => string): RouteBlock | null => {
+        if (!auto || !autoText) return null;
+        const t = splitProductTitle(product.name ?? '', product.duration ?? '');
+        return {
+            id: 'auto', name: '', group: '', active: true, mapImage: '',
+            // 머리 글: 시안 루트의 영문 라벨 · 카드 제목 · 위 사진, 제목은 상품명(+ 기간). 시안의 소개 글 · ※ 메모는 그 시안 투어 이야기라 뺌
+            label: autoText.label,
+            title: t.duration ? `${t.name}
+${t.duration}` : t.name,
+            intro: '',
+            photo: tv(autoText.photoKey ?? ''),
+            photoAlt: autoText.photoAlt,
+            cardTitle: autoText.cardTitle,
+            stops: auto.stops,
+            auto: { points: auto.points, order: auto.order },
+        };
+    };
+    const renderRoute = (v: 'pc' | 'mobile', tv: (key: string) => string) => {
+        if (routeIds.length) return <RouteStack ids={routeIds} variant={v} />;
+        const r = autoRouteOf(tv);
+        return r ? <RouteCanvas route={r} variant={v} /> : null;
+    };
     const standaloneRoutes = routeIds.length > 0 && routeHost < 0 ? (
         <ScaledDesign canvasWidth={compact ? 430 : 860}>
             <RouteStack ids={routeIds} variant={compact ? 'mobile' : 'pc'} />
@@ -90,10 +130,10 @@ export function DetailBlocks({ product, compact = false }: { product: TourProduc
                                                 : <DesignItinerary product={product} variant={variant} />}
                                         </div>
                                     ) : undefined}
-                                    valueOverrides={priceRows ? { price_rows: priceRows } : undefined}
+                                    valueOverrides={{ ...productTitleValues(product.name, product.duration), ...(priceRows ? { price_rows: priceRows } : {}) }}
                                     days={sceneDays}
                                     renderDay={renderDay}
-                                    renderRoute={i === routeHost ? renderRoute : undefined}
+                                    renderRoute={i === routeHost || (i === autoHost && auto) ? renderRoute : undefined}
                                 />
                             </div>
                         );

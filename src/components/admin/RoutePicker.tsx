@@ -47,7 +47,10 @@ export function RoutePicker({ blocks, onChange }: { blocks: DetailContentBlock[]
             </div>
             {ids.length === 0 ? (
                 <div className="cell-muted" style={{ fontSize: 13, lineHeight: 1.7 }}>
-                    고른 루트가 없습니다.{host ? ' 시안의 루트가 그대로 나옵니다.' : ''}
+                    고른 루트가 없습니다.
+                    {host && getDesignTemplate((host.content as DesignBlockContent)?.templateId ?? '')?.autoRoute
+                        ? ' 「일정」 탭의 일차로 루트를 만듭니다 — 일차마다 「N日目」 · 일차 제목 · 이동 시간 · 「요약」(비우면 장면의 기본 설명), 지도는 장면 · 일차 제목의 지명으로 찍습니다(지도에 찍히는 곳이 2곳 미만이면 시안 루트 그대로).'
+                        : host ? ' 시안의 루트가 그대로 나옵니다.' : ''}
                 </div>
             ) : (
                 <div className="stack" style={{ gap: 8 }}>
