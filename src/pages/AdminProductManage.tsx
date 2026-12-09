@@ -20,6 +20,7 @@ import { INC_OPTS, EXC_OPTS } from '../constants/quoteOptions';
 import { cloneItineraryBlocks, renumberDayLabels, type ItinerarySource } from '../components/admin/itineraryImport';
 import { stripDayLabelReading } from '../utils/dayLabel';
 import { ProductNoticeEditor } from '../components/admin/ProductNoticeEditor';
+import { ProductFaqEditor } from '../components/admin/ProductFaqEditor';
 import { AddDayPanel, SceneSelect, SceneThumb, breakfastAfter, sceneDayInfoAfter, sceneTimelineBlocks } from '../components/admin/SceneDayPicker';
 import { DayPreview } from '../components/admin/DayPreview';
 import { groupItinerary } from '../components/product/detail/productDetailData';
@@ -698,25 +699,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({ product, categories,
         });
     };
 
-    // FAQ Handlers — per-product Q&A list. When empty the frontend falls
-    // back to the site-wide common FAQs.
-    const addFAQ = () => {
-        setFormData({
-            ...formData,
-            faqs: [...(formData.faqs || []), { q: '', a: '' }],
-        });
-    };
-    const updateFAQ = (index: number, field: 'q' | 'a', value: string) => {
-        const updated = [...(formData.faqs || [])];
-        updated[index] = { ...updated[index], [field]: value };
-        setFormData({ ...formData, faqs: updated });
-    };
-    const removeFAQ = (index: number) => {
-        setFormData({
-            ...formData,
-            faqs: formData.faqs?.filter((_, i) => i !== index),
-        });
-    };
+    // FAQ — components/admin/ProductFaqEditor (상품 전용 · 공통 FAQ 표시 · 공통 편집)
 
     // Pricing Option Handlers
     const addPricingOption = () => {
@@ -2000,51 +1983,8 @@ export const ProductModal: React.FC<ProductModalProps> = ({ product, categories,
                                     still flows through saves, but no UI exposes
                                     them now. */}
 
-                                {/* FAQ — per-product Q&A. Empty list = use site-wide common FAQs. */}
-                                <section className="edit-sec">
-                                    <div className="edit-sec-head">
-                                        <Icon name="help" />
-                                        <h4>FAQ (자주 묻는 질문)</h4>
-                                        <span className="muted">비워두면 공통 FAQ가 표시됩니다</span>
-                                    </div>
-                                    <div className="stack" style={{ gap: 10 }}>
-                                        {formData.faqs?.map((faq, index) => (
-                                            <div className="edit-row" key={index}>
-                                                <div style={{ flex: 1, minWidth: 0 }}>
-                                                    <div className="row" style={{ gap: 8, alignItems: 'flex-start' }}>
-                                                        <span className="cell-mono" style={{ fontSize: 12, paddingTop: 12, color: 'var(--mrt-blue-strong)' }}>Q{index + 1}.</span>
-                                                        <input
-                                                            type="text"
-                                                            className="inp"
-                                                            style={{ flex: 1 }}
-                                                            value={faq.q}
-                                                            onChange={(e) => updateFAQ(index, 'q', e.target.value)}
-                                                            placeholder="질문"
-                                                        />
-                                                    </div>
-                                                    <textarea
-                                                        className="inp"
-                                                        style={{ marginTop: 8 }}
-                                                        value={faq.a}
-                                                        onChange={(e) => updateFAQ(index, 'a', e.target.value)}
-                                                        placeholder="답변"
-                                                        rows={3}
-                                                    />
-                                                </div>
-                                                <button type="button" className="act-btn danger" onClick={() => removeFAQ(index)} title="삭제">
-                                                    <Icon name="delete" />
-                                                </button>
-                                            </div>
-                                        ))}
-                                        {(!formData.faqs || formData.faqs.length === 0) && (
-                                            <div className="card-muted-note">
-                                                <Icon name="info" />
-                                                <span>Q&A를 추가하지 않으면 사이트 공통 FAQ가 사용됩니다.</span>
-                                            </div>
-                                        )}
-                                        <button type="button" className="add-line" onClick={addFAQ}><Icon name="add" />Q&A 추가</button>
-                                    </div>
-                                </section>
+                                {/* FAQ · 유의사항 — 상품 전용이 없으면 공통 내용을 그대로 보여 주고 공통으로 고칠 수 있음 */}
+                                <ProductFaqEditor value={formData.faqs} onChange={(faqs) => setFormData({ ...formData, faqs })} />
 
                                 {/* 유의사항(注意事項) — per-product. Empty = the default notices. */}
                                 <ProductNoticeEditor value={formData.notices} onChange={(notices) => setFormData({ ...formData, notices })} />
