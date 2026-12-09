@@ -18,6 +18,6 @@ export default {
         { file: 'Bayanzag', id: 'gobi-bayanzag', name: '바양작 · 붉은 절벽 · 노을', place: '바양작' },
         { file: 'BayanzagTsagaanSuvarga', id: 'gobi-bayanzag-tsagaan', name: '바양작 → 차강 소브라가 (하루에 두 곳)', place: '바양작' },
     ],
-    excluded: ['d65490cd'], // 허르헉 사진 — 촬영자 서명 워터마크(SW)
+    excluded: [],
     video: null,
 };
