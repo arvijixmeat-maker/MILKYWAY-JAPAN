@@ -19,7 +19,9 @@ import { ItineraryImportModal } from '../components/admin/ItineraryImportModal';
 import { cloneItineraryBlocks, renumberDayLabels, type ItinerarySource } from '../components/admin/itineraryImport';
 import { stripDayLabelReading } from '../utils/dayLabel';
 import { ProductNoticeEditor } from '../components/admin/ProductNoticeEditor';
-import { ScenePickerPanel, SceneSelect, SceneThumb, breakfastAfter, sceneDayInfoAfter, sceneTimelineBlocks } from '../components/admin/SceneDayPicker';
+import { AddDayPanel, SceneSelect, SceneThumb, breakfastAfter, sceneDayInfoAfter, sceneTimelineBlocks } from '../components/admin/SceneDayPicker';
+import { DayPreview } from '../components/admin/DayPreview';
+import { groupItinerary } from '../components/product/detail/productDetailData';
 import { getScene, type SceneMeta } from '../components/product/designTemplates/scenes';
 import { cleanNotices } from '../components/tour-detail-seed/tourDetailContent';
 import { DesignPagePicker, type DesignPick } from '../components/admin/DesignPagePicker';
@@ -986,12 +988,9 @@ export const ProductModal: React.FC<ProductModalProps> = ({ product, categories,
     // → empty box → file picker for each one.
     const [itineraryBulkUploading, setItineraryBulkUploading] = useState(false);
     const [itineraryBulkProgress, setItineraryBulkProgress] = useState<{ done: number; total: number } | null>(null);
-    // Day-based itinerary editor UI state: which day cards are collapsed / showing the advanced menu.
-    const [collapsedDays, setCollapsedDays] = useState<Set<string>>(new Set());
+    // 일정 탭 일차 카드: 기본은 한 줄 요약, 누르면 편집칸(왼쪽) + 고객 화면 미리보기(오른쪽) — 편집 모드는 하나
+    const [openDays, setOpenDays] = useState<Set<string>>(new Set());
     const [advancedDays, setAdvancedDays] = useState<Set<string>>(new Set());
-    // 장면 일차: 기본은 한 줄 요약, 「편집」 = 짧은 입력칸(openSceneDays), 「자세히 편집」 = 예전 전체 입력칸(fullSceneDays)
-    const [openSceneDays, setOpenSceneDays] = useState<Set<string>>(new Set());
-    const [fullSceneDays, setFullSceneDays] = useState<Set<string>>(new Set());
     const toggleIn = (set: React.Dispatch<React.SetStateAction<Set<string>>>, id: string) =>
         set((prev) => { const n = new Set(prev); if (n.has(id)) n.delete(id); else n.add(id); return n; });
     const bulkAddItineraryImages = async (files: File[]) => {
@@ -1080,7 +1079,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({ product, categories,
     };
 
     // 「일차 장면으로 일정 만들기」 — 장면 하나 = 일차 하나(장면 값으로 식사 · 숙소 · 일정 줄을 미리 채움), 맨 끝에 추가
-    const addDayFromScene = (scene: SceneMeta) => {
+    const addDayFromScene = (scene: SceneMeta): string => {
         const stamp = Date.now();
         setFormData((prev) => {
             const existing = prev.itineraryBlocks || [];
@@ -1093,6 +1092,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({ product, categories,
             added.push(...sceneTimelineBlocks(scene, stamp));
             return { ...prev, itineraryBlocks: renumberDayLabels([...existing, ...added]) };
         });
+        return `block-${stamp}-info`;
     };
 
     // DAY 카드의 장면 바꾸기 — 확인창 없음. 내용이 있는 일차는 장면만 바꾸고(내용 · 사진 그대로),
@@ -1332,7 +1332,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({ product, categories,
         return { id: `block-${stamp}`, type, content: '' }; // image
     };
 
-    const addItineraryDay = () => {
+    const addItineraryDay = (): string => {
         const stamp = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
         rebuildItinerary((g) => {
             g.days.push({
@@ -1344,6 +1344,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({ product, categories,
                 events: [],
             });
         });
+        return `block-${stamp}-info`;
     };
 
     const removeItineraryDay = (dayGroupIndex: number) => {
@@ -1407,35 +1408,45 @@ export const ProductModal: React.FC<ProductModalProps> = ({ product, categories,
         });
     };
 
-    // 장면 일차의 「일정 줄」(한 줄 = 일정 항목 하나) — 일정 항목(timeline)의 제목만 바꾸고 사진 · 설명 · 다른 블록은 그대로 둔다
+    // 장면 일차의 「일정 줄」(한 줄 = 일정 항목 하나) — 일정 항목(timeline)의 제목만 바꾸고 사진 · 설명 · 다른 블록은 그대로 둔다.
+    // 줄마다 그 줄의 원래 항목을 이어 써서 사진 · 설명이 다른 줄로 밀리지 않게: ① 제목이 같은 항목을 먼저 짝짓고
+    // ② 남은 줄은 남은 항목과 순서대로(글자를 고치는 중인 줄) ③ 그래도 남는 줄은 새 항목. 짝이 없는 항목(지운 줄)만 빠진다.
     const setDayLines = (dayGroupIndex: number, text: string) => {
         const lines = text.split('\n');
         rebuildItinerary((g) => {
             const day = g.days[dayGroupIndex];
             if (!day) return;
-            const out: DetailContentBlock[] = [];
-            let k = 0;
-            let lastTl = -1;
-            for (const b of day.events) {
-                if (b.type !== 'timeline') { out.push(b); continue; }
-                if (k < lines.length) {
-                    out.push({ ...b, content: { ...(b.content as TimelineContent), title: lines[k] } });
-                    lastTl = out.length - 1;
-                    k += 1;
-                }
-            }
-            const extra = lines.slice(k).map((t) => {
+            const tls = day.events.filter((b) => b.type === 'timeline');
+            const used = new Set<number>();
+            const pick: (number | undefined)[] = lines.map((line) => {
+                const j = tls.findIndex((b, i) => !used.has(i) && ((b.content as TimelineContent)?.title ?? '') === line);
+                if (j >= 0) used.add(j);
+                return j >= 0 ? j : undefined;
+            });
+            lines.forEach((_line, li) => {
+                if (pick[li] !== undefined) return;
+                const j = tls.findIndex((_b, i) => !used.has(i));
+                if (j >= 0) { used.add(j); pick[li] = j; }
+            });
+            const next: DetailContentBlock[] = lines.map((t, li) => {
+                const j = pick[li];
+                if (j !== undefined) return { ...tls[j], content: { ...(tls[j].content as TimelineContent), title: t } };
                 const blk = makeItineraryBlock('timeline');
                 return { ...blk, content: { ...(blk.content as TimelineContent), title: t } };
             });
-            out.splice(lastTl + 1, 0, ...extra);
+            // 일정 항목이 있던 자리에 순서대로 다시 넣고(이미지 · 갤러리 · 구분선은 제자리), 남는 줄은 마지막 일정 항목 뒤에
+            const out: DetailContentBlock[] = [];
+            let q = 0;
+            let lastTl = -1;
+            for (const b of day.events) {
+                if (b.type !== 'timeline') { out.push(b); continue; }
+                if (q < next.length) { out.push(next[q++]); lastTl = out.length - 1; }
+            }
+            out.splice(lastTl + 1, 0, ...next.slice(q));
             day.events = out;
         });
     };
 
-    const toggleDayCollapsed = (id: string) => {
-        setCollapsedDays((prev) => { const n = new Set(prev); if (n.has(id)) n.delete(id); else n.add(id); return n; });
-    };
     const toggleDayAdvanced = (id: string) => {
         setAdvancedDays((prev) => { const n = new Set(prev); if (n.has(id)) n.delete(id); else n.add(id); return n; });
     };
@@ -2323,7 +2334,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({ product, categories,
 
                         {/* Itinerary Tab */}
                         {currentTab === 'itinerary' && (
-                            <div className="stack" style={{ maxWidth: 860 }}>
+                            <div className="stack" style={{ maxWidth: 1240 }}>
                                 {/* 일정 — 일차 목록(위) + 「N日目 여행지를 고르세요」(아래). 사진 일괄 업로드 · 불러오기 · 빈 일차 N개는 맨 아래 「다른 방법」 */}
                                 <div>
                                     {(() => {
@@ -2430,225 +2441,167 @@ export const ProductModal: React.FC<ProductModalProps> = ({ product, categories,
                                                 )}
 
 
-                                                {days.map((day, dayIdx) => {
-                                                    const dc = day.dayInfo.content as DayInfoContent;
-                                                    const dayId = day.dayInfo.id;
-                                                    const dayScene = dc.sceneId ? getScene(dc.sceneId) : undefined;
-                                                    // 장면 일차는 짧은 입력칸(자세히 편집을 누르면 예전 전체 입력칸)
-                                                    const sceneMode = !!dayScene && !fullSceneDays.has(dayId);
-                                                    const collapsed = sceneMode ? !openSceneDays.has(dayId) : collapsedDays.has(dayId);
-                                                    const showAdv = advancedDays.has(dayId);
-                                                    const timelines = day.events.filter((e) => e.block.type === 'timeline');
-                                                    const eventCount = timelines.length;
-                                                    const linesText = timelines.map((e) => (e.block.content as TimelineContent)?.title ?? '').join('\n');
-                                                    const toggleCard = () => (sceneMode ? toggleIn(setOpenSceneDays, dayId) : toggleDayCollapsed(dayId));
-                                                    return (
-                                                        <div key={day.dayInfo.id} data-itinerary-block={day.dayInfo.id} style={{ border: '1px solid var(--border-default)', borderRadius: 'var(--r-lg)', overflow: 'hidden', background: 'var(--mw-surface)' }}>
-                                                            {/* Day header */}
-                                                            <div className="row" style={{ gap: 8, alignItems: 'center', padding: '12px 14px', background: 'var(--mw-gray-50)', borderBottom: collapsed && !sceneMode ? 'none' : '1px solid var(--border-subtle)' }}>
-                                                                <button type="button" className="act-btn" onClick={toggleCard} title={collapsed ? '펼치기' : '접기'}><Icon name={collapsed ? 'expand_more' : 'expand_less'} /></button>
-                                                                <span className="badge b-amber" style={{ flex: 'none' }}>{dc.dayLabel || `${dayIdx + 1}일차`}</span>
-                                                                {dayScene?.thumb && (
-                                                                    <span style={{ position: 'relative', width: 48, height: 32, borderRadius: 6, overflow: 'hidden', flex: 'none', background: 'var(--mw-gray-100)' }}>
-                                                                        <SceneThumb src={dayScene.thumb} width={160} />
-                                                                    </span>
-                                                                )}
-                                                                <input type="text" className="inp" style={{ flex: 1, fontWeight: 700 }} value={dc.title || ''} onChange={(e) => updateItineraryBlockContent(day.dayInfoFlatIndex, { ...dc, title: e.target.value })} placeholder="일정 제목 (예: 울란바토르 → 테렐지)" />
-                                                                {collapsed && eventCount > 0 && <span className="cell-muted" style={{ fontSize: 12, flex: 'none' }}>일정 {eventCount}개</span>}
-                                                                <div className="edit-move" style={{ flex: 'none' }}>
-                                                                    <button type="button" onClick={() => moveItineraryDay(dayIdx, -1)} disabled={dayIdx === 0}><Icon name="expand_less" /></button>
-                                                                    <button type="button" onClick={() => moveItineraryDay(dayIdx, 1)} disabled={dayIdx === days.length - 1}><Icon name="expand_more" /></button>
-                                                                </div>
-                                                                <button type="button" className="act-btn" style={{ flex: 'none' }} onClick={() => duplicateItineraryDay(dayIdx)} title="이 일차 복제 (식사·숙소·일정 그대로 복사)"><Icon name="content_copy" /></button>
-                                                                <button type="button" className="act-btn danger" style={{ flex: 'none' }} onClick={() => { if (window.confirm(`${dc.dayLabel || `${dayIdx + 1}일차`} 전체를 삭제할까요?`)) removeItineraryDay(dayIdx); }} title="이 일차 삭제"><Icon name="delete" /></button>
-                                                            </div>
-
-                                                            {/* 장면 일차 — 접힘: 한 줄 요약 */}
-                                                            {sceneMode && collapsed && (
-                                                                <button type="button" onClick={toggleCard} style={{ display: 'flex', width: '100%', gap: 14, flexWrap: 'wrap', alignItems: 'center', padding: '10px 14px', border: 'none', background: 'var(--mw-surface)', textAlign: 'left', cursor: 'pointer', fontSize: 12.5, color: 'var(--mw-gray-700)' }}>
-                                                                    {dayScene && <span><b style={{ color: 'var(--mw-gray-900)' }}>장면</b> {dayScene.name}</span>}
-                                                                    <span><b style={{ color: 'var(--mw-gray-900)' }}>식사</b> 朝 {dc.meals?.breakfast || '-'} · 昼 {dc.meals?.lunch || '-'} · 夕 {dc.meals?.dinner || '-'}</span>
-                                                                    <span><b style={{ color: 'var(--mw-gray-900)' }}>숙소</b> {dc.accommodation || '없음'}</span>
-                                                                    <span><b style={{ color: 'var(--mw-gray-900)' }}>일정</b> {timelines.filter((e) => ((e.block.content as TimelineContent)?.title ?? '').trim()).length}줄</span>
-                                                                    {dc.moveTime && <span><b style={{ color: 'var(--mw-gray-900)' }}>이동</b> {dc.moveTime}</span>}
-                                                                    <span style={{ marginLeft: 'auto', fontWeight: 700, color: 'var(--mw-green-700)' }}>편집</span>
-                                                                </button>
-                                                            )}
-
-                                                            {/* 장면 일차 — 펼침: 장면 · 이동 시간 · 식사 · 숙소 · 일정 줄만 */}
-                                                            {sceneMode && !collapsed && (
-                                                                <div className="stack" style={{ gap: 12, padding: 14 }}>
-                                                                    <div className="field-row">
-                                                                        <div>
-                                                                            <label className="muted" style={{ fontSize: 12, display: 'block', marginBottom: 4 }}>일차 장면</label>
-                                                                            <SceneSelect value={dc.sceneId} onChange={(id) => setDayScene(day.dayInfoFlatIndex, id)} />
-                                                                            <button type="button" className="btn btn-ghost btn-sm" onClick={() => fillDayFromScene(day.dayInfoFlatIndex)} style={{ fontSize: 12, marginTop: 4 }}>장면 글로 채우기</button>
-                                                                        </div>
-                                                                        <div>
-                                                                            <label className="muted" style={{ fontSize: 12, display: 'block', marginBottom: 4 }}>이동 시간</label>
-                                                                            <input type="text" className="inp" value={dc.moveTime || ''} onChange={(e) => updateItineraryBlockContent(day.dayInfoFlatIndex, { ...dc, moveTime: e.target.value })} placeholder="移動 約5時間" />
-                                                                        </div>
-                                                                    </div>
-                                                                    <div className="meal-grid" style={{ gridTemplateColumns: 'repeat(3, 1fr)' }}>
-                                                                        <div className="inp-mini"><span className="pre" style={{ fontSize: 11 }}>조식</span><input value={dc.meals?.breakfast || ''} onChange={(e) => updateItineraryBlockContent(day.dayInfoFlatIndex, { ...dc, meals: { ...dc.meals, breakfast: e.target.value } })} placeholder="ホテル食" /></div>
-                                                                        <div className="inp-mini"><span className="pre" style={{ fontSize: 11 }}>중식</span><input value={dc.meals?.lunch || ''} onChange={(e) => updateItineraryBlockContent(day.dayInfoFlatIndex, { ...dc, meals: { ...dc.meals, lunch: e.target.value } })} placeholder="現地食" /></div>
-                                                                        <div className="inp-mini"><span className="pre" style={{ fontSize: 11 }}>석식</span><input value={dc.meals?.dinner || ''} onChange={(e) => updateItineraryBlockContent(day.dayInfoFlatIndex, { ...dc, meals: { ...dc.meals, dinner: e.target.value } })} placeholder="キャンプ食" /></div>
-                                                                    </div>
-                                                                    <div className="row" style={{ gap: 8 }}>
-                                                                        <div className="inp-mini" style={{ flex: 1 }}><span className="pre" style={{ fontSize: 11 }}>숙소</span>
-                                                                            <input value={dc.accommodation || ''} onChange={(e) => updateItineraryBlockContent(day.dayInfoFlatIndex, { ...dc, accommodation: e.target.value, accommodationHotelId: undefined })} placeholder="숙소 없음 (귀국일 등)" />
-                                                                        </div>
-                                                                        <button type="button" onClick={() => setHotelPickerForIndex(day.dayInfoFlatIndex)} className="btn btn-ghost btn-sm" style={{ flex: 'none' }}><Icon name="hotel" />호텔 마스터</button>
-                                                                    </div>
-                                                                    <div>
-                                                                        <label className="muted" style={{ fontSize: 12, display: 'block', marginBottom: 4 }}>일정 줄 (한 줄 = 일정 하나, 위에서부터 순서대로)</label>
-                                                                        <textarea
-                                                                            className="inp"
-                                                                            value={linesText}
-                                                                            onChange={(e) => setDayLines(dayIdx, e.target.value)}
-                                                                            rows={Math.max(3, Math.min(10, linesText.split('\n').length + 1))}
-                                                                            style={{ width: '100%', height: 'auto', padding: '10px 12px', lineHeight: 1.7, resize: 'vertical' }}
-                                                                        />
-                                                                    </div>
-                                                                    <div className="row" style={{ gap: 8, justifyContent: 'flex-end' }}>
-                                                                        <button type="button" className="btn btn-ghost btn-sm" onClick={() => toggleIn(setFullSceneDays, dayId)} style={{ fontSize: 12 }}>자세히 편집 (사진 · 설명 · 시간)</button>
-                                                                        <button type="button" className="btn btn-ink btn-sm" onClick={toggleCard}>완료</button>
-                                                                    </div>
-                                                                </div>
-                                                            )}
-
-                                                            {!collapsed && !sceneMode && (
-                                                                <div className="stack" style={{ gap: 12, padding: 14 }}>
-                                                                    {dayScene && (
-                                                                        <div className="row" style={{ justifyContent: 'flex-end' }}>
-                                                                            <button type="button" className="btn btn-ghost btn-sm" onClick={() => { toggleIn(setFullSceneDays, dayId); setOpenSceneDays((p) => new Set(p).add(dayId)); }} style={{ fontSize: 12 }}>간단히 보기</button>
-                                                                        </div>
+                                                {(() => {
+                                                    // 고객 화면의 일차 번호(빈 일차는 건너뜀) — 미리보기의 「N日目」가 고객 화면과 같게
+                                                    const custNo = new Map(groupItinerary({ itineraryBlocks: formData.itineraryBlocks || [] } as unknown as TourProduct).days.map((d, i) => [d.key, i + 1]));
+                                                    return days.map((day, dayIdx) => {
+                                                        const dc = day.dayInfo.content as DayInfoContent;
+                                                        const dayId = day.dayInfo.id;
+                                                        const dayScene = dc.sceneId ? getScene(dc.sceneId) : undefined;
+                                                        const open = openDays.has(dayId);
+                                                        const showAdv = advancedDays.has(dayId);
+                                                        const timelines = day.events.filter((e) => e.block.type === 'timeline');
+                                                        const lineCount = timelines.filter((e) => ((e.block.content as TimelineContent)?.title ?? '').trim()).length;
+                                                        const photoCount = day.events.reduce((n, e) => n + (e.block.type === 'timeline' ? ((e.block.content as TimelineContent)?.images?.length ?? 0)
+                                                            : e.block.type === 'slide' ? ((e.block.content as DetailSlide)?.images?.length ?? 0)
+                                                            : e.block.type === 'image' && e.block.content ? 1 : 0), 0);
+                                                        const linesText = timelines.map((e) => (e.block.content as TimelineContent)?.title ?? '').join('\n');
+                                                        const toggleCard = () => toggleIn(setOpenDays, dayId);
+                                                        const sum = (label: string, text: string) => <span><b style={{ color: 'var(--mw-ink)' }}>{label}</b> {text}</span>;
+                                                        return (
+                                                            <div key={dayId} data-itinerary-block={dayId} style={{ border: '1px solid var(--border-default)', borderRadius: 'var(--r-lg)', overflow: 'hidden', background: 'var(--mw-surface)' }}>
+                                                                {/* Day header */}
+                                                                <div className="row" style={{ gap: 8, alignItems: 'center', padding: '12px 14px', background: 'var(--mw-gray-50)', borderBottom: '1px solid var(--border-subtle)' }}>
+                                                                    <button type="button" className="act-btn" onClick={toggleCard} title={open ? '접기' : '펼치기'}><Icon name={open ? 'expand_less' : 'expand_more'} /></button>
+                                                                    <span className="badge b-amber" style={{ flex: 'none' }}>{dc.dayLabel || `${dayIdx + 1}일차`}</span>
+                                                                    {dayScene?.thumb && (
+                                                                        <span style={{ position: 'relative', width: 48, height: 32, borderRadius: 6, overflow: 'hidden', flex: 'none', background: 'var(--mw-gray-100)' }}>
+                                                                            <SceneThumb src={dayScene.thumb} width={160} />
+                                                                        </span>
                                                                     )}
-                                                                    <div className="field-row">
-                                                                        <div>
-                                                                            <label className="muted" style={{ fontSize: 12, display: 'block', marginBottom: 4 }}>일차 장면</label>
-                                                                            {/* 여기서 장면을 골라도 자세히 편집 그대로(장면 일차의 기본인 짧은 입력칸으로 바뀌지 않게) */}
-                                                                            <SceneSelect value={dc.sceneId} onChange={(id) => { setDayScene(day.dayInfoFlatIndex, id); setFullSceneDays((p) => new Set(p).add(dayId)); setOpenSceneDays((p) => new Set(p).add(dayId)); }} />
-                                                                            {dayScene && <button type="button" className="btn btn-ghost btn-sm" onClick={() => fillDayFromScene(day.dayInfoFlatIndex)} style={{ fontSize: 12, marginTop: 4 }}>장면 글로 채우기</button>}
-                                                                        </div>
-                                                                        <div>
-                                                                            <label className="muted" style={{ fontSize: 12, display: 'block', marginBottom: 4 }}>이동 시간</label>
-                                                                            <input type="text" className="inp" value={dc.moveTime || ''} onChange={(e) => updateItineraryBlockContent(day.dayInfoFlatIndex, { ...dc, moveTime: e.target.value })} placeholder="移動 約5時間" />
-                                                                        </div>
+                                                                    <input type="text" className="inp" style={{ flex: 1, fontWeight: 700 }} value={dc.title || ''} onChange={(e) => updateItineraryBlockContent(day.dayInfoFlatIndex, { ...dc, title: e.target.value })} placeholder="일차 제목 (예: テレルジ国立公園) — 고객 화면 「N日目」 옆 글" />
+                                                                    <div className="edit-move" style={{ flex: 'none' }}>
+                                                                        <button type="button" onClick={() => moveItineraryDay(dayIdx, -1)} disabled={dayIdx === 0}><Icon name="expand_less" /></button>
+                                                                        <button type="button" onClick={() => moveItineraryDay(dayIdx, 1)} disabled={dayIdx === days.length - 1}><Icon name="expand_more" /></button>
                                                                     </div>
-                                                                    <div className="field-row">
-                                                                        <div>
-                                                                            <label className="muted" style={{ fontSize: 12, display: 'block', marginBottom: 4 }}>날짜 (선택)</label>
-                                                                            <input type="text" className="inp" value={dc.dayDate || ''} onChange={(e) => updateItineraryBlockContent(day.dayInfoFlatIndex, { ...dc, dayDate: e.target.value })} placeholder="05/26(화)" />
-                                                                        </div>
-                                                                        <div>
-                                                                            <label className="muted" style={{ fontSize: 12, display: 'block', marginBottom: 4 }}>주요 일정 요약 (선택)</label>
-                                                                            <input type="text" className="inp" value={dc.description || ''} onChange={(e) => updateItineraryBlockContent(day.dayInfoFlatIndex, { ...dc, description: e.target.value })} placeholder="대형마트, 테렐지 국립공원, 거북바위..." />
-                                                                        </div>
-                                                                    </div>
+                                                                    <button type="button" className="act-btn" style={{ flex: 'none' }} onClick={() => duplicateItineraryDay(dayIdx)} title="이 일차 복제 (식사·숙소·일정 그대로 복사)"><Icon name="content_copy" /></button>
+                                                                    <button type="button" className="act-btn danger" style={{ flex: 'none' }} onClick={() => { if (window.confirm(`${dc.dayLabel || `${dayIdx + 1}일차`} 전체를 삭제할까요?`)) removeItineraryDay(dayIdx); }} title="이 일차 삭제"><Icon name="delete" /></button>
+                                                                </div>
 
-                                                                    <div>
-                                                                        <label className="cell-strong" style={{ fontSize: 12.5, display: 'block', marginBottom: 6 }}>식사 정보</label>
-                                                                        <div className="meal-grid" style={{ gridTemplateColumns: 'repeat(3, 1fr)' }}>
-                                                                            <div className="inp-mini"><span className="pre" style={{ fontSize: 11 }}>조식</span><input value={dc.meals?.breakfast || ''} onChange={(e) => updateItineraryBlockContent(day.dayInfoFlatIndex, { ...dc, meals: { ...dc.meals, breakfast: e.target.value } })} placeholder="호텔식" /></div>
-                                                                            <div className="inp-mini"><span className="pre" style={{ fontSize: 11 }}>중식</span><input value={dc.meals?.lunch || ''} onChange={(e) => updateItineraryBlockContent(day.dayInfoFlatIndex, { ...dc, meals: { ...dc.meals, lunch: e.target.value } })} placeholder="현지식" /></div>
-                                                                            <div className="inp-mini"><span className="pre" style={{ fontSize: 11 }}>석식</span><input value={dc.meals?.dinner || ''} onChange={(e) => updateItineraryBlockContent(day.dayInfoFlatIndex, { ...dc, meals: { ...dc.meals, dinner: e.target.value } })} placeholder="캠프식" /></div>
-                                                                        </div>
-                                                                    </div>
+                                                                {/* 접힘: 한 줄 요약 */}
+                                                                {!open && (
+                                                                    <button type="button" onClick={toggleCard} style={{ display: 'flex', width: '100%', gap: 14, flexWrap: 'wrap', alignItems: 'center', padding: '10px 14px', border: 'none', background: 'var(--mw-surface)', textAlign: 'left', cursor: 'pointer', fontSize: 12.5, color: 'var(--mw-gray-700)' }}>
+                                                                        {sum('장면', dayScene ? dayScene.name : '없음 (내 사진 · 설명으로)')}
+                                                                        {sum('식사', `朝 ${dc.meals?.breakfast || '-'} · 昼 ${dc.meals?.lunch || '-'} · 夕 ${dc.meals?.dinner || '-'}`)}
+                                                                        {sum('숙소', dc.accommodation || '없음')}
+                                                                        {sum('일정', `${lineCount}개`)}
+                                                                        {(!dayScene || photoCount > 0) && sum('사진', `${photoCount}장${dayScene ? ' (장면 화면엔 안 나옴)' : ''}`)}
+                                                                        {dc.moveTime && sum('이동', dc.moveTime)}
+                                                                        <span style={{ marginLeft: 'auto', fontWeight: 700, color: 'var(--mw-green-700)' }}>편집</span>
+                                                                    </button>
+                                                                )}
 
-                                                                    <div>
-                                                                        <div className="row" style={{ marginBottom: 6 }}>
-                                                                            <label className="cell-strong" style={{ fontSize: 12.5 }}>숙소 정보</label>
-                                                                            <div className="spacer" style={{ flex: 1 }} />
-                                                                            <button type="button" onClick={() => setHotelPickerForIndex(day.dayInfoFlatIndex)} className="btn btn-ghost btn-sm"><Icon name="hotel" />호텔 마스터 선택</button>
-                                                                        </div>
-                                                                        <div className="inp-mini"><span className="pre"><Icon name="hotel" style={{ fontSize: 14 }} /></span>
-                                                                            <input value={dc.accommodation || ''} onChange={(e) => updateItineraryBlockContent(day.dayInfoFlatIndex, { ...dc, accommodation: e.target.value, accommodationHotelId: undefined })} placeholder="숙소명을 입력하거나 호텔 마스터에서 선택" />
-                                                                        </div>
-                                                                        {dc.accommodationHotelId && (
-                                                                            <div className="row" style={{ gap: 4, marginTop: 6, fontSize: 11, color: 'var(--mrt-blue-strong)' }}><Icon name="link" style={{ fontSize: 14 }} />호텔 마스터와 연결되었습니다. 직접 입력하면 연결이 해제됩니다.</div>
-                                                                        )}
-                                                                    </div>
-
-                                                                    <div style={{ borderTop: '1px solid var(--border-subtle)', paddingTop: 12 }}>
-                                                                        <label className="cell-strong" style={{ fontSize: 12.5, display: 'block', marginBottom: 2 }}><Icon name="photo_library" style={{ fontSize: 16, verticalAlign: '-3px' }} /> 디자인 사진 (일정 상세 디자인 전용)</label>
-                                                                        <p className="muted" style={{ fontSize: 11.5, margin: '0 0 8px' }}>히어로 배경 1장 + 카드 상단 사진 최대 5장. 비워 두면 이 일차의 일정 사진에서 자동으로 채워집니다.</p>
-                                                                        <div className="row" style={{ gap: 12, alignItems: 'flex-start', flexWrap: 'wrap' }}>
+                                                                {/* 펼침: 편집칸(왼쪽) + 고객 화면 미리보기(오른쪽) */}
+                                                                {open && (
+                                                                    <div className="day-edit-grid">
+                                                                        <div className="stack" style={{ gap: 12, minWidth: 0 }}>
+                                                                            <div className="field-row">
+                                                                                <div>
+                                                                                    <label className="muted" style={{ fontSize: 12, display: 'block', marginBottom: 4 }}>일차 장면</label>
+                                                                                    <SceneSelect value={dc.sceneId} onChange={(id) => setDayScene(day.dayInfoFlatIndex, id)} />
+                                                                                    {dayScene && <button type="button" className="btn btn-ghost btn-sm" onClick={() => fillDayFromScene(day.dayInfoFlatIndex)} style={{ fontSize: 12, marginTop: 4 }}>장면 글로 채우기</button>}
+                                                                                </div>
+                                                                                <div>
+                                                                                    <label className="muted" style={{ fontSize: 12, display: 'block', marginBottom: 4 }}>이동 시간</label>
+                                                                                    <input type="text" className="inp" value={dc.moveTime || ''} onChange={(e) => updateItineraryBlockContent(day.dayInfoFlatIndex, { ...dc, moveTime: e.target.value })} placeholder="移動 約5時間" />
+                                                                                </div>
+                                                                            </div>
+                                                                            <div className="field-row">
+                                                                                <div>
+                                                                                    <label className="muted" style={{ fontSize: 12, display: 'block', marginBottom: 4 }}>요약 (선택)</label>
+                                                                                    <input type="text" className="inp" value={dc.description || ''} onChange={(e) => updateItineraryBlockContent(day.dayInfoFlatIndex, { ...dc, description: e.target.value })} placeholder="その日のひとこと紹介" />
+                                                                                </div>
+                                                                                <div>
+                                                                                    <label className="muted" style={{ fontSize: 12, display: 'block', marginBottom: 4 }}>날짜 (선택)</label>
+                                                                                    <input type="text" className="inp" value={dc.dayDate || ''} onChange={(e) => updateItineraryBlockContent(day.dayInfoFlatIndex, { ...dc, dayDate: e.target.value })} placeholder="05/26(火)" />
+                                                                                </div>
+                                                                            </div>
+                                                                            <div className="meal-grid" style={{ gridTemplateColumns: 'repeat(3, 1fr)' }}>
+                                                                                <div className="inp-mini"><span className="pre" style={{ fontSize: 11 }}>조식</span><input value={dc.meals?.breakfast || ''} onChange={(e) => updateItineraryBlockContent(day.dayInfoFlatIndex, { ...dc, meals: { ...dc.meals, breakfast: e.target.value } })} placeholder="ホテル食" /></div>
+                                                                                <div className="inp-mini"><span className="pre" style={{ fontSize: 11 }}>중식</span><input value={dc.meals?.lunch || ''} onChange={(e) => updateItineraryBlockContent(day.dayInfoFlatIndex, { ...dc, meals: { ...dc.meals, lunch: e.target.value } })} placeholder="現地食" /></div>
+                                                                                <div className="inp-mini"><span className="pre" style={{ fontSize: 11 }}>석식</span><input value={dc.meals?.dinner || ''} onChange={(e) => updateItineraryBlockContent(day.dayInfoFlatIndex, { ...dc, meals: { ...dc.meals, dinner: e.target.value } })} placeholder="キャンプ食" /></div>
+                                                                            </div>
                                                                             <div>
-                                                                                <div className="muted" style={{ fontSize: 11, marginBottom: 4 }}>히어로 배경</div>
-                                                                                <label title={dc.heroImage ? '사진 변경' : '사진 업로드'} style={{ display: 'block', position: 'relative', width: 120, height: 72, borderRadius: 'var(--r-md)', overflow: 'hidden', border: dc.heroImage ? '2px solid var(--mw-green-700)' : '2px dashed var(--border-default)', cursor: 'pointer', background: 'var(--mw-gray-50)' }}>
-                                                                                    {dc.heroImage
-                                                                                        ? <img src={getOptimizedImageUrl(dc.heroImage, 'productThumbnail')} alt="히어로" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                                                                                        : <span style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', color: 'var(--text-tertiary)' }}><Icon name="add_a_photo" style={{ fontSize: 18 }} /></span>}
-                                                                                    <input type="file" accept="image/*" style={{ display: 'none' }} onChange={(e) => { handleDayInfoDesignImages(day.dayInfoFlatIndex, 'hero', e.target.files); e.target.value = ''; }} />
-                                                                                </label>
-                                                                                {dc.heroImage && (
-                                                                                    <button type="button" className="btn btn-ghost btn-sm" style={{ marginTop: 4 }} onClick={() => updateItineraryBlockContent(day.dayInfoFlatIndex, { ...dc, heroImage: undefined })}>제거</button>
+                                                                                <div className="row" style={{ gap: 8 }}>
+                                                                                    <div className="inp-mini" style={{ flex: 1 }}><span className="pre" style={{ fontSize: 11 }}>숙소</span>
+                                                                                        <input value={dc.accommodation || ''} onChange={(e) => updateItineraryBlockContent(day.dayInfoFlatIndex, { ...dc, accommodation: e.target.value, accommodationHotelId: undefined })} placeholder="숙소 없음 (귀국일 등)" />
+                                                                                    </div>
+                                                                                    <button type="button" onClick={() => setHotelPickerForIndex(day.dayInfoFlatIndex)} className="btn btn-ghost btn-sm" style={{ flex: 'none' }}><Icon name="hotel" />호텔 마스터</button>
+                                                                                </div>
+                                                                                {dc.accommodationHotelId && (
+                                                                                    <div className="row" style={{ gap: 4, marginTop: 6, fontSize: 11, color: 'var(--mrt-blue-strong)' }}><Icon name="link" style={{ fontSize: 14 }} />호텔 마스터와 연결되었습니다(사진 · 설명이 고객 화면에 나옵니다). 직접 입력하면 연결이 해제됩니다.</div>
                                                                                 )}
                                                                             </div>
-                                                                            <div style={{ flex: 1, minWidth: 260 }}>
-                                                                                <div className="muted" style={{ fontSize: 11, marginBottom: 4 }}>카드 상단 사진 ({(dc.galleryImages || []).length}/5) — 2열 배치, 홀수 장이면 마지막이 와이드</div>
-                                                                                <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
-                                                                                    {(dc.galleryImages || []).map((img, gi) => (
-                                                                                        <div key={gi} style={{ position: 'relative', flex: 'none' }}>
-                                                                                            <img src={getOptimizedImageUrl(img, 'productThumbnail')} alt={`상단 사진 ${gi + 1}`} style={{ width: 72, height: 72, objectFit: 'cover', borderRadius: 'var(--r-md)', border: '1px solid var(--border-default)' }} />
-                                                                                            <button type="button" onClick={() => updateItineraryBlockContent(day.dayInfoFlatIndex, { ...dc, galleryImages: (dc.galleryImages || []).filter((_, k) => k !== gi) })} style={{ position: 'absolute', top: -6, right: -6, width: 20, height: 20, borderRadius: '50%', border: 'none', background: 'var(--mw-error)', color: 'var(--mw-on-dark)', cursor: 'pointer', display: 'grid', placeItems: 'center' }}><Icon name="close" style={{ fontSize: 13 }} /></button>
-                                                                                        </div>
-                                                                                    ))}
-                                                                                    {(dc.galleryImages || []).length < 5 && (
-                                                                                        <label title="사진 추가" style={{ width: 72, height: 72, borderRadius: 'var(--r-md)', border: '2px dashed var(--border-default)', cursor: 'pointer', display: 'grid', placeItems: 'center', color: 'var(--text-tertiary)', background: 'var(--mw-gray-50)' }}>
-                                                                                            <Icon name="add_a_photo" style={{ fontSize: 18 }} />
-                                                                                            <input type="file" accept="image/*" multiple style={{ display: 'none' }} onChange={(e) => { handleDayInfoDesignImages(day.dayInfoFlatIndex, 'gallery', e.target.files); e.target.value = ''; }} />
-                                                                                        </label>
+
+                                                                            {dayScene ? (
+                                                                                <div style={{ borderTop: '1px solid var(--border-subtle)', paddingTop: 12 }}>
+                                                                                    <label className="muted" style={{ fontSize: 12, display: 'block', marginBottom: 4 }}>일정 줄 (한 줄 = 일정 하나, 위에서부터 순서대로)</label>
+                                                                                    <textarea
+                                                                                        className="inp"
+                                                                                        value={linesText}
+                                                                                        onChange={(e) => setDayLines(dayIdx, e.target.value)}
+                                                                                        rows={Math.max(3, Math.min(10, linesText.split('\n').length + 1))}
+                                                                                        style={{ width: '100%', height: 'auto', padding: '10px 12px', lineHeight: 1.7, resize: 'vertical' }}
+                                                                                    />
+                                                                                    <p className="muted" style={{ fontSize: 11.5, margin: '6px 0 0', lineHeight: 1.6 }}>장면 일차는 일정 제목만 고객 화면에 나오고, 사진 · 소개 글은 장면(시안)의 것이 나옵니다. 내가 올린 사진 · 설명을 보여 주려면 「일차 장면」을 「장면 없음」으로 바꾸세요.</p>
+                                                                                    {photoCount > 0 && (
+                                                                                        <p style={{ fontSize: 11.5, margin: '4px 0 0', lineHeight: 1.6, color: 'var(--mw-ink)' }}>이 일차의 일정에 내가 올린 사진 {photoCount}장이 보관되어 있습니다(「장면 없음」으로 바꾸면 다시 나옵니다). 줄을 지우면 그 줄의 사진 · 설명도 함께 지워집니다.</p>
                                                                                     )}
                                                                                 </div>
-                                                                            </div>
-                                                                        </div>
-                                                                    </div>
-                                                                    <div style={{ borderTop: '1px solid var(--border-subtle)', paddingTop: 12 }}>
-                                                                        <label className="cell-strong" style={{ fontSize: 12.5, display: 'block', marginBottom: 8 }}><Icon name="timeline" style={{ fontSize: 16, verticalAlign: '-3px' }} /> 이 일차의 주요 일정</label>
-                                                                        {day.events.length === 0 && (
-                                                                            <p className="muted" style={{ fontSize: 12, padding: '2px 0 8px', margin: 0 }}>등록된 일정이 없습니다. 아래 버튼으로 추가하세요.</p>
-                                                                        )}
-                                                                        <div className="stack" style={{ gap: 10 }}>
-                                                                            {day.events.map((ev, evIdx) => (
-                                                                                <div key={ev.block.id} data-itinerary-block={ev.block.id} className="edit-row" style={{ background: 'var(--mw-gray-50)', borderRadius: 'var(--r-md)', padding: 10 }}>
-                                                                                    <div className="edit-move">
-                                                                                        <button type="button" onClick={() => moveItineraryEvent(dayIdx, evIdx, -1)} disabled={evIdx === 0}><Icon name="expand_less" /></button>
-                                                                                        <button type="button" onClick={() => moveItineraryEvent(dayIdx, evIdx, 1)} disabled={evIdx === day.events.length - 1}><Icon name="expand_more" /></button>
+                                                                            ) : (
+                                                                                <div style={{ borderTop: '1px solid var(--border-subtle)', paddingTop: 12 }}>
+                                                                                    <label className="cell-strong" style={{ fontSize: 12.5, display: 'block', marginBottom: 8 }}><Icon name="timeline" style={{ fontSize: 16, verticalAlign: '-3px' }} /> 이 일차의 일정 (제목 · 시간 · 설명 · 사진)</label>
+                                                                                    {day.events.length === 0 && (
+                                                                                        <p className="muted" style={{ fontSize: 12, padding: '2px 0 8px', margin: 0 }}>등록된 일정이 없습니다. 아래 버튼으로 추가하세요.</p>
+                                                                                    )}
+                                                                                    <div className="stack" style={{ gap: 10 }}>
+                                                                                        {day.events.map((ev, evIdx) => (
+                                                                                            <div key={ev.block.id} data-itinerary-block={ev.block.id} className="edit-row" style={{ background: 'var(--mw-gray-50)', borderRadius: 'var(--r-md)', padding: 10 }}>
+                                                                                                <div className="edit-move">
+                                                                                                    <button type="button" onClick={() => moveItineraryEvent(dayIdx, evIdx, -1)} disabled={evIdx === 0}><Icon name="expand_less" /></button>
+                                                                                                    <button type="button" onClick={() => moveItineraryEvent(dayIdx, evIdx, 1)} disabled={evIdx === day.events.length - 1}><Icon name="expand_more" /></button>
+                                                                                                </div>
+                                                                                                <div style={{ flex: 1, minWidth: 0 }}>
+                                                                                                    <div className="row" style={{ gap: 8, marginBottom: 8 }}><span className="badge b-gray">{typeLabel(ev.block.type)}</span></div>
+                                                                                                    {renderEventBody(ev.block, ev.flatIndex)}
+                                                                                                </div>
+                                                                                                <button type="button" className="act-btn danger" onClick={() => removeItineraryEvent(dayIdx, evIdx)} title="삭제"><Icon name="delete" /></button>
+                                                                                            </div>
+                                                                                        ))}
                                                                                     </div>
-                                                                                    <div style={{ flex: 1, minWidth: 0 }}>
-                                                                                        <div className="row" style={{ gap: 8, marginBottom: 8 }}><span className="badge b-gray">{typeLabel(ev.block.type)}</span></div>
-                                                                                        {renderEventBody(ev.block, ev.flatIndex)}
+                                                                                    <button type="button" onClick={() => addItineraryEvent(dayIdx, 'timeline')} className="add-line" style={{ marginTop: 10 }}><Icon name="add_circle" />일정 항목 추가</button>
+                                                                                    <div style={{ marginTop: 8 }}>
+                                                                                        <button type="button" onClick={() => toggleDayAdvanced(day.dayInfo.id)} className="btn btn-ghost btn-sm" style={{ fontSize: 12 }}><Icon name={showAdv ? 'expand_less' : 'tune'} />고급 항목 (이미지·갤러리·구분선)</button>
+                                                                                        {showAdv && (
+                                                                                            <div className="row" style={{ gap: 8, marginTop: 8, flexWrap: 'wrap' }}>
+                                                                                                <button type="button" onClick={() => addItineraryEvent(dayIdx, 'image')} className="chip"><Icon name="image" style={{ fontSize: 16 }} />이미지 1장</button>
+                                                                                                <button type="button" onClick={() => addItineraryEvent(dayIdx, 'slide')} className="chip"><Icon name="view_carousel" style={{ fontSize: 16 }} />갤러리</button>
+                                                                                                <button type="button" onClick={() => addItineraryEvent(dayIdx, 'divider')} className="chip"><Icon name="horizontal_rule" style={{ fontSize: 16 }} />구분선</button>
+                                                                                            </div>
+                                                                                        )}
                                                                                     </div>
-                                                                                    <button type="button" className="act-btn danger" onClick={() => removeItineraryEvent(dayIdx, evIdx)} title="삭제"><Icon name="delete" /></button>
-                                                                                </div>
-                                                                            ))}
-                                                                        </div>
-
-                                                                        <button type="button" onClick={() => addItineraryEvent(dayIdx, 'timeline')} className="add-line" style={{ marginTop: 10 }}><Icon name="add_circle" />일정 항목 추가</button>
-
-                                                                        <div style={{ marginTop: 8 }}>
-                                                                            <button type="button" onClick={() => toggleDayAdvanced(day.dayInfo.id)} className="btn btn-ghost btn-sm" style={{ fontSize: 12 }}><Icon name={showAdv ? 'expand_less' : 'tune'} />고급 항목 (이미지·갤러리·구분선)</button>
-                                                                            {showAdv && (
-                                                                                <div className="row" style={{ gap: 8, marginTop: 8, flexWrap: 'wrap' }}>
-                                                                                    <button type="button" onClick={() => addItineraryEvent(dayIdx, 'image')} className="chip"><Icon name="image" style={{ fontSize: 16 }} />이미지 1장</button>
-                                                                                    <button type="button" onClick={() => addItineraryEvent(dayIdx, 'slide')} className="chip"><Icon name="view_carousel" style={{ fontSize: 16 }} />갤러리</button>
-                                                                                    <button type="button" onClick={() => addItineraryEvent(dayIdx, 'divider')} className="chip"><Icon name="horizontal_rule" style={{ fontSize: 16 }} />구분선</button>
                                                                                 </div>
                                                                             )}
+                                                                            <div className="row" style={{ justifyContent: 'flex-end' }}>
+                                                                                <button type="button" className="btn btn-ink btn-sm" onClick={toggleCard}>완료</button>
+                                                                            </div>
                                                                         </div>
+                                                                        <DayPreview
+                                                                            blocks={[day.dayInfo, ...day.events.map((e) => e.block)]}
+                                                                            dayNo={custNo.get(dayId) ?? dayIdx + 1}
+                                                                            productName={formData.name || ''}
+                                                                        />
                                                                     </div>
-                                                                </div>
-                                                            )}
-                                                        </div>
-                                                    );
-                                                })}
+                                                                )}
+                                                            </div>
+                                                        );
+                                                    });
+                                                })()}
 
-                                                <ScenePickerPanel
+                                                <AddDayPanel
                                                     days={days.map((d) => ({ sceneId: (d.dayInfo.content as DayInfoContent).sceneId, title: (d.dayInfo.content as DayInfoContent).title }))}
-                                                    onAdd={addDayFromScene}
-                                                    onAddBlank={addItineraryDay}
+                                                    onAdd={(scene) => setOpenDays((p) => new Set(p).add(addDayFromScene(scene)))}
+                                                    onAddBlank={() => setOpenDays((p) => new Set(p).add(addItineraryDay()))}
                                                 />
                                                 <details className="itin-more">
                                                     <summary style={{ cursor: 'pointer', fontSize: 13, fontWeight: 700, color: 'var(--mw-gray-700)', padding: '6px 2px' }}>다른 방법으로 만들기 (사진 한 번에 올리기 · 다른 상품 일정 불러오기 · 빈 일차 여러 개)</summary>

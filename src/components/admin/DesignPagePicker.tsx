@@ -105,13 +105,13 @@ export function DesignPagePicker({ form, categories, isNew, onChange, last, onLa
                 {PAGE_DESIGNS.map((def) => {
                     const inUse = usesDesign(form, def);
                     return (
-                        <div key={def.id} style={{ display: 'flex', flexDirection: 'column', border: `1px solid ${inUse ? 'var(--mw-gray-900)' : 'var(--mw-line)'}`, borderRadius: 8, overflow: 'hidden', background: 'var(--mw-surface)' }}>
+                        <div key={def.id} style={{ display: 'flex', flexDirection: 'column', border: `1px solid ${inUse ? 'var(--mw-ink)' : 'var(--mw-line)'}`, borderRadius: 8, overflow: 'hidden', background: 'var(--mw-surface)' }}>
                             <div style={{ position: 'relative', aspectRatio: '16 / 10', background: 'var(--mw-gray-100)' }}>
                                 <SceneThumb src={coverOf(def)} width={480} />
                             </div>
                             <div style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: 12 }}>
                                 <div>
-                                    <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--mw-gray-900)' }}>{labelOf(def)}</div>
+                                    <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--mw-ink)' }}>{labelOf(def)}</div>
                                     {def.product && <div style={{ fontSize: 12, color: 'var(--mw-muted)', marginTop: 2 }}>{def.name}</div>}
                                 </div>
                                 {inUse
