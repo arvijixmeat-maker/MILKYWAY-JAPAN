@@ -16,6 +16,14 @@ const Days = makeBoardTemplate({
 });
 const none = () => '';
 
+/**
+ * 시안 밖에서 일차 화면으로 그려도 되는가 — 모든 일차에 장면이 있을 때만.
+ * 장면 없는 일차의 기본 모양은 일정 제목만 그려 일정 사진 · 설명이 고객 화면에서 사라지므로,
+ * 일부 일차만 장면을 고른 상품은 예전 일정표 그대로 둔다(시안 안의 일차는 예전처럼 하나만 있어도 장면 화면).
+ */
+export const allDaysHaveScenes = (days: SceneDay[] | null | undefined): days is SceneDay[] =>
+    !!days && days.length > 0 && days.every((d) => !!d.sceneId);
+
 export function SceneItinerary({ days, variant }: { days: SceneDay[]; variant: 'desktop' | 'mobile' }) {
     const mobile = variant === 'mobile';
     const Tpl = mobile ? Days.mobile : Days.pc;

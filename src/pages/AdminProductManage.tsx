@@ -1114,7 +1114,14 @@ export const ProductModal: React.FC<ProductModalProps> = ({ product, categories,
         const events = blocks.slice(dayInfoFlatIndex + 1, end);
         const hasContent = events.some((b) => b.type === 'timeline') || !!dc.accommodation?.trim()
             || !!(dc.meals?.breakfast || dc.meals?.lunch || dc.meals?.dinner);
-        const replace = fill || !hasContent;
+        // 예전 장면 글을 손대지 않은 일차(일정 줄이 예전 장면 그대로)는 새 장면 글로 바꾼다
+        const oldScene = getScene(dc.sceneId);
+        const norm = (list: string[]) => list.map((l) => l.trim()).filter(Boolean).join('\n');
+        const lines = norm(events.filter((b) => b.type === 'timeline').map((b) => (b.content as TimelineContent)?.title ?? ''));
+        // 일정에 사진 · 설명을 붙였으면 손댄 것으로 친다(바꾸면 그 사진 · 설명이 지워지므로)
+        const rich = events.some((b) => b.type === 'timeline' && (!!(b.content as TimelineContent)?.images?.length || !!(b.content as TimelineContent)?.description?.trim()));
+        const untouched = !!oldScene && oldScene.id !== sceneId && !rich && lines === norm(oldScene.defaults.lines.split('\n'));
+        const replace = fill || !hasContent || untouched;
         const next = [...blocks];
         if (!replace) {
             next[dayInfoFlatIndex] = { ...info, content: { ...dc, sceneId: scene.id, moveTime: dc.moveTime || scene.defaults.move } };
