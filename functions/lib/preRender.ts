@@ -6,6 +6,7 @@
  */
 import { DESIGN_DAYS } from './designDays';
 import { SCENE_SETS, SCENES } from './designScenes';
+import MILKY3_ROUTE from '../../src/components/product/designTemplates/routes/milky3RouteText.json';
 
 /** products row (snake_case, as D1 returns it). Text columns hold JSON. */
 export interface ProductRow {
@@ -233,10 +234,54 @@ function sceneItinerary(detailRaw: unknown, itineraryRaw: unknown, customScenes:
     return out.length ? `<h2>旅程</h2>${out.join('')}` : '';
 }
 
+/**
+ * 지역 루트 블록(상세 블록 type 'route' — 상품 「상세 정보」 탭에서 고른 것, 순서대로). 화면과 같은 글: 제목 · 지역 소개 · 경유지.
+ * 내장 루트(route-…)는 코드의 글, 관리자가 만든 루트(rt-…)는 settings 의 route_blocks.
+ */
+export type RouteText = { title: string; intro: string; stops: { day: string; name: string; desc: string; move: string }[] };
+const BUILTIN_ROUTES = new Map<string, RouteText>([['route-milky3-central', MILKY3_ROUTE]]);
+export function parseRouteTexts(raw: unknown): Map<string, RouteText> {
+    const out = new Map<string, RouteText>();
+    let list: unknown = raw;
+    if (typeof raw === 'string') { try { list = JSON.parse(raw); } catch { list = []; } }
+    if (!Array.isArray(list)) return out;
+    const s = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
+    for (const x of list) {
+        if (!x || typeof x !== 'object') continue;
+        const r = x as Record<string, unknown>;
+        const id = s(r.id);
+        if (!id.startsWith('rt-')) continue;
+        const stops = (Array.isArray(r.stops) ? r.stops : []).map((st) => {
+            const o = (st && typeof st === 'object' ? st : {}) as Record<string, unknown>;
+            return { day: s(o.day), name: s(o.name), desc: s(o.desc), move: s(o.move) };
+        }).filter((st) => st.name || st.desc);
+        out.set(id, { title: s(r.title), intro: s(r.intro), stops });
+    }
+    return out;
+}
+/** 상품이 고른 루트 id (순서대로) */
+export function routeIdsOfRaw(detailRaw: unknown): string[] {
+    const ids = (blocksOf(detailRaw).find((b) => b?.type === 'route')?.content as { ids?: unknown } | undefined)?.ids;
+    return Array.isArray(ids) ? ids.filter((x): x is string => typeof x === 'string' && !!x) : [];
+}
+function routesHtml(detailRaw: unknown, routes: Map<string, RouteText>): string {
+    const out: string[] = [];
+    for (const id of routeIdsOfRaw(detailRaw)) {
+        const r = BUILTIN_ROUTES.get(id) ?? routes.get(id);
+        if (!r) continue;
+        if (r.title) out.push(`<h3>${text(r.title)}</h3>`);
+        if (r.intro) out.push(`<p>${text(r.intro)}</p>`);
+        if (r.stops.length) {
+            out.push(`<ol>${r.stops.map((st) => `<li>${esc([st.day, st.name].filter(Boolean).join(' '))}${st.move ? `（${esc(st.move)}）` : ''}${st.desc ? ` — ${esc(st.desc)}` : ''}</li>`).join('')}</ol>`);
+        }
+    }
+    return out.length ? `<h2>ツアールート</h2>${out.join('')}` : '';
+}
+
 const list = (title: string, items: string[]) =>
     items.length ? `<h2>${esc(title)}</h2><ul>${items.map((s) => `<li>${esc(s.trim())}</li>`).join('')}</ul>` : '';
 
-export function productBody(p: ProductRow, customScenes: Map<string, CustomSceneText> = new Map()): string {
+export function productBody(p: ProductRow, customScenes: Map<string, CustomSceneText> = new Map(), routes: Map<string, RouteText> = new Map()): string {
     const facts = [
         p.duration ? `<li>日程：${esc(p.duration)}</li>` : '',
         yenFrom(p.price) ? `<li>旅行代金：${yenFrom(p.price)}</li>` : '',
@@ -247,6 +292,7 @@ export function productBody(p: ProductRow, customScenes: Map<string, CustomScene
         `<h1>${esc(p.name)}</h1>`,
         p.description?.trim() ? `<p>${text(p.description)}</p>` : '',
         facts ? `<ul>${facts}</ul>` : '',
+        routesHtml(p.detail_blocks, routes),
         sceneItinerary(p.detail_blocks, p.itinerary_blocks, customScenes) || designItinerary(p.detail_blocks) || itinerary(p.itinerary_blocks, customScenes),
         list('料金に含まれるもの', strings(p.included)),
         list('料金に含まれないもの', strings(p.excluded)),

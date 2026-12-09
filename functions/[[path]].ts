@@ -2,7 +2,7 @@ import { SEO_CONSTANTS } from '../src/constants/seo';
 import { BLOG_ID_PREFIX, seedBlogPostsOnce } from './lib/blogSeed';
 import { SITE_ARTICLE_IDS, seedSiteArticlesOnce } from './lib/articleSeed';
 import { isAppRoute, oldSiteRedirect } from './lib/siteRoutes';
-import { categoryBody, matchesCategory, notFoundBody, parseCustomSceneTexts, productBody, type CustomSceneText, type ProductRow } from './lib/preRender';
+import { categoryBody, matchesCategory, notFoundBody, parseCustomSceneTexts, parseRouteTexts, productBody, routeIdsOfRaw, type CustomSceneText, type ProductRow, type RouteText } from './lib/preRender';
 
 interface Env {
     DB: D1Database;
@@ -169,7 +169,15 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
                         customScenes = parseCustomSceneTexts(row?.value);
                     } catch { /* 설정을 못 읽어도 일정 글은 그대로 */ }
                 }
-                preRenderHtml = productBody(product, customScenes);
+                // 「지역 루트」에서 만든 루트(rt-…)를 고른 상품이면 그 루트의 일본어 글도
+                let routes: Map<string, RouteText> | undefined;
+                if (routeIdsOfRaw(product.detail_blocks).some((id) => id.startsWith('rt-'))) {
+                    try {
+                        const row = await context.env.DB.prepare('SELECT value FROM settings WHERE key = ?').bind('route_blocks').first<{ value: string }>();
+                        routes = parseRouteTexts(row?.value);
+                    } catch { /* 설정을 못 읽어도 나머지 글은 그대로 */ }
+                }
+                preRenderHtml = productBody(product, customScenes, routes);
 
                 // Parse images if stored as stringified JSON
                 let images: string[] = [];

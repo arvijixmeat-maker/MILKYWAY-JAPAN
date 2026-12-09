@@ -38,7 +38,8 @@ export function applyDesign(def: DesignTemplateDef, form: Form, categories: Cate
         type: 'design',
         content: { templateId: def.id, values: {} } satisfies DesignBlockContent,
     };
-    const patch: Form = { detailBlocks: [block] };
+    // 고른 지역 루트(type 'route')는 시안을 바꿔도 그대로 — 시안의 루트 섹션 자리에 그려진다
+    const patch: Form = { detailBlocks: [...(form.detailBlocks ?? []).filter((b) => b.type === 'route'), block] };
     const filled: string[] = [];
     const preset = def.product;
     if (preset) {
@@ -87,7 +88,7 @@ export function DesignPagePicker({ form, categories, isNew, onChange, last, onLa
         const { patch, filled } = applyDesign(def, form, categories, isNew);
         const undo: Form = {};
         (Object.keys(patch) as (keyof Form)[]).forEach((k) => { (undo as Record<string, unknown>)[k] = form[k]; });
-        setLast({ id: def.id, patch, undo, filled, replaced: (form.detailBlocks ?? []).length });
+        setLast({ id: def.id, patch, undo, filled, replaced: (form.detailBlocks ?? []).filter((x) => x.type !== 'route').length });
         onChange(patch);
     };
 

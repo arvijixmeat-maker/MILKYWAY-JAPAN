@@ -84,9 +84,11 @@ const BASE_CSS = `
 `;
 
 /** 그리는 조각 — 보드 HTML, 또는 React 로 그리는 일차 */
-type Part = { html: string } | { day: SceneDay };
+type Part = { html: string } | { day: SceneDay } | { route: true };
 /** HTML 조각인가 (in 연산자에 따옴표 키를 쓰면 아이콘 검사가 아이콘 이름으로 오인해서 함수로) */
 const isHtml = (p: Part): p is { html: string } => typeof (p as { html?: unknown }).html === 'string';
+/** 지역 루트 블록 자리인가 */
+const isRoutePart = (p: Part): p is { route: true } => (p as { route?: unknown }).route === true;
 
 /**
  * 보드 HTML 조각. display: contents 라 예전(한 덩어리 innerHTML)과 같은 배치.
@@ -116,6 +118,8 @@ interface BoardsOptions {
     route?: RouteOptions;
     /** 시안 보드 없이 일차 장면만 그린다 — 상세페이지 시안이 없는 상품의 「日程」(SceneItinerary.tsx) */
     scenesOnly?: boolean;
+    /** 상품이 지역 루트 블록을 골랐을 때(renderRoute) 이 섹션 보드 대신 그 블록을 그린다 */
+    routePanel?: string;
 }
 
 /**
@@ -154,11 +158,11 @@ function genericDay(variant: Variant): string {
 </div>`;
 }
 
-function makeBoards({ load, sectionDefs, fields, itinerarySection, defaultScenes, route, scenesOnly }: BoardsOptions) {
+function makeBoards({ load, sectionDefs, fields, itinerarySection, defaultScenes, route, scenesOnly, routePanel }: BoardsOptions) {
     const cache: Partial<Record<Variant, Board[]>> = scenesOnly ? { pc: [], mobile: [] } : {};
     const label = new Map(fields.map((f) => [f.key, f.label]));
 
-    return function Boards({ variant, v, editing, instances, planAnchorId, days, renderDay }: DesignTemplateProps & { variant: Variant }) {
+    return function Boards({ variant, v, editing, instances, planAnchorId, days, renderDay, renderRoute }: DesignTemplateProps & { variant: Variant }) {
         const [boards, setBoards] = useState<Board[] | undefined>(cache[variant]);
         const [, setScenesLoaded] = useState(0);
         // 직접 만든 장면(cs-…)을 쓰는 일차가 있으면 그 목록을 받은 뒤 다시 그린다
@@ -215,6 +219,10 @@ function makeBoards({ load, sectionDefs, fields, itinerarySection, defaultScenes
         const raw: Part[] = scenesOnly ? dayParts() : visible.flatMap((b): Part[] => {
             const starts = !!itinerarySection && (b.section === itinerarySection || (!b.section && b.covers?.[0] === itinerarySection));
             const anchor = planAnchorId && starts ? `<div id="${esc(planAnchorId)}"></div>` : '';
+            // 상품이 고른 지역 루트 블록(React) — 시안의 루트 보드 대신
+            if (renderRoute && routePanel && (b.section ?? b.covers?.[0]) === routePanel) {
+                return [{ html: anchor }, { route: true }, ...(starts && sceneDays ? dayParts() : [])];
+            }
             if (route && sceneDays && (b.section ?? b.covers?.[0]) === route.section) {
                 return [{ html: `${anchor}${fill(routeHtml(variant, sceneDays, route.photoKey), v, !!editing, label)}` }];
             }
@@ -228,7 +236,7 @@ function makeBoards({ load, sectionDefs, fields, itinerarySection, defaultScenes
             else parts.push(isHtml(p) ? { html: p.html } : p);
         }
         /** 그린 내용이 바뀌었는지 — 사진 크기 · 숙소 팝업 · 슬라이더 효과가 이것으로 다시 돈다 */
-        const html = parts.map((p) => (isHtml(p) ? p.html : `<!--day ${p.day.day} ${p.day.sceneId ?? ''} ${JSON.stringify(p.day.values)}-->`)).join('');
+        const html = parts.map((p) => (isHtml(p) ? p.html : isRoutePart(p) ? '<!--route-->' : `<!--day ${p.day.day} ${p.day.sceneId ?? ''} ${JSON.stringify(p.day.values)}-->`)).join('');
 
         // 관리자 미리보기: 입력할 때마다 HTML 이 새로 그려지므로, 열어 둔 숙소 팝업을 다시 연다
         useEffect(() => {
@@ -331,6 +339,7 @@ function makeBoards({ load, sectionDefs, fields, itinerarySection, defaultScenes
                     {parts.map((p, i) => (isHtml(p)
                         ? <HtmlPart key={`h${i}`} html={p.html} />
                         // React 일차(DayScreen)는 시안 캔버스 폭(PC 860 · 휴대폰 430)에 맞춰 스스로 그린다 — 캔버스와 같이 줄어든다
+                        : isRoutePart(p) ? <Fragment key="route">{renderRoute?.(variant)}</Fragment>
                         : <Fragment key={`d${p.day.day}`}>{renderDay?.(p.day, variant)}</Fragment>))}
                 </div>
             </>

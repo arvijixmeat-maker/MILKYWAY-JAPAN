@@ -1,8 +1,10 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowDown, ArrowUp, Check, Copy, Eye, EyeOff, ImagePlus, Plus, Trash2 } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { ArrowDown, ArrowUp, Check, Copy, Eye, EyeOff, Plus, Trash2 } from 'lucide-react';
 import { AdminLayout } from '../components/admin/AdminLayout';
-import { Button, EmptyState, Notice, Select } from '../components/admin/ui';
+import { Button, EmptyState, Notice, Select, Tabs } from '../components/admin/ui';
+import { RouteBlocksManager } from '../components/admin/RouteBlocksManager';
 import { SCENE_GROUPS } from '../components/admin/sceneGroups';
+import { Field, PhotoInput, Section } from '../components/admin/sceneFormParts';
 import { api } from '../lib/api';
 import { uploadImage } from '../utils/upload';
 import { productImageUrl } from '../utils/productImage';
@@ -97,6 +99,9 @@ export const AdminDayScenesManage: React.FC = () => {
     const [products, setProducts] = useState<{ id: string; name: string; itineraryBlocks?: DetailContentBlock[] }[]>([]);
     const [group, setGroup] = useState<string>('전체');
     const [pcPreview, setPcPreview] = useState(false);
+    // 「일차 장면」 · 「지역 루트」(4차 요청 3번 패널) 두 탭 — 루트 탭의 「새 루트」는 신호로 넘긴다
+    const [tab, setTab] = useState<'scenes' | 'routes'>(() => (new URLSearchParams(window.location.search).get('tab') === 'routes' ? 'routes' : 'scenes'));
+    const [newRoute, setNewRoute] = useState(0);
 
     useEffect(() => {
         readScenes()
@@ -223,9 +228,17 @@ export const AdminDayScenesManage: React.FC = () => {
         <AdminLayout
             activePage="day-scenes"
             title="일차 장면 관리"
-            description="한 번 만든 장면을 모든 상품의 일정 탭에서 골라 씁니다. 사진 · 소개는 장면 그대로, 식사 · 숙소 · 일정 줄은 상품마다 고쳐 쓸 수 있습니다."
-            actions={<Button variant="primary" icon={<Plus size={16} strokeWidth={1.5} />} onClick={startNew}>새 장면</Button>}
+            description={tab === 'scenes'
+                ? '한 번 만든 장면을 모든 상품의 일정 탭에서 골라 씁니다. 사진 · 소개는 장면 그대로, 식사 · 숙소 · 일정 줄은 상품마다 고쳐 쓸 수 있습니다.'
+                : '지역마다 루트(지도 · 경유지 · 소개)를 만들어 두면 상품 「상세 정보」 탭에서 골라 넣습니다. 결합 투어는 여러 개를 고르면 차례로 이어집니다.'}
+            actions={tab === 'scenes'
+                ? <Button variant="primary" icon={<Plus size={16} strokeWidth={1.5} />} onClick={startNew}>새 장면</Button>
+                : <Button variant="primary" icon={<Plus size={16} strokeWidth={1.5} />} onClick={() => setNewRoute((n) => n + 1)}>새 루트</Button>}
         >
+            <div style={{ marginBottom: 16 }}>
+                <Tabs label="관리할 것" value={tab} onChange={(v) => { if (tab === 'scenes' && dirty && !window.confirm('저장하지 않은 장면 변경이 있습니다. 버리고 넘어갈까요?')) return; setDirty(false); setTab(v); }} tabs={[{ value: 'scenes', label: '일차 장면' }, { value: 'routes', label: '지역 루트' }]} />
+            </div>
+            {tab === 'routes' ? <RouteBlocksManager newSignal={newRoute} /> : (
             <div className="route-anim">
                 {loadError && <Notice error>{loadError}</Notice>}
                 <div className="ds-grid">
@@ -444,28 +457,10 @@ export const AdminDayScenesManage: React.FC = () => {
                     )}
                 </div>
             </div>
+            )}
         </AdminLayout>
     );
 };
-
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
-    return (
-        <fieldset className="stack" style={{ gap: 12, margin: 0, padding: 0, border: 0, minWidth: 0 }}>
-            <legend style={{ fontSize: 14, fontWeight: 700, color: 'var(--mw-ink)', marginBottom: 12, padding: 0 }}>{title}</legend>
-            {children}
-        </fieldset>
-    );
-}
-
-function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
-    return (
-        <label className="field" style={{ display: 'block', marginBottom: 0 }}>
-            <span style={{ display: 'block', fontSize: 13, fontWeight: 700, color: 'var(--mw-gray-700)', marginBottom: 6 }}>{label}</span>
-            {children}
-            {hint && <span className="field-hint">{hint}</span>}
-        </label>
-    );
-}
 
 /** 활동 아이콘 미리보기 (고객 화면과 같은 민트 테두리 상자) */
 function IconMark({ id }: { id: string }) {
@@ -474,28 +469,5 @@ function IconMark({ id }: { id: string }) {
         <span aria-hidden="true" style={{ flex: 'none', width: 36, height: 36, boxSizing: 'border-box', borderRadius: 8, border: '2px solid var(--mw-primary)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', color: 'var(--mw-primary)' }}>
             {ic && <svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" dangerouslySetInnerHTML={{ __html: ic.svg }} />}
         </span>
-    );
-}
-
-function PhotoInput({ label, src, busy, compact = false, onFile, onClear }: { label?: string; src: string; busy: boolean; compact?: boolean; onFile: (f: File | undefined) => void; onClear: () => void }) {
-    const ref = useRef<HTMLInputElement>(null);
-    return (
-        <div>
-            {label && <span style={{ display: 'block', fontSize: 13, fontWeight: 700, color: 'var(--mw-gray-700)', marginBottom: 6 }}>{label}</span>}
-            <div style={{ position: 'relative', width: compact ? '100%' : 280, aspectRatio: compact ? '4 / 3' : '16 / 9', borderRadius: 8, overflow: 'hidden', background: 'var(--mw-gray-100)', border: '1px solid var(--mw-line)' }}>
-                {src && <img src={productImageUrl(src, compact ? 300 : 600)} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
-                <button type="button" onClick={() => ref.current?.click()} disabled={busy} className="ds-photo-btn" style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, border: 0, cursor: 'pointer', fontSize: 13, fontWeight: 700, background: src ? 'transparent' : 'none', color: 'var(--mw-gray-700)' }} aria-label={src ? '사진 바꾸기' : '사진 올리기'}>
-                    {!src && <><ImagePlus size={18} strokeWidth={1.5} />{busy ? '올리는 중...' : '사진 올리기'}</>}
-                    {src && busy && <span style={{ padding: '4px 10px', borderRadius: 999, background: 'var(--mw-surface)' }}>올리는 중...</span>}
-                </button>
-            </div>
-            <input ref={ref} type="file" accept="image/*" hidden onChange={(e) => { onFile(e.target.files?.[0]); e.target.value = ''; }} />
-            {src && (
-                <div className="row" style={{ gap: 4, marginTop: 4 }}>
-                    <Button size="sm" variant="link" onClick={() => ref.current?.click()} disabled={busy}>바꾸기</Button>
-                    <Button size="sm" variant="link" onClick={onClear}>빼기</Button>
-                </div>
-            )}
-        </div>
     );
 }

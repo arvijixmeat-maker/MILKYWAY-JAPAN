@@ -50,7 +50,7 @@ export function ScaledDesign({ canvasWidth, children }: { canvasWidth: number; c
  * variant='mobile'이면 템플릿의 모바일 전용 디자인(있을 때)을 렌더링한다.
  * editing=true면 빈 이미지 슬롯에 업로드 안내 placeholder를 표시한다.
  */
-export default function DesignBlockView({ content, editing, variant = 'desktop', onFieldClick, selectedField, itinerarySlot, valueOverrides, planAnchorId, days, renderDay }: {
+export default function DesignBlockView({ content, editing, variant = 'desktop', onFieldClick, selectedField, itinerarySlot, valueOverrides, planAnchorId, days, renderDay, renderRoute }: {
     content: DesignBlockContent;
     editing?: boolean;
     variant?: 'desktop' | 'mobile';
@@ -74,6 +74,7 @@ export default function DesignBlockView({ content, editing, variant = 'desktop',
     days?: SceneDay[] | null;
     /** 직접 만든 장면 · 장면 없는 일차를 React 로 그리는 함수(DayScreens) */
     renderDay?: DesignTemplateProps['renderDay'];
+    renderRoute?: DesignTemplateProps['renderRoute'];
 }) {
     useDesignFonts();
     // 사이트 공통 기본값 — 상품마다 다시 올리지 않아도 되는 사진·문구
@@ -144,7 +145,7 @@ export default function DesignBlockView({ content, editing, variant = 'desktop',
                 if (splitAt === -1) {
                     return (
                         <ScaledDesign canvasWidth={canvasWidth}>
-                            <Tpl v={v} editing={editing} instances={instances} planAnchorId={planAnchorId} days={days} renderDay={renderDay} />
+                            <Tpl v={v} editing={editing} instances={instances} planAnchorId={planAnchorId} days={days} renderDay={renderDay} renderRoute={renderRoute} />
                         </ScaledDesign>
                     );
                 }
@@ -153,12 +154,12 @@ export default function DesignBlockView({ content, editing, variant = 'desktop',
                 return (
                     <>
                         <ScaledDesign canvasWidth={canvasWidth}>
-                            <Tpl v={v} editing={editing} instances={head} days={days} renderDay={renderDay} />
+                            <Tpl v={v} editing={editing} instances={head} days={days} renderDay={renderDay} renderRoute={renderRoute} />
                         </ScaledDesign>
                         {itinerarySlot}
                         {tail.length > 0 && (
                             <ScaledDesign canvasWidth={canvasWidth}>
-                                <Tpl v={v} editing={editing} instances={tail} days={days} renderDay={renderDay} />
+                                <Tpl v={v} editing={editing} instances={tail} days={days} renderDay={renderDay} renderRoute={renderRoute} />
                             </ScaledDesign>
                         )}
                     </>

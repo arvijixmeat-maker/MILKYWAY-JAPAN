@@ -7,6 +7,7 @@ import { LINE_CHAT_URL } from '../../mobile/mobileTheme';
 import { mapReview, parseJsonArray, type DesktopReview, type RawReview } from '../../reviews-desktop/reviewsData';
 import { getDesignTemplate } from '../designTemplates/registry';
 import { visibleInstances } from '../designTemplates/sections';
+import { routeIdsOf } from '../designTemplates/routes/routeBlocks';
 
 /**
  * Data helpers shared by the redesigned tour detail (PC + mobile).
@@ -100,6 +101,13 @@ export function designHasOwnItinerary(content: DesignBlockContent | undefined): 
     return visibleInstances(def, content?.sections).some((s) => s.def === def.itineraryBuiltIn);
 }
 
+/** True when a design-template block has the route section a chosen 지역 루트 block replaces (milky3 「03 루트」). */
+export function designTakesRoute(content: DesignBlockContent | undefined): boolean {
+    const def = getDesignTemplate(content?.templateId ?? '');
+    if (!def?.routePanel) return false;
+    return visibleInstances(def, content?.sections).some((s) => s.def === def.routePanel);
+}
+
 export interface DetailFlags {
     hasDetail: boolean;
     hasItinerary: boolean;
@@ -112,7 +120,8 @@ export function detailFlags(product: TourProduct): DetailFlags {
     const blocks = product.detailBlocks ?? [];
     const ownItinerary = blocks.some((b) => b.type === 'design' && designHasOwnItinerary(b.content as DesignBlockContent));
     return {
-        hasDetail: blocks.length > 0 || (product.detailSlides?.length ?? 0) > 0 || (product.detailImages?.length ?? 0) > 0,
+        // 지역 루트 블록(type 'route')은 고른 루트가 있을 때만 내용으로 친다
+        hasDetail: blocks.some((b) => b.type !== 'route') || routeIdsOf(blocks).length > 0 || (product.detailSlides?.length ?? 0) > 0 || (product.detailImages?.length ?? 0) > 0,
         hasItinerary: ownItinerary || ((product.itineraryBlocks ?? []) as ItineraryBlock[]).some(isMeaningfulItineraryBlock) || (product.itineraryImages?.length ?? 0) > 0,
         itineraryInDesign: ownItinerary || blocks.some((b) => b.type === 'design' && designShowsItinerary(b.content as DesignBlockContent)),
         hasIncluded: (product.included?.length ?? 0) > 0 || (product.excluded?.length ?? 0) > 0,

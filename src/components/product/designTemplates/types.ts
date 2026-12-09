@@ -83,6 +83,11 @@ export interface DesignTemplateProps {
      * 템플릿 파일이 상세 화면 부품을 직접 불러오면 import 가 돌고 돌아서, 그리는 쪽이 넘겨 준다.
      */
     renderDay?: (day: SceneDay, variant: 'pc' | 'mobile') => ReactNode;
+    /**
+     * 상품이 고른 지역 루트 블록(routes/)을 그리는 함수 — 있으면 템플릿의 루트 섹션(DesignTemplateDef.routePanel) 자리에 대신 그린다.
+     * 없으면(루트를 고르지 않은 상품) 시안의 루트 그대로.
+     */
+    renderRoute?: (variant: 'pc' | 'mobile') => ReactNode;
 }
 
 /** 템플릿이 가진 섹션 정의 — 관리자에서 복제/삭제하는 단위 */
@@ -114,6 +119,8 @@ export interface DesignTemplateDef {
     itineraryBuiltIn?: string;
     /** 일차를 상품 일정 탭에서 고른 「장면」으로 그린다 (scenes/) */
     usesScenes?: boolean;
+    /** 지역 루트 블록(routes/)으로 바꿔 그릴 수 있는 루트 섹션(def id) — 상품이 루트를 고르면 이 자리에 그린다 */
+    routePanel?: string;
     /**
      * 상품 편집 「상세 정보」 탭의 「상세페이지 시안」 카드에 쓰는 상품 기본값 — 시안 표지에 적힌 그대로. 있어야 카드에 나온다.
      * coverKey = 상품 대표 사진으로 쓸 사진 입력칸.

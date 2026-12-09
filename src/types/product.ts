@@ -173,7 +173,8 @@ export interface DayInfoContent {
     galleryImages?: string[];
 }
 
-export type DetailBlockType = 'image' | 'slide' | 'divider' | 'timeline' | 'dayInfo' | 'design';
+/** 'route' = 지역 루트 블록 선택(content: { ids }) — 상세 블록 목록에 하나만, 관리자 「상세 정보」 탭의 지역 루트 카드가 관리 */
+export type DetailBlockType = 'image' | 'slide' | 'divider' | 'timeline' | 'dayInfo' | 'design' | 'route';
 
 /**
  * 'design' 블록: 코드에 내장된 디자인 템플릿(src/components/product/designTemplates)을
@@ -203,6 +204,6 @@ export interface DesignSectionInstance {
 export interface DetailContentBlock {
     id: string;
     type: DetailBlockType;
-    content: string | DetailSlide | DividerContent | TimelineContent | DayInfoContent | DesignBlockContent;
+    content: string | DetailSlide | DividerContent | TimelineContent | DayInfoContent | DesignBlockContent | { ids: string[] };
 }
 
