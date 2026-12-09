@@ -37,9 +37,14 @@ const SCENE_DESC: Record<string, [TextKey, number]> = {
 /** 「4泊5日の旅を締めくくります」 → 「旅を締めくくります」 (상품마다 기간이 다름) */
 const stripDuration = (s: string) => s.replace(/[0-9０-９]+泊[0-9０-９]+日の/g, '');
 
-export function sceneRouteDesc(sceneId: string | undefined): string {
+/** 도착(첫날) · 출발(마지막 날) 글 — 다른 날에 쓰면 틀린 말(고비 투어가 출발 전날 UB 로 돌아오는 날 「空港でガイドと合流」) */
+const FIRST_DAY_ONLY = new Set(['central-ulaanbaatar', 'milky3-ub-arrival']);
+const LAST_DAY_ONLY = new Set(['central-airport', 'milky3-departure']);
+
+export function sceneRouteDesc(sceneId: string | undefined, pos: { first: boolean; last: boolean } = { first: true, last: true }): string {
     const hit = sceneId ? SCENE_DESC[sceneId] : undefined;
     if (!hit) return '';
+    if ((FIRST_DAY_ONLY.has(sceneId!) && !pos.first) || (LAST_DAY_ONLY.has(sceneId!) && !pos.last)) return '';
     return stripDuration(routeText[hit[0]].stops[hit[1]]?.desc ?? '');
 }
 
@@ -121,7 +126,7 @@ export function autoRouteFromDays(days: { info: DayInfoContent }[], sceneOf: (id
         stops.push({
             day: `${day}日目`,
             name,
-            desc: str(info.description) || sceneRouteDesc(sceneId) || scene?.subtitle || '',
+            desc: str(info.description) || sceneRouteDesc(sceneId, { first: i === 0, last: i === days.length - 1 }) || scene?.subtitle || '',
             move: str(info.moveTime),
         });
         const lonLat = lonLatOf(scene?.place) ?? lonLatOf(scene?.region) ?? lonLatOf(title);

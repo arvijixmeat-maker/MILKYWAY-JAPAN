@@ -40,7 +40,15 @@ function fillProduct(html: string, v: (k: string) => string): string {
     if (!html.includes('{{p')) return html;
     const t = v(PRODUCT_KEYS.has) === '1' ? splitProductTitle(v(PRODUCT_KEYS.name), v(PRODUCT_KEYS.duration)) : null;
     return html
-        .replace(/\{\{pn:([\s\S]*?)\}\}/g, (_, def: string) => (t?.name ? multi(t.name) : def))
+        .replace(/\{\{pn:([\s\S]*?)\}\}/g, (_, def: string) => {
+            if (!t?.name) return def;
+            // 시안은 줄바꿈을 손으로 넣은 짧은 이름 + keep-all(띄어쓰기 없는 일본어는 안 꺾임) — 상품명은 구절 단위로 꺾고,
+            // 시안 이름보다 훨씬 길면 조금 줄여 표지 높이 안에 들게(최대 0.6배)
+            const len = (s: string) => [...s.replace(/<[^>]*>/g, '').replace(/\s/g, '')].length;
+            const room = len(def) * 1.3;
+            const k = len(t.name) <= room ? 1 : Math.max(0.6, Math.sqrt(room / len(t.name)));
+            return `<span style="word-break:normal;word-break:auto-phrase;overflow-wrap:anywhere${k < 1 ? `;font-size:${k.toFixed(2)}em` : ''}">${multi(t.name)}</span>`;
+        })
         .replace(/\{\{pd:([\s\S]*?)§([\s\S]*?)§([\s\S]*?)\}\}/g, (_, pre: string, def: string, post: string) => {
             const d = t ? esc(t.duration) : def;
             return d ? `${pre}${d}${post}` : '';
