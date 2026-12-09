@@ -3,35 +3,16 @@ import { horseTrekFields, horseTrekSectionDefs } from './horseTrekFields';
 import HorseTrekTemplate from './HorseTrekTemplate';
 import HorseTrekMobileTemplate from './HorseTrekMobileTemplate';
 import { makeBoardTemplate, type Board, type BoardFieldsFile } from './boards/BoardTemplate';
-import milky3Data from './boards/milky3/fields.json';
 import gobiData from './boards/gobi/fields.json';
 import centralData from './boards/centralcommon/fields.json';
-import { SCENE_LIST } from './scenes';
 
 /*
  * 아티팩트 시안에서 옮긴 디자인(node scripts/import-design.mjs <이름> …). 보드 HTML 은 그 상품을 열 때만 따로 받는다.
  * 계획 섹션(「日程」 탭이 가는 곳)은 scripts/designs/<이름>.mjs 의 itinerarySection 과 같아야 한다.
+ *
+ * 은하수 3박4일(milky-summer-4d)은 2026-12-09 오너 요청으로 목록에서 뺌(쓰는 상품 0개). boards/milky3 파일은 남김 —
+ * 모든 루트가 쓰는 CSS · 자동 루트 지도 바탕(extract-route-assets.mjs) · 내장 루트 route-milky3-central · 장면 글이 거기서 나옴.
  */
-const milky3 = milky3Data as BoardFieldsFile;
-const MILKY3_PLAN = '04 공항 · 일정';
-/** 상품이 지역 루트 블록을 고르면 이 섹션 대신 그 블록(routes/RouteCanvas — 같은 디자인)을 그린다 */
-const MILKY3_ROUTE = '03 루트';
-// 루트 섹션(「03 루트」)은 시안의 디자인 그대로 그린다(2026-12-08 오너 결정) — 승마 트레킹 모양의 지도 · 관광 스팟으로
-// 바꿔 그리려면 makeBoardTemplate 에 route: { section, photoKey } 와 routeFields(section) 입력칸을 준다(boards/routeSection.ts).
-const milky3Fields = milky3.fields;
-const milky3Tpl = makeBoardTemplate({
-    sectionDefs: milky3.sectionDefs,
-    fields: milky3Fields,
-    itinerarySection: MILKY3_PLAN,
-    routePanel: MILKY3_ROUTE,
-    // 일차는 상품 일정 탭에서 고른 장면으로 그린다(고르지 않았으면 시안의 4일 그대로)
-    defaultScenes: SCENE_LIST.filter((s) => s.design === 'milky3').map((s) => s.id),
-    load: {
-        pc: () => import('./boards/milky3/pc.json').then((m) => m.default as Board[]),
-        mobile: () => import('./boards/milky3/mobile.json').then((m) => m.default as Board[]),
-    },
-});
-
 /*
  * 고비사막 공통 상세(scripts/designs/gobi.mjs) — 고비 상품이 같이 쓰는 안내 · 숙소 · 차량 · 식사 · 루트 · 특별한 순간.
  * 일차 보드가 없어, 상품 일정 탭의 일정을 「03 루트」 바로 뒤에 끼운다(itineraryAfter — 승마 트레킹 템플릿과 같은 길).
@@ -84,21 +65,6 @@ export const designTemplates: DesignTemplateDef[] = [
             canvasWidth: 430,
             Component: HorseTrekMobileTemplate,
         },
-    },
-    {
-        // id 는 scripts/designs/milky3.mjs 의 templateId 와 같아야 함
-        id: 'milky-summer-4d',
-        name: '은하수 대자연 만끽 3박4일 상세페이지 (일정 포함)',
-        canvasWidth: 860,
-        fields: milky3Fields,
-        sectionDefs: milky3.sectionDefs,
-        itineraryBuiltIn: MILKY3_PLAN,
-        usesScenes: true,
-        routePanel: MILKY3_ROUTE,
-        // 상품 편집 「상세 정보」 탭의 시안 카드가 쓰는 기본값 — 시안 표지의 상품명 · 기간, 대표 사진 = 표지 사진
-        product: { name: '銀河の大自然満喫ツアー', duration: '3泊4日', category: '中央モンゴル', coverKey: 'img_fe1bbe2f' },
-        Component: milky3Tpl.pc,
-        mobile: { canvasWidth: 430, Component: milky3Tpl.mobile },
     },
     {
         // id 는 scripts/designs/gobi.mjs 의 templateId 와 같아야 함
