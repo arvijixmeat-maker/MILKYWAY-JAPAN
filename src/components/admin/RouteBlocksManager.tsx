@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDown, ArrowUp, Check, Copy, Eye, EyeOff, Plus, Trash2 } from 'lucide-react';
 import { Button, EmptyState, Notice, Select } from './ui';
 import { Field, PhotoInput, Section } from './sceneFormParts';
@@ -54,7 +54,7 @@ function koreanFields(r: RouteBlock): string[] {
 type ProductLite = { id: string; name: string; detailBlocks?: DetailContentBlock[] };
 const usage = (products: ProductLite[], id: string) => products.filter((p) => routeIdsOf(p.detailBlocks).includes(id));
 
-export function RouteBlocksManager({ newSignal }: { newSignal: number }) {
+export function RouteBlocksManager({ newSignal, onDirty }: { newSignal: number; onDirty?: (dirty: boolean) => void }) {
     const [routes, setRoutes] = useState<RouteBlock[]>([]);
     const [loading, setLoading] = useState(true);
     const [loadError, setLoadError] = useState('');
@@ -76,9 +76,13 @@ export function RouteBlocksManager({ newSignal }: { newSignal: number }) {
         api.products.list().then((list: unknown) => setProducts(Array.isArray(list) ? list : [])).catch(() => {});
     }, []);
 
-    // 화면 위 「새 루트」 버튼
+    useEffect(() => { onDirty?.(dirty); }, [dirty, onDirty]);
+
+    // 화면 위 「새 루트」 버튼 — 탭을 다시 열었을 때(다시 마운트) 예전 신호로 새 루트가 열리지 않게
+    const seenSignal = useRef(newSignal);
     useEffect(() => {
-        if (!newSignal) return;
+        if (newSignal === seenSignal.current) return;
+        seenSignal.current = newSignal;
         if (dirty && !window.confirm('저장하지 않은 변경이 있습니다. 버리고 새 루트를 만들까요?')) return;
         setDraft(blank());
         setSvgOption(false);

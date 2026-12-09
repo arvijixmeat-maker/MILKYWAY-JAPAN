@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef, useState, type CSSProperties } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { productImageSet, productImageUrl } from '../../../../utils/productImage';
 import { getRoute, useRoutes, isCustomRouteId, routesReady, type RouteBlock } from './routeBlocks';
 
@@ -71,6 +71,8 @@ export function RouteCanvas({ route, variant }: { route: RouteBlock; variant: Ro
 
     const intro = variant === 'mobile' && route.introMobile ? route.introMobile : route.intro;
     const svg = !route.mapImage && route.mapSvg && a ? a[variant].svg : '';
+    // React 19 는 객체가 새것이면 글이 같아도 innerHTML 을 다시 넣는다 — 그러면 지도에 붙인 .play 가 사라지고 관찰도 끊김
+    const svgHtml = useMemo(() => ({ __html: svg }), [svg]);
     return (
         <div ref={ref} className={s.cls} style={{ width: s.w, margin: '0 auto', background: C.white, color: C.g900, overflow: 'hidden', wordBreak: 'auto-phrase', lineBreak: 'strict' } as CSSProperties}>
             {a && <style>{a[variant].css}</style>}
@@ -111,7 +113,7 @@ export function RouteCanvas({ route, variant }: { route: RouteBlock; variant: Ro
                             />
                         </div>
                     ) : svg ? (
-                        <div style={{ marginTop: s.mapTop }} dangerouslySetInnerHTML={{ __html: svg }} />
+                        <div style={{ marginTop: s.mapTop }} dangerouslySetInnerHTML={svgHtml} />
                     ) : null}
                     {route.stops.length > 0 && (
                         <div id="route-list" style={{ position: 'relative', marginTop: s.listTop, display: 'flex', flexDirection: 'column' }}>

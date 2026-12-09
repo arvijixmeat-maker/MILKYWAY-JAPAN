@@ -102,6 +102,14 @@ export const AdminDayScenesManage: React.FC = () => {
     // 「일차 장면」 · 「지역 루트」(4차 요청 3번 패널) 두 탭 — 루트 탭의 「새 루트」는 신호로 넘긴다
     const [tab, setTab] = useState<'scenes' | 'routes'>(() => (new URLSearchParams(window.location.search).get('tab') === 'routes' ? 'routes' : 'scenes'));
     const [newRoute, setNewRoute] = useState(0);
+    const [routeDirty, setRouteDirty] = useState(false);
+    const switchTab = (v: 'scenes' | 'routes') => {
+        if (v === tab) return;
+        const unsaved = tab === 'scenes' ? dirty : routeDirty;
+        if (unsaved && !window.confirm(`저장하지 않은 ${tab === 'scenes' ? '장면' : '루트'} 변경이 있습니다. 버리고 넘어갈까요?`)) return;
+        if (tab === 'scenes') setDirty(false); else setRouteDirty(false);
+        setTab(v);
+    };
 
     useEffect(() => {
         readScenes()
@@ -236,9 +244,9 @@ export const AdminDayScenesManage: React.FC = () => {
                 : <Button variant="primary" icon={<Plus size={16} strokeWidth={1.5} />} onClick={() => setNewRoute((n) => n + 1)}>새 루트</Button>}
         >
             <div style={{ marginBottom: 16 }}>
-                <Tabs label="관리할 것" value={tab} onChange={(v) => { if (tab === 'scenes' && dirty && !window.confirm('저장하지 않은 장면 변경이 있습니다. 버리고 넘어갈까요?')) return; setDirty(false); setTab(v); }} tabs={[{ value: 'scenes', label: '일차 장면' }, { value: 'routes', label: '지역 루트' }]} />
+                <Tabs label="관리할 것" value={tab} onChange={switchTab} tabs={[{ value: 'scenes', label: '일차 장면' }, { value: 'routes', label: '지역 루트' }]} />
             </div>
-            {tab === 'routes' ? <RouteBlocksManager newSignal={newRoute} /> : (
+            {tab === 'routes' ? <RouteBlocksManager newSignal={newRoute} onDirty={setRouteDirty} /> : (
             <div className="route-anim">
                 {loadError && <Notice error>{loadError}</Notice>}
                 <div className="ds-grid">
