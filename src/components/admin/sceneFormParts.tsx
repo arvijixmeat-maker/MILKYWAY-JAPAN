@@ -3,7 +3,7 @@ import { ImagePlus } from 'lucide-react';
 import { Button } from './ui';
 import { productImageUrl } from '../../utils/productImage';
 
-/** 「일차 장면 관리」 · 「지역 루트」 편집칸이 같이 쓰는 입력 부품 */
+/** 「일차 장면 관리」 편집칸의 입력 부품 */
 
 export function Section({ title, children }: { title: string; children: React.ReactNode }) {
     return (

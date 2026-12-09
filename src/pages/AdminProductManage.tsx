@@ -812,7 +812,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({ product, categories,
     };
 
     const moveDetailBlock = (fromIndex: number, toIndex: number) => {
-        // 지역 루트 블록은 목록에 안 보이므로 건너뛴다(위의 「지역 루트」 카드가 관리)
+        // 지역 루트 블록은 목록에 안 보이므로 건너뛴다(예전에 고른 것 — 지역 루트 카드는 2026-12-09 에 없앰)
         if (formData.detailBlocks?.[toIndex]?.type === 'route') toIndex += toIndex < fromIndex ? -1 : 1;
         if (toIndex < 0 || toIndex >= (formData.detailBlocks?.length || 0)) return;
         const blocks = [...(formData.detailBlocks || [])];

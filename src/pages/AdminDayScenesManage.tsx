@@ -1,8 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowDown, ArrowUp, Check, Copy, Eye, EyeOff, Plus, Trash2 } from 'lucide-react';
 import { AdminLayout } from '../components/admin/AdminLayout';
-import { Button, EmptyState, Notice, Select, Tabs } from '../components/admin/ui';
-import { RouteBlocksManager } from '../components/admin/RouteBlocksManager';
+import { Button, EmptyState, Notice, Select } from '../components/admin/ui';
 import { SCENE_GROUPS } from '../components/admin/sceneGroups';
 import { Field, PhotoInput, Section } from '../components/admin/sceneFormParts';
 import { api } from '../lib/api';
@@ -99,17 +98,6 @@ export const AdminDayScenesManage: React.FC = () => {
     const [products, setProducts] = useState<{ id: string; name: string; itineraryBlocks?: DetailContentBlock[] }[]>([]);
     const [group, setGroup] = useState<string>('전체');
     const [pcPreview, setPcPreview] = useState(false);
-    // 「일차 장면」 · 「지역 루트」(4차 요청 3번 패널) 두 탭 — 루트 탭의 「새 루트」는 신호로 넘긴다
-    const [tab, setTab] = useState<'scenes' | 'routes'>(() => (new URLSearchParams(window.location.search).get('tab') === 'routes' ? 'routes' : 'scenes'));
-    const [newRoute, setNewRoute] = useState(0);
-    const [routeDirty, setRouteDirty] = useState(false);
-    const switchTab = (v: 'scenes' | 'routes') => {
-        if (v === tab) return;
-        const unsaved = tab === 'scenes' ? dirty : routeDirty;
-        if (unsaved && !window.confirm(`저장하지 않은 ${tab === 'scenes' ? '장면' : '루트'} 변경이 있습니다. 버리고 넘어갈까요?`)) return;
-        if (tab === 'scenes') setDirty(false); else setRouteDirty(false);
-        setTab(v);
-    };
 
     useEffect(() => {
         readScenes()
@@ -236,17 +224,9 @@ export const AdminDayScenesManage: React.FC = () => {
         <AdminLayout
             activePage="day-scenes"
             title="일차 장면 관리"
-            description={tab === 'scenes'
-                ? '한 번 만든 장면을 모든 상품의 일정 탭에서 골라 씁니다. 사진 · 소개는 장면 그대로, 식사 · 숙소 · 일정 줄은 상품마다 고쳐 쓸 수 있습니다.'
-                : '지역마다 루트(지도 · 경유지 · 소개)를 만들어 두면 상품 「상세 정보」 탭에서 골라 넣습니다. 결합 투어는 여러 개를 고르면 차례로 이어집니다.'}
-            actions={tab === 'scenes'
-                ? <Button variant="primary" icon={<Plus size={16} strokeWidth={1.5} />} onClick={startNew}>새 장면</Button>
-                : <Button variant="primary" icon={<Plus size={16} strokeWidth={1.5} />} onClick={() => setNewRoute((n) => n + 1)}>새 루트</Button>}
+            description="한 번 만든 장면을 모든 상품의 일정 탭에서 골라 씁니다. 사진 · 소개는 장면 그대로, 식사 · 숙소 · 일정 줄은 상품마다 고쳐 쓸 수 있습니다."
+            actions={<Button variant="primary" icon={<Plus size={16} strokeWidth={1.5} />} onClick={startNew}>새 장면</Button>}
         >
-            <div style={{ marginBottom: 16 }}>
-                <Tabs label="관리할 것" value={tab} onChange={switchTab} tabs={[{ value: 'scenes', label: '일차 장면' }, { value: 'routes', label: '지역 루트' }]} />
-            </div>
-            {tab === 'routes' ? <RouteBlocksManager newSignal={newRoute} onDirty={setRouteDirty} /> : (
             <div className="route-anim">
                 {loadError && <Notice error>{loadError}</Notice>}
                 <div className="ds-grid">
@@ -465,7 +445,6 @@ export const AdminDayScenesManage: React.FC = () => {
                     )}
                 </div>
             </div>
-            )}
         </AdminLayout>
     );
 };
