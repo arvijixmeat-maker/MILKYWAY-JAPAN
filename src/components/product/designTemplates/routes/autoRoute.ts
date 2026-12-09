@@ -6,7 +6,9 @@ import type { RouteStop } from './routeBlocks';
 
 /**
  * 일정 탭의 일차로 만드는 루트(고비 · 중앙몽골 공통 상세페이지의 「03 루트」 자리 — registry 의 autoRoute).
- *   목록: 일차마다 한 줄 — 「N日目」 · 이름(일차 제목 → 장면 지역명) · 이동 시간 · 설명(일차 「요약」 → 장면의 시안 루트 설명 → 장면 한 줄)
+ *   목록: 일차마다 한 줄 — 「N日目」 · 이름(일차 제목 → 장면 지역명) · 이동 시간 · 설명
+ *         설명 = 장면의 시안 루트 문장(그 상품 시안의 루트 목록 글 우선). 일차 「요약」 을 장면 한 줄 소개와 다르게 고쳐 썼으면 그 글.
+ *         (장면을 고르면 요약에 한 줄 소개가 미리 들어가므로, 손대지 않은 요약은 「안 고친 것」으로 본다)
  *   지도: 일차의 장소(장면 지점 → 장면 지역명 → 일차 제목에 든 지명)를 public/designs/mongolia-map.html 의 GAZETTEER 좌표로 찍는다.
  *         같은 곳은 동그라미 하나(번호 「1・5」), 지명을 모르는 일차(노마딕 쇼 등)는 목록에만.
  * 시안 글을 새로 지어내지 않는다 — 장면 기본 설명은 시안의 루트 목록(routeText.json) 문장 그대로(「3泊4日の」 같은 기간만 뺌).
@@ -16,23 +18,31 @@ import type { RouteStop } from './routeBlocks';
 export interface RouteSceneInfo { place?: string; region: string; subtitle: string }
 
 type TextKey = keyof typeof routeText;
-/** 장면 → 시안 루트 목록의 같은 장소 줄(설명 기본값) */
-const SCENE_DESC: Record<string, [TextKey, number]> = {
-    'central-ulaanbaatar': ['centralcommon', 0],
-    'milky3-ub-arrival': ['centralcommon', 0],
-    'central-tsenkher': ['centralcommon', 1],
-    'central-elsen': ['centralcommon', 2],
-    'milky3-elsen': ['centralcommon', 2],
-    'central-terelj': ['milky3', 2],
-    'milky3-terelj': ['milky3', 2],
-    'central-airport': ['centralcommon', 4],
-    'milky3-departure': ['centralcommon', 4],
-    'gobi-baga-gazriin': ['gobi', 1],
-    'gobi-ikh-gazriin': ['gobi', 2],
-    'gobi-yolyn-am': ['gobi', 3],
-    'gobi-khongoryn-els': ['gobi', 4],
-    'gobi-bayanzag': ['gobi', 5],
-    'gobi-tsagaan-suvarga': ['gobi', 6],
+/**
+ * 장면 → 시안 루트 목록의 같은 장소 줄(시안마다 몇 번째 줄인지). 상품 시안(prefer)의 줄이 있으면 그것, 없으면 맨 앞에 적은 것.
+ * 예: 테를지 — 중앙몽골 공통 「…ホルホグの夕食…」, 고비 공통 「…乗馬トレッキングで草原の一日…」
+ */
+type Lines = Partial<Record<TextKey, number>>;
+const UB: Lines = { centralcommon: 0, gobi: 0, milky3: 0 };
+const ELSEN: Lines = { centralcommon: 2, milky3: 1 };
+const TERELJ: Lines = { centralcommon: 3, gobi: 7, milky3: 2 };
+const AIRPORT: Lines = { centralcommon: 4, gobi: 8, milky3: 3 };
+const SCENE_DESC: Record<string, Lines> = {
+    'central-ulaanbaatar': UB,
+    'milky3-ub-arrival': UB,
+    'central-tsenkher': { centralcommon: 1 },
+    'central-elsen': ELSEN,
+    'milky3-elsen': ELSEN,
+    'central-terelj': TERELJ,
+    'milky3-terelj': TERELJ,
+    'central-airport': AIRPORT,
+    'milky3-departure': AIRPORT,
+    'gobi-baga-gazriin': { gobi: 1 },
+    'gobi-ikh-gazriin': { gobi: 2 },
+    'gobi-yolyn-am': { gobi: 3 },
+    'gobi-khongoryn-els': { gobi: 4 },
+    'gobi-bayanzag': { gobi: 5 },
+    'gobi-tsagaan-suvarga': { gobi: 6 },
 };
 /** 「4泊5日の旅を締めくくります」 → 「旅を締めくくります」 (상품마다 기간이 다름) */
 const stripDuration = (s: string) => s.replace(/[0-9０-９]+泊[0-9０-９]+日の/g, '');
@@ -41,11 +51,12 @@ const stripDuration = (s: string) => s.replace(/[0-9０-９]+泊[0-9０-９]+日
 const FIRST_DAY_ONLY = new Set(['central-ulaanbaatar', 'milky3-ub-arrival']);
 const LAST_DAY_ONLY = new Set(['central-airport', 'milky3-departure']);
 
-export function sceneRouteDesc(sceneId: string | undefined, pos: { first: boolean; last: boolean } = { first: true, last: true }): string {
-    const hit = sceneId ? SCENE_DESC[sceneId] : undefined;
-    if (!hit) return '';
+export function sceneRouteDesc(sceneId: string | undefined, pos: { first: boolean; last: boolean } = { first: true, last: true }, prefer?: TextKey): string {
+    const lines = sceneId ? SCENE_DESC[sceneId] : undefined;
+    if (!lines) return '';
     if ((FIRST_DAY_ONLY.has(sceneId!) && !pos.first) || (LAST_DAY_ONLY.has(sceneId!) && !pos.last)) return '';
-    return stripDuration(routeText[hit[0]].stops[hit[1]]?.desc ?? '');
+    const key = prefer && lines[prefer] !== undefined ? prefer : (Object.keys(lines)[0] as TextKey);
+    return stripDuration(routeText[key].stops[lines[key]!]?.desc ?? '');
 }
 
 /* ── 장소 → 경도 · 위도 ── */
@@ -114,7 +125,7 @@ const str = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
 /**
  * days = 고객 화면 일차 화면과 같은 묶음 · 번호(productDetailData 의 groupItinerary). 지도에 찍히는 곳이 2곳 미만이면 null(시안 그대로).
  */
-export function autoRouteFromDays(days: { info: DayInfoContent }[], sceneOf: (id: string | undefined) => RouteSceneInfo | undefined): AutoRoute | null {
+export function autoRouteFromDays(days: { info: DayInfoContent }[], sceneOf: (id: string | undefined) => RouteSceneInfo | undefined, prefer?: TextKey): AutoRoute | null {
     const stops: RouteStop[] = [];
     const located: { day: number; label: string; lonLat: [number, number] }[] = [];
     days.forEach(({ info }, i) => {
@@ -123,10 +134,13 @@ export function autoRouteFromDays(days: { info: DayInfoContent }[], sceneOf: (id
         const scene = sceneOf(sceneId);
         const title = str(info.title);
         const name = title || scene?.region || '';
+        // 요약을 장면 한 줄 소개와 다르게 고쳐 썼으면 그 글, 아니면 시안 루트 문장 → 한 줄 소개
+        const summary = str(info.description);
+        const edited = summary && summary !== str(scene?.subtitle) ? summary : '';
         stops.push({
             day: `${day}日目`,
             name,
-            desc: str(info.description) || sceneRouteDesc(sceneId, { first: i === 0, last: i === days.length - 1 }) || scene?.subtitle || '',
+            desc: edited || sceneRouteDesc(sceneId, { first: i === 0, last: i === days.length - 1 }, prefer) || summary || scene?.subtitle || '',
             move: str(info.moveTime),
         });
         const lonLat = lonLatOf(scene?.place) ?? lonLatOf(scene?.region) ?? lonLatOf(title);

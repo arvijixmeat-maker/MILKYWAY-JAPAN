@@ -60,13 +60,14 @@ export function DetailBlocks({ product, compact = false }: { product: TourProduc
         && !!getDesignTemplate((b.content as DesignBlockContent)?.templateId ?? '')?.autoRoute);
     const days = useMemo(() => groupItinerary(product).days, [product]);
     const customVersion = useCustomScenes(autoHost >= 0 && days.some((d) => isCustomSceneId(d.info.sceneId)));
+    const autoKey = autoHost >= 0 ? getDesignTemplate((blocks[autoHost].content as DesignBlockContent).templateId)?.autoRoute?.text : undefined;
     const auto = useMemo(() => (autoHost < 0 ? null : autoRouteFromDays(days, (id) => {
         const m = getScene(id);
         if (!m) return undefined;
         // 직접 만든 장면은 굵은 한 줄(subtitle)을 설명 기본값으로
         return { place: m.place, region: m.region, subtitle: m.subtitle || (isCustomSceneId(id) ? getCustomScene(id!)?.subtitle ?? '' : '') };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- customVersion: 직접 만든 장면 목록을 받은 뒤 다시
-    })), [autoHost, days, customVersion]);
+    }, autoKey)), [autoHost, autoKey, days, customVersion]);
     const autoText = autoHost >= 0 ? routeText[getDesignTemplate((blocks[autoHost].content as DesignBlockContent).templateId)!.autoRoute!.text] : null;
     const autoRouteOf = (tv: (key: string) => string): RouteBlock | null => {
         if (!auto || !autoText) return null;
