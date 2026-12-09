@@ -4,7 +4,6 @@ import { ChevronLeft, ChevronRight, Copy, ExternalLink, GripVertical, Luggage, P
 import { Button, ChipFilter, EmptyState } from '../components/admin/ui';
 import { Icon } from '../components/admin/console/Icon';
 import { DesignTemplateBlockEditor } from '../components/admin/DesignTemplateBlockEditor';
-import { designTemplates } from '../components/product/designTemplates/registry';
 import { api } from '../lib/api';
 import { uploadImage } from '../utils/upload';
 import { optimizeImage } from '../utils/imageOptimizer';
@@ -27,12 +26,8 @@ import { groupItinerary } from '../components/product/detail/productDetailData';
 import { getScene, useCustomScenes, type SceneMeta } from '../components/product/designTemplates/scenes';
 import { cleanNotices } from '../components/tour-detail-seed/tourDetailContent';
 import { DesignPagePicker, type DesignPick } from '../components/admin/DesignPagePicker';
-import { RoutePicker } from '../components/admin/RoutePicker';
 
 
-
-/** 「블록 추가」의 디자인 템플릿 — 섹션형만(통째로 넣는 시안은 상세 정보 탭 맨 위 카드에서) */
-const blockTemplates = designTemplates.filter((t) => !t.product);
 
 export const AdminProductManage: React.FC = () => {
     // 「일차 장면 관리」에서 만든 장면 — 받은 뒤 DAY 카드 · 장면 고르기를 다시 그린다
@@ -808,60 +803,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({ product, categories,
         });
     };
 
-    // Detail Block Handlers
-    const addDetailBlock = (type: 'image' | 'slide' | 'divider' | 'timeline' | 'dayInfo' | 'design', dayLabel?: string, templateId?: string) => {
-        let content: any = '';
-
-        if (type === 'design') {
-            content = {
-                templateId: templateId || designTemplates[0]?.id || '',
-                values: {}
-            };
-        } else if (type === 'slide') {
-            content = {
-                id: `slide-${Date.now()}`,
-                type: 'day',
-                dayLabel: '',
-                title: '',
-                description: '',
-                images: []
-            };
-        } else if (type === 'divider') {
-            content = {
-                style: 'space',
-                height: 40
-            };
-        } else if (type === 'timeline') {
-            content = {
-                id: `timeline-${Date.now()}`,
-                time: '',
-                title: '',
-                description: '',
-                images: []
-            };
-        } else if (type === 'dayInfo') {
-            content = {
-                id: `dayinfo-${Date.now()}`,
-                dayLabel: dayLabel || '',
-                dayDate: '',
-                title: '',
-                description: '',
-                meals: { breakfast: '', lunch: '', dinner: '' },
-                accommodation: ''
-            };
-        }
-
-        const newBlock: DetailContentBlock = {
-            id: `block-${Date.now()}-${Math.random()}`,
-            type,
-            content
-        };
-        setFormData({
-            ...formData,
-            detailBlocks: [...(formData.detailBlocks || []), newBlock]
-        });
-    };
-
+    // Detail Block Handlers — 새 블록 추가 줄은 없앰(2026-12-09 — 상세페이지는 시안으로). 예전 상품의 블록은 아래에서 고치거나 지움
     const removeDetailBlock = (index: number) => {
         setFormData({
             ...formData,
@@ -870,7 +812,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({ product, categories,
     };
 
     const moveDetailBlock = (fromIndex: number, toIndex: number) => {
-        // 지역 루트 블록은 목록에 안 보이므로 건너뛴다(위의 「지역 루트」 카드가 관리)
+        // 지역 루트 블록은 목록에 안 보이므로 건너뛴다(예전에 고른 것 — 지역 루트 카드는 2026-12-09 에 없앰)
         if (formData.detailBlocks?.[toIndex]?.type === 'route') toIndex += toIndex < fromIndex ? -1 : 1;
         if (toIndex < 0 || toIndex >= (formData.detailBlocks?.length || 0)) return;
         const blocks = [...(formData.detailBlocks || [])];
@@ -2023,8 +1965,6 @@ export const ProductModal: React.FC<ProductModalProps> = ({ product, categories,
                                     last={designPick}
                                     onLast={setDesignPick}
                                 />
-                                {/* 지역 루트 — 「일차 장면 관리」 › 지역 루트에서 만든 것을 고름(여러 개) */}
-                                <RoutePicker blocks={formData.detailBlocks || []} onChange={(detailBlocks) => setFormData((prev) => ({ ...prev, detailBlocks }))} />
                                 {/* Tags */}
                                 <div className="field" style={{ marginBottom: 0 }}>
                                     <label>태그</label>
@@ -2113,63 +2053,6 @@ export const ProductModal: React.FC<ProductModalProps> = ({ product, categories,
                                 <div>
                                     {/* Detail Block Content Section */}
                                     <div>
-                                        <div className="block-add-bar">
-                                            <span className="block-add-label"><Icon name="add" />블록 추가</span>
-                                            <button type="button" className="chip" onClick={() => addDetailBlock('image')}>
-                                                <Icon name="image" style={{ fontSize: 16 }} />이미지
-                                            </button>
-                                            <button type="button" className="chip" onClick={() => addDetailBlock('slide')}>
-                                                <Icon name="view_carousel" style={{ fontSize: 16 }} />슬라이드
-                                            </button>
-                                            <button type="button" className="chip" onClick={() => addDetailBlock('timeline')}>
-                                                <Icon name="schedule" style={{ fontSize: 16 }} />타임라인
-                                            </button>
-                                            <select
-                                                onChange={(e) => { if (e.target.value) { addDetailBlock('dayInfo', e.target.value); e.target.value = ''; } }}
-                                                defaultValue=""
-                                                className="select"
-                                                style={{ height: 36, fontSize: 13 }}
-                                            >
-                                                <option value="" disabled>일차 추가</option>
-                                                <option value="1日目">1日目</option>
-                                                <option value="2日目">2日目</option>
-                                                <option value="3日目">3日目</option>
-                                                <option value="4日目">4日目</option>
-                                                <option value="5日目">5日目</option>
-                                                <option value="6日目">6日目</option>
-                                                <option value="7日目">7日目</option>
-                                                <option value="8日目">8日目</option>
-                                                <option value="9日目">9日目</option>
-                                                <option value="10日目">10日目</option>
-                                            </select>
-                                            <button type="button" className="chip" onClick={() => addDetailBlock('divider')}>
-                                                <Icon name="horizontal_rule" style={{ fontSize: 16 }} />구분선/여백
-                                            </button>
-                                            {/* 통째로 넣는 시안(product 가 있는 것)은 맨 위 「상세페이지 시안」에서 — 여기는 섹션형 템플릿만 */}
-                                            {/* 시안이 이미 있으면 숨김 — 시안 블록이 둘이면 페이지가 두 번 그려진다 */}
-                                            {blockTemplates.length === 0 || (formData.detailBlocks || []).some((b) => b.type === 'design') ? null : blockTemplates.length === 1 ? (
-                                                <button type="button" className="chip" onClick={() => addDetailBlock('design', undefined, blockTemplates[0].id)}>
-                                                    <Icon name="auto_awesome" style={{ fontSize: 16 }} />디자인 템플릿
-                                                </button>
-                                            ) : (
-                                                <select
-                                                    onChange={(e) => { if (e.target.value) { addDetailBlock('design', undefined, e.target.value); e.target.value = ''; } }}
-                                                    defaultValue=""
-                                                    className="select"
-                                                    style={{ height: 36, fontSize: 13 }}
-                                                >
-                                                    <option value="" disabled>디자인 템플릿</option>
-                                                    {blockTemplates.map(t => (
-                                                        <option key={t.id} value={t.id}>{t.name}</option>
-                                                    ))}
-                                                </select>
-                                            )}
-                                        </div>
-                                        <div className="card-muted-note" style={{ marginBottom: 14 }}>
-                                            <Icon name="info" />
-                                            <span>이미지와 슬라이드를 자유롭게 배치하여 상세 페이지를 구성하세요. 순서를 변경하거나 삭제할 수 있습니다.</span>
-                                        </div>
-
                                         <div className="stack" style={{ gap: 12 }}>
                                             {(formData.detailBlocks || []).map((block, index) => block.type === 'route' ? null : (
                                                 // 디자인 블록은 분할 편집기(미리보기+폼)라 860px 스택을 벗어나

@@ -173,7 +173,7 @@ export interface DayInfoContent {
     galleryImages?: string[];
 }
 
-/** 'route' = 지역 루트 블록 선택(content: { ids }) — 상세 블록 목록에 하나만, 관리자 「상세 정보」 탭의 지역 루트 카드가 관리 */
+/** 'route' = 지역 루트 블록 선택(content: { ids }) — 상세 블록 목록에 하나만, 예전에 관리자 「지역 루트」 카드로 고른 것(카드 · 관리 탭은 2026-12-09 에 없앰, 이미 있는 블록만 그려짐) */
 export type DetailBlockType = 'image' | 'slide' | 'divider' | 'timeline' | 'dayInfo' | 'design' | 'route';
 
 /**

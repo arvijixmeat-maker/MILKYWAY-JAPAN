@@ -16,7 +16,7 @@ import type { Category } from '../../types/category';
 
 type Form = Partial<TourProduct>;
 
-/** 통째로 넣을 수 있는 시안 — 상품 기본값(registry 의 product)이 있는 것만. 섹션형 템플릿(승마 트레킹)은 아래 「블록 추가」에서. */
+/** 통째로 넣을 수 있는 시안 — 상품 기본값(registry 의 product)이 있는 것만. 섹션형 템플릿(승마 트레킹)은 새로 넣는 곳이 없음 — 이미 쓰는 상품만 그대로(2026-12-09 「블록 추가」 줄 삭제). */
 const PAGE_DESIGNS: DesignTemplateDef[] = designTemplates.filter((t) => !!t.product);
 
 const coverOf = (def: DesignTemplateDef) => {
