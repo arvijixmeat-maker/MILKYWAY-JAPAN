@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type React from 'react';
 import type { DesignSectionInstance } from '../../../types/product';
 import type { SceneDay } from './scenes/types';
@@ -77,6 +78,11 @@ export interface DesignTemplateProps {
      * 없거나 null 이면 시안의 기본 일차를 그린다.
      */
     days?: SceneDay[] | null;
+    /**
+     * 직접 만든 장면 · 장면 없는 일차를 React 로 그리는 함수(상세 화면 DayScreens). 없으면 기본 일차 HTML.
+     * 템플릿 파일이 상세 화면 부품을 직접 불러오면 import 가 돌고 돌아서, 그리는 쪽이 넘겨 준다.
+     */
+    renderDay?: (day: SceneDay, variant: 'pc' | 'mobile') => ReactNode;
 }
 
 /** 템플릿이 가진 섹션 정의 — 관리자에서 복제/삭제하는 단위 */

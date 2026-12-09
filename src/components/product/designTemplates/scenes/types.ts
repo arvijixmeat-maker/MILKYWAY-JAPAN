@@ -1,3 +1,5 @@
+import type { DayInfoContent, DetailContentBlock } from '../../../../types/product';
+
 /**
  * 일차 장면 — 아티팩트 시안의 「N日目」 한 장을 떼어 낸 것(scripts/import-design.mjs).
  * 상품 일정 탭에서 일차마다 장면을 고르면, 그 일차의 이동 시간 · 식사 · 숙소 · 일정 줄을 장면 안에 채워 그린다.
@@ -48,4 +50,7 @@ export interface SceneDay {
     sceneId?: string;
     /** day · move · breakfast · lunch · dinner · stay · stay_title · stay_desc · room · stay_note · stay_img · lines · title · desc */
     values: Record<string, string>;
+    /** 일정 탭의 원래 일차 정보 · 그 뒤 블록 — 장면 없는 일차를 React(DayScreens)로 모두 펼쳐 그릴 때 */
+    info?: DayInfoContent;
+    events?: DetailContentBlock[];
 }

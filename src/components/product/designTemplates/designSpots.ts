@@ -30,9 +30,10 @@ function notify() {
 /** 사이트 설정에서 여행지 목록을 한 번만 읽어 캐시한다 */
 export function loadDesignSpots(force = false): Promise<DesignSpot[]> {
     if (!cache || force) {
-        cache = api.settings.get()
-            .then((all: Record<string, string>) => {
-                const raw = all?.[SETTING_KEY];
+        cache = api.settings.get(SETTING_KEY)
+            .then((res: { value?: unknown } | null) => {
+                // 그 칸만 받는다 — 전체 설정에는 일차 장면(day_scenes) 같은 큰 칸이 있어서
+                const raw = typeof res?.value === 'string' ? res.value : '';
                 if (!raw) return [];
                 try {
                     const parsed = JSON.parse(raw);

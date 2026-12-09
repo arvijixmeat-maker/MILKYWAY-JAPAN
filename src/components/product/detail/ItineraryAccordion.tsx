@@ -6,7 +6,7 @@ import { isAutoDayLabel, stripDayLabelReading } from '../../../utils/dayLabel';
 import { ImageLightbox } from '../../common/ImageLightbox';
 import { ResponsiveProductImage } from '../../common/ResponsiveProductImage';
 import { SEED } from '../../../design-system';
-import { SlideGroup } from './DetailParts';
+import { SlideGroup } from './SlideGroup';
 import { FACT_ICON, groupItinerary, type ItineraryBlock, type ItineraryDay } from './productDetailData';
 
 /**

@@ -24,7 +24,7 @@ import { ProductNoticeEditor } from '../components/admin/ProductNoticeEditor';
 import { AddDayPanel, SceneSelect, SceneThumb, breakfastAfter, sceneDayInfoAfter, sceneTimelineBlocks } from '../components/admin/SceneDayPicker';
 import { DayPreview } from '../components/admin/DayPreview';
 import { groupItinerary } from '../components/product/detail/productDetailData';
-import { getScene, type SceneMeta } from '../components/product/designTemplates/scenes';
+import { getScene, useCustomScenes, type SceneMeta } from '../components/product/designTemplates/scenes';
 import { cleanNotices } from '../components/tour-detail-seed/tourDetailContent';
 import { DesignPagePicker, type DesignPick } from '../components/admin/DesignPagePicker';
 
@@ -34,6 +34,8 @@ import { DesignPagePicker, type DesignPick } from '../components/admin/DesignPag
 const blockTemplates = designTemplates.filter((t) => !t.product);
 
 export const AdminProductManage: React.FC = () => {
+    // 「일차 장면 관리」에서 만든 장면 — 받은 뒤 DAY 카드 · 장면 고르기를 다시 그린다
+    useCustomScenes();
     const [products, setProducts] = useState<TourProduct[]>([]);
     const [categories, setCategories] = useState<Category[]>([]);
     const [selectedProduct, setSelectedProduct] = useState<TourProduct | null>(null);
@@ -2000,6 +2002,15 @@ export const ProductModal: React.FC<ProductModalProps> = ({ product, categories,
                         {/* Details Tab */}
                         {currentTab === 'details' && (
                             <div className="stack" style={{ maxWidth: 860 }}>
+                                {/* 이 상품의 고객 상세페이지(저장된 내용) — 4차 요청 */}
+                                {product && (
+                                    <div className="row" style={{ gap: 8, alignItems: 'center', justifyContent: 'flex-end', flexWrap: 'wrap' }}>
+                                        <span className="muted" style={{ fontSize: 12 }}>저장한 내용으로 보입니다</span>
+                                        <a href={`/products/${product.id}`} target="_blank" rel="noopener noreferrer" className="btn btn-outline btn-sm">
+                                            <ExternalLink size={14} strokeWidth={1.5} />이 페이지 미리보기
+                                        </a>
+                                    </div>
+                                )}
                                 {/* 상세페이지 시안 — 누르면 상세페이지 전체가 그 시안으로 */}
                                 <DesignPagePicker
                                     form={formData}
@@ -2523,7 +2534,12 @@ export const ProductModal: React.FC<ProductModalProps> = ({ product, categories,
                                                                             <div className="field-row">
                                                                                 <div>
                                                                                     <label className="muted" style={{ fontSize: 12, display: 'block', marginBottom: 4 }}>일차 장면</label>
-                                                                                    <SceneSelect value={dc.sceneId} onChange={(id) => setDayScene(day.dayInfoFlatIndex, id)} />
+                                                                                    <SceneSelect
+                                                                                        value={dc.sceneId}
+                                                                                        dayNo={dayIdx + 1}
+                                                                                        days={days.map((d) => ({ sceneId: (d.dayInfo.content as DayInfoContent).sceneId, title: (d.dayInfo.content as DayInfoContent).title }))}
+                                                                                        onChange={(id) => setDayScene(day.dayInfoFlatIndex, id)}
+                                                                                    />
                                                                                     {dayScene && <button type="button" className="btn btn-ghost btn-sm" onClick={() => fillDayFromScene(day.dayInfoFlatIndex)} style={{ fontSize: 12, marginTop: 4 }}>장면 글로 채우기</button>}
                                                                                 </div>
                                                                                 <div>
