@@ -7,7 +7,7 @@ import { SeedRoundButton } from '../home-seed/SeedParts';
 import { seedPrice } from '../home-seed/seedHome';
 import { MPhoto } from '../mobile/mobileUi';
 import { PhotoOverlay } from '../product/detail/DetailParts';
-import { ItineraryAccordion } from '../product/detail/ItineraryAccordion';
+import { TourItinerary } from '../product/detail/TourItinerary';
 import { openConsult, tourImageAlt, useTourPricing, type TourDetailViewProps, type TourPricing } from '../product/detail/productDetailData';
 import {
     DetailCollapse, FactList, FaqSection, HeartIcon, IncludedAccordion, IntroText, NoticeSection, PayLegend, PeopleStepper, PriceTable, ReviewSection,
@@ -91,7 +91,7 @@ export function ProductDetailDesktop({ product, reviews, onBook, onShare }: Tour
                         {v.flags.hasItinerary && !v.flags.itineraryInDesign && (
                             <section>
                                 <SectionTitle id="td-plan" title="日程" pc />
-                                <ItineraryAccordion product={product} />
+                                <TourItinerary product={product} />
                             </section>
                         )}
 

@@ -6,6 +6,7 @@ import { SEED } from '../../../design-system';
 import DesignBlockView from '../designTemplates/DesignBlockView';
 import { sceneDaysFromItinerary } from '../designTemplates/scenes';
 import { DesignItinerary } from '../designTemplates/DesignItinerary';
+import { SceneItinerary } from '../designTemplates/SceneItinerary';
 import { priceRowsFromOptions } from '../designTemplates/pricing';
 import { designHasOwnItinerary, designShowsItinerary, detailFlags, tourImageAlt } from './productDetailData';
 
@@ -99,7 +100,9 @@ export function DetailBlocks({ product, compact = false }: { product: TourProduc
                                     planAnchorId={own && i === planAnchor ? 'td-plan' : undefined}
                                     itinerarySlot={hasItinerary && !own ? (
                                         <div id={i === planAnchor ? 'td-plan' : undefined} style={{ scrollMarginTop: 140 }}>
-                                            <DesignItinerary product={product} variant={variant} />
+                                            {sceneDays?.length
+                                                ? <SceneItinerary days={sceneDays} variant={variant} />
+                                                : <DesignItinerary product={product} variant={variant} />}
                                         </div>
                                     ) : undefined}
                                     valueOverrides={priceRows ? { price_rows: priceRows } : undefined}

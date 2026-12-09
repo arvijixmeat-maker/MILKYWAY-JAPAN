@@ -340,7 +340,7 @@ export const AdminProductManage: React.FC = () => {
     const getStatusBadge = (status: string) => (
         <span className={`badge ${STATUS_TONES[status] || 'b-new'}`}>{STATUS_NAMES[status] || status}</span>
     );
-    const priceText = (value: unknown) => `₩${typeof value === 'number' ? value.toLocaleString() : (value || 0)}`;
+    const priceText = (value: unknown) => `¥${typeof value === 'number' ? value.toLocaleString() : (value || 0)}`;
     const countText = (value: unknown) => (typeof value === 'number' ? value.toLocaleString() : `${value || 0}`);
     const openEditor = (product: TourProduct) => { setSelectedProduct(product); setIsModalOpen(true); };
     const pageNumbers = (() => {
@@ -1095,8 +1095,9 @@ export const ProductModal: React.FC<ProductModalProps> = ({ product, categories,
         });
     };
 
-    // DAY 카드의 장면 바꾸기 — 이미 내용이 있으면 장면 값으로 바꿀지 묻는다(취소 = 장면만 바꿈)
-    const setDayScene = (dayInfoFlatIndex: number, sceneId: string) => {
+    // DAY 카드의 장면 바꾸기 — 확인창 없음. 내용이 있는 일차는 장면만 바꾸고(내용 · 사진 그대로),
+    // 빈 일차만 장면 값으로 채운다. 장면 값으로 바꾸고 싶으면 「장면 글로 채우기」(fillDayFromScene).
+    const setDayScene = (dayInfoFlatIndex: number, sceneId: string, fill = false) => {
         const blocks = formData.itineraryBlocks || [];
         const info = blocks[dayInfoFlatIndex];
         if (!info || info.type !== 'dayInfo') return;
@@ -1113,9 +1114,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({ product, categories,
         const events = blocks.slice(dayInfoFlatIndex + 1, end);
         const hasContent = events.some((b) => b.type === 'timeline') || !!dc.accommodation?.trim()
             || !!(dc.meals?.breakfast || dc.meals?.lunch || dc.meals?.dinner);
-        const replace = !hasContent || window.confirm(
-            `「${scene.name}」 장면의 값(이동 시간 · 식사 · 숙소 · 일정 줄)으로 이 일차 내용을 바꿀까요?\n취소를 누르면 장면만 바꾸고 지금 내용은 그대로 둡니다.`,
-        );
+        const replace = fill || !hasContent;
         const next = [...blocks];
         if (!replace) {
             next[dayInfoFlatIndex] = { ...info, content: { ...dc, sceneId: scene.id, moveTime: dc.moveTime || scene.defaults.move } };
@@ -1137,6 +1136,21 @@ export const ProductModal: React.FC<ProductModalProps> = ({ product, categories,
             if (auto && breakfast) next[nextIdx] = { ...next[nextIdx], content: { ...nc, meals: { ...nc.meals, breakfast } } };
         }
         setFormData({ ...formData, itineraryBlocks: next });
+    };
+
+    /** 「장면 글로 채우기」 — 이 일차의 식사 · 숙소 · 이동 시간 · 일정 줄을 장면 값으로. 사진 · 설명이 있는 일정이 지워질 때만 묻는다 */
+    const fillDayFromScene = (dayInfoFlatIndex: number) => {
+        const blocks = formData.itineraryBlocks || [];
+        const dc = blocks[dayInfoFlatIndex]?.content as DayInfoContent | undefined;
+        if (!dc?.sceneId) return;
+        let end = blocks.findIndex((b, i) => i > dayInfoFlatIndex && b.type === 'dayInfo');
+        if (end === -1) end = blocks.length;
+        const rich = blocks.slice(dayInfoFlatIndex + 1, end).filter((b) => {
+            const t = b.content as TimelineContent;
+            return b.type === 'timeline' && (!!t?.images?.length || !!t?.description?.trim());
+        }).length;
+        if (rich && !window.confirm(`사진이나 설명이 있는 일정 ${rich}개가 장면의 일정 줄로 바뀝니다(그 사진 · 설명은 지워집니다). 채울까요?`)) return;
+        setDayScene(dayInfoFlatIndex, dc.sceneId, true);
     };
 
     // Itinerary Block Handlers (same as Detail Block but for itinerary)
@@ -2073,7 +2087,8 @@ export const ProductModal: React.FC<ProductModalProps> = ({ product, categories,
                                                 <Icon name="horizontal_rule" style={{ fontSize: 16 }} />구분선/여백
                                             </button>
                                             {/* 통째로 넣는 시안(product 가 있는 것)은 맨 위 「상세페이지 시안」에서 — 여기는 섹션형 템플릿만 */}
-                                            {blockTemplates.length === 0 ? null : blockTemplates.length === 1 ? (
+                                            {/* 시안이 이미 있으면 숨김 — 시안 블록이 둘이면 페이지가 두 번 그려진다 */}
+                                            {blockTemplates.length === 0 || (formData.detailBlocks || []).some((b) => b.type === 'design') ? null : blockTemplates.length === 1 ? (
                                                 <button type="button" className="chip" onClick={() => addDetailBlock('design', undefined, blockTemplates[0].id)}>
                                                     <Icon name="auto_awesome" style={{ fontSize: 16 }} />디자인 템플릿
                                                 </button>
@@ -2444,6 +2459,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({ product, categories,
                                                             {/* 장면 일차 — 접힘: 한 줄 요약 */}
                                                             {sceneMode && collapsed && (
                                                                 <button type="button" onClick={toggleCard} style={{ display: 'flex', width: '100%', gap: 14, flexWrap: 'wrap', alignItems: 'center', padding: '10px 14px', border: 'none', background: 'var(--mw-surface)', textAlign: 'left', cursor: 'pointer', fontSize: 12.5, color: 'var(--mw-gray-700)' }}>
+                                                                    {dayScene && <span><b style={{ color: 'var(--mw-gray-900)' }}>장면</b> {dayScene.name}</span>}
                                                                     <span><b style={{ color: 'var(--mw-gray-900)' }}>식사</b> 朝 {dc.meals?.breakfast || '-'} · 昼 {dc.meals?.lunch || '-'} · 夕 {dc.meals?.dinner || '-'}</span>
                                                                     <span><b style={{ color: 'var(--mw-gray-900)' }}>숙소</b> {dc.accommodation || '없음'}</span>
                                                                     <span><b style={{ color: 'var(--mw-gray-900)' }}>일정</b> {timelines.filter((e) => ((e.block.content as TimelineContent)?.title ?? '').trim()).length}줄</span>
@@ -2457,11 +2473,12 @@ export const ProductModal: React.FC<ProductModalProps> = ({ product, categories,
                                                                 <div className="stack" style={{ gap: 12, padding: 14 }}>
                                                                     <div className="field-row">
                                                                         <div>
-                                                                            <label className="muted" style={{ fontSize: 12, display: 'block', marginBottom: 4 }}>여행지 장면</label>
+                                                                            <label className="muted" style={{ fontSize: 12, display: 'block', marginBottom: 4 }}>일차 장면</label>
                                                                             <SceneSelect value={dc.sceneId} onChange={(id) => setDayScene(day.dayInfoFlatIndex, id)} />
+                                                                            <button type="button" className="btn btn-ghost btn-sm" onClick={() => fillDayFromScene(day.dayInfoFlatIndex)} style={{ fontSize: 12, marginTop: 4 }}>장면 글로 채우기</button>
                                                                         </div>
                                                                         <div>
-                                                                            <label className="muted" style={{ fontSize: 12, display: 'block', marginBottom: 4 }}>이동 시간 (선택)</label>
+                                                                            <label className="muted" style={{ fontSize: 12, display: 'block', marginBottom: 4 }}>이동 시간</label>
                                                                             <input type="text" className="inp" value={dc.moveTime || ''} onChange={(e) => updateItineraryBlockContent(day.dayInfoFlatIndex, { ...dc, moveTime: e.target.value })} placeholder="移動 約5時間" />
                                                                         </div>
                                                                     </div>
@@ -2502,11 +2519,13 @@ export const ProductModal: React.FC<ProductModalProps> = ({ product, categories,
                                                                     )}
                                                                     <div className="field-row">
                                                                         <div>
-                                                                            <label className="muted" style={{ fontSize: 12, display: 'block', marginBottom: 4 }}>일차 장면 (상세 디자인의 하루 화면)</label>
-                                                                            <SceneSelect value={dc.sceneId} onChange={(id) => { setDayScene(day.dayInfoFlatIndex, id); setOpenSceneDays((p) => new Set(p).add(dayId)); }} />
+                                                                            <label className="muted" style={{ fontSize: 12, display: 'block', marginBottom: 4 }}>일차 장면</label>
+                                                                            {/* 여기서 장면을 골라도 자세히 편집 그대로(장면 일차의 기본인 짧은 입력칸으로 바뀌지 않게) */}
+                                                                            <SceneSelect value={dc.sceneId} onChange={(id) => { setDayScene(day.dayInfoFlatIndex, id); setFullSceneDays((p) => new Set(p).add(dayId)); setOpenSceneDays((p) => new Set(p).add(dayId)); }} />
+                                                                            {dayScene && <button type="button" className="btn btn-ghost btn-sm" onClick={() => fillDayFromScene(day.dayInfoFlatIndex)} style={{ fontSize: 12, marginTop: 4 }}>장면 글로 채우기</button>}
                                                                         </div>
                                                                         <div>
-                                                                            <label className="muted" style={{ fontSize: 12, display: 'block', marginBottom: 4 }}>이동 시간 (장면 DAY 상자, 선택)</label>
+                                                                            <label className="muted" style={{ fontSize: 12, display: 'block', marginBottom: 4 }}>이동 시간</label>
                                                                             <input type="text" className="inp" value={dc.moveTime || ''} onChange={(e) => updateItineraryBlockContent(day.dayInfoFlatIndex, { ...dc, moveTime: e.target.value })} placeholder="移動 約5時間" />
                                                                         </div>
                                                                     </div>
@@ -2660,9 +2679,9 @@ export const ProductModal: React.FC<ProductModalProps> = ({ product, categories,
                                                 <div style={{ flex: 1, minWidth: 0 }}>
                                                     <div className="opt-grid">
                                                         <div className="inp-mini"><input type="number" value={option.people} onChange={(e) => updatePricingOption(index, 'people', Number(e.target.value))} /><span>명</span></div>
-                                                        <div className="inp-mini"><span className="pre">₩</span><input type="number" value={option.pricePerPerson} onChange={(e) => updatePricingOption(index, 'pricePerPerson', Number(e.target.value))} /></div>
-                                                        <div className="inp-mini"><span className="pre">₩</span><input type="number" value={option.depositPerPerson || 0} onChange={(e) => updatePricingOption(index, 'depositPerPerson', Number(e.target.value))} /></div>
-                                                        <div className="inp-mini"><span className="pre">₩</span><input type="number" value={option.localPaymentPerPerson || 0} onChange={(e) => updatePricingOption(index, 'localPaymentPerPerson', Number(e.target.value))} /></div>
+                                                        <div className="inp-mini"><span className="pre">¥</span><input type="number" value={option.pricePerPerson} onChange={(e) => updatePricingOption(index, 'pricePerPerson', Number(e.target.value))} /></div>
+                                                        <div className="inp-mini"><span className="pre">¥</span><input type="number" value={option.depositPerPerson || 0} onChange={(e) => updatePricingOption(index, 'depositPerPerson', Number(e.target.value))} /></div>
+                                                        <div className="inp-mini"><span className="pre">¥</span><input type="number" value={option.localPaymentPerPerson || 0} onChange={(e) => updatePricingOption(index, 'localPaymentPerPerson', Number(e.target.value))} /></div>
                                                     </div>
                                                 </div>
                                                 <button type="button" className="act-btn danger" onClick={() => removePricingOption(index)} title="삭제"><Icon name="delete" /></button>
@@ -2701,7 +2720,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({ product, categories,
                                                             onChange={(e) => updateAccommodationOption(index, 'name', e.target.value)}
                                                             placeholder="옵션명 (예: 게르)"
                                                         />
-                                                        <div className="inp-mini" style={{ width: 130 }}><span className="pre">+₩</span><input type="number" value={option.priceModifier} onChange={(e) => updateAccommodationOption(index, 'priceModifier', Number(e.target.value))} placeholder="0" /></div>
+                                                        <div className="inp-mini" style={{ width: 130 }}><span className="pre">+¥</span><input type="number" value={option.priceModifier} onChange={(e) => updateAccommodationOption(index, 'priceModifier', Number(e.target.value))} placeholder="0" /></div>
                                                     </div>
                                                     <input
                                                         type="text"
@@ -2745,7 +2764,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({ product, categories,
                                                             onChange={(e) => updateVehicleOption(index, 'name', e.target.value)}
                                                             placeholder="옵션명 (예: 스타렉스)"
                                                         />
-                                                        <div className="inp-mini" style={{ width: 130 }}><span className="pre">+₩</span><input type="number" value={option.priceModifier} onChange={(e) => updateVehicleOption(index, 'priceModifier', Number(e.target.value))} placeholder="0" /></div>
+                                                        <div className="inp-mini" style={{ width: 130 }}><span className="pre">+¥</span><input type="number" value={option.priceModifier} onChange={(e) => updateVehicleOption(index, 'priceModifier', Number(e.target.value))} placeholder="0" /></div>
                                                     </div>
                                                     <input
                                                         type="text"

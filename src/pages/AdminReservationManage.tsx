@@ -260,7 +260,7 @@ const STAGE_CHIPS: { value: string; label: string; status?: string }[] = [
 ];
 const reservationNoOf = (res: Reservation) => res.reservationNumber || `#${res.id.slice(0, 8).toUpperCase()}`;
 const typeLabelOf = (res: Reservation) => (res.type === 'quote' ? '맞춤견적' : res.type === 'custom' ? '맞춤예약' : '일반상품');
-const amountOf = (res: Reservation) => (typeof res.totalAmount === 'number' && !isNaN(res.totalAmount) && res.totalAmount > 0 ? `₩${res.totalAmount.toLocaleString()}` : '–');
+const amountOf = (res: Reservation) => (typeof res.totalAmount === 'number' && !isNaN(res.totalAmount) && res.totalAmount > 0 ? `¥${res.totalAmount.toLocaleString()}` : '–');
 /** 지금 쪽 둘레로 최대 다섯 쪽 번호 */
 const pageWindow = (current: number, total: number): number[] => {
     const last = Math.max(total, 1);
@@ -713,7 +713,7 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate, products = [] 
         const nights = tripDays > 1 ? `${tripDays - 1}박 ${tripDays}일` : '';
         const total = editForm.totalAmount || 0;
         const deposit = editForm.deposit || 0;
-        const won = (n: number) => `₩${(n || 0).toLocaleString()}`;
+        const won = (n: number) => `¥${(n || 0).toLocaleString()}`;
         return {
             number: reservationNumber,
             product: reservation.productName || '',
@@ -1595,7 +1595,7 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate, products = [] 
                                     </div>
                                     <div style={{ flex: 1, minWidth: 0 }}>
                                         <div className="cell-muted" style={{ fontSize: 12.5 }}>
-                                            {paidPercent >= 100 ? '완납 완료' : `잔액 ₩${(editForm.totalAmount - paidAmount).toLocaleString()}`}
+                                            {paidPercent >= 100 ? '완납 완료' : `잔액 ¥${(editForm.totalAmount - paidAmount).toLocaleString()}`}
                                         </div>
                                         <div className="row" style={{ gap: 6, marginTop: 2 }}>
                                             {isEditing ? (
@@ -1608,8 +1608,8 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate, products = [] 
                                                 />
                                             ) : (
                                                 <>
-                                                    <span className="cell-price" style={{ fontSize: 22 }}>₩{paidAmount.toLocaleString()}</span>
-                                                    <span className="cell-muted" style={{ fontSize: 12 }}>/ ₩{(editForm.totalAmount || 0).toLocaleString()}</span>
+                                                    <span className="cell-price" style={{ fontSize: 22 }}>¥{paidAmount.toLocaleString()}</span>
+                                                    <span className="cell-muted" style={{ fontSize: 12 }}>/ ¥{(editForm.totalAmount || 0).toLocaleString()}</span>
                                                 </>
                                             )}
                                         </div>
@@ -1640,7 +1640,7 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate, products = [] 
                                                 style={{ height: 36 }}
                                             />
                                         ) : (
-                                            <div className="cell-price" style={{ fontSize: 16 }}>₩{(editForm.deposit || 0).toLocaleString()}</div>
+                                            <div className="cell-price" style={{ fontSize: 16 }}>¥{(editForm.deposit || 0).toLocaleString()}</div>
                                         )}
                                         {editForm.depositStatus !== 'paid' && (
                                             <button onClick={toggleDepositStatus} className="btn btn-sm btn-blue" style={{ width: '100%', marginTop: 10 }}>
@@ -1667,7 +1667,7 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate, products = [] 
                                             </span>
                                         </div>
                                         <div className="cell-price" style={{ fontSize: 16 }}>
-                                            ₩{((editForm.totalAmount || 0) - (editForm.deposit || 0)).toLocaleString()}
+                                            ¥{((editForm.totalAmount || 0) - (editForm.deposit || 0)).toLocaleString()}
                                         </div>
                                         {editForm.balanceStatus !== 'paid' && (
                                             <button onClick={toggleBalanceStatus} className="btn btn-sm btn-blue" style={{ width: '100%', marginTop: 10 }}>
@@ -3330,8 +3330,8 @@ export const AdminReservationManage: React.FC = () => {
                                 { k: 'endDate', label: '여행 종료일', el: <input type="date" className="inp" style={{ width: '100%' }} value={addForm.endDate} onChange={e => setAddForm(f => ({ ...f, endDate: e.target.value }))} /> },
                                 { k: 'people', label: '인원', el: <input type="number" min={1} className="inp" style={{ width: '100%' }} value={addForm.people} onChange={e => setAddForm(f => ({ ...f, people: e.target.value }))} /> },
                                 { k: 'status', label: '상태', el: <select className="select" style={{ width: '100%' }} value={addForm.status} onChange={e => setAddForm(f => ({ ...f, status: e.target.value }))}><option value="pending_payment">입금 대기</option><option value="confirmed">예약 확정</option><option value="paid">결제 완료</option></select> },
-                                { k: 'totalAmount', label: '총금액 (₩)', el: <input type="number" min={0} className="inp" style={{ width: '100%' }} value={addForm.totalAmount} onChange={e => setAddForm(f => ({ ...f, totalAmount: e.target.value }))} placeholder="0" /> },
-                                { k: 'deposit', label: '예약금 (₩)', el: <input type="number" min={0} className="inp" style={{ width: '100%' }} value={addForm.deposit} onChange={e => setAddForm(f => ({ ...f, deposit: e.target.value }))} placeholder="0" /> },
+                                { k: 'totalAmount', label: '총금액 (¥)', el: <input type="number" min={0} className="inp" style={{ width: '100%' }} value={addForm.totalAmount} onChange={e => setAddForm(f => ({ ...f, totalAmount: e.target.value }))} placeholder="0" /> },
+                                { k: 'deposit', label: '예약금 (¥)', el: <input type="number" min={0} className="inp" style={{ width: '100%' }} value={addForm.deposit} onChange={e => setAddForm(f => ({ ...f, deposit: e.target.value }))} placeholder="0" /> },
                                 { k: 'notes', label: '메모', full: true, el: <textarea className="inp" style={{ width: '100%', minHeight: 60, resize: 'vertical' }} value={addForm.notes} onChange={e => setAddForm(f => ({ ...f, notes: e.target.value }))} placeholder="주문 메모 (LINE ID 등)" /> },
                             ].map(field => (
                                 <div key={field.k} className={`field${field.full ? ' full' : ''}`}>
