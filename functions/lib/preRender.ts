@@ -6,7 +6,7 @@
  */
 import { DESIGN_DAYS } from './designDays';
 import { SCENE_SETS, SCENES } from './designScenes';
-import MILKY3_ROUTE from '../../src/components/product/designTemplates/routes/milky3RouteText.json';
+import ROUTE_TEXT from '../../src/components/product/designTemplates/routes/routeText.json';
 
 /** products row (snake_case, as D1 returns it). Text columns hold JSON. */
 export interface ProductRow {
@@ -239,7 +239,7 @@ function sceneItinerary(detailRaw: unknown, itineraryRaw: unknown, customScenes:
  * 내장 루트(route-…)는 코드의 글, 관리자가 만든 루트(rt-…)는 settings 의 route_blocks.
  */
 export type RouteText = { title: string; intro: string; stops: { day: string; name: string; desc: string; move: string }[] };
-const BUILTIN_ROUTES = new Map<string, RouteText>([['route-milky3-central', MILKY3_ROUTE]]);
+const BUILTIN_ROUTES = new Map<string, RouteText>([['route-milky3-central', ROUTE_TEXT.milky3], ['route-gobi-signature', ROUTE_TEXT.gobi]]);
 export function parseRouteTexts(raw: unknown): Map<string, RouteText> {
     const out = new Map<string, RouteText>();
     let list: unknown = raw;

@@ -8,6 +8,7 @@ import { RouteStack } from '../designTemplates/routes/RouteCanvas';
 import { routeIdsOf } from '../designTemplates/routes/routeBlocks';
 import { sceneDaysFromItinerary } from '../designTemplates/scenes';
 import { DesignItinerary } from '../designTemplates/DesignItinerary';
+import { getDesignTemplate } from '../designTemplates/registry';
 import type { SceneDay } from '../designTemplates/scenes/types';
 import { DayScreen } from './DayScreens';
 import { TourItinerary } from './TourItinerary';
@@ -74,6 +75,7 @@ export function DetailBlocks({ product, compact = false }: { product: TourProduc
                     if (b.type === 'design') {
                         // A template with its own day pages (winter) skips the itinerary-tab timeline.
                         const own = designHasOwnItinerary(b.content as DesignBlockContent);
+                        const dayByDay = !!getDesignTemplate((b.content as DesignBlockContent)?.templateId ?? '')?.dayByDay;
                         return (
                             <div key={key} style={{ borderRadius: compact ? 0 : 8, overflow: 'hidden' }}>
                                 <DesignBlockView
@@ -83,7 +85,7 @@ export function DetailBlocks({ product, compact = false }: { product: TourProduc
                                     itinerarySlot={hasItinerary && !own ? (
                                         <div id={i === planAnchor ? 'td-plan' : undefined} style={{ scrollMarginTop: 140 }}>
                                             {/* 장면을 고른 일차가 하나라도 있으면 새 일차 화면(장면 없는 일차도 모두 펼침), 하나도 없으면 예전 일정표 */}
-                                            {sceneDays
+                                            {sceneDays || dayByDay
                                                 ? <TourItinerary product={product} compact={compact} bleed={false} />
                                                 : <DesignItinerary product={product} variant={variant} />}
                                         </div>

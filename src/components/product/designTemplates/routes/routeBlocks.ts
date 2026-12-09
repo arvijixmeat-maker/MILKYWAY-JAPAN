@@ -1,7 +1,8 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import { api } from '../../../../lib/api';
-import milky3Text from './milky3RouteText.json';
+import routeText from './routeText.json';
 import milky3Fields from '../boards/milky3/fields.json';
+import gobiFields from '../boards/gobi/fields.json';
 
 /**
  * 지역 루트 블록(상품관리 4차 요청 「패널 블록 분리」 3번 패널) — 지역마다 하나(중앙몽골 · 고비 · 홉스굴 · 트레킹 …).
@@ -9,7 +10,7 @@ import milky3Fields from '../boards/milky3/fields.json';
  * 화면 모양은 은하수 3박4일 시안의 「03 루트」 그대로(RouteCanvas): 위 사진 띠 · 영문 라벨 · 제목 · 소개 · 흰 카드(제목 · 지도 · 경유지 목록).
  *
  * 저장: settings 의 route_blocks 한 칸(RouteBlock[] JSON, id `rt-…`) — 마이그레이션 없음. 읽을 때는 `?key=route_blocks` 로 그 칸만.
- * 내장 블록(코드): 시안의 루트 그대로 「중앙몽골 · 은하수 3박4일」 — 지도는 시안의 SVG. 고칠 때는 「복제」해서 고침.
+ * 내장 블록(코드): 시안의 루트 그대로 「중앙몽골 · 은하수 3박4일」 · 「고비사막 대자연 투어」 — 지도는 시안의 SVG. 고칠 때는 「복제」해서 고침.
  * 상품에는 상세 블록 `{ type: 'route', content: { ids: [...] } }` 하나로 저장.
  */
 export interface RouteStop {
@@ -44,16 +45,22 @@ export interface RouteBlock {
     photoAlt: string;
     /** 흰 카드 제목 */
     cardTitle: string;
+    /** 카드 맨 아래 작은 메모(예: ※ 상품에 따라 순서가 다름) */
+    note?: string;
     /** 루트 지도 그림(올린 사진) — 있으면 이것 */
     mapImage: string;
-    /** 시안 지도(SVG)를 쓰는 내장 블록 — 지도 그림을 올리면 그것이 먼저 */
-    mapSvg?: 'milky3';
+    /** 시안 지도(SVG)를 쓰는 내장 블록 · 그 복제본 — 지도 그림을 올리면 그것이 먼저 */
+    mapSvg?: RouteMapKey;
     stops: RouteStop[];
     active: boolean;
     updatedAt?: string;
     /** 코드에 내장된 블록 — 관리 화면에서 고치지 않고 복제해서 씀 */
     builtin?: boolean;
 }
+
+/** 시안 지도(SVG) — routes/routeAssets.json 의 svg 키(scripts/extract-route-assets.mjs) */
+export type RouteMapKey = 'milky3' | 'gobi';
+const MAP_KEYS: RouteMapKey[] = ['milky3', 'gobi'];
 
 export const ROUTE_PREFIX = 'rt-';
 export const ROUTE_SETTING_KEY = 'route_blocks';
@@ -63,26 +70,22 @@ export const isCustomRouteId = (id: string | undefined) => !!id && id.startsWith
 /** 상품 상세 블록 type 'route' 의 content */
 export interface RouteBlockContent { ids: string[] }
 
-const MILKY3_PHOTO = (milky3Fields as { fields: { key: string; default?: string }[] }).fields.find((f) => f.key === milky3Text.photoKey)?.default ?? '';
-
+type Fields = { fields: { key: string; default?: string }[] };
 /** 시안 「03 루트」 그대로 — 지도 · 사진 · 글 모두 시안 값 */
-export const BUILTIN_ROUTES: RouteBlock[] = [{
-    id: 'route-milky3-central',
-    name: '중앙몽골 · 은하수 3박4일 (시안)',
-    group: '중앙몽골',
-    label: milky3Text.label,
-    title: milky3Text.title,
-    intro: milky3Text.intro,
-    introMobile: milky3Text.introMobile,
-    photo: MILKY3_PHOTO,
-    photoAlt: milky3Text.photoAlt,
-    cardTitle: milky3Text.cardTitle,
-    mapImage: '',
-    mapSvg: 'milky3',
-    stops: milky3Text.stops,
-    active: true,
-    builtin: true,
-}];
+const builtin = (id: string, name: string, group: string, key: RouteMapKey, fields: Fields): RouteBlock => {
+    const t = routeText[key];
+    return {
+        id, name, group,
+        label: t.label, title: t.title, intro: t.intro, introMobile: t.introMobile,
+        photo: fields.fields.find((f) => f.key === t.photoKey)?.default ?? '',
+        photoAlt: t.photoAlt, cardTitle: t.cardTitle, note: t.note || undefined,
+        mapImage: '', mapSvg: key, stops: t.stops, active: true, builtin: true,
+    };
+};
+export const BUILTIN_ROUTES: RouteBlock[] = [
+    builtin('route-milky3-central', '중앙몽골 · 은하수 3박4일 (시안)', '중앙몽골', 'milky3', milky3Fields as Fields),
+    builtin('route-gobi-signature', '고비사막 대자연 투어 (시안)', '고비사막', 'gobi', gobiFields as Fields),
+];
 
 const str = (v: unknown, max = 4000) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 const url = (v: unknown) => { const s = str(v, 1000); return s.startsWith('/') || /^https?:\/\//i.test(s) ? s : ''; };
@@ -103,8 +106,9 @@ export function normalizeRoute(raw: unknown): RouteBlock | null {
         photo: url(r.photo),
         photoAlt: str(r.photoAlt, 120),
         cardTitle: str(r.cardTitle, 200),
+        note: str(r.note, 300) || undefined,
         mapImage: url(r.mapImage),
-        mapSvg: r.mapSvg === 'milky3' ? 'milky3' : undefined,
+        mapSvg: MAP_KEYS.find((k) => k === r.mapSvg),
         stops: (Array.isArray(r.stops) ? r.stops : []).slice(0, MAX_ROUTE_STOPS).flatMap((x) => {
             const s = (x && typeof x === 'object' ? x : {}) as Record<string, unknown>;
             const stop = { day: str(s.day, 20), name: str(s.name, 80), desc: str(s.desc, 400), move: str(s.move, 40) };

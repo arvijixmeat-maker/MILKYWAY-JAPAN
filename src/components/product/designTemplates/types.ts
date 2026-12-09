@@ -119,6 +119,11 @@ export interface DesignTemplateDef {
     itineraryBuiltIn?: string;
     /** 일차를 상품 일정 탭에서 고른 「장면」으로 그린다 (scenes/) */
     usesScenes?: boolean;
+    /**
+     * itineraryAfter 자리에 일정 탭의 일정을 늘 새 일차 화면(TourItinerary)으로 — 장면을 하나도 고르지 않아도.
+     * (없으면 장면을 고른 일차가 있을 때만 새 화면, 아니면 예전 일정표 — 승마 트레킹 템플릿)
+     */
+    dayByDay?: boolean;
     /** 지역 루트 블록(routes/)으로 바꿔 그릴 수 있는 루트 섹션(def id) — 상품이 루트를 고르면 이 자리에 그린다 */
     routePanel?: string;
     /**

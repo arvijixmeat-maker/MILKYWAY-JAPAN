@@ -14,11 +14,13 @@ const COMMON_REGIONS = new Set(['ウランバートル', '空港', 'ノマディ
 const DESIGN_GROUP: Record<string, SceneGroup> = {
     central: '중앙몽골',
     milky3: '중앙몽골',
+    gobidest: '고비사막',
 };
 /** 같은 분류 안에서 어느 시안의 장면인지 (카드 꼬리표) */
 const DESIGN_TAG: Record<string, string> = {
     central: '중앙몽골 시안',
     milky3: '은하수 3박4일 시안',
+    gobidest: '고비사막 시안',
 };
 
 const isGroup = (g: string | undefined): g is SceneGroup => !!g && (SCENE_GROUPS as readonly string[]).includes(g);

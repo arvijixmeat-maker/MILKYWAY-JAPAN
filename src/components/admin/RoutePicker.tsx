@@ -10,7 +10,7 @@ import type { DesignBlockContent, DetailContentBlock } from '../../types/product
 
 /**
  * 상품 편집 「상세 정보」 탭 — 지역 루트 고르기(4차 요청 3번 패널). 여러 개를 고르면 고른 순서대로 이어진다(중앙 + 고비 결합).
- * 상세 블록 `{ type: 'route', content: { ids } }` 하나로 저장. 시안(은하수 3박4일)이 있으면 그 시안의 「03 루트」 자리에, 없으면 상세페이지 맨 위.
+ * 상세 블록 `{ type: 'route', content: { ids } }` 하나로 저장. 루트 섹션이 있는 시안(은하수 3박4일 · 고비 공통)이 있으면 그 시안의 「03 루트」 자리에, 없으면 상세페이지 맨 위.
  * 루트 만들기 · 고치기는 「일차 장면 관리」 › 지역 루트 탭.
  */
 export function RoutePicker({ blocks, onChange }: { blocks: DetailContentBlock[]; onChange: (blocks: DetailContentBlock[]) => void }) {
