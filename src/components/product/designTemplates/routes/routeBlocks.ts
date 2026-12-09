@@ -3,6 +3,7 @@ import { api } from '../../../../lib/api';
 import routeText from './routeText.json';
 import milky3Fields from '../boards/milky3/fields.json';
 import gobiFields from '../boards/gobi/fields.json';
+import type { AutoMapPoint } from './autoRoute';
 
 /**
  * 지역 루트 블록(상품관리 4차 요청 「패널 블록 분리」 3번 패널) — 지역마다 하나(중앙몽골 · 고비 · 홉스굴 · 트레킹 …).
@@ -51,6 +52,8 @@ export interface RouteBlock {
     mapImage: string;
     /** 시안 지도(SVG)를 쓰는 내장 블록 · 그 복제본 — 지도 그림을 올리면 그것이 먼저 */
     mapSvg?: RouteMapKey;
+    /** 일정 탭의 일차로 그리는 지도(autoRoute.ts — 저장하지 않고 상품 화면에서 그때그때 만듦) */
+    auto?: { points: AutoMapPoint[]; order: number[] };
     stops: RouteStop[];
     active: boolean;
     updatedAt?: string;

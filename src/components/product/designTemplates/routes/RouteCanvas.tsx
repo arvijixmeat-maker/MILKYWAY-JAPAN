@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { productImageSet, productImageUrl } from '../../../../utils/productImage';
+import { AutoRouteMap } from './AutoRouteMap';
 import { getRoute, useRoutes, isCustomRouteId, routesReady, type RouteBlock, type RouteMapKey } from './routeBlocks';
 
 /**
@@ -10,7 +11,7 @@ import { getRoute, useRoutes, isCustomRouteId, routesReady, type RouteBlock, typ
  */
 export type RouteVariant = 'pc' | 'mobile';
 
-interface Assets { css: Record<RouteVariant, string>; svg: Record<RouteMapKey, Record<RouteVariant, string>> }
+interface Assets { css: Record<RouteVariant, string>; svg: Record<RouteMapKey, Record<RouteVariant, string>>; base: { grid: string; country: string } }
 let assets: Assets | null = null;
 let loading: Promise<Assets> | null = null;
 const loadAssets = () => (loading ??= import('./routeAssets.json').then((m) => { assets = m.default as Assets; return assets; }));
@@ -68,7 +69,7 @@ export function RouteCanvas({ route, variant }: { route: RouteBlock; variant: Ro
             return io;
         });
         return () => ios.forEach((io) => io.disconnect());
-    }, [a, route.mapImage, route.mapSvg, route.stops.length]);
+    }, [a, route.mapImage, route.mapSvg, route.stops.length, route.auto]);
 
     const intro = variant === 'mobile' && route.introMobile ? route.introMobile : route.intro;
     const svg = !route.mapImage && route.mapSvg && a ? a.svg[route.mapSvg]?.[variant] ?? '' : '';
@@ -112,6 +113,10 @@ export function RouteCanvas({ route, variant }: { route: RouteBlock; variant: Ro
                                 decoding="async"
                                 style={{ display: 'block', width: '100%', height: 'auto' }}
                             />
+                        </div>
+                    ) : route.auto && a ? (
+                        <div style={{ marginTop: s.mapTop }}>
+                            <AutoRouteMap points={route.auto.points} order={route.auto.order} base={a.base} variant={variant} title={route.title.replace(/\s+/g, ' ')} />
                         </div>
                     ) : svg ? (
                         <div style={{ marginTop: s.mapTop }} dangerouslySetInnerHTML={svgHtml} />

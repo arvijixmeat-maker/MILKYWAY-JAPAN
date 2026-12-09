@@ -110,6 +110,8 @@ export const designTemplates: DesignTemplateDef[] = [
         itineraryAfter: GOBI_ROUTE,
         dayByDay: true,
         routePanel: GOBI_ROUTE,
+        // 루트를 고르지 않은 상품은 일정 탭 일차로 「03 루트」(머리 글 · 위 사진은 시안 고비 루트)
+        autoRoute: { text: 'gobi' },
         // 기간은 상품마다 달라 비움. 카테고리 이름이 없으면(로컬 DB 등) 건너뜀
         product: { name: 'ゴビ砂漠 大自然ツアー', duration: '', category: 'ゴビ砂漠', coverKey: 'img_fe1bbe2f' },
         Component: gobiTpl.pc,
@@ -125,6 +127,7 @@ export const designTemplates: DesignTemplateDef[] = [
         itineraryAfter: CENTRAL_ROUTE,
         dayByDay: true,
         routePanel: CENTRAL_ROUTE,
+        autoRoute: { text: 'centralcommon' },
         // 기간은 상품마다 달라 비움. 카테고리 이름이 없으면(로컬 DB 등) 건너뜀
         product: { name: '銀河砂漠＆温泉満喫ツアー', duration: '', category: '中央モンゴル', coverKey: 'img_fe1bbe2f' },
         Component: centralTpl.pc,
