@@ -1660,6 +1660,8 @@
 .admin-app-wrapper .prod-name-cell { max-width: 340px; }
 .admin-app-wrapper .prod-name-cell .cell-2 { min-width: 0; }
 .admin-app-wrapper .prod-name-cell .cell-2 > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* 상품 목록 이름 아래 「추천」 · 「인기」 표시 — 켜진 것만, 스위치와 별도로 한눈에 */
+.admin-app-wrapper .prod-flag { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 999px; background: var(--mw-green-50); color: var(--mw-green-700); font-size: 11px; font-style: normal; font-weight: 700; line-height: 18px; vertical-align: 1px; }
 .admin-app-wrapper .prod .drag-handle { flex: none; color: var(--mw-gray-300); }
 .admin-app-wrapper .prod .thumb.sq { width: 44px; height: 44px; border-radius: 8px; object-fit: cover; background: var(--mw-gray-100); }
 .admin-app-wrapper .prod-was { font-size: 12px; color: var(--mw-muted); text-decoration: line-through; }

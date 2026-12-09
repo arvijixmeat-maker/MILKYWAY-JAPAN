@@ -1,6 +1,6 @@
 ﻿import React, { useState, useMemo, useEffect } from 'react';
 import { AdminLayout } from '../components/admin/AdminLayout';
-import { ChevronLeft, ChevronRight, Copy, Eye, GripVertical, Luggage, Pencil, Plus, Search, Trash2 } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Copy, ExternalLink, GripVertical, Luggage, Pencil, Plus, Search, Trash2 } from 'lucide-react';
 import { Button, ChipFilter, EmptyState } from '../components/admin/ui';
 import { Icon } from '../components/admin/console/Icon';
 import { DesignTemplateBlockEditor } from '../components/admin/DesignTemplateBlockEditor';
@@ -16,6 +16,8 @@ import type { TouristSpot } from '../types/touristSpot';
 import { HotelPickerModal } from '../components/admin/HotelPickerModal';
 import { TouristSpotPickerModal } from '../components/admin/TouristSpotPickerModal';
 import { ItineraryImportModal } from '../components/admin/ItineraryImportModal';
+import { IncludeListEditor } from '../components/admin/IncludeListEditor';
+import { INC_OPTS, EXC_OPTS } from '../constants/quoteOptions';
 import { cloneItineraryBlocks, renumberDayLabels, type ItinerarySource } from '../components/admin/itineraryImport';
 import { stripDayLabelReading } from '../utils/dayLabel';
 import { ProductNoticeEditor } from '../components/admin/ProductNoticeEditor';
@@ -34,6 +36,8 @@ export const AdminProductManage: React.FC = () => {
     const [categories, setCategories] = useState<Category[]>([]);
     const [selectedProduct, setSelectedProduct] = useState<TourProduct | null>(null);
     const [isModalOpen, setIsModalOpen] = useState(false);
+    // 상품별 예약 수(취소 제외) — products.booking_count 는 어디서도 늘리지 않아 늘 0 이라 예약 목록에서 직접 셈
+    const [bookingCounts, setBookingCounts] = useState<Map<string, number> | null>(null);
 
 
     // Filters
@@ -99,7 +103,8 @@ export const AdminProductManage: React.FC = () => {
         try {
             const data = await api.categories.list('product');
             if (Array.isArray(data)) {
-                setCategories(data.map((c: any) => ({
+                // 「全体」(id all)는 고객 화면의 「전체」 탭용이라 상품 카테고리가 아님 — 필터 「카테고리: 전체」와 겹쳐 뺌
+                setCategories(data.filter((c: any) => c.id !== 'all').map((c: any) => ({
                     id: c.id,
                     icon: c.icon,
                     name: c.name,
@@ -114,10 +119,36 @@ export const AdminProductManage: React.FC = () => {
         }
     };
 
+    const fetchBookingCounts = async () => {
+        try {
+            const list = await api.reservations.list();
+            if (!Array.isArray(list)) return;
+            const m = new Map<string, number>();
+            for (const r of list as any[]) {
+                if (/cancel/i.test(String(r.status || ''))) continue;
+                const key = r.productId || r.product_id ? `id:${r.productId || r.product_id}` : r.productName || r.product_name ? `name:${r.productName || r.product_name}` : '';
+                if (key) m.set(key, (m.get(key) || 0) + 1);
+            }
+            setBookingCounts(m);
+        } catch (error) {
+            console.error('Error fetching reservations:', error);
+        }
+    };
+
     useEffect(() => {
         fetchProducts();
         fetchCategories();
+        fetchBookingCounts();
     }, []);
+
+    /** 예약 수 — 예약에 상품 ID 가 있으면 ID 로, 예전 예약(ID 없음)은 상품명으로 */
+    const bookingsOf = (p: TourProduct) => (bookingCounts ? (bookingCounts.get(`id:${p.id}`) || 0) + (bookingCounts.get(`name:${p.name}`) || 0) : null);
+    const updatedText = (v?: string) => {
+        if (!v) return '-';
+        const d = new Date(/Z|[+-]dd:?dd$/.test(v) ? v : v.replace(' ', 'T') + 'Z');
+        if (Number.isNaN(d.getTime())) return '-';
+        return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
+    };
 
     // Save via API (Upsert)
     const saveProducts = async (updatedProducts: TourProduct[], productToSave?: TourProduct): Promise<boolean> => {
@@ -341,7 +372,6 @@ export const AdminProductManage: React.FC = () => {
         <span className={`badge ${STATUS_TONES[status] || 'b-new'}`}>{STATUS_NAMES[status] || status}</span>
     );
     const priceText = (value: unknown) => `¥${typeof value === 'number' ? value.toLocaleString() : (value || 0)}`;
-    const countText = (value: unknown) => (typeof value === 'number' ? value.toLocaleString() : `${value || 0}`);
     const openEditor = (product: TourProduct) => { setSelectedProduct(product); setIsModalOpen(true); };
     const pageNumbers = (() => {
         const last = Math.max(totalPages, 1);
@@ -391,12 +421,12 @@ export const AdminProductManage: React.FC = () => {
                     ]}
                 />
 
-                <div className="prod-count"><span>{filteredProducts.length}개</span><span>조회 / 예약</span></div>
+                <div className="prod-count"><span>{filteredProducts.length}개</span><span>예약(취소 제외)</span></div>
 
                 {/* PC: 표 (줄을 끌어서 순서 변경) */}
                 <div className="tbl-card d-only">
                     <div className="tbl-wrap">
-                        <table className="tbl static" style={{ minWidth: 960 }}>
+                        <table className="tbl static" style={{ minWidth: 1040 }}>
                             <thead>
                                 <tr>
                                     <th scope="col">상품</th>
@@ -406,7 +436,8 @@ export const AdminProductManage: React.FC = () => {
                                     <th scope="col">상태</th>
                                     <th scope="col" className="c">추천</th>
                                     <th scope="col" className="c">인기</th>
-                                    <th scope="col" className="r">조회 / 예약</th>
+                                    <th scope="col" className="r" title="취소를 뺀 예약 건수 — 예약 목록에서 셉니다">예약</th>
+                                    <th scope="col">최근 수정</th>
                                     <th scope="col" className="r">관리</th>
                                 </tr>
                             </thead>
@@ -427,7 +458,7 @@ export const AdminProductManage: React.FC = () => {
                                                 <img className="thumb sq" src={getOptimizedImageUrl(product.mainImages[0], 'productThumbnail')} alt="" />
                                                 <div className="cell-2">
                                                     <b>{product.name}</b>
-                                                    <span>{product.id}</span>
+                                                    <span>{product.id}{product.isFeatured && <em className="prod-flag">추천</em>}{product.isPopular && <em className="prod-flag">인기</em>}</span>
                                                 </div>
                                             </div>
                                         </td>
@@ -448,9 +479,13 @@ export const AdminProductManage: React.FC = () => {
                                         <td className="c">
                                             <button type="button" className="sw" aria-pressed={!!product.isPopular} aria-label="인기" title="인기" onClick={() => togglePopular(product.id)} />
                                         </td>
-                                        <td className="r tnum">{countText(product.viewCount)} / {countText(product.bookingCount)}</td>
+                                        <td className="r tnum">{bookingsOf(product) ?? '-'}</td>
+                                        <td className="tnum" style={{ whiteSpace: 'nowrap' }}>{updatedText(product.updatedAt || product.createdAt)}</td>
                                         <td className="r">
                                             <div className="row-actions">
+                                                <a href={`/products/${product.id}`} target="_blank" rel="noopener noreferrer" className="act-btn" title="고객 화면 미리보기 (새 탭)" aria-label="고객 화면 미리보기">
+                                                    <ExternalLink size={16} strokeWidth={1.5} />
+                                                </a>
                                                 <button type="button" onClick={() => duplicateProduct(product)} className="act-btn" title="복제" aria-label="복제">
                                                     <Copy size={16} strokeWidth={1.5} />
                                                 </button>
@@ -484,10 +519,11 @@ export const AdminProductManage: React.FC = () => {
                             <div className="pcard-foot">
                                 <button type="button" className="sw-label" aria-pressed={!!product.isFeatured} onClick={() => toggleFeatured(product.id)}><span className="sw" aria-hidden="true" />추천</button>
                                 <button type="button" className="sw-label" aria-pressed={!!product.isPopular} onClick={() => togglePopular(product.id)}><span className="sw" aria-hidden="true" />인기</button>
-                                <span className="pcard-stat tnum"><Eye size={14} strokeWidth={1.5} aria-hidden="true" />{countText(product.viewCount)} / {countText(product.bookingCount)}</span>
+                                <span className="pcard-stat tnum">예약 {bookingsOf(product) ?? '-'} · {updatedText(product.updatedAt || product.createdAt)}</span>
                             </div>
                             <div className="pcard-actions">
                                 <button type="button" className="btn btn-outline" onClick={() => toggleStatus(product.id)}>상태 바꾸기</button>
+                                <a href={`/products/${product.id}`} target="_blank" rel="noopener noreferrer" className="btn btn-outline btn-icon" aria-label="고객 화면 미리보기"><ExternalLink /></a>
                                 <button type="button" className="btn btn-outline btn-icon" aria-label="복제" onClick={() => duplicateProduct(product)}><Copy /></button>
                                 <button type="button" className="btn btn-danger btn-icon" aria-label="삭제" onClick={() => deleteProduct(product.id)}><Trash2 /></button>
                             </div>
@@ -522,6 +558,7 @@ export const AdminProductManage: React.FC = () => {
                 <ProductModal
                     product={selectedProduct}
                     categories={categories}
+                    allProducts={products}
                     onClose={() => {
                         setIsModalOpen(false);
                         setSelectedProduct(null);
@@ -560,6 +597,8 @@ export const AdminProductManage: React.FC = () => {
 interface ProductModalProps {
     product: TourProduct | null;
     categories: Category[];
+    /** 다른 상품에서 요금표 · 포함/불포함 불러오기용 */
+    allProducts?: TourProduct[];
     onClose: () => void;
     onSave: (product: TourProduct) => void;
 }
@@ -575,7 +614,7 @@ const cleanDayLabels = (p: TourProduct): TourProduct => ({
     }),
 });
 
-export const ProductModal: React.FC<ProductModalProps> = ({ product, categories, onClose, onSave }) => {
+export const ProductModal: React.FC<ProductModalProps> = ({ product, categories, allProducts = [], onClose, onSave }) => {
     const [formData, setFormData] = useState<Partial<TourProduct>>(
         product ? cleanDayLabels(product) : {
             name: '',
@@ -1683,26 +1722,6 @@ export const ProductModal: React.FC<ProductModalProps> = ({ product, categories,
         setFormData({ ...formData, tags: formData.tags?.filter(t => t !== tag) });
     };
 
-    const addIncluded = (item: string) => {
-        if (item) {
-            setFormData({ ...formData, included: [...(formData.included || []), item] });
-        }
-    };
-
-    const removeIncluded = (index: number) => {
-        setFormData({ ...formData, included: formData.included?.filter((_, i) => i !== index) });
-    };
-
-    const addExcluded = (item: string) => {
-        if (item) {
-            setFormData({ ...formData, excluded: [...(formData.excluded || []), item] });
-        }
-    };
-
-    const removeExcluded = (index: number) => {
-        setFormData({ ...formData, excluded: formData.excluded?.filter((_, i) => i !== index) });
-    };
-
     return (
         <div className="card" style={{ width: '100%' }}>
                 {/* Header */}
@@ -1805,24 +1824,30 @@ export const ProductModal: React.FC<ProductModalProps> = ({ product, categories,
 
                                 <div className="field-row">
                                     <div className="field">
-                                        <label>판매가 *</label>
-                                        <input
-                                            type="number"
-                                            className="inp"
-                                            value={formData.price}
-                                            onChange={(e) => setFormData({ ...formData, price: Number(e.target.value) })}
-                                            required
-                                        />
+                                        <label>판매가 * <span className="muted" style={{ fontWeight: 400 }}>(일본 엔, 1인 「〜から」 가격)</span></label>
+                                        <div className="inp-mini" style={{ height: 48 }}>
+                                            <span className="pre">¥</span>
+                                            <input
+                                                type="number"
+                                                value={formData.price}
+                                                onChange={(e) => setFormData({ ...formData, price: Number(e.target.value) })}
+                                                required
+                                                style={{ textAlign: 'left' }}
+                                            />
+                                        </div>
                                     </div>
 
                                     <div className="field">
                                         <label>정가 (선택)</label>
-                                        <input
-                                            type="number"
-                                            className="inp"
-                                            value={formData.originalPrice || ''}
-                                            onChange={(e) => setFormData({ ...formData, originalPrice: Number(e.target.value) || undefined })}
-                                        />
+                                        <div className="inp-mini" style={{ height: 48 }}>
+                                            <span className="pre">¥</span>
+                                            <input
+                                                type="number"
+                                                value={formData.originalPrice || ''}
+                                                onChange={(e) => setFormData({ ...formData, originalPrice: Number(e.target.value) || undefined })}
+                                                style={{ textAlign: 'left' }}
+                                            />
+                                        </div>
                                     </div>
                                 </div>
 
@@ -2678,6 +2703,27 @@ export const ProductModal: React.FC<ProductModalProps> = ({ product, categories,
                                         <Icon name="groups" />
                                         <h4>인원별 가격 옵션</h4>
                                         <span className="muted">1인 가격 · 예약금 · 현지결제</span>
+                                        {(() => {
+                                            const srcs = allProducts.filter((o) => o.id !== product?.id && (o.pricingOptions || []).length > 0);
+                                            if (!srcs.length) return null;
+                                            return (
+                                                <select
+                                                    className="select"
+                                                    value=""
+                                                    aria-label="다른 상품 요금표 불러오기"
+                                                    style={{ marginLeft: 'auto', height: 34, fontSize: 12.5, maxWidth: 280 }}
+                                                    onChange={(e) => {
+                                                        const src = srcs.find((o) => o.id === e.target.value);
+                                                        if (!src) return;
+                                                        if ((formData.pricingOptions || []).length > 0 && !window.confirm(`지금 요금표(${formData.pricingOptions!.length}줄)를 「${src.name}」의 요금표로 바꿀까요? (저장 전까지는 취소로 되돌릴 수 있습니다)`)) return;
+                                                        setFormData((prev) => ({ ...prev, pricingOptions: (src.pricingOptions || []).map((o) => ({ ...o })) }));
+                                                    }}
+                                                >
+                                                    <option value="">다른 상품 요금표 불러오기</option>
+                                                    {srcs.map((o) => <option key={o.id} value={o.id}>{o.name} — {(o.pricingOptions || []).length}줄</option>)}
+                                                </select>
+                                            );
+                                        })()}
                                     </div>
                                     <div className="opt-grid-head"><span>인원</span><span>1인 총가격</span><span>예약금</span><span>현지 결제</span><span></span></div>
                                     <div className="stack" style={{ gap: 10 }}>
@@ -2793,63 +2839,32 @@ export const ProductModal: React.FC<ProductModalProps> = ({ product, categories,
 
                         {/* Includes Tab */}
                         {currentTab === 'includes' && (
-                            <div className="grid-2" style={{ gridTemplateColumns: '1fr 1fr', gap: 18, maxWidth: 860 }}>
-                                {/* Included */}
+                            <div className="grid-2" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 18, maxWidth: 960 }}>
                                 <section className="edit-sec">
                                     <div className="edit-sec-head">
                                         <Icon name="check_circle" style={{ color: 'var(--mrt-green)' }} />
                                         <h4>포함 사항</h4>
                                     </div>
-                                    <div className="stack" style={{ gap: 8 }}>
-                                        {formData.included?.map((item, index) => (
-                                            <div className="row" style={{ gap: 8 }} key={index}>
-                                                <Icon name="check_circle" style={{ color: 'var(--mrt-green)', fontSize: 18, flex: 'none' }} />
-                                                <span style={{ flex: 1, fontSize: 13.5, color: 'var(--text-body)' }}>{item}</span>
-                                                <button type="button" className="act-btn danger" onClick={() => removeIncluded(index)} title="삭제"><Icon name="close" /></button>
-                                            </div>
-                                        ))}
-                                        <input
-                                            type="text"
-                                            className="inp"
-                                            placeholder="포함 항목 입력 후 Enter"
-                                            onKeyPress={(e) => {
-                                                if (e.key === 'Enter') {
-                                                    e.preventDefault();
-                                                    addIncluded((e.target as HTMLInputElement).value);
-                                                    (e.target as HTMLInputElement).value = '';
-                                                }
-                                            }}
-                                        />
-                                    </div>
+                                    <IncludeListEditor
+                                        kind="inc"
+                                        items={formData.included || []}
+                                        onChange={(included) => setFormData((prev) => ({ ...prev, included }))}
+                                        suggestions={INC_OPTS}
+                                        others={allProducts.filter((o) => o.id !== product?.id).map((o) => ({ id: o.id, name: o.name, items: o.included || [] }))}
+                                    />
                                 </section>
-
-                                {/* Excluded */}
                                 <section className="edit-sec">
                                     <div className="edit-sec-head">
                                         <Icon name="cancel" style={{ color: 'var(--mw-error-ink)' }} />
                                         <h4>불포함 사항</h4>
                                     </div>
-                                    <div className="stack" style={{ gap: 8 }}>
-                                        {formData.excluded?.map((item, index) => (
-                                            <div className="row" style={{ gap: 8 }} key={index}>
-                                                <Icon name="cancel" style={{ color: 'var(--mw-error-ink)', fontSize: 18, flex: 'none' }} />
-                                                <span style={{ flex: 1, fontSize: 13.5, color: 'var(--text-body)' }}>{item}</span>
-                                                <button type="button" className="act-btn danger" onClick={() => removeExcluded(index)} title="삭제"><Icon name="close" /></button>
-                                            </div>
-                                        ))}
-                                        <input
-                                            type="text"
-                                            className="inp"
-                                            placeholder="불포함 항목 입력 후 Enter"
-                                            onKeyPress={(e) => {
-                                                if (e.key === 'Enter') {
-                                                    e.preventDefault();
-                                                    addExcluded((e.target as HTMLInputElement).value);
-                                                    (e.target as HTMLInputElement).value = '';
-                                                }
-                                            }}
-                                        />
-                                    </div>
+                                    <IncludeListEditor
+                                        kind="exc"
+                                        items={formData.excluded || []}
+                                        onChange={(excluded) => setFormData((prev) => ({ ...prev, excluded }))}
+                                        suggestions={EXC_OPTS}
+                                        others={allProducts.filter((o) => o.id !== product?.id).map((o) => ({ id: o.id, name: o.name, items: o.excluded || [] }))}
+                                    />
                                 </section>
                             </div>
                         )}
