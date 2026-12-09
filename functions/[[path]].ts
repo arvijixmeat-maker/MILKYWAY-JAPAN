@@ -2,7 +2,7 @@ import { SEO_CONSTANTS } from '../src/constants/seo';
 import { BLOG_ID_PREFIX, seedBlogPostsOnce } from './lib/blogSeed';
 import { SITE_ARTICLE_IDS, seedSiteArticlesOnce } from './lib/articleSeed';
 import { isAppRoute, oldSiteRedirect } from './lib/siteRoutes';
-import { categoryBody, matchesCategory, notFoundBody, productBody, type ProductRow } from './lib/preRender';
+import { categoryBody, matchesCategory, notFoundBody, parseCustomSceneTexts, productBody, type CustomSceneText, type ProductRow } from './lib/preRender';
 
 interface Env {
     DB: D1Database;
@@ -161,7 +161,15 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
             if (product) {
                 pageTitle = `${product.name} | Milkyway Japan`;
                 pageDescription = product.description || SEO_CONSTANTS.DESCRIPTION;
-                preRenderHtml = productBody(product);
+                // 「일차 장면 관리」에서 만든 장면을 고른 일차가 있으면 그 장면의 일본어 글도 첫 HTML 에
+                let customScenes: Map<string, CustomSceneText> | undefined;
+                if (String(product.itinerary_blocks ?? '').includes('"sceneId":"cs-')) {
+                    try {
+                        const row = await context.env.DB.prepare('SELECT value FROM settings WHERE key = ?').bind('day_scenes').first<{ value: string }>();
+                        customScenes = parseCustomSceneTexts(row?.value);
+                    } catch { /* 설정을 못 읽어도 일정 글은 그대로 */ }
+                }
+                preRenderHtml = productBody(product, customScenes);
 
                 // Parse images if stored as stringified JSON
                 let images: string[] = [];

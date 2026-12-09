@@ -61,15 +61,49 @@ interface DayInfo { dayLabel?: string; title?: string; description?: string; mea
 interface Timeline { title?: string; description?: string }
 interface Block { type?: string; content?: unknown }
 
-function itinerary(raw: unknown): string {
+/**
+ * 「일차 장면 관리」에서 만든 장면의 일본어 글(settings day_scenes) — 고객 화면에 나오는 제목 · 소개 · 사진 설명.
+ * 그 장면을 고른 일차의 첫 HTML 에도 같은 글을 넣는다.
+ */
+export type CustomSceneText = { region: string; subtitle: string; intro: string; cards: { title: string; body: string }[]; tip: string };
+export function parseCustomSceneTexts(raw: unknown): Map<string, CustomSceneText> {
+    const out = new Map<string, CustomSceneText>();
+    let list: unknown = raw;
+    if (typeof raw === 'string') { try { list = JSON.parse(raw); } catch { list = []; } }
+    if (!Array.isArray(list)) return out;
+    const s = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
+    for (const x of list) {
+        if (!x || typeof x !== 'object') continue;
+        const r = x as Record<string, unknown>;
+        const id = s(r.id);
+        if (!id.startsWith('cs-')) continue;
+        const cards = (Array.isArray(r.cards) ? r.cards : []).map((c) => {
+            const cc = (c && typeof c === 'object' ? c : {}) as Record<string, unknown>;
+            return { title: s(cc.title) || s(cc.caption), body: s(cc.body) };
+        }).filter((c) => c.title || c.body);
+        out.set(id, { region: s(r.region), subtitle: s(r.subtitle) || s(r.heroTitle), intro: s(r.intro), cards, tip: s(r.tip) });
+    }
+    return out;
+}
+const customSceneHtml = (c: CustomSceneText | undefined) => (c ? [
+    c.subtitle ? `<p>${esc(c.subtitle)}</p>` : '',
+    c.intro ? `<p>${text(c.intro)}</p>` : '',
+    c.cards.length ? `<ul>${c.cards.map((x) => `<li>${[x.title, x.body].filter(Boolean).map(esc).join(' — ')}</li>`).join('')}</ul>` : '',
+    c.tip ? `<p>TIP: ${esc(c.tip)}</p>` : '',
+].join('') : '');
+
+function itinerary(raw: unknown, scenes: Map<string, CustomSceneText>): string {
     const out: string[] = [];
     for (const b of json<Block>(raw)) {
         if (!b || typeof b.content !== 'object' || !b.content) continue;
         if (b.type === 'dayInfo') {
             const d = b.content as DayInfo;
-            const head = [d.dayLabel, d.title].filter((s) => typeof s === 'string' && s.trim()).join(' ');
+            const custom = scenes.get(typeof d.sceneId === 'string' ? d.sceneId : '');
+            const head = [d.dayLabel, d.title?.trim() || custom?.region].filter((s) => typeof s === 'string' && s.trim()).join(' ');
             if (head) out.push(`<h3>${esc(head)}</h3>`);
             if (d.description?.trim()) out.push(`<p>${text(d.description)}</p>`);
+            const sceneText = customSceneHtml(custom);
+            if (sceneText) out.push(sceneText);
             const meals = [['朝食', d.meals?.breakfast], ['昼食', d.meals?.lunch], ['夕食', d.meals?.dinner]]
                 .filter(([, v]) => typeof v === 'string' && v.trim())
                 .map(([k, v]) => `${k}：${esc(String(v).trim())}`);
@@ -141,12 +175,12 @@ function blocksOf(raw: unknown): Block[] {
  * 일차를 「장면」으로 그리는 디자인 템플릿(milky3 …): 화면과 같은 글 — 일정 탭에서 장면을 고른 일차는
  * 장면의 지역 · 소개 + 그 일차의 일정 탭 값(식사 · 숙소 · 일정 줄), 하나도 고르지 않았으면 시안의 기본 일차.
  */
-function sceneItinerary(detailRaw: unknown, itineraryRaw: unknown): string {
+function sceneItinerary(detailRaw: unknown, itineraryRaw: unknown, customScenes: Map<string, CustomSceneText>): string {
     const block = blocksOf(detailRaw).find((b) => b?.type === 'design' && SCENE_SETS.has((b.content as DesignContent)?.templateId ?? ''));
     if (!block) return '';
     const set = SCENE_SETS.get((block.content as DesignContent).templateId ?? '');
     if (!set) return '';
-    type Day = { region: string; subtitle: string; desc: string; lines: string[]; meals: [string, string][]; stay: string };
+    type Day = { region: string; subtitle: string; desc: string; lines: string[]; meals: [string, string][]; stay: string; custom?: CustomSceneText };
     const days: Day[] = [];
     const itin = json<Block>(itineraryRaw);
     const s = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
@@ -156,8 +190,10 @@ function sceneItinerary(detailRaw: unknown, itineraryRaw: unknown): string {
             if (b.type === 'dayInfo') {
                 const d = b.content as DayInfo;
                 const scene = SCENES.get(s(d.sceneId));
+                const custom = customScenes.get(s(d.sceneId));
                 days.push({
-                    region: s(d.title) || scene?.region || '',
+                    custom,
+                    region: s(d.title) || scene?.region || custom?.region || '',
                     subtitle: scene?.subtitle ?? '',
                     desc: scene ? scene.desc : s(d.description),
                     lines: [],
@@ -187,6 +223,8 @@ function sceneItinerary(detailRaw: unknown, itineraryRaw: unknown): string {
         out.push(`<h3>${esc(`${i + 1}日目 ${d.region}`.trim())}</h3>`);
         if (d.subtitle) out.push(`<p>${esc(d.subtitle)}</p>`);
         if (d.desc) out.push(`<p>${text(d.desc)}</p>`);
+        const sceneText = customSceneHtml(d.custom);
+        if (sceneText) out.push(sceneText);
         if (d.lines.length) out.push(`<ul>${d.lines.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`);
         const meals = d.meals.filter(([, v]) => v && v !== '-').map(([k, v]) => `${k}：${esc(v)}`);
         if (meals.length) out.push(`<p>${meals.join(' / ')}</p>`);
@@ -198,7 +236,7 @@ function sceneItinerary(detailRaw: unknown, itineraryRaw: unknown): string {
 const list = (title: string, items: string[]) =>
     items.length ? `<h2>${esc(title)}</h2><ul>${items.map((s) => `<li>${esc(s.trim())}</li>`).join('')}</ul>` : '';
 
-export function productBody(p: ProductRow): string {
+export function productBody(p: ProductRow, customScenes: Map<string, CustomSceneText> = new Map()): string {
     const facts = [
         p.duration ? `<li>日程：${esc(p.duration)}</li>` : '',
         yenFrom(p.price) ? `<li>旅行代金：${yenFrom(p.price)}</li>` : '',
@@ -209,7 +247,7 @@ export function productBody(p: ProductRow): string {
         `<h1>${esc(p.name)}</h1>`,
         p.description?.trim() ? `<p>${text(p.description)}</p>` : '',
         facts ? `<ul>${facts}</ul>` : '',
-        sceneItinerary(p.detail_blocks, p.itinerary_blocks) || designItinerary(p.detail_blocks) || itinerary(p.itinerary_blocks),
+        sceneItinerary(p.detail_blocks, p.itinerary_blocks, customScenes) || designItinerary(p.detail_blocks) || itinerary(p.itinerary_blocks, customScenes),
         list('料金に含まれるもの', strings(p.included)),
         list('料金に含まれないもの', strings(p.excluded)),
         faqs.length ? `<h2>よくある質問</h2><dl>${faqs.map((f) => `<dt>${text(f.q)}</dt><dd>${text(f.a)}</dd>`).join('')}</dl>` : '',

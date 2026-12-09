@@ -6,7 +6,9 @@ import { SEED } from '../../../design-system';
 import DesignBlockView from '../designTemplates/DesignBlockView';
 import { sceneDaysFromItinerary } from '../designTemplates/scenes';
 import { DesignItinerary } from '../designTemplates/DesignItinerary';
-import { SceneItinerary, allDaysHaveScenes } from '../designTemplates/SceneItinerary';
+import type { SceneDay } from '../designTemplates/scenes/types';
+import { DayScreen } from './DayScreens';
+import { TourItinerary } from './TourItinerary';
 import { priceRowsFromOptions } from '../designTemplates/pricing';
 import { designHasOwnItinerary, designShowsItinerary, detailFlags, tourImageAlt } from './productDetailData';
 
@@ -19,42 +21,8 @@ const hideBroken = (e: { currentTarget: HTMLImageElement }) => {
     e.currentTarget.style.visibility = 'hidden';
 };
 
-/** A titled photo group: swipeable on mobile, a grid on PC. `bleed` = the parent runs edge to edge (mobile). */
-export function SlideGroup({ slide, productName, compact, bleed = false }: { slide: DetailSlide; productName: string; compact: boolean; bleed?: boolean }) {
-    const images = (slide.images ?? []).filter(Boolean);
-    if (images.length === 0) return null;
-    const alt = (i: number) => `${slide.title || productName} ${i + 1}｜モンゴル旅行・モンゴルツアー`;
-    const counter = (i: number) => (
-        <span style={{ position: 'absolute', right: 10, bottom: 10, height: 24, padding: '0 10px', borderRadius: 999, background: 'rgba(10,31,46,0.7)', display: 'flex', alignItems: 'center', fontSize: 10, fontWeight: 700, color: '#FFFFFF' }}>
-            {i + 1} / {images.length}
-        </span>
-    );
-    return (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 12, padding: bleed ? '0 16px' : 0, minWidth: 0 }}>
-            {slide.title && <h3 style={{ margin: 0, fontSize: compact ? 16 : 18, fontWeight: 700, lineHeight: 1.4 }}>{slide.title}</h3>}
-            {compact ? (
-                <div data-noscroll="" style={{ display: 'flex', gap: 10, overflowX: 'auto', scrollSnapType: 'x mandatory', scrollbarWidth: 'none', ...(bleed ? { margin: '0 -16px', padding: '0 16px', scrollPadding: '0 16px' } : null) }}>
-                    {images.map((img, i) => (
-                        <div key={i} style={{ position: 'relative', flex: images.length === 1 ? '0 0 100%' : '0 0 85%', scrollSnapAlign: 'start' }}>
-                            <ResponsiveProductImage src={img} alt={alt(i)} loading="lazy" decoding="async" onError={hideBroken} style={{ width: '100%', height: 'auto', display: 'block', borderRadius: 8 }} />
-                            {images.length > 1 && counter(i)}
-                        </div>
-                    ))}
-                </div>
-            ) : (
-                <div style={{ display: 'grid', gridTemplateColumns: images.length === 1 ? 'minmax(0,1fr)' : 'repeat(2,minmax(0,1fr))', gap: 12 }}>
-                    {images.map((img, i) => (
-                        <div key={i} style={{ position: 'relative', aspectRatio: images.length === 1 ? '16/9' : '3/4', borderRadius: 8, overflow: 'hidden', background: SEED.color.gray100 }}>
-                            <ResponsiveProductImage src={img} alt={alt(i)} loading="lazy" decoding="async" onError={hideBroken} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
-                            {images.length > 2 && counter(i)}
-                        </div>
-                    ))}
-                </div>
-            )}
-            {slide.description && <p style={{ margin: 0, fontSize: compact ? 13 : 14, lineHeight: 1.8, color: SEED.color.gray700, whiteSpace: 'pre-wrap' }}>{slide.description}</p>}
-        </div>
-    );
-}
+export { SlideGroup } from './SlideGroup';
+import { SlideGroup } from './SlideGroup';
 
 /**
  * 詳細情報: the admin-authored detail content (long images, slides, dividers, design templates).
@@ -70,6 +38,8 @@ export function DetailBlocks({ product, compact = false }: { product: TourProduc
     const priceRows = priceRowsFromOptions(product.pricingOptions);
     // 일정 탭에서 장면을 고른 일차들 — 장면 템플릿이 일차 화면으로 그린다
     const sceneDays = sceneDaysFromItinerary(product.itineraryBlocks);
+    // 시안 안의 일차 중 직접 만든 장면 · 장면 없는 일차는 React(DayScreens)로 — 사진 · 설명이 빠지지 않게
+    const renderDay = (d: SceneDay, v: 'pc' | 'mobile') => <DayScreen day={d} productName={product.name} variant={v} />;
     // The first template that draws the itinerary carries the 日程 tab's anchor.
     const planAnchor = blocks.findIndex((b) => b.type === 'design'
         && (designShowsItinerary(b.content as DesignBlockContent) || designHasOwnItinerary(b.content as DesignBlockContent)));
@@ -100,13 +70,15 @@ export function DetailBlocks({ product, compact = false }: { product: TourProduc
                                     planAnchorId={own && i === planAnchor ? 'td-plan' : undefined}
                                     itinerarySlot={hasItinerary && !own ? (
                                         <div id={i === planAnchor ? 'td-plan' : undefined} style={{ scrollMarginTop: 140 }}>
-                                            {allDaysHaveScenes(sceneDays)
-                                                ? <SceneItinerary days={sceneDays} variant={variant} />
+                                            {/* 장면을 고른 일차가 하나라도 있으면 새 일차 화면(장면 없는 일차도 모두 펼침), 하나도 없으면 예전 일정표 */}
+                                            {sceneDays
+                                                ? <TourItinerary product={product} compact={compact} bleed={false} />
                                                 : <DesignItinerary product={product} variant={variant} />}
                                         </div>
                                     ) : undefined}
                                     valueOverrides={priceRows ? { price_rows: priceRows } : undefined}
                                     days={sceneDays}
+                                    renderDay={renderDay}
                                 />
                             </div>
                         );

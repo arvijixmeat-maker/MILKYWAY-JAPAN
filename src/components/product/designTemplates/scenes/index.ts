@@ -1,12 +1,26 @@
 import type { DayInfoContent, DetailContentBlock, TimelineContent } from '../../../../types/product';
 import { SCENE_BOARDS, SCENE_LIST } from '../boards/sceneIndex';
 import type { SceneBoard, SceneDay, SceneMeta } from './types';
+import { customSceneMeta, customScenes, getCustomScene } from './custom';
 
 export type { SceneBoard, SceneDay, SceneMeta } from './types';
 export { SCENE_LIST };
+export { getCustomScene, isCustomSceneId, loadCustomScenes, useCustomScenes, type CustomScene } from './custom';
 
 const byId = new Map(SCENE_LIST.map((s) => [s.id, s]));
-export const getScene = (id: string | undefined) => (id ? byId.get(id) : undefined);
+/**
+ * 장면 정보 — 시안 장면, 없으면 관리자가 직접 만든 장면(custom.ts — 받아 둔 뒤에만 보임).
+ * 직접 만든 장면을 쓰는 화면은 useCustomScenes() 로 받은 뒤 다시 그린다.
+ */
+export const getScene = (id: string | undefined): SceneMeta | undefined => {
+    if (!id) return undefined;
+    const hit = byId.get(id);
+    if (hit) return hit;
+    const c = getCustomScene(id);
+    return c ? customSceneMeta(c) : undefined;
+};
+/** 일정 탭에서 고를 수 있는 장면 전체 — 시안 장면 + 켜 둔 직접 만든 장면 */
+export const allScenes = (): SceneMeta[] => [...SCENE_LIST, ...customScenes().filter((c) => c.active).map(customSceneMeta)];
 
 type Variant = 'pc' | 'mobile';
 const cache = new Map<string, Map<string, SceneBoard>>();
@@ -75,13 +89,19 @@ export function sceneDaysFromItinerary(blocks: DetailContentBlock[] | undefined)
     const days: SceneDay[] = [];
     let info: DayInfoContent | null = null;
     let lines: string[] = [];
-    const flush = () => { if (info) days.push(sceneDayOf(info, lines, days.length + 1)); lines = []; };
+    let events: DetailContentBlock[] = [];
+    const flush = () => {
+        if (info) days.push({ ...sceneDayOf(info, lines, days.length + 1), info, events });
+        lines = [];
+        events = [];
+    };
     for (const b of list) {
         if (b.type === 'dayInfo') {
             flush();
             info = (b.content ?? {}) as DayInfoContent;
-        } else if (b.type === 'timeline' && info) {
-            lines.push(str((b.content as TimelineContent)?.title));
+        } else if (info) {
+            events.push(b);
+            if (b.type === 'timeline') lines.push(str((b.content as TimelineContent)?.title));
         }
     }
     flush();

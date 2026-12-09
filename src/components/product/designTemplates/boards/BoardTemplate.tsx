@@ -1,7 +1,8 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentType } from 'react';
+import { Fragment, memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentType } from 'react';
 import type { DesignSectionDef, DesignTemplateField, DesignTemplateProps } from '../types';
 import { productImageSet, productImageUrl } from '../../../../utils/productImage';
-import { cachedSceneBoards, getScene, loadSceneBoards, sceneDayFromDefaults, type SceneDay } from '../scenes';
+import { cachedSceneBoards, getScene, isCustomSceneId, loadSceneBoards, sceneDayFromDefaults, useCustomScenes, type SceneDay } from '../scenes';
+import { CUSTOM_SCENE_DESIGN } from '../scenes/custom';
 import { routeHtml, type RouteOptions } from './routeSection';
 
 /**
@@ -82,6 +83,21 @@ const BASE_CSS = `
 .wt .wt-hint{padding:0 4px;border-radius:4px;background:var(--seed-scale-color-carrot-50);color:var(--seed-scale-color-carrot-700)}
 `;
 
+/** 그리는 조각 — 보드 HTML, 또는 React 로 그리는 일차 */
+type Part = { html: string } | { day: SceneDay };
+/** HTML 조각인가 (in 연산자에 따옴표 키를 쓰면 아이콘 검사가 아이콘 이름으로 오인해서 함수로) */
+const isHtml = (p: Part): p is { html: string } => typeof (p as { html?: unknown }).html === 'string';
+
+/**
+ * 보드 HTML 조각. display: contents 라 예전(한 덩어리 innerHTML)과 같은 배치.
+ * React 19 는 dangerouslySetInnerHTML 객체가 새것이면(글이 같아도) innerHTML 을 다시 넣어 사진을 모두 새로 그린다
+ * — 글이 바뀔 때만 새 객체를 만든다(다시 그리면 사진이 깜빡이고 고른 sizes 가 지워짐).
+ */
+const HtmlPart = memo(function HtmlPart({ html }: { html: string }) {
+    const inner = useMemo(() => ({ __html: html }), [html]);
+    return <div style={{ display: 'contents' }} dangerouslySetInnerHTML={inner} />;
+});
+
 const DOT_ON = 'var(--seed-semantic-color-primary)';
 const DOT_OFF = 'var(--seed-scale-color-gray-300)';
 
@@ -142,14 +158,16 @@ function makeBoards({ load, sectionDefs, fields, itinerarySection, defaultScenes
     const cache: Partial<Record<Variant, Board[]>> = scenesOnly ? { pc: [], mobile: [] } : {};
     const label = new Map(fields.map((f) => [f.key, f.label]));
 
-    return function Boards({ variant, v, editing, instances, planAnchorId, days }: DesignTemplateProps & { variant: Variant }) {
+    return function Boards({ variant, v, editing, instances, planAnchorId, days, renderDay }: DesignTemplateProps & { variant: Variant }) {
         const [boards, setBoards] = useState<Board[] | undefined>(cache[variant]);
         const [, setScenesLoaded] = useState(0);
+        // 직접 만든 장면(cs-…)을 쓰는 일차가 있으면 그 목록을 받은 뒤 다시 그린다
+        useCustomScenes(!!days?.some((d) => isCustomSceneId(d.sceneId)));
 
         /* 일차 장면: 일정 탭에서 고른 일차들, 없으면 시안 기본 순서 */
         const sceneDays: SceneDay[] | null = !defaultScenes ? null : days && days.length ? days
             : defaultScenes.flatMap((id, i) => { const m = getScene(id); return m ? [sceneDayFromDefaults(m, i + 1)] : []; });
-        const designs = [...new Set((sceneDays ?? []).flatMap((d) => { const m = getScene(d.sceneId); return m ? [m.design] : []; }))];
+        const designs = [...new Set((sceneDays ?? []).flatMap((d) => { const m = getScene(d.sceneId); return m && m.design !== CUSTOM_SCENE_DESIGN ? [m.design] : []; }))];
         const designKey = designs.join(',');
         useEffect(() => {
             let alive = true;
@@ -172,31 +190,45 @@ function makeBoards({ load, sectionDefs, fields, itinerarySection, defaultScenes
 
         const shown = new Set((instances ?? sectionDefs.map((s) => ({ id: s.id, def: s.id }))).map((i) => i.def));
         const visible = (boards ?? []).filter((b) => (b.section ? shown.has(b.section) : (b.covers ?? []).some((c) => shown.has(c))));
-        const daysHtml = () => {
+        /**
+         * 일차들 — 시안 장면은 보드 HTML, 직접 만든 장면 · 장면 없는 일차는 React(renderDay — 상세 화면이 넘겨 줌).
+         * renderDay 가 없으면(관리자 템플릿 미리보기 등) 예전처럼 기본 일차 HTML.
+         */
+        const dayParts = (): Part[] => {
             const css = new Set<string>();
-            const body = (sceneDays ?? []).map((d) => {
+            const parts: Part[] = (sceneDays ?? []).map((d): Part => {
                 const meta = getScene(d.sceneId);
+                if (renderDay && (!meta || meta.design === CUSTOM_SCENE_DESIGN)) {
+                    // 직접 만든 장면 목록을 아직 받는 중이면 자리만
+                    if (isCustomSceneId(d.sceneId) && !meta) return { html: `<div style="min-height:${variant === 'pc' ? 900 : 700}px"></div>` };
+                    return { day: d };
+                }
                 const sb = meta ? cachedSceneBoards(meta.design, variant)?.get(meta.id) : undefined;
                 // 장면 사진: 이 템플릿의 입력칸 값, 없으면(다른 시안의 장면) 장면의 시안 사진
                 const dv = (k: string) => (k.startsWith('__') ? (d.values[k.slice(2)] ?? '') : v(k) || sb?.photos?.[k] || '');
-                if (meta && !sb && !cachedSceneBoards(meta.design, variant)) return `<div style="min-height:${variant === 'pc' ? 900 : 700}px"></div>`;
-                if (sb) { css.add(sb.css); return fill(sb.html, dv, !!editing, label); }
-                return fill(genericDay(variant), dv, !!editing, label);
-            }).join('');
-            return [...css].map((c) => `<style>${c}</style>`).join('') + body;
+                if (meta && meta.design !== CUSTOM_SCENE_DESIGN && !sb && !cachedSceneBoards(meta.design, variant)) return { html: `<div style="min-height:${variant === 'pc' ? 900 : 700}px"></div>` };
+                if (sb) { css.add(sb.css); return { html: fill(sb.html, dv, !!editing, label) }; }
+                return { html: fill(genericDay(variant), dv, !!editing, label) };
+            });
+            return [{ html: [...css].map((c) => `<style>${c}</style>`).join('') }, ...parts];
         };
-        const html = scenesOnly ? daysHtml() : visible.map((b) => {
+        const raw: Part[] = scenesOnly ? dayParts() : visible.flatMap((b): Part[] => {
             const starts = !!itinerarySection && (b.section === itinerarySection || (!b.section && b.covers?.[0] === itinerarySection));
             const anchor = planAnchorId && starts ? `<div id="${esc(planAnchorId)}"></div>` : '';
             if (route && sceneDays && (b.section ?? b.covers?.[0]) === route.section) {
-                return `${anchor}${fill(routeHtml(variant, sceneDays, route.photoKey), v, !!editing, label)}`;
+                return [{ html: `${anchor}${fill(routeHtml(variant, sceneDays, route.photoKey), v, !!editing, label)}` }];
             }
-            return `${anchor}<style>${b.css}</style>${fill(b.html, v, !!editing, label)}${starts && sceneDays ? daysHtml() : ''}`;
-        }).join('');
-
-        // React 19 는 dangerouslySetInnerHTML 객체가 새것이면(글이 같아도) innerHTML 을 다시 넣어 사진을 모두 새로 그린다
-        // — 글이 바뀔 때만 새 객체를 만든다(다시 그리면 사진이 깜빡이고 아래에서 고른 sizes 가 지워짐)
-        const inner = useMemo(() => ({ __html: html }), [html]);
+            return [{ html: `${anchor}<style>${b.css}</style>${fill(b.html, v, !!editing, label)}` }, ...(starts && sceneDays ? dayParts() : [])];
+        });
+        // 이어진 HTML 조각은 하나로 — React 일차 사이사이만 나뉜다
+        const parts: Part[] = [];
+        for (const p of raw) {
+            const last = parts[parts.length - 1];
+            if (isHtml(p) && last && isHtml(last)) last.html += p.html;
+            else parts.push(isHtml(p) ? { html: p.html } : p);
+        }
+        /** 그린 내용이 바뀌었는지 — 사진 크기 · 숙소 팝업 · 슬라이더 효과가 이것으로 다시 돈다 */
+        const html = parts.map((p) => (isHtml(p) ? p.html : `<!--day ${p.day.day} ${p.day.sceneId ?? ''} ${JSON.stringify(p.day.values)}-->`)).join('');
 
         // 관리자 미리보기: 입력할 때마다 HTML 이 새로 그려지므로, 열어 둔 숙소 팝업을 다시 연다
         useEffect(() => {
@@ -295,7 +327,12 @@ function makeBoards({ load, sectionDefs, fields, itinerarySection, defaultScenes
             <>
                 <style>{BASE_CSS}</style>
                 {/* data-df-scope="" — 관리자 미리보기의 선택 표시 · 스크롤이 이 안의 data-df 를 찾는다 */}
-                <div ref={ref} className="wt" data-df-scope="" dangerouslySetInnerHTML={inner} />
+                <div ref={ref} className="wt" data-df-scope="">
+                    {parts.map((p, i) => (isHtml(p)
+                        ? <HtmlPart key={`h${i}`} html={p.html} />
+                        // React 일차(DayScreen)는 시안 캔버스 폭(PC 860 · 휴대폰 430)에 맞춰 스스로 그린다 — 캔버스와 같이 줄어든다
+                        : <Fragment key={`d${p.day.day}`}>{renderDay?.(p.day, variant)}</Fragment>))}
+                </div>
             </>
         );
     };
