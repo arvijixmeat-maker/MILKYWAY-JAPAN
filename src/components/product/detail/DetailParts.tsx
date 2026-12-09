@@ -3,14 +3,16 @@ import type { DesignBlockContent, DetailContentBlock, DetailSlide, DividerConten
 import { ImageLightbox } from '../../common/ImageLightbox';
 import { ResponsiveProductImage } from '../../common/ResponsiveProductImage';
 import { SEED } from '../../../design-system';
-import DesignBlockView from '../designTemplates/DesignBlockView';
+import DesignBlockView, { ScaledDesign } from '../designTemplates/DesignBlockView';
+import { RouteStack } from '../designTemplates/routes/RouteCanvas';
+import { routeIdsOf } from '../designTemplates/routes/routeBlocks';
 import { sceneDaysFromItinerary } from '../designTemplates/scenes';
 import { DesignItinerary } from '../designTemplates/DesignItinerary';
 import type { SceneDay } from '../designTemplates/scenes/types';
 import { DayScreen } from './DayScreens';
 import { TourItinerary } from './TourItinerary';
 import { priceRowsFromOptions } from '../designTemplates/pricing';
-import { designHasOwnItinerary, designShowsItinerary, detailFlags, tourImageAlt } from './productDetailData';
+import { designHasOwnItinerary, designShowsItinerary, designTakesRoute, detailFlags, tourImageAlt } from './productDetailData';
 
 /**
  * Admin-authored tour content (detail blocks, photo groups) and the all-photos overlay, shared by
@@ -43,12 +45,22 @@ export function DetailBlocks({ product, compact = false }: { product: TourProduc
     // The first template that draws the itinerary carries the 日程 tab's anchor.
     const planAnchor = blocks.findIndex((b) => b.type === 'design'
         && (designShowsItinerary(b.content as DesignBlockContent) || designHasOwnItinerary(b.content as DesignBlockContent)));
+    // 지역 루트 블록(상품 「상세 정보」 탭에서 고른 것, 순서대로). 시안에 루트 섹션이 있으면(milky3 「03 루트」) 그 자리에, 없으면 블록 위치에 따로
+    const routeIds = routeIdsOf(blocks);
+    const routeHost = routeIds.length ? blocks.findIndex((b) => b.type === 'design' && designTakesRoute(b.content as DesignBlockContent)) : -1;
+    const renderRoute = (v: 'pc' | 'mobile') => <RouteStack ids={routeIds} variant={v} />;
+    const standaloneRoutes = routeIds.length > 0 && routeHost < 0 ? (
+        <ScaledDesign canvasWidth={compact ? 430 : 860}>
+            <RouteStack ids={routeIds} variant={compact ? 'mobile' : 'pc'} />
+        </ScaledDesign>
+    ) : null;
 
-    if (blocks.length > 0) {
+    if (blocks.some((b) => b.type !== 'route')) {
         return (
             <div style={wrap}>
                 {blocks.map((b, i) => {
                     const key = b.id || i;
+                    if (b.type === 'route') return standaloneRoutes ? <div key={key}>{standaloneRoutes}</div> : null;
                     if (b.type === 'image') {
                         const url = typeof b.content === 'string' ? b.content : '';
                         if (!url) return null;
@@ -79,6 +91,7 @@ export function DetailBlocks({ product, compact = false }: { product: TourProduc
                                     valueOverrides={priceRows ? { price_rows: priceRows } : undefined}
                                     days={sceneDays}
                                     renderDay={renderDay}
+                                    renderRoute={i === routeHost ? renderRoute : undefined}
                                 />
                             </div>
                         );
@@ -91,6 +104,7 @@ export function DetailBlocks({ product, compact = false }: { product: TourProduc
 
     return (
         <div style={wrap}>
+            {standaloneRoutes}
             {(product.detailImages ?? []).map((img, i) => (
                 <ResponsiveProductImage key={i} src={img} alt={`${product.name} 詳細${i + 1}｜モンゴル旅行・モンゴルツアー`} loading="lazy" decoding="async" onError={hideBroken} style={imageStyle} />
             ))}

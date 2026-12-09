@@ -27,6 +27,7 @@ import { groupItinerary } from '../components/product/detail/productDetailData';
 import { getScene, useCustomScenes, type SceneMeta } from '../components/product/designTemplates/scenes';
 import { cleanNotices } from '../components/tour-detail-seed/tourDetailContent';
 import { DesignPagePicker, type DesignPick } from '../components/admin/DesignPagePicker';
+import { RoutePicker } from '../components/admin/RoutePicker';
 
 
 
@@ -869,6 +870,8 @@ export const ProductModal: React.FC<ProductModalProps> = ({ product, categories,
     };
 
     const moveDetailBlock = (fromIndex: number, toIndex: number) => {
+        // 지역 루트 블록은 목록에 안 보이므로 건너뛴다(위의 「지역 루트」 카드가 관리)
+        if (formData.detailBlocks?.[toIndex]?.type === 'route') toIndex += toIndex < fromIndex ? -1 : 1;
         if (toIndex < 0 || toIndex >= (formData.detailBlocks?.length || 0)) return;
         const blocks = [...(formData.detailBlocks || [])];
         const [moved] = blocks.splice(fromIndex, 1);
@@ -2020,6 +2023,8 @@ export const ProductModal: React.FC<ProductModalProps> = ({ product, categories,
                                     last={designPick}
                                     onLast={setDesignPick}
                                 />
+                                {/* 지역 루트 — 「일차 장면 관리」 › 지역 루트에서 만든 것을 고름(여러 개) */}
+                                <RoutePicker blocks={formData.detailBlocks || []} onChange={(detailBlocks) => setFormData((prev) => ({ ...prev, detailBlocks }))} />
                                 {/* Tags */}
                                 <div className="field" style={{ marginBottom: 0 }}>
                                     <label>태그</label>
@@ -2166,7 +2171,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({ product, categories,
                                         </div>
 
                                         <div className="stack" style={{ gap: 12 }}>
-                                            {(formData.detailBlocks || []).map((block, index) => (
+                                            {(formData.detailBlocks || []).map((block, index) => block.type === 'route' ? null : (
                                                 // 디자인 블록은 분할 편집기(미리보기+폼)라 860px 스택을 벗어나
                                                 // 데스크톱 콘텐츠 폭 전체를 쓴다
                                                 <div key={block.id} className="edit-row" style={block.type === 'design' ? { width: 'min(1380px, calc(100vw - var(--side-w) - 128px))' } : undefined}>
