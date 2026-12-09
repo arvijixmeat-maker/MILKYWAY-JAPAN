@@ -13,6 +13,7 @@ import type { RawReview } from '../reviews-desktop/reviewsData';
 import { loadTripSources } from '../trip-doc/tripDocSources';
 import type { HomeProduct } from '../home-desktop/homeDesktopData';
 import { resolveNotices, type StayKey } from './tourDetailContent';
+import { useCommonNotices } from './commonContent';
 
 /** A small card of the 似ているツアー / 最近見たツアー rows. */
 export interface RowTour {
@@ -167,6 +168,7 @@ export function useTourDetailView(product: TourProduct, reviews: RawReview[], pr
     const same = useRelatedTours(product.id, product.category, 8);
     const others = useRelatedTours(product.id, '', 8);
     const recent = useRecentlyViewedTours(product.id);
+    const commonNotices = useCommonNotices().notices;
     const toRow = (p: (typeof same)[number]): RowTour => ({ id: p.id, name: p.name, img: firstImage(p), price: p.price, packageType: p.packageType, sub: p.duration, product: p });
 
     return {
@@ -182,7 +184,7 @@ export function useTourDetailView(product: TourProduct, reviews: RawReview[], pr
         summary: useMemo(() => summariseReviews(reviews), [reviews]),
         gallery: useMemo(() => tourGallery(product), [product]),
         faq: useTourFaqItems(product),
-        notices: useMemo(() => resolveNotices(product.notices), [product.notices]),
+        notices: useMemo(() => resolveNotices(product.notices, commonNotices), [product.notices, commonNotices]),
         facts: seedFacts(product, pricing.minPeople),
         fav: wishlist.has(product.id),
         toggleFav: () => wishlist.toggle(product),

@@ -79,8 +79,8 @@ export function cleanNotices(n: TourNotices | null | undefined): TourNotices | n
     return { sections, ...(closing ? { closing } : {}) };
 }
 
-/** The tour's own 注意事項, or the defaults when it has none. */
-export const resolveNotices = (n: TourNotices | null | undefined): TourNotices => cleanNotices(n) ?? DEFAULT_NOTICES;
+/** The tour's own 注意事項, or the common ones (admin-edited, commonContent.ts), or the built-in defaults. */
+export const resolveNotices = (n: TourNotices | null | undefined, common?: TourNotices | null): TourNotices => cleanNotices(n) ?? common ?? DEFAULT_NOTICES;
 
 /** A long bullet list shows this many lines before 「すべて見る」. */
 export const NOTICE_LINES_SHOWN = 4;

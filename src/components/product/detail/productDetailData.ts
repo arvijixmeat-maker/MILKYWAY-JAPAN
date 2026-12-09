@@ -8,6 +8,7 @@ import { mapReview, parseJsonArray, type DesktopReview, type RawReview } from '.
 import { getDesignTemplate } from '../designTemplates/registry';
 import { visibleInstances } from '../designTemplates/sections';
 import { routeIdsOf } from '../designTemplates/routes/routeBlocks';
+import { useCommonFaqs } from '../../tour-detail-seed/commonContent';
 
 /**
  * Data helpers shared by the redesigned tour detail (PC + mobile).
@@ -328,34 +329,11 @@ export function summariseReviews(raw: RawReview[]): ReviewSummary {
 
 // ───────────────────────── FAQ ─────────────────────────
 
-/** Shown only when neither the tour nor /admin/tour-faqs has any question. */
-const DEFAULT_PRODUCT_FAQS: ProductFAQ[] = [
-    { q: '出発前に何を準備したらいいですか？', a: '国際線航空券・パスポート (有効期限6ヶ月以上)・モンゴルビザが必要です。ビザ申請は弊社でもサポートいたします。気温差が大きいため、季節を問わず羽織りものは必須です。' },
-    { q: 'キャンセル規定を教えてください。', a: '予約金はホテルおよび宿泊施設の前払金として使用するため、日程キャンセルの場合は返金不可となります。キャンセルや日程変更をご希望の場合は、お早めにLINEまたはメールでご連絡ください。' },
-    { q: 'ゲル宿泊は寝具がありますか？', a: '全てのゲルキャンプにベッド・マットレス・毛布・タオルを完備しています。冬季には電気毛布もご用意します。' },
-    { q: '1人旅でも参加できますか？', a: 'もちろん可能です。一人参加追加料金 ¥18,000 を頂戴しております (個室追加料金分)。同行者募集の掲示板もご利用ください。' },
-    { q: '食事のアレルギー対応はありますか？', a: '事前にお知らせいただければ、食物アレルギーや宗教上の食事制限に個別対応いたします。ベジタリアン・ヴィーガン対応も可能です。' },
-    { q: '現地での通信手段は？', a: 'ウランバートル市内は4G完備。ゴビ・テレルジでは電波が弱い場所もあります。ガイドが衛星電話を所持しているため緊急連絡は可能です。' },
-];
-
-/** FAQ precedence: the tour's own questions → site-wide tour FAQ (/admin/tour-faqs) → built-in defaults. */
+/** FAQ precedence: the tour's own questions → site-wide tour FAQ (/admin/tour-faqs) → built-in defaults (commonContent.ts). */
 export function useTourFaqItems(product: TourProduct): ProductFAQ[] {
-    const { data: common = [] } = useQuery({
-        queryKey: ['tourFaqs'],
-        staleTime: 1000 * 60 * 5,
-        queryFn: async () => {
-            try {
-                const rows = await api.tourFaqs.list();
-                return Array.isArray(rows) ? rows.map((r): ProductFAQ => ({ q: r.question, a: r.answer })) : [];
-            } catch (e) {
-                console.error('tour-faqs fetch failed:', e);
-                return [] as ProductFAQ[];
-            }
-        },
-    });
+    const { items: common } = useCommonFaqs();
     const own = parseJsonArray<ProductFAQ>(product.faqs).filter((f) => f && f.q);
-    if (own.length > 0) return own;
-    return common.length > 0 ? common : DEFAULT_PRODUCT_FAQS;
+    return own.length > 0 ? own : common;
 }
 
 // ───────────────────────── related / recently viewed ─────────────────────────
