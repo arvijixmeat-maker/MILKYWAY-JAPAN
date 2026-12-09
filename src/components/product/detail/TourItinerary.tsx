@@ -15,12 +15,13 @@ import { groupItinerary, type ItineraryDay } from './productDetailData';
  */
 type Segment = { kind: 'sceneDays'; days: SceneDay[] } | { kind: 'plainDay'; day: ItineraryDay; no: number };
 
-export function TourItinerary({ product, compact = false }: { product: TourProduct; compact?: boolean }) {
+/** dayNoOffset = 관리자 미리보기(일차 하나만 그릴 때 그 일차 번호 - 1) */
+export function TourItinerary({ product, compact = false, dayNoOffset = 0 }: { product: TourProduct; compact?: boolean; dayNoOffset?: number }) {
     const grouped = useMemo(() => groupItinerary(product), [product]);
     const segments = useMemo(() => {
         const out: Segment[] = [];
         grouped.days.forEach((day, i) => {
-            const no = i + 1;
+            const no = i + 1 + dayNoOffset;
             if (!getScene(day.info.sceneId)) { out.push({ kind: 'plainDay', day, no }); return; }
             const lines = day.events.filter((b) => b.type === 'timeline').map((b) => (b.content as TimelineContent)?.title ?? '');
             const sd = sceneDayOf(day.info, lines, no);
@@ -29,7 +30,7 @@ export function TourItinerary({ product, compact = false }: { product: TourProdu
             else out.push({ kind: 'sceneDays', days: [sd] });
         });
         return out;
-    }, [grouped]);
+    }, [grouped, dayNoOffset]);
     const [lightbox, setLightbox] = useState<{ images: string[]; startIndex: number } | null>(null);
     const openImages: OpenImages = (images, startIndex) => setLightbox({ images, startIndex });
 
