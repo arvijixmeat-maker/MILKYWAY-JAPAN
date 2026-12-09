@@ -38,6 +38,32 @@ export function sceneDayFromDefaults(scene: SceneMeta, day: number): SceneDay {
 
 const str = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
 
+/** 일정 탭의 일차 하나(일차 정보 + 일정 항목 제목) → 장면 입력칸 값. 장면 안의 칸은 이 값으로만 채운다 */
+export function sceneDayOf(d: DayInfoContent, lines: string[], day: number): SceneDay {
+    const meal = (v: string | undefined) => str(v) || '-';
+    return {
+        day,
+        sceneId: str(d.sceneId) || undefined,
+        values: {
+            day: String(day),
+            // 장면 일차의 제목이 비면 장면 지역명
+            title: str(d.title) || (str(d.sceneId) ? getScene(str(d.sceneId))?.region ?? '' : ''),
+            desc: str(d.description),
+            move: str(d.moveTime),
+            breakfast: meal(d.meals?.breakfast),
+            lunch: meal(d.meals?.lunch),
+            dinner: meal(d.meals?.dinner),
+            stay: str(d.accommodation),
+            stay_title: str(d.accommodationSubtitle) || str(d.accommodation),
+            stay_desc: str(d.accommodationDescription),
+            room: '',
+            stay_note: (d.accommodationAmenities ?? []).map(str).filter(Boolean).join('・'),
+            stay_img: str(d.accommodationImages?.[0]),
+            lines: lines.map(str).filter(Boolean).join('\n'),
+        },
+    };
+}
+
 /**
  * 상품 일정 탭(itineraryBlocks)을 일차 목록으로. 장면을 고른 일차가 하나도 없으면 null —
  * 그때 템플릿은 시안의 기본 일차를 그대로 그린다.
@@ -47,37 +73,15 @@ export function sceneDaysFromItinerary(blocks: DetailContentBlock[] | undefined)
     const list = blocks ?? [];
     if (!list.some((b) => b.type === 'dayInfo' && str((b.content as DayInfoContent)?.sceneId))) return null;
     const days: SceneDay[] = [];
+    let info: DayInfoContent | null = null;
     let lines: string[] = [];
-    let cur: SceneDay | null = null;
-    const flush = () => { if (cur) { cur.values.lines = lines.join('\n'); days.push(cur); } lines = []; };
+    const flush = () => { if (info) days.push(sceneDayOf(info, lines, days.length + 1)); lines = []; };
     for (const b of list) {
         if (b.type === 'dayInfo') {
             flush();
-            const d = (b.content ?? {}) as DayInfoContent;
-            const meal = (v: string | undefined) => str(v) || '-';
-            cur = {
-                day: days.length + 1,
-                sceneId: str(d.sceneId) || undefined,
-                values: {
-                    day: String(days.length + 1),
-                    // 장면 일차의 제목이 비면 장면 지역명
-                    title: str(d.title) || (str(d.sceneId) ? getScene(str(d.sceneId))?.region ?? '' : ''),
-                    desc: str(d.description),
-                    move: str(d.moveTime),
-                    breakfast: meal(d.meals?.breakfast),
-                    lunch: meal(d.meals?.lunch),
-                    dinner: meal(d.meals?.dinner),
-                    stay: str(d.accommodation),
-                    stay_title: str(d.accommodationSubtitle) || str(d.accommodation),
-                    stay_desc: str(d.accommodationDescription),
-                    room: '',
-                    stay_note: (d.accommodationAmenities ?? []).map(str).filter(Boolean).join('・'),
-                    stay_img: str(d.accommodationImages?.[0]),
-                },
-            };
-        } else if (b.type === 'timeline' && cur) {
-            const t = str((b.content as TimelineContent)?.title);
-            if (t) lines.push(t);
+            info = (b.content ?? {}) as DayInfoContent;
+        } else if (b.type === 'timeline' && info) {
+            lines.push(str((b.content as TimelineContent)?.title));
         }
     }
     flush();

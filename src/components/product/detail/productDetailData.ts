@@ -50,7 +50,7 @@ export function isMeaningfulItineraryBlock(b: ItineraryBlock): boolean {
     if (b.type === 'image' || b.type === 'slide' || b.type === 'divider') return true;
     if (b.type === 'dayInfo') {
         const c = (b.content ?? {}) as Partial<DayInfoContent>;
-        return Boolean(c.title?.trim() || c.description?.trim() || c.accommodation?.trim() || c.meals?.breakfast || c.meals?.lunch || c.meals?.dinner);
+        return Boolean(c.title?.trim() || c.description?.trim() || c.accommodation?.trim() || c.meals?.breakfast || c.meals?.lunch || c.meals?.dinner || c.sceneId?.trim());
     }
     if (b.type === 'timeline') {
         const c = (b.content ?? {}) as Partial<TimelineContent>;

@@ -14,7 +14,7 @@ import { FACT_ICON, groupItinerary, type ItineraryBlock, type ItineraryDay } fro
  * as the redesign's accordion — one row per day, first day open.
  */
 
-type OpenImages = (images: string[], startIndex: number) => void;
+export type OpenImages = (images: string[], startIndex: number) => void;
 
 const D_DOWN = 'M6 9l6 6 6-6';
 const D_BED = 'M3 19V6M3 15h18v4M21 15v-3a3 3 0 00-3-3h-7v6M6.5 12a1.5 1.5 0 100-3 1.5 1.5 0 000 3z';
@@ -156,16 +156,51 @@ function StayTile({ info, onOpen }: { info: DayInfoContent; onOpen: OpenImages }
     );
 }
 
+/** 하루의 본문(요약 · 일정 항목과 사진 · 숙소 · 식사) — 아코디언과 새 일차 화면(장면 없는 일차)이 같이 쓴다 */
+export function DayBody({ day, productName, compact, onOpen }: { day: ItineraryDay; productName: string; compact: boolean; onOpen: OpenImages }) {
+    const c = day.info;
+    const meals: [string, string][] = [];
+    if (c.meals?.breakfast) meals.push(['朝食', c.meals.breakfast]);
+    if (c.meals?.lunch) meals.push(['昼食', c.meals.lunch]);
+    if (c.meals?.dinner) meals.push(['夕食', c.meals.dinner]);
+    return (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+            {c.description?.trim() && <p style={{ margin: 0, fontSize: 14, lineHeight: 1.9, color: SEED.color.gray800, whiteSpace: 'pre-wrap' }}>{c.description}</p>}
+
+            {day.events.length > 0 && (
+                <div style={{ position: 'relative', display: 'flex', flexDirection: 'column', gap: 22 }}>
+                    <span aria-hidden="true" style={{ position: 'absolute', left: 5, top: 10, bottom: 10, width: 2, borderRadius: 2, background: SEED.color.mint50 }} />
+                    {day.events.map((b, i) => (
+                        <TimelineEvent key={b.id || i} block={b} index={i} productName={productName} compact={compact} onOpen={onOpen} />
+                    ))}
+                </div>
+            )}
+
+            {(meals.length > 0 || c.accommodation) && (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                    {c.accommodation && <StayTile info={c} onOpen={onOpen} />}
+                    {meals.length > 0 && (
+                        <div style={tile}>
+                            <span style={tileLabel}><Svg d={D_MEAL} size={16} color={SEED.color.mint700} />食事</span>
+                            <span style={{ display: 'flex', flexWrap: 'wrap', gap: '6px 18px', fontSize: 14, lineHeight: 1.6 }}>
+                                {meals.map(([k, v]) => (
+                                    <span key={k}><strong style={{ color: SEED.color.mint700, marginRight: 6 }}>{k}</strong>{v}</span>
+                                ))}
+                            </span>
+                        </div>
+                    )}
+                </div>
+            )}
+        </div>
+    );
+}
+
 function DayRow({ day, index, open, onToggle, productName, compact, onOpen }: { day: ItineraryDay; index: number; open: boolean; onToggle: () => void; productName: string; compact: boolean; onOpen: OpenImages }) {
     const c = day.info;
     const label = stripDayLabelReading(c.dayLabel) || `${index + 1}日目`;
     const auto = isAutoDayLabel(c.dayLabel);
     const dayTitle = c.title?.trim();
     const sub = [dayTitle && !auto ? label : '', c.dayDate?.trim()].filter(Boolean).join(' ・ ');
-    const meals: [string, string][] = [];
-    if (c.meals?.breakfast) meals.push(['朝食', c.meals.breakfast]);
-    if (c.meals?.lunch) meals.push(['昼食', c.meals.lunch]);
-    if (c.meals?.dinner) meals.push(['夕食', c.meals.dinner]);
     const bodyId = `td-day-${index + 1}`;
     const badge = 48;
 
@@ -191,34 +226,7 @@ function DayRow({ day, index, open, onToggle, productName, compact, onOpen }: { 
 
             {/* Kept in the DOM while closed so the whole itinerary stays readable to crawlers. */}
             <div id={bodyId} hidden={!open} style={{ padding: compact ? '4px 0 24px' : `4px 0 28px ${badge + 14}px` }}>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-                    {c.description?.trim() && <p style={{ margin: 0, fontSize: 14, lineHeight: 1.9, color: SEED.color.gray800, whiteSpace: 'pre-wrap' }}>{c.description}</p>}
-
-                    {day.events.length > 0 && (
-                        <div style={{ position: 'relative', display: 'flex', flexDirection: 'column', gap: 22 }}>
-                            <span aria-hidden="true" style={{ position: 'absolute', left: 5, top: 10, bottom: 10, width: 2, borderRadius: 2, background: SEED.color.mint50 }} />
-                            {day.events.map((b, i) => (
-                                <TimelineEvent key={b.id || i} block={b} index={i} productName={productName} compact={compact} onOpen={onOpen} />
-                            ))}
-                        </div>
-                    )}
-
-                    {(meals.length > 0 || c.accommodation) && (
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                            {c.accommodation && <StayTile info={c} onOpen={onOpen} />}
-                            {meals.length > 0 && (
-                                <div style={tile}>
-                                    <span style={tileLabel}><Svg d={D_MEAL} size={16} color={SEED.color.mint700} />食事</span>
-                                    <span style={{ display: 'flex', flexWrap: 'wrap', gap: '6px 18px', fontSize: 14, lineHeight: 1.6 }}>
-                                        {meals.map(([k, v]) => (
-                                            <span key={k}><strong style={{ color: SEED.color.mint700, marginRight: 6 }}>{k}</strong>{v}</span>
-                                        ))}
-                                    </span>
-                                </div>
-                            )}
-                        </div>
-                    )}
-                </div>
+                <DayBody day={day} productName={productName} compact={compact} onOpen={onOpen} />
             </div>
         </div>
     );
