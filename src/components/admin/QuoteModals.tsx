@@ -260,7 +260,7 @@ export const ConvertSelectionModal: React.FC<{
                             )}
                         </div>
                         <span className={`text-base font-bold ${totalAmount - deposit < 0 ? 'text-[color:var(--mw-error-ink)]' : 'text-[color:var(--mw-green-700)]'}`}>
-                            {typeof totalAmount === 'number' && typeof deposit === 'number' && !isNaN(totalAmount) && !isNaN(deposit) ? (totalAmount - deposit).toLocaleString() : 0}원
+                            ¥{typeof totalAmount === 'number' && typeof deposit === 'number' && !isNaN(totalAmount) && !isNaN(deposit) ? (totalAmount - deposit).toLocaleString() : 0}
                         </span>
                     </div>
                 </div>

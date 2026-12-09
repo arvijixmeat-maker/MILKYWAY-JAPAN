@@ -8,7 +8,7 @@ import { MobileShell } from '../mobile/MobileShell';
 import { useMobileShell } from '../mobile/mobileShellContext';
 import { MPhoto } from '../mobile/mobileUi';
 import { PhotoOverlay } from '../product/detail/DetailParts';
-import { ItineraryAccordion } from '../product/detail/ItineraryAccordion';
+import { TourItinerary } from '../product/detail/TourItinerary';
 import { tourImageAlt, useTourPricing, type TourDetailViewProps, type TourPricing } from '../product/detail/productDetailData';
 import {
     DetailCollapse, FactList, FaqSection, HeartIcon, IncludedAccordion, IntroText, NoticeSection, PayLegend, PeopleStepper, PriceTable, ReviewSection,
@@ -103,7 +103,7 @@ function TourDetailBody({ product, reviews, pricing }: TourDetailViewProps & { p
             {v.flags.hasItinerary && !v.flags.itineraryInDesign && (
                 <section style={pad}>
                     <SectionTitle id="td-plan" title="日程" />
-                    <ItineraryAccordion product={product} compact />
+                    <TourItinerary product={product} compact />
                 </section>
             )}
 

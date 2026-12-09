@@ -98,6 +98,8 @@ interface BoardsOptions {
     defaultScenes?: string[];
     /** 이 섹션 보드를 루트 디자인(routeSection.ts — 지도 · 관광 스팟을 일차 장면에서 자동으로)으로 바꿔 그린다 */
     route?: RouteOptions;
+    /** 시안 보드 없이 일차 장면만 그린다 — 상세페이지 시안이 없는 상품의 「日程」(SceneItinerary.tsx) */
+    scenesOnly?: boolean;
 }
 
 /**
@@ -136,8 +138,8 @@ function genericDay(variant: Variant): string {
 </div>`;
 }
 
-function makeBoards({ load, sectionDefs, fields, itinerarySection, defaultScenes, route }: BoardsOptions) {
-    const cache: Partial<Record<Variant, Board[]>> = {};
+function makeBoards({ load, sectionDefs, fields, itinerarySection, defaultScenes, route, scenesOnly }: BoardsOptions) {
+    const cache: Partial<Record<Variant, Board[]>> = scenesOnly ? { pc: [], mobile: [] } : {};
     const label = new Map(fields.map((f) => [f.key, f.label]));
 
     return function Boards({ variant, v, editing, instances, planAnchorId, days }: DesignTemplateProps & { variant: Variant }) {
@@ -183,7 +185,7 @@ function makeBoards({ load, sectionDefs, fields, itinerarySection, defaultScenes
             }).join('');
             return [...css].map((c) => `<style>${c}</style>`).join('') + body;
         };
-        const html = visible.map((b) => {
+        const html = scenesOnly ? daysHtml() : visible.map((b) => {
             const starts = !!itinerarySection && (b.section === itinerarySection || (!b.section && b.covers?.[0] === itinerarySection));
             const anchor = planAnchorId && starts ? `<div id="${esc(planAnchorId)}"></div>` : '';
             if (route && sceneDays && (b.section ?? b.covers?.[0]) === route.section) {

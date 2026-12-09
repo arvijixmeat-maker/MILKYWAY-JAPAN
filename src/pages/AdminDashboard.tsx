@@ -119,7 +119,7 @@ export const AdminDashboard: React.FC = () => {
     const recent = reservations.slice(0, 6);
     const failed = !!errorMessage;
     const openHref = (r: Reservation) => `/admin/reservations?open=${encodeURIComponent(r.id)}`;
-    const priceOf = (r: Reservation) => (r.confirmedPrice ? `₩${formatNumber(r.confirmedPrice)}` : '–');
+    const priceOf = (r: Reservation) => (r.confirmedPrice ? `¥${formatNumber(r.confirmedPrice)}` : '–');
     const diff = metrics.todayReservations - metrics.yesterdayReservations;
 
     const todos: { icon: LucideIcon; title: string; count: number; sub: string; action: string; href: string }[] = [
@@ -179,7 +179,7 @@ export const AdminDashboard: React.FC = () => {
                         />
                         <KpiCard
                             loading={isLoading} tone="accent" icon={<BadgeCheck size={20} strokeWidth={1.5} />} label="확정 매출"
-                            value={`₩${formatNumber(metrics.confirmedSales)}`} sub={`결제 완료·확정 ${metrics.soldCount}건 기준`}
+                            value={`¥${formatNumber(metrics.confirmedSales)}`} sub={`결제 완료·확정 ${metrics.soldCount}건 기준`}
                         />
                     </section>
                 )}
