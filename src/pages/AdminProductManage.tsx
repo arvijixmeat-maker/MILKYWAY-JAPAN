@@ -1408,28 +1408,41 @@ export const ProductModal: React.FC<ProductModalProps> = ({ product, categories,
         });
     };
 
-    // 장면 일차의 「일정 줄」(한 줄 = 일정 항목 하나) — 일정 항목(timeline)의 제목만 바꾸고 사진 · 설명 · 다른 블록은 그대로 둔다
+    // 장면 일차의 「일정 줄」(한 줄 = 일정 항목 하나) — 일정 항목(timeline)의 제목만 바꾸고 사진 · 설명 · 다른 블록은 그대로 둔다.
+    // 줄마다 그 줄의 원래 항목을 이어 써서 사진 · 설명이 다른 줄로 밀리지 않게: ① 제목이 같은 항목을 먼저 짝짓고
+    // ② 남은 줄은 남은 항목과 순서대로(글자를 고치는 중인 줄) ③ 그래도 남는 줄은 새 항목. 짝이 없는 항목(지운 줄)만 빠진다.
     const setDayLines = (dayGroupIndex: number, text: string) => {
         const lines = text.split('\n');
         rebuildItinerary((g) => {
             const day = g.days[dayGroupIndex];
             if (!day) return;
-            const out: DetailContentBlock[] = [];
-            let k = 0;
-            let lastTl = -1;
-            for (const b of day.events) {
-                if (b.type !== 'timeline') { out.push(b); continue; }
-                if (k < lines.length) {
-                    out.push({ ...b, content: { ...(b.content as TimelineContent), title: lines[k] } });
-                    lastTl = out.length - 1;
-                    k += 1;
-                }
-            }
-            const extra = lines.slice(k).map((t) => {
+            const tls = day.events.filter((b) => b.type === 'timeline');
+            const used = new Set<number>();
+            const pick: (number | undefined)[] = lines.map((line) => {
+                const j = tls.findIndex((b, i) => !used.has(i) && ((b.content as TimelineContent)?.title ?? '') === line);
+                if (j >= 0) used.add(j);
+                return j >= 0 ? j : undefined;
+            });
+            lines.forEach((_line, li) => {
+                if (pick[li] !== undefined) return;
+                const j = tls.findIndex((_b, i) => !used.has(i));
+                if (j >= 0) { used.add(j); pick[li] = j; }
+            });
+            const next: DetailContentBlock[] = lines.map((t, li) => {
+                const j = pick[li];
+                if (j !== undefined) return { ...tls[j], content: { ...(tls[j].content as TimelineContent), title: t } };
                 const blk = makeItineraryBlock('timeline');
                 return { ...blk, content: { ...(blk.content as TimelineContent), title: t } };
             });
-            out.splice(lastTl + 1, 0, ...extra);
+            // 일정 항목이 있던 자리에 순서대로 다시 넣고(이미지 · 갤러리 · 구분선은 제자리), 남는 줄은 마지막 일정 항목 뒤에
+            const out: DetailContentBlock[] = [];
+            let q = 0;
+            let lastTl = -1;
+            for (const b of day.events) {
+                if (b.type !== 'timeline') { out.push(b); continue; }
+                if (q < next.length) { out.push(next[q++]); lastTl = out.length - 1; }
+            }
+            out.splice(lastTl + 1, 0, ...next.slice(q));
             day.events = out;
         });
     };
@@ -2472,7 +2485,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({ product, categories,
                                                                         {sum('식사', `朝 ${dc.meals?.breakfast || '-'} · 昼 ${dc.meals?.lunch || '-'} · 夕 ${dc.meals?.dinner || '-'}`)}
                                                                         {sum('숙소', dc.accommodation || '없음')}
                                                                         {sum('일정', `${lineCount}개`)}
-                                                                        {!dayScene && sum('사진', `${photoCount}장`)}
+                                                                        {(!dayScene || photoCount > 0) && sum('사진', `${photoCount}장${dayScene ? ' (장면 화면엔 안 나옴)' : ''}`)}
                                                                         {dc.moveTime && sum('이동', dc.moveTime)}
                                                                         <span style={{ marginLeft: 'auto', fontWeight: 700, color: 'var(--mw-green-700)' }}>편집</span>
                                                                     </button>
@@ -2531,6 +2544,9 @@ export const ProductModal: React.FC<ProductModalProps> = ({ product, categories,
                                                                                         style={{ width: '100%', height: 'auto', padding: '10px 12px', lineHeight: 1.7, resize: 'vertical' }}
                                                                                     />
                                                                                     <p className="muted" style={{ fontSize: 11.5, margin: '6px 0 0', lineHeight: 1.6 }}>장면 일차는 일정 제목만 고객 화면에 나오고, 사진 · 소개 글은 장면(시안)의 것이 나옵니다. 내가 올린 사진 · 설명을 보여 주려면 「일차 장면」을 「장면 없음」으로 바꾸세요.</p>
+                                                                                    {photoCount > 0 && (
+                                                                                        <p style={{ fontSize: 11.5, margin: '4px 0 0', lineHeight: 1.6, color: 'var(--mw-ink)' }}>이 일차의 일정에 내가 올린 사진 {photoCount}장이 보관되어 있습니다(「장면 없음」으로 바꾸면 다시 나옵니다). 줄을 지우면 그 줄의 사진 · 설명도 함께 지워집니다.</p>
+                                                                                    )}
                                                                                 </div>
                                                                             ) : (
                                                                                 <div style={{ borderTop: '1px solid var(--border-subtle)', paddingTop: 12 }}>
