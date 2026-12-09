@@ -5,6 +5,7 @@ import HorseTrekMobileTemplate from './HorseTrekMobileTemplate';
 import { makeBoardTemplate, type Board, type BoardFieldsFile } from './boards/BoardTemplate';
 import milky3Data from './boards/milky3/fields.json';
 import gobiData from './boards/gobi/fields.json';
+import centralData from './boards/centralcommon/fields.json';
 import { SCENE_LIST } from './scenes';
 
 /*
@@ -45,6 +46,22 @@ const gobiTpl = makeBoardTemplate({
     load: {
         pc: () => import('./boards/gobi/pc.json').then((m) => m.default as Board[]),
         mobile: () => import('./boards/gobi/mobile.json').then((m) => m.default as Board[]),
+    },
+});
+
+/*
+ * 중앙몽골 공통 상세(scripts/designs/centralcommon.mjs) — 고비 공통과 같은 모양(아티팩트 「공통 디자인 (日本語)」).
+ * 일차는 상품 일정 탭의 일차를 「03 루트」 바로 뒤에 새 일차 화면으로 그린다(중앙몽골 여행지 장면 등).
+ */
+const central = centralData as BoardFieldsFile;
+const CENTRAL_ROUTE = '03 루트';
+const centralTpl = makeBoardTemplate({
+    sectionDefs: central.sectionDefs,
+    fields: central.fields,
+    routePanel: CENTRAL_ROUTE,
+    load: {
+        pc: () => import('./boards/centralcommon/pc.json').then((m) => m.default as Board[]),
+        mobile: () => import('./boards/centralcommon/mobile.json').then((m) => m.default as Board[]),
     },
 });
 
@@ -97,6 +114,21 @@ export const designTemplates: DesignTemplateDef[] = [
         product: { name: 'ゴビ砂漠 大自然ツアー', duration: '', category: 'ゴビ砂漠', coverKey: 'img_fe1bbe2f' },
         Component: gobiTpl.pc,
         mobile: { canvasWidth: 430, Component: gobiTpl.mobile },
+    },
+    {
+        // id 는 scripts/designs/centralcommon.mjs 의 templateId 와 같아야 함
+        id: 'central-signature',
+        name: '중앙몽골 공통 상세페이지 (일차는 일정 탭)',
+        canvasWidth: 860,
+        fields: central.fields,
+        sectionDefs: central.sectionDefs,
+        itineraryAfter: CENTRAL_ROUTE,
+        dayByDay: true,
+        routePanel: CENTRAL_ROUTE,
+        // 기간은 상품마다 달라 비움. 카테고리 이름이 없으면(로컬 DB 등) 건너뜀
+        product: { name: '銀河砂漠＆温泉満喫ツアー', duration: '', category: '中央モンゴル', coverKey: 'img_fe1bbe2f' },
+        Component: centralTpl.pc,
+        mobile: { canvasWidth: 430, Component: centralTpl.mobile },
     },
 ];
 

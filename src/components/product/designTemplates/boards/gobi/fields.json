@@ -199,11 +199,18 @@
    "default": "/api/images/designs/gobi/1ccc3202-6717b023.webp"
   },
   {
-   "key": "ph_bf6e50d3",
+   "key": "img_6b4bdcc4",
+   "label": "사진 — サムギョプサル・パーティー",
+   "type": "image",
+   "section": "02 걱정 · 고급 게르 · 차량 · 식사 · 하이라이트",
+   "default": "/api/images/designs/gobi/6b4bdcc4-4222121e.webp"
+  },
+  {
+   "key": "img_bf6e50d3",
    "label": "사진 — ホルホグ",
    "type": "image",
    "section": "02 걱정 · 고급 게르 · 차량 · 식사 · 하이라이트",
-   "default": ""
+   "default": "/api/images/designs/gobi/bf6e50d3-39853bb2.webp"
   },
   {
    "key": "img_1ccc3202_2",
@@ -220,11 +227,95 @@
    "default": "/api/images/designs/gobi/bb30c93d-4e5103c4.webp"
   },
   {
-   "key": "ph_bf6e50d3_2",
+   "key": "img_bf6e50d3_2",
    "label": "사진 — ホルホグ",
    "type": "image",
    "section": "02 걱정 · 고급 게르 · 차량 · 식사 · 하이라이트",
-   "default": ""
+   "default": "/api/images/designs/gobi/bf6e50d3-39853bb2.webp"
+  },
+  {
+   "key": "img_6b4bdcc4_2",
+   "label": "사진 — サムギョプサル・パーティー",
+   "type": "image",
+   "section": "02 걱정 · 고급 게르 · 차량 · 식사 · 하이라이트",
+   "default": "/api/images/designs/gobi/6b4bdcc4-4222121e.webp"
+  },
+  {
+   "key": "img_6b4bdcc4_3",
+   "label": "사진 — サムギョプサル",
+   "type": "image",
+   "section": "02 걱정 · 고급 게르 · 차량 · 식사 · 하이라이트",
+   "default": "/api/images/designs/gobi/6b4bdcc4-4222121e.webp"
+  },
+  {
+   "key": "img_135643f8",
+   "label": "사진 — 韓国料理の定食",
+   "type": "image",
+   "section": "02 걱정 · 고급 게르 · 차량 · 식사 · 하이라이트",
+   "default": "/api/images/designs/gobi/135643f8-43ec716a.webp"
+  },
+  {
+   "key": "img_c78583fb",
+   "label": "사진 — 火鍋・しゃぶしゃぶ",
+   "type": "image",
+   "section": "02 걱정 · 고급 게르 · 차량 · 식사 · 하이라이트",
+   "default": "/api/images/designs/gobi/c78583fb-d0054662.webp"
+  },
+  {
+   "key": "img_11f8b05b",
+   "label": "사진 — ホルホグ",
+   "type": "image",
+   "section": "02 걱정 · 고급 게르 · 차량 · 식사 · 하이라이트",
+   "default": "/api/images/designs/gobi/11f8b05b-f269a646.webp"
+  },
+  {
+   "key": "img_85630dd7",
+   "label": "사진 — 牛肉の煮込み（グリヤーシ）",
+   "type": "image",
+   "section": "02 걱정 · 고급 게르 · 차량 · 식사 · 하이라이트",
+   "default": "/api/images/designs/gobi/85630dd7-0d365999.webp"
+  },
+  {
+   "key": "img_20fa4e94",
+   "label": "사진 — ツォイワン（モンゴル風焼きうどん）",
+   "type": "image",
+   "section": "02 걱정 · 고급 게르 · 차량 · 식사 · 하이라이트",
+   "default": "/api/images/designs/gobi/20fa4e94-56533b8f.webp"
+  },
+  {
+   "key": "img_7f943a84",
+   "label": "사진 — ボーズ（蒸し餃子）",
+   "type": "image",
+   "section": "02 걱정 · 고급 게르 · 차량 · 식사 · 하이라이트",
+   "default": "/api/images/designs/gobi/7f943a84-55dc1049.webp"
+  },
+  {
+   "key": "img_512594b3",
+   "label": "사진 — ホーショール（揚げ餃子）",
+   "type": "image",
+   "section": "02 걱정 · 고급 게르 · 차량 · 식사 · 하이라이트",
+   "default": "/api/images/designs/gobi/512594b3-16bdc714.webp"
+  },
+  {
+   "key": "img_946a7009",
+   "label": "사진 — 茹で羊肉とボーズ",
+   "type": "image",
+   "section": "02 걱정 · 고급 게르 · 차량 · 식사 · 하이라이트",
+   "default": "/api/images/designs/gobi/946a7009-18f056c9.webp"
+  },
+  {
+   "key": "img_04c42411",
+   "label": "사진 — ご飯と煮込みのランチ",
+   "type": "image",
+   "section": "02 걱정 · 고급 게르 · 차량 · 식사 · 하이라이트",
+   "default": "/api/images/designs/gobi/04c42411-22521644.webp"
+  },
+  {
+   "key": "img_20897b9b",
+   "label": "사진 — ホテルの朝食",
+   "type": "image",
+   "section": "02 걱정 · 고급 게르 · 차량 · 식사 · 하이라이트",
+   "default": "/api/images/designs/gobi/20897b9b-242998da.webp"
   },
   {
    "key": "img_5a5c82a5",
