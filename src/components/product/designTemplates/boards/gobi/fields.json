@@ -1,0 +1,384 @@
+{
+ "sectionDefs": [
+  {
+   "id": "01 안내 · 표지 · 특전",
+   "fieldSections": [
+    "01 안내 · 표지 · 특전"
+   ],
+   "repeatable": false
+  },
+  {
+   "id": "02 걱정 · 고급 게르 · 차량 · 식사 · 하이라이트",
+   "fieldSections": [
+    "02 걱정 · 고급 게르 · 차량 · 식사 · 하이라이트"
+   ],
+   "repeatable": false
+  },
+  {
+   "id": "03 루트",
+   "fieldSections": [
+    "03 루트"
+   ],
+   "repeatable": false
+  },
+  {
+   "id": "04 특별한 순간",
+   "fieldSections": [
+    "04 특별한 순간"
+   ],
+   "repeatable": false
+  }
+ ],
+ "fields": [
+  {
+   "key": "img_fe1bbe2f",
+   "label": "사진 — ゴビのフタコブラクダ",
+   "type": "image",
+   "section": "01 안내 · 표지 · 특전",
+   "default": "/api/images/designs/gobi/fe1bbe2f-a9da4503.webp"
+  },
+  {
+   "key": "img_cee1d32c",
+   "label": "사진 — 空港送迎",
+   "type": "image",
+   "section": "01 안내 · 표지 · 특전",
+   "default": "/api/images/designs/gobi/cee1d32c-3233d80e.webp"
+  },
+  {
+   "key": "img_0c4815d8",
+   "label": "사진 — モカポットの写真",
+   "type": "image",
+   "section": "01 안내 · 표지 · 특전",
+   "default": "/api/images/designs/gobi/0c4815d8-39f72f67.webp"
+  },
+  {
+   "key": "img_8706f8ac",
+   "label": "사진 — キャンプ用チェアの写真",
+   "type": "image",
+   "section": "01 안내 · 표지 · 특전",
+   "default": "/api/images/designs/gobi/8706f8ac-7bfa70af.webp"
+  },
+  {
+   "key": "img_3d4b5b06",
+   "label": "사진 — ラクダ毛の靴下の写真",
+   "type": "image",
+   "section": "01 안내 · 표지 · 특전",
+   "default": "/api/images/designs/gobi/3d4b5b06-4c7b2685.webp"
+  },
+  {
+   "key": "img_fd83f68c",
+   "label": "사진 — ミネラルウォーターの写真",
+   "type": "image",
+   "section": "01 안내 · 표지 · 특전",
+   "default": "/api/images/designs/gobi/fd83f68c-998ad4fe.webp"
+  },
+  {
+   "key": "img_8ea98e28",
+   "label": "사진 — 天の川の写真",
+   "type": "image",
+   "section": "01 안내 · 표지 · 특전",
+   "default": "/api/images/designs/gobi/8ea98e28-a063a634.webp"
+  },
+  {
+   "key": "img_b0a95fa2",
+   "label": "사진 — 高級ゲルの室内",
+   "type": "image",
+   "section": "02 걱정 · 고급 게르 · 차량 · 식사 · 하이라이트",
+   "default": "/api/images/designs/gobi/b0a95fa2-8a57df02.webp"
+  },
+  {
+   "key": "img_c111f084",
+   "label": "사진 — ゲル内のトイレ",
+   "type": "image",
+   "section": "02 걱정 · 고급 게르 · 차량 · 식사 · 하이라이트",
+   "default": "/api/images/designs/gobi/c111f084-6fc961e8.webp"
+  },
+  {
+   "key": "img_fdea1dd4",
+   "label": "사진 — 高級ゲルの外観",
+   "type": "image",
+   "section": "02 걱정 · 고급 게르 · 차량 · 식사 · 하이라이트",
+   "default": "/api/images/designs/gobi/fdea1dd4-ed07c7b7.webp"
+  },
+  {
+   "key": "img_27887da1",
+   "label": "사진 — 草原の高級ゲル",
+   "type": "image",
+   "section": "02 걱정 · 고급 게르 · 차량 · 식사 · 하이라이트",
+   "default": "/api/images/designs/gobi/27887da1-1f72a8b2.webp"
+  },
+  {
+   "key": "img_08e5f2c2",
+   "label": "사진 — ホテル外観",
+   "type": "image",
+   "section": "02 걱정 · 고급 게르 · 차량 · 식사 · 하이라이트",
+   "default": "/api/images/designs/gobi/08e5f2c2-b0e1b691.webp"
+  },
+  {
+   "key": "img_f975bf39",
+   "label": "사진 — ツインルーム",
+   "type": "image",
+   "section": "02 걱정 · 고급 게르 · 차량 · 식사 · 하이라이트",
+   "default": "/api/images/designs/gobi/f975bf39-f237bde6.webp"
+  },
+  {
+   "key": "img_8b73dc31",
+   "label": "사진 — 客室の様子",
+   "type": "image",
+   "section": "02 걱정 · 고급 게르 · 차량 · 식사 · 하이라이트",
+   "default": "/api/images/designs/gobi/8b73dc31-12787a99.webp"
+  },
+  {
+   "key": "img_61a55d72",
+   "label": "사진 — ダブルルーム",
+   "type": "image",
+   "section": "02 걱정 · 고급 게르 · 차량 · 식사 · 하이라이트",
+   "default": "/api/images/designs/gobi/61a55d72-e7513d0c.webp"
+  },
+  {
+   "key": "img_478961d5",
+   "label": "사진 — Starex",
+   "type": "image",
+   "section": "02 걱정 · 고급 게르 · 차량 · 식사 · 하이라이트",
+   "default": "/api/images/designs/gobi/478961d5-9df0c46f.webp"
+  },
+  {
+   "key": "img_9707c89c",
+   "label": "사진 — Vellfire",
+   "type": "image",
+   "section": "02 걱정 · 고급 게르 · 차량 · 식사 · 하이라이트",
+   "default": "/api/images/designs/gobi/9707c89c-06fda0ab.webp"
+  },
+  {
+   "key": "img_3b248496",
+   "label": "사진 — Alphard",
+   "type": "image",
+   "section": "02 걱정 · 고급 게르 · 차량 · 식사 · 하이라이트",
+   "default": "/api/images/designs/gobi/3b248496-57e6f303.webp"
+  },
+  {
+   "key": "img_3c4d2872",
+   "label": "사진 — Landcruiser",
+   "type": "image",
+   "section": "02 걱정 · 고급 게르 · 차량 · 식사 · 하이라이트",
+   "default": "/api/images/designs/gobi/3c4d2872-4f387460.webp"
+  },
+  {
+   "key": "img_cae637a3",
+   "label": "사진 — Hiace",
+   "type": "image",
+   "section": "02 걱정 · 고급 게르 · 차량 · 식사 · 하이라이트",
+   "default": "/api/images/designs/gobi/cae637a3-00f8b022.webp"
+  },
+  {
+   "key": "img_a3cb3dcd",
+   "label": "사진 — County",
+   "type": "image",
+   "section": "02 걱정 · 고급 게르 · 차량 · 식사 · 하이라이트",
+   "default": "/api/images/designs/gobi/a3cb3dcd-565446d2.webp"
+  },
+  {
+   "key": "img_3ec2bc70",
+   "label": "사진 — Bus",
+   "type": "image",
+   "section": "02 걱정 · 고급 게르 · 차량 · 식사 · 하이라이트",
+   "default": "/api/images/designs/gobi/3ec2bc70-c291bf72.webp"
+  },
+  {
+   "key": "img_bb30c93d",
+   "label": "사진 — キャンプ食",
+   "type": "image",
+   "section": "02 걱정 · 고급 게르 · 차량 · 식사 · 하이라이트",
+   "default": "/api/images/designs/gobi/bb30c93d-4e5103c4.webp"
+  },
+  {
+   "key": "img_1ccc3202",
+   "label": "사진 — 現地食ツォイワン",
+   "type": "image",
+   "section": "02 걱정 · 고급 게르 · 차량 · 식사 · 하이라이트",
+   "default": "/api/images/designs/gobi/1ccc3202-6717b023.webp"
+  },
+  {
+   "key": "ph_bf6e50d3",
+   "label": "사진 — ホルホグ",
+   "type": "image",
+   "section": "02 걱정 · 고급 게르 · 차량 · 식사 · 하이라이트",
+   "default": ""
+  },
+  {
+   "key": "img_1ccc3202_2",
+   "label": "사진 — 現地食",
+   "type": "image",
+   "section": "02 걱정 · 고급 게르 · 차량 · 식사 · 하이라이트",
+   "default": "/api/images/designs/gobi/1ccc3202-6717b023.webp"
+  },
+  {
+   "key": "img_bb30c93d_2",
+   "label": "사진 — キャンプ食",
+   "type": "image",
+   "section": "02 걱정 · 고급 게르 · 차량 · 식사 · 하이라이트",
+   "default": "/api/images/designs/gobi/bb30c93d-4e5103c4.webp"
+  },
+  {
+   "key": "ph_bf6e50d3_2",
+   "label": "사진 — ホルホグ",
+   "type": "image",
+   "section": "02 걱정 · 고급 게르 · 차량 · 식사 · 하이라이트",
+   "default": ""
+  },
+  {
+   "key": "img_5a5c82a5",
+   "label": "사진 — ゴビ砂漠の砂丘",
+   "type": "image",
+   "section": "02 걱정 · 고급 게르 · 차량 · 식사 · 하이라이트",
+   "default": "/api/images/designs/gobi/5a5c82a5-dea82065.webp"
+  },
+  {
+   "key": "img_c4470edb",
+   "label": "사진 — フタコブラクダ・トレッキング",
+   "type": "image",
+   "section": "02 걱정 · 고급 게르 · 차량 · 식사 · 하이라이트",
+   "default": "/api/images/designs/gobi/c4470edb-e46b5051.webp"
+  },
+  {
+   "key": "img_6333b017",
+   "label": "사진 — ヨーリン・アムの乗馬トレッキング",
+   "type": "image",
+   "section": "02 걱정 · 고급 게르 · 차량 · 식사 · 하이라이트",
+   "default": "/api/images/designs/gobi/6333b017-8d369a09.webp"
+  },
+  {
+   "key": "img_868bafa0",
+   "label": "사진 — ホンゴリン・エルスの砂滑り",
+   "type": "image",
+   "section": "02 걱정 · 고급 게르 · 차량 · 식사 · 하이라이트",
+   "default": "/api/images/designs/gobi/868bafa0-7ecc7e98.webp"
+  },
+  {
+   "key": "img_6e564b41",
+   "label": "사진 — バヤンザグの赤い断崖",
+   "type": "image",
+   "section": "02 걱정 · 고급 게르 · 차량 · 식사 · 하이라이트",
+   "default": "/api/images/designs/gobi/6e564b41-6fbaf0c5.webp"
+  },
+  {
+   "key": "img_945848d1",
+   "label": "사진 — ツァガーン・スヴァルガのトレッキング",
+   "type": "image",
+   "section": "02 걱정 · 고급 게르 · 차량 · 식사 · 하이라이트",
+   "default": "/api/images/designs/gobi/945848d1-1e569421.webp"
+  },
+  {
+   "key": "img_9c719a91",
+   "label": "사진 — 天の川の下のゲル",
+   "type": "image",
+   "section": "02 걱정 · 고급 게르 · 차량 · 식사 · 하이라이트",
+   "default": "/api/images/designs/gobi/9c719a91-abb138f4.webp"
+  },
+  {
+   "key": "img_97672b92",
+   "label": "사진 — 砂丘の上の天の川",
+   "type": "image",
+   "section": "02 걱정 · 고급 게르 · 차량 · 식사 · 하이라이트",
+   "default": "/api/images/designs/gobi/97672b92-d0ab380e.webp"
+  },
+  {
+   "key": "img_1035ca0b",
+   "label": "사진 — ゲルの前で眺める天の川",
+   "type": "image",
+   "section": "02 걱정 · 고급 게르 · 차량 · 식사 · 하이라이트",
+   "default": "/api/images/designs/gobi/1035ca0b-96f71158.webp"
+  },
+  {
+   "key": "ph_bd6b2e9c",
+   "label": "사진 — ゲルキャンプの夜空",
+   "type": "image",
+   "section": "02 걱정 · 고급 게르 · 차량 · 식사 · 하이라이트",
+   "default": ""
+  },
+  {
+   "key": "img_f280a584",
+   "label": "사진 — 夜のキャンプ",
+   "type": "image",
+   "section": "02 걱정 · 고급 게르 · 차량 · 식사 · 하이라이트",
+   "default": "/api/images/designs/gobi/f280a584-f11569f6.webp"
+  },
+  {
+   "key": "img_5a5c82a5_2",
+   "label": "사진 — ゴビ砂漠の砂丘",
+   "type": "image",
+   "section": "03 루트",
+   "default": "/api/images/designs/gobi/5a5c82a5-dea82065.webp"
+  },
+  {
+   "key": "img_945848d1_2",
+   "label": "사진 — ツァガーン・スヴァルガの白い断崖",
+   "type": "image",
+   "section": "04 특별한 순간",
+   "default": "/api/images/designs/gobi/945848d1-1e569421.webp"
+  },
+  {
+   "key": "img_6333b017_2",
+   "label": "사진 — 乗馬トレッキング",
+   "type": "image",
+   "section": "04 특별한 순간",
+   "default": "/api/images/designs/gobi/6333b017-8d369a09.webp"
+  },
+  {
+   "key": "img_53bb1773",
+   "label": "사진 — 夕日の中のラクダ・トレッキング",
+   "type": "image",
+   "section": "04 특별한 순간",
+   "default": "/api/images/designs/gobi/53bb1773-1da62d2c.webp"
+  },
+  {
+   "key": "img_6e564b41_2",
+   "label": "사진 — 赤い断崖",
+   "type": "image",
+   "section": "04 특별한 순간",
+   "default": "/api/images/designs/gobi/6e564b41-6fbaf0c5.webp"
+  },
+  {
+   "key": "img_868bafa0_2",
+   "label": "사진 — 果てしない砂丘",
+   "type": "image",
+   "section": "04 특별한 순간",
+   "default": "/api/images/designs/gobi/868bafa0-7ecc7e98.webp"
+  },
+  {
+   "key": "img_ab6421c9",
+   "label": "사진 — ラクダと一緒に",
+   "type": "image",
+   "section": "04 특별한 순간",
+   "default": "/api/images/designs/gobi/ab6421c9-deada661.webp"
+  },
+  {
+   "key": "img_97c723ef",
+   "label": "사진 — ゴビの天の川",
+   "type": "image",
+   "section": "04 특별한 순간",
+   "default": "/api/images/designs/gobi/97c723ef-dd0ddaa5.webp"
+  },
+  {
+   "key": "ph_26542470",
+   "label": "사진 — 岩山の上の天の川",
+   "type": "image",
+   "section": "04 특별한 순간",
+   "default": ""
+  },
+  {
+   "key": "img_7aef6e3a",
+   "label": "사진 — 天の川の下のゲル",
+   "type": "image",
+   "section": "04 특별한 순간",
+   "default": "/api/images/designs/gobi/7aef6e3a-e678a71d.webp"
+  },
+  {
+   "key": "img_fe1bbe2f_2",
+   "label": "사진 — ゴビのフタコブラクダ",
+   "type": "image",
+   "section": "04 특별한 순간",
+   "default": "/api/images/designs/gobi/fe1bbe2f-a9da4503.webp"
+  }
+ ]
+}

@@ -4,6 +4,7 @@ import HorseTrekTemplate from './HorseTrekTemplate';
 import HorseTrekMobileTemplate from './HorseTrekMobileTemplate';
 import { makeBoardTemplate, type Board, type BoardFieldsFile } from './boards/BoardTemplate';
 import milky3Data from './boards/milky3/fields.json';
+import gobiData from './boards/gobi/fields.json';
 import { SCENE_LIST } from './scenes';
 
 /*
@@ -27,6 +28,23 @@ const milky3Tpl = makeBoardTemplate({
     load: {
         pc: () => import('./boards/milky3/pc.json').then((m) => m.default as Board[]),
         mobile: () => import('./boards/milky3/mobile.json').then((m) => m.default as Board[]),
+    },
+});
+
+/*
+ * 고비사막 공통 상세(scripts/designs/gobi.mjs) — 고비 상품이 같이 쓰는 안내 · 숙소 · 차량 · 식사 · 루트 · 특별한 순간.
+ * 일차 보드가 없어, 상품 일정 탭의 일정을 「03 루트」 바로 뒤에 끼운다(itineraryAfter — 승마 트레킹 템플릿과 같은 길).
+ * 그 자리는 늘 새 일차 화면(dayByDay — TourItinerary: 장면을 고른 일차는 장면, 장면 없는 일차는 DAY 상자).
+ */
+const gobi = gobiData as BoardFieldsFile;
+const GOBI_ROUTE = '03 루트';
+const gobiTpl = makeBoardTemplate({
+    sectionDefs: gobi.sectionDefs,
+    fields: gobi.fields,
+    routePanel: GOBI_ROUTE,
+    load: {
+        pc: () => import('./boards/gobi/pc.json').then((m) => m.default as Board[]),
+        mobile: () => import('./boards/gobi/mobile.json').then((m) => m.default as Board[]),
     },
 });
 
@@ -64,6 +82,21 @@ export const designTemplates: DesignTemplateDef[] = [
         product: { name: '銀河の大自然満喫ツアー', duration: '3泊4日', category: '中央モンゴル', coverKey: 'img_fe1bbe2f' },
         Component: milky3Tpl.pc,
         mobile: { canvasWidth: 430, Component: milky3Tpl.mobile },
+    },
+    {
+        // id 는 scripts/designs/gobi.mjs 의 templateId 와 같아야 함
+        id: 'gobi-signature',
+        name: '고비사막 대자연 투어 공통 상세페이지 (일차는 일정 탭)',
+        canvasWidth: 860,
+        fields: gobi.fields,
+        sectionDefs: gobi.sectionDefs,
+        itineraryAfter: GOBI_ROUTE,
+        dayByDay: true,
+        routePanel: GOBI_ROUTE,
+        // 기간은 상품마다 달라 비움. 카테고리 이름이 없으면(로컬 DB 등) 건너뜀
+        product: { name: 'ゴビ砂漠 大自然ツアー', duration: '', category: 'ゴビ砂漠', coverKey: 'img_fe1bbe2f' },
+        Component: gobiTpl.pc,
+        mobile: { canvasWidth: 430, Component: gobiTpl.mobile },
     },
 ];
 

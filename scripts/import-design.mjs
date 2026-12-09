@@ -248,7 +248,7 @@ const HEX = {
     '#9A9A9A': V('scale-color-gray-500'), '#9AA3A1': V('scale-color-gray-500'),
     '#B9B9B9': V('scale-color-gray-500'), '#C4CBC9': V('scale-color-gray-500'),
     '#D5D9D8': V('scale-color-gray-300'), '#D5E7E1': V('scale-color-gray-300'),
-    '#E6E8E7': V('scale-color-gray-200'),
+    '#E6E8E7': V('scale-color-gray-200'), '#E6E9E8': V('scale-color-gray-200'),
     '#EEF0EF': V('scale-color-gray-100'), '#F1F1F1': V('scale-color-gray-100'), '#F2F2F2': V('scale-color-gray-100'),
     '#F7F7F5': V('scale-color-gray-50'),
     // 은하수 3박4일 시안에서 더 쓴 색
@@ -1051,7 +1051,9 @@ ${withScenes.map(d => `    ${JSON.stringify(d)}: {
 `);
 }
 
-if (!scenes.length) fs.writeFileSync(path.join(OUT_DAYS, `${NAME}.ts`), `${banner}import type { DesignDays } from './types';
+// 일차 보드가 없는 템플릿(고비 공통 — 일차는 다른 장면 묶음이 그림)은 일차 글 파일을 만들지 않는다
+if (!scenes.length && !days.length) fs.rmSync(path.join(OUT_DAYS, `${NAME}.ts`), { force: true });
+if (!scenes.length && days.length) fs.writeFileSync(path.join(OUT_DAYS, `${NAME}.ts`), `${banner}import type { DesignDays } from './types';
 
 /** ${CFG.name} — 일차별 글(상품 첫 HTML 의 검색엔진용 숨은 칸). 관리자 값이 없으면 시안 기본값을 쓴다 */
 export const ${ident}: DesignDays = {
@@ -1063,8 +1065,7 @@ export const ${ident}: DesignDays = {
 // 목록(index.ts)은 폴더에 있는 시안을 모두 모아 다시 쓴다
 const all = fs.readdirSync(OUT_DAYS).filter(f => f.endsWith('.ts') && f !== 'index.ts' && f !== 'types.ts').map(f => f.slice(0, -3)).sort();
 fs.writeFileSync(path.join(OUT_DAYS, 'index.ts'), `${banner.replace(` ${NAME} `, ' <이름> ')}import type { DesignDays } from './types';
-${all.map(n => `import { ${identOf(n)} } from './${n}';`).join('\n')}
-
+${all.map(n => `import { ${identOf(n)} } from './${n}';\n`).join('')}
 export type { DesignDay, DesignDays } from './types';
 
 /** 일차별 일정을 스스로 그리는 디자인 템플릿 — 템플릿 id → 일차별 글 */

@@ -16,7 +16,7 @@ import type { DetailContentBlock } from '../../types/product';
 /**
  * 지역 루트 블록 관리(「일차 장면 관리」 화면의 두 번째 탭) — 상품관리 4차 요청 3번 패널.
  * 지역마다 루트 블록을 한 번 만들어 두면 상품 「상세 정보」 탭에서 골라(여러 개 — 중앙 + 고비 결합) 상세페이지에 넣는다.
- * 모양은 은하수 3박4일 시안 「03 루트」 그대로(RouteCanvas). 시안의 루트는 코드에 내장 — 고칠 때는 복제해서.
+ * 모양은 은하수 3박4일 · 고비 공통 시안 「03 루트」 그대로(RouteCanvas). 시안의 루트는 코드에 내장 — 고칠 때는 복제해서.
  * 저장: settings 의 route_blocks 한 칸(JSON). 저장할 때마다 최신 목록을 다시 읽어 그 블록만 바꿔 넣는다.
  */
 
@@ -42,6 +42,7 @@ function koreanFields(r: RouteBlock): string[] {
     check('지역 소개', r.intro);
     check('사진 설명(alt)', r.photoAlt);
     check('카드 제목', r.cardTitle);
+    check('카드 아래 메모', r.note ?? '');
     r.stops.forEach((s, i) => {
         check(`경유지 ${i + 1} 일차`, s.day);
         check(`경유지 ${i + 1} 이름`, s.name);
@@ -66,7 +67,8 @@ export function RouteBlocksManager({ newSignal, onDirty }: { newSignal: number; 
     const [products, setProducts] = useState<ProductLite[]>([]);
     const [pcPreview, setPcPreview] = useState(false);
     // 시안 지도를 쓰던 루트(시안 · 그 복제)만 「시안 지도 쓰기」 칸을 보인다 — 끈 뒤에도 다시 켤 수 있게
-    const [svgOption, setSvgOption] = useState(false);
+    /** 「시안 지도 쓰기」를 보여 줄 때 그 지도(시안 루트에서 복제한 것) */
+    const [svgOption, setSvgOption] = useState<RouteBlock['mapSvg']>(undefined);
 
     useEffect(() => {
         readRoutes()
@@ -85,7 +87,7 @@ export function RouteBlocksManager({ newSignal, onDirty }: { newSignal: number; 
         seenSignal.current = newSignal;
         if (dirty && !window.confirm('저장하지 않은 변경이 있습니다. 버리고 새 루트를 만들까요?')) return;
         setDraft(blank());
-        setSvgOption(false);
+        setSvgOption(undefined);
         setDirty(false);
         setMessage(null);
         // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -96,7 +98,7 @@ export function RouteBlocksManager({ newSignal, onDirty }: { newSignal: number; 
     const pick = (r: RouteBlock) => {
         if (dirty && !window.confirm('저장하지 않은 변경이 있습니다. 버리고 다른 루트를 열까요?')) return;
         setDraft(structuredClone(r));
-        setSvgOption(!!r.mapSvg);
+        setSvgOption(r.mapSvg);
         setDirty(false);
         setMessage(null);
     };
@@ -222,7 +224,7 @@ export function RouteBlocksManager({ newSignal, onDirty }: { newSignal: number; 
                 ) : (
                     <div className="ds-edit">
                         <div className="card card-pad stack" style={{ gap: 16 }}>
-                            {ro && <Notice>시안(은하수 3박4일)의 루트입니다 — 여기서는 고칠 수 없습니다. 「복제」하면 같은 내용으로 새 루트가 생겨 고칠 수 있습니다.</Notice>}
+                            {ro && <Notice>시안에 들어 있는 루트입니다 — 여기서는 고칠 수 없습니다. 「복제」하면 같은 내용으로 새 루트가 생겨 고칠 수 있습니다.</Notice>}
                             <fieldset disabled={ro} style={{ margin: 0, padding: 0, border: 0, minWidth: 0 }} className="stack">
                                 <Section title="관리자용 (고객 화면에 안 나옴)">
                                     <div className="grid-2" style={{ gap: 12 }}>
@@ -264,8 +266,8 @@ export function RouteBlocksManager({ newSignal, onDirty }: { newSignal: number; 
                                             {svgOption && (
                                                 <div style={{ marginTop: 8 }}>
                                                     <label className="row" style={{ gap: 8, alignItems: 'flex-start', cursor: 'pointer', color: 'var(--mw-gray-700)' }}>
-                                                        <input type="checkbox" checked={!!draft.mapSvg} onChange={(e) => edit({ mapSvg: e.target.checked ? 'milky3' : undefined })} style={{ width: 16, height: 16, marginTop: 3 }} />
-                                                        <span>시안 지도(울란바토르 · 엘승타사르하이 · 테를지 경로) 쓰기 — 다른 지역이면 끄고 지도 그림을 올려 주세요</span>
+                                                        <input type="checkbox" checked={!!draft.mapSvg} onChange={(e) => edit({ mapSvg: e.target.checked ? svgOption : undefined })} style={{ width: 16, height: 16, marginTop: 3 }} />
+                                                        <span>시안 지도({svgOption === 'gobi' ? '울란바토르 · 남고비 · 테를지 경로' : '울란바토르 · 엘승타사르하이 · 테를지 경로'}) 쓰기 — 다른 지역이면 끄고 지도 그림을 올려 주세요</span>
                                                     </label>
                                                 </div>
                                             )}
@@ -292,6 +294,9 @@ export function RouteBlocksManager({ newSignal, onDirty }: { newSignal: number; 
                                     {draft.stops.length < MAX_ROUTE_STOPS && (
                                         <Button size="sm" icon={<Plus size={14} strokeWidth={1.5} />} onClick={() => edit({ stops: [...draft.stops, { day: `${draft.stops.length + 1}日目`, name: '', desc: '', move: '' }] })} style={{ alignSelf: 'flex-start' }}>경유지 추가</Button>
                                     )}
+                                    <Field label="카드 아래 메모 (선택)" hint="목록 아래 작은 회색 글자. 예: ※ 商品によって、訪れる観光地と順番が異なります。">
+                                        <input className="inp" value={draft.note ?? ''} onChange={(e) => edit({ note: e.target.value })} maxLength={300} />
+                                    </Field>
                                 </Section>
                             </fieldset>
 

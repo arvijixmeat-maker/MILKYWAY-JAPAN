@@ -1,19 +1,19 @@
 import { Fragment, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { productImageSet, productImageUrl } from '../../../../utils/productImage';
-import { getRoute, useRoutes, isCustomRouteId, routesReady, type RouteBlock } from './routeBlocks';
+import { getRoute, useRoutes, isCustomRouteId, routesReady, type RouteBlock, type RouteMapKey } from './routeBlocks';
 
 /**
- * 지역 루트 블록 하나 — 은하수 3박4일 시안 「03 루트」(PC 보드 k03 · 휴대폰 km3)와 같은 DOM · 같은 px.
- * 움직임(경유지 등장 · 동그라미 반짝임 · 세로 줄 채우기 · 지도 그리기)은 시안 보드의 CSS 를 그대로 쓴다(routes/milky3Route.json,
+ * 지역 루트 블록 하나 — 은하수 3박4일 시안 「03 루트」(PC 보드 k03 · 휴대폰 km3)와 같은 DOM · 같은 px(고비 공통 시안의 루트도 같은 모양).
+ * 움직임(경유지 등장 · 동그라미 반짝임 · 세로 줄 채우기 · 지도 그리기)은 시안 보드의 CSS 를 그대로 쓴다(routes/routeAssets.json,
  * scripts/extract-route-assets.mjs 가 보드에서 떼어 냄) — 그래서 바깥 div 에 시안과 같은 class(wtb-k03 / wtb-km3)와 id(route-list · route-map).
  * 캔버스 폭: PC 860 · 휴대폰 430(보드와 같음) — 화면 폭에 맞춰 줄이는 것은 바깥(ScaledDesign · 보드 캔버스).
  */
 export type RouteVariant = 'pc' | 'mobile';
 
-interface Assets { pc: { css: string; svg: string }; mobile: { css: string; svg: string } }
+interface Assets { css: Record<RouteVariant, string>; svg: Record<RouteMapKey, Record<RouteVariant, string>> }
 let assets: Assets | null = null;
 let loading: Promise<Assets> | null = null;
-const loadAssets = () => (loading ??= import('./milky3Route.json').then((m) => { assets = m.default as Assets; return assets; }));
+const loadAssets = () => (loading ??= import('./routeAssets.json').then((m) => { assets = m.default as Assets; return assets; }));
 
 const C = {
     white: 'var(--seed-static-color-static-white)',
@@ -23,6 +23,7 @@ const C = {
     g50: 'var(--seed-scale-color-gray-50)',
     g300: 'var(--seed-scale-color-gray-300)',
     g500: 'var(--seed-scale-color-gray-500)',
+    g600: 'var(--seed-scale-color-gray-600)',
     g700: 'var(--seed-scale-color-gray-700)',
     g900: 'var(--seed-scale-color-gray-900)',
 };
@@ -37,13 +38,13 @@ const S = {
         w: 860, cls: 'wtb wtb-k03', top: 120, side: 50, bottom: 110, overlap: 68,
         label: 22, h2Top: 18, h2: 60, introTop: 28, intro: 23,
         cardTop: 64, cardPad: '56px 44px 40px', cardTitle: 36, mapTop: 28, listTop: 18,
-        trailLeft: 46, trailInset: 72, rowGap: 26, rowPad: '24px 0', num: 96, numFont: 24, textTop: 8, name: 27, move: 19, moveTop: 6, descTop: 10, desc: 21,
+        noteTop: 24, note: 18, trailLeft: 46, trailInset: 72, rowGap: 26, rowPad: '24px 0', num: 96, numFont: 24, textTop: 8, name: 27, move: 19, moveTop: 6, descTop: 10, desc: 21,
     },
     mobile: {
         w: 430, cls: 'wtb wtb-km3', top: 60, side: 25, bottom: 55, overlap: 24,
         label: 14, h2Top: 9, h2: 33, introTop: 14, intro: 14,
         cardTop: 32, cardPad: '28px 22px 20px', cardTitle: 20, mapTop: 14, listTop: 9,
-        trailLeft: 23, trailInset: 36, rowGap: 13, rowPad: '12px 0', num: 48, numFont: 15, textTop: 4, name: 17, move: 12, moveTop: 3, descTop: 5, desc: 13,
+        noteTop: 14, note: 12, trailLeft: 23, trailInset: 36, rowGap: 13, rowPad: '12px 0', num: 48, numFont: 15, textTop: 4, name: 17, move: 12, moveTop: 3, descTop: 5, desc: 13,
     },
 } as const;
 
@@ -70,12 +71,12 @@ export function RouteCanvas({ route, variant }: { route: RouteBlock; variant: Ro
     }, [a, route.mapImage, route.mapSvg, route.stops.length]);
 
     const intro = variant === 'mobile' && route.introMobile ? route.introMobile : route.intro;
-    const svg = !route.mapImage && route.mapSvg && a ? a[variant].svg : '';
+    const svg = !route.mapImage && route.mapSvg && a ? a.svg[route.mapSvg]?.[variant] ?? '' : '';
     // React 19 는 객체가 새것이면 글이 같아도 innerHTML 을 다시 넣는다 — 그러면 지도에 붙인 .play 가 사라지고 관찰도 끊김
     const svgHtml = useMemo(() => ({ __html: svg }), [svg]);
     return (
         <div ref={ref} className={s.cls} style={{ width: s.w, margin: '0 auto', background: C.white, color: C.g900, overflow: 'hidden', wordBreak: 'auto-phrase', lineBreak: 'strict' } as CSSProperties}>
-            {a && <style>{a[variant].css}</style>}
+            {a && <style>{a.css[variant]}</style>}
             <section style={{ position: 'relative', isolation: 'isolate', background: C.g50, padding: `0 ${s.side}px ${s.bottom}px` }}>
                 <div style={{ position: 'relative', isolation: 'isolate', margin: `0 -${s.side}px`, padding: `${s.top}px ${s.side}px ${s.cardTop + s.overlap}px`, background: C.m800 }}>
                 {route.photo && (
@@ -132,6 +133,7 @@ export function RouteCanvas({ route, variant }: { route: RouteBlock; variant: Ro
                             ))}
                         </div>
                     )}
+                    {route.note && <div style={{ marginTop: s.noteTop, textAlign: 'center', fontSize: s.note, lineHeight: 1.6, color: C.g600, ...pre }}>{route.note}</div>}
                 </div>
             </section>
         </div>

@@ -10,7 +10,7 @@ import type { Category } from '../../types/category';
  * 상품 편집 「상세 정보」 탭 맨 위 — 상세페이지 시안 고르기. 시안 하나 = 상품 상세페이지 전체.
  * 시안을 누르면 상세 정보 블록이 그 시안 블록 하나로 들어가고, 비어 있는 상품명 · 기간 · 대표 사진은
  * 시안의 기본값(registry 의 product)으로 채운다 — 이미 적어 둔 값은 건드리지 않는다.
- * 일정 탭은 비워 둬도 시안의 일차가 그대로 나온다. 판매가 · 인원별 요금은 채우지 않는다(지어내지 않음) —
+ * 일정 탭은 비워 둬도 시안의 일차가 그대로 나온다(고비 공통처럼 일차가 없는 시안은 일정 탭에서 넣음). 판매가 · 인원별 요금은 채우지 않는다(지어내지 않음) —
  * 인원별 요금이 없으면 예약 화면이 「オンライン予約の準備中」 안내로 바뀐다.
  */
 
@@ -26,7 +26,7 @@ const coverOf = (def: DesignTemplateDef) => {
         || '';
 };
 
-const labelOf = (def: DesignTemplateDef) => (def.product ? `${def.product.name} ${def.product.duration}` : def.name);
+const labelOf = (def: DesignTemplateDef) => (def.product ? `${def.product.name} ${def.product.duration}`.trim() : def.name);
 
 const usesDesign = (form: Form, def: DesignTemplateDef) =>
     (form.detailBlocks ?? []).some((b) => b.type === 'design' && (b.content as DesignBlockContent)?.templateId === def.id);
@@ -44,7 +44,8 @@ export function applyDesign(def: DesignTemplateDef, form: Form, categories: Cate
     const preset = def.product;
     if (preset) {
         if (!form.name?.trim()) { patch.name = preset.name; filled.push('상품명'); }
-        if (!form.duration?.trim()) { patch.duration = preset.duration; filled.push('기간'); }
+        // 공통 상세(고비 등)는 기간이 상품마다 달라 비워 둠
+        if (preset.duration && !form.duration?.trim()) { patch.duration = preset.duration; filled.push('기간'); }
         // 새 상품의 카테고리는 목록 첫 번째가 기본값 — 그대로면 시안의 카테고리로 맞춘다
         const match = categories.find((c) => c.name === preset.category)?.name;
         if (match && match !== form.category && (!form.category || (isNew && form.category === categories[0]?.name))) {
@@ -129,7 +130,7 @@ export function DesignPagePicker({ form, categories, isNew, onChange, last, onLa
                         시안 「{labelOf(lastDef)}」을 넣었습니다
                         {last.replaced ? `(예전 블록 ${last.replaced}개 대신)` : ''}
                         {last.filled.length ? ` — ${last.filled.join(' · ')}도 시안 값으로 채웠습니다` : ''}.
-                        {' '}일정 탭은 비워 둬도 시안의 일차가 그대로 나옵니다. 「기본 정보」의 판매가와 「가격/옵션」의 인원별 요금을 넣고 저장하세요 — 인원별 요금이 없으면 고객이 온라인 예약을 할 수 없고 문의 안내가 나옵니다.
+                        {' '}{lastDef?.itineraryBuiltIn ? '일정 탭은 비워 둬도 시안의 일차가 그대로 나옵니다.' : '일차는 「일정」 탭에서 넣어 주세요(「+ N日目 추가」에서 장면 고르기) — 루트 아래에 그려집니다. 「기간」도 직접 넣어 주세요.'} 「기본 정보」의 판매가와 「가격/옵션」의 인원별 요금을 넣고 저장하세요 — 인원별 요금이 없으면 고객이 온라인 예약을 할 수 없고 문의 안내가 나옵니다.
                         {' '}
                         <button type="button" onClick={() => { onChange(undoDesign(last, form)); setLast(null); }} style={{ border: 'none', background: 'none', padding: 0, font: 'inherit', fontWeight: 700, color: 'var(--mw-green-700)', textDecoration: 'underline', cursor: 'pointer' }}>
                             되돌리기
