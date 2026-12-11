@@ -12,6 +12,8 @@ interface SEOProps {
     canonical?: string;
     robots?: string;
     structuredData?: Record<string, any> | Record<string, any>[];
+    /** og:type — 글 화면은 'article' */
+    type?: 'website' | 'article';
 }
 
 export const SEO: React.FC<SEOProps> = ({
@@ -22,7 +24,8 @@ export const SEO: React.FC<SEOProps> = ({
     url,
     canonical,
     robots,
-    structuredData
+    structuredData,
+    type = 'website',
 }) => {
     const metaTitle = title
         ? `${title} | Milkyway Japan`
@@ -54,7 +57,7 @@ export const SEO: React.FC<SEOProps> = ({
             <link rel="canonical" href={canonicalUrl} />
 
             {/* Open Graph / Facebook */}
-            <meta property="og:type" content="website" />
+            <meta property="og:type" content={type} />
             <meta property="og:locale" content="ja_JP" />
             <meta property="og:url" content={metaUrl} />
             <meta property="og:title" content={metaTitle} />

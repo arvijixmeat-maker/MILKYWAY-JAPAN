@@ -7,6 +7,8 @@ import { SEED } from '../../design-system';
 interface SimpleSliderProps {
     images: string[];
     altPrefix?: string;
+    /** 사진별 설명(alt) — 같은 순서. 빈 칸 · 한글이면 altPrefix 로 만든 기본값. */
+    alts?: string[];
 }
 
 const GAP = 12;
@@ -26,7 +28,7 @@ const ARROW: React.CSSProperties = {
     boxShadow: '0 2px 8px rgba(0,0,0,0.18)',
 };
 
-export const SimpleSlider: React.FC<SimpleSliderProps> = ({ images, altPrefix = 'モンゴル旅行ガイド' }) => {
+export const SimpleSlider: React.FC<SimpleSliderProps> = ({ images, altPrefix = 'モンゴル旅行ガイド', alts }) => {
     const [activeIndex, setActiveIndex] = useState(0);
     const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -62,7 +64,7 @@ export const SimpleSlider: React.FC<SimpleSliderProps> = ({ images, altPrefix = 
                         <div style={{ position: 'relative', width: '100%', height: '100%', borderRadius: SEED.radius.medium, overflow: 'hidden', background: SEED.color.gray100 }}>
                             <img
                                 src={getOptimizedImageUrl(src, 'contentImage')}
-                                alt={`${altPrefix} 写真${index + 1}｜モンゴル旅行ガイド`}
+                                alt={(alts?.[index] && !/[가-힣]/.test(alts[index]) ? alts[index] : '') || `${altPrefix} 写真${index + 1}｜モンゴル旅行ガイド`}
                                 style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', display: 'block', margin: 0 }}
                                 loading="lazy"
                                 decoding="async"

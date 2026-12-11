@@ -4,6 +4,7 @@ import { eq } from 'drizzle-orm';
 import { SEO_CONSTANTS } from '../src/constants/seo';
 import { seedBlogPostsOnce } from './lib/blogSeed';
 import { seedSiteArticlesOnce } from './lib/articleSeed';
+import { magazinePath } from '../src/lib/magazineSeo';
 
 // Define the Cloudflare Env interface
 interface Env {
@@ -141,14 +142,17 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
         // 게시된 글만 — 환경에 따라 is_published 또는 is_active 칸이 있음(CLAUDE.md 6.2).
         // 예전에는 두 칸을 한 번에 물어 늘 실패하고 「전체」로 넘어가 임시저장 글까지 들어갔다.
         let magazinesResult: { results?: any[] } | undefined;
-        for (const where of ['is_published = 1', 'is_active = 1']) {
-            try {
-                magazinesResult = await context.env.DB.prepare(
-                    `SELECT id, updated_at, thumbnail FROM magazines WHERE ${where}`
-                ).all();
-                break;
-            } catch {
-                // 이 칸이 없는 환경 — 다음 칸으로
+        // 영문 주소(slug) 칸은 마이그레이션 전엔 없을 수 있어 먼저 slug 포함으로, 안 되면 빼고 묻는다.
+        outer: for (const cols of ['id, slug, updated_at, thumbnail', 'id, updated_at, thumbnail']) {
+            for (const where of ['is_published = 1', 'is_active = 1']) {
+                try {
+                    magazinesResult = await context.env.DB.prepare(
+                        `SELECT ${cols} FROM magazines WHERE ${where}`
+                    ).all();
+                    break outer;
+                } catch {
+                    // 이 칸이 없는 환경 — 다음 조합으로
+                }
             }
         }
         if (!magazinesResult) {
@@ -166,7 +170,7 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
                 const abs = toAbsoluteImageUrl(mag.thumbnail, baseUrl);
                 if (abs) images.push(abs);
                 urls.push({
-                    loc: `${baseUrl}/travel-guide/${mag.id}`,
+                    loc: `${baseUrl}${magazinePath({ id: String(mag.id), slug: mag.slug })}`,
                     lastmod: lastModFormat,
                     changefreq: 'monthly',
                     priority: '0.7',

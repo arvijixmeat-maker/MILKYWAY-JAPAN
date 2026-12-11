@@ -479,6 +479,8 @@ app.get('/', requireAdmin, async (c) => {
         "map_embed_url TEXT",           // Google Maps embed iframe src
         "map_query TEXT",               // Address or "lat,lng" for directions URL
         "blog_meta TEXT",               // JSON for translated Naver blog posts (functions/lib/blogSeed.ts)
+        "slug TEXT",                    // 영문 키워드 주소 /travel-guide/<slug> (src/lib/magazineSeo.ts)
+        "seo_meta TEXT",                // JSON: 검색용 제목 · 설명 · FAQ · 사진 설명 (src/lib/magazineSeo.ts)
     ];
     for (const colDef of magazineLocationColumns) {
         try {
@@ -487,6 +489,13 @@ app.get('/', requireAdmin, async (c) => {
         } catch (e: any) {
             migrationResults.push(`Skipped magazines.${colDef}: ${e.message}`);
         }
+    }
+    // 같은 주소(slug)를 두 글이 쓰지 못하게 — 빈 칸은 제외
+    try {
+        await c.env.DB.prepare("CREATE UNIQUE INDEX IF NOT EXISTS idx_magazines_slug ON magazines(slug) WHERE slug IS NOT NULL AND slug != ''").run();
+        migrationResults.push('Ensured idx_magazines_slug');
+    } catch (e: any) {
+        migrationResults.push(`Skipped idx_magazines_slug: ${e.message}`);
     }
 
     // Promotions (旅行企画展) — admin-curated campaign cards on /promotions,

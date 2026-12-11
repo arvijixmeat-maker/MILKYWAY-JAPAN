@@ -101,6 +101,13 @@ sitemap.xml.ts의 try/catch가 에러를 조용히 삼켜서 카테고리 URL이
 
 `functions/api/migrate-db.ts`에서 마이그레이션을 적용. 환경에 따라 `is_published` 또는 `is_active` 컬럼이 있을 수 있어 sitemap.xml.ts는 둘 다 fallback으로 시도함.
 
+### 6.2.1 매거진 검색 설정 · 영문 주소 (2026-12-11)
+
+- `magazines.slug`(영문 주소, 빈 칸 = ID 주소) · `magazines.seo_meta`(JSON: 검색 제목 · 설명 · FAQ · 사진별 alt, 사진 URL 키) — 배포 후 `/api/migrate-db` 한 번(유니크 인덱스 `idx_magazines_slug` 포함). 칸이 없으면 글은 저장되고 응답에 `seoSaved:false` · 안내 문구가 온다.
+- 규칙 · 기본값은 `src/lib/magazineSeo.ts` 하나(서버 · 화면 · 관리자 공용). 글 찾기는 `functions/lib/magazineLookup.ts` 의 `findMagazine`(ID 또는 slug). slug 가 있는 글을 ID 주소로 열면 `[[path]].ts` 가 301, canonical · sitemap 은 slug 주소. slug 를 다시 바꾸면 이전 slug 는 연결되지 않음.
+- 글 화면 첫 HTML: 제목 「<검색 제목> | Milkyway Japan」, og:type article + article:published_time/modified_time, BlogPosting · BreadcrumbList · (FAQ 가 있으면) FAQPage JSON-LD, `.pre-render-seo` 에 본문 문단(`guideBody`). hreflang 은 모든 화면에서 그 화면 자신의 canonical 로 바꿔 씀(index.html 은 홈 주소로 고정돼 있었음).
+- 견적 링크: 예전 글 끝 링크가 없는 주소 `/quote` 였음 → `[[path]].ts` 에서 `/custom-estimate` 로 301(쿼리 유지), 저장 때(API)와 화면에서(`ArticleBody`) href 도 고침. 관리자 검색 설정 칸이 화면 없는 내부 링크를 경고(appRoutes.json 기준).
+
 ### 6.3 API 응답이 snake_case + camelCase 혼재
 
 `/api/products`가 같은 데이터를 두 표기로 다 내려줌 (예: `mainImages`와 `main_images` 둘 다 존재). 프론트는 camelCase 위주로 쓰고, 함수 안에서 D1 직접 쿼리할 때만 snake_case가 나옴. 혼동 주의.

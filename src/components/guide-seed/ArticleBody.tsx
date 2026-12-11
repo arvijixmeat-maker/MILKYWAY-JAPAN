@@ -2,16 +2,22 @@ import type { ReactNode } from 'react';
 import DOMPurify from 'dompurify';
 import { SimpleSlider } from '../ui/SimpleSlider';
 import { LocationCard, type LocationInfo } from '../magazine/LocationCard';
+import { fixQuoteLinks } from '../../lib/magazineSeo';
 
 export interface TocItem { id: string; n: string; text: string }
 
 /**
  * Turns the stored article HTML into React nodes: image sliders and location cards
  * become components, headings get numbers and anchors for the table of contents.
+ *
+ * `imageAlts` is the per-image alt text set in the admin (keyed by image URL); it wins over the
+ * alt stored in the HTML. Links to the old /quote address go to the estimate form.
  */
-export function buildArticleBody(content: string, title: string): { body: ReactNode; toc: TocItem[] } {
-    const doc = new DOMParser().parseFromString(content || '', 'text/html');
+export function buildArticleBody(content: string, title: string, imageAlts?: Record<string, string>): { body: ReactNode; toc: TocItem[] } {
+    const doc = new DOMParser().parseFromString(fixQuoteLinks(content || ''), 'text/html');
     doc.querySelectorAll('img').forEach((img, i) => {
+        const set = imageAlts?.[img.getAttribute('src') || '']?.trim();
+        if (set) img.setAttribute('alt', set);
         const alt = img.getAttribute('alt')?.trim() || '';
         if (!alt || /^(image|img|photo|picture|slide|画像|写真)\s*\d*$/i.test(alt) || /[가-힣]/.test(alt)) {
             img.setAttribute('alt', `${title || 'モンゴル旅行'} 写真${i + 1}`);
@@ -42,7 +48,7 @@ export function buildArticleBody(content: string, title: string): { body: ReactN
         if (el?.classList.contains('magazine-slider')) {
             flush(`h${i}`);
             const images = (el.getAttribute('data-images') || '').split(',').filter(Boolean);
-            if (images.length) out.push(<SimpleSlider key={`sl${i}`} images={images} altPrefix={title} />);
+            if (images.length) out.push(<SimpleSlider key={`sl${i}`} images={images} altPrefix={title} alts={images.map((u) => imageAlts?.[u]?.trim() || '')} />);
             return;
         }
         if (el?.classList.contains('magazine-location')) {

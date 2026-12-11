@@ -7,6 +7,8 @@ import { AdminLayout } from '../components/admin/AdminLayout';
 import { Icon } from '../components/admin/console/Icon';
 import { SimpleSlider } from '../components/ui/SimpleSlider';
 import { fmtAdminDate } from '../components/admin/ui/date';
+import { MagazineSeoPanel } from '../components/admin/MagazineSeoPanel';
+import { parseSeoMeta, serializeSeoMeta, type MagazineSeoMeta } from '../lib/magazineSeo';
 
 interface Magazine {
     id: string;
@@ -23,6 +25,10 @@ interface Magazine {
     order: number;
     createdAt?: string;
     updatedAt?: string;
+    /** 영문 주소 — 비면 ID 주소 */
+    slug?: string;
+    /** 검색 제목 · 설명 · FAQ · 사진 설명 */
+    seoMeta?: MagazineSeoMeta;
 }
 
 interface MagazineCategory {
@@ -265,6 +271,8 @@ export const AdminMagazineManage: React.FC = () => {
         isFeatured: false,
         isActive: true,
         order: 0,
+        slug: '',
+        seoMeta: {},
     });
 
     // Editor Handlers
@@ -439,6 +447,8 @@ export const AdminMagazineManage: React.FC = () => {
                     order: m.order,
                     createdAt: m.created_at,
                     updatedAt: m.updated_at,
+                    slug: m.slug || '',
+                    seoMeta: parseSeoMeta(m.seo_meta),
                 })));
             }
         } catch (error) {
@@ -539,7 +549,9 @@ export const AdminMagazineManage: React.FC = () => {
             authorImage: '',
             isFeatured: false,
             isActive: true,
-            order: 0
+            order: 0,
+            slug: '',
+            seoMeta: {},
         });
         setEditorContent('');
         setEditingMagazine(null);
@@ -593,20 +605,21 @@ export const AdminMagazineManage: React.FC = () => {
                 is_featured: formData.isFeatured || false,
                 is_published: (formData.isActive ?? true) ? 1 : 0,
                 order: editingMagazine ? formData.order! : maxOrder + 1,
-                updated_at: new Date().toISOString()
+                updated_at: new Date().toISOString(),
+                slug: (formData.slug || '').trim(),
+                seo_meta: serializeSeoMeta(formData.seoMeta || {}),
             };
 
-            if (editingMagazine) {
-                await api.magazines.update(editingMagazine.id, magazineData);
-            } else {
-                await api.magazines.create({
+            const res = editingMagazine
+                ? await api.magazines.update(editingMagazine.id, magazineData)
+                : await api.magazines.create({
                     ...magazineData,
                     id: crypto.randomUUID(),
                     created_at: new Date().toISOString()
                 });
-            }
 
-            alert('저장되었습니다!');
+            // 글은 저장됐지만 검색 설정 칸이 아직 없는 DB(마이그레이션 전)면 서버가 알려 준다.
+            alert(res && res.seoSaved === false && res.warning ? `저장되었습니다. 다만 ${res.warning}` : '저장되었습니다!');
             fetchMagazines();
             resetForm();
         } catch (error: any) {
@@ -1060,6 +1073,20 @@ export const AdminMagazineManage: React.FC = () => {
                                     />
                                     <input type="file" ref={sliderInputRef} onChange={handleSliderFiles} multiple accept="image/*" className="hidden" style={{ display: 'none' }} />
                                 </div>
+                            </div>
+
+                            <div style={{ gridColumn: '2 / 3', minWidth: 0 }}>
+                                <MagazineSeoPanel
+                                    id={editingMagazine?.id}
+                                    title={formData.title || ''}
+                                    subtitle={formData.description || ''}
+                                    content={editorContent}
+                                    thumbnail={formData.image || ''}
+                                    slug={formData.slug || ''}
+                                    seo={formData.seoMeta || {}}
+                                    onSlug={(slug) => setFormData(prev => ({ ...prev, slug }))}
+                                    onSeo={(seoMeta) => setFormData(prev => ({ ...prev, seoMeta }))}
+                                />
                             </div>
                         </div>
                     )}

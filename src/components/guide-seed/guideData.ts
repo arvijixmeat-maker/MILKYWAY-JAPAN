@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../../lib/api';
+import { parseSeoMeta, type MagazineSeoMeta } from '../../lib/magazineSeo';
 
 /*
  * Travel guide / magazine data (Claude Design: Guide, GuideDetail, GuideList, BlogList).
@@ -40,6 +41,10 @@ export interface BlogMeta {
 
 export interface GuideItem {
     id: string;
+    /** 영문 주소(관리자에서 정함). 없으면 ID 주소. */
+    slug?: string;
+    /** 검색용 제목 · 설명 · FAQ · 사진 설명(alt) */
+    seo: MagazineSeoMeta;
     title: string;
     sub: string;
     /** Guide: magazine category. Blog: chip label (series and number when it has one). */
@@ -66,6 +71,8 @@ interface RawMagazine {
     is_active?: number | boolean | null;
     created_at?: string;
     blog_meta?: string | null;
+    slug?: string | null;
+    seo_meta?: string | null;
 }
 
 interface RawCategory {
@@ -119,13 +126,17 @@ export function mapGuide(m: RawMagazine): GuideItem {
     const blog = parseBlogMeta(m.blog_meta);
     const time = parseDbTime(m.created_at);
     const title = (m.title || '').replace(/^[\s\u200b]+/, '');
+    const seo = parseSeoMeta(m.seo_meta);
+    const img = m.thumbnail || m.image || '';
     return {
         id: m.id,
+        slug: m.slug || undefined,
+        seo,
         title,
         sub: m.subtitle || m.description || '',
         cat: blog ? blogLabel(blog) : m.category || '',
-        img: m.thumbnail || m.image || '',
-        alt: title,
+        img,
+        alt: (img && seo.imageAlts?.[img]) || title,
         date: dotDate(time),
         time,
         author: (m.author || '').trim(),

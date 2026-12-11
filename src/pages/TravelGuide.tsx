@@ -35,7 +35,7 @@ function collectionLd(path: string, name: string, description: string, crumbs: A
             '@context': 'https://schema.org',
             '@type': 'ItemList',
             name,
-            itemListElement: items.slice(0, 30).map((m, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE}${guidePath(m.id)}`, name: m.title })),
+            itemListElement: items.slice(0, 30).map((m, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE}${guidePath(m)}`, name: m.title })),
         });
     }
     return ld;
