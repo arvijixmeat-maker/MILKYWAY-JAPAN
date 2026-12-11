@@ -1,5 +1,6 @@
 import { Hono } from 'hono';
 import { requireAdmin } from '../lib/adminAuth';
+import { QUOTE_TRACKING_TABLE_SQL } from '../lib/quoteTracking';
 
 type Env = {
     DB: any;
@@ -571,6 +572,14 @@ app.get('/', requireAdmin, async (c) => {
         }
     } catch (e: any) {
         migrationResults.push(`Skipped faq_categories seed: ${e.message}`);
+    }
+
+    // Quote tracking — 견적 발송 · 열람 기록과 병합 이력 (functions/lib/quoteTracking.ts)
+    try {
+        await c.env.DB.prepare(QUOTE_TRACKING_TABLE_SQL).run();
+        migrationResults.push('Created quote_tracking table');
+    } catch (e) {
+        migrationResults.push(`Skipped quote_tracking table: ${e instanceof Error ? e.message : String(e)}`);
     }
 
     // Inquiries (お問い合わせ) — /contact form intake, read at /admin/inquiries.

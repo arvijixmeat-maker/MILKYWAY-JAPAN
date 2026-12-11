@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { Merge } from 'lucide-react';
 import { STATUS_META, toneClass } from './ui';
 import { Icon } from './console/Icon';
 
@@ -7,6 +8,7 @@ import { ReservationDocumentEditor, type ReservationDocContent, type DocPricing 
 import { periodDates } from '../../constants/quoteOptions';
 import { decodeTemplateDescription, mergeDocumentSettings } from '../../pages/AdminTemplateManage';
 import { parseQuoteDoc } from './quoteConvert';
+import type { QuoteTrackingInfo } from './quoteFollowUp';
 
 export interface QuoteRequest {
     id: string;
@@ -39,6 +41,8 @@ export interface QuoteRequest {
     itineraryTemplateId?: string;
     itinerary_template_id?: string;
     documentContent?: ReservationDocContent | null;
+    /** 발송 · 열람 기록과 병합 이력 (관리자 목록 — 서버 quote_tracking) */
+    tracking?: QuoteTrackingInfo | null;
     document_content?: any;
 }
 
@@ -313,6 +317,8 @@ export const QuoteDetailModal: React.FC<{
     // 「견적 직접 만들기」로 방금 만든 견적이면 편집기를 바로 연다
     const [docEditorOpen, setDocEditorOpen] = useState(!!initialEditorOpen);
     const [activeSec, setActiveSec] = useState<'info' | 'quote'>('info');
+    // 중복 요청을 합쳤을 때 지워진 요청의 내용 (관리자만 — 서버 quote_tracking.merged)
+    const mergedRequests: NonNullable<QuoteTrackingInfo['merged']> = Array.isArray(request?.tracking?.merged) ? request!.tracking!.merged! : [];
     const bodyRef = useRef<HTMLDivElement | null>(null);
     const scrollToSec = (id: 'info' | 'quote') => {
         setActiveSec(id);
@@ -795,6 +801,27 @@ export const QuoteDetailModal: React.FC<{
                                 <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.6, whiteSpace: 'pre-wrap', color: 'var(--text-secondary)' }}>{request.additionalRequest || '추가 요청사항이 없습니다.'}</p>
                             </div>
                         </div>
+                        {mergedRequests.length > 0 && (
+                            <div className="card">
+                                <div className="card-head"><Merge size={17} strokeWidth={1.5} style={{ color: 'var(--mrt-gray-600)' }} /><h2>합친 요청 {mergedRequests.length}건</h2></div>
+                                <div className="card-pad" style={{ paddingTop: 12, display: 'flex', flexDirection: 'column', gap: 12 }}>
+                                    {mergedRequests.map((m) => (
+                                        <div key={m.id} style={{ borderTop: '1px solid var(--mw-line)', paddingTop: 10 }}>
+                                            <div className="cell-muted" style={{ fontSize: 12 }}>
+                                                #{String(m.id).slice(0, 6)} · 접수 {String(m.createdAt || '').slice(0, 10)} · 합침 {String(m.mergedAt || '').slice(0, 10)}
+                                            </div>
+                                            <div style={{ fontSize: 12.5, marginTop: 2 }}>
+                                                {[m.name, m.email, m.phone].filter(Boolean).join(' · ')}
+                                            </div>
+                                            <div style={{ fontSize: 12.5, marginTop: 2 }}>
+                                                {[m.destination, m.headcount, m.period, m.budget].filter(Boolean).join(' · ')}
+                                            </div>
+                                            {m.request && <p style={{ margin: '4px 0 0', fontSize: 12.5, lineHeight: 1.6, whiteSpace: 'pre-wrap', color: 'var(--text-secondary)' }}>{m.request}</p>}
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
                         </div>
                     </section>
 

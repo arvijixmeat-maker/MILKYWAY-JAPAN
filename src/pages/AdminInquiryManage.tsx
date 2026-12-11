@@ -3,6 +3,9 @@ import { AdminLayout } from '../components/admin/AdminLayout';
 import { Icon } from '../components/admin/console/Icon';
 import { api } from '../lib/api';
 import type { InquiryRecord, InquiryStatus } from '../types/inquiry';
+import { Layers } from 'lucide-react';
+import { groupDuplicates } from '../components/admin/quoteFollowUp';
+import { MergeModal, type MergeItem } from '../components/admin/QuoteFollowUpParts';
 
 type StatusFilter = InquiryStatus | 'all';
 
@@ -13,7 +16,7 @@ const STATUS_META: Record<InquiryStatus, { label: string; tone: string }> = {
 };
 const STATUS_ORDER: InquiryStatus[] = ['new', 'answered', 'closed'];
 
-const NOTE_MAX = 2000;
+const NOTE_MAX = 20000; // 서버 MAX_ADMIN_NOTE 와 같음 (합친 문의 내용이 메모에 덧붙음)
 
 const MIGRATION_TEXT = '문의 테이블이 아직 없습니다. 관리자로 로그인한 상태에서 /api/migrate-db 를 한 번 열어 주세요.';
 
@@ -189,6 +192,8 @@ export const AdminInquiryManage: React.FC = () => {
     const [query, setQuery] = useState('');
     const [selectedId, setSelectedId] = useState<string | null>(null);
     const [busyId, setBusyId] = useState<string | null>(null);
+    const [mergeGroup, setMergeGroup] = useState<number | null>(null);
+    const [dupOnly, setDupOnly] = useState(false);
     const [toast, setToast] = useState('');
     const toastTimer = useRef<number | undefined>(undefined);
 
@@ -233,11 +238,47 @@ export const AdminInquiryManage: React.FC = () => {
         return result;
     }, [rows]);
 
+    // 같은 메일로 14일 안에 들어온 문의 묶음 — 전체 목록으로 계산
+    const dup = useMemo(() => groupDuplicates(rows, (row) => ({ id: row.id, email: row.email, createdAt: row.created_at })), [rows]);
+
     const visible = useMemo(() => {
         const q = query.trim().toLowerCase();
-        return rows.filter((row) => (filter === 'all' || row.status === filter)
-            && (!q || [row.name, row.email, row.reservation_number, row.message, row.kind].some((v) => v.toLowerCase().includes(q))));
-    }, [rows, filter, query]);
+        const list = rows.filter((row) => (filter === 'all' || row.status === filter)
+            && (!dupOnly || dup.groupOf.has(row.id))
+            && (!q || [row.name, row.email, row.reservation_number, row.message, row.kind].some((v) => String(v || '').toLowerCase().includes(q))));
+        if (dupOnly) {
+            const order = new Map<string, number>();
+            for (const [g, ids] of dup.groups) ids.forEach((id, i) => order.set(id, g * 1000 + i));
+            list.sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0));
+        }
+        return list;
+    }, [rows, filter, query, dupOnly, dup]);
+
+    const mergeItems: MergeItem[] = mergeGroup === null ? [] : (dup.groups.get(mergeGroup) || [])
+        .map((id) => rows.find((row) => row.id === id))
+        .filter((row): row is InquiryRecord => !!row)
+        .map((row) => ({
+            id: row.id,
+            title: `${row.name || '이름 없음'} · ${row.kind}`,
+            meta: [row.email, `접수 ${formatReceived(row.created_at)}`, row.reservation_number ? `예약번호 ${row.reservation_number}` : ''].filter(Boolean).join(' · '),
+            excerpt: row.message,
+            statusLabel: STATUS_META[row.status]?.label || row.status,
+            removable: true,
+        }));
+
+    const merge = async (keepId: string, removeIds: string[]) => {
+        try {
+            await api.inquiries.merge(keepId, removeIds);
+            setRows((list) => list.filter((row) => !removeIds.includes(row.id)));
+            await load();
+            setSelectedId((id) => (id && removeIds.includes(id) ? keepId : id));
+            showToast(`문의 ${removeIds.length}건을 합쳤습니다.`);
+            return true;
+        } catch (e) {
+            fail(e);
+            return false;
+        }
+    };
 
     const selected = rows.find((row) => row.id === selectedId) ?? null;
 
@@ -330,6 +371,11 @@ export const AdminInquiryManage: React.FC = () => {
                             </button>
                         ))}
                     </div>
+                    {dup.groupOf.size > 0 && (
+                        <button type="button" className={`chip${dupOnly ? ' active' : ''}`} onClick={() => setDupOnly((v) => !v)}>
+                            중복 의심<span className="ct">{dup.groupOf.size}</span>
+                        </button>
+                    )}
                     <div className="spacer" />
                     <div className="tb-search">
                         <Icon name="search" />
@@ -359,6 +405,17 @@ export const AdminInquiryManage: React.FC = () => {
                                             <td>
                                                 <div className="cell-strong" style={{ maxWidth: 220, overflow: 'hidden', textOverflow: 'ellipsis' }}>{inquiry.name || '이름 없음'}</div>
                                                 <div className="cell-muted" style={{ fontSize: 12.5, maxWidth: 220, overflow: 'hidden', textOverflow: 'ellipsis' }}>{inquiry.email}</div>
+                                                {dup.groupOf.has(inquiry.id) && (
+                                                    <button
+                                                        type="button"
+                                                        className="badge b-wait sm"
+                                                        style={{ marginTop: 4, cursor: 'pointer', gap: 4 }}
+                                                        title="같은 메일로 14일 안에 들어온 문의 — 눌러서 합치기"
+                                                        onClick={(e) => { e.stopPropagation(); setMergeGroup(dup.groupOf.get(inquiry.id)!); }}
+                                                    >
+                                                        <Layers size={12} strokeWidth={1.5} />중복 {dup.groups.get(dup.groupOf.get(inquiry.id)!)?.length}건
+                                                    </button>
+                                                )}
                                             </td>
                                             <td style={{ maxWidth: 360 }}>
                                                 <div style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontWeight: inquiry.status === 'new' ? 700 : 400 }}>{inquiry.message}</div>
@@ -405,6 +462,16 @@ export const AdminInquiryManage: React.FC = () => {
                     onStatus={(status) => void changeStatus(selected, status)}
                     onSaveNote={(note) => saveNote(selected, note)}
                     onDelete={() => void remove(selected)}
+                />
+            )}
+
+            {mergeGroup !== null && mergeItems.length > 1 && (
+                <MergeModal
+                    noun="문의"
+                    items={mergeItems}
+                    keepNote="지운 문의의 내용은 남긴 문의의 관리자 메모에 덧붙습니다."
+                    onClose={() => setMergeGroup(null)}
+                    onMerge={merge}
                 />
             )}
 

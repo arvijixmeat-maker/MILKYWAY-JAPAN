@@ -123,6 +123,14 @@ export const api = {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(body),
         }),
+        /** 고객이 견적 페이지를 열었음 (로그인 불필요 — 관리자 · 보내기 전 열람은 서버가 세지 않음) */
+        recordView: async (id: string) => request(`${API_BASE}/quotes/${encodeURIComponent(id)}/view`, { method: 'POST' }),
+        /** 같은 고객의 중복 견적(ids)을 이 견적(id) 하나로 합친다 — 보내지 않은 견적만 (관리자) */
+        merge: async (id: string, ids: string[]) => request(`${API_BASE}/quotes/${encodeURIComponent(id)}/merge`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ ids }),
+        }),
         /** 고객이 견적서에서 확정 요청 (로그인 불필요, 견적 링크 기준) */
         requestBooking: async (id: string, message?: string) => request(`${API_BASE}/quotes/${id}/request-booking`, {
             method: 'POST',
@@ -538,6 +546,12 @@ export const api = {
             body: JSON.stringify(data)
         }),
         delete: async (id: string): Promise<{ success: boolean }> => request(`${API_BASE}/inquiries/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+        /** 같은 사람의 중복 문의(ids)를 이 문의(id) 하나로 — 지우는 문의 내용은 관리자 메모에 덧붙음 (admin only). */
+        merge: async (id: string, ids: string[]): Promise<{ success: boolean; merged: number }> => request(`${API_BASE}/inquiries/${encodeURIComponent(id)}/merge`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ ids })
+        }),
     },
     recentlyViewed: {
         list: async () => request(`${API_BASE}/recently-viewed`),

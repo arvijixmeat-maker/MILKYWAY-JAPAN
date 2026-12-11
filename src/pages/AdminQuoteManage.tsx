@@ -8,6 +8,13 @@ import { sendNotificationEmail } from '../lib/email';
 import type { QuoteRequest } from '../components/admin/QuoteModals';
 import { QuoteDetailModal, ConvertSelectionModal } from '../components/admin/QuoteModals';
 import { buildReservationFromQuote } from '../components/admin/quoteConvert';
+import { Mail, Layers } from 'lucide-react';
+import { Notice } from '../components/admin/ui';
+import { groupDuplicates, parseServerTime, quoteFollowUp, type FollowUp, type QuoteLike } from '../components/admin/quoteFollowUp';
+import { FollowUpBadges, MergeModal, ReminderModal, type MergeItem } from '../components/admin/QuoteFollowUpParts';
+
+// 병합으로 지울 수 있는 상태 (서버 MERGEABLE_STATUSES 와 같음) — 고객에게 보낸 견적은 지우면 링크가 죽는다
+const MERGEABLE = new Set(['new', 'pending', 'processing']);
 
 
 
@@ -25,6 +32,8 @@ export const AdminQuoteManage: React.FC = () => {
     // Modal State
     const [selectedRequest, setSelectedRequest] = useState<any>(null);
     const [isConvertModalOpen, setIsConvertModalOpen] = useState(false);
+    const [reminderFor, setReminderFor] = useState<{ quote: QuoteLike; follow: FollowUp } | null>(null);
+    const [mergeGroup, setMergeGroup] = useState<number | null>(null);
 
     // Data State
     const [requests, setRequests] = useState<any[]>([]);
@@ -39,7 +48,8 @@ export const AdminQuoteManage: React.FC = () => {
             if (Array.isArray(data)) {
                 const mappedQuotes = data.map((q: any) => ({
                     ...keysToCamel(q),
-                    date: new Date(q.created_at).toLocaleDateString()
+                    tracking: q.tracking ?? null,
+                    date: new Date(q.created_at ?? q.createdAt).toLocaleDateString()
                 }));
                 setRequests(mappedQuotes);
             }
@@ -69,11 +79,25 @@ export const AdminQuoteManage: React.FC = () => {
         }
     };
 
+    // 열람 · 만료 (발송된 견적만) — 표가 없으면(마이그레이션 전) 기록 없이 「미열람」으로 보이므로 안내를 띄운다
+    const trackingMissing = requests.some(r => r.trackingReady === false);
+    const followUps = useMemo(() => {
+        const now = new Date();
+        return new Map<string, FollowUp>(requests.map(r => [r.id, quoteFollowUp(r, now)]));
+    }, [requests]);
+
+    // 같은 고객(메일 · 전화)이 14일 안에 보낸 견적 묶음 — 페이지 나누기 전에 전체 목록으로 계산
+    const dup = useMemo(() => groupDuplicates(requests, r => ({
+        id: r.id, email: r.email, phone: r.phone, createdAt: r.createdAt ?? r.created_at,
+    })), [requests]);
+
     // Filter Logic
     const filteredRequests = useMemo(() => {
-        return requests.filter(req => {
-            const matchesSearch = req.name.includes(searchTerm) || req.destination.includes(searchTerm);
+        const list = requests.filter(req => {
+            const matchesSearch = String(req.name || '').includes(searchTerm) || String(req.destination || '').includes(searchTerm);
             const matchesStatus = filterStatus === '전체 상태' ||
+                (filterStatus === '중복 의심' && dup.groupOf.has(req.id)) ||
+                (filterStatus === '리마인드' && !!followUps.get(req.id)?.needsReminder) ||
                 (filterStatus === '답변 대기' && req.status === 'new') ||
                 (filterStatus === '상담 중' && req.status === 'processing') ||
                 (filterStatus === '답변 완료' && req.status === 'answered') ||
@@ -82,7 +106,14 @@ export const AdminQuoteManage: React.FC = () => {
 
             return matchesSearch && matchesStatus;
         });
-    }, [searchTerm, filterStatus, requests]);
+        // 중복 의심만 볼 때는 같은 묶음끼리 붙여서
+        if (filterStatus === '중복 의심') {
+            const order = new Map<string, number>();
+            for (const [g, ids] of dup.groups) ids.forEach((id, i) => order.set(id, g * 1000 + i));
+            list.sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0));
+        }
+        return list;
+    }, [searchTerm, filterStatus, requests, dup, followUps]);
 
     // Pagination Logic
     const totalPages = Math.ceil(filteredRequests.length / itemsPerPage);
@@ -199,6 +230,7 @@ export const AdminQuoteManage: React.FC = () => {
                 console.error('Failed to send notification email:', emailError);
             }
 
+            void fetchQuotes();
             alert(`견적 발송 완료!\n확정 금액: ${priceDetail.totalAmount ? priceDetail.totalAmount.toLocaleString() + '엔' : '미입력'}${url ? `\n견적서 링크: ${url}` : ''}\n고객에게 시스템 견적 페이지와 알림 메일이 발송되었습니다.`);
 
             // Reflect in local state
@@ -334,7 +366,39 @@ export const AdminQuoteManage: React.FC = () => {
         { id: '답변 완료', label: '답변 완료', count: requests.filter(r => r.status === 'answered').length },
         { id: '예약 요청', label: '예약 요청', count: requests.filter(r => r.status === 'reservation_requested').length },
         { id: '예약 전환', label: '예약 전환', count: requests.filter(r => r.status === 'converted').length },
-    ]), [requests]);
+        { id: '리마인드', label: '리마인드 필요', count: requests.filter(r => followUps.get(r.id)?.needsReminder).length },
+        { id: '중복 의심', label: '중복 의심', count: dup.groupOf.size },
+    ]), [requests, followUps, dup]);
+
+    const STATUS_LABEL: Record<string, string> = {
+        new: '신규', pending: '신규', processing: '작성중', answered: '발송됨',
+        reservation_requested: '예약 요청', converted: '예약 전환', completed: '답변완료',
+    };
+    const mergeItems: MergeItem[] = mergeGroup === null ? [] : (dup.groups.get(mergeGroup) || [])
+        .map(id => requests.find(r => r.id === id))
+        .filter(Boolean)
+        .map((r) => {
+            const created = parseServerTime(r.createdAt ?? r.created_at);
+            return {
+                id: r.id,
+                title: [r.name, r.destination].filter(Boolean).join(' · '),
+                meta: [r.email, r.phone, created ? `접수 ${created.toLocaleString('ko-KR', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false })}` : ''].filter(Boolean).join(' · '),
+                excerpt: [r.headcount, r.period, r.budget].filter(Boolean).join(' · ') + (r.additionalRequest ? ` — ${r.additionalRequest}` : ''),
+                statusLabel: STATUS_LABEL[r.status] || r.status || '신규',
+                removable: MERGEABLE.has(r.status || 'pending'),
+            };
+        });
+
+    const handleMerge = async (keepId: string, removeIds: string[]) => {
+        try {
+            await api.quotes.merge(keepId, removeIds);
+            await fetchQuotes();
+            return true;
+        } catch (error) {
+            alert(`합치지 못했습니다: ${error instanceof Error ? error.message : String(error)}`);
+            return false;
+        }
+    };
 
     // Pagination helper to generate page numbers
     const getPageNumbers = () => {
@@ -361,6 +425,13 @@ export const AdminQuoteManage: React.FC = () => {
 
     return (
         <AdminLayout activePage="quotes" title="맞춤견적 관리" actions={headerActions}>
+            {trackingMissing && (
+                <div style={{ marginBottom: 14 }}>
+                    <Notice action={<a className="btn btn-sm btn-outline" href="/api/migrate-db" target="_blank" rel="noopener noreferrer">/api/migrate-db 열기</a>}>
+                        견적 열람 기록 표가 아직 없습니다. 관리자로 로그인한 상태에서 /api/migrate-db 를 한 번 열면 그때부터 고객이 견적을 열었는지 · 중복 견적 합치기가 동작합니다.
+                    </Notice>
+                </div>
+            )}
             {/* Summary metrics */}
             <section className="metric-grid" style={{ gridTemplateColumns: 'repeat(3, 1fr)', marginBottom: 18 }}>
                 <div className="metric">
@@ -457,6 +528,17 @@ export const AdminQuoteManage: React.FC = () => {
                                             <div>
                                                 <div className="cell-strong">{request.name}</div>
                                                 <div className="cell-muted" style={{ fontSize: 12 }}>{request.phone}</div>
+                                                {dup.groupOf.has(request.id) && (
+                                                    <button
+                                                        type="button"
+                                                        className="badge b-wait sm"
+                                                        style={{ marginTop: 4, cursor: 'pointer', gap: 4 }}
+                                                        title="같은 메일 · 전화번호로 14일 안에 들어온 견적 — 눌러서 합치기"
+                                                        onClick={(e) => { e.stopPropagation(); setMergeGroup(dup.groupOf.get(request.id)!); }}
+                                                    >
+                                                        <Layers size={12} strokeWidth={1.5} />중복 {dup.groups.get(dup.groupOf.get(request.id)!)?.length}건
+                                                    </button>
+                                                )}
                                             </div>
                                         </td>
                                         <td className="cell-muted" style={{ maxWidth: 240 }}>
@@ -469,10 +551,22 @@ export const AdminQuoteManage: React.FC = () => {
                                                 status={request.status}
                                                 onChange={(newStatus) => handleStatusChange(request.id, newStatus)}
                                             />
+                                            {followUps.get(request.id) && <FollowUpBadges follow={followUps.get(request.id)!} />}
                                         </td>
                                         <td className="r cell-price">{price ? `¥${Number(price).toLocaleString()}` : '–'}</td>
                                         <td className="r" onClick={(e) => e.stopPropagation()}>
                                             <span className="row-actions">
+                                                {followUps.get(request.id)?.active && (
+                                                    <button
+                                                        type="button"
+                                                        className="act-btn"
+                                                        title="리마인드 메일 초안"
+                                                        aria-label="리마인드 메일 초안"
+                                                        onClick={() => setReminderFor({ quote: request, follow: followUps.get(request.id)! })}
+                                                    >
+                                                        <Mail size={18} strokeWidth={1.5} />
+                                                    </button>
+                                                )}
                                                 <button
                                                     type="button"
                                                     className="act-btn"
@@ -544,6 +638,20 @@ export const AdminQuoteManage: React.FC = () => {
                     onSendEstimate={handleSendEstimate}
                     onOpenConvert={() => setIsConvertModalOpen(true)}
                     onUpdateQuote={handleUpdateQuote}
+                />
+            )}
+
+            {reminderFor && (
+                <ReminderModal quote={reminderFor.quote} follow={reminderFor.follow} onClose={() => setReminderFor(null)} />
+            )}
+
+            {mergeGroup !== null && mergeItems.length > 1 && (
+                <MergeModal
+                    noun="견적"
+                    items={mergeItems}
+                    keepNote="지운 견적의 요청 내용은 남긴 견적의 상세 화면 「합친 요청」에 남습니다(고객에게는 보이지 않음)."
+                    onClose={() => setMergeGroup(null)}
+                    onMerge={handleMerge}
                 />
             )}
 
