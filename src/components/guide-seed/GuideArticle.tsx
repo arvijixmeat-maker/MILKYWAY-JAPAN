@@ -29,6 +29,12 @@ function neighbours(a: GuideItem, all: GuideItem[]) {
     return i < 0 ? {} : { prev: byTime[i - 1], next: byTime[i + 1] };
 }
 
+/** Long SEO titles read as「main｜detail」. On mobile the detail goes on its own quieter line. */
+function splitTitle(title: string): { main: string; rest: string } {
+    const m = title.match(/^(.{6,}?)\s*[｜|]\s*(.+)$/);
+    return m ? { main: m[1], rest: m[2] } : { main: title, rest: '' };
+}
+
 /** Guide / magazine article (Claude Design: GuideDetail / GuideDetailMobile). */
 export function GuideArticle({ id, pc }: { id: string; pc: boolean }) {
     const navigate = useNavigate();
@@ -139,6 +145,42 @@ export function GuideArticle({ id, pc }: { id: string; pc: boolean }) {
                 </div>
             </div>
         </div>
+    );
+
+    /* Mobile: photo on its own, then the text on white — nothing is laid over the photo. */
+    const titleParts = splitTitle(item.title);
+    const mobileHero = (
+        <header>
+            <div style={{ position: 'relative', aspectRatio: '3 / 2', background: SEED.color.gray100, overflow: 'hidden' }}>
+                <Pic src={item.img} alt={item.alt} sizes="100vw" eager />
+            </div>
+            <div style={{ padding: '24px 20px 0' }}>
+                {(item.cat || item.date) && (
+                    <p style={{ margin: 0, display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, lineHeight: 1.4, fontWeight: 700 }}>
+                        {item.cat && <span style={{ color: G.green }}>{item.cat}</span>}
+                        {item.cat && item.date && <span aria-hidden="true" style={{ color: SEED.color.gray300 }}>·</span>}
+                        {item.date && <time dateTime={raw.created_at ? String(raw.created_at).slice(0, 10) : undefined} style={{ color: SEED.color.gray500, fontWeight: 500, fontVariantNumeric: 'tabular-nums' }}>{item.date}</time>}
+                    </p>
+                )}
+                <h1 style={{ position: 'relative', margin: '10px 0 0', color: SEED.color.gray900, overflowWrap: 'anywhere' }}>
+                    <span style={{ display: 'block', fontSize: 22, lineHeight: 1.42, fontWeight: 700, letterSpacing: -0.4 }}>{titleParts.main}</span>
+                    {titleParts.rest && (
+                        <>
+                            <span style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap' }}>｜</span>
+                            <span style={{ display: 'block', marginTop: 8, fontSize: 15, lineHeight: 1.55, fontWeight: 500, color: SEED.color.gray600 }}>{titleParts.rest}</span>
+                        </>
+                    )}
+                </h1>
+                {item.sub && <p style={{ margin: '16px 0 0', fontSize: 15, lineHeight: 1.75, color: SEED.color.gray700 }}>{item.sub}</p>}
+                <div style={{ marginTop: 20, paddingBottom: 20, borderBottom: `1px solid ${SEED.color.gray200}`, display: 'flex', alignItems: 'center', gap: 10 }}>
+                    <span aria-hidden="true" style={{ flex: 'none', width: 32, height: 32, borderRadius: 9999, background: SEED.color.gray100, color: SEED.color.gray500, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><MIcon d={GI.user} size={16} width={1.8} /></span>
+                    <span style={{ display: 'flex', flexDirection: 'column', gap: 1, fontSize: 13, lineHeight: 1.4 }}>
+                        <strong style={{ color: SEED.color.gray900 }}>{author}</strong>
+                        <span style={{ color: SEED.color.gray500 }}>{role}</span>
+                    </span>
+                </div>
+            </div>
+        </header>
     );
 
     const tags = item.tags.length > 0 && (
@@ -328,10 +370,10 @@ export function GuideArticle({ id, pc }: { id: string; pc: boolean }) {
         <MobileShell title={kindLabel} onBack={back}>
             {seo}
             <style>{GUIDE_CSS}</style>
-            <main className="gd-m" style={{ background: SEED.color.gray00 }}>
+            <main className="gd-m" data-gd-article="" style={{ background: SEED.color.gray00 }}>
                 <article>
-                    {hero}
-                    <div style={{ padding: '32px 20px 0' }}>
+                    {mobileHero}
+                    <div style={{ padding: '28px 20px 0' }}>
                         <div className="gd-body">{emptyBody || body}</div>
                         {tags}
                         <div style={{ marginTop: 32 }}>{shareBox}{copiedNote}</div>
