@@ -288,3 +288,11 @@ body:has([data-mw-actionbar]) #ch-plugin-entry,
 body:has([data-mw-actionbar]) #ch-plugin-launcher {
     display: none !important;
 }
+
+/* Mobile guide / magazine article: the floating LINE button sat on top of the text.
+   The article already ends with a「LINEで相談する」button, so the floating one is hidden there. */
+@media (max-width: 768px) {
+    body:has([data-gd-article]) .floating-line-btn {
+        display: none !important;
+    }
+}
