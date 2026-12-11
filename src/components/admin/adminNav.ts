@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import {
     BedDouble, CalendarDays, CircleHelp, ContactRound, FolderTree, Hotel, House, Images, Inbox, LayoutDashboard,
-    LayoutTemplate, Luggage, Megaphone, CalendarRange, MountainSnow, Newspaper, Star, Ticket, type LucideIcon,
+    LayoutTemplate, Luggage, Megaphone, CalendarRange, MountainSnow, Newspaper, ReceiptText, Star, Ticket, UsersRound, type LucideIcon,
 } from 'lucide-react';
 import { api } from '../../lib/api';
 
@@ -19,8 +19,10 @@ export const ADMIN_NAV: AdminNavGroup[] = [
         key: 'ops', label: '운영', items: [
             { id: 'dashboard', icon: LayoutDashboard, label: '대시보드', href: '/admin' },
             { id: 'reservations', icon: Ticket, label: '통합 예약 관리', href: '/admin/reservations' },
+            { id: 'quotes', icon: ReceiptText, label: '맞춤견적 관리', href: '/admin/quotes' },
             { id: 'accommodation-ops', icon: BedDouble, label: 'Байр захиалга · 숙소배정', href: '/admin/accommodation-ops' },
             { id: 'calendar', icon: CalendarDays, label: '투어 캘린더', href: '/admin/calendar' },
+            { id: 'guides', icon: UsersRound, label: '가이드 관리', href: '/admin/guides' },
         ],
     },
     {

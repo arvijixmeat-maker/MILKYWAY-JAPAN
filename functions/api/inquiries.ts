@@ -1,8 +1,8 @@
 import { Hono } from 'hono';
 import type { Context } from 'hono';
-import { COMPANY_INFO } from '../../src/constants/company';
 import { requireAdmin } from '../lib/adminAuth';
-import { baseLayout, sendEmail } from '../lib/mailer';
+import { baseLayout } from '../lib/mailer';
+import { sendAdminEmail } from '../lib/adminMail';
 import { getSessionUser } from '../lib/userAuth';
 
 // お問い合わせ (/contact form) intake. Guests may post; reading and managing is admin only.
@@ -205,15 +205,13 @@ app.post('/', async (c) => {
     // Company notification only. No auto-reply goes to the visitor's address,
     // so the form cannot be used to send mail to third parties.
     if (c.env.RESEND_API_KEY && mailsToday < DAILY_MAIL_LIMIT) {
-        const sending = sendEmail(
-            c.env.RESEND_API_KEY,
-            c.env.ADMIN_EMAIL || COMPANY_INFO.email,
+        const sending = sendAdminEmail(
+            c.env,
+            '문의',
             `【お問い合わせ】${kind}${name ? ` ${name} 様` : ''}`,
             notificationHtml({ id, name, email, kind, reservationNumber, message, member: !!userId }),
             { replyTo: email },
-        ).catch((e: unknown) => {
-            console.error('[inquiries] notification mail failed', errorMessage(e));
-        });
+        );
         try {
             c.executionCtx.waitUntil(sending);
         } catch {

@@ -3,6 +3,7 @@ import { drizzle } from 'drizzle-orm/d1';
 import { reservations } from '../../../src/db/schema/reservations';
 import { eq, and, like } from 'drizzle-orm';
 import { sendEmail, baseLayout } from '../../lib/mailer';
+import { adminEmailOf } from '../../lib/adminMail';
 
 interface Env {
     DB: D1Database;
@@ -98,7 +99,7 @@ app.post('/', async (c) => {
         db.select().from(reservations).where(like(reservations.createdAt, `${today}%`)).all(),
     ]);
 
-    const adminEmail = c.env.ADMIN_EMAIL || 'agape_ibeel@hanpass.com';
+    const adminEmail = adminEmailOf(c.env);
     const dateLabel = new Date().toLocaleDateString('ja-JP', {
         year: 'numeric', month: 'long', day: 'numeric', weekday: 'short',
     });

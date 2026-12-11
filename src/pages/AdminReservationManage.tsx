@@ -2829,7 +2829,8 @@ export const AdminReservationManage: React.FC = () => {
 
         return {
             total: reservations.length,
-            pending: reservations.filter(r => r.depositStatus !== 'paid' || r.status === 'pending_payment').length,
+            // 단계 칩 「입금 대기」와 같은 기준 — 예전엔 예약금 미입금 표시가 남은 견적 · 취소 건까지 세어 숫자가 달랐다.
+            pending: reservations.filter(r => r.status === 'pending_payment').length,
             confirmed: reservations.filter(r => r.status === 'confirmed' || r.status === 'paid').length,
             quoteTodo: reservations.filter(r => r.type === 'quote' && activeQuoteStatuses.includes(r.status)).length,
             contractSent: reservations.filter(hasContractSent).length,

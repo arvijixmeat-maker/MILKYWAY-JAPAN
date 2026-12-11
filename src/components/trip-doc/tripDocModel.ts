@@ -373,8 +373,9 @@ export function buildTripDoc(input: BuildInput): TripDoc {
     const incText = lines(ds?.overview?.includedText);
     const excText = lines(ds?.overview?.excludedText);
     // 편집기에서 체크한 항목이 우선 → 상품 → 문서 기본 문구 → 공통 기본값
-    const included = (q.included.length ? q.included : input.included && input.included.length ? input.included : incText.length ? incText : DEFAULT_INCLUDED).slice(0, 16);
-    const excluded = (q.excluded.length ? q.excluded : input.excluded && input.excluded.length ? input.excluded : excText.length ? excText : DEFAULT_EXCLUDED).slice(0, 12);
+    // 예전엔 16 · 12개에서 잘라, 맨 뒤에 붙는 「직접 추가」 항목이 고객 화면에서 빠졌다 — 편집기 목록 그대로 보여 준다(안전 상한 40).
+    const included = (q.included.length ? q.included : input.included && input.included.length ? input.included : incText.length ? incText : DEFAULT_INCLUDED).slice(0, 40);
+    const excluded = (q.excluded.length ? q.excluded : input.excluded && input.excluded.length ? input.excluded : excText.length ? excText : DEFAULT_EXCLUDED).slice(0, 40);
 
     // ── 경로 (일자별 1 정거장) ──
     const route: RouteStop[] = days.map(d => {
