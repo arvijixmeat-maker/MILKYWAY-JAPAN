@@ -50,7 +50,7 @@ export function ReservationMobile({
             footer={false}
             bottomBar={(
                 <BottomBarM
-                    caption={hasDeposit ? <><strong style={{ color: SEED.color.gray900 }}>今お支払い</strong> · 大人 {totalPeople}名分の予約金</> : `旅行代金の合計（大人 ${totalPeople}名）`}
+                    caption={hasDeposit ? <><strong style={{ color: SEED.color.gray900 }}>今お支払い</strong> · 予約金（1組）</> : `旅行代金の合計（大人 ${totalPeople}名）`}
                     amount={yenJa(hasDeposit ? priceBreakdown.deposit : priceBreakdown.total)}
                     button={ready ? <BkButton onClick={onNext}>次へ</BkButton> : <BkButton disabled>日付を選択</BkButton>}
                 />

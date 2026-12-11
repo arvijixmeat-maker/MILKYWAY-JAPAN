@@ -38,6 +38,17 @@ export const LOCAL_EMERGENCY: Array<{ label: string; number: string }> = [
 /** 予約金は宿泊施設の前払金に充てるため、キャンセル時も返金しない（オーナー方針）。 */
 export const DEPOSIT_POLICY = '予約金はホテルおよび宿泊施設の前払金として使用されるため、日程キャンセルの場合は全額返金不可となりますので、予めご了承ください。';
 
+/**
+ * 予約金は人数にかかわらず 1組（1予約）¥20,000（オーナー方針 2026-12-11 — 예전에는 상품 요금표의 1인 예약금 × 인원）。
+ * 旅行代金の合計がそれより少ないときは合計まで。合計がなければ 0。
+ */
+export const DEPOSIT_PER_GROUP = 20000;
+
+export const groupDeposit = (total: number): number => {
+    const t = Math.round(Number(total) || 0);
+    return t > 0 ? Math.min(DEPOSIT_PER_GROUP, t) : 0;
+};
+
 export interface CancellationRow {
     period: string;
     fee: string;

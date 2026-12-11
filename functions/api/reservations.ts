@@ -1,6 +1,7 @@
 import { Hono } from 'hono';
 import { drizzle } from 'drizzle-orm/d1';
 import { reservations } from '../../src/db/schema/reservations';
+import { groupDeposit } from '../../src/constants/company';
 import { eq, desc, or } from 'drizzle-orm';
 import { initializeLucia } from '../lib/auth';
 import { getCookie } from 'hono/cookie';
@@ -293,6 +294,16 @@ app.post('/', async (c) => {
 
     // Customers book for themselves as a new, unpaid request; only admins choose these fields.
     const id = (isAdmin && body.id) || crypto.randomUUID();
+
+    // 금액 — 고객이 상품에서 바로 예약할 때 예약금은 인원과 상관없이 팀당 ¥20,000 (합계가 더 적으면 합계)로 서버가 정한다.
+    // 관리자 입력과 견적에서 온 예약은 담당자가 정한 예약금을 그대로 쓴다.
+    const totalPrice = Number(body.price_breakdown?.total ?? body.totalAmount ?? 0) || 0;
+    let depositAmount = Number(body.price_breakdown?.deposit ?? body.deposit ?? 0) || 0;
+    let balanceAmount = Number(body.price_breakdown?.local ?? body.balance ?? 0) || 0;
+    if (!isAdmin && !quoteId) {
+        depositAmount = groupDeposit(totalPrice);
+        balanceAmount = Math.max(0, totalPrice - depositAmount);
+    }
     const rawDocumentContent = body.document_content || body.documentContent;
 
     // Generate the next number from the historical maximum so deleted rows
@@ -328,9 +339,9 @@ app.post('/', async (c) => {
             duration: body.duration ? String(body.duration) : null,
             status: isAdmin && body.status ? String(body.status) : 'pending_payment',
             source: isAdmin && body.source ? String(body.source) : null,
-            totalPrice: Number(body.price_breakdown?.total ?? body.totalAmount ?? 0),
-            depositAmount: Number(body.price_breakdown?.deposit ?? body.deposit ?? 0),
-            balanceAmount: Number(body.price_breakdown?.local ?? body.balance ?? 0),
+            totalPrice,
+            depositAmount,
+            balanceAmount,
             paymentMethod: body.paymentMethod ? String(body.paymentMethod) : null,
             notes: body.notes ? String(body.notes) : null,
             dailyAccommodations: body.dailyAccommodations ? JSON.stringify(body.dailyAccommodations) : null,
@@ -355,7 +366,7 @@ app.post('/', async (c) => {
 
         // 예약금 PayPal 청구서 — 예약당 한 장. 메일이 없는 고객은 결제 링크만 만든다.
         const missingPayPal = missingPayPalEnv(c.env);
-        const depositAmt = Number(body.price_breakdown?.deposit ?? body.deposit ?? 0);
+        const depositAmt = depositAmount;
 
         if (missingPayPal.length > 0) {
             console.warn(`[PayPal Invoice] skipped: missing ${missingPayPal.join(', ')}`);

@@ -247,7 +247,7 @@ export function IncludedAccordion({ product, pc = false }: { product: TourProduc
 
 const dash = (n: number) => (n > 0 ? seedPrice(n) : '—');
 
-/** Per-headcount price table; a row picks that headcount for the booking card. */
+/** Per-headcount price table; a row picks that headcount for the booking card. 予約金 · 残金 are for the whole group. */
 export function PriceTable({ rows, people, onPick, pc = false }: { rows: PriceRow[]; people: number; onPick: (n: number) => void; pc?: boolean }) {
     if (pc) {
         const cols = '1fr 1fr 1fr 1.2fr';
@@ -257,8 +257,8 @@ export function PriceTable({ rows, people, onPick, pc = false }: { rows: PriceRo
             <div role={TABLE_ROLE} aria-label="人数別のツアー料金" style={{ border: `1px solid ${SEED.color.gray200}`, borderRadius: 8, overflow: 'hidden' }}>
                 <div role="row" style={{ display: 'grid', gridTemplateColumns: cols, background: SEED.color.gray50, borderBottom: `1px solid ${SEED.color.gray200}` }}>
                     <span role="columnheader" style={{ ...head, textAlign: 'left' }}>参加人数</span>
-                    <span role="columnheader" style={head}>予約金</span>
-                    <span role="columnheader" style={head}>残金</span>
+                    <span role="columnheader" style={head}>予約金（1組）</span>
+                    <span role="columnheader" style={head}>残金（全員分）</span>
                     <span role="columnheader" style={head}>お一人様あたりの合計</span>
                 </div>
                 {rows.map((r, i) => {
@@ -301,7 +301,7 @@ export function PriceTable({ rows, people, onPick, pc = false }: { rows: PriceRo
                         <span style={{ fontSize: 15, fontWeight: 700, color: SEED.color.gray900 }}>{r.people}名の場合</span>
                         <span style={{ textAlign: 'right', display: 'flex', flexDirection: 'column', gap: 2 }}>
                             <strong style={{ fontSize: 17, color: SEED.color.gray900, fontVariantNumeric: 'tabular-nums' }}>{seedPrice(r.per)}</strong>
-                            {r.dep > 0 && <span style={{ fontSize: 12, color: SEED.color.gray500, fontVariantNumeric: 'tabular-nums' }}>予約金 {seedPrice(r.dep)} + 残金 {seedPrice(r.bal)}</span>}
+                            {r.dep > 0 && <span style={{ fontSize: 12, color: SEED.color.gray500, fontVariantNumeric: 'tabular-nums' }}>1組の予約金 {seedPrice(r.dep)} + 残金 {seedPrice(r.bal)}</span>}
                         </span>
                     </button>
                 );

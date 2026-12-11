@@ -4,6 +4,7 @@ import { Button, ChipFilter, EmptyState, Modal, STATUS_META, toneClass } from '.
 import { AdminLayout } from '../components/admin/AdminLayout';
 import { Icon } from '../components/admin/console/Icon';
 import { api } from '../lib/api';
+import { DEPOSIT_PER_GROUP, groupDeposit } from '../constants/company';
 import { type QuoteRequest, ConvertSelectionModal, QuoteDetailModal } from '../components/admin/QuoteModals';
 import { buildReservationFromQuote } from '../components/admin/quoteConvert';
 import { sendNotificationEmail, sendNotificationEmailOrThrow } from '../lib/email';
@@ -2718,7 +2719,8 @@ export const AdminReservationManage: React.FC = () => {
         setCreating(true);
         try {
             const total = Number(addForm.totalAmount) || 0;
-            const deposit = Number(addForm.deposit) || 0;
+            // 예약금 칸을 비우면 팀당 ¥20,000 (인원과 상관없이 — 총액이 더 적으면 총액)
+            const deposit = String(addForm.deposit).trim() === '' ? groupDeposit(total) : Number(addForm.deposit) || 0;
             await api.reservations.create({
                 type: 'tour',
                 product_name: addForm.productName.trim() || '맞춤 예약',
@@ -3332,7 +3334,7 @@ export const AdminReservationManage: React.FC = () => {
                                 { k: 'people', label: '인원', el: <input type="number" min={1} className="inp" style={{ width: '100%' }} value={addForm.people} onChange={e => setAddForm(f => ({ ...f, people: e.target.value }))} /> },
                                 { k: 'status', label: '상태', el: <select className="select" style={{ width: '100%' }} value={addForm.status} onChange={e => setAddForm(f => ({ ...f, status: e.target.value }))}><option value="pending_payment">입금 대기</option><option value="confirmed">예약 확정</option><option value="paid">결제 완료</option></select> },
                                 { k: 'totalAmount', label: '총금액 (¥)', el: <input type="number" min={0} className="inp" style={{ width: '100%' }} value={addForm.totalAmount} onChange={e => setAddForm(f => ({ ...f, totalAmount: e.target.value }))} placeholder="0" /> },
-                                { k: 'deposit', label: '예약금 (¥)', el: <input type="number" min={0} className="inp" style={{ width: '100%' }} value={addForm.deposit} onChange={e => setAddForm(f => ({ ...f, deposit: e.target.value }))} placeholder="0" /> },
+                                { k: 'deposit', label: '예약금 (¥)', el: <input type="number" min={0} className="inp" style={{ width: '100%' }} value={addForm.deposit} onChange={e => setAddForm(f => ({ ...f, deposit: e.target.value }))} placeholder={`비우면 ¥${(groupDeposit(Number(addForm.totalAmount) || 0) || DEPOSIT_PER_GROUP).toLocaleString()} (팀당)`} /> },
                                 { k: 'notes', label: '메모', full: true, el: <textarea className="inp" style={{ width: '100%', minHeight: 60, resize: 'vertical' }} value={addForm.notes} onChange={e => setAddForm(f => ({ ...f, notes: e.target.value }))} placeholder="주문 메모 (LINE ID 등)" /> },
                             ].map(field => (
                                 <div key={field.k} className={`field${field.full ? ' full' : ''}`}>

@@ -4,6 +4,7 @@ import { useWishlist } from '../../hooks/useWishlist';
 import type { Category } from '../../types/category';
 import type { TourPricingOption, TourProduct } from '../../types/product';
 import { isUsableImage } from '../desktop-primitives/mwTokens';
+import { groupDeposit } from '../../constants/company';
 import { firstImage } from '../home-seed/seedHome';
 import {
     detailFlags, detailTabs, scrollToSection, summariseReviews, tourFacts, tourGallery, useRecentlyViewedTours, useRelatedTours, useSectionTabs, useTourFaqItems,
@@ -49,20 +50,25 @@ export const planLabel = (p: Pick<TourProduct, 'packageType'>) => (p.packageType
 export const regionName = (p: Pick<TourProduct, 'category'>, categories: Category[]) =>
     categories.find((c) => p.category === c.id || p.category === c.name)?.name || p.category || '';
 
-/** One headcount tier: per-person total, deposit (PayPal) and the rest paid on site. */
+/**
+ * One headcount tier: the per-person price, and for the whole group the deposit (PayPal) and the rest paid on site.
+ * The deposit is one fixed amount per booking whatever the headcount (`groupDeposit`); the tier's old
+ * per-person deposit / on-site fields are no longer used.
+ */
 export interface PriceRow {
     people: number;
     per: number;
+    /** Deposit for the whole group. */
     dep: number;
+    /** On-site balance for the whole group. */
     bal: number;
 }
 
-/** The balance is what the admin entered as 現地支払い; without it, the total minus the deposit. */
 export function priceRow(o: TourPricingOption): PriceRow {
     const per = Number(o.pricePerPerson) || 0;
-    const dep = Math.max(0, Number(o.depositPerPerson) || 0);
-    const local = Number(o.localPaymentPerPerson) || 0;
-    return { people: o.people, per, dep, bal: local > 0 ? local : Math.max(0, per - dep) };
+    const total = per * (Number(o.people) || 0);
+    const dep = groupDeposit(total);
+    return { people: o.people, per, dep, bal: Math.max(0, total - dep) };
 }
 
 /** What the chosen headcount pays: per person, in total, now (deposit) and on site. */
@@ -70,22 +76,21 @@ export interface PayPlan {
     people: number;
     per: number;
     total: number;
-    /** Deposit per person; 0 when the tour has no tiers (the split is then not shown). */
-    depPer: number;
+    /** Deposit for the group (one per booking); 0 when the tour has no tiers (the split is then not shown). */
     depTotal: number;
     balTotal: number;
 }
 
 export function payPlan(pricing: TourPricing): PayPlan {
-    const row = pricing.tier ? priceRow(pricing.tier) : null;
     const people = pricing.people;
+    const total = pricing.unit * people;
+    const depTotal = pricing.tier ? groupDeposit(total) : 0;
     return {
         people,
         per: pricing.unit,
-        total: pricing.unit * people,
-        depPer: row?.dep ?? 0,
-        depTotal: (row?.dep ?? 0) * people,
-        balTotal: (row?.bal ?? 0) * people,
+        total,
+        depTotal,
+        balTotal: depTotal > 0 ? Math.max(0, total - depTotal) : 0,
     };
 }
 

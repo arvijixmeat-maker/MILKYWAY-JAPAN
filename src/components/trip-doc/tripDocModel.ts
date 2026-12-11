@@ -1,5 +1,6 @@
 import { lookupFirst } from './gazetteer';
 import { MAP_DESTINATIONS } from '../product/designTemplates/mapDestinations';
+import { groupDeposit } from '../../constants/company';
 
 /**
  * 견적서·확정일정표(새 디자인) 데이터 모델.
@@ -351,10 +352,8 @@ export function buildTripDoc(input: BuildInput): TripDoc {
     const total = totalRaw > 0 ? totalRaw : (perFromSettings > 0 ? perFromSettings * people : 0);
     if (total > 0) {
         let deposit = money(input.deposit);
-        if (deposit <= 0) {
-            const guideAmounts = String(ds?.guide?.paymentInfo || '').match(/\d[\d,]{3,}/g)?.map(money).filter(Boolean) || [];
-            deposit = guideAmounts[0] ? guideAmounts[0] * (/1人|お一人|1인/.test(String(ds?.guide?.paymentInfo || '')) ? people : 1) : Math.round(total * 0.1);
-        }
+        // 저장된 예약금이 없으면 팀당 ¥20,000 (인원과 상관없이 — 총액이 더 적으면 총액)
+        if (deposit <= 0) deposit = groupDeposit(total);
         deposit = Math.min(deposit, total);
         const balanceRaw = money(input.balance);
         const balance = balanceRaw > 0 ? balanceRaw : Math.max(0, total - deposit);

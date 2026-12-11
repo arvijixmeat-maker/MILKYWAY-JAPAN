@@ -106,7 +106,7 @@ export function ProductDetailDesktop({ product, reviews, onBook, onShare }: Tour
                                 <SectionTitle
                                     id="td-price"
                                     title="ツアー料金"
-                                    sub={`${pricing.groupSaves ? '人数が多いほど、お一人様の料金がお得になります。' : ''}人数を選ぶと、右側の予約金額にすぐ反映されます。`}
+                                    sub={`${pricing.groupSaves ? '人数が多いほど、お一人様の料金がお得になります。' : ''}人数を選ぶと、右側の料金にすぐ反映されます。予約金は人数にかかわらず1組¥20,000です。`}
                                     pc
                                 />
                                 <PriceTable rows={v.rows} people={pricing.people} onPick={pricing.setPeople} pc />
@@ -269,10 +269,10 @@ function RatePopover({ rows, people, onPick, onClose, plan, groupSaves }: { rows
                     );
                 })}
             </div>
-            {plan.depPer > 0 && (
+            {plan.depTotal > 0 && (
                 <div style={{ marginTop: 14, padding: '12px 14px', borderRadius: 8, background: SEED.color.gray50, display: 'flex', flexDirection: 'column', gap: 6, fontSize: 12, lineHeight: '18px', color: SEED.color.gray700 }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
-                        <span><strong style={{ color: SEED.color.mint700 }}>予約金</strong> お一人様 {seedPrice(plan.depPer)}</span>
+                        <span><strong style={{ color: SEED.color.mint700 }}>予約金</strong> 1組 {seedPrice(plan.depTotal)}（人数にかかわらず）</span>
                         <span style={{ color: SEED.color.gray600 }}>PayPal · ご予約後にご案内</span>
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
@@ -355,7 +355,7 @@ function BookingAside({ pricing, plan, rows, onBook }: { pricing: TourPricing; p
                         <span style={{ fontSize: 16, fontWeight: 700, lineHeight: '22px', color: SEED.color.gray900, whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>{seedPrice(plan.total)}</span>
                         <span style={{ gridColumn: '1 / 3', fontSize: 12, lineHeight: '18px', color: SEED.color.gray600 }}>{seedPrice(plan.per)} × {pricing.people}名</span>
                     </div>
-                    {plan.depPer > 0 && (
+                    {plan.depTotal > 0 && (
                         <>
                             <div style={{ height: 1, background: SEED.color.gray200 }} />
                             <ol style={{ margin: 0, padding: 0, listStyle: 'none' }}>
@@ -365,7 +365,7 @@ function BookingAside({ pricing, plan, rows, onBook }: { pricing: TourPricing; p
                                     <span style={{ fontSize: 14, fontWeight: 700, lineHeight: '22px', color: SEED.color.gray900, whiteSpace: 'nowrap' }}>予約金</span>
                                     <span style={{ fontSize: 18, lineHeight: '22px', fontWeight: 700, color: SEED.color.mint600, whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums', textAlign: 'right' }}>{seedPrice(plan.depTotal)}</span>
                                     <span />
-                                    <span style={{ gridColumn: '2 / 4', fontSize: 12, lineHeight: '18px', color: SEED.color.gray600 }}><strong style={{ color: SEED.color.mint700 }}>今お支払い</strong> · PayPal</span>
+                                    <span style={{ gridColumn: '2 / 4', fontSize: 12, lineHeight: '18px', color: SEED.color.gray600 }}><strong style={{ color: SEED.color.mint700 }}>今お支払い</strong> · PayPal · 1組あたり</span>
                                 </li>
                                 <li style={{ display: 'grid', gridTemplateColumns: '20px 1fr auto', columnGap: 10, rowGap: 2, alignItems: 'center' }}>
                                     <span style={step(2, false)}>2</span>

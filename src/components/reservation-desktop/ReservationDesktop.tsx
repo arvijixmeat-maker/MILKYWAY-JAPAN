@@ -95,7 +95,7 @@ export function ReservationDesktop({
                             </button>
                         </div>
                         <RateList tiers={tiers} people={totalPeople} onPick={setTotalPeople} />
-                        <RateNote depositPer={baseOption?.depositPerPerson ?? 0} />
+                        <RateNote deposit={priceBreakdown.deposit} />
                     </div>
                 )}
             </div>

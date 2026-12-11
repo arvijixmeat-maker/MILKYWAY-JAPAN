@@ -8,6 +8,14 @@ import { ReservationDocumentEditor, type ReservationDocContent, type DocPricing 
 import { periodDates } from '../../constants/quoteOptions';
 import { decodeTemplateDescription, mergeDocumentSettings } from '../../pages/AdminTemplateManage';
 import { parseQuoteDoc } from './quoteConvert';
+import { groupDeposit } from '../../constants/company';
+
+/**
+ * 예약금은 팀당 ¥20,000 — 비어 있거나 아직 자동값(이전 총액의 groupDeposit)이면 새 총액을 따라가고,
+ * 담당자가 직접 다른 값을 적었으면 그 값을 지킨다 (1인 가격을 한 글자씩 칠 때 중간 값이 굳지 않게).
+ */
+const followDeposit = (prevDeposit: number | undefined, prevTotal: number | undefined, nextTotal: number): number =>
+    !prevDeposit || prevDeposit === groupDeposit(prevTotal || 0) ? groupDeposit(nextTotal) : prevDeposit;
 import type { QuoteTrackingInfo } from './quoteFollowUp';
 
 export interface QuoteRequest {
@@ -102,9 +110,12 @@ export const ConvertSelectionModal: React.FC<{
     const [endDate, setEndDate] = useState('');
     const [totalAmount, setTotalAmount] = useState(0);
     const [deposit, setDeposit] = useState(0);
+    // 예약금은 팀당 ¥20,000 — 직접 고치기 전까지는 총액을 따라간다.
+    const [depositEdited, setDepositEdited] = useState(false);
 
     useEffect(() => {
         if (!request) return;
+        setDepositEdited(!!request.deposit); // 견적에 저장된 예약금이 있으면 그 값을 지킨다
 
         // 1순위: 이미 견적서에서 확정된 금액/날짜가 있으면 우선 사용
         // (견적 관리 화면은 camelCase, 통합 예약관리는 snake_case 로 넘겨준다)
@@ -114,7 +125,7 @@ export const ConvertSelectionModal: React.FC<{
         if (confirmedEnd) setEndDate(String(confirmedEnd).substring(0, 10));
         if (request.confirmed_price) {
             setTotalAmount(request.confirmed_price);
-            setDeposit(request.deposit || Math.floor(request.confirmed_price * 0.1));
+            setDeposit(request.deposit || groupDeposit(request.confirmed_price));
             return;
         }
 
@@ -141,7 +152,7 @@ export const ConvertSelectionModal: React.FC<{
         if (!request.confirmed_price && perPerson > 0) {
             const total = perPerson * parsePeopleCount(request.headcount);
             setTotalAmount(total);
-            setDeposit(request.deposit || Math.floor(total * 0.1));
+            setDeposit(request.deposit || groupDeposit(total));
             return;
         }
 
@@ -151,7 +162,7 @@ export const ConvertSelectionModal: React.FC<{
             if (budgetMatch) {
                 const budgetNum = parseInt(budgetMatch[1]) * 10000;
                 setTotalAmount(budgetNum);
-                setDeposit(Math.floor(budgetNum * 0.1));
+                setDeposit(groupDeposit(budgetNum));
             }
         }
     }, [request]);
@@ -213,7 +224,7 @@ export const ConvertSelectionModal: React.FC<{
 
                     <div className="space-y-4">
                         <div className="space-y-2">
-                            <label className="block text-xs font-bold text-[color:var(--mw-muted)] mb-1 ml-1">총 확정 금액 (원)</label>
+                            <label className="block text-xs font-bold text-[color:var(--mw-muted)] mb-1 ml-1">총 확정 금액 (엔)</label>
                             <div className="relative">
                                 <input
                                     type="text"
@@ -222,36 +233,26 @@ export const ConvertSelectionModal: React.FC<{
                                     onChange={e => {
                                         const val = unformatNumber(e.target.value);
                                         setTotalAmount(val);
-                                        if (deposit === 0) setDeposit(Math.floor(val * 0.1));
+                                        if (!depositEdited) setDeposit(groupDeposit(val));
                                     }}
                                     className="w-full px-3 py-2.5 border rounded-lg bg-[var(--mw-surface)] border-[color:var(--mw-line)] focus:ring-2 focus:ring-[color:var(--mw-green-700)] font-bold text-right pr-8"
                                 />
-                                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-[color:var(--mw-gray-500)]">원</span>
+                                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-[color:var(--mw-gray-500)]">엔</span>
                             </div>
-                            {totalAmount > 0 && (
-                                <p className="text-[10px] font-bold text-[color:var(--mw-green-700)] ml-1">
-                                    ≈ {typeof totalAmount === 'number' && !isNaN(totalAmount) ? (totalAmount / 10000).toLocaleString() : 0}만원
-                                </p>
-                            )}
                         </div>
 
                         <div className="space-y-2">
-                            <label className="block text-xs font-bold text-[color:var(--mw-muted)] mb-1 ml-1">예약금 (원)</label>
+                            <label className="block text-xs font-bold text-[color:var(--mw-muted)] mb-1 ml-1">예약금 (팀당 · 기본 ¥20,000)</label>
                             <div className="relative">
                                 <input
                                     type="text"
                                     placeholder="0"
                                     value={formatNumber(deposit)}
-                                    onChange={e => setDeposit(unformatNumber(e.target.value))}
+                                    onChange={e => { setDepositEdited(true); setDeposit(unformatNumber(e.target.value)); }}
                                     className="w-full px-3 py-2.5 border rounded-lg bg-[var(--mw-surface)] border-[color:var(--mw-line)] focus:ring-2 focus:ring-[color:var(--mw-green-700)] font-bold text-right text-[color:var(--mw-green-700)] pr-8"
                                 />
-                                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-[color:var(--mw-gray-500)]">원</span>
+                                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-[color:var(--mw-gray-500)]">엔</span>
                             </div>
-                            {deposit > 0 && (
-                                <p className="text-[10px] font-bold text-[color:var(--mw-green-700)] ml-1">
-                                    ≈ {typeof deposit === 'number' && !isNaN(deposit) ? (deposit / 10000).toLocaleString() : 0}만원
-                                </p>
-                            )}
                         </div>
                     </div>
 
@@ -419,7 +420,7 @@ export const QuoteDetailModal: React.FC<{
                 ...prev,
                 pricePerPerson: nextPricePerPerson,
                 totalAmount: prev.manualTotal ? prev.totalAmount : nextTotal,
-                deposit: prev.deposit ? prev.deposit : Math.floor(nextTotal * 0.1),
+                deposit: followDeposit(prev.deposit, prev.totalAmount, nextTotal),
             };
         });
     };
@@ -431,7 +432,7 @@ export const QuoteDetailModal: React.FC<{
                 ...prev,
                 peopleCount,
                 totalAmount: prev.manualTotal ? prev.totalAmount : nextTotal,
-                deposit: prev.deposit ? prev.deposit : Math.floor(nextTotal * 0.1),
+                deposit: followDeposit(prev.deposit, prev.totalAmount, nextTotal),
             };
         });
     };
@@ -507,7 +508,7 @@ export const QuoteDetailModal: React.FC<{
         const nextTotal = incomingPricePerPerson > 0 && !priceDetail.manualTotal
             ? incomingPricePerPerson * peopleCount
             : priceDetail.totalAmount;
-        const nextDeposit = priceDetail.deposit || Math.floor(nextTotal * 0.1);
+        const nextDeposit = priceDetail.deposit || groupDeposit(nextTotal);
         if (incomingPricePerPerson > 0 && incomingPricePerPerson !== priceDetail.pricePerPerson) {
             setPriceDetail(prev => ({
                 ...prev,
@@ -560,7 +561,7 @@ export const QuoteDetailModal: React.FC<{
                 ...prev,
                 pricePerPerson: incomingPricePerPerson,
                 totalAmount: prev.manualTotal ? prev.totalAmount : nextTotal,
-                deposit: prev.deposit ? prev.deposit : Math.floor(nextTotal * 0.1),
+                deposit: followDeposit(prev.deposit, prev.totalAmount, nextTotal),
             }));
         }
         setQuoteDocumentContent(syncedContent);
@@ -594,7 +595,7 @@ export const QuoteDetailModal: React.FC<{
     const hasQuoteSchedule = hasQuoteItinerary || Boolean(confirmedStartDate && confirmedEndDate);
     const effectivePricePerPerson = priceDetail.pricePerPerson || parseDocumentPricePerPerson(docInitialContent);
     const effectiveTotalAmount = priceDetail.totalAmount || (effectivePricePerPerson * (priceDetail.peopleCount || quotePeople || 1));
-    const effectiveDeposit = priceDetail.deposit || (effectiveTotalAmount > 0 ? Math.floor(effectiveTotalAmount * 0.1) : 0);
+    const effectiveDeposit = priceDetail.deposit || (effectiveTotalAmount > 0 ? groupDeposit(effectiveTotalAmount) : 0);
     const missingSendItems = [
         !request.destination || !request.headcount || !request.period ? '여행 조건' : '',
         !hasQuoteSchedule ? '제안 일정 또는 시작/종료일' : '',
@@ -875,7 +876,7 @@ export const QuoteDetailModal: React.FC<{
                                         </div>
                                     </div>
                                     <div className="pay-cell paid">
-                                        <div className="row" style={{ justifyContent: 'space-between', marginBottom: 6 }}><span style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--text-secondary)' }}>예약금</span></div>
+                                        <div className="row" style={{ justifyContent: 'space-between', marginBottom: 6 }}><span style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--text-secondary)' }}>예약금 (팀당 · 기본 ¥20,000)</span></div>
                                         <div className="row" style={{ gap: 4 }}>
                                             <input type="text" className="inp" style={{ textAlign: 'right', fontWeight: 700 }} value={formatNumber(priceDetail.deposit)} placeholder="0"
                                                 onChange={(e) => setPriceDetail({ ...priceDetail, deposit: unformatNumber(e.target.value) })} />

@@ -283,10 +283,10 @@ function BookBar({ pricing, fav, onFav, onBook }: { pricing: TourPricing; fav: b
                         )}
 
                         <div style={{ marginTop: 16, paddingTop: 16, borderTop: `1px solid ${SEED.color.gray100}` }}>
-                            {plan.depPer > 0 ? (
+                            {plan.depTotal > 0 ? (
                                 <>
                                     <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 12 }}>
-                                        <span style={{ fontSize: 15, fontWeight: 700, color: SEED.color.gray900 }}>今お支払いいただく予約金</span>
+                                        <span style={{ fontSize: 15, fontWeight: 700, color: SEED.color.gray900 }}>今お支払いいただく予約金（1組）</span>
                                         <strong style={{ fontSize: 22, color: SEED.color.mint600, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>{seedPrice(plan.depTotal)}</strong>
                                     </div>
                                     <div style={{ marginTop: 12, padding: '12px 14px', borderRadius: 8, background: SEED.color.gray50, display: 'flex', flexDirection: 'column', gap: 6 }}>
