@@ -79,7 +79,9 @@ class SliderBlot extends BlockEmbed {
         });
 
         // Content
-        const images = value.split(',').filter(url => /^https?:\/\//.test(url.trim()));
+        // 업로드한 사진은 같은 사이트의 /api/images/... 주소로 저장됨 — 이것도 미리보기에 셈.
+        // 그 밖의 주소는 http(s):// 만 허용(javascript: · data: · // 같은 주소는 계속 막음).
+        const images = value.split(',').map(url => url.trim()).filter(url => /^https?:\/\//.test(url) || /^\/api\/images\/[^/]/.test(url));
         const content = document.createElement('div');
 
         const label = document.createElement('div');
