@@ -4,12 +4,18 @@ import {
     BedDouble, CalendarDays, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, ExternalLink, ListChecks, ListOrdered, MapPin,
     PlaneLanding, PlaneTakeoff, Plus, RefreshCw, Save, Search, Trash2, Users,
 } from 'lucide-react';
-import { Button, ChipFilter, EmptyState, Input } from '../components/admin/ui';
+import { Button, ChipFilter, EmptyState, Tabs } from '../components/admin/ui';
 import { api } from '../lib/api';
+import { AssignFields, type OpsGuide } from '../components/admin/ops/AssignFields';
+import { OpsDateBoard } from '../components/admin/ops/OpsDateBoard';
+import { FleetManager } from '../components/admin/ops/FleetManager';
+import { loadFleet, loadTourOps, type OpsFleet, type TourOps } from '../components/admin/ops/opsData';
 
 /**
  * 숙소배정 보드(내부) — 확정 예약의 일차별 숙소 · 객실 · 인원 · 수배 상태를 한 화면에서 관리.
  * 여행 정보(항공 · 여행자)는 reservations.contractData, 숙소는 dailyAccommodations(JSON)에 저장. 마이그레이션 없음.
+ * 탭 「날짜별 배정」 · 「차량 · 기사」(2026-12-11, 개선 계획 8번) — 가이드 · 차량 · 기사 · 공항 픽업 배정은
+ * components/admin/ops/(고르면 바로 저장: 차량 · 기사 · 픽업 = tour_ops 표, 가이드 = assignedGuide).
  * 화면 글자는 한국어(2026-12-11 오너 결정 — 예전엔 현지 직원용 몽골어). 수배 상태 · 객실 인원 저장값은
  * 예전 몽골어 값 그대로 두고(예약 상세 · 수배 의뢰서 · 저장 데이터가 그 값을 씀) 화면에서만 라벨로 바꿈.
  */
@@ -70,9 +76,13 @@ interface Reservation {
         travelers?: Traveler[];
         arrival?: Flight; departure?: Flight;
         agreement?: { agreed?: boolean; name?: string; agreedAt?: string; signature?: string };
-        vehicle?: { type?: string; phone?: string };
+        vehicle?: { type?: string; phone?: string; driver?: string };
     };
 }
+
+type View = 'rooms' | 'assign' | 'fleet';
+const VIEWS: View[] = ['rooms', 'assign', 'fleet'];
+const ASSIGN_HIDDEN = ['cancelled', 'canceled', 'refunded'];
 
 /** 수배 상태 → 공통 뱃지 톤 (미배정·미발송 회색 / 메일 발송 연민트 / 회신·진행 중 대기 / 확정 진녹색) */
 const statusTone = (s?: BookingStatus | 'Хуваарилаагүй' | 'Явагдаж байна'): string => ({
@@ -171,6 +181,39 @@ export const AdminAccommodationOps: React.FC = () => {
     const [hotels, setHotels] = useState<Array<{ id: string; name_kr?: string; name_local?: string; region?: string; address?: string; description?: string; images?: string[]; amenities?: string[] }>>([]);
     // 호텔 마스터에 없는 숙소를 직접 입력 중인 칸 (key = `${reservationId}:${dayIndex}`)
     const [manualHotels, setManualHotels] = useState<Set<string>>(new Set());
+    // 탭 — ?view=assign 으로 바로 열 수 있음
+    const [view, setViewState] = useState<View>(() => {
+        const v = new URLSearchParams(window.location.search).get('view') as View | null;
+        return v && VIEWS.includes(v) ? v : 'rooms';
+    });
+    const setView = (v: View) => {
+        setViewState(v);
+        try {
+            const u = new URL(window.location.href);
+            if (v === 'rooms') u.searchParams.delete('view'); else u.searchParams.set('view', v);
+            window.history.replaceState(null, '', u.toString());
+        } catch { /* noop */ }
+    };
+    // 현장 배정 — 차량 · 기사 목록, 예약별 배정(tour_ops), 가이드 관리 목록
+    const [fleet, setFleet] = useState<OpsFleet>({ vehicles: [], drivers: [] });
+    const [opsMap, setOpsMap] = useState<Map<string, TourOps>>(new Map());
+    const [opsReady, setOpsReady] = useState(true);
+    const [guides, setGuides] = useState<OpsGuide[]>([]);
+    useEffect(() => {
+        loadFleet().then(setFleet).catch((e) => console.error('차량 · 기사 목록 불러오기 실패:', e));
+        loadTourOps().then(({ ready, map }) => { setOpsReady(ready); setOpsMap(map); }).catch((e) => console.error('배정 불러오기 실패:', e));
+        api.tourGuides.list().then((d: any) => setGuides(Array.isArray(d) ? d : [])).catch(() => setGuides([]));
+    }, []);
+    const putOps = (o: TourOps) => setOpsMap(prev => { const n = new Map(prev); n.set(o.reservationId, o); return n; });
+    const patchReservation = (id: string, patch: Partial<Reservation>) => setReservations(prev => prev.map(r => r.id === id ? { ...r, ...patch } : r));
+    // 차량 · 기사별 배정 건수(지울 때 안내)
+    const fleetUsage = useMemo(() => {
+        const m = new Map<string, number>();
+        opsMap.forEach(o => { for (const k of [o.vehicleId, o.driverId]) if (k) m.set(k, (m.get(k) || 0) + 1); });
+        return m;
+    }, [opsMap]);
+    const assignList = useMemo(() => reservations.filter(r => !ASSIGN_HIDDEN.includes(r.status || '')
+        && (CONFIRMED_STATUSES.includes(r.status || '') || r.depositStatus === 'paid')), [reservations]);
 
     const load = async () => {
         setLoading(true);
@@ -351,30 +394,12 @@ export const AdminAccommodationOps: React.FC = () => {
         }));
         markDirty(rId);
     };
-    // 담당 가이드(assignedGuide)·차량(contractData.vehicle) 편집 — 기존 컬럼에 저장(마이그레이션 불필요)
-    const patchGuide = (rId: string, patch: { name?: string; phone?: string }) => {
-        setReservations(prev => prev.map(r => r.id === rId ? { ...r, assignedGuide: { ...(r.assignedGuide || {}), ...patch } } : r));
-        markDirty(rId);
-    };
-    const patchVehicle = (rId: string, patch: { type?: string; phone?: string }) => {
-        setReservations(prev => prev.map(r => r.id === rId
-            ? { ...r, contractData: { ...(r.contractData || {}), vehicle: { ...(r.contractData?.vehicle || {}), ...patch } } }
-            : r));
-        markDirty(rId);
-    };
     const save = async (r: Reservation) => {
         setSavingId(r.id);
         try {
-            // 전체 객체를 보내면 이 화면이 로드된 뒤 다른 곳(예약 상세·고객 계약서)에서 바뀐
-            // 필드를 오래된 복사본으로 덮어쓴다. 최신본을 다시 읽어, 이 보드가 편집하는
-            // 필드(숙소 배정·가이드·차량)만 얹어 부분 저장한다.
-            let fresh: any = null;
-            try { fresh = await api.reservations.get(r.id); } catch { fresh = null; }
-            const payload: any = {
-                dailyAccommodations: r.dailyAccommodations || [],
-                assignedGuide: { ...((fresh?.assignedGuide) || {}), ...(r.assignedGuide || {}) },
-                contractData: { ...((fresh?.contractData) || (r.contractData || {})), vehicle: r.contractData?.vehicle },
-            };
+            // 이 버튼은 일차별 숙소만 저장한다. 가이드 · 차량 · 기사는 「현장 배정」 칸이 고르는 즉시 따로 저장하고,
+            // 다른 필드(고객 계약서 등)는 보내지 않아야 오래된 복사본으로 덮어쓰지 않는다.
+            const payload: any = { dailyAccommodations: r.dailyAccommodations || [] };
             await api.reservations.update(r.id, payload);
             setDirty(prev => { const n = new Set(prev); n.delete(r.id); return n; });
         } catch (e: any) {
@@ -397,6 +422,29 @@ export const AdminAccommodationOps: React.FC = () => {
             actions={<Button icon={<RefreshCw />} onClick={load}>새로고침</Button>}
         >
             <div className="acc route-anim">
+                <Tabs<View>
+                    label="숙소배정 보기"
+                    value={view}
+                    onChange={setView}
+                    tabs={[
+                        { value: 'rooms', label: '숙소 수배' },
+                        { value: 'assign', label: '날짜별 배정' },
+                        { value: 'fleet', label: '차량 · 기사' },
+                    ]}
+                />
+                {view === 'assign' && (
+                    <OpsDateBoard
+                        reservations={assignList}
+                        ops={opsMap}
+                        ready={opsReady}
+                        fleet={fleet}
+                        guides={guides}
+                        onOps={putOps}
+                        onReservation={(id, patch) => patchReservation(id, patch as Partial<Reservation>)}
+                    />
+                )}
+                {view === 'fleet' && <FleetManager fleet={fleet} onChange={setFleet} usage={fleetUsage} />}
+                {view === 'rooms' && (<>
                 <div className="filterbar">
                     <label className="tb-search acc-search">
                         <Search size={18} strokeWidth={1.5} aria-hidden="true" />
@@ -642,13 +690,18 @@ export const AdminAccommodationOps: React.FC = () => {
                                             <Button icon={<ListOrdered />} title="일차 번호를 날짜순으로 1..N 재정렬합니다." onClick={() => renumberDays(r.id)}>날짜순 정렬</Button>
                                         </div>
 
-                                        {/* ── 담당 가이드 · 차량 ── */}
-                                        <div className="acc-sec-title">담당 가이드 · 차량</div>
-                                        <div className="acc-sec form-grid">
-                                            <Input label="가이드 이름" value={r.assignedGuide?.name || ''} placeholder="가이드 이름" onChange={e => patchGuide(r.id, { name: e.target.value })} />
-                                            <Input label="가이드 전화" value={r.assignedGuide?.phone || ''} placeholder="가이드 전화" onChange={e => patchGuide(r.id, { phone: e.target.value })} />
-                                            <Input label="차량 종류" value={r.contractData?.vehicle?.type || ''} placeholder="예: Land Cruiser 76" onChange={e => patchVehicle(r.id, { type: e.target.value })} />
-                                            <Input label="기사 전화" value={r.contractData?.vehicle?.phone || ''} placeholder="기사 전화" onChange={e => patchVehicle(r.id, { phone: e.target.value })} />
+                                        {/* ── 현장 배정(고르면 바로 저장) ── */}
+                                        <div className="acc-sec-title">현장 배정 — 가이드 · 차량 · 기사 · 공항 픽업 (고르면 바로 저장)</div>
+                                        <div className="acc-sec">
+                                            <AssignFields
+                                                reservation={r}
+                                                ops={opsMap.get(r.id)}
+                                                fleet={fleet}
+                                                guides={guides}
+                                                ready={opsReady}
+                                                onOps={putOps}
+                                                onReservation={(patch) => patchReservation(r.id, patch as Partial<Reservation>)}
+                                            />
                                         </div>
 
                                         <div className="acc-foot">
@@ -664,6 +717,7 @@ export const AdminAccommodationOps: React.FC = () => {
                         );
                     })}
                 </div>
+                </>)}
             </div>
         </AdminLayout>
     );

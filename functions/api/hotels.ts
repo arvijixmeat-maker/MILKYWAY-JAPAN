@@ -25,6 +25,23 @@ const decorate = (row: any) => ({
     is_active: row.is_active === 1 || row.is_active === true,
 });
 
+// 현장 정보(전화 · 체크인/아웃 · 지도 링크) — /api/migrate-db 가 칸을 더하기 전에도 호텔 저장이 깨지지 않게
+// 본 저장과 따로, 실패(칸 없음)는 건너뛴다.
+const saveSiteInfo = async (db: D1Database, id: string, data: any) => {
+    const txt = (v: unknown, max: number) => String(v ?? '').trim().slice(0, max);
+    try {
+        await db.prepare('UPDATE hotels SET phone = ?, check_in = ?, check_out = ?, map_url = ? WHERE id = ?').bind(
+            txt(data.phone, 60), txt(data.check_in ?? data.checkIn, 20), txt(data.check_out ?? data.checkOut, 20),
+            /^https?:\/\//i.test(txt(data.map_url ?? data.mapUrl, 600)) ? txt(data.map_url ?? data.mapUrl, 600) : '',
+            id,
+        ).run();
+        return true;
+    } catch (e: any) {
+        if (/no such column/i.test(String(e?.message || e))) return false;
+        throw e;
+    }
+};
+
 // ─── GET /api/hotels ─────────────────────────────────────────────
 // Public list — admin picker + (future) public-facing pages can use this.
 // Supports basic search via ?q= and country/city filters.
@@ -97,7 +114,8 @@ app.post('/', requireAdmin, async (c) => {
             JSON.stringify(safeArr(data.amenities)),
             data.is_active === false || data.is_active === 0 ? 0 : 1
         ).run();
-        return c.json({ id });
+        const siteInfo = await saveSiteInfo(db, id, data);
+        return c.json({ id, siteInfo });
     } catch (e: any) {
         return c.json({ error: e.message }, 500);
     }
@@ -135,7 +153,8 @@ app.put('/:id', requireAdmin, async (c) => {
             data.is_active === false || data.is_active === 0 ? 0 : 1,
             id
         ).run();
-        return c.json({ success: true });
+        const siteInfo = await saveSiteInfo(db, id, data);
+        return c.json({ success: true, siteInfo });
     } catch (e: any) {
         return c.json({ error: e.message }, 500);
     }
