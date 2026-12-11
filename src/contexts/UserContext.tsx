@@ -50,6 +50,7 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     const logout = async () => {
         await api.auth.logout();
+        try { sessionStorage.removeItem('mw-admin-ok'); } catch { /* 무시 */ }
         setUserState(null);
         window.location.href = '/';
     };

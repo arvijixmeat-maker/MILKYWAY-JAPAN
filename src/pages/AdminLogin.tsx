@@ -35,7 +35,7 @@ export const AdminLogin: React.FC = () => {
                         <span className="brand-mark" style={{ width: 46, height: 46 }}><Icon name="flight_takeoff" /></span>
                         <div>
                             <div style={{ fontSize: 22, fontWeight: 700, letterSpacing: '-0.03em' }}>MILKYWAY</div>
-                            <div style={{ fontSize: 12, fontWeight: 700, opacity: 0.7 }}>Admin Console</div>
+                            <div style={{ fontSize: 12, fontWeight: 700, opacity: 0.7 }}>관리자 콘솔</div>
                         </div>
                     </div>
                     <div style={{ flex: 1 }} />

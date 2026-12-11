@@ -205,10 +205,10 @@ export const AdminHotelManage: React.FC = () => {
                         <table className="tbl">
                             <thead>
                                 <tr>
-                                    <th style={{ width: 80 }}>대표</th>
+                                    <th className="hide-sm" style={{ width: 80 }}>대표</th>
                                     <th>호텔명</th>
-                                    <th>주소</th>
-                                    <th className="c">사진</th>
+                                    <th className="hide-sm">주소</th>
+                                    <th className="c hide-sm">사진</th>
                                     <th className="c">사용</th>
                                     <th className="r">관리</th>
                                 </tr>
@@ -241,7 +241,7 @@ export const AdminHotelManage: React.FC = () => {
                                         const thumb = (h.images || []).find((url) => !!url);
                                         return (
                                             <tr key={h.id} onClick={() => startEdit(h)}>
-                                                <td>
+                                                <td className="hide-sm">
                                                     {thumb ? (
                                                         <img className="thumb sq" src={thumb} alt={h.name_kr} loading="lazy" />
                                                     ) : (
@@ -253,16 +253,18 @@ export const AdminHotelManage: React.FC = () => {
                                                         </span>
                                                     )}
                                                 </td>
-                                                <td className="cell-strong">
+                                                <td className="cell-strong hotel-name-cell">
                                                     {h.name_kr}
                                                     {h.name_local && (
-                                                        <span className="cell-muted" style={{ marginLeft: 8, fontWeight: 400 }}>
+                                                        <span className="cell-muted hotel-local">
                                                             {h.name_local}
                                                         </span>
                                                     )}
+                                                    {/* 휴대폰: 주소 칸을 숨기고 이름 아래에 */}
+                                                    {h.address && <span className="cell-muted hotel-addr-sm">{h.address}</span>}
                                                 </td>
-                                                <td className="cell-muted">{h.address || '-'}</td>
-                                                <td className="c">
+                                                <td className="cell-muted hide-sm">{h.address || '-'}</td>
+                                                <td className="c hide-sm">
                                                     <span className="badge b-gray">
                                                         <Icon name="photo_library" />
                                                         {(h.images || []).length}

@@ -8,10 +8,10 @@ import { Button, ChipFilter, EmptyState, Input } from '../components/admin/ui';
 import { api } from '../lib/api';
 
 /**
- * Байр захиалгын удирдлага (дотоод) — байрны хариуцсан ажилтанд зориулсан, монгол хэлээр.
- * Баталгаажсан захиалгыг нэг дороос харж, өдөр тутмын байр/өрөө/хүн/захиалгын төлвийг удирдана.
- * Аяллын мэдээлэл (нислэг·аялагч) нь reservations.contractData-аас, байр нь dailyAccommodations(JSON)-д хадгална.
- * Схемийн миграци шаардлагагүй.
+ * 숙소배정 보드(내부) — 확정 예약의 일차별 숙소 · 객실 · 인원 · 수배 상태를 한 화면에서 관리.
+ * 여행 정보(항공 · 여행자)는 reservations.contractData, 숙소는 dailyAccommodations(JSON)에 저장. 마이그레이션 없음.
+ * 화면 글자는 한국어(2026-12-11 오너 결정 — 예전엔 현지 직원용 몽골어). 수배 상태 · 객실 인원 저장값은
+ * 예전 몽골어 값 그대로 두고(예약 상세 · 수배 의뢰서 · 저장 데이터가 그 값을 씀) 화면에서만 라벨로 바꿈.
  */
 
 type BookingStatus = 'Илгээгээгүй' | 'Имэйл илгээсэн' | 'Хариу ирсэн' | 'Баталгаажсан';
@@ -19,7 +19,19 @@ const STATUS_OPTIONS: BookingStatus[] = ['Илгээгээгүй', 'Имэйл �
 const OCCUPANCY_OPTIONS = ['', '1 хүн/өрөө', '2 хүн/өрөө', '3 хүн/өрөө', '4 хүн/өрөө', '5 хүн/өрөө', '6 хүн/өрөө'];
 // 숙소 등급 — 선택명은 한국어로 유지(요청)
 const GRADE_OPTIONS = ['', '고급 게르', '일반 게르', '5성급 호텔', '4성급호텔', '목조하우스'];
-const WD = ['Ня', 'Да', 'Мя', 'Лх', 'Пү', 'Ба', 'Бя'];
+const WD = ['일', '월', '화', '수', '목', '금', '토'];
+/** 수배 상태(저장값은 몽골어) → 화면 라벨 — 예약 상세의 BOOKING_STATUS_KO 와 같은 이름 */
+const STATUS_LABEL: Record<string, string> = {
+    'Хуваарилаагүй': '미배정',
+    'Явагдаж байна': '수배 중',
+    'Илгээгээгүй': '수배 미발송',
+    'Имэйл илгээсэн': '메일 발송됨',
+    'Хариу ирсэн': '회신 수신',
+    'Баталгаажсан': '수배 확정',
+};
+const statusLabel = (s?: string) => STATUS_LABEL[s || ''] || s || '-';
+/** 객실 인원(저장값 「2 хүн/өрөө」) → 「2인 1실」 */
+const occupancyLabel = (o: string) => o.replace(/^(\d+) хүн\/өрөө$/, '$1인 1실');
 
 interface DailyAcc {
     day: number;
@@ -113,13 +125,13 @@ const isoOffset = (start?: string, offset = 0) => {
     d.setDate(d.getDate() + offset);
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };
-const weekdayMn = (iso?: string) => {
+const weekdayOf = (iso?: string) => {
     if (!iso) return '';
     const d = new Date(iso);
     return Number.isNaN(d.getTime()) ? '' : WD[d.getDay()];
 };
 const regionOf = (r: Reservation) => (r.contractData?.region || r.contractData?.category || r.productName || '-');
-const genderMn = (g?: string) => g === '男性' || g === 'male' ? 'Эрэгтэй' : g === '女性' || g === 'female' ? 'Эмэгтэй' : (g || '-');
+const genderKo = (g?: string) => g === '男性' || g === 'male' ? '남성' : g === '女性' || g === 'female' ? '여성' : (g || '-');
 const flightLine = (f?: Flight) => [f?.date, f?.time, f?.flight].filter(Boolean).join(' · ') || '-';
 
 // 저장된 dailyAccommodations이 있으면 그대로(추가/삭제 보존), 없으면 박일수만큼 빈 행 생성
@@ -169,14 +181,14 @@ export const AdminAccommodationOps: React.FC = () => {
             setReservations(arr);
             setMaterialized(new Set());
         } catch (e) {
-            console.error('Байр захиалга — ачаалал амжилтгүй:', e);
+            console.error('숙소배정 — 불러오기 실패:', e);
             setReservations([]);
         } finally {
             setLoading(false);
         }
     };
     useEffect(() => { load(); }, []);
-    // 호텔 마스터 목록 — байрны нэр 셀렉트에 사용
+    // 호텔 마스터 목록 — 숙소 이름 고르기에 사용
     useEffect(() => {
         (api as any).hotels.list({ active: true })
             .then((d: any) => setHotels(Array.isArray(d) ? d : []))
@@ -202,10 +214,15 @@ export const AdminAccommodationOps: React.FC = () => {
             perMonth.set(k, (perMonth.get(k) || 0) + 1);
             years.add(Number(k.slice(0, 4)));
         });
-        years.add(new Date().getFullYear());
+        // 올해와 내년은 늘 갈 수 있게 — 내년 예약이 아직 없으면 2026년에서 멈추던 문제
+        const thisYear = new Date().getFullYear();
+        years.add(thisYear);
+        years.add(thisYear + 1);
         const list = Array.from(years).sort();
-        return { perMonth, minYear: list[0], maxYear: list[list.length - 1], total: base.length };
-    }, [base]);
+        // 「전체」 = 고른 연도의 모든 달(출발일이 없는 예약은 늘 보임) — 예전엔 연도와 상관없이 전부 세어 2026년 화면에 2027년 예약이 섞였음
+        const total = base.filter(r => { const k = monthKey(r.startDate); return !k || k.startsWith(String(year)); }).length;
+        return { perMonth, minYear: list[0], maxYear: list[list.length - 1], total };
+    }, [base, year]);
     const regionOptions = useMemo(() => {
         const set = new Set<string>();
         base.forEach(r => { const k = regionOf(r); if (k && k !== '-') set.add(k); });
@@ -215,7 +232,9 @@ export const AdminAccommodationOps: React.FC = () => {
         const today = todayKey();
         const needle = q.trim().toLowerCase();
         return base.filter(r => {
-            if (month !== 'all' && monthKey(r.startDate) !== month) return false;
+            const mk = monthKey(r.startDate);
+            if (month !== 'all' && mk !== month) return false;
+            if (month === 'all' && mk && !mk.startsWith(String(year))) return false;
             if (region !== 'all' && regionOf(r) !== region) return false;
             if (confirmFilter !== 'all') {
                 const done = summaryOf(r).allConfirmed;
@@ -239,7 +258,7 @@ export const AdminAccommodationOps: React.FC = () => {
             if (da !== db) return da - db;
             return (a.startDate || '').localeCompare(b.startDate || '');
         });
-    }, [base, q, month, region, confirmFilter]);
+    }, [base, q, month, region, confirmFilter, year]);
     const counts = useMemo(() => {
         let done = 0, pending = 0;
         filtered.forEach(r => { summaryOf(r).allConfirmed ? done++ : pending++; });
@@ -265,8 +284,11 @@ export const AdminAccommodationOps: React.FC = () => {
         const target = reservations.find(x => x.id === id);
         if (!target) return;
         openedFromUrl.current = true;
-        // 확정 전 예약이면 기본 필터(Зөвхөн баталгаажсан)에 걸려 안 보이므로 전체 보기로 전환
+        // 확정 전 예약이면 기본 필터(확정 예약만)에 걸려 안 보이므로 전체 보기로 전환
         if (!(CONFIRMED_STATUSES.includes(target.status || '') || target.depositStatus === 'paid' || target.type === 'quote')) setScope('all');
+        // 다른 해 예약이면 그 해로 옮김(연도 밖 예약은 목록에서 빠지므로)
+        const tk = monthKey(target.startDate);
+        if (tk) setYear(Number(tk.slice(0, 4)));
         openRow(target);
         setTimeout(() => { try { document.getElementById(`acc-row-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch { /* noop */ } }, 200);
         // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -274,7 +296,7 @@ export const AdminAccommodationOps: React.FC = () => {
 
     // ── 편집 ──
     const markDirty = (rId: string) => setDirty(prev => new Set(prev).add(rId));
-    // Хадгалах(저장) 전 새로고침·이탈 시 편집 내용이 사라지는 것을 경고 —
+    // 저장 전 새로고침·이탈 시 편집 내용이 사라지는 것을 경고 —
     // "다 바꿨는데 어느 순간 되돌아간다"의 흔한 원인이 저장 전 이탈이다.
     useEffect(() => {
         const h = (e: BeforeUnloadEvent) => { if (dirty.size > 0) { e.preventDefault(); e.returnValue = ''; } };
@@ -356,7 +378,7 @@ export const AdminAccommodationOps: React.FC = () => {
             await api.reservations.update(r.id, payload);
             setDirty(prev => { const n = new Set(prev); n.delete(r.id); return n; });
         } catch (e: any) {
-            alert('Хадгалах амжилтгүй: ' + (e?.message || e));
+            alert('저장하지 못했습니다: ' + (e?.message || e));
         } finally {
             setSavingId(null);
         }
@@ -364,29 +386,29 @@ export const AdminAccommodationOps: React.FC = () => {
 
     const monthChips = Array.from({ length: 12 }, (_, i) => {
         const key = `${year}-${String(i + 1).padStart(2, '0')}`;
-        return { key, label: `${i + 1}-р сар`, n: monthStats.perMonth.get(key) || 0 };
+        return { key, label: `${i + 1}월`, n: monthStats.perMonth.get(key) || 0 };
     });
 
     return (
         <AdminLayout
             activePage="accommodation-ops"
-            title="Байр захиалгын удирдлага"
-            description={`숙소배정 · ${counts.total}건`}
-            actions={<Button icon={<RefreshCw />} onClick={load}>Шинэчлэх</Button>}
+            title="숙소배정"
+            description={`확정 예약의 일차별 숙소 수배 · ${counts.total}건`}
+            actions={<Button icon={<RefreshCw />} onClick={load}>새로고침</Button>}
         >
             <div className="acc route-anim">
                 <div className="filterbar">
                     <label className="tb-search acc-search">
                         <Search size={18} strokeWidth={1.5} aria-hidden="true" />
-                        <span className="sr-only">Хайх</span>
-                        <input type="search" placeholder="Үйлчлүүлэгч, аялал, захиалгын дугаараар хайх" value={q} onChange={e => setQ(e.target.value)} />
+                        <span className="sr-only">검색</span>
+                        <input type="search" placeholder="고객 · 상품 · 예약번호 검색" value={q} onChange={e => setQ(e.target.value)} />
                     </label>
-                    <select aria-label="Хамрах хүрээ" className="select" value={scope} onChange={e => setScope(e.target.value as any)}>
-                        <option value="confirmed">Зөвхөн баталгаажсан</option>
-                        <option value="all">Бүх захиалга</option>
+                    <select aria-label="보기 범위" className="select" value={scope} onChange={e => setScope(e.target.value as any)}>
+                        <option value="confirmed">확정 예약만</option>
+                        <option value="all">모든 예약</option>
                     </select>
-                    <select aria-label="Бүс нутаг" className="select" value={region} onChange={e => setRegion(e.target.value)}>
-                        <option value="all">Бүх бүс нутаг</option>
+                    <select aria-label="지역 · 상품" className="select" value={region} onChange={e => setRegion(e.target.value)}>
+                        <option value="all">모든 지역 · 상품</option>
                         {regionOptions.map(rg => <option key={rg} value={rg}>{rg}</option>)}
                     </select>
                 </div>
@@ -394,24 +416,24 @@ export const AdminAccommodationOps: React.FC = () => {
                 {/* 출발월 — 연도 이동 + 월별 건수 칩, 누르면 그 달만 표시 */}
                 <div className="acc-year">
                     <div className="acc-year-nav">
-                        <button type="button" aria-label="Өмнөх жил" disabled={year <= monthStats.minYear} onClick={() => setYear(y => y - 1)}>
+                        <button type="button" aria-label="이전 해" disabled={year <= monthStats.minYear} onClick={() => { setYear(y => y - 1); setMonth('all'); }}>
                             <ChevronLeft size={18} strokeWidth={1.5} />
                         </button>
-                        <b>{year} он</b>
-                        <button type="button" aria-label="Дараа жил" disabled={year >= monthStats.maxYear} onClick={() => setYear(y => y + 1)}>
+                        <b>{year}년</b>
+                        <button type="button" aria-label="다음 해" disabled={year >= monthStats.maxYear} onClick={() => { setYear(y => y + 1); setMonth('all'); }}>
                             <ChevronRight size={18} strokeWidth={1.5} />
                         </button>
                     </div>
-                    <span className="acc-year-sum">Батлаагүй <b>{counts.pending}</b> · Баталгаажсан <b>{counts.done}</b></span>
+                    <span className="acc-year-sum">수배 중 <b>{counts.pending}</b> · 수배 확정 <b>{counts.done}</b></span>
                 </div>
-                <div className="chip-row" role="group" aria-label="Явах сар">
+                <div className="chip-row" role="group" aria-label="출발 월">
                     <button type="button" className="chip" aria-pressed={month === 'all'} onClick={() => setMonth('all')}>
-                        Бүгд<span className="ct">{monthStats.total}</span>
+                        전체<span className="ct">{monthStats.total}</span>
                     </button>
                     {monthChips.map(m => (
                         <button
                             key={m.key} type="button" className="chip" aria-pressed={month === m.key} disabled={m.n === 0}
-                            title={m.n === 0 ? 'Захиалга байхгүй' : `${m.label} — ${m.n} захиалга`}
+                            title={m.n === 0 ? '예약 없음' : `${m.label} — ${m.n}건`}
                             onClick={() => setMonth(m.key)}
                         >
                             {m.label}<span className="ct">{m.n === 0 ? '-' : m.n}</span>
@@ -420,22 +442,22 @@ export const AdminAccommodationOps: React.FC = () => {
                 </div>
 
                 <ChipFilter
-                    label="Төлөв"
+                    label="수배 상태"
                     value={confirmFilter}
                     onChange={(v) => setConfirmFilter(v)}
                     options={[
-                        { value: 'all', label: 'Бүх төлөв' },
-                        { value: 'pending', label: 'Батлаагүй' },
-                        { value: 'done', label: 'Баталгаажсан' },
+                        { value: 'all', label: '전체' },
+                        { value: 'pending', label: '수배 중' },
+                        { value: 'done', label: '수배 확정' },
                     ]}
                 />
 
                 <div className="acc-list">
                     <div className="acc-cols d-only" aria-hidden="true">
-                        <span /><span>Төлөв</span><span>Үйлчлүүлэгч</span><span>Ирэх ~ Явах</span><span>Хоног</span><span>Бүс нутаг</span><span>Хүн</span><span>Явц</span>
+                        <span /><span>상태</span><span>고객</span><span>여행 기간</span><span>일정</span><span>지역 · 상품</span><span>인원</span><span>진행</span>
                     </div>
-                    {loading && <EmptyState small>Ачааллаж байна…</EmptyState>}
-                    {!loading && filtered.length === 0 && <EmptyState icon={<BedDouble strokeWidth={1.5} />}>Тохирох захиалга алга.</EmptyState>}
+                    {loading && <EmptyState small>불러오는 중…</EmptyState>}
+                    {!loading && filtered.length === 0 && <EmptyState icon={<BedDouble strokeWidth={1.5} />}>조건에 맞는 예약이 없습니다.</EmptyState>}
                     {!loading && filtered.map(r => {
                         const sum = summaryOf(r);
                         const open = expanded.has(r.id);
@@ -444,7 +466,7 @@ export const AdminAccommodationOps: React.FC = () => {
                         const cd = r.contractData || {};
                         const travelers = cd.travelers || [];
                         const nights = nightsOf(r);
-                        const nightsText = nights > 0 ? `${nights} шөнө ${nights + 1} өдөр` : '-';
+                        const nightsText = nights > 0 ? `${nights}박 ${nights + 1}일` : '-';
                         const extraRows = nights > 0 && sum.total > nights ? sum.total - nights : 0;
                         const pct = sum.total > 0 ? Math.round((sum.confirmed / sum.total) * 100) : 0;
                         const progress = (
@@ -459,57 +481,57 @@ export const AdminAccommodationOps: React.FC = () => {
                                     {/* PC: 한 줄 */}
                                     <span className="acc-line d-only">
                                         <span>{open ? <ChevronDown size={18} strokeWidth={1.5} /> : <ChevronRight size={18} strokeWidth={1.5} />}</span>
-                                        <span><span className={`badge ${statusTone(sum.label)}`}>{sum.label}</span></span>
+                                        <span><span className={`badge ${statusTone(sum.label)}`}>{statusLabel(sum.label)}</span></span>
                                         <span className="acc-who">
                                             <b>{r.customerName || '-'}</b>
                                             {r.reservationNumber && <span>#{r.reservationNumber}</span>}
-                                            {r.type === 'quote' && <span className="badge sm b-new">Үнийн санал</span>}
+                                            {r.type === 'quote' && <span className="badge sm b-new">견적</span>}
                                         </span>
                                         <span className="tnum">{fmtDate(r.startDate)} ~ {fmtDate(r.endDate)}</span>
                                         <span>{nightsText}</span>
                                         <span className="acc-region">{regionOf(r)}</span>
-                                        <span>{r.travelers || '-'} хүн</span>
+                                        <span>{r.travelers || '-'}명</span>
                                         <span>
                                             {progress}
-                                            {extraRows > 0 && <span className="acc-warn">шөнөөс {extraRows} мөр илүү — устгана уу</span>}
+                                            {extraRows > 0 && <span className="acc-warn">숙박일보다 {extraRows}줄 많음 — 지워 주세요</span>}
                                         </span>
                                     </span>
                                     {/* 휴대폰: 카드 */}
                                     <span className="acc-card m-only">
                                         <span className="acc-card-top">
-                                            <span className={`badge ${statusTone(sum.label)}`}>{sum.label}</span>
+                                            <span className={`badge ${statusTone(sum.label)}`}>{statusLabel(sum.label)}</span>
                                             {open ? <ChevronUp size={20} strokeWidth={1.5} /> : <ChevronDown size={20} strokeWidth={1.5} />}
                                         </span>
                                         <span className="acc-who"><b>{r.customerName || '-'}</b>{r.reservationNumber && <span>#{r.reservationNumber}</span>}</span>
                                         <span className="acc-meta">
                                             <span><CalendarDays size={14} strokeWidth={1.5} aria-hidden="true" />{fmtDate(r.startDate).slice(5)} ~ {fmtDate(r.endDate).slice(5)} · {nightsText}</span>
                                             <span><MapPin size={14} strokeWidth={1.5} aria-hidden="true" />{regionOf(r)}</span>
-                                            <span><Users size={14} strokeWidth={1.5} aria-hidden="true" />{r.travelers || '-'} хүн</span>
+                                            <span><Users size={14} strokeWidth={1.5} aria-hidden="true" />{r.travelers || '-'}명</span>
                                         </span>
                                         {progress}
-                                        {extraRows > 0 && <span className="acc-warn">шөнөөс {extraRows} мөр илүү — устгана уу</span>}
+                                        {extraRows > 0 && <span className="acc-warn">숙박일보다 {extraRows}줄 많음 — 지워 주세요</span>}
                                     </span>
                                 </button>
 
                                 {open && (
                                     <div className="acc-detail">
-                                        {/* ── Аяллын мэдээлэл (수배서 정보) ── */}
-                                        <div className="acc-sec-title">Аяллын мэдээлэл</div>
+                                        {/* ── 여행 정보(수배서 정보) ── */}
+                                        <div className="acc-sec-title">여행 정보</div>
                                         <div className="acc-sec">
                                             <div className="acc-flights">
-                                                <div><span><PlaneLanding size={14} strokeWidth={1.5} aria-hidden="true" />Ирэх нислэг (Монгол ирэх)</span><b>{flightLine(cd.arrival)}</b></div>
-                                                <div><span><PlaneTakeoff size={14} strokeWidth={1.5} aria-hidden="true" />Буцах нислэг (Монголоос явах)</span><b>{flightLine(cd.departure)}</b></div>
+                                                <div><span><PlaneLanding size={14} strokeWidth={1.5} aria-hidden="true" />도착 항공편(몽골 도착)</span><b>{flightLine(cd.arrival)}</b></div>
+                                                <div><span><PlaneTakeoff size={14} strokeWidth={1.5} aria-hidden="true" />귀국 항공편(몽골 출발)</span><b>{flightLine(cd.departure)}</b></div>
                                             </div>
                                             {travelers.length > 0 ? (
                                                 <div className="tbl-wrap acc-travelers">
                                                     <table className="tbl static" style={{ minWidth: 640 }}>
                                                         <thead><tr>
-                                                            <th scope="col">Аялагч</th>
-                                                            <th scope="col">Паспортын нэр</th>
-                                                            <th scope="col">Нэр</th>
-                                                            <th scope="col">Төрсөн огноо</th>
-                                                            <th scope="col">Хүйс</th>
-                                                            <th scope="col">Утас</th>
+                                                            <th scope="col">여행자</th>
+                                                            <th scope="col">여권 이름</th>
+                                                            <th scope="col">이름</th>
+                                                            <th scope="col">생년월일</th>
+                                                            <th scope="col">성별</th>
+                                                            <th scope="col">전화</th>
                                                         </tr></thead>
                                                         <tbody>
                                                             {travelers.map((t, i) => (
@@ -518,33 +540,33 @@ export const AdminAccommodationOps: React.FC = () => {
                                                                     <td><b>{t.passportName || '-'}</b></td>
                                                                     <td>{t.name || '-'}</td>
                                                                     <td className="tnum">{t.birthdate || '-'}</td>
-                                                                    <td>{genderMn(t.gender)}</td>
+                                                                    <td>{genderKo(t.gender)}</td>
                                                                     <td className="tnum">{t.phone || '-'}</td>
                                                                 </tr>
                                                             ))}
                                                         </tbody>
                                                     </table>
                                                 </div>
-                                            ) : <p className="acc-note">Аялагчийн мэдээлэл алга (гэрээ ирээгүй).</p>}
+                                            ) : <p className="acc-note">여행자 정보가 없습니다(계약서 미제출).</p>}
                                             {cd.agreement?.name && (
                                                 <p className="acc-note acc-sign">
-                                                    Цахим гарын үсэг: <b>{cd.agreement.name}</b>
+                                                    전자 서명: <b>{cd.agreement.name}</b>
                                                     {cd.agreement.signature && <img src={cd.agreement.signature} alt="" />}
                                                 </p>
                                             )}
                                         </div>
 
-                                        {/* ── Өдөр тутмын байр ── */}
-                                        <div className="acc-sec-title">Өдөр тутмын байрны захиалга</div>
+                                        {/* ── 일차별 숙소 ── */}
+                                        <div className="acc-sec-title">일차별 숙소 수배</div>
                                         <div className="acc-days">
                                             <div className="acc-day acc-day-head d-only" aria-hidden="true">
-                                                <span>Өдөр · Огноо</span><span>Бүс / Байршил</span><span>Байрны нэр</span><span>Зэрэглэл</span><span>Өрөө</span><span>Хүн/өрөө</span><span>Захиалгын төлөв</span><span />
+                                                <span>일차 · 날짜</span><span>지역</span><span>숙소 이름</span><span>등급</span><span>객실</span><span>1실 인원</span><span>수배 상태</span><span />
                                             </div>
                                             {rows.map((d, idx) => {
                                                 const acc = d.accommodation || {};
                                                 const hasName = (acc.name || '').trim().length > 0;
                                                 const st: BookingStatus | 'Хуваарилаагүй' = hasName ? (acc.bookingStatus || 'Илгээгээгүй') : 'Хуваарилаагүй';
-                                                // 호텔 마스터에서 셀렉트로 선택. 목록에 없는 숙소만 "Гараар бичих"로 직접 입력.
+                                                // 호텔 마스터에서 셀렉트로 선택. 목록에 없는 숙소만 「직접 입력」.
                                                 const mKey = `${r.id}:${idx}`;
                                                 const nm = acc.name || '';
                                                 const inMaster = !!nm && hotelNames.includes(nm);
@@ -553,25 +575,25 @@ export const AdminAccommodationOps: React.FC = () => {
                                                     <div className="acc-day" key={idx}>
                                                         <div className="acc-day-when">
                                                             <label className="acc-day-no">
-                                                                <span>ӨДӨР</span>
+                                                                <span>일차</span>
                                                                 <input type="number" min={1} value={d.day} onChange={e => patchDayMeta(r.id, idx, { day: parseInt(e.target.value) || idx + 1 })} />
                                                             </label>
-                                                            <input aria-label="Огноо" type="date" className="inp" value={d.date || ''} onChange={e => patchDayMeta(r.id, idx, { date: e.target.value })} />
-                                                            {d.date && <span className="acc-wd">{weekdayMn(d.date)}</span>}
+                                                            <input aria-label="날짜" type="date" className="inp" value={d.date || ''} onChange={e => patchDayMeta(r.id, idx, { date: e.target.value })} />
+                                                            {d.date && <span className="acc-wd">{weekdayOf(d.date)}</span>}
                                                         </div>
-                                                        <input aria-label="Бүс / Байршил" className="inp acc-f-loc" value={acc.location || ''} placeholder="지역 입력" onChange={e => patchDay(r.id, idx, { location: e.target.value })} />
+                                                        <input aria-label="지역" className="inp acc-f-loc" value={acc.location || ''} placeholder="지역 입력" onChange={e => patchDay(r.id, idx, { location: e.target.value })} />
                                                         <div className="acc-f-name">
                                                             {manual ? (
                                                                 <div className="acc-manual">
-                                                                    <input aria-label="Байрны нэр" className="inp" value={nm} placeholder="Буудлын нэр бичих"
+                                                                    <input aria-label="숙소 이름" className="inp" value={nm} placeholder="숙소 이름 입력"
                                                                         onChange={e => { if (!manualHotels.has(mKey)) setManualHotels(prev => new Set(prev).add(mKey)); patchDay(r.id, idx, { name: e.target.value }); }} />
-                                                                    <button type="button" className="act-btn" title="Жагсаалтаас сонгох" aria-label="Жагсаалтаас сонгох"
+                                                                    <button type="button" className="act-btn" title="목록에서 고르기" aria-label="목록에서 고르기"
                                                                         onClick={() => { setManualHotels(prev => { const n = new Set(prev); n.delete(mKey); return n; }); patchDay(r.id, idx, { name: '' }); }}>
                                                                         <ListChecks size={16} strokeWidth={1.5} />
                                                                     </button>
                                                                 </div>
                                                             ) : (
-                                                                <select aria-label="Байрны нэр" className="select" value={inMaster ? nm : ''}
+                                                                <select aria-label="숙소 이름" className="select" value={inMaster ? nm : ''}
                                                                     onChange={e => {
                                                                         const v = e.target.value;
                                                                         if (v === '__manual__') { setManualHotels(prev => new Set(prev).add(mKey)); patchDay(r.id, idx, { name: '', id: undefined, images: [] }); return; }
@@ -588,52 +610,52 @@ export const AdminAccommodationOps: React.FC = () => {
                                                                         }
                                                                         patchDay(r.id, idx, patch);
                                                                     }}>
-                                                                    <option value="">Буудал сонгох…</option>
+                                                                    <option value="">숙소 고르기…</option>
                                                                     {hotelNames.map(n => <option key={n} value={n}>{n}</option>)}
-                                                                    <option value="__manual__">Гараар бичих (жагсаалтад байхгүй)</option>
+                                                                    <option value="__manual__">직접 입력(목록에 없음)</option>
                                                                 </select>
                                                             )}
                                                         </div>
-                                                        <select aria-label="Зэрэглэл" className="select acc-f-grade" value={acc.type || ''} onChange={e => patchDay(r.id, idx, { type: e.target.value || undefined })}>
-                                                            {GRADE_OPTIONS.map(g => <option key={g} value={g}>{g || 'Тодорхойгүй'}</option>)}
+                                                        <select aria-label="등급" className="select acc-f-grade" value={acc.type || ''} onChange={e => patchDay(r.id, idx, { type: e.target.value || undefined })}>
+                                                            {GRADE_OPTIONS.map(g => <option key={g} value={g}>{g || '미정'}</option>)}
                                                         </select>
-                                                        <input aria-label="Өрөө" className="inp acc-f-rooms" type="number" min={0} value={acc.roomCount ?? ''} placeholder="0" onChange={e => patchDay(r.id, idx, { roomCount: e.target.value === '' ? undefined : Math.max(0, parseInt(e.target.value) || 0) })} />
-                                                        <select aria-label="Хүн/өрөө" className="select acc-f-occ" value={acc.occupancy || ''} onChange={e => patchDay(r.id, idx, { occupancy: e.target.value || undefined })}>
-                                                            {OCCUPANCY_OPTIONS.map(o => <option key={o} value={o}>{o || 'Тодорхойгүй'}</option>)}
+                                                        <input aria-label="객실 수" className="inp acc-f-rooms" type="number" min={0} value={acc.roomCount ?? ''} placeholder="0" onChange={e => patchDay(r.id, idx, { roomCount: e.target.value === '' ? undefined : Math.max(0, parseInt(e.target.value) || 0) })} />
+                                                        <select aria-label="1실 인원" className="select acc-f-occ" value={acc.occupancy || ''} onChange={e => patchDay(r.id, idx, { occupancy: e.target.value || undefined })}>
+                                                            {OCCUPANCY_OPTIONS.map(o => <option key={o} value={o}>{o ? occupancyLabel(o) : '미정'}</option>)}
                                                         </select>
-                                                        <select aria-label="Захиалгын төлөв" className={`select acc-f-status ${statusTone(st)}`}
+                                                        <select aria-label="수배 상태" className={`select acc-f-status ${statusTone(st)}`}
                                                             value={hasName ? (acc.bookingStatus || 'Илгээгээгүй') : 'Илгээгээгүй'} disabled={!hasName}
                                                             onChange={e => patchDay(r.id, idx, { bookingStatus: e.target.value as BookingStatus })}>
-                                                            {STATUS_OPTIONS.map(s => <option key={s} value={s}>{s}</option>)}
+                                                            {STATUS_OPTIONS.map(s => <option key={s} value={s}>{statusLabel(s)}</option>)}
                                                         </select>
-                                                        <button type="button" className="act-btn danger acc-f-del" title="Энэ өдрийг устгах" aria-label={`Өдөр ${d.day}-г устгах`}
-                                                            onClick={() => { if (window.confirm(`Өдөр ${d.day}-г устгах уу?`)) removeDay(r.id, idx); }}>
+                                                        <button type="button" className="act-btn danger acc-f-del" title="이 일차 삭제" aria-label={`${d.day}일차 삭제`}
+                                                            onClick={() => { if (window.confirm(`${d.day}일차를 삭제할까요?`)) removeDay(r.id, idx); }}>
                                                             <Trash2 size={16} strokeWidth={1.5} />
                                                         </button>
                                                     </div>
                                                 );
                                             })}
-                                            {rows.length === 0 && <p className="acc-note">Өдөр алга. ‘Өдөр нэмэх’ дарж нэмнэ үү.</p>}
+                                            {rows.length === 0 && <p className="acc-note">일차가 없습니다. 「일차 추가」를 눌러 추가해 주세요.</p>}
                                         </div>
                                         <div className="acc-sec acc-day-tools">
-                                            <Button icon={<Plus />} onClick={() => addDay(r.id)}>Өдөр нэмэх</Button>
-                                            <Button icon={<ListOrdered />} title="일차 번호를 날짜순으로 1..N 재정렬합니다." onClick={() => renumberDays(r.id)}>Огноогоор цэгцлэх</Button>
+                                            <Button icon={<Plus />} onClick={() => addDay(r.id)}>일차 추가</Button>
+                                            <Button icon={<ListOrdered />} title="일차 번호를 날짜순으로 1..N 재정렬합니다." onClick={() => renumberDays(r.id)}>날짜순 정렬</Button>
                                         </div>
 
-                                        {/* ── Хариуцсан гайд ба тээвэр (가이드·차량) ── */}
-                                        <div className="acc-sec-title">Хариуцсан гайд ба тээвэр</div>
+                                        {/* ── 담당 가이드 · 차량 ── */}
+                                        <div className="acc-sec-title">담당 가이드 · 차량</div>
                                         <div className="acc-sec form-grid">
-                                            <Input label="Гайдын нэр" value={r.assignedGuide?.name || ''} placeholder="Гайдын нэр" onChange={e => patchGuide(r.id, { name: e.target.value })} />
-                                            <Input label="Гайдын утас" value={r.assignedGuide?.phone || ''} placeholder="Гайдын утас" onChange={e => patchGuide(r.id, { phone: e.target.value })} />
-                                            <Input label="Машины төрөл" value={r.contractData?.vehicle?.type || ''} placeholder="Жишээ: Land Cruiser 76" onChange={e => patchVehicle(r.id, { type: e.target.value })} />
-                                            <Input label="Жолоочийн утас" value={r.contractData?.vehicle?.phone || ''} placeholder="Жолоочийн утас" onChange={e => patchVehicle(r.id, { phone: e.target.value })} />
+                                            <Input label="가이드 이름" value={r.assignedGuide?.name || ''} placeholder="가이드 이름" onChange={e => patchGuide(r.id, { name: e.target.value })} />
+                                            <Input label="가이드 전화" value={r.assignedGuide?.phone || ''} placeholder="가이드 전화" onChange={e => patchGuide(r.id, { phone: e.target.value })} />
+                                            <Input label="차량 종류" value={r.contractData?.vehicle?.type || ''} placeholder="예: Land Cruiser 76" onChange={e => patchVehicle(r.id, { type: e.target.value })} />
+                                            <Input label="기사 전화" value={r.contractData?.vehicle?.phone || ''} placeholder="기사 전화" onChange={e => patchVehicle(r.id, { phone: e.target.value })} />
                                         </div>
 
                                         <div className="acc-foot">
-                                            {isDirty && <span className="acc-dirty">Өөрчлөгдсөн</span>}
-                                            <Button href={`/admin/reservations?open=${r.id}`} icon={<ExternalLink />} title="통합 예약 관리에서 이 예약 상세를 엽니다.">Захиалга нээх</Button>
+                                            {isDirty && <span className="acc-dirty">수정됨</span>}
+                                            <Button href={`/admin/reservations?open=${r.id}`} icon={<ExternalLink />} title="통합 예약 관리에서 이 예약 상세를 엽니다.">예약 상세 열기</Button>
                                             <Button variant="primary" icon={<Save />} disabled={!isDirty || savingId === r.id} onClick={() => save(r)}>
-                                                {savingId === r.id ? 'Хадгалж байна…' : 'Хадгалах'}
+                                                {savingId === r.id ? '저장 중…' : '저장'}
                                             </Button>
                                         </div>
                                     </div>

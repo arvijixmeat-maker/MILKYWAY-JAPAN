@@ -6,6 +6,7 @@ import { uploadImage } from '../utils/upload';
 import { AdminLayout } from '../components/admin/AdminLayout';
 import { Icon } from '../components/admin/console/Icon';
 import { SimpleSlider } from '../components/ui/SimpleSlider';
+import { fmtAdminDate } from '../components/admin/ui/date';
 
 interface Magazine {
     id: string;
@@ -863,7 +864,7 @@ export const AdminMagazineManage: React.FC = () => {
                                                     ) : (
                                                         <span className="row" style={{ gap: 4, fontSize: 12, color: 'var(--text-tertiary)' }}>
                                                             <Icon name="calendar_today" style={{ fontSize: 14 }} />
-                                                            {magazine.createdAt ? new Date(magazine.createdAt).toLocaleDateString() : ''}
+                                                            {fmtAdminDate(magazine.createdAt, '')}
                                                         </span>
                                                     )}
                                                     <div className="spacer" style={{ flex: 1 }} />
