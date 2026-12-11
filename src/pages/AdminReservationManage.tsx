@@ -1761,7 +1761,7 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate, products = [] 
                                 <div className="card-head">
                                     <Icon name="hotel" style={{ color: 'var(--mrt-gray-600)' }} /><h2>일자별 숙소 배정</h2>
                                     <div className="spacer" style={{ flex: 1 }} />
-                                    <a className="link-action" href={`/admin/accommodation-ops?open=${reservation.id}`} title="숙소 배정 보드(Байр захиалга)에서 이 예약의 수배 상태·방·인실을 관리합니다.">
+                                    <a className="link-action" href={`/admin/accommodation-ops?open=${reservation.id}`} title="숙소배정 보드에서 이 예약의 수배 상태·방·인실을 관리합니다.">
                                         <Icon name="night_shelter" />숙소 보드에서 수배 관리
                                     </a>
                                     <button

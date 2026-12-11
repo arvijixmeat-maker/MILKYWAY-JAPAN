@@ -20,7 +20,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
             { id: 'dashboard', icon: LayoutDashboard, label: '대시보드', href: '/admin' },
             { id: 'reservations', icon: Ticket, label: '통합 예약 관리', href: '/admin/reservations' },
             { id: 'quotes', icon: ReceiptText, label: '맞춤견적 관리', href: '/admin/quotes' },
-            { id: 'accommodation-ops', icon: BedDouble, label: 'Байр захиалга · 숙소배정', href: '/admin/accommodation-ops' },
+            { id: 'accommodation-ops', icon: BedDouble, label: '숙소배정', href: '/admin/accommodation-ops' },
             { id: 'calendar', icon: CalendarDays, label: '투어 캘린더', href: '/admin/calendar' },
             { id: 'guides', icon: UsersRound, label: '가이드 관리', href: '/admin/guides' },
         ],
