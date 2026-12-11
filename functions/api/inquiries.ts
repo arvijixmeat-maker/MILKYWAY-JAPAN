@@ -22,7 +22,8 @@ const MAX_MESSAGE = 2000;
 const MAX_NAME = 80;
 const MAX_EMAIL = 254;
 const MAX_RESERVATION_NUMBER = 40;
-const MAX_ADMIN_NOTE = 2000;
+// 중복 문의를 합치면 지운 문의 내용이 메모에 덧붙으므로 넉넉하게 (POST /:id/merge 와 같은 한도)
+const MAX_ADMIN_NOTE = 20000;
 const MAX_LIST = 500;
 
 // Abuse limits, counted from the table itself.
@@ -282,6 +283,42 @@ app.put('/:id', requireAdmin, async (c) => {
 });
 
 // DELETE /api/inquiries/:id (admin)
+// POST /api/inquiries/:id/merge — 같은 사람의 중복 문의를 이 문의(:id) 하나로 합친다.
+// 지우는 문의의 내용은 이 문의의 관리자 메모(admin_note — 고객에게 보이지 않음)에 덧붙인다.
+app.post('/:id/merge', requireAdmin, async (c) => {
+    const keepId = c.req.param('id');
+    let ids: string[] = [];
+    try {
+        const body = await c.req.json<{ ids?: unknown }>();
+        ids = Array.isArray(body?.ids) ? body.ids.map(String).filter((x) => x && x !== keepId) : [];
+    } catch { /* 본문 없음 */ }
+    ids = [...new Set(ids)].slice(0, 20);
+    if (!ids.length) return c.json({ error: '합칠 문의를 골라 주세요.' }, 400);
+    const db = c.env.DB;
+    try {
+        const keep = await db.prepare('SELECT id, admin_note FROM inquiries WHERE id = ?').bind(keepId).first<{ admin_note: string | null }>();
+        if (!keep) return c.json({ error: '남길 문의를 찾지 못했습니다.' }, 404);
+        const placeholders = ids.map(() => '?').join(',');
+        const { results } = await db.prepare(`SELECT * FROM inquiries WHERE id IN (${placeholders}) ORDER BY created_at`).bind(...ids).all();
+        const rows = (results || []) as Record<string, unknown>[];
+        if (rows.length !== ids.length) return c.json({ error: '이미 지워진 문의가 있습니다. 새로고침해 주세요.' }, 409);
+        const day = (v: unknown) => String(v || '').slice(0, 16).replace('T', ' ');
+        const blocks = rows.map((r) => [
+            `[병합] ${day(r.created_at)} UTC · ${r.kind || ''} · ${r.name || ''} <${r.email || ''}>${r.reservation_number ? ` · 예약번호 ${r.reservation_number}` : ''}`,
+            String(r.message || ''),
+            r.admin_note ? `(메모) ${r.admin_note}` : '',
+        ].filter(Boolean).join('\n'));
+        const note = [keep.admin_note || '', ...blocks].filter(Boolean).join('\n\n').slice(0, MAX_ADMIN_NOTE);
+        await db.batch([
+            db.prepare("UPDATE inquiries SET admin_note = ?, updated_at = datetime('now') WHERE id = ?").bind(note, keepId),
+            db.prepare(`DELETE FROM inquiries WHERE id IN (${placeholders})`).bind(...ids),
+        ]);
+        return c.json({ success: true, merged: ids.length });
+    } catch (e) {
+        return dbError(c, e);
+    }
+});
+
 app.delete('/:id', requireAdmin, async (c) => {
     const id = c.req.param('id');
     try {

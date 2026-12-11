@@ -208,6 +208,17 @@ export const EstimateDetail: React.FC = () => {
         fetchEstimate();
     }, [id]);
 
+    // 열람 기록 — 고객이 견적을 열었는지 관리자 목록에 표시 (같은 탭에서는 한 번만; 관리자 · 보내기 전은 서버가 건너뜀)
+    useEffect(() => {
+        if (!id) return;
+        const key = `mw-quote-viewed:${id}`;
+        try {
+            if (sessionStorage.getItem(key)) return;
+            sessionStorage.setItem(key, '1');
+        } catch { /* 저장 불가 — 그냥 기록 */ }
+        api.quotes.recordView(id).catch(() => { /* 기록 실패는 화면에 영향 없음 */ });
+    }, [id]);
+
     // 確定日程表와 동일한 폰트
     useEffect(() => {
         const fid = 'doc-noto-sans-jp';

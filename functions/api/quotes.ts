@@ -7,7 +7,11 @@ import { eq, desc, or, sql } from 'drizzle-orm';
 import { getSessionUser } from '../lib/userAuth';
 import { baseLayout } from '../lib/mailer';
 import { sendAdminEmail } from '../lib/adminMail';
-import { requireAdmin } from '../lib/adminAuth';
+import { isAdminRequest, requireAdmin } from '../lib/adminAuth';
+import {
+    loadQuoteTracking, markQuoteSent, readMergedSnapshots, recordQuoteView, upsertMergedStatement,
+    type MergedQuoteSnapshot,
+} from '../lib/quoteTracking';
 import { generateQuoteDraft, summarizeProducts } from '../lib/aiQuoteDraft';
 import { summarizeRequest } from '../lib/requestSummary';
 import { inferActivityType, periodDates } from '../../src/constants/quoteOptions';
@@ -71,6 +75,13 @@ app.get('/', async (c) => {
     let result;
     if (user.role === 'admin') {
         result = await db.select().from(quotes).orderBy(desc(quotes.createdAt)).all();
+        // 발송 · 열람 기록과 병합 이력(관리자만) — 표가 없으면 trackingReady: false
+        const tracking = await loadQuoteTracking(c.env.DB);
+        return c.json(result.map((q) => ({
+            ...parseQuoteRow(q),
+            trackingReady: tracking.ready,
+            tracking: tracking.byId.get(String(q.id)) || null,
+        })));
     } else {
         // 본인 계정 견적 + 같은 이메일로 받은 견적(관리자가 인스타·메일 문의로 만든 견적은 계정 없이 이메일만 있다)
         // — 예약 목록과 같은 방식. 이메일은 대소문자를 구분하지 않는다
@@ -277,6 +288,9 @@ app.put('/:id', async (c) => {
         updatedAt: new Date().toISOString(),
     }).where(eq(quotes.id, id)).run();
 
+    // 「발송됨」으로 바뀌면(다시 보내도) 발송 시각을 찍는다 — 열람 · 만료 배지의 기준
+    if (updates.status === 'answered') await markQuoteSent(c.env.DB, id);
+
     return c.json({ success: true });
 });
 
@@ -292,8 +306,72 @@ app.delete('/:id', async (c) => {
 
     const db = drizzle(c.env.DB);
     await db.delete(quotes).where(eq(quotes.id, id)).run();
+    try { await c.env.DB.prepare('DELETE FROM quote_tracking WHERE quote_id = ?').bind(id).run(); } catch { /* 표 없음 */ }
 
     return c.json({ success: true });
+});
+
+// POST /api/quotes/:id/view — 고객이 견적 페이지(/estimate/:id)를 열었을 때 (로그인 불필요)
+// 관리자가 연 것(미리보기)과 보내기 전에 연 것은 세지 않는다. 화면이 같은 탭에서 한 번만 부른다.
+app.post('/:id/view', async (c) => {
+    const id = c.req.param('id');
+    if (await isAdminRequest(c)) return c.json({ success: true, skipped: 'admin' });
+    const result = await recordQuoteView(c.env.DB, id);
+    return c.json({ success: true, result });
+});
+
+// 병합으로 지울 수 있는 상태 — 아직 고객에게 보내지 않은 견적만 (보낸 견적은 고객 링크가 죽는다)
+const MERGEABLE_STATUSES = new Set(['new', 'pending', 'processing']);
+
+// POST /api/quotes/:id/merge — 같은 고객의 중복 견적을 이 견적(:id) 하나로 합친다 (관리자)
+// body: { ids: string[] } — 합쳐서 지울 견적들. 지우는 견적의 요청 내용은 이 견적의 「병합 이력」으로 남는다.
+app.post('/:id/merge', requireAdmin, async (c) => {
+    const keepId = c.req.param('id');
+    let ids: string[] = [];
+    try {
+        const body = await c.req.json<{ ids?: unknown }>();
+        ids = Array.isArray(body?.ids) ? body.ids.map(String).filter((x) => x && x !== keepId) : [];
+    } catch { /* 본문 없음 */ }
+    ids = [...new Set(ids)].slice(0, 20);
+    if (!ids.length) return c.json({ error: '합칠 견적을 골라 주세요.' }, 400);
+
+    const db = c.env.DB;
+    const keep = await db.prepare('SELECT id FROM quotes WHERE id = ?').bind(keepId).first();
+    if (!keep) return c.json({ error: '남길 견적을 찾지 못했습니다.' }, 404);
+
+    const placeholders = ids.map(() => '?').join(',');
+    const { results } = await db.prepare(`SELECT * FROM quotes WHERE id IN (${placeholders})`).bind(...ids).all();
+    const rows = (results || []) as Record<string, unknown>[];
+    if (rows.length !== ids.length) return c.json({ error: '이미 지워진 견적이 있습니다. 새로고침해 주세요.' }, 409);
+    const blocked = rows.filter((r) => !MERGEABLE_STATUSES.has(String(r.status || 'pending')));
+    if (blocked.length) return c.json({ error: '이미 고객에게 보낸 견적은 합칠 수 없습니다.', blocked: blocked.map((r) => r.id) }, 409);
+
+    const existing = await readMergedSnapshots(db, keepId);
+    if (existing === null) return c.json({ error: 'quote_tracking 표가 없습니다. 배포 후 /api/migrate-db 를 한 번 열어 주세요.', code: 'MIGRATION_REQUIRED' }, 503);
+
+    const text = (v: unknown) => (v === null || v === undefined ? '' : String(v));
+    const mergedAt = new Date().toISOString();
+    const snapshots: MergedQuoteSnapshot[] = rows.map((r) => ({
+        id: text(r.id),
+        mergedAt,
+        createdAt: text(r.created_at) || null,
+        name: text(r.name),
+        email: text(r.email),
+        phone: text(r.phone),
+        destination: text(r.destination),
+        headcount: text(r.headcount),
+        period: text(r.period),
+        budget: text(r.budget),
+        request: text(r.additional_request).slice(0, 4000),
+    }));
+
+    // 이력 저장과 삭제를 한 번에 — 중간에 실패해서 내용 없이 지워지는 일이 없게
+    await db.batch([
+        upsertMergedStatement(db, keepId, [...existing, ...snapshots]),
+        db.prepare(`DELETE FROM quotes WHERE id IN (${placeholders})`).bind(...ids),
+        db.prepare(`DELETE FROM quote_tracking WHERE quote_id IN (${placeholders})`).bind(...ids),
+    ]);
+    return c.json({ success: true, merged: ids.length });
 });
 
 // POST /api/quotes/:id/ai-draft — AI 견적 초안 (관리자 전용). 저장하지 않고 편집기에 돌려준다.
