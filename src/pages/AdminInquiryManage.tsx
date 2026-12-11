@@ -6,6 +6,7 @@ import type { InquiryRecord, InquiryStatus } from '../types/inquiry';
 import { Layers } from 'lucide-react';
 import { groupDuplicates } from '../components/admin/quoteFollowUp';
 import { MergeModal, type MergeItem } from '../components/admin/QuoteFollowUpParts';
+import { fmtAdminDateTime } from '../components/admin/ui/date';
 
 type StatusFilter = InquiryStatus | 'all';
 
@@ -31,11 +32,7 @@ const describeError = (e: unknown) => {
 };
 
 /** created_at is stored in UTC ("YYYY-MM-DD HH:MM:SS"); shown in the browser's time zone. */
-const formatReceived = (value: string) => {
-    const date = new Date(`${value.replace(' ', 'T')}Z`);
-    if (!value || Number.isNaN(date.getTime())) return value || '-';
-    return date.toLocaleString('ko-KR', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false });
-};
+const formatReceived = (value: string) => fmtAdminDateTime(value);
 
 const replyHref = (inquiry: InquiryRecord) =>
     `mailto:${encodeURIComponent(inquiry.email).replace('%40', '@')}?subject=${encodeURIComponent(`Re: 【お問い合わせ】${inquiry.kind}`)}`;

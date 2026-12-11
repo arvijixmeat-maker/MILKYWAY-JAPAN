@@ -899,7 +899,7 @@ export const QuoteDetailModal: React.FC<{
                 <aside className="reservation-action-rail">
                     <div className="action-rail-head">
                         <div>
-                            <span className="action-rail-eyebrow">DOCUMENTS</span>
+                            <span className="action-rail-eyebrow">문서</span>
                             <h2>문서와 고객 발송</h2>
                         </div>
                         <span className={`badge ${quoteSent ? 'b-green' : canSendEstimate ? 'b-blue' : 'b-amber'}`}>

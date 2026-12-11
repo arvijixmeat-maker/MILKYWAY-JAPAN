@@ -202,10 +202,15 @@ export const AdminAccommodationOps: React.FC = () => {
             perMonth.set(k, (perMonth.get(k) || 0) + 1);
             years.add(Number(k.slice(0, 4)));
         });
-        years.add(new Date().getFullYear());
+        // 올해와 내년은 늘 갈 수 있게 — 내년 예약이 아직 없으면 2026년에서 멈추던 문제
+        const thisYear = new Date().getFullYear();
+        years.add(thisYear);
+        years.add(thisYear + 1);
         const list = Array.from(years).sort();
-        return { perMonth, minYear: list[0], maxYear: list[list.length - 1], total: base.length };
-    }, [base]);
+        // 「Бүгд(전체)」 = 고른 연도의 모든 달(출발일이 없는 예약은 늘 보임) — 예전엔 연도와 상관없이 전부 세어 2026년 화면에 2027년 예약이 섞였음
+        const total = base.filter(r => { const k = monthKey(r.startDate); return !k || k.startsWith(String(year)); }).length;
+        return { perMonth, minYear: list[0], maxYear: list[list.length - 1], total };
+    }, [base, year]);
     const regionOptions = useMemo(() => {
         const set = new Set<string>();
         base.forEach(r => { const k = regionOf(r); if (k && k !== '-') set.add(k); });
@@ -215,7 +220,9 @@ export const AdminAccommodationOps: React.FC = () => {
         const today = todayKey();
         const needle = q.trim().toLowerCase();
         return base.filter(r => {
-            if (month !== 'all' && monthKey(r.startDate) !== month) return false;
+            const mk = monthKey(r.startDate);
+            if (month !== 'all' && mk !== month) return false;
+            if (month === 'all' && mk && !mk.startsWith(String(year))) return false;
             if (region !== 'all' && regionOf(r) !== region) return false;
             if (confirmFilter !== 'all') {
                 const done = summaryOf(r).allConfirmed;
@@ -239,7 +246,7 @@ export const AdminAccommodationOps: React.FC = () => {
             if (da !== db) return da - db;
             return (a.startDate || '').localeCompare(b.startDate || '');
         });
-    }, [base, q, month, region, confirmFilter]);
+    }, [base, q, month, region, confirmFilter, year]);
     const counts = useMemo(() => {
         let done = 0, pending = 0;
         filtered.forEach(r => { summaryOf(r).allConfirmed ? done++ : pending++; });
@@ -267,6 +274,9 @@ export const AdminAccommodationOps: React.FC = () => {
         openedFromUrl.current = true;
         // 확정 전 예약이면 기본 필터(Зөвхөн баталгаажсан)에 걸려 안 보이므로 전체 보기로 전환
         if (!(CONFIRMED_STATUSES.includes(target.status || '') || target.depositStatus === 'paid' || target.type === 'quote')) setScope('all');
+        // 다른 해 예약이면 그 해로 옮김(연도 밖 예약은 목록에서 빠지므로)
+        const tk = monthKey(target.startDate);
+        if (tk) setYear(Number(tk.slice(0, 4)));
         openRow(target);
         setTimeout(() => { try { document.getElementById(`acc-row-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch { /* noop */ } }, 200);
         // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -394,11 +404,11 @@ export const AdminAccommodationOps: React.FC = () => {
                 {/* 출발월 — 연도 이동 + 월별 건수 칩, 누르면 그 달만 표시 */}
                 <div className="acc-year">
                     <div className="acc-year-nav">
-                        <button type="button" aria-label="Өмнөх жил" disabled={year <= monthStats.minYear} onClick={() => setYear(y => y - 1)}>
+                        <button type="button" aria-label="Өмнөх жил" disabled={year <= monthStats.minYear} onClick={() => { setYear(y => y - 1); setMonth('all'); }}>
                             <ChevronLeft size={18} strokeWidth={1.5} />
                         </button>
                         <b>{year} он</b>
-                        <button type="button" aria-label="Дараа жил" disabled={year >= monthStats.maxYear} onClick={() => setYear(y => y + 1)}>
+                        <button type="button" aria-label="Дараа жил" disabled={year >= monthStats.maxYear} onClick={() => { setYear(y => y + 1); setMonth('all'); }}>
                             <ChevronRight size={18} strokeWidth={1.5} />
                         </button>
                     </div>

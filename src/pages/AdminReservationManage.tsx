@@ -12,6 +12,7 @@ import { sendNotification } from '../utils/notification';
 import { ReservationDocumentEditor, type ReservationDocContent, type DocPricing } from '../components/admin/ReservationDocumentEditor';
 import { decodeTemplateDescription, mergeDocumentSettings } from './AdminTemplateManage';
 import { toTourDateKey } from '../utils/formatDate';
+import { fmtAdminDate, fmtAdminDateTime, fmtAdminShortDateTime, parseAdminDate } from '../components/admin/ui/date';
 
 // Reservation Interface
 interface Reservation {
@@ -30,7 +31,7 @@ interface Reservation {
     date: string;
     bookedAt: string;
     bookedAtMs?: number;
-    status: 'pending_payment' | 'paid' | 'confirmed' | 'cancelled' | 'new' | 'processing' | 'answered' | 'reservation_requested' | 'converted';
+    status: 'pending_payment' | 'paid' | 'confirmed' | 'completed' | 'cancelled' | 'new' | 'processing' | 'answered' | 'reservation_requested' | 'converted';
 
     // Payment Fields
     totalAmount: number;
@@ -126,6 +127,16 @@ interface ProductSummary {
     mainImages?: any; // API가 mainImages/main_images 두 표기를 모두 내려줌 (배열 또는 JSON 문자열)
 }
 
+/** 귀국일이 지났는지(귀국 다음 날부터 true) — 「YYYY-MM-DD」 끼리 로컬 날짜로 비교 */
+const localTodayKey = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const tripEndedOf = (r: { endDate?: string; startDate?: string }) => {
+    const end = toTourDateKey(r.endDate || r.startDate || '');
+    return !!end && end < localTodayKey();
+};
+/** 「여행 완료」로 바꿀 차례 — 확정 · 결제된 예약(견적 제외)이고 귀국 다음 날이 됐을 때 */
+const canCompleteTrip = (r: { type?: string; status?: string; endDate?: string; startDate?: string }) =>
+    r.type !== 'quote' && (r.status === 'confirmed' || r.status === 'paid') && tripEndedOf(r);
+
 const quoteWorkflowMeta: Record<string, { label: string; hint: string; icon: string }> = {
     new: {
         label: '신규 요청',
@@ -155,6 +166,15 @@ const quoteWorkflowMeta: Record<string, { label: string; hint: string; icon: str
 };
 
 const getQuoteAction = (reservation: Reservation) => {
+    if (canCompleteTrip(reservation)) {
+        return {
+            label: '여행 완료',
+            description: '귀국했어요 — 여행 완료로 바꾸기',
+            icon: 'task_alt',
+            nextStatus: 'completed' as Reservation['status'],
+            primary: true,
+        };
+    }
     if (reservation.type !== 'quote') {
         return {
             label: '상세 확인',
@@ -257,6 +277,7 @@ const STAGE_CHIPS: { value: string; label: string; status?: string }[] = [
     { value: '입금 대기', label: '입금 대기', status: 'pending_payment' },
     { value: '결제 완료', label: '결제 완료', status: 'paid' },
     { value: '예약 확정', label: '예약 확정', status: 'confirmed' },
+    { value: '여행 완료', label: '여행 완료', status: 'completed' },
     { value: '취소됨', label: '취소됨', status: 'cancelled' },
 ];
 const reservationNoOf = (res: Reservation) => res.reservationNumber || `#${res.id.slice(0, 8).toUpperCase()}`;
@@ -276,6 +297,7 @@ const STATUS_LABELS: Record<string, string> = {
     pending_payment: '입금 대기',
     paid: '결제 완료',
     confirmed: '예약 확정',
+    completed: '여행 완료',
     cancelled: '취소됨',
     new: '신규 견적',
     processing: '견적 작성중',
@@ -1286,7 +1308,22 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate, products = [] 
 
     // NEXT 바 — 운영 단계 중 첫 미완료 1개만 제시 (개요 탭의 5단계 카드 그리드 대체)
     const doneCount = operationSteps.filter(s => s.done).length;
-    const nextStep = operationSteps.find(s => !s.done);
+    // 여행 완료 — 귀국 다음 날부터 버튼이 「다음 할 일」 맨 앞에 (취소된 예약 · 견적은 없음)
+    if (reservation.type !== 'quote' && editForm.status !== 'cancelled') {
+        const ended = tripEndedOf(reservation);
+        const done = editForm.status === 'completed';
+        const complete = () => { const next = { ...editForm, status: 'completed' as Reservation['status'] }; setEditForm(next); if (!isEditing) onUpdate(next); };
+        operationSteps.push({
+            title: '여행 완료',
+            description: done ? '여행 완료 처리됨' : ended ? '귀국했어요 — 여행 완료로 바꿔 주세요' : '귀국 다음 날부터 바꿀 수 있어요',
+            icon: 'task_alt',
+            done,
+            actionLabel: ended ? '완료로 바꾸기' : '귀국 후',
+            onAction: ended && !done ? complete : undefined,
+        });
+    }
+    const completeStep = operationSteps.find(s => s.title === '여행 완료');
+    const nextStep = completeStep && !completeStep.done && completeStep.onAction ? completeStep : operationSteps.find(s => !s.done);
     // 여행 일수 — 시작/종료일 차이를 1순위로(가장 정확), 없으면 "n박/n泊" 문자열, 그래도 없으면 일정 일수/배정 수
     const tripDays = (() => {
         if (!Number.isNaN(_nights) && _nights >= 1) return _nights + 1;
@@ -1376,7 +1413,7 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate, products = [] 
     // 문서별 마지막 발송 일시 (history의 email 이벤트에서)
     const lastEmailAt = (url: string, keyword: string) => {
         const ev = [...timelineEvents].reverse().find((e: any) => e.type === 'email' && (e.detail === url || String(e.description || '').includes(keyword)));
-        return ev?.timestamp ? new Date(ev.timestamp).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+        return ev?.timestamp ? fmtAdminShortDateTime(ev.timestamp, '') : '';
     };
     const itinerarySentAt = lastEmailAt(itineraryUrl, '日程');
     const contractSentAt = lastEmailAt(contractUrl, '契約');
@@ -1881,8 +1918,8 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate, products = [] 
                                                 <div className="memo-item" key={m.timestamp}>
                                                     <p>{m.description}</p>
                                                     <div className="row" style={{ gap: 6, marginTop: 6 }}>
-                                                        <b style={{ fontSize: 11, color: 'var(--text-secondary)' }}>Admin</b>
-                                                        <span className="cell-muted" style={{ fontSize: 11 }}>· {new Date(m.timestamp).toLocaleString('ko-KR')}</span>
+                                                        <b style={{ fontSize: 11, color: 'var(--text-secondary)' }}>관리자</b>
+                                                        <span className="cell-muted" style={{ fontSize: 11 }}>· {fmtAdminDateTime(m.timestamp)}</span>
                                                         <div className="spacer" style={{ flex: 1 }} />
                                                         <button className="act-btn danger" style={{ width: 26, height: 26 }} onClick={() => deleteMemo(m.timestamp)} title="메모 삭제">
                                                             <Icon name="delete_outline" style={{ fontSize: 15 }} />
@@ -1908,7 +1945,7 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate, products = [] 
                                                     <div className="cell-strong" style={{ fontSize: 13, whiteSpace: 'normal' }}>{e.description}</div>
                                                     {e.detail && <div className="cell-muted" style={{ fontSize: 11.5, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{e.detail}</div>}
                                                     <div className="cell-muted" style={{ fontSize: 11.5 }}>
-                                                        {e.timestamp ? new Date(e.timestamp).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : ''}
+                                                        {fmtAdminShortDateTime(e.timestamp, '')}
                                                     </div>
                                                 </div>
                                             </div>
@@ -1926,7 +1963,7 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate, products = [] 
                 <aside className="reservation-action-rail">
                     <div className="action-rail-head">
                         <div>
-                            <span className="action-rail-eyebrow">DOCUMENTS</span>
+                            <span className="action-rail-eyebrow">문서</span>
                             <h2>문서와 고객 발송</h2>
                         </div>
                         <span className={`badge ${itinerarySent && contractSent ? 'b-green' : 'b-blue'}`}>
@@ -2078,7 +2115,7 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate, products = [] 
                                 <span className="action-history-dot" />
                                 <div>
                                     <b>{event.description}</b>
-                                    <small>{event.timestamp ? new Date(event.timestamp).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : ''}</small>
+                                    <small>{fmtAdminShortDateTime(event.timestamp, '')}</small>
                                 </div>
                             </div>
                         )) : <p className="action-rail-empty">아직 처리 이력이 없습니다.</p>}
@@ -2237,22 +2274,16 @@ export const AdminReservationManage: React.FC = () => {
 
     // Pagination State
     const [currentPage, setCurrentPage] = useState(1);
-    const itemsPerPage = 8;
+    // 한 페이지 20줄(예전 8줄은 너무 짧았음) + 정렬
+    const itemsPerPage = 20;
+    const [sortKey, setSortKey] = useState<'booked_desc' | 'departure_asc' | 'departure_desc'>('booked_desc');
 
     // Reservations State
     const [reservations, setReservations] = useState<Reservation[]>([]);
     const [products, setProducts] = useState<ProductSummary[]>([]);
 
-    const toTime = (value: any) => {
-        if (!value) return 0;
-        const dateOnly = String(value).match(/^(\d{4})-(\d{2})-(\d{2})$/);
-        if (dateOnly) {
-            const [, year, month, day] = dateOnly;
-            return new Date(Number(year), Number(month) - 1, Number(day)).getTime();
-        }
-        const time = new Date(value).getTime();
-        return Number.isNaN(time) ? 0 : time;
-    };
+    // 시각 비교용 ms — 「YYYY-MM-DD」 는 그 날짜, 시간대 없는 D1 시각은 UTC 로 (관리자 공용 parseAdminDate)
+    const toTime = (value: any) => parseAdminDate(value)?.getTime() || 0;
 
     const fetchReservations = async () => {
         try {
@@ -2307,9 +2338,9 @@ export const AdminReservationManage: React.FC = () => {
                     endDate,
                     departureMs: toTime(startDate),
                     date: startDate
-                        ? `${new Date(toTime(startDate)).toLocaleDateString('ko-KR')} ~ ${endDate ? new Date(toTime(endDate)).toLocaleDateString('ko-KR') : ''}`
+                        ? `${fmtAdminDate(startDate)} ~ ${endDate ? fmtAdminDate(endDate) : ''}`
                         : r.duration || '날짜 미정',
-                    bookedAt: createdAt ? new Date(createdAt).toLocaleDateString('ko-KR') : '',
+                    bookedAt: fmtAdminDate(createdAt, ''),
                     status: r.status,
                     bookedAtMs: toTime(createdAt),
                     totalAmount,
@@ -2368,7 +2399,7 @@ export const AdminReservationManage: React.FC = () => {
                         productName: `${q.destination || 'モンゴル'} 맞춤 견적`,
                         customerName: q.name,
                         date: q.period || '일정 미정',
-                        bookedAt: createdAt ? new Date(createdAt).toLocaleDateString('ko-KR') : '',
+                        bookedAt: fmtAdminDate(createdAt, ''),
                         bookedAtMs: toTime(createdAt),
                         status: q.status,
                         totalAmount: q.confirmedPrice || q.confirmed_price || 0,
@@ -2398,7 +2429,7 @@ export const AdminReservationManage: React.FC = () => {
                             deposit_status: q.deposit_status || q.depositStatus || 'unpaid',
                             balance_status: q.balance_status || q.balanceStatus || 'unpaid',
                             itineraryTemplateId: q.itineraryTemplateId || q.itinerary_template_id || '',
-                            date: createdAt ? new Date(createdAt).toLocaleDateString() : ''
+                            date: fmtAdminDate(createdAt, '')
                         }
                     };
                 });
@@ -2475,6 +2506,7 @@ export const AdminReservationManage: React.FC = () => {
                     pending_payment: '입금 대기',
                     paid: '결제 완료',
                     confirmed: '예약 확정',
+                    completed: '여행 완료',
                     cancelled: '취소됨'
                 };
                 history.push({
@@ -2746,7 +2778,7 @@ export const AdminReservationManage: React.FC = () => {
 
     const filteredReservations = useMemo(() => {
         const normalizedSearch = searchTerm.trim().toLowerCase();
-        return reservations.filter(res => {
+        const list = reservations.filter(res => {
             const haystack = [
                 res.reservationNumber,
                 res.customerName,
@@ -2762,6 +2794,7 @@ export const AdminReservationManage: React.FC = () => {
                 (filterStatus === '입금 대기' && res.status === 'pending_payment') ||
                 (filterStatus === '결제 완료' && res.status === 'paid') ||
                 (filterStatus === '예약 확정' && res.status === 'confirmed') ||
+                (filterStatus === '여행 완료' && res.status === 'completed') ||
                 (filterStatus === '취소됨' && res.status === 'cancelled') ||
                 (filterStatus === '신규 견적' && res.status === 'new') ||
                 (filterStatus === '견적 작성 중' && res.status === 'processing') ||
@@ -2780,7 +2813,15 @@ export const AdminReservationManage: React.FC = () => {
 
             return matchesSearch && matchesStatus && matchesType && matchesPayment && matchesDeparture && matchesSource;
         });
-    }, [searchTerm, filterStatus, filterPayment, filterType, filterDeparture, filterSource, reservations]);
+        // 정렬: 접수 최신순(기본) · 출발일 빠른 순 · 출발일 늦은 순 — 출발일이 없는 건은 늘 맨 뒤
+        if (sortKey === 'booked_desc') return list.sort((a, b) => (b.bookedAtMs || 0) - (a.bookedAtMs || 0));
+        const dep = (r: Reservation) => r.departureMs || toTime(r.startDate);
+        return list.sort((a, b) => {
+            const da = dep(a), db = dep(b);
+            if (!da || !db) return (db ? 1 : 0) - (da ? 1 : 0);
+            return sortKey === 'departure_asc' ? da - db : db - da;
+        });
+    }, [searchTerm, filterStatus, filterPayment, filterType, filterDeparture, filterSource, reservations, sortKey]);
 
     // Pagination Logic
     const totalPages = Math.ceil(filteredReservations.length / itemsPerPage);
@@ -3177,6 +3218,11 @@ export const AdminReservationManage: React.FC = () => {
                             <select aria-label="주문 경로" value={filterSource} onChange={(e) => { setFilterSource(e.target.value); setCurrentPage(1); }} className="select">
                                 <option value="전체 경로">경로: 전체</option>
                                 {SOURCE_OPTIONS.map(s => <option key={s.v} value={s.v}>{s.l}</option>)}
+                            </select>
+                            <select aria-label="정렬" value={sortKey} onChange={(e) => { setSortKey(e.target.value as typeof sortKey); setCurrentPage(1); }} className="select">
+                                <option value="booked_desc">정렬: 접수 최신순</option>
+                                <option value="departure_asc">출발일 빠른 순</option>
+                                <option value="departure_desc">출발일 늦은 순</option>
                             </select>
                             <input aria-label="출발일" type="date" value={filterDeparture} onChange={(e) => { setFilterDeparture(e.target.value); setCurrentPage(1); }} className="inp" />
                             <Button

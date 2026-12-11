@@ -3,6 +3,7 @@ import {
     BadgeCheck, CalendarDays, CalendarPlus, CircleAlert, ContactRound, Inbox, MailWarning, ReceiptText, RefreshCw, Ticket, Wallet, type LucideIcon,
 } from 'lucide-react';
 import { api } from '../lib/api';
+import { fmtAdminShortDateTime } from '../components/admin/ui/date';
 import { AdminLayout } from '../components/admin/AdminLayout';
 import { useAdminPending } from '../components/admin/adminNav';
 import { Badge, Button, Card, DataTable, EmptyState, KpiCard, Notice, StatusBadge, type Column } from '../components/admin/ui';
@@ -34,10 +35,7 @@ const parseFailures = (value: unknown): MailFailure[] => {
         return [];
     }
 };
-const failureTime = (iso: string) => {
-    const d = new Date(iso);
-    return Number.isNaN(d.getTime()) ? '' : `${d.getMonth() + 1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
-};
+const failureTime = (iso: string) => fmtAdminShortDateTime(iso, '');
 
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
 const todayLabel = () => {

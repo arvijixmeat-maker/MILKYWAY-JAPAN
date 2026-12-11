@@ -12,6 +12,7 @@ import { Mail, Layers } from 'lucide-react';
 import { Notice } from '../components/admin/ui';
 import { groupDuplicates, parseServerTime, quoteFollowUp, type FollowUp, type QuoteLike } from '../components/admin/quoteFollowUp';
 import { FollowUpBadges, MergeModal, ReminderModal, type MergeItem } from '../components/admin/QuoteFollowUpParts';
+import { fmtAdminDate, fmtAdminShortDateTime, parseAdminDate } from '../components/admin/ui/date';
 
 // 병합으로 지울 수 있는 상태 (서버 MERGEABLE_STATUSES 와 같음) — 고객에게 보낸 견적은 지우면 링크가 죽는다
 const MERGEABLE = new Set(['new', 'pending', 'processing']);
@@ -28,7 +29,9 @@ export const AdminQuoteManage: React.FC = () => {
     const [filterStatus, setFilterStatus] = useState('전체 상태');
     // Pagination State
     const [currentPage, setCurrentPage] = useState(1);
-    const itemsPerPage = 8;
+    // 한 페이지 20줄(예전 8줄) + 접수일 정렬
+    const itemsPerPage = 20;
+    const [sortNewest, setSortNewest] = useState(true);
     // Modal State
     const [selectedRequest, setSelectedRequest] = useState<any>(null);
     const [isConvertModalOpen, setIsConvertModalOpen] = useState(false);
@@ -49,7 +52,7 @@ export const AdminQuoteManage: React.FC = () => {
                 const mappedQuotes = data.map((q: any) => ({
                     ...keysToCamel(q),
                     tracking: q.tracking ?? null,
-                    date: new Date(q.created_at ?? q.createdAt).toLocaleDateString()
+                    date: fmtAdminDate(q.created_at ?? q.createdAt)
                 }));
                 setRequests(mappedQuotes);
             }
@@ -106,6 +109,8 @@ export const AdminQuoteManage: React.FC = () => {
 
             return matchesSearch && matchesStatus;
         });
+        const at = (q: any) => parseAdminDate(q.created_at ?? q.createdAt)?.getTime() || 0;
+        list.sort((a, b) => (sortNewest ? at(b) - at(a) : at(a) - at(b)));
         // 중복 의심만 볼 때는 같은 묶음끼리 붙여서
         if (filterStatus === '중복 의심') {
             const order = new Map<string, number>();
@@ -113,7 +118,7 @@ export const AdminQuoteManage: React.FC = () => {
             list.sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0));
         }
         return list;
-    }, [searchTerm, filterStatus, requests, dup, followUps]);
+    }, [searchTerm, filterStatus, requests, dup, followUps, sortNewest]);
 
     // Pagination Logic
     const totalPages = Math.ceil(filteredRequests.length / itemsPerPage);
@@ -382,7 +387,7 @@ export const AdminQuoteManage: React.FC = () => {
             return {
                 id: r.id,
                 title: [r.name, r.destination].filter(Boolean).join(' · '),
-                meta: [r.email, r.phone, created ? `접수 ${created.toLocaleString('ko-KR', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false })}` : ''].filter(Boolean).join(' · '),
+                meta: [r.email, r.phone, created ? `접수 ${fmtAdminShortDateTime(created)}` : ''].filter(Boolean).join(' · '),
                 excerpt: [r.headcount, r.period, r.budget].filter(Boolean).join(' · ') + (r.additionalRequest ? ` — ${r.additionalRequest}` : ''),
                 statusLabel: STATUS_LABEL[r.status] || r.status || '신규',
                 removable: MERGEABLE.has(r.status || 'pending'),
@@ -498,6 +503,10 @@ export const AdminQuoteManage: React.FC = () => {
                     <h2>견적 목록</h2>
                     <span className="cell-muted" style={{ fontSize: 13 }}>{filteredRequests.length}건</span>
                     <div className="spacer" />
+                    <select aria-label="정렬" className="select" value={sortNewest ? 'new' : 'old'} onChange={(e) => { setSortNewest(e.target.value === 'new'); setCurrentPage(1); }}>
+                        <option value="new">접수 최신순</option>
+                        <option value="old">접수 오래된 순</option>
+                    </select>
                 </div>
                 <div className="tbl-wrap">
                     <table className="tbl">

@@ -29,6 +29,9 @@ import { getScene, useCustomScenes, type SceneMeta } from '../components/product
 import { cleanNotices } from '../components/tour-detail-seed/tourDetailContent';
 import { DesignPagePicker, type DesignPick } from '../components/admin/DesignPagePicker';
 
+/** 관리자 고르기 목록용 상품 이름 — 같은 이름 상품(기간만 다름)이 있어 기간을 붙인다. 예: 銀河の大自然満喫ツアー · 4泊5日 */
+const productLabel = (p: { name?: string; duration?: string }) => [String(p.name || '').trim(), String(p.duration || '').trim()].filter(Boolean).join(' · ');
+
 
 
 export const AdminProductManage: React.FC = () => {
@@ -144,7 +147,9 @@ export const AdminProductManage: React.FC = () => {
     }, []);
 
     /** 예약 수 — 예약에 상품 ID 가 있으면 ID 로, 예전 예약(ID 없음)은 상품명으로 */
-    const bookingsOf = (p: TourProduct) => (bookingCounts ? (bookingCounts.get(`id:${p.id}`) || 0) + (bookingCounts.get(`name:${p.name}`) || 0) : null);
+    // 예전 예약(상품 ID 없음)은 상품명으로 센다 — 같은 이름 상품이 둘 이상이면 어느 쪽인지 몰라 이름으로는 세지 않음(양쪽에 두 번 세던 문제)
+    const nameCount = useMemo(() => { const m = new Map<string, number>(); for (const p of products) m.set(p.name, (m.get(p.name) || 0) + 1); return m; }, [products]);
+    const bookingsOf = (p: TourProduct) => (bookingCounts ? (bookingCounts.get(`id:${p.id}`) || 0) + ((nameCount.get(p.name) || 0) > 1 ? 0 : (bookingCounts.get(`name:${p.name}`) || 0)) : null);
     const updatedText = (v?: string) => {
         if (!v) return '-';
         const d = new Date(/Z|[+-]dd:?dd$/.test(v) ? v : v.replace(' ', 'T') + 'Z');
@@ -2520,7 +2525,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({ product, categories,
                                                     }}
                                                 >
                                                     <option value="">다른 상품 요금표 불러오기</option>
-                                                    {srcs.map((o) => <option key={o.id} value={o.id}>{o.name} — {(o.pricingOptions || []).length}줄</option>)}
+                                                    {srcs.map((o) => <option key={o.id} value={o.id}>{productLabel(o)} — {(o.pricingOptions || []).length}줄</option>)}
                                                 </select>
                                             );
                                         })()}
@@ -2660,7 +2665,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({ product, categories,
                                         items={formData.included || []}
                                         onChange={(included) => setFormData((prev) => ({ ...prev, included }))}
                                         suggestions={INC_OPTS}
-                                        others={allProducts.filter((o) => o.id !== product?.id).map((o) => ({ id: o.id, name: o.name, items: o.included || [] }))}
+                                        others={allProducts.filter((o) => o.id !== product?.id).map((o) => ({ id: o.id, name: productLabel(o), items: o.included || [] }))}
                                     />
                                 </section>
                                 <section className="edit-sec">
@@ -2673,7 +2678,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({ product, categories,
                                         items={formData.excluded || []}
                                         onChange={(excluded) => setFormData((prev) => ({ ...prev, excluded }))}
                                         suggestions={EXC_OPTS}
-                                        others={allProducts.filter((o) => o.id !== product?.id).map((o) => ({ id: o.id, name: o.name, items: o.excluded || [] }))}
+                                        others={allProducts.filter((o) => o.id !== product?.id).map((o) => ({ id: o.id, name: productLabel(o), items: o.excluded || [] }))}
                                     />
                                 </section>
                             </div>
