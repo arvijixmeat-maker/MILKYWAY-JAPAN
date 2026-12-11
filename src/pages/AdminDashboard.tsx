@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-    BadgeCheck, CalendarDays, CalendarPlus, CircleAlert, ContactRound, Inbox, ReceiptText, RefreshCw, Ticket, Wallet, type LucideIcon,
+    BadgeCheck, CalendarDays, CalendarPlus, CircleAlert, ContactRound, Inbox, MailWarning, ReceiptText, RefreshCw, Ticket, Wallet, type LucideIcon,
 } from 'lucide-react';
 import { api } from '../lib/api';
 import { AdminLayout } from '../components/admin/AdminLayout';
@@ -23,6 +23,21 @@ type Reservation = {
 };
 
 type Quote = { id: string; status?: string };
+/** 보내지 못한 관리자 알림 메일 — functions/lib/adminMail.ts 의 기록(설정 private_admin_mail_failures) */
+type MailFailure = { at: string; kind: string; subject: string; error: string };
+const MAIL_FAILURES_KEY = 'private_admin_mail_failures';
+const parseFailures = (value: unknown): MailFailure[] => {
+    try {
+        const list = typeof value === 'string' ? JSON.parse(value) : [];
+        return Array.isArray(list) ? list.filter((f) => f && typeof f.at === 'string') : [];
+    } catch {
+        return [];
+    }
+};
+const failureTime = (iso: string) => {
+    const d = new Date(iso);
+    return Number.isNaN(d.getTime()) ? '' : `${d.getMonth() + 1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+};
 
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
 const todayLabel = () => {
@@ -55,6 +70,7 @@ export const AdminDashboard: React.FC = () => {
     const [errorMessage, setErrorMessage] = useState('');
     const [reservations, setReservations] = useState<Reservation[]>([]);
     const [quotes, setQuotes] = useState<Quote[]>([]);
+    const [mailFailures, setMailFailures] = useState<MailFailure[]>([]);
     const pending = useAdminPending();
 
     const fetchData = useCallback(async () => {
@@ -81,6 +97,9 @@ export const AdminDashboard: React.FC = () => {
                 };
             }));
             setQuotes(quoteData || []);
+            api.settings.get(MAIL_FAILURES_KEY)
+                .then((row: { value?: unknown }) => setMailFailures(parseFailures(row?.value)))
+                .catch(() => setMailFailures([]));
         } catch (error) {
             console.error('Failed to fetch dashboard data', error);
             setErrorMessage('대시보드 데이터를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.');
@@ -122,6 +141,14 @@ export const AdminDashboard: React.FC = () => {
     const openHref = (r: Reservation) => `/admin/reservations?open=${encodeURIComponent(r.id)}`;
     const priceOf = (r: Reservation) => (r.confirmedPrice ? `¥${formatNumber(r.confirmedPrice)}` : '–');
     const diff = metrics.todayReservations - metrics.yesterdayReservations;
+    const clearMailFailures = async () => {
+        try {
+            await api.settings.save(MAIL_FAILURES_KEY, '[]');
+            setMailFailures([]);
+        } catch {
+            alert('기록을 지우지 못했습니다. 잠시 후 다시 시도해 주세요.');
+        }
+    };
 
     const todos: { icon: LucideIcon; title: string; count: number; sub: string; action: string; href: string }[] = [
         { icon: Wallet, title: '예약금 미입금', count: metrics.unpaid, sub: '입금이 확인되면 예약을 확정해 주세요', action: '입금 확인', href: '/admin/reservations' },
@@ -159,6 +186,16 @@ export const AdminDashboard: React.FC = () => {
                         action={<Button size="sm" icon={<RefreshCw />} onClick={fetchData}>다시 시도</Button>}
                     >
                         {errorMessage}
+                    </Notice>
+                )}
+
+                {mailFailures.length > 0 && (
+                    <Notice
+                        error icon={<MailWarning size={20} strokeWidth={2} />}
+                        action={<Button size="sm" onClick={clearMailFailures}>확인했어요</Button>}
+                    >
+                        관리자 알림 메일 {mailFailures.length}건을 보내지 못했습니다. 해당 건은 예약 · 견적 · 문의 목록에서 직접 확인해 주세요.
+                        {' '}최근: {failureTime(mailFailures[0].at)} {mailFailures[0].kind} — {mailFailures[0].subject} ({mailFailures[0].error})
                     </Notice>
                 )}
 

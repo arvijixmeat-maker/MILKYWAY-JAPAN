@@ -1,5 +1,8 @@
 import { Hono } from 'hono';
-import { requireAdmin } from '../lib/adminAuth';
+import { isAdminRequest, requireAdmin } from '../lib/adminAuth';
+
+/** 「private_」 로 시작하는 설정(예: 관리자 알림 실패 기록)은 관리자에게만 */
+const isPrivateKey = (key: string) => key.startsWith('private_');
 
 const app = new Hono<{ Bindings: Env }>();
 
@@ -10,12 +13,15 @@ app.get('/', async (c) => {
     const key = c.req.query('key');
     try {
         if (key) {
+            if (isPrivateKey(key) && !(await isAdminRequest(c))) return c.json({ key, value: null });
             const row = await db.prepare('SELECT key, value FROM settings WHERE key = ?').bind(key).first();
             return c.json({ key, value: (row as any)?.value ?? null });
         }
         const result = await db.prepare('SELECT * FROM settings').all();
         const settings: Record<string, string> = {};
+        const admin = await isAdminRequest(c);
         for (const row of result.results as any[]) {
+            if (isPrivateKey(String(row.key)) && !admin) continue;
             settings[row.key] = row.value;
         }
         return c.json(settings);

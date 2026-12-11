@@ -5,7 +5,8 @@ import { initializeLucia } from '../lib/auth';
 import { getCookie } from 'hono/cookie';
 import { eq, desc, or, sql } from 'drizzle-orm';
 import { getSessionUser } from '../lib/userAuth';
-import { sendEmail, baseLayout } from '../lib/mailer';
+import { baseLayout } from '../lib/mailer';
+import { sendAdminEmail } from '../lib/adminMail';
 import { requireAdmin } from '../lib/adminAuth';
 import { generateQuoteDraft, summarizeProducts } from '../lib/aiQuoteDraft';
 import { summarizeRequest } from '../lib/requestSummary';
@@ -163,7 +164,7 @@ app.post('/:id/request-booking', async (c) => {
                     ${message ? `<p>고객 메시지: ${esc(message)}</p>` : ''}
                 </div>
                 <p>관리자 「통합 예약 관리」에서 이 견적을 열어 「예약으로 전환」을 눌러 주세요.</p>`);
-            await sendEmail(apiKey, c.env.ADMIN_EMAIL || 'agape_ibeel@hanpass.com', `[견적 확정 요청] ${row.name}`, html);
+            await sendAdminEmail(c.env, '견적 확정 요청', `[견적 확정 요청] ${row.name}`, html);
         } catch (e) {
             console.error('[Quotes request-booking] admin mail failed', e);
         }

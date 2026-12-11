@@ -1,6 +1,7 @@
 import { Hono } from 'hono';
 import { createNotification } from './index';
 import { getSessionUser } from '../../lib/userAuth';
+import { sendAdminEmail } from '../../lib/adminMail';
 
 interface Env {
     DB: any;
@@ -429,7 +430,6 @@ app.post('/', async (c) => {
         }
 
         const apiKey = c.env.RESEND_API_KEY;
-        const adminEmail = c.env.ADMIN_EMAIL || 'agape_ibeel@hanpass.com';
 
         // 이메일 키가 없어도 인앱 알림은 계속 생성해야 하므로 여기서 중단하지 않음
         if (!apiKey) {
@@ -527,12 +527,9 @@ app.post('/', async (c) => {
             });
         }
 
-        if (adminSubject && adminHtml && apiKey) {
-            try {
-                await sendEmail(apiKey, adminEmail, adminSubject, adminHtml);
-            } catch (adminErr) {
-                console.error('Admin copy email failed:', adminErr);
-            }
+        // 관리자 알림 — 받는 주소는 adminMail.ts, 실패하면 관리자 대시보드에 기록이 남는다
+        if (adminSubject && adminHtml) {
+            await sendAdminEmail(c.env, type === 'QUOTE_RECEIVED' ? '새 견적 요청' : '새 예약', adminSubject, adminHtml);
         }
 
         return c.json({ success: true, emailed, emailError: emailError || undefined });

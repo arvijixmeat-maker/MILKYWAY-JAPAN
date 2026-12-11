@@ -17,4 +17,5 @@ bucket_name = "milkyway-assets"
 # Vars
 [vars]
 ENVIRONMENT = "production"
-ADMIN_EMAIL = "arvijixmeat@gmail.com"
+# 관리자 알림 메일(새 예약 · 견적 · 문의 · 가이드 신청)을 받는 주소 — 2026-12-11 오너 지정
+ADMIN_EMAIL = "gantumaidar@gmail.com"

@@ -1,5 +1,6 @@
 import { Hono } from 'hono';
 import { requireAdmin } from '../lib/adminAuth';
+import { sendAdminEmail } from '../lib/adminMail';
 
 interface Env {
     DB: any;
@@ -112,28 +113,13 @@ app.post('/apply', async (c) => {
             Math.max(0, Math.min(80, Math.floor(Number(data.experience_years) || 0))),
         ).run();
 
-        // Admin notification email
-        if (c.env.RESEND_API_KEY) {
-            const adminEmail = c.env.ADMIN_EMAIL || 'arvijixmeat@gmail.com';
-            await fetch('https://api.resend.com/emails', {
-                method: 'POST',
-                headers: {
-                    Authorization: `Bearer ${c.env.RESEND_API_KEY}`,
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({
-                    from: 'Milkyway Japan <noreply@mongolryokou.com>',
-                    to: [adminEmail],
-                    subject: `【ガイド申請】${name} 様`,
-                    html: `<p>新しいガイド申請が届きました。</p>
+        // Admin notification email (받는 주소 · 실패 기록은 adminMail.ts)
+        await sendAdminEmail(c.env, '가이드 신청', `【ガイド申請】${name} 様`, `<p>新しいガイド申請が届きました。</p>
                            <p><strong>名前:</strong> ${escapeHtml(name)}</p>
                            <p><strong>電話:</strong> ${escapeHtml(phone)}</p>
                            <p><strong>言語:</strong> ${escapeHtml(languages.join(', '))}</p>
                            <p><strong>専門分野:</strong> ${escapeHtml(specialties.join(', '))}</p>
-                           <p><a href="https://mongolryokou.com/admin/guides">管理画面で確認する</a></p>`,
-                }),
-            }).catch(() => {});
-        }
+                           <p><a href="https://mongolryokou.com/admin/guides">管理画面で確認する</a></p>`);
 
         return c.json({ success: true, id });
     } catch (e: any) {
