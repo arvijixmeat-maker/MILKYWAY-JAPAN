@@ -61,14 +61,18 @@ export const AssignFields: React.FC<{
         catch (e: any) { setState('error'); alert('저장하지 못했습니다: ' + (e?.message || e)); }
     };
 
-    /** 예전 칸 contractData.vehicle — 최신 예약을 다시 읽어 그 칸만 얹는다(고객 계약서 내용을 덮지 않게) */
+    /**
+     * 예전 칸 contractData.vehicle(가이드 인쇄본이 읽음)을 지금 배정과 똑같이 맞춘다 — 고른 차량 · 기사의 값 그대로,
+     * 「배정 안 함」이면 빈 값. 최신 예약을 다시 읽어 그 칸만 바꾼다(고객이 낸 계약서 내용을 덮지 않게).
+     * 최신 예약을 못 읽으면 맞추지 않는다(오래된 복사본으로 덮어쓰지 않게).
+     */
     const syncLegacyVehicle = async (vehicleId: string, driverId: string) => {
         const v = fleet.vehicles.find((x) => x.id === vehicleId);
         const d = fleet.drivers.find((x) => x.id === driverId);
-        let fresh: any = null;
-        try { fresh = await api.reservations.get(reservation.id); } catch { fresh = null; }
-        const base = fresh?.contractData || reservation.contractData || {};
-        const vehicle = { ...(base.vehicle || {}), type: vehicleLabel(v) || base.vehicle?.type || '', phone: d?.phone || base.vehicle?.phone || '', driver: driverLabel(d) || base.vehicle?.driver || '' };
+        const fresh: any = await api.reservations.get(reservation.id);
+        if (!fresh || typeof fresh !== 'object' || !fresh.id) throw new Error('예약을 다시 읽지 못해 인쇄용 차량 칸은 맞추지 못했습니다.');
+        const base = fresh.contractData && typeof fresh.contractData === 'object' ? fresh.contractData : {};
+        const vehicle = { type: v ? vehicleLabel(v) : '', phone: d ? (d.phone || '') : '', driver: d ? driverLabel(d) : '' };
         const contractData = { ...base, vehicle };
         await api.reservations.update(reservation.id, { contractData });
         onReservation({ contractData });
@@ -97,7 +101,8 @@ export const AssignFields: React.FC<{
     const arrival = reservation.contractData?.arrival || {};
     const arrivalText = [arrival.date, arrival.time, arrival.flight].filter(Boolean).join(' ');
     const disabled = !ready;
-    const activeGuides = guides.filter((x) => x.status !== 'inactive' || x.id === g?.id);
+    // 가이드 신청(/guide-apply)으로 들어온 사람(pending)은 고르지 않음 — 예약 상세의 가이드 고르기와 같은 규칙
+    const activeGuides = guides.filter((x) => (x.status !== 'pending' && x.status !== 'inactive') || x.id === g?.id);
 
     return (
         <div className={`ops-fields${compact ? ' compact' : ''}`}>
@@ -111,7 +116,7 @@ export const AssignFields: React.FC<{
             </label>
             <label className="ops-f">
                 <span>차량</span>
-                <select className="select" disabled={disabled} value={ops?.vehicleId || ''} onChange={(e) => saveOps({ vehicleId: e.target.value }, true)}>
+                <select className="select" disabled={disabled} value={fleet.vehicles.some((v) => v.id === ops?.vehicleId) ? ops!.vehicleId : ''} onChange={(e) => saveOps({ vehicleId: e.target.value }, true)}>
                     <option value="">배정 안 함</option>
                     {fleet.vehicles.filter((v) => !v.hidden || v.id === ops?.vehicleId).map((v) => (
                         <option key={v.id} value={v.id}>{vehicleLabel(v)}{v.seats ? ` · ${v.seats}석` : ''}</option>
@@ -120,7 +125,7 @@ export const AssignFields: React.FC<{
             </label>
             <label className="ops-f">
                 <span>기사</span>
-                <select className="select" disabled={disabled} value={ops?.driverId || ''} onChange={(e) => saveOps({ driverId: e.target.value }, true)}>
+                <select className="select" disabled={disabled} value={fleet.drivers.some((d) => d.id === ops?.driverId) ? ops!.driverId : ''} onChange={(e) => saveOps({ driverId: e.target.value }, true)}>
                     <option value="">배정 안 함</option>
                     {fleet.drivers.filter((d) => !d.hidden || d.id === ops?.driverId).map((d) => (
                         <option key={d.id} value={d.id}>{driverLabel(d)}{d.phone ? ` · ${d.phone}` : ''}</option>

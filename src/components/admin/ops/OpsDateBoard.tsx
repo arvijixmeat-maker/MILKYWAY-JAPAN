@@ -53,6 +53,12 @@ export const OpsDateBoard: React.FC<{
     const [range, setRange] = useState<Range>('month');
     const [onlyWarn, setOnlyWarn] = useState(false);
 
+    // 지워진 차량 · 기사 id 는 빈 칸으로 본다(목록에서 지워도 tour_ops 에는 id 가 남음)
+    const vehicleIds = useMemo(() => new Set(fleet.vehicles.map((v) => v.id)), [fleet]);
+    const driverIds = useMemo(() => new Set(fleet.drivers.map((d) => d.id)), [fleet]);
+    const vehicleOf = (o?: TourOps) => (o?.vehicleId && vehicleIds.has(o.vehicleId) ? o.vehicleId : '');
+    const driverOf = (o?: TourOps) => (o?.driverId && driverIds.has(o.driverId) ? o.driverId : '');
+
     // 겹침은 화면 범위와 상관없이 모든 확정 예약으로 비교한다
     const conflicts = useMemo(() => {
         const trips: OpsTrip[] = reservations.map((r) => {
@@ -63,20 +69,21 @@ export const OpsDateBoard: React.FC<{
                 label: `${r.customerName || '-'}${r.reservationNumber ? ` #${r.reservationNumber}` : ''}`,
                 start,
                 end: dayKey(r.endDate) || start,
-                vehicleId: o?.vehicleId || '',
-                driverId: o?.driverId || '',
+                vehicleId: vehicleOf(o),
+                driverId: driverOf(o),
                 guideKey: guideKeyOf(r.assignedGuide),
             };
         });
         return findConflicts(trips);
-    }, [reservations, ops]);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [reservations, ops, vehicleIds, driverIds]);
 
     const missingOf = (r: BoardReservation) => {
         const o = ops.get(r.id);
         const miss: string[] = [];
         if (!r.assignedGuide?.name) miss.push('가이드');
-        if (!o?.vehicleId) miss.push('차량');
-        if (!o?.driverId) miss.push('기사');
+        if (!vehicleOf(o)) miss.push('차량');
+        if (!driverOf(o)) miss.push('기사');
         return miss;
     };
 

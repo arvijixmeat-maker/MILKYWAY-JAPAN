@@ -29,12 +29,21 @@ const decorate = (row: any) => ({
 // 본 저장과 따로, 실패(칸 없음)는 건너뛴다.
 const saveSiteInfo = async (db: D1Database, id: string, data: any) => {
     const txt = (v: unknown, max: number) => String(v ?? '').trim().slice(0, max);
+    // 보낸 칸만 바꾼다(예전 화면 · 다른 호출이 이 칸 없이 저장해도 지우지 않게)
+    const pick = (snake: string, camel: string) => (snake in data ? data[snake] : camel in data ? data[camel] : undefined);
+    const sets: string[] = [];
+    const vals: string[] = [];
+    const phone = pick('phone', 'phone');
+    if (phone !== undefined) { sets.push('phone = ?'); vals.push(txt(phone, 60)); }
+    const checkIn = pick('check_in', 'checkIn');
+    if (checkIn !== undefined) { sets.push('check_in = ?'); vals.push(txt(checkIn, 20)); }
+    const checkOut = pick('check_out', 'checkOut');
+    if (checkOut !== undefined) { sets.push('check_out = ?'); vals.push(txt(checkOut, 20)); }
+    const mapUrl = pick('map_url', 'mapUrl');
+    if (mapUrl !== undefined) { const u = txt(mapUrl, 600); sets.push('map_url = ?'); vals.push(/^https?:\/\//i.test(u) ? u : ''); }
+    if (sets.length === 0) return true;
     try {
-        await db.prepare('UPDATE hotels SET phone = ?, check_in = ?, check_out = ?, map_url = ? WHERE id = ?').bind(
-            txt(data.phone, 60), txt(data.check_in ?? data.checkIn, 20), txt(data.check_out ?? data.checkOut, 20),
-            /^https?:\/\//i.test(txt(data.map_url ?? data.mapUrl, 600)) ? txt(data.map_url ?? data.mapUrl, 600) : '',
-            id,
-        ).run();
+        await db.prepare(`UPDATE hotels SET ${sets.join(', ')} WHERE id = ?`).bind(...vals, id).run();
         return true;
     } catch (e: any) {
         if (/no such column/i.test(String(e?.message || e))) return false;

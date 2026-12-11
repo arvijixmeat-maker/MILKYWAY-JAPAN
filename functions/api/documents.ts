@@ -1,5 +1,6 @@
 import { Hono } from 'hono';
 import { readInvoice } from '../lib/reservationInvoice';
+import { stripOpsFromContract } from '../lib/tourOps';
 
 type Env = {
     DB: any;
@@ -309,7 +310,7 @@ app.get('/contract/:reservationId', async (c) => {
             balanceAmount: reservation.balance_amount,
             createdAt: reservation.created_at,
         },
-        contract: contractData,
+        contract: stripOpsFromContract(contractData), // 차량 · 기사(현장 배정)는 고객 문서에 보내지 않음
         template,
         accommodations: dailyAccommodations.length > 0 ? dailyAccommodations : templateAccommodations,
         guide: assignedGuide,
@@ -378,7 +379,7 @@ app.post('/contract/:reservationId/customer', async (c) => {
         'UPDATE reservations SET contract_data = ? WHERE id = ?'
     ).bind(JSON.stringify(contractData), reservation.id).run();
 
-    return c.json({ success: true, contract: contractData });
+    return c.json({ success: true, contract: stripOpsFromContract(contractData) });
 });
 
 export default app;

@@ -101,3 +101,13 @@ export const saveTourOps = async (db: D1Database, reservationId: string, patch: 
         throw e;
     }
 };
+
+/**
+ * 고객에게 돌려주는 계약 정보에서 현장 배정 칸(차량 · 기사 이름 · 기사 전화)을 뺀다.
+ * contract_data.vehicle 은 관리자 가이드 인쇄본용 — 고객 화면은 쓰지 않는다.
+ */
+export const stripOpsFromContract = <T,>(cd: T): T => {
+    if (!cd || typeof cd !== 'object' || Array.isArray(cd)) return cd;
+    const { vehicle: _vehicle, ...rest } = cd as Record<string, unknown>;
+    return rest as T;
+};
