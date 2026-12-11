@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import type { TourProduct } from '../types/product';
 import { api } from '../lib/api';
+import { groupDeposit } from '../constants/company';
 import { SEO } from '../components/seo/SEO';
 import { useIsDesktop } from '../hooks/useIsDesktop';
 import { ReservationDesktop } from '../components/reservation-desktop/ReservationDesktop';
@@ -172,8 +173,6 @@ export const Reservation: React.FC = () => {
         if (!product || !baseOption) return { total: 0, deposit: 0, local: 0 };
 
         const baseTotal = baseOption.pricePerPerson * totalPeople;
-        const baseDeposit = (baseOption.depositPerPerson || 0) * totalPeople;
-        const baseLocal = (baseOption.localPaymentPerPerson || 0) * totalPeople;
 
         let vehicleTotal = 0;
         if (selectedVehicleId && product.vehicleOptions) {
@@ -188,13 +187,10 @@ export const Reservation: React.FC = () => {
         }
 
         const total = baseTotal + vehicleTotal + accomTotal;
-        // 옵션 추가금은 예약금에 넣지 않고 현지 잔금에 더한다 — 잔금 = 합계 − 예약금 (화면·저장값 일치).
-        // 예약금이 비어 있는 옛 상품은 요금표의 현지 지불액을 그대로 쓴다.
-        return {
-            total,
-            deposit: baseDeposit,
-            local: baseDeposit > 0 ? Math.max(0, total - baseDeposit) : baseLocal + vehicleTotal + accomTotal,
-        };
+        // 예약금은 인원과 상관없이 팀당 ¥20,000 (합계가 더 적으면 합계) — 상품 요금표의 1인 예약금은 쓰지 않는다.
+        // 옵션 추가금은 현지 잔금에 더한다 — 잔금 = 합계 − 예약금 (화면·저장값 일치, 서버도 같은 규칙).
+        const deposit = groupDeposit(total);
+        return { total, deposit, local: Math.max(0, total - deposit) };
     }, [baseOption, totalPeople, selectedVehicleId, selectedAccomId, product]);
 
     if (loading) return <BookingFallback pc={isDesktop} />;

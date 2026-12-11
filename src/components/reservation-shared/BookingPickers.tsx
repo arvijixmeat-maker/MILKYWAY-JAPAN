@@ -267,13 +267,13 @@ export function RateList({ tiers, people, onPick, compact }: { tiers: TourPricin
     );
 }
 
-/** Deposit / balance note under the rate list (only when the tour has a deposit). */
-export function RateNote({ depositPer }: { depositPer: number }) {
-    if (depositPer <= 0) return null;
+/** Deposit / balance note under the rate list: one deposit per booking, whatever the headcount. */
+export function RateNote({ deposit }: { deposit: number }) {
+    if (deposit <= 0) return null;
     return (
         <div style={{ marginTop: 14, padding: '12px 14px', borderRadius: 8, background: SEED.color.gray50, display: 'flex', flexDirection: 'column', gap: 6, fontSize: 12, lineHeight: '18px', color: SEED.color.gray700 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
-                <span><strong style={{ color: SEED.color.gray900 }}>予約金</strong> お一人様 {yenJa(depositPer)}</span>
+                <span><strong style={{ color: SEED.color.gray900 }}>予約金</strong> 1組 {yenJa(deposit)}（人数にかかわらず）</span>
                 <span style={{ color: SEED.color.gray600 }}>PayPal · ご予約後にご案内</span>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>

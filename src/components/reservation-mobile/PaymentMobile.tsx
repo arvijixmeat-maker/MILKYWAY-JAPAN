@@ -7,7 +7,7 @@ import {
 } from '../reservation-shared/BookingParts';
 import {
     BK_CANCEL_NOTES, BK_CSS, BK_FLOW, BK_PAY_NOTES, BK_RED, balanceOf, bareName, durationLabel, packageLabelOf,
-    perPersonNote, totalNoteOf, tripRows, useRegionName, yenJa, type CustomerInfo, type PaymentStepProps,
+    DEPOSIT_GROUP_NOTE, totalNoteOf, tripRows, useRegionName, yenJa, type CustomerInfo, type PaymentStepProps,
 } from '../reservation-shared/bookingShared';
 import { SEED } from '../../design-system';
 
@@ -17,7 +17,7 @@ import { SEED } from '../../design-system';
  */
 export function PaymentMobile(props: PaymentStepProps) {
     const {
-        product, nights, days, totalPeople, priceBreakdown, customerInfo, setCustomerInfo, memo, setMemo,
+        product, nights, days, priceBreakdown, customerInfo, setCustomerInfo, memo, setMemo,
         agreeToTerms, setAgreeToTerms, isProcessing, fieldError, onFieldEdit, onSubmit, onBack,
     } = props;
     const navigate = useNavigate();
@@ -26,7 +26,7 @@ export function PaymentMobile(props: PaymentStepProps) {
     const rows = tripRows(props);
     const totalNote = totalNoteOf(props);
     const balance = balanceOf(priceBreakdown);
-    const depNote = perPersonNote(priceBreakdown.deposit, totalPeople);
+    const depNote = priceBreakdown.deposit > 0 ? DEPOSIT_GROUP_NOTE : '';
     const hasDeposit = priceBreakdown.deposit > 0;
     const err = (f: string) => (fieldError?.field === f ? fieldError.msg : undefined);
     const set = (k: keyof CustomerInfo, v: string) => {

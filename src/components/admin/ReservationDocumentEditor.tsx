@@ -16,6 +16,7 @@ import { MAP_DESTINATIONS } from '../product/designTemplates/mapDestinations';
 import { SPOT_REGION_OPTIONS } from '../../types/touristSpot';
 import { buildTripDoc, yen, DEFAULT_INCLUDED, DEFAULT_EXCLUDED } from '../trip-doc/tripDocModel';
 import { MEAL_KO, INC_OPTS, EXC_OPTS, inferActivityType } from '../../constants/quoteOptions';
+import { DEPOSIT_PER_GROUP, groupDeposit } from '../../constants/company';
 import { downloadKoItineraryImage } from './koItineraryImage';
 import { RequestSummaryCard, savedRequestSummary } from './RequestSummaryCard';
 import { useTripSources, resolveTripImages, fallbackSpots, cleanSpotName } from '../trip-doc/tripDocSources';
@@ -434,7 +435,6 @@ export const ReservationDocumentEditor: React.FC<Props> = ({
                 excluded: excluded.length ? excluded : cur.quoteDoc.excluded,
             },
         }));
-        if (pricing?.depositPerPerson) setDeposit(pricing.depositPerPerson * people);
         setNotice(`「${p.name}」 일정·요금을 불러왔습니다 — 고객 요청에 맞게 DAY만 고치세요.`);
     };
 
@@ -621,7 +621,11 @@ export const ReservationDocumentEditor: React.FC<Props> = ({
     // ── 금액 ──
     const perPerson = num(ds.overview.pricePerPerson);
     const total = perPerson * people;
-    const balance = Math.max(0, total - deposit);
+    // 예약금은 인원과 상관없이 팀당 ¥20,000 (총액이 더 적으면 총액). 직접 적은 값이 있으면 그 값.
+    // 자동값은 견적에서만 — 이미 받은 예약(확정일정표)은 저장된 예약금을 그대로 둔다(청구서 · 잔금이 바뀌지 않게).
+    const autoDeposit = previewMode === 'quote' ? groupDeposit(total) : 0;
+    const effDeposit = deposit > 0 ? Math.min(deposit, total || deposit) : autoDeposit;
+    const balance = Math.max(0, total - effDeposit);
     const setQ = (patch: Partial<DocumentSettings['quoteDoc']>) => setDs(s => ({ ...s, quoteDoc: { ...s.quoteDoc, ...patch } }));
 
     // ── 미리보기 (입력이 잦으므로 지연 반영) ──
@@ -631,7 +635,7 @@ export const ReservationDocumentEditor: React.FC<Props> = ({
         return assigned?.name ? { ...d, accommodation: { name: assigned.name, images: assigned.images || [] } } : d;
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }), [days, dailyAccommodations]);
-    const previewInput = useDeferredValue({ previewDays, ds, startDate, endDate, people, deposit, name, total });
+    const previewInput = useDeferredValue({ previewDays, ds, startDate, endDate, people, deposit: effDeposit, name, total });
     const preview = useMemo(() => {
         const doc = buildTripDoc({
             mode: previewMode,
@@ -668,7 +672,7 @@ export const ReservationDocumentEditor: React.FC<Props> = ({
             await onSave(
                 { name, description, days, documentSettings: ds },
                 startDate || endDate ? { startDate, endDate } : undefined,
-                templateMode ? undefined : { pricePerPerson: perPerson, people, total, deposit },
+                templateMode ? undefined : { pricePerPerson: perPerson, people, total, deposit: effDeposit },
             );
             onClose();
         } catch (e: any) {
@@ -753,7 +757,6 @@ export const ReservationDocumentEditor: React.FC<Props> = ({
         ? { label: '작성 중', bg: C.amberBg, fg: C.amberFg }
         : initialContent ? { label: '저장됨', bg: C.mintBg, fg: C.mintDeep } : { label: '새 문서', bg: C.grayBg, fg: C.sub };
     const kicker = templateMode ? 'PRESET' : previewMode === 'confirmed' ? 'ITINERARY' : 'QUOTATION';
-    const depPer = people > 0 ? Math.round(deposit / people) : deposit;
     const dateLabel = (i: number) => {
         if (!startDate) return '';
         const d = new Date(`${startDate}T00:00:00`);
@@ -957,10 +960,10 @@ export const ReservationDocumentEditor: React.FC<Props> = ({
                                 <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                                     <Lbl>인원</Lbl>
                                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: 46, padding: '0 6px', border: `1px solid ${C.line}`, borderRadius: 8, boxSizing: 'border-box' }}>
-                                        <button type="button" aria-label="인원 줄이기" onClick={() => { const n = Math.max(1, people - 1); setDeposit(depPer * n); setPeople(n); }}
+                                        <button type="button" aria-label="인원 줄이기" onClick={() => setPeople(Math.max(1, people - 1))}
                                             style={{ width: 34, height: 34, border: 0, borderRadius: 8, background: C.bg, fontSize: 18, color: C.ink, cursor: 'pointer' }}>−</button>
                                         <span style={{ fontFamily: EN, fontSize: 15, fontWeight: 700, whiteSpace: 'nowrap' }}>{people}<span style={{ fontFamily: 'inherit', fontSize: 12, fontWeight: 400, color: C.sub }}> 명</span></span>
-                                        <button type="button" aria-label="인원 늘리기" onClick={() => { const n = Math.min(60, people + 1); setDeposit(depPer * n); setPeople(n); }}
+                                        <button type="button" aria-label="인원 늘리기" onClick={() => setPeople(Math.min(60, people + 1))}
                                             style={{ width: 34, height: 34, border: 0, borderRadius: 8, background: C.mintBg, fontSize: 18, color: C.mintDeep, cursor: 'pointer' }}>+</button>
                                     </div>
                                 </div>
@@ -994,11 +997,11 @@ export const ReservationDocumentEditor: React.FC<Props> = ({
                                         style={fieldStyle({ padding: '0 14px 0 30px', fontFamily: EN, fontWeight: 700 })} />
                                 </span></label>
                             {!templateMode && (
-                                <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}><Lbl note="PayPal">1인 예약금</Lbl>
+                                <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}><Lbl note={previewMode === 'quote' ? 'PayPal · 비우면 팀당 ¥20,000' : 'PayPal'}>예약금 (팀당)</Lbl>
                                     <span style={{ position: 'relative', display: 'block' }}>
                                         <span style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)', fontFamily: EN, fontSize: 15, fontWeight: 700, color: C.mute }}>¥</span>
-                                        <input inputMode="numeric" value={depPer ? depPer.toLocaleString('ja-JP') : ''} placeholder={perPerson ? Math.round(perPerson * 0.1).toLocaleString('ja-JP') : '20,000'}
-                                            onChange={e => setDeposit(num(e.target.value) * people)}
+                                        <input inputMode="numeric" value={deposit ? deposit.toLocaleString('ja-JP') : ''} placeholder={previewMode === 'quote' ? (autoDeposit || DEPOSIT_PER_GROUP).toLocaleString('ja-JP') : '0'}
+                                            onChange={e => setDeposit(num(e.target.value))}
                                             style={fieldStyle({ padding: '0 14px 0 30px', fontFamily: EN, fontWeight: 700 })} />
                                     </span></label>
                             )}
@@ -1010,8 +1013,8 @@ export const ReservationDocumentEditor: React.FC<Props> = ({
                                     <span style={{ fontFamily: EN, fontSize: 24, fontWeight: 700, letterSpacing: '-0.02em' }}>¥{yen(total)}</span>
                                 </div>
                                 <div style={{ display: 'flex', flexDirection: 'column', gap: 4, padding: '16px 18px', background: C.mintBg2 }}>
-                                    <span style={{ fontSize: 12, color: C.sub, whiteSpace: 'nowrap' }}>예약금 합계 · PayPal</span>
-                                    <span style={{ fontFamily: EN, fontSize: 20, fontWeight: 700, letterSpacing: '-0.02em', color: C.mintDeep }}>¥{yen(deposit)}</span>
+                                    <span style={{ fontSize: 12, color: C.sub, whiteSpace: 'nowrap' }}>예약금 · 팀당 · PayPal</span>
+                                    <span style={{ fontFamily: EN, fontSize: 20, fontWeight: 700, letterSpacing: '-0.02em', color: C.mintDeep }}>¥{yen(effDeposit)}</span>
                                 </div>
                                 <div style={{ display: 'flex', flexDirection: 'column', gap: 4, padding: '16px 18px', background: C.bg }}>
                                     <span style={{ fontSize: 12, color: C.sub, whiteSpace: 'nowrap' }}>잔금 · 현지 현금</span>

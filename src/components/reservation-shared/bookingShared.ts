@@ -252,8 +252,8 @@ export const findOption = <T extends { id: string }>(options: T[] | undefined, i
 export const balanceOf = (b: PriceBreakdown): number => Math.max(0, b.total - b.deposit);
 
 /** "6,000円 × 2名" when the deposit splits evenly per person. */
-export const perPersonNote = (amount: number, people: number): string =>
-    people > 0 && amount > 0 && amount % people === 0 ? `お一人様 ${yenJa(amount / people)} × ${people}名` : '';
+/** 予約金は人数にかかわらず 1組（1予約）ごと — 金額の横に添える一言。 */
+export const DEPOSIT_GROUP_NOTE = '1組あたり（人数にかかわらず）';
 
 /** Same number the customer sees in My Page (reservation number, else the short id). */
 export const reservationNoOf = (r: { id?: string; reservationNumber?: string | null; reservation_number?: string | null }): string =>

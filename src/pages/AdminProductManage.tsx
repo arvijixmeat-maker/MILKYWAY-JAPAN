@@ -17,6 +17,7 @@ import { TouristSpotPickerModal } from '../components/admin/TouristSpotPickerMod
 import { ItineraryImportModal } from '../components/admin/ItineraryImportModal';
 import { IncludeListEditor } from '../components/admin/IncludeListEditor';
 import { INC_OPTS, EXC_OPTS } from '../constants/quoteOptions';
+import { DEPOSIT_PER_GROUP, groupDeposit } from '../constants/company';
 import { cloneItineraryBlocks, renumberDayLabels, type ItinerarySource } from '../components/admin/itineraryImport';
 import { stripDayLabelReading } from '../utils/dayLabel';
 import { ProductNoticeEditor } from '../components/admin/ProductNoticeEditor';
@@ -2501,7 +2502,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({ product, categories,
                                     <div className="edit-sec-head">
                                         <Icon name="groups" />
                                         <h4>인원별 가격 옵션</h4>
-                                        <span className="muted">1인 가격 · 예약금 · 현지결제</span>
+                                        <span className="muted">1인 가격만 넣으면 돼요 · 예약금은 인원과 상관없이 팀당 ¥{DEPOSIT_PER_GROUP.toLocaleString()}</span>
                                         {(() => {
                                             const srcs = allProducts.filter((o) => o.id !== product?.id && (o.pricingOptions || []).length > 0);
                                             if (!srcs.length) return null;
@@ -2524,7 +2525,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({ product, categories,
                                             );
                                         })()}
                                     </div>
-                                    <div className="opt-grid-head"><span>인원</span><span>1인 총가격</span><span>예약금</span><span>현지 결제</span><span></span></div>
+                                    <div className="opt-grid-head"><span>인원</span><span>1인 총가격</span><span>예약금 (팀당)</span><span>현지 결제 (팀 합계)</span><span></span></div>
                                     <div className="stack" style={{ gap: 10 }}>
                                         {formData.pricingOptions?.map((option, index) => (
                                             <div className="edit-row" key={index}>
@@ -2532,8 +2533,18 @@ export const ProductModal: React.FC<ProductModalProps> = ({ product, categories,
                                                     <div className="opt-grid">
                                                         <div className="inp-mini"><input type="number" value={option.people} onChange={(e) => updatePricingOption(index, 'people', Number(e.target.value))} /><span>명</span></div>
                                                         <div className="inp-mini"><span className="pre">¥</span><input type="number" value={option.pricePerPerson} onChange={(e) => updatePricingOption(index, 'pricePerPerson', Number(e.target.value))} /></div>
-                                                        <div className="inp-mini"><span className="pre">¥</span><input type="number" value={option.depositPerPerson || 0} onChange={(e) => updatePricingOption(index, 'depositPerPerson', Number(e.target.value))} /></div>
-                                                        <div className="inp-mini"><span className="pre">¥</span><input type="number" value={option.localPaymentPerPerson || 0} onChange={(e) => updatePricingOption(index, 'localPaymentPerPerson', Number(e.target.value))} /></div>
+                                                        {(() => {
+                                                            // 예약금은 팀당 고정 — 1인 가격 × 인원에서 자동 계산 (예전 1인 예약금 · 현지 결제 칸은 쓰지 않음)
+                                                            const groupTotal = (Number(option.pricePerPerson) || 0) * (Number(option.people) || 0);
+                                                            const dep = groupDeposit(groupTotal);
+                                                            const box = { background: 'var(--mw-gray-50)', color: 'var(--text-secondary)' };
+                                                            return (
+                                                                <>
+                                                                    <div className="inp-mini" style={box} title="예약금은 인원과 상관없이 팀당 고정"><span className="pre">¥</span><input type="text" readOnly tabIndex={-1} aria-label="예약금 (팀당, 자동)" value={dep.toLocaleString()} style={box} /></div>
+                                                                    <div className="inp-mini" style={box} title="1인 가격 × 인원 − 예약금"><span className="pre">¥</span><input type="text" readOnly tabIndex={-1} aria-label="현지 결제 (팀 합계, 자동)" value={Math.max(0, groupTotal - dep).toLocaleString()} style={box} /></div>
+                                                                </>
+                                                            );
+                                                        })()}
                                                     </div>
                                                 </div>
                                                 <button type="button" className="act-btn danger" onClick={() => removePricingOption(index)} title="삭제"><Icon name="delete" /></button>
