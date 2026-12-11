@@ -1,5 +1,6 @@
 /* Colors, icons, paths and CSS of the travel guide screens. */
 import { SEED } from '../../design-system';
+import { magazinePath } from '../../lib/magazineSeo';
 
 /** Guide accents on the Seed mint scale (star · moon are the Milky Way calendar illustration). */
 export const G = {
@@ -31,7 +32,9 @@ export const GI = {
     x: 'M4 4l16 16M20 4L4 20',
 } as const;
 
-export const guidePath = (id: string) => `/travel-guide/${id}`;
+/** 글 주소 — 영문 주소(slug)가 있으면 그것, 없으면 ID. ID 문자열만 넘겨도 된다. */
+export const guidePath = (g: string | { id: string; slug?: string | null }) =>
+    typeof g === 'string' ? `/travel-guide/${g}` : magazinePath(g);
 export const GUIDE_ROUTES = {
     home: '/travel-guide',
     list: '/travel-guide/list',

@@ -2,6 +2,8 @@ import { Hono } from 'hono';
 import { isAdminRequest, requireAdmin } from '../lib/adminAuth';
 import { BLOG_ID_PREFIX, seedBlogPostsOnce } from '../lib/blogSeed';
 import { SITE_ARTICLE_IDS, seedSiteArticlesOnce } from '../lib/articleSeed';
+import { findMagazine } from '../lib/magazineLookup';
+import { fixQuoteLinks, normalizeSlug, serializeSeoMeta, slugProblem } from '../../src/lib/magazineSeo';
 
 const app = new Hono<{ Bindings: Env }>();
 
@@ -30,6 +32,40 @@ const sanitizeEmbedUrl = (raw: string | null | undefined): string | null => {
     if (!/google\.com\/maps/i.test(url)) return null;
     return url;
 };
+
+type SeoInput = { slug: string | null; seoMeta: string | null } | null;
+
+/**
+ * 요청의 slug · seo_meta 를 저장할 값으로. 보내지 않았으면 null(그 칸은 건드리지 않음).
+ * 주소가 잘못됐거나 다른 글이 쓰고 있으면 { error }.
+ */
+async function readSeoInput(db: any, data: Record<string, any>, selfId: string): Promise<SeoInput | { error: string; status: 400 | 409 }> {
+    if (!('slug' in data) && !('seo_meta' in data) && !('seoMeta' in data)) return null;
+    const slug = normalizeSlug(String(data.slug ?? ''));
+    const problem = slugProblem(slug);
+    if (problem) return { error: problem, status: 400 };
+    if (slug) {
+        try {
+            const taken = await db.prepare('SELECT id FROM magazines WHERE (slug = ? OR id = ?) AND id != ? LIMIT 1')
+                .bind(slug, slug, selfId).first();
+            if (taken) return { error: `주소 「${slug}」는 다른 글이 쓰고 있어요.`, status: 409 };
+        } catch { /* slug 칸이 아직 없음 — 저장 단계에서 안내 */ }
+    }
+    return { slug: slug || null, seoMeta: serializeSeoMeta(data.seo_meta ?? data.seoMeta) };
+}
+
+/** slug · seo_meta 저장. 칸이 없으면(마이그레이션 전) false — 나머지 글 내용은 이미 저장됨. */
+async function writeSeo(db: any, id: string, seo: SeoInput): Promise<boolean | undefined> {
+    if (!seo) return undefined;
+    try {
+        await db.prepare('UPDATE magazines SET slug = ?, seo_meta = ? WHERE id = ?').bind(seo.slug, seo.seoMeta, id).run();
+        return true;
+    } catch (e) {
+        console.error('[magazines seo] not saved (run /api/migrate-db?)', e);
+        return false;
+    }
+}
+const SEO_NOT_SAVED = '검색 설정(주소 · 검색 제목 · FAQ · 사진 설명)은 저장되지 않았어요. 관리자 로그인 상태에서 /api/migrate-db 를 한 번 열어 주세요.';
 
 // GET /api/magazines  (?summary=1 leaves out the article bodies)
 app.get('/', async (c) => {
@@ -65,7 +101,7 @@ app.get('/:id', async (c) => {
         try { await seedSiteArticlesOnce(db); } catch (e) { console.error('[magazines article seed] failed', e); }
     }
     try {
-        const result = await db.prepare('SELECT * FROM magazines WHERE id=?').bind(id).first();
+        const result = await findMagazine(db, id);
         if (!result) return c.json({ error: 'Not found' }, 404);
         // 임시저장 글은 관리자만 볼 수 있다.
         if (!isPublishedRow(result) && !(await isAdminRequest(c))) return c.json({ error: 'Not found' }, 404);
@@ -80,6 +116,8 @@ app.post('/', requireAdmin, async (c) => {
     const data = await c.req.json();
     const db = c.env.DB;
     const id = data.id || crypto.randomUUID();
+    const seo = await readSeoInput(db, data, id);
+    if (seo && 'error' in seo) return c.json({ error: seo.error }, seo.status);
     const mapEmbedUrl = sanitizeEmbedUrl(data.map_embed_url ?? data.mapEmbedUrl);
     const locationHours = typeof data.location_hours === 'string'
         ? data.location_hours
@@ -95,7 +133,7 @@ app.post('/', requireAdmin, async (c) => {
             id,
             data.title,
             data.subtitle || '',
-            data.content || '',
+            fixQuoteLinks(data.content || ''),
             data.thumbnail || '',
             data.category || '',
             data.author || '',
@@ -109,7 +147,8 @@ app.post('/', requireAdmin, async (c) => {
             mapEmbedUrl,
             data.map_query ?? data.mapQuery ?? null,
         ).run();
-        return c.json({ id, ...data });
+        const seoSaved = await writeSeo(db, id, seo);
+        return c.json({ id, ...data, ...(seoSaved === false ? { seoSaved, warning: SEO_NOT_SAVED } : {}) });
     } catch (e: any) {
         return c.json({ error: e.message }, 500);
     }
@@ -120,6 +159,8 @@ app.put('/:id', requireAdmin, async (c) => {
     const id = c.req.param('id');
     const data = await c.req.json();
     const db = c.env.DB;
+    const seo = await readSeoInput(db, data, id);
+    if (seo && 'error' in seo) return c.json({ error: seo.error }, seo.status);
     const mapEmbedUrl = sanitizeEmbedUrl(data.map_embed_url ?? data.mapEmbedUrl);
     const locationHours = typeof data.location_hours === 'string'
         ? data.location_hours
@@ -135,7 +176,7 @@ app.put('/:id', requireAdmin, async (c) => {
         ).bind(
             data.title,
             data.subtitle || '',
-            data.content || '',
+            fixQuoteLinks(data.content || ''),
             data.thumbnail || '',
             data.category || '',
             data.author || '',
@@ -150,7 +191,8 @@ app.put('/:id', requireAdmin, async (c) => {
             data.map_query ?? data.mapQuery ?? null,
             id,
         ).run();
-        return c.json({ success: true });
+        const seoSaved = await writeSeo(db, id, seo);
+        return c.json({ success: true, ...(seoSaved === false ? { seoSaved, warning: SEO_NOT_SAVED } : {}) });
     } catch (e: any) {
         return c.json({ error: e.message }, 500);
     }

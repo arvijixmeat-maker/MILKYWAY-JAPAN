@@ -2,7 +2,9 @@ import { SEO_CONSTANTS } from '../src/constants/seo';
 import { BLOG_ID_PREFIX, seedBlogPostsOnce } from './lib/blogSeed';
 import { SITE_ARTICLE_IDS, seedSiteArticlesOnce } from './lib/articleSeed';
 import { isAppRoute, oldSiteRedirect } from './lib/siteRoutes';
-import { categoryBody, matchesCategory, notFoundBody, parseCustomSceneTexts, parseRouteTexts, productBody, routeIdsOfRaw, type CustomSceneText, type ProductRow, type RouteText } from './lib/preRender';
+import { findMagazine } from './lib/magazineLookup';
+import { faqPageLd, magazinePath, parseSeoMeta, seoDescriptionOf, seoTitleOf } from '../src/lib/magazineSeo';
+import { categoryBody, guideBody, matchesCategory, notFoundBody, parseCustomSceneTexts, parseRouteTexts, productBody, routeIdsOfRaw, type CustomSceneText, type ProductRow, type RouteText } from './lib/preRender';
 
 interface Env {
     DB: D1Database;
@@ -18,6 +20,14 @@ const getAbsoluteImageUrl = (url: string) => {
 /** Original (Korean) post URL of a translated magazine post. */
 const blogSource = (raw: unknown): string | undefined => {
     try { const m = typeof raw === 'string' ? JSON.parse(raw) : null; return typeof m?.source === 'string' ? m.source : undefined; } catch { return undefined; }
+};
+
+/** D1 의 「YYYY-MM-DD HH:MM:SS」(UTC, 시간대 없음) → ISO 8601. 이미 ISO 면 그대로. */
+const dbTimeIso = (v: unknown): string | undefined => {
+    if (typeof v !== 'string' || !v.trim()) return undefined;
+    const t = v.trim();
+    if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}(:\d{2})?$/.test(t)) return `${t.replace(' ', 'T')}Z`;
+    return t;
 };
 
 // 301 redirects from legacy hand-coded SEO pages.
@@ -104,6 +114,10 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
     if (path.startsWith('/shop_view') || url.searchParams.has('idx')) {
         return Response.redirect(`${SEO_CONSTANTS.SITE_URL}/products`, 301);
     }
+    // 매거진 글 끝 「お見積もり」 링크가 없는 주소 /quote 로 나간 적이 있다(2026-12-11) — 견적 화면으로.
+    if (/^\/quote\/?$/i.test(path)) {
+        return Response.redirect(`${SEO_CONSTANTS.SITE_URL}/custom-estimate${url.search}`, 301);
+    }
     if (LEGACY_REDIRECTS[path]) {
         return Response.redirect(`${SEO_CONSTANTS.SITE_URL}${LEGACY_REDIRECTS[path]}`, 301);
     }
@@ -126,7 +140,9 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
     let pageDescription = SEO_CONSTANTS.DESCRIPTION;
     let pageImage = getAbsoluteImageUrl(SEO_CONSTANTS.OG_IMAGE);
     const pageUrl = url.href;
-    const canonicalUrl = `${SEO_CONSTANTS.SITE_URL}${path === '/' ? '/' : path.replace(/\/$/, '')}`;
+    let canonicalUrl = `${SEO_CONSTANTS.SITE_URL}${path === '/' ? '/' : path.replace(/\/$/, '')}`;
+    // 글 화면이면 og:type article · 게시/수정 시각
+    let articleMeta: { published?: string; modified?: string } | null = null;
 
     // Server-rendered JSON-LD blocks. These are appended inside <head> so that crawlers
     // that do NOT execute JavaScript (LINE, Kakao, Facebook, some Rich Results previewers)
@@ -320,13 +336,14 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
         else {
             const guideMatch = path.match(/^\/travel-guide\/([^/]+)$/);
             if (guideMatch && !STATIC_PAGE_META[normalizedPath]) {
-                const guideId = guideMatch[1];
+                let guideId = guideMatch[1];
+                try { guideId = decodeURIComponent(guideId); } catch { /* keep raw */ }
                 try {
                     // Translated blog posts are seeded on first read — make sure they exist before the lookup.
                     if (guideId.startsWith(BLOG_ID_PREFIX)) await seedBlogPostsOnce(context.env.DB);
                     if (SITE_ARTICLE_IDS.has(guideId)) await seedSiteArticlesOnce(context.env.DB);
-                    // Fetch magazine using raw D1 prepare as Drizzle schema limits import
-                    const guide = await context.env.DB.prepare("SELECT * FROM magazines WHERE id = ?").bind(guideId).first();
+                    // ID 또는 영문 주소(slug)로 찾음 — slug 칸이 없으면(마이그레이션 전) ID 로만
+                    const guide = await findMagazine(context.env.DB, guideId);
                     // 임시저장 글은 없는 글처럼 404 + noindex
                     const guidePublished = !!guide && (() => {
                         const v = guide.is_published ?? guide.is_active ?? 1;
@@ -334,8 +351,16 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
                     })();
                     if (!guidePublished) notFound = true;
                     if (guide && guidePublished) {
-                        pageTitle = `${guide.title} | Milkyway Japan Travel Guide`;
-                        pageDescription = (guide.subtitle || guide.description || SEO_CONSTANTS.DESCRIPTION) as string;
+                        // 영문 주소가 있는 글을 예전 ID 주소로 열면 새 주소로 301 (예전 링크 · 검색 결과도 그대로 이어짐)
+                        const slug = typeof guide.slug === 'string' ? guide.slug : '';
+                        if (slug && slug !== guideId) {
+                            return Response.redirect(`${SEO_CONSTANTS.SITE_URL}${magazinePath({ id: String(guide.id), slug })}${url.search}`, 301);
+                        }
+                        canonicalUrl = `${SEO_CONSTANTS.SITE_URL}${magazinePath({ id: String(guide.id), slug })}`;
+                        const seo = parseSeoMeta(guide.seo_meta);
+                        pageTitle = `${seoTitleOf(guide, seo)} | Milkyway Japan`;
+                        pageDescription = seoDescriptionOf(guide, seo) || SEO_CONSTANTS.DESCRIPTION;
+                        articleMeta = { published: dbTimeIso(guide.created_at), modified: dbTimeIso(guide.updated_at || guide.created_at) };
 
                         const imageStr = (guide.thumbnail || guide.image) as string;
                         const absoluteGuideImage = imageStr ? getAbsoluteImageUrl(imageStr) : pageImage;
@@ -349,8 +374,8 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
                             headline: guide.title,
                             description: pageDescription,
                             image: [absoluteGuideImage],
-                            datePublished: guide.created_at,
-                            dateModified: guide.updated_at || guide.created_at,
+                            datePublished: articleMeta.published,
+                            dateModified: articleMeta.modified,
                             author: {
                                 '@type': guide.author ? 'Person' : 'Organization',
                                 name: guide.author || 'Milkyway Japan',
@@ -380,6 +405,15 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
                             ],
                         };
                         extraJsonLd.push(JSON.stringify(breadcrumbLd));
+                        const faqLd = faqPageLd(seo.faq, canonicalUrl);
+                        if (faqLd) extraJsonLd.push(JSON.stringify(faqLd));
+
+                        preRenderHtml = guideBody({
+                            title: String(guide.title || ''),
+                            subtitle: String(guide.subtitle || ''),
+                            content: typeof guide.content === 'string' ? guide.content : '',
+                            faq: seo.faq,
+                        });
                     }
                 } catch (e) {
                     console.log("Guide meta fetch skipped/failed:", e);
@@ -422,6 +456,16 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
                 else el.setAttribute('href', canonicalUrl);
             }
         })
+        // hreflang 은 index.html 에 홈 주소로 고정돼 있었다(모든 화면이 「일본어판 = 홈」이라고 알림) — 그 화면 자신으로.
+        .on('link[rel="alternate"][hreflang]', {
+            element(el) {
+                if (notFound) el.remove();
+                else el.setAttribute('href', canonicalUrl);
+            }
+        })
+        .on('meta[property="og:type"]', {
+            element(el) { if (articleMeta && !notFound) el.setAttribute('content', 'article'); }
+        })
         .on('div.pre-render-seo', {
             element(el) { if (preRenderHtml) el.setInnerContent(preRenderHtml, { html: true }); }
         })
@@ -453,6 +497,10 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
         .on('head', {
             element(el) {
                 if (notFound) el.append('<meta name="robots" content="noindex">', { html: true });
+                if (articleMeta && !notFound) {
+                    if (articleMeta.published) el.append(`<meta property="article:published_time" content="${escape(articleMeta.published)}">`, { html: true });
+                    if (articleMeta.modified) el.append(`<meta property="article:modified_time" content="${escape(articleMeta.modified)}">`, { html: true });
+                }
                 for (const ld of extraJsonLd) {
                     const safe = ld.replace(/<\/script>/gi, '<\\/script>');
                     el.append(`<script type="application/ld+json">${safe}</script>`, { html: true });

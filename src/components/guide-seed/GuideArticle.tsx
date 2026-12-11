@@ -1,4 +1,4 @@
-import { useMemo, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../../lib/api';
@@ -12,6 +12,7 @@ import { blogCatLabel, mapGuide, matchesQuery, useGuideData, type GuideItem } fr
 import { GLink, Pic } from './GuideParts';
 import { G, GI, GUIDE_CSS, GUIDE_ROUTES, guidePath } from './guideTheme';
 import { SEED } from '../../design-system';
+import { faqPageLd, seoDescriptionOf, seoTitleOf } from '../../lib/magazineSeo';
 
 const SITE = 'https://mongolryokou.com';
 const abs = (u: string) => (u.startsWith('http') ? u : `${SITE}${u.startsWith('/') ? '' : '/'}${u}`);
@@ -49,7 +50,13 @@ export function GuideArticle({ id, pc }: { id: string; pc: boolean }) {
     const raw = q.data && !q.data.error ? q.data : null;
     const item = raw ? mapGuide(raw) : null;
     const content: string = raw?.content || '';
-    const { body, toc } = useMemo(() => buildArticleBody(content, item?.title || ''), [content, item?.title]);
+    const imageAlts = item?.seo.imageAlts;
+    const { body, toc } = useMemo(() => buildArticleBody(content, item?.title || '', imageAlts), [content, item?.title, imageAlts]);
+    // 영문 주소가 있는 글을 예전 ID 주소로 열었으면 주소창만 새 주소로 바꾼다(서버는 첫 방문 때 301).
+    const slugPath = item?.slug && item.slug !== id ? guidePath(item) : '';
+    useEffect(() => {
+        if (slugPath) navigate(slugPath + window.location.search + window.location.hash, { replace: true });
+    }, [slugPath, navigate]);
     const tours = useRelatedTourMatches({ category: item?.cat, title: item?.title, description: item?.sub, limit: 3 });
     const [copied, setCopied] = useState(false);
     const [activeToc, setActiveToc] = useState('');
@@ -78,7 +85,7 @@ export function GuideArticle({ id, pc }: { id: string; pc: boolean }) {
     const kindPath = blog ? GUIDE_ROUTES.magazine : GUIDE_ROUTES.home;
     const author = item.author || 'モンゴリア銀河系 編集部';
     const role = blog ? '現地スタッフ · 執筆' : '執筆・監修';
-    const url = `${SITE}${guidePath(item.id)}`;
+    const url = `${SITE}${guidePath(item)}`;
     const share = {
         line: `https://social-plugins.line.me/lineit/share?url=${encodeURIComponent(url)}`,
         x: `https://twitter.com/intent/tweet?url=${encodeURIComponent(url)}&text=${encodeURIComponent(item.title)}`,
@@ -91,7 +98,7 @@ export function GuideArticle({ id, pc }: { id: string; pc: boolean }) {
         document.getElementById(tid)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     };
 
-    const ld = [
+    const ld: Record<string, unknown>[] = [
         {
             '@context': 'https://schema.org',
             '@type': 'BlogPosting',
@@ -119,7 +126,24 @@ export function GuideArticle({ id, pc }: { id: string; pc: boolean }) {
             ],
         },
     ];
-    const seo = <SEO title={item.title} description={item.sub} image={item.img} keywords={[item.cat, ...item.tags.map((t) => t.replace(/^#/, ''))].filter(Boolean).join(', ')} canonical={guidePath(item.id)} structuredData={ld} />;
+    const faq = (item.seo.faq || []).filter((f) => f.q.trim() && f.a.trim());
+    const faqLd = faqPageLd(faq, url);
+    if (faqLd) ld.push(faqLd);
+    const seo = <SEO type="article" title={seoTitleOf(raw, item.seo)} description={seoDescriptionOf(raw, item.seo) || item.sub} image={item.img} keywords={[item.cat, ...item.tags.map((t) => t.replace(/^#/, ''))].filter(Boolean).join(', ')} canonical={guidePath(item)} structuredData={ld} />;
+    // 「よくある質問」 — 관리자에서 넣은 질문·답. 검색엔진용 FAQ 표시(JSON-LD)와 같은 글이 화면에도 보여야 한다.
+    const faqBox = faq.length > 0 && (
+        <section aria-labelledby="gd-faq" style={{ marginTop: 48 }}>
+            <h2 id="gd-faq" style={{ margin: '0 0 16px', fontSize: pc ? 24 : 20, fontWeight: 700, color: SEED.color.gray900 }}>よくある質問</h2>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                {faq.map((f, i) => (
+                    <details key={i} style={{ borderRadius: SEED.radius.medium, border: `1px solid ${SEED.color.gray200}`, padding: '14px 18px' }}>
+                        <summary style={{ cursor: 'pointer', fontSize: 16, lineHeight: 1.5, fontWeight: 700, color: SEED.color.gray900 }}>{f.q}</summary>
+                        <p style={{ margin: '10px 0 0', fontSize: 15, lineHeight: 1.75, color: SEED.color.gray700, whiteSpace: 'pre-line' }}>{f.a}</p>
+                    </details>
+                ))}
+            </div>
+        </section>
+    );
 
     const roundBtn: CSSProperties = { width: 40, height: 40, padding: 0, borderRadius: 9999, border: `1px solid ${SEED.color.gray200}`, background: SEED.color.gray00, color: SEED.color.gray800, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', boxSizing: 'border-box' };
 
@@ -205,7 +229,7 @@ export function GuideArticle({ id, pc }: { id: string; pc: boolean }) {
     const pager = (prev || next) && (
         <nav aria-label="前後の記事" style={{ marginTop: 16, display: pc ? 'grid' : 'flex', gridTemplateColumns: '1fr 1fr', flexDirection: 'column', gap: pc ? 12 : 10 }}>
             {[{ a: prev, label: '前の記事', right: false }, { a: next, label: '次の記事', right: true }].map(({ a, label, right }) => a ? (
-                <GLink key={label} to={guidePath(a.id)} style={{ padding: pc ? 20 : 16, borderRadius: SEED.radius.medium, border: `1px solid ${SEED.color.gray200}`, display: 'flex', flexDirection: 'column', alignItems: pc && right ? 'flex-end' : 'flex-start', textAlign: pc && right ? 'right' : 'left', gap: pc ? 6 : 4, color: SEED.color.gray900 }}>
+                <GLink key={label} to={guidePath(a)} style={{ padding: pc ? 20 : 16, borderRadius: SEED.radius.medium, border: `1px solid ${SEED.color.gray200}`, display: 'flex', flexDirection: 'column', alignItems: pc && right ? 'flex-end' : 'flex-start', textAlign: pc && right ? 'right' : 'left', gap: pc ? 6 : 4, color: SEED.color.gray900 }}>
                     <span style={{ fontSize: pc ? 13 : 12, fontWeight: 700, color: SEED.color.gray600, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
                         {!right && <MIcon d={GI.back} size={14} width={2} />}{label}{right && <MIcon d={GI.chevron} size={14} width={2} />}
                     </span>
@@ -289,7 +313,7 @@ export function GuideArticle({ id, pc }: { id: string; pc: boolean }) {
                 <div style={{ flex: '1 1 560px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 20 }}>
                     <div style={{ display: 'flex', alignItems: 'flex-start', gap: 22, minHeight: 420 }}>
                         {more.map((a, k) => (
-                            <GLink key={`${a.id}-${k}`} to={guidePath(a.id)} style={{ flex: k === 0 ? '0 0 46%' : '0 0 24%', minWidth: 0, marginTop: k === 0 ? 0 : 60 * k, display: 'flex', flexDirection: 'column', gap: 14, color: SEED.color.gray900 }}>
+                            <GLink key={`${a.id}-${k}`} to={guidePath(a)} style={{ flex: k === 0 ? '0 0 46%' : '0 0 24%', minWidth: 0, marginTop: k === 0 ? 0 : 60 * k, display: 'flex', flexDirection: 'column', gap: 14, color: SEED.color.gray900 }}>
                                 <span style={{ position: 'relative', display: 'block', height: k === 0 ? 320 : 220, borderRadius: SEED.radius.medium, overflow: 'hidden', background: SEED.color.gray100, boxShadow: 'none' }}>
                                     <Pic src={a.img} alt={a.alt} sizes={k === 0 ? '480px' : '260px'} />
                                     <span style={{ position: 'absolute', right: 14, bottom: 14, left: 14, textAlign: 'right', fontSize: 12, fontWeight: 700, color: SEED.color.gray00, textShadow: '0 1px 4px rgba(0,0,0,0.45)' }}>{a.cat}</span>
@@ -314,7 +338,7 @@ export function GuideArticle({ id, pc }: { id: string; pc: boolean }) {
             ) : (
                 <div className="gd-hscroll" style={{ margin: '0 -20px', padding: '0 20px 12px', display: 'flex', alignItems: 'flex-start', gap: 14, overflowX: 'auto' }}>
                     {related.map((a) => (
-                        <GLink key={a.id} to={guidePath(a.id)} style={{ flex: '0 0 230px', display: 'flex', flexDirection: 'column', gap: 10, color: SEED.color.gray900 }}>
+                        <GLink key={a.id} to={guidePath(a)} style={{ flex: '0 0 230px', display: 'flex', flexDirection: 'column', gap: 10, color: SEED.color.gray900 }}>
                             <span style={{ position: 'relative', display: 'block', height: 280, borderRadius: SEED.radius.medium, overflow: 'hidden', background: SEED.color.gray100 }}>
                                 <Pic src={a.img} alt={a.alt} sizes="460px" />
                                 <span style={{ position: 'absolute', right: 14, bottom: 14, left: 14, textAlign: 'right', fontSize: 12, fontWeight: 700, color: SEED.color.gray00, textShadow: '0 1px 4px rgba(0,0,0,0.45)' }}>{a.cat}</span>
@@ -348,6 +372,7 @@ export function GuideArticle({ id, pc }: { id: string; pc: boolean }) {
                     <div style={{ maxWidth: 1120, margin: '0 auto', padding: '64px 32px 0', boxSizing: 'border-box', display: 'flex', flexWrap: 'wrap', gap: '48px 64px', alignItems: 'flex-start' }}>
                         <div style={{ flex: '1 1 560px', minWidth: 0, maxWidth: 700 }}>
                             <div className="gd-body">{emptyBody || body}</div>
+                            {faqBox}
                             {tags}
                             {authorBox}
                             {pager}
@@ -375,6 +400,7 @@ export function GuideArticle({ id, pc }: { id: string; pc: boolean }) {
                     {mobileHero}
                     <div style={{ padding: '28px 20px 0' }}>
                         <div className="gd-body">{emptyBody || body}</div>
+                        {faqBox}
                         {tags}
                         <div style={{ marginTop: 32 }}>{shareBox}{copiedNote}</div>
                         {tourList}

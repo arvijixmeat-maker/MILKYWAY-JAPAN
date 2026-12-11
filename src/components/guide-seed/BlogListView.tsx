@@ -42,7 +42,7 @@ export function BlogListView({ pc }: { pc: boolean }) {
                             </p>
                         </div>
                         {latest && (
-                            <GLink to={guidePath(latest.id)} style={{ flex: 'none', height: pc ? 52 : 48, padding: '0 24px', borderRadius: 9999, background: SEED.color.gray00, color: SEED.color.gray900, fontSize: 15, fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                            <GLink to={guidePath(latest)} style={{ flex: 'none', height: pc ? 52 : 48, padding: '0 24px', borderRadius: 9999, background: SEED.color.gray00, color: SEED.color.gray900, fontSize: 15, fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 8 }}>
                                 最新の記事を読む<MIcon d={GI.arrow} size={18} width={2} />
                             </GLink>
                         )}

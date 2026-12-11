@@ -102,7 +102,7 @@ export function LineTabs({ items, value, onChange, pc, label }: { items: Array<{
 export function BlogTile({ item, pc, dense }: { item: GuideItem; pc: boolean; dense?: boolean }) {
     const small = !pc && dense;
     return (
-        <GLink to={guidePath(item.id)} label={`${item.cat} ${item.title}`}
+        <GLink to={guidePath(item)} label={`${item.cat} ${item.title}`}
             style={{ position: 'relative', display: 'block', aspectRatio: '1 / 1', borderRadius: SEED.radius.medium, overflow: 'hidden', background: SEED.color.gray800, color: SEED.color.gray00 }}
         >
             <Pic src={item.img} sizes={small ? '33vw' : pc ? '240px' : '50vw'} />
@@ -126,7 +126,7 @@ export function GuideFeature({ items, pc }: { items: GuideItem[]; pc: boolean })
     if (!f) return null;
     return (
         <div style={pc ? { display: 'flex', flexWrap: 'wrap', gap: '32px 40px', alignItems: 'flex-start' } : { marginTop: 20, display: 'flex', flexDirection: 'column', gap: 20 }}>
-            <GLink to={guidePath(f.id)} style={{ ...(pc ? { flex: '1 1 520px', gap: 14 } : { gap: 8 }), minWidth: 0, display: 'flex', flexDirection: 'column', color: SEED.color.gray900 }}>
+            <GLink to={guidePath(f)} style={{ ...(pc ? { flex: '1 1 520px', gap: 14 } : { gap: 8 }), minWidth: 0, display: 'flex', flexDirection: 'column', color: SEED.color.gray900 }}>
                 <span style={{ position: 'relative', display: 'block', aspectRatio: '16 / 10', borderRadius: SEED.radius.medium, overflow: 'hidden', background: SEED.color.gray100, marginBottom: pc ? 0 : 4 }}>
                     <Pic src={f.img} alt={f.alt} sizes={pc ? '620px' : '100vw'} />
                 </span>
@@ -138,7 +138,7 @@ export function GuideFeature({ items, pc }: { items: GuideItem[]; pc: boolean })
                 <ul style={{ ...(pc ? { flex: '1 1 360px', gap: 20 } : { gap: 14 }), minWidth: 0, margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column' }}>
                     {side.slice(0, 3).map((r) => (
                         <li key={r.id}>
-                            <GLink to={guidePath(r.id)} style={{ display: 'flex', gap: pc ? 18 : 14, alignItems: 'center', color: SEED.color.gray900 }}>
+                            <GLink to={guidePath(r)} style={{ display: 'flex', gap: pc ? 18 : 14, alignItems: 'center', color: SEED.color.gray900 }}>
                                 <span style={{ position: 'relative', flex: 'none', width: pc ? 148 : 104, height: pc ? 112 : 78, borderRadius: SEED.radius.medium, overflow: 'hidden', background: SEED.color.gray100 }}>
                                     <Pic src={r.img} alt={r.alt} sizes={pc ? '300px' : '210px'} />
                                 </span>

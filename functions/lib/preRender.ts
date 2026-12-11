@@ -7,6 +7,7 @@
 import { DESIGN_DAYS } from './designDays';
 import { SCENE_SETS, SCENES } from './designScenes';
 import ROUTE_TEXT from '../../src/components/product/designTemplates/routes/routeText.json';
+import { paragraphsFromHtml, type MagazineFaq } from '../../src/lib/magazineSeo';
 
 /** products row (snake_case, as D1 returns it). Text columns hold JSON. */
 export interface ProductRow {
@@ -319,6 +320,29 @@ export function categoryBody(c: { name: string; title: string; lead: string; gri
         `<h1>${esc(c.title)}</h1>`,
         c.lead ? `<p>${text(c.lead)}</p>` : '',
         tours.length ? `<h2>${esc(c.gridTitle)}</h2><ul>${tours.join('')}</ul>` : '',
+        NAV,
+    ].join('\n');
+}
+
+/** 매거진(旅行ガイド) 글: 제목 · 부제 · 본문 문단 · 자주 묻는 질문. 사진은 넣지 않는다. */
+export function guideBody(g: { title: string; subtitle?: string; content: string; faq?: MagazineFaq[] }): string {
+    const body = paragraphsFromHtml(g.content);
+    const parts: string[] = [];
+    let list: string[] = [];
+    const flush = () => { if (list.length) { parts.push(`<ul>${list.join('')}</ul>`); list = []; } };
+    for (const b of body) {
+        if (b.tag === 'li') { list.push(`<li>${esc(b.text)}</li>`); continue; }
+        flush();
+        parts.push(`<${b.tag}>${esc(b.text)}</${b.tag}>`);
+    }
+    flush();
+    const faq = (g.faq || []).filter((f) => f.q && f.a);
+    return [
+        `<article><h1>${esc(g.title)}</h1>`,
+        g.subtitle ? `<p>${text(g.subtitle)}</p>` : '',
+        ...parts,
+        faq.length ? `<h2>よくある質問</h2><dl>${faq.map((f) => `<dt>${esc(f.q)}</dt><dd>${text(f.a)}</dd>`).join('')}</dl>` : '',
+        '<p><a href="/custom-estimate">お見積もり・ご相談はこちら</a></p></article>',
         NAV,
     ].join('\n');
 }

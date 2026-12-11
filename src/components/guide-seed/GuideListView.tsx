@@ -105,7 +105,7 @@ export function GuideListView({ pc }: { pc: boolean }) {
                 ) : pc && grid ? (
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '40px 24px' }}>
                         {shown.map((a) => (
-                            <GLink key={a.id} to={guidePath(a.id)} style={{ display: 'flex', flexDirection: 'column', gap: 10, color: SEED.color.gray900 }}>
+                            <GLink key={a.id} to={guidePath(a)} style={{ display: 'flex', flexDirection: 'column', gap: 10, color: SEED.color.gray900 }}>
                                 <span style={{ position: 'relative', display: 'block', aspectRatio: '16 / 10', borderRadius: SEED.radius.medium, overflow: 'hidden', background: SEED.color.gray100, marginBottom: 6 }}>
                                     <Pic src={a.img} alt={a.alt} sizes="360px" />
                                 </span>
@@ -120,7 +120,7 @@ export function GuideListView({ pc }: { pc: boolean }) {
                     <ul style={{ margin: 0, padding: 0, listStyle: 'none', borderTop: `1px solid ${SEED.color.gray200}` }}>
                         {shown.map((a) => (
                             <li key={a.id} style={{ borderBottom: `1px solid ${SEED.color.gray200}` }}>
-                                <GLink to={guidePath(a.id)} style={{ display: 'flex', alignItems: 'center', gap: pc ? 24 : 14, padding: pc ? '20px 0' : '16px 0', color: SEED.color.gray900 }}>
+                                <GLink to={guidePath(a)} style={{ display: 'flex', alignItems: 'center', gap: pc ? 24 : 14, padding: pc ? '20px 0' : '16px 0', color: SEED.color.gray900 }}>
                                     <span style={{ position: 'relative', flex: 'none', width: pc ? 200 : 104, height: pc ? 132 : 78, borderRadius: SEED.radius.medium, overflow: 'hidden', background: SEED.color.gray100 }}>
                                         <Pic src={a.img} alt={a.alt} sizes={pc ? '400px' : '210px'} />
                                     </span>
