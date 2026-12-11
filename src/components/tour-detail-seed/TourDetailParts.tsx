@@ -301,7 +301,7 @@ export function PriceTable({ rows, people, onPick, pc = false }: { rows: PriceRo
                         <span style={{ fontSize: 15, fontWeight: 700, color: SEED.color.gray900 }}>{r.people}名の場合</span>
                         <span style={{ textAlign: 'right', display: 'flex', flexDirection: 'column', gap: 2 }}>
                             <strong style={{ fontSize: 17, color: SEED.color.gray900, fontVariantNumeric: 'tabular-nums' }}>{seedPrice(r.per)}</strong>
-                            {r.dep > 0 && <span style={{ fontSize: 12, color: SEED.color.gray500, fontVariantNumeric: 'tabular-nums' }}>1組の予約金 {seedPrice(r.dep)} + 残金 {seedPrice(r.bal)}</span>}
+                            {r.dep > 0 && <span style={{ fontSize: 12, color: SEED.color.gray500, fontVariantNumeric: 'tabular-nums' }}>{r.people}名合計 {seedPrice(r.dep + r.bal)}（1組の予約金 {seedPrice(r.dep)} + 残金 {seedPrice(r.bal)}）</span>}
                         </span>
                     </button>
                 );

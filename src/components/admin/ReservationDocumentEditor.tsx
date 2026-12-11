@@ -622,7 +622,8 @@ export const ReservationDocumentEditor: React.FC<Props> = ({
     const perPerson = num(ds.overview.pricePerPerson);
     const total = perPerson * people;
     // 예약금은 인원과 상관없이 팀당 ¥20,000 (총액이 더 적으면 총액). 직접 적은 값이 있으면 그 값.
-    const autoDeposit = groupDeposit(total);
+    // 자동값은 견적에서만 — 이미 받은 예약(확정일정표)은 저장된 예약금을 그대로 둔다(청구서 · 잔금이 바뀌지 않게).
+    const autoDeposit = previewMode === 'quote' ? groupDeposit(total) : 0;
     const effDeposit = deposit > 0 ? Math.min(deposit, total || deposit) : autoDeposit;
     const balance = Math.max(0, total - effDeposit);
     const setQ = (patch: Partial<DocumentSettings['quoteDoc']>) => setDs(s => ({ ...s, quoteDoc: { ...s.quoteDoc, ...patch } }));
@@ -996,10 +997,10 @@ export const ReservationDocumentEditor: React.FC<Props> = ({
                                         style={fieldStyle({ padding: '0 14px 0 30px', fontFamily: EN, fontWeight: 700 })} />
                                 </span></label>
                             {!templateMode && (
-                                <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}><Lbl note="PayPal · 비우면 팀당 ¥20,000">예약금 (팀당)</Lbl>
+                                <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}><Lbl note={previewMode === 'quote' ? 'PayPal · 비우면 팀당 ¥20,000' : 'PayPal'}>예약금 (팀당)</Lbl>
                                     <span style={{ position: 'relative', display: 'block' }}>
                                         <span style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)', fontFamily: EN, fontSize: 15, fontWeight: 700, color: C.mute }}>¥</span>
-                                        <input inputMode="numeric" value={deposit ? deposit.toLocaleString('ja-JP') : ''} placeholder={(autoDeposit || DEPOSIT_PER_GROUP).toLocaleString('ja-JP')}
+                                        <input inputMode="numeric" value={deposit ? deposit.toLocaleString('ja-JP') : ''} placeholder={previewMode === 'quote' ? (autoDeposit || DEPOSIT_PER_GROUP).toLocaleString('ja-JP') : '0'}
                                             onChange={e => setDeposit(num(e.target.value))}
                                             style={fieldStyle({ padding: '0 14px 0 30px', fontFamily: EN, fontWeight: 700 })} />
                                     </span></label>
