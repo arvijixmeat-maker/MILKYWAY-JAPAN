@@ -35,24 +35,29 @@ export interface QuoteTrackingInfo {
     merged?: Array<{ id: string; mergedAt: string; createdAt: string | null; name: string; email: string; phone: string; destination: string; headcount: string; period: string; budget: string; request: string }>;
 }
 
-const parseDocSettings = (q: QuoteLike): Record<string, unknown> | null => {
+const parseDoc = (q: QuoteLike): Record<string, unknown> | null => {
     let dc: unknown = q.documentContent ?? q.document_content;
     for (let i = 0; i < 2 && typeof dc === 'string'; i += 1) {
         try { dc = JSON.parse(dc); } catch { return null; }
     }
-    const settings = dc && typeof dc === 'object' ? (dc as Record<string, unknown>).documentSettings : null;
-    return settings && typeof settings === 'object' ? settings as Record<string, unknown> : null;
+    return dc && typeof dc === 'object' ? dc as Record<string, unknown> : null;
 };
 
 /**
  * 고객 견적서에 적힌 유효기한과 같은 규칙(`buildTripDoc`):
  * 문서 설정의 유효기한, 없으면 발행일(견적의 마지막 수정일) + 7일 23:59.
+ * 날짜는 고객 화면처럼 저장된 글자의 날짜(`parseDate`)로 읽는다 — 시각대를 바꾸면 하루 어긋난다.
+ * 견적서 문서를 저장하지 않은 견적은 고객 화면에 유효기한이 나오지 않으므로 null (EstimateDetail 과 같은 조건).
  */
 export const quoteValidUntil = (q: QuoteLike): Date | null => {
-    const quoteDoc = mergeQuoteDocSettings(parseDocSettings(q)?.quoteDoc);
+    const doc = parseDoc(q);
+    const settings = doc?.documentSettings && typeof doc.documentSettings === 'object' ? doc.documentSettings as Record<string, unknown> : null;
+    const hasDays = Array.isArray(doc?.days) && (doc!.days as unknown[]).length > 0;
+    if (!doc || (!settings && !hasDays && !q.itineraryTemplateId && !q.itinerary_template_id)) return null;
+    const quoteDoc = mergeQuoteDocSettings(settings?.quoteDoc);
     const fixed = parseDate(quoteDoc.validUntil);
     if (fixed) return new Date(fixed.getFullYear(), fixed.getMonth(), fixed.getDate(), 23, 59, 59);
-    const issued = parseServerTime(str(q.updatedAt ?? q.updated_at ?? q.createdAt ?? q.created_at));
+    const issued = parseDate(str(q.updatedAt ?? q.updated_at ?? q.createdAt ?? q.created_at));
     if (!issued) return null;
     return new Date(issued.getFullYear(), issued.getMonth(), issued.getDate() + 7, 23, 59, 59);
 };
@@ -67,9 +72,14 @@ export interface FollowUp {
     /** 남은 날 (오늘 만료 = 0, 지났으면 음수) */
     daysLeft: number | null;
     expiryLabel: string;
-    /** 미열람 3일 이상 · 만료 2일 이내 · 만료됨 — 리마인드를 권함 */
+    /** 열람 기록이 있는지 — 이 기능 전에 보낸 견적은 기록이 없다(미열람으로 보이지 않게) */
+    tracked: boolean;
+    /** 미열람 3일 이상 · 만료 2일 전 ~ 만료 후 14일 — 리마인드를 권함 */
     needsReminder: boolean;
 }
+
+/** 만료 후 이 날수가 지나면 리마인드 목록에서 뺀다 (오래된 견적이 계속 쌓이지 않게) */
+const EXPIRED_REMINDER_DAYS = 14;
 
 export const quoteFollowUp = (q: QuoteLike, now = new Date()): FollowUp => {
     const t = (q.tracking || null) as QuoteTrackingInfo | null;
@@ -77,6 +87,7 @@ export const quoteFollowUp = (q: QuoteLike, now = new Date()): FollowUp => {
     const viewCount = Number(t?.viewCount) || 0;
     const last = parseServerTime(t?.lastViewedAt);
     const viewed = viewCount > 0;
+    const tracked = !!t?.sentAt || viewed;
     const validUntil = active ? quoteValidUntil(q) : null;
     const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     const daysLeft = validUntil
@@ -92,11 +103,15 @@ export const quoteFollowUp = (q: QuoteLike, now = new Date()): FollowUp => {
         active,
         viewed,
         viewCount,
-        viewedLabel: viewed ? `열람 ${viewCount}회${last ? ` · ${fmtMDHM(last)}` : ''}` : '미열람',
+        tracked,
+        viewedLabel: viewed ? `열람 ${viewCount}회${last ? ` · ${fmtMDHM(last)}` : ''}` : tracked ? '미열람' : '열람 기록 없음',
         validUntil,
         daysLeft,
         expiryLabel,
-        needsReminder: active && ((!viewed && sinceSent >= 3) || (daysLeft !== null && daysLeft <= 2)),
+        needsReminder: active && (
+            (tracked && !viewed && sinceSent >= 3)
+            || (daysLeft !== null && daysLeft <= 2 && daysLeft >= -EXPIRED_REMINDER_DAYS)
+        ),
     };
 };
 
