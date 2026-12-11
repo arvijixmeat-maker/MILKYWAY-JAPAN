@@ -33,3 +33,16 @@ export const requireAdmin = async (c: Context<{ Bindings: any }>, next: Next) =>
 
     await next();
 };
+
+/** True when the request carries a valid admin session (no response is sent). */
+export const isAdminRequest = async (c: Context<{ Bindings: Env }>): Promise<boolean> => {
+    try {
+        const lucia = initializeLucia(c.env.DB);
+        const sessionId = getCookie(c, lucia.sessionCookieName);
+        if (!sessionId) return false;
+        const { session, user } = await lucia.validateSession(sessionId);
+        return !!session && user?.role === 'admin';
+    } catch {
+        return false;
+    }
+};

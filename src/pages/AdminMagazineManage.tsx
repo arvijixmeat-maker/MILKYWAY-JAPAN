@@ -433,7 +433,8 @@ export const AdminMagazineManage: React.FC = () => {
                     author: m.author || '',
                     authorImage: m.author_image || m.authorImage || '',
                     isFeatured: m.is_featured,
-                    isActive: m.is_active,
+                    // 서버 칸은 is_published(0/1) — 예전에 is_active 로 읽어 늘 「임시저장」으로 보였다.
+                    isActive: m.is_published === true || Number(m.is_published ?? m.is_active ?? 1) === 1,
                     order: m.order,
                     createdAt: m.created_at,
                     updatedAt: m.updated_at,
@@ -589,7 +590,7 @@ export const AdminMagazineManage: React.FC = () => {
                 author: formData.author || '',
                 author_image: formData.authorImage || '',
                 is_featured: formData.isFeatured || false,
-                is_active: formData.isActive ?? true,
+                is_published: (formData.isActive ?? true) ? 1 : 0,
                 order: editingMagazine ? formData.order! : maxOrder + 1,
                 updated_at: new Date().toISOString()
             };

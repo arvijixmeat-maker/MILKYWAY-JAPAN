@@ -70,7 +70,8 @@ export const AdminDashboard: React.FC = () => {
                     createdAt: item.createdAt || item.created_at,
                     customerName: item.customerName || item.customer_name || item.customer_info?.name || '이름 없음',
                     productName: item.productName || item.product_name || '상품 미정',
-                    confirmedPrice: Number(item.confirmedPrice || item.confirmed_price || 0),
+                    // 예약 API 는 금액을 totalAmount(= total_price)로 보낸다 — confirmedPrice 는 견적 칸이라 늘 0 이었다.
+                    confirmedPrice: Number(item.totalAmount ?? item.totalPrice ?? item.price_breakdown?.total ?? item.confirmedPrice ?? 0) || 0,
                     reservationNumber: item.reservationNumber || item.reservation_number || '',
                     phone: item.phone || item.customerPhone || item.customer_phone || item.customer_info?.phone || '',
                     headcount: item.headcount || (people ? `${people}명` : ''),

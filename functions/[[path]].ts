@@ -327,8 +327,13 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
                     if (SITE_ARTICLE_IDS.has(guideId)) await seedSiteArticlesOnce(context.env.DB);
                     // Fetch magazine using raw D1 prepare as Drizzle schema limits import
                     const guide = await context.env.DB.prepare("SELECT * FROM magazines WHERE id = ?").bind(guideId).first();
-                    if (!guide) notFound = true;
-                    if (guide) {
+                    // 임시저장 글은 없는 글처럼 404 + noindex
+                    const guidePublished = !!guide && (() => {
+                        const v = guide.is_published ?? guide.is_active ?? 1;
+                        return v === true || Number(v) === 1;
+                    })();
+                    if (!guidePublished) notFound = true;
+                    if (guide && guidePublished) {
                         pageTitle = `${guide.title} | Milkyway Japan Travel Guide`;
                         pageDescription = (guide.subtitle || guide.description || SEO_CONSTANTS.DESCRIPTION) as string;
 

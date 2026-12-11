@@ -138,13 +138,20 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
         // Translated blog posts are seeded on first read; make sure they exist before listing.
         try { await seedBlogPostsOnce(context.env.DB); } catch (e) { console.error('Blog seed skipped for sitemap:', e); }
         try { await seedSiteArticlesOnce(context.env.DB); } catch (e) { console.error('Article seed skipped for sitemap:', e); }
-        let magazinesResult;
-        try {
-            magazinesResult = await context.env.DB.prepare(
-                "SELECT id, updated_at, thumbnail FROM magazines WHERE is_published = 1 OR is_active = 1"
-            ).all();
-        } catch (e) {
-            // column 'is_published' or 'is_active' may differ depending on migrations, fallback to all:
+        // 게시된 글만 — 환경에 따라 is_published 또는 is_active 칸이 있음(CLAUDE.md 6.2).
+        // 예전에는 두 칸을 한 번에 물어 늘 실패하고 「전체」로 넘어가 임시저장 글까지 들어갔다.
+        let magazinesResult: { results?: any[] } | undefined;
+        for (const where of ['is_published = 1', 'is_active = 1']) {
+            try {
+                magazinesResult = await context.env.DB.prepare(
+                    `SELECT id, updated_at, thumbnail FROM magazines WHERE ${where}`
+                ).all();
+                break;
+            } catch {
+                // 이 칸이 없는 환경 — 다음 칸으로
+            }
+        }
+        if (!magazinesResult) {
             try {
                 magazinesResult = await context.env.DB.prepare("SELECT id, updated_at, thumbnail FROM magazines").all();
             } catch (err) {

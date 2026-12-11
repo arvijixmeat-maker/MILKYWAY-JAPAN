@@ -1,9 +1,20 @@
 import { Hono } from 'hono';
-import { requireAdmin } from '../lib/adminAuth';
+import { isAdminRequest, requireAdmin } from '../lib/adminAuth';
 import { BLOG_ID_PREFIX, seedBlogPostsOnce } from '../lib/blogSeed';
 import { SITE_ARTICLE_IDS, seedSiteArticlesOnce } from '../lib/articleSeed';
 
 const app = new Hono<{ Bindings: Env }>();
+
+/** 게시 여부 — 저장 칸은 is_published. 예전 화면이 보내던 is_active 도 받는다(값이 없으면 게시). */
+const publishedFlag = (data: Record<string, unknown>): number => {
+    const v = data.is_published ?? data.is_active ?? data.isActive;
+    if (v === undefined || v === null) return 1;
+    return v === true || Number(v) === 1 ? 1 : 0;
+};
+const isPublishedRow = (row: Record<string, unknown>): boolean => {
+    const v = row.is_published ?? row.is_active ?? 1;
+    return v === true || Number(v) === 1;
+};
 
 /**
  * Extract `src` from a pasted Google Maps iframe HTML, or pass through
@@ -27,14 +38,17 @@ app.get('/', async (c) => {
     try { await seedSiteArticlesOnce(db); } catch (e) { console.error('[magazines article seed] failed', e); }
     try {
         const result = await db.prepare('SELECT * FROM magazines ORDER BY created_at DESC').all();
+        // 임시저장 글은 관리자에게만
+        const admin = await isAdminRequest(c);
+        const rows = (result.results || []).filter((row: Record<string, unknown>) => admin || isPublishedRow(row));
         if (c.req.query('summary')) {
-            return c.json((result.results || []).map((row: Record<string, unknown>) => {
+            return c.json(rows.map((row: Record<string, unknown>) => {
                 const rest = { ...row };
                 delete rest.content;
                 return rest;
             }));
         }
-        return c.json(result.results);
+        return c.json(rows);
     } catch (e: any) {
         return c.json({ error: e.message }, 500);
     }
@@ -53,6 +67,8 @@ app.get('/:id', async (c) => {
     try {
         const result = await db.prepare('SELECT * FROM magazines WHERE id=?').bind(id).first();
         if (!result) return c.json({ error: 'Not found' }, 404);
+        // 임시저장 글은 관리자만 볼 수 있다.
+        if (!isPublishedRow(result) && !(await isAdminRequest(c))) return c.json({ error: 'Not found' }, 404);
         return c.json(result);
     } catch (e: any) {
         return c.json({ error: e.message }, 500);
@@ -84,7 +100,7 @@ app.post('/', requireAdmin, async (c) => {
             data.category || '',
             data.author || '',
             data.author_image ?? data.authorImage ?? null,
-            data.is_published ?? 1,
+            publishedFlag(data),
             data.location_name ?? data.locationName ?? null,
             data.location_address ?? data.locationAddress ?? null,
             data.location_phone ?? data.locationPhone ?? null,
@@ -124,7 +140,7 @@ app.put('/:id', requireAdmin, async (c) => {
             data.category || '',
             data.author || '',
             data.author_image ?? data.authorImage ?? null,
-            data.is_published ?? 1,
+            publishedFlag(data),
             data.location_name ?? data.locationName ?? null,
             data.location_address ?? data.locationAddress ?? null,
             data.location_phone ?? data.locationPhone ?? null,
