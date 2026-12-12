@@ -1,6 +1,7 @@
 import { SEO_CONSTANTS } from '../src/constants/seo';
 import { BLOG_ID_PREFIX, seedBlogPostsOnce } from './lib/blogSeed';
 import { SITE_ARTICLE_IDS, seedSiteArticlesOnce } from './lib/articleSeed';
+import { seedMagazineSeoOnce } from './lib/magazineSeoSeed';
 import { isAppRoute, oldSiteRedirect } from './lib/siteRoutes';
 import { findMagazine } from './lib/magazineLookup';
 import { faqPageLd, magazinePath, parseSeoMeta, seoDescriptionOf, seoTitleOf } from '../src/lib/magazineSeo';
@@ -342,6 +343,7 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
                     // Translated blog posts are seeded on first read — make sure they exist before the lookup.
                     if (guideId.startsWith(BLOG_ID_PREFIX)) await seedBlogPostsOnce(context.env.DB);
                     if (SITE_ARTICLE_IDS.has(guideId)) await seedSiteArticlesOnce(context.env.DB);
+                    try { await seedMagazineSeoOnce(context.env.DB); } catch (e) { console.error('[magazines seo seed] failed', e); }
                     // ID 또는 영문 주소(slug)로 찾음 — slug 칸이 없으면(마이그레이션 전) ID 로만
                     const guide = await findMagazine(context.env.DB, guideId);
                     // 임시저장 글은 없는 글처럼 404 + noindex

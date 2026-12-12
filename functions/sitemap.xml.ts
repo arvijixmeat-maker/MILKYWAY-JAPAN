@@ -4,6 +4,7 @@ import { eq } from 'drizzle-orm';
 import { SEO_CONSTANTS } from '../src/constants/seo';
 import { seedBlogPostsOnce } from './lib/blogSeed';
 import { seedSiteArticlesOnce } from './lib/articleSeed';
+import { seedMagazineSeoOnce } from './lib/magazineSeoSeed';
 import { magazinePath } from '../src/lib/magazineSeo';
 
 // Define the Cloudflare Env interface
@@ -139,6 +140,7 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
         // Translated blog posts are seeded on first read; make sure they exist before listing.
         try { await seedBlogPostsOnce(context.env.DB); } catch (e) { console.error('Blog seed skipped for sitemap:', e); }
         try { await seedSiteArticlesOnce(context.env.DB); } catch (e) { console.error('Article seed skipped for sitemap:', e); }
+        try { await seedMagazineSeoOnce(context.env.DB); } catch (e) { console.error('Magazine SEO seed skipped for sitemap:', e); }
         // 게시된 글만 — 환경에 따라 is_published 또는 is_active 칸이 있음(CLAUDE.md 6.2).
         // 예전에는 두 칸을 한 번에 물어 늘 실패하고 「전체」로 넘어가 임시저장 글까지 들어갔다.
         let magazinesResult: { results?: any[] } | undefined;
