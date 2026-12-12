@@ -7,6 +7,7 @@ import { Layers } from 'lucide-react';
 import { groupDuplicates } from '../components/admin/quoteFollowUp';
 import { MergeModal, type MergeItem } from '../components/admin/QuoteFollowUpParts';
 import { fmtAdminDateTime } from '../components/admin/ui/date';
+import { MailThreadPanel } from '../components/admin/MailThreadPanel';
 
 type StatusFilter = InquiryStatus | 'all';
 
@@ -124,6 +125,10 @@ const InquiryDrawer: React.FC<DrawerProps> = ({ inquiry, busy, onClose, onStatus
                         <div className="card card-pad" style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', fontSize: 14, lineHeight: 1.75, color: 'var(--text-body)' }}>
                             {inquiry.message}
                         </div>
+                    </div>
+
+                    <div className="field">
+                        <MailThreadPanel kind="inquiry" ownerId={inquiry.id} customerEmail={inquiry.email} />
                     </div>
 
                     <div className="field">

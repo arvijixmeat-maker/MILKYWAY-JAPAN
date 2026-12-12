@@ -112,6 +112,11 @@ sitemap.xml.ts의 try/catch가 에러를 조용히 삼켜서 카테고리 URL이
 - 글 화면 첫 HTML: 제목 「<검색 제목> | Milkyway Japan」, og:type article + article:published_time/modified_time, BlogPosting · BreadcrumbList · (FAQ 가 있으면) FAQPage JSON-LD, `.pre-render-seo` 에 본문 문단(`guideBody`). hreflang 은 모든 화면에서 그 화면 자신의 canonical 로 바꿔 씀(index.html 은 홈 주소로 고정돼 있었음).
 - 견적 링크: 예전 글 끝 링크가 없는 주소 `/quote` 였음 → `[[path]].ts` 에서 `/custom-estimate` 로 301(쿼리 유지), 저장 때(API)와 화면에서(`ArticleBody`) href 도 고침. 관리자 검색 설정 칸이 화면 없는 내부 링크를 경고(appRoutes.json 기준).
 
+### 6.2.3 고객 답장 메일 어드민 연동 (2026-12-12, Resend 자동 수신)
+- 표 `mail_messages`(관리자 전용, `functions/lib/mailInbox.ts`). 받은 답장 = 웹훅 `POST /api/webhooks/resend-inbound`(Svix 서명 확인 → 본문은 `GET /emails/receiving/{id}` 로 가져옴 → MN 번호 · 보낸 주소로 예약 → 견적 → 문의 자동 연결). 보낸 답장 = `POST /api/mail-messages/send`(그 기록의 고객 이메일로만).
+- 환경 변수: `MAIL_INBOUND_ADDRESS`(예: reply@reply.mongolryokou.com — 고객 메일 reply_to), `RESEND_WEBHOOK_SECRET`(whsec_…). 둘 다 비면 예전처럼 동작(reply_to 없음, 웹훅 503).
+- 화면: `/admin/mail`(메일함 · 연결 안 된 답장 수동 연결), 예약 상세 · 맞춤견적 상세 · 문의 서랍의 「고객 메일」 칸(`MailThreadPanel`). 테스트로 실제 고객에게 보내지 말 것.
+
 ### 6.3 API 응답이 snake_case + camelCase 혼재
 
 `/api/products`가 같은 데이터를 두 표기로 다 내려줌 (예: `mainImages`와 `main_images` 둘 다 존재). 프론트는 camelCase 위주로 쓰고, 함수 안에서 D1 직접 쿼리할 때만 snake_case가 나옴. 혼동 주의.

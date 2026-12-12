@@ -285,6 +285,25 @@ export const api = {
             body: JSON.stringify(sheet),
         }),
     },
+    /** 고객 메일 — 받은 답장 · 보낸 답장 (관리자) — functions/lib/mailInbox.ts */
+    mailMessages: {
+        status: async () => request(`${API_BASE}/mail-messages/status`),
+        list: async (filter: 'all' | 'unlinked' | 'unread' = 'all') => request(`${API_BASE}/mail-messages?filter=${filter}`),
+        forRecord: async (kind: 'inquiry' | 'quote' | 'reservation', id: string) =>
+            request(`${API_BASE}/mail-messages?kind=${kind}&id=${encodeURIComponent(id)}`),
+        candidates: async (id: string) => request(`${API_BASE}/mail-messages/${id}/candidates`),
+        update: async (id: string, patch: Record<string, unknown>) => request(`${API_BASE}/mail-messages/${id}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(patch),
+        }),
+        send: async (data: { kind: 'inquiry' | 'quote' | 'reservation'; id: string; to: string; subject: string; body: string }) =>
+            request(`${API_BASE}/mail-messages/send`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data),
+            }),
+    },
     /** 예약별 현장 배정 · 잔금 수금 기록 (관리자) — functions/lib/tourOps.ts */
     tourOps: {
         list: async () => request(`${API_BASE}/tour-ops`),
