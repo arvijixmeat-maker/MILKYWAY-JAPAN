@@ -1,9 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Bell, ChevronRight, CircleCheck, Inbox, ReceiptText, Ticket, type LucideIcon } from 'lucide-react';
+import { Banknote, Bell, ChevronRight, CircleCheck, Inbox, ReceiptText, Ticket, type LucideIcon } from 'lucide-react';
 import type { AdminPending } from './adminNav';
 
 /**
- * 알림 종 — 관리자가 먼저 처리해야 하는 건수(새 견적 · 예약 요청 · 새 문의)를 모아 보여 준다.
+ * 알림 종 — 관리자가 먼저 처리해야 하는 건수(새 견적 · 예약 요청 · 새 문의 · 가이드가 받은 잔금)를 모아 보여 준다.
  * 따로 저장하는 알림은 없고, 목록에서 센 숫자 그대로다.
  */
 export const AdminAlerts: React.FC<{ pending: AdminPending | null; className?: string }> = ({ pending, className = '' }) => {
@@ -23,6 +23,7 @@ export const AdminAlerts: React.FC<{ pending: AdminPending | null; className?: s
         { icon: ReceiptText, title: '새 견적 요청', count: pending?.newQuotes ?? 0, href: '/admin/quotes' },
         { icon: Ticket, title: '예약 요청', count: pending?.requested ?? 0, href: '/admin/reservations' },
         { icon: Inbox, title: '새 문의', count: pending?.newInquiries ?? 0, href: '/admin/inquiries' },
+        { icon: Banknote, title: '가이드가 받은 잔금 · 확인 전', count: pending?.guideBalances ?? 0, href: '/admin/payments?view=guide' },
     ];
     const rows = all.filter((r) => r.count > 0);
     const total = rows.reduce((sum, r) => sum + r.count, 0);

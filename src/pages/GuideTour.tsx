@@ -10,17 +10,23 @@ import { BoxButton, BoxButtonLink, Callout, Spinner, Tabs, TextField, SEED } fro
 
 interface Flight { date: string; time: string; flight: string }
 interface Stay {
-    name: string; type: string; address: string; phone: string;
+    /** 실제 숙소 이름(대개 영어) · 다른 이름 · 객실/등급 설명(일본어) */
+    name: string; altName?: string; roomType?: string; type: string; address: string; phone: string;
     checkIn: string; checkOut: string; mapUrl: string; roomCount: number | null; occupancy: string;
 }
 interface Day {
     day: number; date: string; title: string; region: string; summary: string;
+    move?: string; note?: string;
     activities: { time: string; title: string; description: string }[];
     meals: Record<string, unknown>;
     stay: Stay | null;
 }
 interface GuideData {
     expiresAt: string | null;
+    /** 관리자 미리보기(열람 기록 안 남김) */
+    preview?: boolean;
+    /** 예약 기준 계산기 저장 키(링크를 다시 만들어도 같음) */
+    calcKey?: string;
     tour: {
         reservationNumber: string; productName: string; leadName: string; travelers: number;
         startDate: string; endDate: string; arrival: Flight | null; departure: Flight | null;
@@ -69,7 +75,9 @@ const muted: React.CSSProperties = { fontSize: 13, color: SEED.color.gray600, li
 
 /* ── 精算(현장 숙박 · 경비 계산기) ── */
 interface CalcRow { id: string; label: string; unit: string; qty: string }
-const calcKey = (token: string) => `mw-guide-calc:${token.slice(0, 12)}`;
+/** 예전(링크 기준) 저장 키 — 재발급하면 바뀌어서 입력이 사라졌다. 새 키가 비어 있으면 여기서 한 번 옮겨 온다. */
+const legacyCalcKey = (token: string) => `mw-guide-calc:${token.slice(0, 12)}`;
+const calcStoreKey = (token: string, key?: string) => (key ? `mw-guide-calc:r:${key}` : legacyCalcKey(token));
 const parseNum = (s: string) => {
     const n = Number(String(s || '').replace(/[,\s₮¥]/g, ''));
     return Number.isFinite(n) ? n : 0;
@@ -79,17 +87,20 @@ const defaultRows = (days: Day[]): CalcRow[] => days
     .filter((d) => d.stay && d.stay.name)
     .map((d) => ({ id: `stay-${d.day}`, label: `${d.day}日目 宿泊 ${d.stay!.name}`, unit: '', qty: String(d.stay!.roomCount || 1) }));
 
-const Calculator: React.FC<{ token: string; days: Day[] }> = ({ token, days }) => {
+const Calculator: React.FC<{ token: string; storeKey?: string; days: Day[] }> = ({ token, storeKey, days }) => {
+    const key = calcStoreKey(token, storeKey);
     const [rows, setRows] = useState<CalcRow[]>(() => {
-        try {
-            const saved = JSON.parse(localStorage.getItem(calcKey(token)) || 'null');
-            if (Array.isArray(saved)) return saved;
-        } catch { /* 새로 */ }
+        for (const k of [key, legacyCalcKey(token)]) {
+            try {
+                const saved = JSON.parse(localStorage.getItem(k) || 'null');
+                if (Array.isArray(saved)) return saved;
+            } catch { /* 다음 */ }
+        }
         return defaultRows(days);
     });
     useEffect(() => {
-        try { localStorage.setItem(calcKey(token), JSON.stringify(rows)); } catch { /* 저장 공간 없음 */ }
-    }, [rows, token]);
+        try { localStorage.setItem(key, JSON.stringify(rows)); } catch { /* 저장 공간 없음 */ }
+    }, [rows, key]);
 
     const patch = (id: string, p: Partial<CalcRow>) => setRows((rs) => rs.map((r) => (r.id === id ? { ...r, ...p } : r)));
     const add = (labelText: string) => setRows((rs) => [...rs, { id: `x-${Date.now()}`, label: labelText, unit: '', qty: '1' }]);
@@ -129,6 +140,7 @@ const Calculator: React.FC<{ token: string; days: Day[] }> = ({ token, days }) =
 
 /* ── 残金 ── */
 const BalancePanel: React.FC<{ token: string; data: GuideData; onChange: (b: BalanceInfo) => void }> = ({ token, data, onChange }) => {
+    const preview = !!data.preview;
     const b = data.balance;
     const [by, setBy] = useState(data.tour.guideName || '');
     const [saving, setSaving] = useState(false);
@@ -164,7 +176,9 @@ const BalancePanel: React.FC<{ token: string; data: GuideData; onChange: (b: Bal
                     {b.collectedAt} ・ {b.collectedBy}{b.collectedRole && b.collectedRole !== 'guide' ? '(事務所で記録)' : ''}
                 </Callout>
             ) : null}
-            {!b.canSave ? (
+            {preview ? (
+                <Callout variant="info">관리자 미리보기에서는 잔금을 기록하지 않습니다. 수금 체크보드에서 기록하세요.</Callout>
+            ) : !b.canSave ? (
                 <Callout variant="warning">現在ここでは記録できません。受け取ったら事務所に連絡してください。</Callout>
             ) : b.collected ? (
                 b.collectedRole === 'guide' || !b.collectedRole
@@ -191,7 +205,8 @@ export const GuideTour: React.FC = () => {
         document.title = 'ガイド用ツアー情報';
         (async () => {
             try {
-                const res = await fetch(`/api/guide-view/${encodeURIComponent(token)}`, { cache: 'no-store' });
+                const preview = new URLSearchParams(window.location.search).get('preview') === '1';
+                const res = await fetch(`/api/guide-view/${encodeURIComponent(token)}${preview ? '?preview=1' : ''}`, { cache: 'no-store' });
                 const json = await res.json().catch(() => ({}));
                 if (!res.ok) throw new Error(json.error || 'このリンクは無効か、期限が切れています。');
                 setData(json);
@@ -232,8 +247,14 @@ export const GuideTour: React.FC = () => {
                     <div style={muted}>
                         {t.startDate} 〜 {t.endDate}<br />
                         代表者 {t.leadName} 様 ・ {t.travelers}名
+                        {t.guideName && <><br />担当ガイド {t.guideName}</>}
                     </div>
                 </header>
+                {data.preview && (
+                    <div style={{ background: SEED.color.gray100, padding: '8px 16px', fontSize: 13, color: SEED.color.gray700 }}>
+                        관리자 미리보기 — 열람 기록에 남지 않습니다.
+                    </div>
+                )}
                 <div style={{ background: SEED.color.paperDefault, position: 'sticky', top: 0, zIndex: 2, borderBottom: `1px solid ${SEED.color.gray200}` }}>
                     <Tabs<Tab>
                         layout="fill"
@@ -268,18 +289,30 @@ export const GuideTour: React.FC = () => {
                                     <strong style={{ color: SEED.color.mint700 }}>{d.day}日目</strong>
                                     <span style={muted}>{dayDate(t.startDate, d.day, d.date)}</span>
                                 </div>
-                                {d.title && <div style={{ fontWeight: 700, margin: '4px 0 8px' }}>{d.title}</div>}
+                                {d.title && <div style={{ fontWeight: 700, margin: '4px 0 4px' }}>{d.title}</div>}
+                                {(d.region || d.move) && (
+                                    <div style={{ ...muted, marginBottom: 6 }}>
+                                        {[d.region && `エリア ${d.region}`, d.move && `移動 ${d.move}`].filter(Boolean).join(' ・ ')}
+                                    </div>
+                                )}
+                                {d.summary && <div style={{ fontSize: 14, lineHeight: 1.7, marginBottom: 8, whiteSpace: 'pre-wrap' }}>{d.summary}</div>}
                                 {d.activities.length > 0 && (
-                                    <ul style={{ margin: 0, paddingLeft: 18, display: 'grid', gap: 4 }}>
+                                    <ul style={{ margin: 0, paddingLeft: 18, display: 'grid', gap: 6 }}>
                                         {d.activities.map((a, i) => (
                                             <li key={i} style={{ fontSize: 14, lineHeight: 1.6 }}>
                                                 {a.time && <span style={{ color: SEED.color.gray600 }}>{a.time} </span>}{a.title}
+                                                {a.description && <div style={{ ...muted, whiteSpace: 'pre-wrap' }}>{a.description}</div>}
                                             </li>
                                         ))}
                                     </ul>
                                 )}
+                                {d.note && (
+                                    <div style={{ marginTop: 8, padding: '8px 10px', background: SEED.color.gray50, borderRadius: 6, fontSize: 13, lineHeight: 1.6, whiteSpace: 'pre-wrap' }}>
+                                        <strong>ポイント</strong> {d.note}
+                                    </div>
+                                )}
                                 {mealsLine(d.meals) && <div style={{ ...muted, marginTop: 8 }}>食事 {mealsLine(d.meals)}</div>}
-                                {d.stay?.name && <div style={{ ...muted, marginTop: 4 }}>宿泊 {d.stay.name}</div>}
+                                {d.stay?.name && <div style={{ ...muted, marginTop: 4 }}>宿泊 {d.stay.name}{d.stay.roomType ? ` (${d.stay.roomType})` : ''}</div>}
                             </section>
                         ))}
                     </>}
@@ -290,6 +323,8 @@ export const GuideTour: React.FC = () => {
                             <section key={i} style={{ ...card, display: 'grid', gap: 6 }}>
                                 <div style={label}>{days.length > 1 ? `${days[0]}〜${days[days.length - 1]}日目` : `${days[0]}日目`}{stay.roomCount ? ` ・ ${stay.roomCount}室` : ''}</div>
                                 <div style={{ fontWeight: 700, fontSize: 16 }}>{stay.name}</div>
+                                {stay.altName && <div style={muted}>{stay.altName}</div>}
+                                {stay.roomType && <div style={muted}>部屋 {stay.roomType}</div>}
                                 {stay.address && <div style={muted}>{stay.address}</div>}
                                 {(stay.checkIn || stay.checkOut) && <div style={muted}>チェックイン {stay.checkIn || '—'} ・ チェックアウト {stay.checkOut || '—'}</div>}
                                 <div style={{ display: 'flex', gap: 8, marginTop: 4 }}>
@@ -300,7 +335,7 @@ export const GuideTour: React.FC = () => {
                         ))}
                     </>}
 
-                    {tab === 'calc' && <Calculator token={token} days={data.days} />}
+                    {tab === 'calc' && <Calculator token={token} storeKey={data.calcKey} days={data.days} />}
                     {tab === 'zankin' && <BalancePanel token={token} data={data} onChange={(balance) => setData({ ...data, balance })} />}
 
                     {data.expiresAt && <div style={{ ...muted, textAlign: 'center', marginTop: 8 }}>このページはツアー終了後に自動で見られなくなります。</div>}

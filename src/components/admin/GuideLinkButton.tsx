@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Copy, Link2, FileText, RefreshCw, Smartphone, Unlink } from 'lucide-react';
+import { Copy, ExternalLink, Link2, FileText, RefreshCw, Smartphone, Unlink } from 'lucide-react';
 import { Badge, Button, Modal, Notice } from './ui';
 import { api } from '../../lib/api';
 import { fmtAdminDateTime, fmtAdminShortDateTime } from './ui/date';
@@ -143,6 +143,11 @@ export const GuideLinkButton: React.FC<{
                             {link.active && (
                                 <Button icon={<FileText size={14} />} onClick={() => copy('notice')}>
                                     {copied === 'notice' ? '안내문 복사됨' : '가이드 안내문 복사(일본어 · 링크 포함)'}
+                                </Button>
+                            )}
+                            {link.active && (
+                                <Button icon={<ExternalLink size={14} />} onClick={() => window.open(`${url}?preview=1`, '_blank', 'noopener')}>
+                                    가이드 화면 미리보기(열람 기록 안 남음)
                                 </Button>
                             )}
                             <div style={{ fontSize: 13, color: 'var(--mw-muted)', lineHeight: 1.7 }}>
