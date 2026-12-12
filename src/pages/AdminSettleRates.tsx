@@ -4,12 +4,13 @@ import { AdminLayout } from '../components/admin/AdminLayout';
 import { Button, Card, ChipFilter, Notice, Tabs } from '../components/admin/ui';
 import { fmtAdminDateTime } from '../components/admin/ui/date';
 import { api } from '../lib/api';
+import { useSettleLang, type SettleLang } from '../components/admin/settleLang';
 
 /**
  * 정산 단가표 (2026-12-12 오너 요청) — `/admin/settle-rates`. 서버 규칙 functions/lib/settleRates.ts.
  * 비용 담당 관리자가 공통 항목 · 식사 · 입장료 · 체험 · 연료 · 숙박 · 인건비 단가(₮)를 적어 두면,
  * 가이드를 배정할 때 예약의 일정 · 숙소 · 인원 · 일수로 경비 정산서 초안이 저절로 만들어진다.
- * 화면 글자는 한국어 기본, 몽골어 전환(브라우저 localStorage `mw-admin-rates-lang`).
+ * 화면 글자는 몽골어 기본(2026-12-12 오너 요청), 한국어 전환(브라우저 localStorage `mw-admin-rates-lang`).
  */
 
 type Cat = 'meal' | 'entry' | 'activity' | 'fuel' | 'stay' | 'staff' | 'other';
@@ -20,7 +21,7 @@ interface RateItem {
     basis?: Basis; minDays?: number; split?: boolean; staff?: boolean; role?: 'guide' | 'driver'; hotelId?: string; liters?: number; active: boolean;
 }
 interface Rates { items: RateItem[]; fuelPerLiter: number; updatedAt: string; updatedBy: string; history: { at: string; by: string; summary: string }[] }
-type Lang = 'ko' | 'mn';
+type Lang = SettleLang;
 
 /** 공통 항목을 맨 앞에 — 한 번 넣어 두면 모든 투어에 저절로 들어가는 것 */
 const CATS: Cat[] = ['other', 'meal', 'entry', 'activity', 'fuel', 'stay', 'staff'];
@@ -39,7 +40,7 @@ const T = {
             staff: '가이드 · 기사 하루 일당 × 일수.',
             other: '한 번만 넣어 두면 모든 투어 정산서에 저절로 들어갑니다. 계산 방식만 고르면 인원 · 일수는 투어마다 알아서 맞춰요. 「찾을 말」을 적으면 일정에 그 말이 있는 날 · 투어에만, 「최소 일수」를 적으면 그보다 긴 투어에만 들어갑니다.',
         } as Record<Cat, string>,
-        name: '이름(관리자용)', label: '가이드에게 보이는 이름', labelHint: '일본어 · 몽골어 (한글 불가)', price: '단가 ₮', keywords: '찾을 말(쉼표로)',
+        name: '이름(관리자용)', label: '가이드에게 보이는 이름', labelHint: '몽골어로 적어 주세요 (한글 불가)', price: '단가 ₮', keywords: '찾을 말(쉼표로)',
         staff: '가이드 · 기사 포함', liters: '하루 리터', role: '역할', guide: '가이드', driver: '기사', basis: '계산',
         basisOpt: { once: '투어당 한 번', person: '1인당', day: '하루마다', personDay: '1인 × 하루', night: '1박마다' } as Record<Basis, string>,
         cond: '찾을 말(비우면 모든 투어)', minDays: '최소 일수', split: '날짜별로', example: '예시', exampleOf: (p: number, d: number) => `계산 예시: ${p}명 · ${d}일 투어`, people: '명', days: '일',
@@ -63,7 +64,7 @@ const T = {
             staff: 'Хөтөч · жолоочийн өдрийн цалин × өдөр.',
             other: 'Нэг удаа оруулахад бүх аялалын тооцоонд автоматаар орно. Тооцох аргаа сонговол хүн · өдрийг аялал бүрт тааруулна. 「Түлхүүр үг」 бичвэл хөтөлбөрт тэр үг орсон өдөр · аялалд л, 「Хамгийн бага өдөр」 бичвэл түүнээс урт аялалд л орно.',
         } as Record<Cat, string>,
-        name: 'Нэр (ажилтанд)', label: 'Хөтөчид харагдах нэр', labelHint: 'Япон · монголоор (солонгос үсэг болохгүй)', price: 'Үнэ ₮', keywords: 'Түлхүүр үг (таслалаар)',
+        name: 'Нэр (ажилтанд)', label: 'Хөтөчид харагдах нэр', labelHint: 'Монголоор бичнэ үү (солонгос үсэг болохгүй)', price: 'Үнэ ₮', keywords: 'Түлхүүр үг (таслалаар)',
         staff: 'Хөтөч · жолооч орно', liters: 'Өдрийн литр', role: 'Үүрэг', guide: 'Хөтөч', driver: 'Жолооч', basis: 'Тооцоо',
         basisOpt: { once: 'Аялалд нэг удаа', person: '1 хүнд', day: 'Өдөр бүр', personDay: '1 хүн × өдөр', night: 'Шөнө бүр' } as Record<Basis, string>,
         cond: 'Түлхүүр үг (хоосон бол бүх аялал)', minDays: 'Хамгийн бага өдөр', split: 'Өдрөөр', example: 'Жишээ', exampleOf: (p: number, d: number) => `Тооцооны жишээ: ${p} хүн · ${d} өдөр`, people: 'хүн', days: 'өдөр',
@@ -87,28 +88,28 @@ const blank = (cat: Cat): RateItem => ({
 
 /** 처음 쓸 때 넣는 자주 쓰는 항목(단가는 비워 둠) — 키워드는 일정 글(일본어)과 몽골어 */
 const SEED_ITEMS = (): RateItem[] => [
-    { ...blank('meal'), name: '점심(식당)', label: '昼食' },
-    { ...blank('meal'), name: '샌드위치 점심', label: 'サンドイッチ', keywords: ['サンドイッチ', 'сэндвич'] },
-    { ...blank('entry'), name: '칭기즈칸 기마상 입장료', label: 'チンギスハーン騎馬像 入場料', keywords: ['騎馬像'] },
-    { ...blank('entry'), name: '거북바위 · 테를지 국립공원', label: 'テレルジ国立公園 入場料', keywords: ['テレルジ'] },
-    { ...blank('activity'), name: '승마', label: '乗馬', keywords: ['乗馬', 'морь'] },
-    { ...blank('activity'), name: '낙타 타기', label: 'ラクダ乗り', keywords: ['ラクダ', 'тэмээ'] },
-    { ...blank('activity'), name: '유목민 가정 방문', label: '遊牧民宅訪問', keywords: ['遊牧民', 'малчин'] },
-    { ...blank('activity'), name: '개썰매', label: '犬ぞり', keywords: ['犬ぞり', 'нохой чарга'] },
-    { ...blank('fuel'), name: '기본(하루)', label: '燃料', liters: 40 },
-    { ...blank('fuel'), name: '고비 코스(하루)', label: '燃料（ゴビ）', keywords: ['ゴビ'], liters: 70 },
-    { ...blank('staff'), name: '가이드 일당', label: 'ガイド日当', role: 'guide' },
-    { ...blank('staff'), name: '기사 일당', label: 'ドライバー日当', role: 'driver' },
+    { ...blank('meal'), name: 'Өдрийн хоол (ресторан)', label: 'Өдрийн хоол' },
+    { ...blank('meal'), name: 'Сэндвич өдрийн хоол', label: 'Сэндвич', keywords: ['サンドイッチ', 'сэндвич'] },
+    { ...blank('entry'), name: 'Чингисийн морьт хөшөө', label: 'Чингис хааны морьт хөшөө - тасалбар', keywords: ['騎馬像'] },
+    { ...blank('entry'), name: 'Мэлхий хад, Тэрэлж', label: 'Тэрэлжийн байгалийн цогцолбор - тасалбар', keywords: ['テレルジ'] },
+    { ...blank('activity'), name: 'Морь', label: 'Морь унах', keywords: ['乗馬', 'морь'] },
+    { ...blank('activity'), name: 'Тэмээ', label: 'Тэмээ унах', keywords: ['ラクダ', 'тэмээ'] },
+    { ...blank('activity'), name: 'Малчин айл', label: 'Малчин айлд зочлох', keywords: ['遊牧民', 'малчин'] },
+    { ...blank('activity'), name: 'Нохой чарга', label: 'Нохой чарга', keywords: ['犬ぞり', 'нохой чарга'] },
+    { ...blank('fuel'), name: 'Үндсэн (өдөрт)', label: 'Шатахуун', liters: 40 },
+    { ...blank('fuel'), name: 'Говийн маршрут (өдөрт)', label: 'Шатахуун (Говь)', keywords: ['ゴビ'], liters: 70 },
+    { ...blank('staff'), name: 'Хөтөчийн цалин', label: 'Хөтөчийн өдрийн цалин', role: 'guide' },
+    { ...blank('staff'), name: 'Жолоочийн цалин', label: 'Жолоочийн өдрийн цалин', role: 'driver' },
     ...COMMON_SEED(),
 ];
 
 /** 공통 항목 기본 — 단가는 비워 둠 */
 const COMMON_SEED = (): RateItem[] => [
-    { ...blank('other'), name: '물', label: '水', basis: 'personDay', staff: true },
-    { ...blank('other'), name: '커피 · 간식', label: 'コーヒー・おやつ', basis: 'once' },
-    { ...blank('other'), name: '물티슈 · 휴지', label: 'ウェットティッシュ・ティッシュ', basis: 'once' },
-    { ...blank('other'), name: '공항 픽업 · 샌딩 주차비', label: '空港駐車料金', basis: 'once' },
-    { ...blank('other'), name: '도로 통행료', label: '道路通行料', basis: 'day' },
+    { ...blank('other'), name: 'Ус', label: 'Ус', basis: 'personDay', staff: true },
+    { ...blank('other'), name: 'Кофе, амттан', label: 'Кофе, амттан', basis: 'once' },
+    { ...blank('other'), name: 'Салфетка, цаас', label: 'Нойтон салфетка, цаас', basis: 'once' },
+    { ...blank('other'), name: 'Нисэх буудлын зогсоол', label: 'Нисэх буудлын зогсоолын төлбөр', basis: 'once' },
+    { ...blank('other'), name: 'Замын хураамж', label: 'Замын хураамж', basis: 'day' },
 ];
 
 /** 공통 항목 한 줄이 「인원 · 일수」 투어에서 몇 개로 계산되는지(서버 draftFromItinerary 와 같은 규칙, 찾을 말은 모든 날 맞는 것으로 봄) */
@@ -132,7 +133,7 @@ const field: React.CSSProperties = {
 };
 
 const AdminSettleRates: React.FC = () => {
-    const [lang, setLang] = useState<Lang>(() => { try { return localStorage.getItem('mw-admin-rates-lang') === 'mn' ? 'mn' : 'ko'; } catch { return 'ko'; } });
+    const { lang, setLang } = useSettleLang();
     const t = T[lang];
     const [rates, setRates] = useState<Rates | null>(null);
     const [items, setItems] = useState<RateItem[]>([]);
@@ -156,7 +157,6 @@ const AdminSettleRates: React.FC = () => {
         } catch (e) { setError(errText(e)); }
     }, []);
     useEffect(() => { void load(); }, [load]);
-    useEffect(() => { try { localStorage.setItem('mw-admin-rates-lang', lang); } catch { /* 무방 */ } }, [lang]);
 
     const dirty = useMemo(() => !!rates && (JSON.stringify(items) !== JSON.stringify(rates.items) || fuelPerLiter !== rates.fuelPerLiter), [rates, items, fuelPerLiter]);
     const list = items.filter((i) => i.cat === cat);
@@ -185,7 +185,7 @@ const AdminSettleRates: React.FC = () => {
             actions={<Button variant="primary" icon={<Save size={15} strokeWidth={1.5} />} onClick={save} disabled={busy || !dirty || !!badLabel}>{busy ? t.saving : t.save}</Button>}>
             <div className="stack" style={{ gap: 14 }}>
                 <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
-                    <ChipFilter<Lang> label="언어 · Хэл" value={lang} onChange={setLang} options={[{ value: 'ko', label: '한국어' }, { value: 'mn', label: 'Монгол' }]} />
+                    <ChipFilter<Lang> label="언어 · Хэл" value={lang} onChange={setLang} options={[{ value: 'mn', label: 'Монгол' }, { value: 'ko', label: '한국어' }]} />
                     <span style={{ flex: 1 }} />
                     {rates?.updatedAt && (
                         <span style={{ fontSize: 12, color: 'var(--mw-muted)' }}>{t.last}: {fmtAdminDateTime(rates.updatedAt)}{rates.updatedBy ? ` · ${rates.updatedBy}` : ''}</span>

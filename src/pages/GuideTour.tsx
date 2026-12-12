@@ -377,7 +377,7 @@ const WelcomeView: React.FC<{ data: GuideData; onStart: () => void }> = ({ data,
         [SI.bed, '宿泊先', 'ホテル・キャンプの連絡先と地図'],
         [SI.info, 'ご要望と事務所のメモ', 'お客様のご要望、現地での注意点'],
         [YEN_PATH, '残金', '残金の受け取りと領収書のサイン'],
-        [CALC_PATH, '精算', '経費の記入と精算書の提出'],
+        [CALC_PATH, 'Тооцоо', '経費の記入と精算書の提出（モンゴル語）'],
     ];
     return (
         <div style={{ maxWidth: 480, margin: '0 auto', minHeight: '100vh', display: 'flex', flexDirection: 'column', padding: '40px 20px calc(24px + env(safe-area-inset-bottom))' }}>
@@ -683,16 +683,16 @@ const CalcView: React.FC<{ token: string; data: GuideData }> = ({ token, data })
     <div style={{ display: 'grid', gap: 12 }}>
         {data.settlement ? (
             <>
-                <PageTitle title="精算" sub="使ったお金を日ごとに確認して、最後に事務所へ提出します" />
+                <PageTitle title="Тооцоо" sub="Зарцуулсан мөнгөө өдөр бүрээр шалгаад, эцэст нь оффист илгээнэ" />
                 <SettlementView token={token} initial={data.settlement} local={!!(data.sample || data.preview)}
                     days={data.days.map((d) => ({ day: d.day, date: md(dayDateOf(data.tour.startDate, d)), title: d.title || '' }))}
                     today={(() => { const p = tourPhase(data); return p.kind === 'during' ? p.focus?.day ?? null : null; })()} />
             </>
         ) : (
             <>
-                <PageTitle title="精算" sub="宿泊費と経費をまとめて計算します" />
+                <PageTitle title="Тооцоо" sub="宿泊費と経費をまとめて計算します" />
                 {data.settlementPending && (
-                    <Callout variant="info">事務所が経費精算書を準備しています。準備ができると、ここに予定の費用と受け取る現金が表示されます。</Callout>
+                    <Callout variant="info">Оффис зардлын тооцоог бэлтгэж байна. Бэлэн болмогц төлөвлөсөн зардал болон авах бэлэн мөнгө энд харагдана.</Callout>
                 )}
                 <Calculator token={token} storeKey={data.calcKey} days={data.days} />
             </>
@@ -833,7 +833,7 @@ export const GuideTour: React.FC = () => {
         { value: 'days', label: '日程', icon: LIST_PATH },
         { value: 'stays', label: '宿泊', icon: SI.bed },
         { value: 'cash', label: '残金', icon: YEN_PATH },
-        { value: 'calc', label: '精算', icon: CALC_PATH },
+        { value: 'calc', label: 'Тооцоо', icon: CALC_PATH },
     ];
 
     if (welcome) {
