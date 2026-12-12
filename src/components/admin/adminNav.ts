@@ -75,7 +75,7 @@ export interface AdminPending {
     guideBalances?: number;
     /** 가이드 등록 화면(/guide-register)으로 들어와 승인을 기다리는 가이드 */
     pendingGuides?: number;
-    /** 초대 링크로 등록해 바로 활성이 된 가이드 중, 관리자가 「가이드 관리」를 마지막으로 연 뒤에 들어온 사람 */
+    /** 등록 화면으로 들어와 자동 승인(활성)된 가이드 중, 관리자가 「가이드 관리」를 마지막으로 연 뒤에 들어온 사람 */
     newGuides?: number;
 }
 

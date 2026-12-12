@@ -34,6 +34,15 @@ const CHECK = 'M5 12.5l4.5 4.5L19 7.5';
 type InviteState = 'none' | 'checking' | 'valid' | 'used' | 'expired' | 'unknown';
 type Errors = Partial<Record<'photo' | 'name' | 'phone' | 'bio' | 'languages', string>>;
 
+/** 제출할 때 빠진 필수 항목을 팝업에 보여 줄 이름(화면 순서) */
+const REQUIRED_LABELS: { key: keyof Errors; label: string }[] = [
+    { key: 'photo', label: 'プロフィール写真' },
+    { key: 'name', label: 'お名前' },
+    { key: 'phone', label: '電話番号' },
+    { key: 'bio', label: '自己紹介' },
+    { key: 'languages', label: '対応言語' },
+];
+
 const phoneDigits = (v: string) => v.replace(/\D/g, '').length;
 
 function useInvite(): [string, InviteState] {
@@ -84,6 +93,8 @@ export function GuideRegisterApp() {
     const [done, setDone] = useState<null | 'active' | 'pending'>(null);
     /** 등록 직후 한 번 띄우는 완료 팝업(오너 요청) — 닫으면 아래 완료 화면이 남는다 */
     const [doneDialog, setDoneDialog] = useState(false);
+    /** 제출했는데 필수 항목이 빠졌을 때 — 빠진 항목 이름들(팝업) */
+    const [missing, setMissing] = useState<string[]>([]);
     const cameraRef = useRef<HTMLInputElement>(null);
     const albumRef = useRef<HTMLInputElement>(null);
 
@@ -124,6 +135,15 @@ export function GuideRegisterApp() {
         return next;
     };
 
+    /** 빠진 항목 팝업을 닫으면 첫 번째 빠진 칸으로 스크롤 */
+    const closeMissing = () => {
+        setMissing([]);
+        requestAnimationFrame(() => {
+            document.querySelector('.gr-body [aria-invalid="true"], .gr-body [data-invalid], .gr-section__error')
+                ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+    };
+
     const submit = async (e?: FormEvent) => {
         e?.preventDefault();
         if (preparing) { setFormError('写真の準備が終わるまでお待ちください。'); return; }
@@ -131,6 +151,7 @@ export function GuideRegisterApp() {
         setErrors(next);
         if (Object.keys(next).length) {
             setFormError('未入力の項目があります。赤く表示された項目をご確認ください。');
+            setMissing(REQUIRED_LABELS.filter(({ key }) => next[key]).map(({ label }) => label));
             return;
         }
         setSending(true);
@@ -150,12 +171,13 @@ export function GuideRegisterApp() {
             if (!res.ok) {
                 const code = data?.code;
                 throw new Error(
-                    code === 'RATE_LIMITED' ? '短時間に多くの登録が届いています。しばらくしてからもう一度お試しください。'
+                    code === 'MISSING_FIELDS' ? '未入力の項目があります。すべての必須項目をご入力ください。'
+                        : code === 'RATE_LIMITED' ? '短時間に多くの登録が届いています。しばらくしてからもう一度お試しください。'
                         : code === 'BAD_PHOTO' || code === 'TOO_LARGE' ? '写真を送信できませんでした。別の写真をお選びください。'
                             : '送信できませんでした。通信環境をご確認のうえ、もう一度お試しください。',
                 );
             }
-            setDone(data?.status === 'active' ? 'active' : 'pending');
+            setDone(data?.status === 'pending' ? 'pending' : 'active');
             setDoneDialog(true);
             window.scrollTo({ top: 0 });
         } catch (err) {
@@ -172,13 +194,13 @@ export function GuideRegisterApp() {
                     <GrHeader />
                     <div className="gr-done" role="status">
                         <span className="gr-done__mark"><SIcon d={CHECK} size={34} width={2.4} /></span>
-                        <h2>登録を受け付けました</h2>
+                        <h2>{done === 'active' ? '登録が完了しました' : '登録を受け付けました'}</h2>
                         <p>
                             {name.trim()} 様、ご登録ありがとうございます。
                         </p>
                         <div className="gr-done__card">
                             {done === 'active'
-                                ? '登録が完了しました。担当者がプロフィールを確認し、ツアーのご依頼がある際にお電話またはメッセージでご連絡いたします。'
+                                ? 'ガイドとして登録されました。ツアーのご依頼がある際に、担当者からお電話またはメッセージでご連絡いたします。'
                                 : '担当者がプロフィールを確認いたします。確認が済みましたら、ご登録の電話番号へご連絡いたします。'}
                         </div>
                         <p className="gr-note">内容を変更したい場合は、担当者へお知らせください。</p>
@@ -198,11 +220,6 @@ export function GuideRegisterApp() {
         );
     }
 
-    const inviteNotice = inviteState === 'used'
-        ? 'この招待リンクはすでに使われています。このままご登録いただくと、担当者の確認後に有効になります。'
-        : inviteState === 'expired'
-            ? 'この招待リンクは有効期限が切れています。このままご登録いただくと、担当者の確認後に有効になります。'
-            : '';
 
     return (
         <div className="gr-stage">
@@ -215,7 +232,6 @@ export function GuideRegisterApp() {
                         <p>ご登録いただいた内容は、ツアーのガイド手配に使います。</p>
                     </div>
 
-                    {inviteNotice && <Callout variant="warning" title={inviteNotice} />}
 
                     <div className="gr-photo">
                         <button
@@ -326,6 +342,20 @@ export function GuideRegisterApp() {
                         </BoxButton>
                     </div>
                 </form>
+
+                <AlertDialog
+                    open={missing.length > 0}
+                    title="未入力の項目があります"
+                    description={(
+                        <>
+                            次の項目をご入力ください。
+                            {missing.map((label) => (<span key={label}><br />・{label}</span>))}
+                        </>
+                    )}
+                    primaryLabel="入力する"
+                    onPrimaryAction={closeMissing}
+                    onClose={closeMissing}
+                />
 
                 <ActionSheet
                     open={sheetOpen}

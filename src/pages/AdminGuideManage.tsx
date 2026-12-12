@@ -79,7 +79,7 @@ export const AdminGuideManage: React.FC = () => {
 
     useEffect(() => { loadGuides(); markGuidesSeen(); }, []);
 
-    /** 「가이드 등록 링크 복사」 — 한 사람용 초대 링크(한 번 · 14일, 등록하면 승인 없이 바로 배정 가능) */
+    /** 「가이드 등록 링크 복사」 — 한 사람용 초대 링크(한 번 · 14일). 2026-12-12부터 모든 등록이 자동 승인 */
     const copyInviteLink = async () => {
         setLinkBusy(true);
         try {
@@ -89,7 +89,7 @@ export const AdminGuideManage: React.FC = () => {
         } catch (e: unknown) {
             const msg = e instanceof Error ? e.message : String(e);
             if (/migrate-db|guide_invites/i.test(msg)) {
-                // 표가 없으면(마이그레이션 전) 공개 링크를 대신 복사 — 그 링크로 등록하면 승인 대기
+                // 표가 없으면(마이그레이션 전) 공개 링크를 대신 복사 — 그 링크로 등록해도 자동 승인
                 const url = registerUrl();
                 setLinkNote({ kind: 'no-table', url, copied: await copyText(url) });
             } else {
@@ -100,7 +100,7 @@ export const AdminGuideManage: React.FC = () => {
         }
     };
 
-    /** 공개 링크(여러 사람에게 · 등록하면 승인 대기) */
+    /** 공개 링크(여러 사람에게 · 필수 항목을 다 채워 등록하면 자동 승인) */
     const copyPublicLink = async () => {
         const url = registerUrl();
         setLinkNote({ kind: 'anyone', url, copied: await copyText(url) });
@@ -237,11 +237,11 @@ export const AdminGuideManage: React.FC = () => {
             description={pendingCount > 0 ? `승인대기 ${pendingCount}건` : undefined}
             actions={
                 <>
-                    <Button variant="outline" onClick={copyPublicLink} title="여러 사람에게 보내는 링크 — 등록하면 승인 대기">
+                    <Button variant="outline" onClick={copyPublicLink} title="여러 사람에게 보내는 링크 — 필수 항목을 다 채워 등록하면 자동 승인">
                         공개 링크 복사
                     </Button>
                     <Button variant="primary" icon={<Link2 size={16} />} onClick={copyInviteLink} disabled={linkBusy}
-                        title="가이드 한 사람에게 보내는 링크 — 등록하면 승인 없이 바로 배정 가능">
+                        title="가이드 한 사람에게 보내는 링크 — 등록하면 자동 승인, 바로 배정 가능">
                         {linkBusy ? '링크 만드는 중…' : '가이드 등록 링크 복사'}
                     </Button>
                 </>
@@ -546,10 +546,10 @@ const LinkNotice: React.FC<{ note: LinkNote; onClose: () => void }> = ({ note, o
         return <Notice error action={close}>링크를 만들지 못했습니다: {note.message}</Notice>;
     }
     const head = note.kind === 'invite'
-        ? `${note.copied ? '가이드 등록 링크를 복사했습니다.' : '가이드 등록 링크를 만들었습니다. 아래 주소를 복사해 보내 주세요.'} 한 사람이 한 번만 쓸 수 있고 ${fmtAdminDate(note.expiresAt)}까지 열립니다. 이 링크로 등록하면 승인 없이 바로 배정할 수 있습니다.`
+        ? `${note.copied ? '가이드 등록 링크를 복사했습니다.' : '가이드 등록 링크를 만들었습니다. 아래 주소를 복사해 보내 주세요.'} 한 사람이 한 번만 쓸 수 있고 ${fmtAdminDate(note.expiresAt)}까지 열립니다. 등록하면 자동 승인되어 바로 배정할 수 있습니다.`
         : note.kind === 'anyone'
-            ? `${note.copied ? '공개 등록 링크를 복사했습니다.' : '아래 주소를 복사해 보내 주세요.'} 여러 사람이 쓸 수 있고, 등록하면 승인 대기로 들어옵니다.`
-            : `초대 링크 표가 아직 없어 공개 링크를 ${note.copied ? '복사했습니다' : '보여 드립니다'}(등록하면 승인 대기). 관리자로 로그인한 상태에서 /api/migrate-db 를 한 번 열면 바로 배정되는 초대 링크를 만들 수 있습니다.`;
+            ? `${note.copied ? '공개 등록 링크를 복사했습니다.' : '아래 주소를 복사해 보내 주세요.'} 여러 사람이 쓸 수 있고, 필수 항목을 다 채워 등록하면 자동 승인되어 바로 배정할 수 있습니다.`
+            : `초대 링크 표가 아직 없어 공개 링크를 ${note.copied ? '복사했습니다' : '보여 드립니다'}(등록하면 자동 승인). 관리자로 로그인한 상태에서 /api/migrate-db 를 한 번 열면 한 사람용 초대 링크를 만들 수 있습니다.`;
     return (
         <Notice icon={note.kind === 'no-table' ? <AlertTriangle size={18} /> : <Link2 size={18} />} action={close}>
             {head}

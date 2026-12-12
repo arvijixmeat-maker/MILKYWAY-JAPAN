@@ -60,9 +60,10 @@ app.get('/invite/:token', async (c) => {
 
 // POST /api/tour-guides/apply (public — no auth required)
 // multipart/form-data: name · phone · bio · experience_years · languages / specialties (JSON arrays)
-// and an optional `photo` file the form already shrank. An optional `invite` token (/guide-register?invite=…)
-// that is still unused and unexpired saves the guide as 'active' right away (and uses the token up);
-// without one, or with a used / expired one, the guide waits as 'pending' for an admin to approve. Applicants are not signed in and
+// and the `photo` file the form already shrank. Auto-approval (owner's call, 2026-12-12): an application with every
+// required field (photo · name · phone · bio · at least one language) is saved as 'active' right away; anything
+// missing is refused with code MISSING_FIELDS. An optional `invite` token (/guide-register?invite=…) is only recorded
+// (used_at) and exempts the hourly limit. Applicants are not signed in and
 // /api/upload needs a session, so the photo comes with the application; the server stores it in R2
 // only after the checks below pass, so the public form cannot be used as free file storage.
 const MAX_APPLY_BYTES = 2 * 1024 * 1024;
@@ -97,17 +98,31 @@ app.post('/apply', async (c) => {
 
     const name = clip(data.name, 80);
     const phone = clip(data.phone, 40);
-    if (!name || !phone) {
-        return c.json({ error: 'name and phone are required' }, 400);
-    }
-
+    const bio = clip(data.bio, 2000);
+    const languages = strList(data.languages);
+    const specialties = strList(data.specialties);
     const photo = data.photo instanceof File && data.photo.size > 0 ? data.photo : null;
     const photoExt = photo ? PHOTO_TYPES[(photo.type || '').toLowerCase()] : undefined;
     if (photo && (!photoExt || photo.size > MAX_PHOTO_BYTES)) {
         return c.json({ error: 'Invalid photo', code: 'BAD_PHOTO' }, 400);
     }
 
-    // 초대 토큰을 먼저 「사용됨」으로 잡는다(동시에 두 번 써도 한 번만 성공). 표가 없거나 못 쓰는 토큰이면 보통 신청.
+    // 2026-12-12 자동 승인 — 등록 화면의 필수 항목(사진 · 이름 · 전화 8~15자리 · 자기소개 · 언어 1개 이상)을
+    // 서버에서도 똑같이 확인한다. 다 채운 등록만 받아서 바로 'active'(배정 목록에 나옴)로 저장.
+    const phoneDigits = phone.replace(/\D/g, '').length;
+    const missing = [
+        !photo && 'photo',
+        !name && 'name',
+        (phoneDigits < 8 || phoneDigits > 15) && 'phone',
+        !bio && 'bio',
+        languages.length === 0 && 'languages',
+    ].filter(Boolean);
+    if (missing.length) {
+        return c.json({ error: 'Required fields are missing', code: 'MISSING_FIELDS', fields: missing }, 400);
+    }
+
+    // 초대 토큰을 먼저 「사용됨」으로 잡는다(동시에 두 번 써도 한 번만 성공). 표가 없거나 못 쓰는 토큰이면 보통 등록.
+    // 자동 승인이라 상태는 토큰과 상관없이 'active' — 토큰은 「누구에게 보낸 링크가 쓰였는지」 기록과 시간당 한도 면제에만 쓰인다.
     const invite = clip(data.invite, 64);
     let invited = false;
     if (invite && looksLikeInvite(invite)) {
@@ -119,7 +134,7 @@ app.post('/apply', async (c) => {
             invited = Number(claim?.meta?.changes || 0) === 1;
         } catch { invited = false; }
     }
-    const status = invited ? 'active' : 'pending';
+    const status = 'active';
     const releaseInvite = async () => {
         if (!invited) return;
         try {
@@ -131,7 +146,7 @@ app.post('/apply', async (c) => {
         if (!invited) {
             const recent = await db.prepare(
                 `SELECT COUNT(*) AS site, SUM(CASE WHEN phone = ? THEN 1 ELSE 0 END) AS same
-                   FROM guides WHERE status = 'pending' AND created_at > datetime('now', '-1 hour')`
+                   FROM guides WHERE created_at > datetime('now', '-1 hour')`
             ).bind(phone).first();
             if (Number(recent?.same || 0) >= PHONE_HOURLY_LIMIT || Number(recent?.site || 0) >= SITE_HOURLY_LIMIT) {
                 return c.json({ error: 'Too many applications', code: 'RATE_LIMITED' }, 429);
@@ -150,15 +165,13 @@ app.post('/apply', async (c) => {
             }
         }
 
-        const languages = strList(data.languages);
-        const specialties = strList(data.specialties);
         await db.prepare(
             `INSERT INTO guides (id, name, bio, phone, languages, specialties, image, experience_years, status, created_at)
              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))`
         ).bind(
             id,
             name,
-            clip(data.bio, 2000),
+            bio,
             phone,
             JSON.stringify(languages),
             JSON.stringify(specialties),
@@ -168,7 +181,7 @@ app.post('/apply', async (c) => {
         ).run();
 
         // Admin notification email (받는 주소 · 실패 기록은 adminMail.ts)
-        await sendAdminEmail(c.env, '가이드 신청', `【ガイド${invited ? '登録' : '申請'}】${name} 様`, `<p>${invited ? '招待リンクからガイドが登録されました（すぐ配置できます）。' : '新しいガイド申請が届きました（承認待ち）。'}</p>
+        await sendAdminEmail(c.env, '가이드 신청', `【ガイド登録・自動承認】${name} 様`, `<p>新しいガイドが登録され、自動で承認されました（すぐ配置できます${invited ? '・招待リンクから登録' : ''}）。</p>
                            <p><strong>名前:</strong> ${escapeHtml(name)}</p>
                            <p><strong>電話:</strong> ${escapeHtml(phone)}</p>
                            <p><strong>言語:</strong> ${escapeHtml(languages.join(', '))}</p>

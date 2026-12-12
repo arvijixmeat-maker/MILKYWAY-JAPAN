@@ -25,7 +25,7 @@ export const AdminAlerts: React.FC<{ pending: AdminPending | null; className?: s
         { icon: Inbox, title: '새 문의', count: pending?.newInquiries ?? 0, href: '/admin/inquiries' },
         { icon: Banknote, title: '가이드가 받은 잔금 · 확인 전', count: pending?.guideBalances ?? 0, href: '/admin/payments?view=guide' },
         { icon: UsersRound, title: '가이드 등록 · 승인 대기', count: pending?.pendingGuides ?? 0, href: '/admin/guides' },
-        { icon: UserPlus, title: '새로 등록한 가이드(초대 링크)', count: pending?.newGuides ?? 0, href: '/admin/guides' },
+        { icon: UserPlus, title: '새 가이드 등록 · 자동 승인됨', count: pending?.newGuides ?? 0, href: '/admin/guides' },
     ];
     const rows = all.filter((r) => r.count > 0);
     const total = rows.reduce((sum, r) => sum + r.count, 0);
