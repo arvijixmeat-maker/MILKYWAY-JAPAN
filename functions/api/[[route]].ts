@@ -57,6 +57,7 @@ import promotions from './promotions';
 import inquiries from './inquiries';
 import tourOps from './tour-ops';
 import margins from './margins';
+import settlements from './settlements';
 import settleRates from './settle-rates';
 
 // Register routes
@@ -103,6 +104,7 @@ app.route('/promotions', promotions);
 app.route('/inquiries', inquiries);
 app.route('/tour-ops', tourOps);
 app.route('/margins', margins);
-app.route('/settlements/rates', settleRates);
+app.route('/settlements/rates', settleRates); // 단가표 — /settlements/:rid 보다 먼저
+app.route('/settlements', settlements);
 
 export const onRequest = handle(app);

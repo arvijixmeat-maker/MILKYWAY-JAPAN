@@ -4,7 +4,7 @@ import { SI } from '../common-shell/seed';
 import { SIcon } from '../common-shell/ShellIcons';
 
 /**
- * 잔금 현금 영수증 · 고객 서명 화면 (2026-12-12, 오너 요청) — 가이드 화면 「お金 → 残金」에서 연다.
+ * 잔금 현금 영수증 · 고객 서명 화면 (2026-12-12, 오너 요청) — 가이드 화면 「残金」 탭에서 연다.
  * 가이드가 휴대폰을 고객에게 건네면, 고객이 영수증을 확인하고 손가락으로 서명해 제출한다.
  * 제출 = POST /api/guide-view/:token/receipt (견본 /guide/sample 은 서버에 보내지 않음).
  * 서명은 PNG(폭 720px 이하) — 서버가 R2 private/ 에 두고 관리자만 본다(functions/lib/balanceReceipts.ts).

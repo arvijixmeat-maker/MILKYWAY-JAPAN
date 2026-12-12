@@ -6,12 +6,19 @@ import { listTourOps, saveTourOps } from '../lib/tourOps';
 import {
     SIGNATURE_MAX, SIGNATURE_RE, isMissingReceiptTable, isPng, latestReceipt, pngBytes,
 } from '../lib/balanceReceipts';
+import {
+    MAX_PHOTOS, MAX_ROWS, PHOTO_MAX_BYTES, PHOTO_TYPES, cleanRow, forGuide, getSettlement, putSettlement, visibleToGuide,
+    type Settlement, type SettleRow,
+} from '../lib/tourSettlements';
 
 /**
  * 가이드 전용 모바일 화면(/guide/:token)용 공개 API — 로그인 없음, 토큰이 열쇠.
  * GET /api/guide-view/:token          → 투어 한 건의 현장 정보
  * PUT /api/guide-view/:token/balance  → 현지 잔금 받음 / 취소 { collected, by }
  * POST /api/guide-view/:token/receipt → 고객이 서명한 잔금 영수증 { signerName, collectedBy, signature(PNG data URL) }
+ * PUT  /api/guide-view/:token/settlement        → 경비 정산 임시 저장 { rows, guideNote, returned }
+ * POST /api/guide-view/:token/settlement/submit → 경비 정산 제출
+ * POST /api/guide-view/:token/settlement/photo  → 영수증 사진(multipart photo) · DELETE/GET …/photo/:pid
  *
  * 고객 개인정보는 현장에 필요한 것만: 대표자 이름 · 인원 · 항공편 · 고객 요청 메모.
  * 메일 · 전화 · 여권 · 생년월일 · 서명 · 결제 링크 · 관리자 메모는 보내지 않는다.
@@ -165,6 +172,10 @@ app.get('/:token', async (c) => {
     }
 
     const receipt = await latestReceipt(db, str(r.id)).catch(() => undefined);
+    const settled = await getSettlement(db, str(r.id)).catch(() => undefined);
+    // 비용 담당자가 확정한 정산서만 가이드에게 보인다(그 전에는 「事務所で準備中」)
+    const settlement = settled && visibleToGuide(settled) ? forGuide(settled) : null;
+    const settlementPending = settled !== undefined && !settlement;
 
     const total = num(r.total_price);
     const deposit = num(r.deposit_amount);
@@ -216,6 +227,10 @@ app.get('/:token', async (c) => {
             receipt: receipt ? { signedAt: receipt.signedAt, signerName: receipt.signerName, status: receipt.status } : null,
             canSign: receipt !== undefined,
         },
+        /** 경비 정산서 — 표가 없으면(/api/migrate-db 전) null → 화면은 예전 계산기 */
+        settlement,
+        /** 표는 있지만 사무실이 아직 확정하지 않음 → 가이드 화면은 「準備中」 안내 + 예전 계산기 */
+        settlementPending,
     });
 });
 
@@ -314,6 +329,127 @@ app.post('/:token/receipt', async (c) => {
         collectedRole: ops?.balanceRole || '',
         collectedAt: ops?.balanceAt || '',
     });
+});
+
+/* ── 경비 정산 ── */
+const SETTLE_LOCKED = { error: '提出済みです。修正が必要なときは事務所に連絡してください。' };
+const SETTLE_UNAVAILABLE = { error: '現在保存できません。事務所に連絡してください。' };
+
+/** 링크 → 예약의 정산서(사무실이 확정한 것만). 없거나 표가 없으면 undefined */
+const settlementFor = async (db: D1Database, r: Record<string, any>): Promise<Settlement | undefined> => {
+    const s = await getSettlement(db, String(r.id));
+    if (s === undefined) return undefined;
+    // 사무실이 확정하기 전에는 가이드가 적을 수 없다
+    return s && visibleToGuide(s) ? s : undefined;
+};
+
+const guideRespond = (c: any, s: Settlement) => c.json({ settlement: forGuide(s) });
+
+app.put('/:token/settlement', async (c) => {
+    noStore(c);
+    const db = c.env.DB;
+    const found = await resolve(db, c.req.param('token'));
+    if (!found) return c.json(GONE, 404);
+    const s = await settlementFor(db, found.reservation);
+    if (!s) return c.json(SETTLE_UNAVAILABLE, 503);
+    if (s.status !== 'editing') return c.json(SETTLE_LOCKED, 409);
+    let body: any = {};
+    try { body = await c.req.json(); } catch { /* 빈 요청 */ }
+    const incoming: any[] = Array.isArray(body?.rows) ? body.rows : [];
+    const byId = new Map(incoming.filter((x) => x && typeof x === 'object').map((x) => [String(x.id), x]));
+    // 사무실이 만든 항목: 실제 비용 · 메모만 바꿈(이름 · 계획은 그대로, 가이드가 지울 수 없음)
+    const officeRows: SettleRow[] = s.rows.filter((row) => !row.byGuide).map((row) => {
+        const g = byId.get(row.id);
+        if (!g) return row;
+        const c2 = cleanRow({ ...row, actual: g.actual, note: g.note });
+        return c2 || row;
+    });
+    // 가이드가 더한 항목(기타 비용): 보낸 그대로
+    const guideRows = incoming.filter((x) => x?.byGuide).map((x) => cleanRow({ ...x, kind: 'extra' }, true)).filter(Boolean) as SettleRow[];
+    const rows = [...officeRows, ...guideRows].slice(0, MAX_ROWS);
+    const saved = await putSettlement(db, {
+        ...s,
+        rows,
+        guideNote: str(body?.guideNote).slice(0, 1000),
+        returned: !!body?.returned,
+        guideName: s.guideName || str((() => { try { return JSON.parse(String(found.reservation.assigned_guide || 'null'))?.name; } catch { return ''; } })()),
+    });
+    return guideRespond(c, saved);
+});
+
+app.post('/:token/settlement/submit', async (c) => {
+    noStore(c);
+    const db = c.env.DB;
+    const found = await resolve(db, c.req.param('token'));
+    if (!found) return c.json(GONE, 404);
+    const s = await getSettlement(db, String(found.reservation.id));
+    if (s === undefined) return c.json(SETTLE_UNAVAILABLE, 503);
+    if (!s || !visibleToGuide(s)) return c.json({ error: '先に実際の金額を入力して保存してください。' }, 400);
+    if (s.status !== 'editing') return c.json(SETTLE_LOCKED, 409);
+    if (!s.rows.some((row) => row.actual !== null)) return c.json({ error: '実際の金額を1つ以上入力してください。' }, 400);
+    const saved = await putSettlement(db, { ...s, status: 'submitted', submittedAt: new Date().toISOString() });
+    return guideRespond(c, saved);
+});
+
+app.post('/:token/settlement/photo', async (c) => {
+    noStore(c);
+    const db = c.env.DB;
+    const found = await resolve(db, c.req.param('token'));
+    if (!found) return c.json(GONE, 404);
+    if (!c.env.BUCKET) return c.json(SETTLE_UNAVAILABLE, 503);
+    const s = await settlementFor(db, found.reservation);
+    if (!s) return c.json(SETTLE_UNAVAILABLE, 503);
+    if (s.status !== 'editing') return c.json(SETTLE_LOCKED, 409);
+    if (s.photos.length >= MAX_PHOTOS) return c.json({ error: `写真は${MAX_PHOTOS}枚までです。` }, 400);
+    let file: File | null = null;
+    let rowId = '';
+    try {
+        const form = await c.req.formData();
+        const f = form.get('photo');
+        file = f && typeof f === 'object' ? (f as File) : null;
+        const r = form.get('rowId');
+        rowId = typeof r === 'string' && s.rows.some((x) => x.id === r) ? r.slice(0, 40) : '';
+    } catch { /* 형식 오류 */ }
+    const ext = file ? PHOTO_TYPES[file.type] : '';
+    if (!file || !ext) return c.json({ error: '写真（JPG・PNG・WebP）を選んでください。' }, 400);
+    if (file.size > PHOTO_MAX_BYTES) return c.json({ error: '写真が大きすぎます。' }, 400);
+    const id = crypto.randomUUID().slice(0, 12);
+    const key = `private/settlements/${found.reservation.id}/${id}.${ext}`;
+    await c.env.BUCKET.put(key, await file.arrayBuffer(), { httpMetadata: { contentType: file.type } });
+    try {
+        const saved = await putSettlement(db, { ...s, photos: [...s.photos, { id, key, type: file.type, at: new Date().toISOString(), ...(rowId ? { rowId } : {}) }] });
+        return guideRespond(c, saved);
+    } catch (e) {
+        await c.env.BUCKET.delete(key).catch(() => undefined);
+        throw e;
+    }
+});
+
+app.delete('/:token/settlement/photo/:pid', async (c) => {
+    noStore(c);
+    const db = c.env.DB;
+    const found = await resolve(db, c.req.param('token'));
+    if (!found) return c.json(GONE, 404);
+    const s = await getSettlement(db, String(found.reservation.id));
+    if (!s) return c.json(SETTLE_UNAVAILABLE, 503);
+    if (s.status !== 'editing') return c.json(SETTLE_LOCKED, 409);
+    const p = s.photos.find((x) => x.id === c.req.param('pid'));
+    if (!p) return guideRespond(c, s);
+    const saved = await putSettlement(db, { ...s, photos: s.photos.filter((x) => x.id !== p.id) });
+    await c.env.BUCKET?.delete(p.key).catch(() => undefined);
+    return guideRespond(c, saved);
+});
+
+app.get('/:token/settlement/photo/:pid', async (c) => {
+    const db = c.env.DB;
+    const found = await resolve(db, c.req.param('token'));
+    if (!found) return c.json(GONE, 404);
+    const s = await getSettlement(db, String(found.reservation.id));
+    const p = s?.photos.find((x) => x.id === c.req.param('pid'));
+    if (!p || !c.env.BUCKET) return c.json({ error: 'not found' }, 404);
+    const obj = await c.env.BUCKET.get(p.key);
+    if (!obj) return c.json({ error: 'not found' }, 404);
+    return new Response(obj.body, { headers: { 'Content-Type': p.type || 'image/jpeg', 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff', 'X-Robots-Tag': 'noindex' } });
 });
 
 export default app;

@@ -5,6 +5,7 @@ import { backfillRecordNumbers } from '../lib/recordNumbers';
 import { MARGIN_SHEETS_TABLE_SQL } from '../lib/marginSheets';
 import { TOUR_OPS_ADDED_COLUMNS, TOUR_OPS_TABLE_SQL } from '../lib/tourOps';
 import { BALANCE_RECEIPTS_INDEX_SQL, BALANCE_RECEIPTS_TABLE_SQL } from '../lib/balanceReceipts';
+import { TOUR_SETTLEMENTS_TABLE_SQL } from '../lib/tourSettlements';
 import { GUIDE_LINKS_ADDED_COLUMNS, GUIDE_LINKS_INDEX_SQL, GUIDE_LINKS_TABLE_SQL } from '../lib/guideLinks';
 import { GUIDE_INVITES_TABLE_SQL } from '../lib/guideInvites';
 
@@ -659,6 +660,14 @@ app.get('/', requireAdmin, async (c) => {
         migrationResults.push('Created balance_receipts table');
     } catch (e) {
         migrationResults.push(`Skipped balance_receipts table: ${e instanceof Error ? e.message : String(e)}`);
+    }
+
+    // 투어 경비 정산서 (functions/lib/tourSettlements.ts)
+    try {
+        await c.env.DB.prepare(TOUR_SETTLEMENTS_TABLE_SQL).run();
+        migrationResults.push('Created tour_settlements table');
+    } catch (e) {
+        migrationResults.push(`Skipped tour_settlements table: ${e instanceof Error ? e.message : String(e)}`);
     }
 
     // 가이드 등록 초대 링크 (functions/lib/guideInvites.ts)

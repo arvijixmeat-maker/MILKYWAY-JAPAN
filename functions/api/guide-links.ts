@@ -1,4 +1,5 @@
 import { Hono } from 'hono';
+import { ensureSettlementDraft } from '../lib/settlementDraft';
 import { requireAdmin } from '../lib/adminAuth';
 import {
     currentLink, guideLinkEvents, isMissingTable, issueGuideLink, latestLinksByReservation, linkState, revokeGuideLinks,
@@ -67,6 +68,7 @@ app.post('/:id', requireAdmin, async (c) => {
         throw e;
     }
     const events = (await guideLinkEvents(db, id)) || [];
+    await ensureSettlementDraft(db, id).catch(() => ''); // 단가표로 경비 정산서 초안 준비(이미 있으면 그대로)
     return c.json({ ready: true, link: view(link, reservation), events });
 });
 

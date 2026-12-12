@@ -12,6 +12,7 @@ import { getSessionUser } from '../lib/userAuth';
 import { reservationNumberFor } from '../lib/recordNumbers';
 import { filterHistoryForViewer } from '../../src/utils/reservationHistory';
 import { syncGuideLinkOnAssign } from '../lib/guideLinks';
+import { ensureSettlementDraft } from '../lib/settlementDraft';
 
 // Define Env locally if global scope is not picked up
 interface Env {
@@ -272,6 +273,10 @@ app.put('/:id', async (c) => {
     if (guideTouched && before && updated) {
         const parseGuide = (v: unknown) => { try { return v ? JSON.parse(String(v)) : null; } catch { return null; } };
         guideLinkSync = await syncGuideLinkOnAssign(c.env.DB, id, parseGuide(before.assigned_guide), parseGuide(updated.assignedGuide), updated.status);
+        // 가이드 링크를 발급하면 단가표로 경비 정산서 초안도 준비(확정 전이라 가이드에겐 아직 안 보임)
+        if (guideLinkSync === 'issued' || guideLinkSync === 'reissued') {
+            await ensureSettlementDraft(c.env.DB, id).catch(() => '');
+        }
     }
 
     const parsed = {

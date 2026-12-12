@@ -1,0 +1,331 @@
+/**
+ * 투어 경비 정산서 (2026-12-12, 오너 요청) — 투어 전에 가이드에게 주던 몽골어 「경비 정산서」 종이를 화면으로.
+ *
+ * - 사무실(관리자)이 예약마다 정산서를 미리 만든다: 가이드에게 준 현금(advance) · 항목별 계획 비용(인원 × 단가).
+ *   처음 열면 일정 · 숙소에서 항목을 자동으로 채운 초안을 보여 준다(저장 전에는 DB 에 없음).
+ * - 가이드는 가이드 링크(/guide/:token) 「精算」 탭에서 실제 비용을 적고 영수증 사진을 붙인 뒤 「提出」.
+ *   제출 전 입력은 서버에 그때그때 저장(휴대폰에만 두지 않음). 제출하면 가이드는 고칠 수 없고, 관리자가 「다시 열기」하면 다시 고칠 수 있다.
+ * - 관리자: 예약 상세 「가이드 정산」 카드 · 메뉴 「가이드 정산」 · 알림 종 「가이드 정산 · 제출됨」 → 「승인」.
+ * - 저장 = D1 `tour_settlements`(예약당 한 줄, 내용은 JSON) — /api/migrate-db 한 번. 표가 없으면 가이드 화면은 예전 계산기(휴대폰 저장).
+ * - 영수증 사진 = R2 `private/settlements/<예약 ID>/<사진 ID>.<확장자>` — `/api/images` 는 `private/` 를 내주지 않는다.
+ * - 통화는 투그릭(₮). 가이드 화면은 일본어, 관리자 화면은 한국어. 항목 이름은 담당자가 적은 그대로 가이드에게 보인다.
+ */
+
+import { HANGUL, activeOf, emptyRates, labelOf, matches, type RateItem, type SettleRates } from './settleRates';
+
+export const TOUR_SETTLEMENTS_TABLE_SQL = `
+    CREATE TABLE IF NOT EXISTS tour_settlements (
+        reservation_id TEXT PRIMARY KEY,
+        status TEXT,
+        data TEXT,
+        advance INTEGER,
+        plan_total INTEGER,
+        actual_total INTEGER,
+        guide_name TEXT,
+        created_at TEXT,
+        updated_at TEXT,
+        submitted_at TEXT,
+        approved_at TEXT
+    )
+`;
+
+export type SettleStatus = 'editing' | 'submitted' | 'approved';
+export type SettleKind = 'expense' | 'stay' | 'guide' | 'extra';
+
+export interface SettleRow {
+    id: string;
+    kind: SettleKind;
+    /** 날짜 · 내용(예: 09/20 昼食) — 담당자가 적은 그대로 */
+    label: string;
+    /** 인원 · 방 수 · 일수 */
+    qty: number;
+    /** 단가(₮) */
+    unit: number;
+    /** 실제 비용(₮) — 가이드가 적음, 아직이면 null */
+    actual: number | null;
+    /** 가이드 메모 */
+    note: string;
+    /** 가이드가 더한 항목(기타 비용) — 가이드가 지울 수 있음 */
+    byGuide?: boolean;
+    /** 단가표에서 단가를 못 찾은 항목(관리자 화면 「단가 없음」) */
+    noRate?: boolean;
+    /** 몇 일차 비용인지(1부터) — 없으면 투어 전체(일당 등). 가이드 화면이 날짜별 카드로 묶음 */
+    day?: number;
+    /** 가이드가 더한 항목의 종류(가이드 화면 「支出を追加」) */
+    cat?: ExtraCat;
+}
+
+export type ExtraCat = 'meal' | 'entry' | 'activity' | 'fuel' | 'stay' | 'other';
+const CATS: ExtraCat[] = ['meal', 'entry', 'activity', 'fuel', 'stay', 'other'];
+
+/** rowId = 그 항목의 영수증(가이드가 항목에서 찍음), 없으면 그 밖의 영수증 */
+export interface SettlePhoto { id: string; key: string; type: string; at: string; rowId?: string }
+
+export interface Settlement {
+    reservationId: string;
+    status: SettleStatus;
+    title: string;
+    /** 투어 전에 가이드에게 준 현금(₮) */
+    advance: number;
+    rows: SettleRow[];
+    /** 가이드가 사무실에 남기는 말 */
+    guideNote: string;
+    /** 남은 돈을 사무실에 돌려줬는지(가이드가 표시) */
+    returned: boolean;
+    photos: SettlePhoto[];
+    /** 사무실 메모(가이드 화면에는 보내지 않음) */
+    adminNote: string;
+    guideName: string;
+    createdAt: string;
+    updatedAt: string;
+    submittedAt: string;
+    approvedAt: string;
+    /** 비용 담당자가 확정한 시각 — 이때부터 가이드 「精算」 탭에 보인다 */
+    confirmedAt: string;
+}
+
+export const MAX_ROWS = 80;
+export const MAX_PHOTOS = 40;
+export const PHOTO_MAX_BYTES = 2_000_000;
+export const PHOTO_TYPES: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
+
+export const isMissingSettlementTable = (e: unknown) => /no such table/i.test(e instanceof Error ? e.message : String(e));
+
+const str = (v: unknown, max = 200) => (typeof v === 'string' ? v.trim() : v == null ? '' : String(v)).slice(0, max);
+const money = (v: unknown): number => {
+    const n = Number(typeof v === 'string' ? v.replace(/[,\s₮¥]/g, '') : v);
+    return Number.isFinite(n) ? Math.max(0, Math.min(Math.round(n), 9_999_999_999)) : 0;
+};
+const count = (v: unknown): number => {
+    const n = Number(v);
+    return Number.isFinite(n) ? Math.max(0, Math.min(Math.round(n * 100) / 100, 9999)) : 0;
+};
+const KINDS: SettleKind[] = ['expense', 'stay', 'guide', 'extra'];
+
+export const planOf = (r: Pick<SettleRow, 'qty' | 'unit'>) => Math.round((r.qty || 0) * (r.unit || 0));
+
+export const totalsOf = (s: Pick<Settlement, 'rows' | 'advance'>) => {
+    const plan = s.rows.reduce((sum, r) => sum + planOf(r), 0);
+    const actual = s.rows.reduce((sum, r) => sum + (r.actual ?? 0), 0);
+    return { plan, actual, diff: plan - actual, left: (s.advance || 0) - actual };
+};
+
+export const cleanRow = (v: any, byGuideDefault = false): SettleRow | null => {
+    if (!v || typeof v !== 'object') return null;
+    const label = str(v.label, 80);
+    const kind = KINDS.includes(v.kind) ? v.kind : 'expense';
+    const actual = v.actual === null || v.actual === undefined || v.actual === '' ? null : money(v.actual);
+    const row: SettleRow = {
+        id: str(v.id, 40) || crypto.randomUUID().slice(0, 8),
+        kind,
+        label,
+        qty: count(v.qty),
+        unit: money(v.unit),
+        actual,
+        note: str(v.note, 200),
+    };
+    if (v.byGuide ?? byGuideDefault) row.byGuide = true;
+    if (v.noRate && !row.unit) row.noRate = true;
+    const day = Math.round(Number(v.day));
+    if (Number.isFinite(day) && day >= 1 && day <= 60) row.day = day;
+    if (CATS.includes(v.cat)) row.cat = v.cat;
+    return row;
+};
+
+export const emptySettlement = (reservationId: string): Settlement => ({
+    reservationId, status: 'editing', title: '', advance: 0, rows: [], guideNote: '', returned: false, photos: [],
+    adminNote: '', guideName: '', createdAt: '', updatedAt: '', submittedAt: '', approvedAt: '', confirmedAt: '',
+});
+
+export const rowToSettlement = (row: Record<string, unknown>): Settlement => {
+    let data: any = {};
+    try { data = JSON.parse(String(row.data || '{}')) || {}; } catch { data = {}; }
+    const status = (['editing', 'submitted', 'approved'].includes(String(row.status)) ? row.status : 'editing') as SettleStatus;
+    return {
+        ...emptySettlement(str(row.reservation_id, 80)),
+        status,
+        title: str(data.title, 120),
+        advance: money(row.advance ?? data.advance),
+        rows: (Array.isArray(data.rows) ? data.rows : []).map((r: any) => cleanRow(r)).filter(Boolean).slice(0, MAX_ROWS) as SettleRow[],
+        guideNote: str(data.guideNote, 1000),
+        returned: !!data.returned,
+        photos: (Array.isArray(data.photos) ? data.photos : []).filter((p: any) => p && p.id && p.key).slice(0, MAX_PHOTOS),
+        adminNote: str(data.adminNote, 1000),
+        guideName: str(row.guide_name, 80),
+        createdAt: str(row.created_at, 40),
+        updatedAt: str(row.updated_at, 40),
+        submittedAt: str(row.submitted_at, 40),
+        approvedAt: str(row.approved_at, 40),
+        // 예전(확정 단계 전) 정산서는 이미 가이드가 보던 것 — 확정된 것으로 본다
+        confirmedAt: str(data.confirmedAt, 40) || (data.confirmedAt === undefined ? str(row.created_at, 40) : ''),
+    };
+};
+
+/** 예약의 정산서. 없으면 null, 표가 없으면 undefined. */
+export const getSettlement = async (db: D1Database, reservationId: string): Promise<Settlement | null | undefined> => {
+    try {
+        const row = await db.prepare('SELECT * FROM tour_settlements WHERE reservation_id = ?').bind(reservationId).first();
+        return row ? rowToSettlement(row as Record<string, unknown>) : null;
+    } catch (e) {
+        if (isMissingSettlementTable(e)) return undefined;
+        throw e;
+    }
+};
+
+/** 목록(관리자) — 표가 없으면 null */
+export const listSettlements = async (db: D1Database): Promise<Settlement[] | null> => {
+    try {
+        const res = await db.prepare('SELECT * FROM tour_settlements ORDER BY updated_at DESC').all();
+        return ((res.results || []) as Record<string, unknown>[]).map(rowToSettlement);
+    } catch (e) {
+        if (isMissingSettlementTable(e)) return null;
+        throw e;
+    }
+};
+
+export const putSettlement = async (db: D1Database, s: Settlement): Promise<Settlement> => {
+    const now = new Date().toISOString();
+    const t = totalsOf(s);
+    const next: Settlement = { ...s, updatedAt: now, createdAt: s.createdAt || now };
+    const data = JSON.stringify({
+        title: next.title, advance: next.advance, rows: next.rows, guideNote: next.guideNote,
+        returned: next.returned, photos: next.photos, adminNote: next.adminNote, confirmedAt: next.confirmedAt || '',
+    });
+    await db.prepare(`INSERT INTO tour_settlements
+        (reservation_id, status, data, advance, plan_total, actual_total, guide_name, created_at, updated_at, submitted_at, approved_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ON CONFLICT(reservation_id) DO UPDATE SET status = excluded.status, data = excluded.data, advance = excluded.advance,
+            plan_total = excluded.plan_total, actual_total = excluded.actual_total, guide_name = excluded.guide_name,
+            updated_at = excluded.updated_at, submitted_at = excluded.submitted_at, approved_at = excluded.approved_at`)
+        .bind(next.reservationId, next.status, data, next.advance, t.plan, t.actual, next.guideName,
+            next.createdAt, next.updatedAt, next.submittedAt || null, next.approvedAt || null)
+        .run();
+    return next;
+};
+
+/** 가이드 화면에 보낼 모양(사무실 메모 · 사진 저장 위치 빼고) */
+export const forGuide = (s: Settlement) => ({
+    status: s.status,
+    title: s.title,
+    advance: s.advance,
+    rows: s.rows,
+    guideNote: s.guideNote,
+    returned: s.returned,
+    photos: s.photos.map((p) => ({ id: p.id, at: p.at, ...(p.rowId ? { rowId: p.rowId } : {}) })),
+    updatedAt: s.updatedAt,
+    submittedAt: s.submittedAt,
+    approvedAt: s.approvedAt,
+    saved: !!s.createdAt,
+});
+
+/** 가이드에게 보여도 되는지(비용 담당자 확정 뒤, 또는 이미 제출 · 승인) */
+export const visibleToGuide = (s: Settlement | null | undefined) => !!s && (!!s.confirmedAt || s.status !== 'editing');
+
+const mmdd = (date: string) => (/^\d{4}-\d{2}-\d{2}/.test(date) ? `${date.slice(5, 7)}/${date.slice(8, 10)}` : '');
+const addDays = (date: string, n: number) => {
+    if (!/^\d{4}-\d{2}-\d{2}/.test(date)) return '';
+    const d = new Date(`${date.slice(0, 10)}T00:00:00Z`);
+    d.setUTCDate(d.getUTCDate() + n);
+    return d.toISOString().slice(0, 10);
+};
+
+/**
+ * 일정 · 숙소 · 인원 · 일수와 정산 단가표(settleRates.ts)로 만든 정산서 초안(저장하지 않음).
+ * - 昼食: 점심이 있는 날, 단가표 식사(점심 글에 키워드가 있으면 그것, 없으면 키워드 없는 기본 식사) × 인원(+가이드 · 기사)
+ * - 입장료 · 체험: 그날 제목 · 일정 글에 키워드가 있는 단가 × 인원
+ * - 燃料: 그날 맞는 코스(정액, 또는 리터 × 리터당), 없으면 키워드 없는 기본 코스
+ * - 숙박: 호텔 마스터 연결 또는 숙소 이름 키워드 → 1실 1박 × 방 수
+ * - 인건비: 가이드 · 기사 일당 × 일수 / 기타: 한 번 · 하루마다 · 1인당
+ * 단가를 못 찾은 항목은 unit 0 + noRate(관리자 화면 「단가 없음」). 가이드에게 줄 현금(advance) = 계획 합계.
+ */
+export const draftFromItinerary = (reservation: any, days: any[], guideName: string, rates: SettleRates = emptyRates()): Settlement => {
+    const s = emptySettlement(str(reservation?.id, 80));
+    const start = str(reservation?.start_date, 10);
+    const travelers = Math.max(1, Number(reservation?.travelers) || 1);
+    const list = Array.isArray(days) ? days : [];
+    const dayCount = list.length || 1;
+    const dayLabel = (d: any, i: number) => mmdd(str(d?.date, 10)) || mmdd(addDays(start, i)) || `${Number(d?.day) || i + 1}日目`;
+    const dayText = (d: any) => [d?.title, d?.region, d?.summary, ...(Array.isArray(d?.activities) ? d.activities : [])
+        .flatMap((a: any) => (typeof a === 'string' ? [a] : [a?.title, a?.description]))]
+        .filter((x) => typeof x === 'string').join(' ');
+    const people = (it: RateItem) => travelers + (it.staff ? 2 : 0);
+    const label = (it: RateItem, fallback: string) => {
+        const l = labelOf(it);
+        return HANGUL.test(l) ? fallback : l;
+    };
+    const rows: SettleRow[] = [];
+    let n = 0;
+    let curDay = 0;
+    const add = (kind: SettleKind, lbl: string, qty: number, unit: number, noRate = false) => {
+        const row: SettleRow = { id: `a${++n}`, kind, label: lbl.slice(0, 80), qty, unit, actual: null, note: '' };
+        if (noRate || !unit) row.noRate = true;
+        if (curDay) row.day = curDay;
+        rows.push(row);
+    };
+    const dayNo = (d: any, i: number) => Number(d?.day) || i + 1;
+
+    // 식사
+    const meals = activeOf(rates, 'meal');
+    list.forEach((d, i) => {
+        curDay = dayNo(d, i);
+        const lunch = d?.meals?.lunch;
+        if (!lunch) return;
+        const text = typeof lunch === 'string' ? lunch : '';
+        const it = meals.find((m) => m.keywords.length && matches(m, text)) || meals.find((m) => !m.keywords.length);
+        if (it) add('expense', `${dayLabel(d, i)} ${label(it, '昼食')}`, people(it), it.price);
+        else add('expense', `${dayLabel(d, i)} 昼食`, travelers, 0, true);
+    });
+    // 입장료 · 체험
+    const entries = [...activeOf(rates, 'entry'), ...activeOf(rates, 'activity')].filter((it) => it.keywords.length);
+    list.forEach((d, i) => {
+        curDay = dayNo(d, i);
+        const text = dayText(d);
+        entries.filter((it) => matches(it, text)).forEach((it) =>
+            add('expense', `${dayLabel(d, i)} ${label(it, it.cat === 'entry' ? '入場料' : 'アクティビティ')}`, people(it), it.price));
+    });
+    // 연료
+    const fuels = activeOf(rates, 'fuel');
+    let fuelRows = 0;
+    list.forEach((d, i) => {
+        curDay = dayNo(d, i);
+        const text = dayText(d);
+        const it = fuels.find((f) => f.keywords.length && matches(f, text)) || fuels.find((f) => !f.keywords.length);
+        if (!it) return;
+        fuelRows++;
+        const name = `${dayLabel(d, i)} ${label(it, '燃料')}`;
+        if (it.price > 0) add('expense', name, 1, it.price);
+        else if (it.liters) add('expense', `${name}（${it.liters}L）`, it.liters, rates.fuelPerLiter, !rates.fuelPerLiter);
+        else add('expense', name, 1, 0, true);
+    });
+    curDay = 0;
+    if (!fuelRows) add('expense', '燃料（ガソリン）', 1, 0, true);
+    // 숙박
+    const stays = activeOf(rates, 'stay');
+    list.forEach((d, i) => {
+        curDay = dayNo(d, i);
+        const acc = d?.accommodation;
+        const accName = str(acc?.name, 60) || str(acc?.location, 60);
+        if (!acc || !accName) return;
+        const rooms = Number(acc.roomCount) > 0 ? Number(acc.roomCount) : 1;
+        const it = stays.find((x) => x.hotelId && acc.id && x.hotelId === String(acc.id)) || stays.find((x) => x.keywords.length && matches(x, accName));
+        const shown = it && (HANGUL.test(accName) || !accName) ? label(it, '宿泊') : accName;
+        add('stay', `${dayLabel(d, i)} ${shown}`, rooms, it ? it.price : 0, !it);
+    });
+    curDay = 0;
+    // 인건비
+    const staff = activeOf(rates, 'staff');
+    const guide = staff.find((x) => x.role !== 'driver');
+    const driver = staff.find((x) => x.role === 'driver');
+    add('guide', `ガイド日当（${dayCount}日）`, dayCount, guide?.price || 0, !guide);
+    add('guide', `ドライバー日当（${dayCount}日）`, dayCount, driver?.price || 0, !driver);
+    // 기타
+    const others = activeOf(rates, 'other');
+    others.forEach((it) => {
+        const qty = it.basis === 'day' ? dayCount : it.basis === 'person' ? travelers : 1;
+        add('expense', label(it, 'その他'), qty, it.price);
+    });
+    if (!others.length) add('expense', '水', 1, 0, true);
+
+    const draft: Settlement = { ...s, title: str(reservation?.product_name, 120), rows, guideName };
+    return { ...draft, advance: totalsOf(draft).plan };
+};

@@ -285,15 +285,6 @@ export const api = {
             body: JSON.stringify(sheet),
         }),
     },
-    /** 정산 단가표 (관리자 전용) — functions/lib/settleRates.ts */
-    settlements: {
-        rates: async () => request(`${API_BASE}/settlements/rates`),
-        saveRates: async (body: unknown) => request(`${API_BASE}/settlements/rates`, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(body),
-        }),
-    },
     /** 예약별 현장 배정 · 잔금 수금 기록 (관리자) — functions/lib/tourOps.ts */
     tourOps: {
         list: async () => request(`${API_BASE}/tour-ops`),
@@ -309,6 +300,26 @@ export const api = {
         list: async () => request(`${API_BASE}/balance-receipts`),
         imageUrl: (id: string) => `${API_BASE}/balance-receipts/${id}/image`,
         process: async (id: string) => request(`${API_BASE}/balance-receipts/${id}/process`, { method: 'POST' }),
+    },
+    /** 가이드 경비 정산서 (관리자) — functions/lib/tourSettlements.ts */
+    settlements: {
+        list: async () => request(`${API_BASE}/settlements`),
+        get: async (reservationId: string) => request(`${API_BASE}/settlements/${reservationId}`),
+        save: async (reservationId: string, body: unknown) => request(`${API_BASE}/settlements/${reservationId}`, {
+            method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+        }),
+        approve: async (reservationId: string, undo = false) => request(`${API_BASE}/settlements/${reservationId}/approve`, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ undo }),
+        }),
+        reopen: async (reservationId: string) => request(`${API_BASE}/settlements/${reservationId}/reopen`, { method: 'POST' }),
+        confirm: async (reservationId: string, undo = false) => request(`${API_BASE}/settlements/${reservationId}/confirm`, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ undo }),
+        }),
+        rates: async () => request(`${API_BASE}/settlements/rates`),
+        saveRates: async (body: unknown) => request(`${API_BASE}/settlements/rates`, {
+            method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+        }),
+        photoUrl: (reservationId: string, photoId: string) => `${API_BASE}/settlements/${reservationId}/photos/${photoId}`,
     },
     /** 가이드 전용 링크 발급 · 끊기 (관리자) — functions/lib/guideLinks.ts */
     guideLinks: {

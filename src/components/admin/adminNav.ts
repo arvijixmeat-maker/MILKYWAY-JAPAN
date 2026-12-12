@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import {
-    BedDouble, CalendarDays, CircleHelp, ContactRound, FolderTree, Hotel, House, Images, Inbox, ListOrdered, LayoutDashboard,
+    BedDouble, Calculator, CalendarDays, CircleHelp, ContactRound, FolderTree, Hotel, House, Images, Inbox, ListOrdered, LayoutDashboard,
     LayoutTemplate, Luggage, Megaphone, CalendarRange, MountainSnow, Newspaper, ReceiptText, Star, Ticket, UsersRound, Wallet, type LucideIcon,
 } from 'lucide-react';
 import { api } from '../../lib/api';
@@ -22,9 +22,10 @@ export const ADMIN_NAV: AdminNavGroup[] = [
             { id: 'quotes', icon: ReceiptText, label: '맞춤견적 관리', href: '/admin/quotes' },
             { id: 'accommodation-ops', icon: BedDouble, label: '숙소배정', href: '/admin/accommodation-ops' },
             { id: 'payments', icon: Wallet, label: '수금 체크보드', href: '/admin/payments' },
+            { id: 'settlements', icon: Calculator, label: '가이드 정산', href: '/admin/settlements' },
+            { id: 'settle-rates', icon: ListOrdered, label: '정산 단가표', href: '/admin/settle-rates' },
             { id: 'calendar', icon: CalendarDays, label: '투어 캘린더', href: '/admin/calendar' },
             { id: 'guides', icon: UsersRound, label: '가이드 관리', href: '/admin/guides' },
-            { id: 'settle-rates', icon: ListOrdered, label: '정산 단가표', href: '/admin/settle-rates' },
         ],
     },
     {
@@ -78,6 +79,8 @@ export interface AdminPending {
     pendingGuides?: number;
     /** 등록 화면으로 들어와 자동 승인(활성)된 가이드 중, 관리자가 「가이드 관리」를 마지막으로 연 뒤에 들어온 사람 */
     newGuides?: number;
+    /** 가이드가 제출했고 사무실 승인 전인 경비 정산서 */
+    settlements?: number;
 }
 
 const CACHE_KEY = 'mw-admin-pending';
@@ -152,12 +155,13 @@ export const useAdminPending = (): AdminPending | null => {
         if (cached && Date.now() - cached.at < TTL_MS) return;
         let alive = true;
         const timer = window.setTimeout(async () => {
-            const [reservations, quotes, inquiries, ops, guides] = await Promise.all([
+            const [reservations, quotes, inquiries, ops, guides, settles] = await Promise.all([
                 api.reservations.list().catch(() => null),
                 api.quotes.list().catch(() => null),
                 api.inquiries.list('new').catch(() => null),
                 api.tourOps.list().catch(() => null),
                 api.tourGuides.list().catch(() => null),
+                api.settlements.list().catch(() => null),
             ]);
             if (!alive) return;
             const next: AdminPending = {
@@ -166,6 +170,7 @@ export const useAdminPending = (): AdminPending | null => {
                 newInquiries: Array.isArray(inquiries) ? inquiries.length : 0,
                 guideBalances: countGuideBalances(reservations, ops),
                 ...countGuides(guides),
+                settlements: Array.isArray(settles?.items) ? settles.items.filter((x: any) => x?.status === 'submitted').length : 0,
             };
             setPending(next);
             try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ ...next, at: Date.now() })); } catch { /* 저장 못 해도 무방 */ }
@@ -182,6 +187,7 @@ export const navCount = (pageId: string, p: AdminPending | null): number => {
     if (pageId === 'reservations') return p.newQuotes + p.requested;
     if (pageId === 'inquiries') return p.newInquiries;
     if (pageId === 'payments') return p.guideBalances ?? 0;
+    if (pageId === 'settlements') return p.settlements ?? 0;
     if (pageId === 'guides') return (p.pendingGuides ?? 0) + (p.newGuides ?? 0);
     return 0;
 };
