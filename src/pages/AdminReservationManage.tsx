@@ -1564,13 +1564,6 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate, products = [] 
                                     <button type="button" className="btn btn-sm btn-blue" style={{ flex: 'none' }} onClick={printBookingSheet} title="숙소 수배 의뢰서를 PDF로 저장·인쇄">
                                         <Icon name="picture_as_pdf" />수배서 PDF
                                     </button>
-                                    <button type="button" className="btn btn-sm btn-ink" style={{ flex: 'none' }} onClick={printGuideSheet} title="가이드용 안내서(확정 일정표·항공편·고객명·요청사항)를 PDF로 저장·인쇄">
-                                        <Icon name="hiking" />가이드 PDF
-                                    </button>
-                                    <button type="button" className="btn btn-sm btn-ink" style={{ flex: 'none' }} onClick={downloadGuidePicket} title="고객명과 투어 기간이 자동 입력된 공항 미팅 피켓을 PNG로 다운로드">
-                                        <Icon name="badge" />가이드 피켓
-                                    </button>
-                                    <GuideLinkButton reservationId={reservation.id} />
                                     <button type="button" className="btn btn-sm btn-ghost" style={{ flex: 'none' }} onClick={downloadBookingSheetExcel} title="일차별 숙소 수배 정보를 Excel 파일로 다운로드">
                                         <Icon name="table_view" />수배서 Excel
                                     </button>
@@ -1745,6 +1738,17 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate, products = [] 
                                     <div className="spacer" style={{ flex: 1 }} />
                                     <button className="link-action" onClick={() => setShowGuideModal(true)}>
                                         {reservation.assignedGuide ? '변경' : '배정'}<Icon name="chevron_right" />
+                                    </button>
+                                </div>
+                                {/* 가이드에게 넘기는 것 — 계약서 제출 전(방금 들어온 예약)에도 바로 쓰도록 여기 둔다.
+                                    계약서의 항공편 · 여권 정보가 없으면 그 칸만 빈 채로 나온다. */}
+                                <div className="card-pad" style={{ paddingTop: 12, paddingBottom: 0, display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                                    <GuideLinkButton reservationId={reservation.id} />
+                                    <button type="button" className="btn btn-sm btn-ink" style={{ flex: 'none' }} onClick={printGuideSheet} title="가이드용 안내서(확정 일정표·항공편·고객명·요청사항)를 PDF로 저장·인쇄">
+                                        <Icon name="hiking" />가이드 PDF
+                                    </button>
+                                    <button type="button" className="btn btn-sm btn-ink" style={{ flex: 'none' }} onClick={downloadGuidePicket} title="고객명과 투어 기간이 자동 입력된 공항 미팅 피켓을 PNG로 다운로드">
+                                        <Icon name="badge" />가이드 피켓
                                     </button>
                                 </div>
                                 <div className="card-pad" style={{ paddingTop: 12 }}>
