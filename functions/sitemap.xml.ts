@@ -6,6 +6,7 @@ import { seedBlogPostsOnce } from './lib/blogSeed';
 import { seedSiteArticlesOnce } from './lib/articleSeed';
 import { seedMagazineSeoOnce } from './lib/magazineSeoSeed';
 import { magazinePath } from '../src/lib/magazineSeo';
+import { isLiveMagazine } from '../src/lib/magazineSchedule';
 
 // Define the Cloudflare Env interface
 interface Env {
@@ -145,7 +146,8 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
         // 예전에는 두 칸을 한 번에 물어 늘 실패하고 「전체」로 넘어가 임시저장 글까지 들어갔다.
         let magazinesResult: { results?: any[] } | undefined;
         // 영문 주소(slug) 칸은 마이그레이션 전엔 없을 수 있어 먼저 slug 포함으로, 안 되면 빼고 묻는다.
-        outer: for (const cols of ['id, slug, updated_at, thumbnail', 'id, updated_at, thumbnail']) {
+        // 예약 발행(publish_at) 칸도 마이그레이션 전엔 없을 수 있어 가장 많은 칸부터 묻고, 시각이 안 온 글은 아래에서 뺀다.
+        outer: for (const cols of ['id, slug, updated_at, thumbnail, publish_at', 'id, slug, updated_at, thumbnail', 'id, updated_at, thumbnail']) {
             for (const where of ['is_published = 1', 'is_active = 1']) {
                 try {
                     magazinesResult = await context.env.DB.prepare(
@@ -166,7 +168,8 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
         }
 
         if (magazinesResult && magazinesResult.results) {
-            magazinesResult.results.forEach((mag: any) => {
+            const now = Date.now();
+            magazinesResult.results.filter((mag: any) => isLiveMagazine({ ...mag, is_published: 1 }, now)).forEach((mag: any) => {
                 const lastModFormat = mag.updated_at ? String(mag.updated_at).split(' ')[0] : today;
                 const images: string[] = [];
                 const abs = toAbsoluteImageUrl(mag.thumbnail, baseUrl);
