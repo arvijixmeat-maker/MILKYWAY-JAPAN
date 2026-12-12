@@ -711,6 +711,16 @@ app.get('/', requireAdmin, async (c) => {
         migrationResults.push(`Skipped bank_account cleanup: ${e.message}`);
     }
 
+    // 연락처 칸에 "undefined" 글자로 저장된 예전 예약(MN016·018·019 등)을 빈 값(NULL)으로 — 원인은 reservations.ts에서 고침
+    try {
+        const phone = await c.env.DB.prepare("UPDATE reservations SET customer_phone = NULL WHERE TRIM(customer_phone) IN ('undefined', 'null', '')").run();
+        const email = await c.env.DB.prepare("UPDATE reservations SET customer_email = NULL WHERE TRIM(customer_email) IN ('undefined', 'null', '')").run();
+        const n = (phone?.meta?.changes || 0) + (email?.meta?.changes || 0);
+        if (n) migrationResults.push(`reservations: cleared "undefined" contact values (phone ${phone?.meta?.changes || 0}, email ${email?.meta?.changes || 0})`);
+    } catch (e: any) {
+        migrationResults.push(`Skipped contact cleanup: ${e.message}`);
+    }
+
     return c.json({
         success: true,
         message: "Migrations executed",

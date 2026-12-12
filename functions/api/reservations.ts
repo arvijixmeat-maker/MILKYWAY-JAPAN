@@ -24,6 +24,14 @@ interface Env {
     PAYPAL_ENVIRONMENT?: string;
 }
 
+
+/** 빈 연락처는 NULL로 — String(undefined)가 "undefined" 글자로 저장되던 문제 (MN016·018·019) */
+function optionalText(v: unknown): string | null {
+    if (v === undefined || v === null) return null;
+    const t = String(v).trim();
+    return t && t !== 'undefined' && t !== 'null' ? t : null;
+}
+
 const app = new Hono<{ Bindings: Env }>();
 
 // GET /api/reservations
@@ -334,8 +342,8 @@ app.post('/', async (c) => {
                 ? ((body.user_id || body.userId) ? String(body.user_id || body.userId) : null)
                 : user.id,
             customerName: String(customerName),
-            customerEmail: String(customerEmail),
-            customerPhone: String(customerPhone),
+            customerEmail: optionalText(customerEmail),
+            customerPhone: optionalText(customerPhone),
             travelers: Number(body.total_people || body.totalPeople || 1),
             startDate: (body.start_date || body.date) ? String(body.start_date || body.date) : null,
             endDate: body.end_date ? String(body.end_date) : null,
