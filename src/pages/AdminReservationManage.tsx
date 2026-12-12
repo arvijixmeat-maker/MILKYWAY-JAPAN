@@ -13,6 +13,7 @@ import { FollowUpBadges } from '../components/admin/QuoteFollowUpParts';
 import { numberKey } from '../components/admin/recordNo';
 import { sendNotificationEmail, sendNotificationEmailOrThrow } from '../lib/email';
 import { sendNotification } from '../utils/notification';
+import { statusLabelJa } from '../utils/reservationHistory';
 import { ReservationDocumentEditor, type ReservationDocContent, type DocPricing } from '../components/admin/ReservationDocumentEditor';
 import { MarginCalculator } from '../components/admin/MarginCalculator';
 import { decodeTemplateDescription, mergeDocumentSettings } from './AdminTemplateManage';
@@ -2515,18 +2516,12 @@ export const AdminReservationManage: React.FC = () => {
             let history = updated.history ? [...updated.history] : (oldReservation.history ? [...oldReservation.history] : []);
 
             // Add history entry for status change if changed
+            // 고객 타임라인에 그대로 보이는 문구 — 상태명은 일본어 라벨로 남긴다(한국어 라벨 금지).
             if (oldReservation.status !== updated.status) {
-                const statusLabels: Record<string, string> = {
-                    pending_payment: '입금 대기',
-                    paid: '결제 완료',
-                    confirmed: '예약 확정',
-                    completed: '여행 완료',
-                    cancelled: '취소됨'
-                };
                 history.push({
                     timestamp: new Date().toISOString(),
                     type: 'status_change',
-                    description: `ご予約ステータスが変更されました: ${statusLabels[updated.status] || updated.status}`,
+                    description: `ご予約ステータスが変更されました: ${statusLabelJa(updated.status)}`,
                     detail: `${oldReservation.status} -> ${updated.status}`
                 });
             }
