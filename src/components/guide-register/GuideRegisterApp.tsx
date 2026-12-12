@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import imageCompression from 'browser-image-compression';
 import {
-    ActionSheet, BoxButton, Callout, ChipRadioGroup, ChipToggleButton, MultilineTextField, TextField,
+    ActionSheet, AlertDialog, BoxButton, Callout, ChipRadioGroup, ChipToggleButton, MultilineTextField, SEED, TextField,
 } from '../../design-system';
 import { MW_FONT_EN } from '../desktop-primitives/mwTokens';
+import logoSquare from '../../assets/new_logo_2026.png';
 import { SIcon } from '../common-shell/ShellIcons';
 import './guideRegister.css';
 
@@ -50,6 +51,21 @@ function useInvite(): [string, InviteState] {
     return [token, state];
 }
 
+/** 상단 고정 헤더 — 사이트 로고(모바일 헤더와 같은 로고 · 글꼴) + 화면 이름 */
+function GrHeader() {
+    return (
+        <header className="gr-header">
+            <span className="gr-header__brand">
+                <img src={logoSquare} alt="" width={30} height={30} className="gr-header__logo" />
+                <span style={{ fontFamily: MW_FONT_EN }}>
+                    Milkyway<span style={{ color: SEED.color.mint500 }}> Japan</span>
+                </span>
+            </span>
+            <h1>ガイド登録</h1>
+        </header>
+    );
+}
+
 export function GuideRegisterApp() {
     const [invite, inviteState] = useInvite();
     const [name, setName] = useState('');
@@ -66,6 +82,8 @@ export function GuideRegisterApp() {
     const [formError, setFormError] = useState('');
     const [sending, setSending] = useState(false);
     const [done, setDone] = useState<null | 'active' | 'pending'>(null);
+    /** 등록 직후 한 번 띄우는 완료 팝업(오너 요청) — 닫으면 아래 완료 화면이 남는다 */
+    const [doneDialog, setDoneDialog] = useState(false);
     const cameraRef = useRef<HTMLInputElement>(null);
     const albumRef = useRef<HTMLInputElement>(null);
 
@@ -138,6 +156,7 @@ export function GuideRegisterApp() {
                 );
             }
             setDone(data?.status === 'active' ? 'active' : 'pending');
+            setDoneDialog(true);
             window.scrollTo({ top: 0 });
         } catch (err) {
             setFormError((err instanceof Error && err.message) || '送信できませんでした。もう一度お試しください。');
@@ -150,7 +169,7 @@ export function GuideRegisterApp() {
         return (
             <div className="gr-stage">
                 <div className="gr-root">
-                    <header className="gr-header"><span className="gr-header__brand" style={{ fontFamily: MW_FONT_EN }}>Milkyway Japan</span><h1>ガイド登録</h1></header>
+                    <GrHeader />
                     <div className="gr-done" role="status">
                         <span className="gr-done__mark"><SIcon d={CHECK} size={34} width={2.4} /></span>
                         <h2>登録を受け付けました</h2>
@@ -164,6 +183,16 @@ export function GuideRegisterApp() {
                         </div>
                         <p className="gr-note">内容を変更したい場合は、担当者へお知らせください。</p>
                     </div>
+                    <AlertDialog
+                        open={doneDialog}
+                        title="登録が完了しました"
+                        description={done === 'active'
+                            ? 'ガイドとして登録されました。ツアーのご依頼がある際に担当者からご連絡いたします。'
+                            : '担当者がプロフィールを確認したのち、ご連絡いたします。'}
+                        primaryLabel="閉じる"
+                        onPrimaryAction={() => setDoneDialog(false)}
+                        onClose={() => setDoneDialog(false)}
+                    />
                 </div>
             </div>
         );
@@ -178,10 +207,7 @@ export function GuideRegisterApp() {
     return (
         <div className="gr-stage">
             <div className="gr-root">
-                <header className="gr-header">
-                    <span className="gr-header__brand" style={{ fontFamily: MW_FONT_EN }}>Milkyway Japan</span>
-                    <h1>ガイド登録</h1>
-                </header>
+                <GrHeader />
 
                 <form className="gr-body" onSubmit={submit} noValidate>
                     <div className="gr-intro">

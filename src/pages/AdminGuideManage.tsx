@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { AlertTriangle, CheckCircle2, Link2 } from 'lucide-react';
 import { AdminLayout } from '../components/admin/AdminLayout';
+import { markGuidesSeen } from '../components/admin/adminNav';
 import { Icon } from '../components/admin/console/Icon';
 import { Button, Notice } from '../components/admin/ui';
 import { fmtAdminDate } from '../components/admin/ui/date';
@@ -76,7 +77,7 @@ export const AdminGuideManage: React.FC = () => {
         }
     };
 
-    useEffect(() => { loadGuides(); }, []);
+    useEffect(() => { loadGuides(); markGuidesSeen(); }, []);
 
     /** 「가이드 등록 링크 복사」 — 한 사람용 초대 링크(한 번 · 14일, 등록하면 승인 없이 바로 배정 가능) */
     const copyInviteLink = async () => {

@@ -30,21 +30,28 @@
   top: 0;
   z-index: 10;
   height: 56px;
+  padding: 0 16px;
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
+  gap: 12px;
   background: var(--seed-semantic-color-paper-default);
   border-bottom: 1px solid var(--seed-scale-color-gray-100);
 }
-.gr-header h1 { margin: 0; font-size: 17px; font-weight: 700; }
+/* 로고 · 글자는 사이트 모바일 헤더(MobileShell)와 같은 것 */
 .gr-header__brand {
-  position: absolute;
-  left: 16px;
-  font-size: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 15px;
   font-weight: 700;
-  color: var(--seed-scale-color-gray-600);
-  letter-spacing: 0.02em;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  color: var(--seed-scale-color-gray-900);
 }
+.gr-header__logo { width: 30px; height: 30px; object-fit: contain; flex-shrink: 0; }
+.gr-header h1 { margin: 0; font-size: 14px; font-weight: 700; color: var(--seed-scale-color-gray-600); white-space: nowrap; }
 
 .gr-body {
   flex: 1;
