@@ -66,7 +66,9 @@ export default function AdminPaymentBoard() {
     const [dueReady, setDueReady] = useState(true);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
-    const [range, setRange] = useState<Range>('upcoming');
+    // 알림 종의 「가이드가 받은 잔금」에서 오면(?view=guide) 지난 여행까지 모두 보여 준다
+    const fromGuideAlert = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('view') === 'guide';
+    const [range, setRange] = useState<Range>(fromGuideAlert ? 'all' : 'upcoming');
     const [only, setOnly] = useState<Only>('due');
     const [q, setQ] = useState('');
     const [busy, setBusy] = useState<string | null>(null);
@@ -147,6 +149,10 @@ export default function AdminPaymentBoard() {
         }
         return { depCount, depSum, lateCount, balCount, balSum, guideCount };
     }, [rows, ops, inRange]);
+
+    // 기간 칩과 상관없이 — 가이드가 받았다고 적었고 사무실 확인 전인 팀(지난 여행이 표에서 빠져도 놓치지 않게)
+    const guideAll = useMemo(() => rows.filter((r) => balanceState(r, ops.get(r.id)) === 'guide' && ops.get(r.id)?.balanceRole === 'guide'), [rows, ops]);
+    const guideOutside = guideAll.filter((r) => !inRange(r)).length;
 
     const patchRow = (id: string, patch: Partial<Row>) => setRows((prev) => prev.map((r) => (r.id === id ? { ...r, ...patch } : r)));
     const putOps = (saved: TourOps) => setOps((prev) => new Map(prev).set(saved.reservationId, saved));
@@ -287,6 +293,15 @@ export default function AdminPaymentBoard() {
                     </Notice>
                 )}
                 {error && <Notice error>불러오지 못했습니다: {error}</Notice>}
+                {!loading && guideAll.length > 0 && (
+                    <Notice
+                        icon={<Banknote size={18} />}
+                        action={guideOutside > 0 ? <Button size="sm" onClick={() => setRange('all')}>전체 기간 보기</Button> : undefined}
+                    >
+                        가이드가 현지에서 잔금을 받았다고 기록한 팀이 {guideAll.length}팀 있습니다. 받은 돈을 맞춰 보고 「확인」을 눌러 주세요.
+                        {guideOutside > 0 && ` 그중 ${guideOutside}팀은 지금 기간에서 빠져 있습니다.`}
+                    </Notice>
+                )}
 
                 <div className="kpi-grid">
                     <KpiCard icon={<Wallet size={18} />} label="예약금 미납" tone={kpi.depCount ? 'red' : 'gray'} loading={loading}

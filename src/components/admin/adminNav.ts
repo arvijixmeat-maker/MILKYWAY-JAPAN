@@ -71,6 +71,8 @@ export interface AdminPending {
     requested: number;
     /** 아직 읽지 않은 문의 */
     newInquiries: number;
+    /** 가이드가 「잔금 받음」으로 적었고 사무실은 아직 확인 안 한 팀(지난 여행 포함) */
+    guideBalances?: number;
 }
 
 const CACHE_KEY = 'mw-admin-pending';
@@ -83,6 +85,17 @@ const readCache = (): (AdminPending & { at: number }) | null => {
         const v = JSON.parse(raw);
         return typeof v?.at === 'number' ? v : null;
     } catch { return null; }
+};
+
+const CLOSED_STATUSES = ['cancelled', 'canceled', 'refunded'];
+
+/** 가이드가 잔금 받음을 적었는데 사무실 확인(balance_status = paid) 전인 예약 수 — 수금 체크보드와 같은 기준 */
+export const countGuideBalances = (reservations: unknown, ops: any): number => {
+    if (!Array.isArray(reservations)) return 0;
+    const items: any[] = Array.isArray(ops?.items) ? ops.items : [];
+    const guideIds = new Set(items.filter((o) => o?.balanceAt && o?.balanceRole === 'guide').map((o) => o.reservationId));
+    if (guideIds.size === 0) return 0;
+    return reservations.filter((r: any) => guideIds.has(r?.id) && r?.balanceStatus !== 'paid' && !CLOSED_STATUSES.includes(r?.status || '')).length;
 };
 
 const isNewQuote = (q: any) => q?.status === 'new' || q?.status === 'pending';
@@ -99,16 +112,18 @@ export const useAdminPending = (): AdminPending | null => {
         if (cached && Date.now() - cached.at < TTL_MS) return;
         let alive = true;
         const timer = window.setTimeout(async () => {
-            const [reservations, quotes, inquiries] = await Promise.all([
+            const [reservations, quotes, inquiries, ops] = await Promise.all([
                 api.reservations.list().catch(() => null),
                 api.quotes.list().catch(() => null),
                 api.inquiries.list('new').catch(() => null),
+                api.tourOps.list().catch(() => null),
             ]);
             if (!alive) return;
             const next: AdminPending = {
                 newQuotes: Array.isArray(quotes) ? quotes.filter(isNewQuote).length : 0,
                 requested: Array.isArray(reservations) ? reservations.filter((r: any) => r?.status === 'reservation_requested').length : 0,
                 newInquiries: Array.isArray(inquiries) ? inquiries.length : 0,
+                guideBalances: countGuideBalances(reservations, ops),
             };
             setPending(next);
             try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ ...next, at: Date.now() })); } catch { /* 저장 못 해도 무방 */ }
@@ -124,5 +139,6 @@ export const navCount = (pageId: string, p: AdminPending | null): number => {
     if (!p) return 0;
     if (pageId === 'reservations') return p.newQuotes + p.requested;
     if (pageId === 'inquiries') return p.newInquiries;
+    if (pageId === 'payments') return p.guideBalances ?? 0;
     return 0;
 };

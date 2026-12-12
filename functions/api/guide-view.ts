@@ -1,4 +1,5 @@
 import { Hono } from 'hono';
+import { isAdminRequest } from '../lib/adminAuth';
 import { isMissingTable, linkState, looksLikeToken } from '../lib/guideLinks';
 import { buildItineraryDays, parseNestedJson } from '../lib/itineraryDays';
 import { listTourOps, saveTourOps } from '../lib/tourOps';
@@ -43,6 +44,31 @@ const resolve = async (db: D1Database, token: string) => {
 const str = (v: unknown) => (typeof v === 'string' ? v.trim() : v == null ? '' : String(v));
 const num = (v: unknown) => { const n = Number(v); return Number.isFinite(n) ? n : 0; };
 
+/** 일본어 가나가 들어 있으면 「객실 · 등급 설명」(예: 高級ゲル（4名1室）, 4つ星ホテル)으로 본다 */
+const hasKana = (v: string) => /[\u3040-\u30ff]/.test(v);
+
+/**
+ * 숙소 이름 정리. 호텔 마스터의 name_kr에는 실제 이름(대개 영어), name_local에는
+ * 일본어 객실 · 등급 설명이 들어 있는 경우가 많다 → 실제 이름을 크게, 설명은 따로.
+ */
+const stayNames = (h: any, acc: any) => {
+    const kr = str(h?.name_kr);
+    const local = str(h?.name_local);
+    const accName = str(acc?.name);
+    const candidates = [kr, local, accName].filter(Boolean);
+    const realNames = candidates.filter((n) => !hasKana(n));
+    const name = realNames[0] || kr || accName || local;
+    const altName = realNames.find((n) => n !== name) || '';
+    const roomType = [local, accName, kr].find((n) => n && hasKana(n) && n !== name) || '';
+    return { name, altName, roomType };
+};
+
+/** 경비 계산기 저장 키 — 예약 기준(링크를 다시 만들어도 같음). 예약 ID 자체는 노출하지 않는다. */
+const calcKeyOf = async (reservationId: string) => {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`guide-calc:${reservationId}`));
+    return [...new Uint8Array(buf)].slice(0, 8).map((b) => b.toString(16).padStart(2, '0')).join('');
+};
+
 const flight = (f: any) => (f && typeof f === 'object' ? { date: str(f.date), time: str(f.time), flight: str(f.flight) } : null);
 
 /** 몽골 시각 오늘(YYYY-MM-DD) */
@@ -85,6 +111,8 @@ app.get('/:token', async (c) => {
             title: str(d.title),
             region: str(d.region),
             summary: str(d.summary),
+            move: str(d.move),
+            note: str(d.note),
             activities: (Array.isArray(d.activities) ? d.activities : []).map((a: any) => ({
                 time: str(a?.time),
                 title: str(a?.title),
@@ -92,8 +120,7 @@ app.get('/:token', async (c) => {
             })).filter((a: any) => a.title || a.description),
             meals: d.meals && typeof d.meals === 'object' ? d.meals : {},
             stay: acc ? {
-                // 현지 이름(몽골어 · 영어)을 먼저 — 마스터의 한국어 이름은 마지막에
-                name: str(h?.name_local) || str(acc.name) || str(h?.name_kr),
+                ...stayNames(h, acc),
                 type: str(acc.type),
                 address: str(h?.address) || str(acc.location),
                 phone: str(h?.phone),
@@ -128,13 +155,19 @@ app.get('/:token', async (c) => {
     const deposit = num(r.deposit_amount);
     const balance = num(r.balance_amount) > 0 ? num(r.balance_amount) : Math.max(0, total - deposit);
 
-    // 열어 본 시각(관리자 화면에 「마지막 열람」) — 실패해도 화면은 그대로
-    try {
-        await db.prepare('UPDATE guide_links SET last_opened_at = ? WHERE token = ?').bind(new Date().toISOString(), link.token).run();
-    } catch { /* ignore */ }
+    // 열어 본 시각(관리자 화면에 「마지막 열람」) — 실패해도 화면은 그대로.
+    // 관리자가 ?preview=1로 미리 보면 기록하지 않는다(가이드가 연 것처럼 보이지 않게).
+    const preview = c.req.query('preview') === '1' && (await isAdminRequest(c).catch(() => false));
+    if (!preview) {
+        try {
+            await db.prepare('UPDATE guide_links SET last_opened_at = ? WHERE token = ?').bind(new Date().toISOString(), link.token).run();
+        } catch { /* ignore */ }
+    }
 
     return c.json({
         expiresAt: state.expiresAt,
+        preview,
+        calcKey: await calcKeyOf(str(r.id)),
         tour: {
             reservationNumber: str(r.reservation_number),
             productName: str(r.product_name),
