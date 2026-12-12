@@ -2,6 +2,7 @@ import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { CalendarDays, Check, ChevronLeft, ChevronRight, Download, FilePen, Plus, ReceiptText, RefreshCw, Search, Trash2, Users } from 'lucide-react';
 import { Button, ChipFilter, EmptyState, Modal, STATUS_META, toneClass } from '../components/admin/ui';
 import { AdminLayout } from '../components/admin/AdminLayout';
+import { GuideLinkButton } from '../components/admin/GuideLinkButton';
 import { Icon } from '../components/admin/console/Icon';
 import { api } from '../lib/api';
 import { DEPOSIT_PER_GROUP, groupDeposit } from '../constants/company';
@@ -1564,6 +1565,7 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate, products = [] 
                                     <button type="button" className="btn btn-sm btn-ink" style={{ flex: 'none' }} onClick={downloadGuidePicket} title="고객명과 투어 기간이 자동 입력된 공항 미팅 피켓을 PNG로 다운로드">
                                         <Icon name="badge" />가이드 피켓
                                     </button>
+                                    <GuideLinkButton reservationId={reservation.id} />
                                     <button type="button" className="btn btn-sm btn-ghost" style={{ flex: 'none' }} onClick={downloadBookingSheetExcel} title="일차별 숙소 수배 정보를 Excel 파일로 다운로드">
                                         <Icon name="table_view" />수배서 Excel
                                     </button>

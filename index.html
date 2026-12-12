@@ -270,8 +270,8 @@
       // Fallback: load ~5 seconds after the page is fully interactive so returning
       // visitors still see the floating button without tanking first-load perf.
       function scheduleBackgroundLoad() {
-        // 관리자 화면은 고객 채팅을 쓰지 않음 — 미리 불러오지 않는다(버튼도 CSS 로 숨김).
-        if (/^\/admin(\/|$)/.test(w.location.pathname)) return;
+        // 관리자 화면 · 가이드 전용 링크는 고객 채팅을 쓰지 않음 — 미리 불러오지 않는다(관리자 버튼은 CSS 로 숨김).
+        if (/^\/(admin|guide)(\/|$)/.test(w.location.pathname)) return;
         if ('requestIdleCallback' in w) {
           w.requestIdleCallback(loadChannelTalk, { timeout: 8000 });
         } else {
