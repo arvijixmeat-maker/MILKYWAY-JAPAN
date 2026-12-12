@@ -1,6 +1,7 @@
 import { Hono } from 'hono';
 import { requireAdmin } from '../lib/adminAuth';
 import { QUOTE_TRACKING_TABLE_SQL } from '../lib/quoteTracking';
+import { backfillRecordNumbers } from '../lib/recordNumbers';
 import { MARGIN_SHEETS_TABLE_SQL } from '../lib/marginSheets';
 import { TOUR_OPS_ADDED_COLUMNS, TOUR_OPS_TABLE_SQL } from '../lib/tourOps';
 import { GUIDE_LINKS_INDEX_SQL, GUIDE_LINKS_TABLE_SQL } from '../lib/guideLinks';
@@ -602,6 +603,20 @@ app.get('/', requireAdmin, async (c) => {
         migrationResults.push('Created quote_tracking table');
     } catch (e) {
         migrationResults.push(`Skipped quote_tracking table: ${e instanceof Error ? e.message : String(e)}`);
+    }
+
+    // 견적번호 칸 + 번호 없는 예전 예약 · 견적에 MN 번호 붙이기 (functions/lib/recordNumbers.ts)
+    try {
+        await c.env.DB.prepare('ALTER TABLE quote_tracking ADD COLUMN quote_number TEXT').run();
+        migrationResults.push('Added quote_tracking.quote_number');
+    } catch (e) {
+        migrationResults.push(`Skipped quote_tracking.quote_number: ${e instanceof Error ? e.message : String(e)}`);
+    }
+    try {
+        const filled = await backfillRecordNumbers(c.env.DB);
+        migrationResults.push(`Record numbers: reservations ${filled.reservations}, quotes ${filled.quotes}`);
+    } catch (e) {
+        migrationResults.push(`Skipped record numbers: ${e instanceof Error ? e.message : String(e)}`);
     }
 
     // 예약별 현장 배정 · 잔금 수금 기록 (functions/lib/tourOps.ts)

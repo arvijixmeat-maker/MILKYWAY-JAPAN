@@ -13,6 +13,7 @@ import { Notice } from '../components/admin/ui';
 import { groupDuplicates, parseServerTime, quoteFollowUp, type FollowUp, type QuoteLike } from '../components/admin/quoteFollowUp';
 import { FollowUpBadges, MergeModal, ReminderModal, type MergeItem } from '../components/admin/QuoteFollowUpParts';
 import { fmtAdminDate, fmtAdminShortDateTime, parseAdminDate } from '../components/admin/ui/date';
+import { matchesQuoteNumber, quoteNoOf } from '../components/admin/recordNo';
 
 // 병합으로 지울 수 있는 상태 (서버 MERGEABLE_STATUSES 와 같음) — 고객에게 보낸 견적은 지우면 링크가 죽는다
 const MERGEABLE = new Set(['new', 'pending', 'processing']);
@@ -52,6 +53,7 @@ export const AdminQuoteManage: React.FC = () => {
                 const mappedQuotes = data.map((q: any) => ({
                     ...keysToCamel(q),
                     tracking: q.tracking ?? null,
+                    quoteNumber: q.quoteNumber ?? null,
                     date: fmtAdminDate(q.created_at ?? q.createdAt)
                 }));
                 setRequests(mappedQuotes);
@@ -97,7 +99,7 @@ export const AdminQuoteManage: React.FC = () => {
     // Filter Logic
     const filteredRequests = useMemo(() => {
         const list = requests.filter(req => {
-            const matchesSearch = String(req.name || '').includes(searchTerm) || String(req.destination || '').includes(searchTerm);
+            const matchesSearch = String(req.name || '').includes(searchTerm) || String(req.destination || '').includes(searchTerm) || matchesQuoteNumber(req, searchTerm);
             const matchesStatus = filterStatus === '전체 상태' ||
                 (filterStatus === '중복 의심' && dup.groupOf.has(req.id)) ||
                 (filterStatus === '리마인드' && !!followUps.get(req.id)?.needsReminder) ||
@@ -528,7 +530,7 @@ export const AdminQuoteManage: React.FC = () => {
                                 return (
                                     <tr key={request.id} onClick={() => setSelectedRequest(request)}>
                                         <td>
-                                            <div className="cell-mono">#{String(request.id).slice(0, 6)}</div>
+                                            <div className="cell-mono">{quoteNoOf(request)}</div>
                                             <div style={{ fontSize: 11, marginTop: 3 }}>
                                                 <span className="tag-type quote">맞춤견적</span>
                                             </div>

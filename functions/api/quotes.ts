@@ -15,6 +15,7 @@ import {
 import { generateQuoteDraft, summarizeProducts } from '../lib/aiQuoteDraft';
 import { summarizeRequest } from '../lib/requestSummary';
 import { inferActivityType, periodDates } from '../../src/constants/quoteOptions';
+import { ensureQuoteNumber } from '../lib/recordNumbers';
 
 // Define Env locally if global scope is not picked up
 interface Env {
@@ -81,6 +82,7 @@ app.get('/', async (c) => {
             ...parseQuoteRow(q),
             trackingReady: tracking.ready,
             tracking: tracking.byId.get(String(q.id)) || null,
+            quoteNumber: tracking.byId.get(String(q.id))?.quoteNumber || null,
         })));
     } else {
         // 본인 계정 견적 + 같은 이메일로 받은 견적(관리자가 인스타·메일 문의로 만든 견적은 계정 없이 이메일만 있다)
@@ -223,7 +225,10 @@ app.post('/', async (c) => {
             createdAt: (isAdmin && body.created_at) || new Date().toISOString(),
         }).run();
 
-        return c.json({ id, success: true });
+        // 견적번호(MN###) — 표가 없으면 번호 없이 저장된다
+        const quoteNumber = await ensureQuoteNumber(c.env.DB, id);
+
+        return c.json({ id, quoteNumber, success: true });
     } catch (e: any) {
         console.error('[Quotes POST Error]', e);
         const cause = e?.cause?.message || e?.cause || '';

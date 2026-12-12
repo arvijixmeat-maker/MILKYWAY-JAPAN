@@ -9,6 +9,7 @@ import { issueReservationInvoice, missingPayPalEnv, readInvoice } from '../lib/r
 import { isAdminRequest, requireAdmin } from '../lib/adminAuth';
 import { stripOpsFromContract } from '../lib/tourOps';
 import { getSessionUser } from '../lib/userAuth';
+import { reservationNumberFor } from '../lib/recordNumbers';
 
 // Define Env locally if global scope is not picked up
 interface Env {
@@ -314,16 +315,10 @@ app.post('/', async (c) => {
     }
     const rawDocumentContent = body.document_content || body.documentContent;
 
-    // Generate the next number from the historical maximum so deleted rows
-    // never cause a PayPal invoice number to be reused.
+    // 번호 — 견적에서 온 예약은 견적 번호(MN###)를 그대로, 아니면 예약 · 견적을 통틀어 다음 번호 (functions/lib/recordNumbers.ts)
     let reservationNumber = '';
     try {
-        const row = await c.env.DB.prepare(`
-            SELECT COALESCE(MAX(CAST(SUBSTR(reservation_number, 3) AS INTEGER)), 0) AS max_num
-            FROM reservations
-        `).first();
-        const next = Number(row?.max_num || 0) + 1;
-        reservationNumber = `MN${String(next).padStart(3, '0')}`;
+        reservationNumber = await reservationNumberFor(c.env.DB, quoteId || undefined);
     } catch (numberError) {
         console.warn('[Reservation Number] max lookup failed; using timestamp fallback', numberError);
         reservationNumber = `MN${Date.now().toString().slice(-4)}`;
