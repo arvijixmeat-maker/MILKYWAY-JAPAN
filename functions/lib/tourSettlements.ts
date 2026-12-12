@@ -49,9 +49,17 @@ export interface SettleRow {
     byGuide?: boolean;
     /** 단가표에서 단가를 못 찾은 항목(관리자 화면 「단가 없음」) */
     noRate?: boolean;
+    /** 몇 일차 비용인지(1부터) — 없으면 투어 전체(일당 등). 가이드 화면이 날짜별 카드로 묶음 */
+    day?: number;
+    /** 가이드가 더한 항목의 종류(가이드 화면 「支出を追加」) */
+    cat?: ExtraCat;
 }
 
-export interface SettlePhoto { id: string; key: string; type: string; at: string }
+export type ExtraCat = 'meal' | 'entry' | 'activity' | 'fuel' | 'stay' | 'other';
+const CATS: ExtraCat[] = ['meal', 'entry', 'activity', 'fuel', 'stay', 'other'];
+
+/** rowId = 그 항목의 영수증(가이드가 항목에서 찍음), 없으면 그 밖의 영수증 */
+export interface SettlePhoto { id: string; key: string; type: string; at: string; rowId?: string }
 
 export interface Settlement {
     reservationId: string;
@@ -77,7 +85,7 @@ export interface Settlement {
 }
 
 export const MAX_ROWS = 80;
-export const MAX_PHOTOS = 20;
+export const MAX_PHOTOS = 40;
 export const PHOTO_MAX_BYTES = 2_000_000;
 export const PHOTO_TYPES: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
 
@@ -118,6 +126,9 @@ export const cleanRow = (v: any, byGuideDefault = false): SettleRow | null => {
     };
     if (v.byGuide ?? byGuideDefault) row.byGuide = true;
     if (v.noRate && !row.unit) row.noRate = true;
+    const day = Math.round(Number(v.day));
+    if (Number.isFinite(day) && day >= 1 && day <= 60) row.day = day;
+    if (CATS.includes(v.cat)) row.cat = v.cat;
     return row;
 };
 
@@ -200,7 +211,7 @@ export const forGuide = (s: Settlement) => ({
     rows: s.rows,
     guideNote: s.guideNote,
     returned: s.returned,
-    photos: s.photos.map((p) => ({ id: p.id, at: p.at })),
+    photos: s.photos.map((p) => ({ id: p.id, at: p.at, ...(p.rowId ? { rowId: p.rowId } : {}) })),
     updatedAt: s.updatedAt,
     submittedAt: s.submittedAt,
     approvedAt: s.approvedAt,
@@ -244,15 +255,19 @@ export const draftFromItinerary = (reservation: any, days: any[], guideName: str
     };
     const rows: SettleRow[] = [];
     let n = 0;
+    let curDay = 0;
     const add = (kind: SettleKind, lbl: string, qty: number, unit: number, noRate = false) => {
         const row: SettleRow = { id: `a${++n}`, kind, label: lbl.slice(0, 80), qty, unit, actual: null, note: '' };
         if (noRate || !unit) row.noRate = true;
+        if (curDay) row.day = curDay;
         rows.push(row);
     };
+    const dayNo = (d: any, i: number) => Number(d?.day) || i + 1;
 
     // 식사
     const meals = activeOf(rates, 'meal');
     list.forEach((d, i) => {
+        curDay = dayNo(d, i);
         const lunch = d?.meals?.lunch;
         if (!lunch) return;
         const text = typeof lunch === 'string' ? lunch : '';
@@ -263,6 +278,7 @@ export const draftFromItinerary = (reservation: any, days: any[], guideName: str
     // 입장료 · 체험
     const entries = [...activeOf(rates, 'entry'), ...activeOf(rates, 'activity')].filter((it) => it.keywords.length);
     list.forEach((d, i) => {
+        curDay = dayNo(d, i);
         const text = dayText(d);
         entries.filter((it) => matches(it, text)).forEach((it) =>
             add('expense', `${dayLabel(d, i)} ${label(it, it.cat === 'entry' ? '入場料' : 'アクティビティ')}`, people(it), it.price));
@@ -271,6 +287,7 @@ export const draftFromItinerary = (reservation: any, days: any[], guideName: str
     const fuels = activeOf(rates, 'fuel');
     let fuelRows = 0;
     list.forEach((d, i) => {
+        curDay = dayNo(d, i);
         const text = dayText(d);
         const it = fuels.find((f) => f.keywords.length && matches(f, text)) || fuels.find((f) => !f.keywords.length);
         if (!it) return;
@@ -280,10 +297,12 @@ export const draftFromItinerary = (reservation: any, days: any[], guideName: str
         else if (it.liters) add('expense', `${name}（${it.liters}L）`, it.liters, rates.fuelPerLiter, !rates.fuelPerLiter);
         else add('expense', name, 1, 0, true);
     });
+    curDay = 0;
     if (!fuelRows) add('expense', '燃料（ガソリン）', 1, 0, true);
     // 숙박
     const stays = activeOf(rates, 'stay');
     list.forEach((d, i) => {
+        curDay = dayNo(d, i);
         const acc = d?.accommodation;
         const accName = str(acc?.name, 60) || str(acc?.location, 60);
         if (!acc || !accName) return;
@@ -292,6 +311,7 @@ export const draftFromItinerary = (reservation: any, days: any[], guideName: str
         const shown = it && (HANGUL.test(accName) || !accName) ? label(it, '宿泊') : accName;
         add('stay', `${dayLabel(d, i)} ${shown}`, rooms, it ? it.price : 0, !it);
     });
+    curDay = 0;
     // 인건비
     const staff = activeOf(rates, 'staff');
     const guide = staff.find((x) => x.role !== 'driver');

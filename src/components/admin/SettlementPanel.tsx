@@ -21,7 +21,7 @@ export interface Settlement {
     rows: SettleRow[];
     guideNote: string;
     returned: boolean;
-    photos: { id: string; at: string }[];
+    photos: { id: string; at: string; rowId?: string }[];
     adminNote: string;
     guideName: string;
     createdAt: string;
@@ -341,12 +341,18 @@ export const SettlementPanel: React.FC<{ reservationId: string; onChanged?: () =
                 <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--mw-muted)', marginBottom: 6 }}>영수증 사진 {s.photos.length}장</div>
                 {s.photos.length > 0 ? (
                     <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                        {s.photos.map((p) => (
-                            <button key={p.id} type="button" onClick={() => setPhoto(api.settlements.photoUrl(reservationId, p.id))}
-                                style={{ width: 84, height: 84, borderRadius: 6, overflow: 'hidden', border: '1px solid var(--mw-line)', padding: 0, cursor: 'zoom-in', background: 'var(--mw-bg)' }}>
-                                <img src={api.settlements.photoUrl(reservationId, p.id)} alt="영수증" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
-                            </button>
-                        ))}
+                        {s.photos.map((p) => {
+                            const row = p.rowId ? s.rows.find((r) => r.id === p.rowId) : undefined;
+                            return (
+                                <div key={p.id} style={{ width: 84 }}>
+                                    <button type="button" onClick={() => setPhoto(api.settlements.photoUrl(reservationId, p.id))}
+                                        style={{ width: 84, height: 84, borderRadius: 6, overflow: 'hidden', border: '1px solid var(--mw-line)', padding: 0, cursor: 'zoom-in', background: 'var(--mw-bg)' }}>
+                                        <img src={api.settlements.photoUrl(reservationId, p.id)} alt="영수증" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+                                    </button>
+                                    <div style={{ fontSize: 11, color: 'var(--mw-muted)', marginTop: 2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{row ? row.label || '추가 비용' : '기타 영수증'}</div>
+                                </div>
+                            );
+                        })}
                     </div>
                 ) : <div style={{ fontSize: 13, color: 'var(--mw-muted)', display: 'flex', alignItems: 'center', gap: 4 }}><ImageIcon size={14} strokeWidth={1.5} />없음</div>}
             </div>

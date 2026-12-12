@@ -683,8 +683,10 @@ const CalcView: React.FC<{ token: string; data: GuideData }> = ({ token, data })
     <div style={{ display: 'grid', gap: 12 }}>
         {data.settlement ? (
             <>
-                <PageTitle title="精算" sub="受け取った現金と、実際に使った費用を記録して事務所に提出します" />
-                <SettlementView token={token} initial={data.settlement} local={!!(data.sample || data.preview)} />
+                <PageTitle title="精算" sub="使ったお金を日ごとに確認して、最後に事務所へ提出します" />
+                <SettlementView token={token} initial={data.settlement} local={!!(data.sample || data.preview)}
+                    days={data.days.map((d) => ({ day: d.day, date: md(dayDateOf(data.tour.startDate, d)), title: d.title || '' }))}
+                    today={(() => { const p = tourPhase(data); return p.kind === 'during' ? p.focus?.day ?? null : null; })()} />
             </>
         ) : (
             <>

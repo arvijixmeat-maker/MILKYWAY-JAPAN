@@ -402,10 +402,13 @@ app.post('/:token/settlement/photo', async (c) => {
     if (s.status !== 'editing') return c.json(SETTLE_LOCKED, 409);
     if (s.photos.length >= MAX_PHOTOS) return c.json({ error: `写真は${MAX_PHOTOS}枚までです。` }, 400);
     let file: File | null = null;
+    let rowId = '';
     try {
         const form = await c.req.formData();
         const f = form.get('photo');
         file = f && typeof f === 'object' ? (f as File) : null;
+        const r = form.get('rowId');
+        rowId = typeof r === 'string' && s.rows.some((x) => x.id === r) ? r.slice(0, 40) : '';
     } catch { /* 형식 오류 */ }
     const ext = file ? PHOTO_TYPES[file.type] : '';
     if (!file || !ext) return c.json({ error: '写真（JPG・PNG・WebP）を選んでください。' }, 400);
@@ -414,7 +417,7 @@ app.post('/:token/settlement/photo', async (c) => {
     const key = `private/settlements/${found.reservation.id}/${id}.${ext}`;
     await c.env.BUCKET.put(key, await file.arrayBuffer(), { httpMetadata: { contentType: file.type } });
     try {
-        const saved = await putSettlement(db, { ...s, photos: [...s.photos, { id, key, type: file.type, at: new Date().toISOString() }] });
+        const saved = await putSettlement(db, { ...s, photos: [...s.photos, { id, key, type: file.type, at: new Date().toISOString(), ...(rowId ? { rowId } : {}) }] });
         return guideRespond(c, saved);
     } catch (e) {
         await c.env.BUCKET.delete(key).catch(() => undefined);

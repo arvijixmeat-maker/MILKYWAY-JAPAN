@@ -17,6 +17,8 @@ const iso = (offset: number) => {
     return d.toISOString().slice(0, 10);
 };
 
+const md = (offset: number) => iso(offset).slice(5).replace('-', '/');
+
 export const guideSample = () => ({
     expiresAt: null,
     sample: true,
@@ -24,23 +26,28 @@ export const guideSample = () => ({
     settlement: {
         status: 'editing' as const,
         title: 'ゴビ砂漠と星空 4泊5日（見本）',
-        advance: 2500000,
+        advance: 3600000,
         rows: [
-            { id: 's1', kind: 'expense' as const, label: `${iso(0).slice(5).replace('-', '/')} 昼食`, qty: 5, unit: 25000, actual: 125000, note: '' },
-            { id: 's2', kind: 'expense' as const, label: `${iso(1).slice(5).replace('-', '/')} 昼食`, qty: 5, unit: 25000, actual: null, note: '' },
-            { id: 's3', kind: 'expense' as const, label: '入場料（ヨリーン・アム）', qty: 5, unit: 10000, actual: 50000, note: '' },
-            { id: 's4', kind: 'expense' as const, label: 'ラクダ乗り', qty: 4, unit: 30000, actual: 120000, note: '' },
-            { id: 's5', kind: 'expense' as const, label: '燃料（ガソリン）', qty: 1, unit: 600000, actual: 650000, note: '' },
-            { id: 's6', kind: 'expense' as const, label: '水', qty: 1, unit: 40000, actual: 35000, note: '' },
-            { id: 's7', kind: 'stay' as const, label: `${iso(-1).slice(5).replace('-', '/')} ゴビ・ツーリストキャンプ`, qty: 2, unit: 120000, actual: 240000, note: '' },
-            { id: 's8', kind: 'stay' as const, label: `${iso(0).slice(5).replace('-', '/')} 星空ゲルキャンプ`, qty: 2, unit: 150000, actual: null, note: '' },
-            { id: 's9', kind: 'guide' as const, label: 'ガイド日当（5日）', qty: 5, unit: 100000, actual: null, note: '' },
-            { id: 's10', kind: 'guide' as const, label: 'ドライバー日当（5日）', qty: 5, unit: 90000, actual: null, note: '' },
-            { id: 'g1', kind: 'extra' as const, label: '燃料（追加分）', qty: 0, unit: 0, actual: 80000, note: '', byGuide: true },
+            { id: 's1', kind: 'expense' as const, day: 1, label: `${md(-1)} 入場料（ガンダン寺）`, qty: 5, unit: 10000, actual: 50000, note: '' },
+            { id: 's2', kind: 'stay' as const, day: 1, label: `${md(-1)} Blue Sky Hotel`, qty: 2, unit: 180000, actual: 360000, note: '' },
+            { id: 's3', kind: 'expense' as const, day: 2, label: `${md(0)} 昼食`, qty: 5, unit: 25000, actual: 125000, note: '' },
+            { id: 's4', kind: 'expense' as const, day: 2, label: `${md(0)} 燃料`, qty: 1, unit: 300000, actual: null, note: '' },
+            { id: 's5', kind: 'stay' as const, day: 2, label: `${md(0)} Gobi Mirage Camp`, qty: 2, unit: 150000, actual: null, note: '' },
+            { id: 's6', kind: 'expense' as const, day: 3, label: `${md(1)} 昼食`, qty: 5, unit: 25000, actual: null, note: '' },
+            { id: 's7', kind: 'expense' as const, day: 3, label: `${md(1)} ラクダ乗り`, qty: 4, unit: 30000, actual: null, note: '' },
+            { id: 's8', kind: 'expense' as const, day: 3, label: `${md(1)} 燃料`, qty: 1, unit: 150000, actual: null, note: '' },
+            { id: 's9', kind: 'stay' as const, day: 3, label: `${md(1)} Gobi Mirage Camp`, qty: 2, unit: 150000, actual: null, note: '' },
+            { id: 's10', kind: 'expense' as const, day: 4, label: `${md(2)} 民族ショー`, qty: 5, unit: 20000, actual: null, note: '' },
+            { id: 's11', kind: 'expense' as const, day: 4, label: `${md(2)} 燃料`, qty: 1, unit: 300000, actual: null, note: '' },
+            { id: 's12', kind: 'stay' as const, day: 4, label: `${md(2)} Blue Sky Hotel`, qty: 2, unit: 180000, actual: null, note: '' },
+            { id: 's13', kind: 'guide' as const, label: 'ガイド日当（5日）', qty: 5, unit: 100000, actual: null, note: '' },
+            { id: 's14', kind: 'guide' as const, label: 'ドライバー日当（5日）', qty: 5, unit: 90000, actual: null, note: '' },
+            { id: 's15', kind: 'expense' as const, label: '水', qty: 1, unit: 40000, actual: null, note: '' },
+            { id: 'g1', kind: 'extra' as const, day: 2, cat: 'fuel' as const, label: '燃料（追加分）', qty: 0, unit: 0, actual: 80000, note: '', byGuide: true },
         ],
         guideNote: '',
         returned: false,
-        photos: [] as { id: string; at: string }[],
+        photos: [] as { id: string; at: string; rowId?: string }[],
         updatedAt: '',
         submittedAt: '',
         approvedAt: '',

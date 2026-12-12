@@ -1,15 +1,21 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { AlertDialog, BoxButton, Callout, Checkbox, MultilineTextField, Spinner, TextField, SEED } from '../../design-system';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { BottomSheet, BoxButton, Callout, Checkbox, MultilineTextField, TextField, SEED } from '../../design-system';
 import { SI } from '../common-shell/seed';
 import { SIcon } from '../common-shell/ShellIcons';
 
 /**
- * 가이드 화면 「精算」 탭 — 투어 경비 정산서 (2026-12-12, 오너 요청). 서버 규칙은 functions/lib/tourSettlements.ts.
- * 맨 위 = 사무실에서 받은 현금, 항목마다 予定(인원 × 단가) 옆에 実際 금액을 적음 → 差額 · 合計 · 残り 자동.
- * 입력은 서버에 그때그때 저장(1초 뒤), 「事務所に提出する」 후에는 고칠 수 없음(사무실이 다시 열면 고칠 수 있음).
- * 견본(/guide/sample) · 관리자 미리보기는 서버에 보내지 않는다.
+ * 가이드 화면 「精算」 탭 — 투어 경비 정산서. 서버 규칙은 functions/lib/tourSettlements.ts.
+ * 2026-12-12 오너 피드백 「가이드가 뭐가 뭔지 모르겠다」로 흐름을 다시 짬:
+ * - 맨 위 숫자 셋(受け取った金額 · 使った金額 · 残り/超過) + 「N項目中 M項目 確認済み」 진행 막대.
+ * - 항목은 일차별 카드(오늘 일차가 먼저 펼쳐짐), 투어 전체 비용(일당 등)은 맨 아래 카드.
+ * - 항목 한 줄 = 이름 + 예정 금액 + 「予定どおり」 한 번 탭. 금액이 다르면 줄을 눌러 시트에서 금액 · 영수증 사진 · 메모.
+ *   인원 × 단가 계산은 가이드에게 보이지 않음(예정 금액만).
+ * - 예정에 없는 지출 = 「予定外の支出を追加」 → 종류 · 날 → 금액 → 영수증 사진(선택) 3단계.
+ * - 모든 항목을 확인해야 「提出へ進む」 → 요약 시트(받은 돈 · 쓴 돈 · 남은 돈/초과 · 날짜별 합계 · 메모 · 반환 체크) → 제출.
+ * 입력은 1초 뒤 서버에 자동 저장. 견본(/guide/sample) · 관리자 미리보기는 서버에 보내지 않는다.
  */
 
+export type ExtraCat = 'meal' | 'entry' | 'activity' | 'fuel' | 'stay' | 'other';
 export interface SettleRow {
     id: string;
     kind: 'expense' | 'stay' | 'guide' | 'extra';
@@ -19,6 +25,10 @@ export interface SettleRow {
     actual: number | null;
     note: string;
     byGuide?: boolean;
+    /** 몇 일차(없으면 투어 전체) */
+    day?: number;
+    /** 가이드가 더한 지출의 종류 */
+    cat?: ExtraCat;
 }
 export interface GuideSettlement {
     status: 'editing' | 'submitted' | 'approved';
@@ -27,21 +37,21 @@ export interface GuideSettlement {
     rows: SettleRow[];
     guideNote: string;
     returned: boolean;
-    photos: { id: string; at: string; url?: string }[];
+    photos: { id: string; at: string; url?: string; rowId?: string }[];
     updatedAt: string;
     submittedAt: string;
     approvedAt: string;
     saved: boolean;
 }
+export interface SettleDay { day: number; date: string; title: string }
+type Photo = { id: string; url?: string };
 
 const NUM = `'Montserrat', ${SEED.font}`;
 const C = SEED.color;
 const card: React.CSSProperties = { background: C.paperDefault, border: `1px solid ${C.gray200}`, borderRadius: 8 };
 const muted: React.CSSProperties = { fontSize: 13, color: C.gray600, lineHeight: 1.6 };
-const sectionTitle: React.CSSProperties = { fontSize: 13, fontWeight: 700, color: C.gray600, margin: '0 0 8px' };
 
 const tugrik = (n: number) => `${Math.round(n || 0).toLocaleString('ja-JP')}₮`;
-const signed = (n: number) => (n > 0 ? `+${tugrik(n)}` : n < 0 ? `−${tugrik(-n)}` : tugrik(0));
 const planOf = (r: SettleRow) => Math.round((r.qty || 0) * (r.unit || 0));
 const parseMoney = (s: string): number | null => {
     const t = String(s || '').replace(/[,\s₮]/g, '');
@@ -49,15 +59,25 @@ const parseMoney = (s: string): number | null => {
     const n = Number(t);
     return Number.isFinite(n) && n >= 0 ? Math.round(n) : null;
 };
+const withComma = (n: number | null) => (n == null ? '' : n.toLocaleString('ja-JP'));
 const hm = (iso: string) => { const d = new Date(iso); return Number.isNaN(d.getTime()) ? '' : `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+
 const PLUS = 'M12 5v14M5 12h14';
 const CAMERA = 'M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z';
 
-const GROUPS: { title: string; kinds: SettleRow['kind'][] }[] = [
-    { title: '経費', kinds: ['expense', 'extra'] },
-    { title: '宿泊', kinds: ['stay'] },
-    { title: '人件費（ガイド・ドライバー）', kinds: ['guide'] },
+/** 예정에 없는 지출의 종류 */
+const CATS: { id: ExtraCat; label: string; hint: string; d: string; w?: number }[] = [
+    { id: 'meal', label: '食事', hint: '例：昼食の追加', d: 'M7 3v7a2 2 0 0 0 4 0V3M9 10v11M16 21V3c-2 1.5-3 4-3 7h3' },
+    { id: 'entry', label: '入場料', hint: '例：博物館の入場料', d: 'M3 8h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4zM15 8v10' },
+    { id: 'activity', label: '体験', hint: '例：乗馬の追加', d: 'M3 20l6-10 4 6 3-4 5 8z' },
+    { id: 'fuel', label: '燃料', hint: '例：ガソリンの追加', d: 'M5 21V5a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v16M3 21h13M7 9h5M14 10h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V9l-3-3' },
+    { id: 'stay', label: '宿泊', hint: '例：部屋の追加', d: SI.bed },
+    { id: 'other', label: 'その他', hint: '例：水・薪', d: 'M6 12h.01M12 12h.01M18 12h.01', w: 3 },
 ];
+const catOf = (id?: string) => CATS.find((c) => c.id === id);
+
+/** 「09/21 昼食」 「2日目 昼食」 → 「昼食」 */
+const nameOf = (r: SettleRow) => r.label.replace(/^\s*(\d{1,2}\/\d{1,2}|\d+日目)\s*/, '').trim() || catOf(r.cat)?.label || 'その他';
 
 /** 사진을 긴 변 1600px JPEG 로 줄임(2MB 이하로) */
 const shrink = (file: File): Promise<Blob> => new Promise((resolve, reject) => {
@@ -75,33 +95,97 @@ const shrink = (file: File): Promise<Blob> => new Promise((resolve, reject) => {
     img.src = url;
 });
 
+const Ico: React.FC<{ d: string; size?: number; w?: number }> = ({ d, size = 18, w = 1.8 }) => <SIcon d={d} size={size} width={w} />;
+const IconLabel: React.FC<{ d: string; children: React.ReactNode; size?: number }> = ({ d, children, size = 18 }) => (
+    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><Ico d={d} size={size} w={2} />{children}</span>
+);
+
+/** 확인 표시(민트 원 + 체크) / 미확인(빈 원) */
+const Done: React.FC = () => (
+    <span style={{ width: 24, height: 24, borderRadius: 999, background: C.primary, color: C.onPrimary, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}>
+        <Ico d={SI.check} size={14} w={2.4} />
+    </span>
+);
+const Todo: React.FC = () => <span style={{ width: 24, height: 24, borderRadius: 999, border: `2px solid ${C.gray300}`, flex: 'none', boxSizing: 'border-box' }} />;
+
+/** 큰 숫자 한 줄 */
+const Figure: React.FC<{ label: string; value: string; strong?: boolean; danger?: boolean }> = ({ label, value, strong, danger }) => (
+    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12 }}>
+        <span style={{ fontSize: strong ? 15 : 14, fontWeight: strong ? 700 : 400, color: strong ? C.gray900 : C.gray700 }}>{label}</span>
+        <span style={{ fontFamily: NUM, fontSize: strong ? 26 : 20, fontWeight: 700, color: danger ? C.danger : C.gray900, whiteSpace: 'nowrap' }}>{value}</span>
+    </div>
+);
+const Totals: React.FC<{ advance: number; used: number }> = ({ advance, used }) => {
+    const left = advance - used;
+    return (
+        <>
+            <Figure label="受け取った金額" value={tugrik(advance)} />
+            <Figure label="使った金額" value={tugrik(used)} />
+            <div style={{ height: 1, background: C.gray200 }} />
+            <Figure strong label={left >= 0 ? '残り' : '超過（立て替え）'} value={tugrik(Math.abs(left))} danger={left < 0} />
+        </>
+    );
+};
+
 export const SettlementView: React.FC<{
     token: string;
     initial: GuideSettlement;
     /** 견본 · 관리자 미리보기 — 서버에 보내지 않음 */
     local: boolean;
-}> = ({ token, initial, local }) => {
+    /** 투어 일차(날짜는 「9/21」) */
+    days?: SettleDay[];
+    /** 여행 중이면 오늘 일차 */
+    today?: number | null;
+}> = ({ token, initial, local, days = [], today = null }) => {
     const [s, setS] = useState<GuideSettlement>(initial);
-    const [drafts, setDrafts] = useState<Record<string, string>>(() => Object.fromEntries(initial.rows.map((r) => [r.id, r.actual == null ? '' : String(r.actual)])));
     const [dirty, setDirty] = useState(0);
     const [saving, setSaving] = useState(false);
     const [savedAt, setSavedAt] = useState(initial.saved ? initial.updatedAt : '');
     const [err, setErr] = useState('');
-    const [confirm, setConfirm] = useState(false);
     const [busy, setBusy] = useState(false);
-    const fileRef = useRef<HTMLInputElement>(null);
+    const [editId, setEditId] = useState<string | null>(null);
+    const [adding, setAdding] = useState(false);
+    const [review, setReview] = useState(false);
     const latest = useRef(s);
     latest.current = s;
     const base = `/api/guide-view/${encodeURIComponent(token)}/settlement`;
     const editable = s.status === 'editing';
 
+    /* ── 날짜별 묶음 ── */
+    const groups = useMemo(() => {
+        const dayOf = (r: SettleRow): number => {
+            if (r.day) return r.day;
+            const m = r.label.match(/^\s*(\d{1,2})\/(\d{1,2})/);
+            if (m) { const hit = days.find((d) => d.date === `${Number(m[1])}/${Number(m[2])}`); if (hit) return hit.day; }
+            const n = r.label.match(/^\s*(\d+)日目/);
+            return n ? Number(n[1]) : 0;
+        };
+        const byDay = new Map<number, SettleRow[]>();
+        s.rows.forEach((r) => { const k = dayOf(r); byDay.set(k, [...(byDay.get(k) || []), r]); });
+        const list = [...byDay.keys()].filter((n) => n > 0).sort((a, b) => a - b).map((n) => {
+            const d = days.find((x) => x.day === n);
+            return { key: n, title: `${n}日目`, sub: [d?.date, d?.title].filter(Boolean).join('　'), rows: byDay.get(n) || [] };
+        });
+        const whole = byDay.get(0);
+        if (whole?.length) list.push({ key: 0, title: 'ツアー全体', sub: '日当など、日にちに関係ない費用', rows: whole });
+        return list;
+    }, [s.rows, days]);
+
+    const [open, setOpen] = useState<Set<number>>(() => {
+        if (!editable) return new Set();
+        const t = groups.find((g) => g.key === today && g.key > 0);
+        const todo = groups.find((g) => g.rows.some((r) => r.actual == null));
+        const k = (t && t.rows.some((r) => r.actual == null) ? t : todo || t)?.key;
+        return new Set(k == null ? [] : [k]);
+    });
+
+    /* ── 저장 ── */
     const call = async (url: string, init: RequestInit) => {
         const res = await fetch(url, { cache: 'no-store', ...init });
         const j = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(j?.error || '保存できませんでした。通信状況を確認してください。');
         return j.settlement as GuideSettlement;
     };
-
     const save = async () => {
         if (local) { setSavedAt(new Date().toISOString()); return true; }
         const cur = latest.current;
@@ -122,8 +206,6 @@ export const SettlementView: React.FC<{
             setSaving(false);
         }
     };
-
-    // 입력이 멈추고 1초 뒤 저장
     useEffect(() => {
         if (!dirty || !editable) return;
         const t = window.setTimeout(() => { void save(); }, 1000);
@@ -132,33 +214,21 @@ export const SettlementView: React.FC<{
     }, [dirty]);
 
     const edit = (fn: (x: GuideSettlement) => GuideSettlement) => { setS(fn); setDirty((n) => n + 1); };
-    const setActual = (id: string, text: string) => {
-        setDrafts((d) => ({ ...d, [id]: text }));
-        edit((x) => ({ ...x, rows: x.rows.map((r) => (r.id === id ? { ...r, actual: parseMoney(text) } : r)) }));
-    };
     const patchRow = (id: string, p: Partial<SettleRow>) => edit((x) => ({ ...x, rows: x.rows.map((r) => (r.id === id ? { ...r, ...p } : r)) }));
-    const addExtra = () => {
-        const id = `g${Date.now().toString(36)}`;
-        setDrafts((d) => ({ ...d, [id]: '' }));
-        edit((x) => ({ ...x, rows: [...x.rows, { id, kind: 'extra', label: '', qty: 0, unit: 0, actual: null, note: '', byGuide: true }] }));
-    };
     const removeRow = (id: string) => edit((x) => ({ ...x, rows: x.rows.filter((r) => r.id !== id) }));
 
-    const plan = s.rows.reduce((sum, r) => sum + planOf(r), 0);
-    const actual = s.rows.reduce((sum, r) => sum + (r.actual ?? 0), 0);
-    const left = s.advance - actual;
-    const filled = s.rows.filter((r) => r.actual != null).length;
-
-    const addPhoto = async (file: File | undefined) => {
+    /* ── 사진 ── */
+    const uploadPhoto = async (file: File | undefined | null, rowId?: string) => {
         if (!file) return;
         setBusy(true); setErr('');
         try {
             const blob = await shrink(file);
             if (local) {
-                setS((x) => ({ ...x, photos: [...x.photos, { id: `p${Date.now()}`, at: new Date().toISOString(), url: URL.createObjectURL(blob) }] }));
+                setS((x) => ({ ...x, photos: [...x.photos, { id: `p${Date.now()}`, at: new Date().toISOString(), url: URL.createObjectURL(blob), ...(rowId ? { rowId } : {}) }] }));
             } else {
                 const fd = new FormData();
                 fd.append('photo', blob, 'receipt.jpg');
+                if (rowId) fd.append('rowId', rowId);
                 const next = await call(`${base}/photo`, { method: 'POST', body: fd });
                 setS((x) => ({ ...x, photos: next.photos, updatedAt: next.updatedAt, saved: true }));
             }
@@ -166,7 +236,6 @@ export const SettlementView: React.FC<{
             setErr(e instanceof Error ? e.message : String(e));
         } finally {
             setBusy(false);
-            if (fileRef.current) fileRef.current.value = '';
         }
     };
     const removePhoto = async (id: string) => {
@@ -177,15 +246,25 @@ export const SettlementView: React.FC<{
             setS((x) => ({ ...x, photos: next.photos }));
         } catch (e) { setErr(e instanceof Error ? e.message : String(e)); } finally { setBusy(false); }
     };
+    const photoSrc = (p: Photo) => p.url || `${base}/photo/${p.id}`;
+    const rowPhotos = (id: string) => s.photos.filter((p) => p.rowId === id);
+    const otherPhotos = s.photos.filter((p) => !p.rowId || !s.rows.some((r) => r.id === p.rowId));
+
+    /* ── 합계 ── */
+    const used = s.rows.reduce((sum, r) => sum + (r.actual ?? 0), 0);
+    const left = s.advance - used;
+    const done = s.rows.filter((r) => r.actual != null).length;
+    const total = s.rows.length;
+    const allDone = total > 0 && done === total;
 
     const submit = async () => {
-        setConfirm(false);
         setBusy(true); setErr('');
         try {
-            if (local) { setS((x) => ({ ...x, status: 'submitted', submittedAt: new Date().toISOString() })); return; }
+            if (local) { setS((x) => ({ ...x, status: 'submitted', submittedAt: new Date().toISOString() })); setReview(false); return; }
             if (!(await save())) return;
             const next = await call(`${base}/submit`, { method: 'POST' });
             setS((x) => ({ ...x, status: next.status, submittedAt: next.submittedAt, updatedAt: next.updatedAt }));
+            setReview(false);
         } catch (e) {
             setErr(e instanceof Error ? e.message : String(e));
         } finally {
@@ -193,159 +272,417 @@ export const SettlementView: React.FC<{
         }
     };
 
-    const statusBox = s.status === 'approved'
-        ? <Callout variant="info">事務所で精算が承認されました。</Callout>
-        : s.status === 'submitted'
-            ? <Callout variant="normal">{`事務所に提出しました（${hm(s.submittedAt)}）。修正が必要なときは事務所に連絡してください。`}</Callout>
-            : null;
+    const toggle = (k: number) => setOpen((o) => { const n = new Set(o); if (n.has(k)) n.delete(k); else n.add(k); return n; });
+    const jumpToTodo = () => {
+        const g = groups.find((x) => x.rows.some((r) => r.actual == null));
+        if (!g) return;
+        setOpen((o) => new Set([...o, g.key]));
+        window.setTimeout(() => document.getElementById(`settle-day-${g.key}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+    };
+
+    const editing = editId ? s.rows.find((r) => r.id === editId) || null : null;
+    const defaultDay = today && days.some((d) => d.day === today) ? today : (days[0]?.day ?? 0);
 
     return (
         <div style={{ display: 'grid', gap: 12 }}>
-            {statusBox}
+            {s.status === 'approved' && <Callout variant="info">事務所で精算が承認されました。</Callout>}
+            {s.status === 'submitted' && <Callout variant="normal">{`事務所に提出しました（${hm(s.submittedAt)}）。修正が必要なときは事務所に連絡してください。`}</Callout>}
 
-            {/* 받은 현금 · 합계 */}
-            <section style={{ ...card, padding: 18 }}>
-                <div style={{ fontSize: 12, color: C.gray600 }}>事務所から受け取った現金</div>
-                <div style={{ fontFamily: NUM, fontSize: 32, fontWeight: 700, lineHeight: 1.2, marginTop: 4 }}>{tugrik(s.advance)}</div>
-                {s.title && <div style={{ ...muted, marginTop: 2 }}>{s.title}</div>}
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 8, marginTop: 14, paddingTop: 14, borderTop: `1px solid ${C.gray200}` }}>
-                    {[['予定', tugrik(plan)], ['実際', tugrik(actual)], ['差額', signed(plan - actual)]].map(([k, v]) => (
-                        <div key={k}>
-                            <div style={{ fontSize: 12, color: C.gray600 }}>{k}</div>
-                            <div style={{ fontFamily: NUM, fontSize: 15, fontWeight: 700, marginTop: 2 }}>{v}</div>
+            {/* 숫자 셋 + 진행 */}
+            <section style={{ ...card, padding: 18, display: 'grid', gap: 10 }}>
+                <Totals advance={s.advance} used={used} />
+                {editable && (
+                    <div style={{ marginTop: 4 }}>
+                        <div style={{ height: 8, borderRadius: 999, background: C.gray100, overflow: 'hidden' }}>
+                            <div style={{ width: `${total ? (done / total) * 100 : 0}%`, height: '100%', background: C.primary }} />
                         </div>
-                    ))}
-                </div>
-                <div style={{ marginTop: 12, padding: '12px 14px', borderRadius: 8, background: C.gray50, display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 }}>
-                    <span style={{ fontSize: 13, fontWeight: 700 }}>{left >= 0 ? '残り（事務所に返す額）' : '超過（立て替えた額）'}</span>
-                    <span style={{ fontFamily: NUM, fontSize: 20, fontWeight: 700, color: left >= 0 ? C.gray900 : C.danger }}>{tugrik(Math.abs(left))}</span>
-                </div>
-                <div style={{ ...muted, fontSize: 12, marginTop: 8 }}>入力済み {filled} / {s.rows.length} 項目</div>
+                        <div style={{ ...muted, fontSize: 12, marginTop: 6, display: 'flex', justifyContent: 'space-between', gap: 8 }}>
+                            <span><b style={{ fontFamily: NUM, color: C.gray900 }}>{total}</b>項目中 <b style={{ fontFamily: NUM, color: C.gray900 }}>{done}</b>項目 確認済み</span>
+                            <span>{saving ? '保存中…' : local ? '見本（保存されません）' : savedAt ? `自動保存 ${hm(savedAt)}` : ''}</span>
+                        </div>
+                    </div>
+                )}
             </section>
 
-            {/* 항목 */}
-            {GROUPS.map((g) => {
-                const rows = s.rows.filter((r) => g.kinds.includes(r.kind));
-                if (!rows.length && g.title !== '経費') return null;
+            {editable && done === 0 && (
+                <div style={{ ...card, padding: '12px 14px', background: C.gray50, fontSize: 13, lineHeight: 1.7, color: C.gray700 }}>
+                    予定どおりに使った項目は <b>「予定どおり」</b> を押すだけです。金額が違うときは項目を押して、使った金額を入れてください。
+                </div>
+            )}
+
+            {/* 날짜별 카드 */}
+            {groups.map((g) => {
+                const gDone = g.rows.filter((r) => r.actual != null).length;
+                const isOpen = open.has(g.key);
+                const isToday = g.key === today && g.key > 0;
+                const allOk = gDone === g.rows.length;
                 return (
-                    <section key={g.title}>
-                        <h3 style={sectionTitle}>{g.title}</h3>
-                        <div style={card}>
-                            {rows.map((r, i) => {
-                                const p = planOf(r);
-                                const d = r.actual == null ? null : p - r.actual;
-                                return (
-                                    <div key={r.id} style={{ padding: 14, borderTop: i ? `1px solid ${C.gray200}` : 'none', display: 'grid', gap: 8 }}>
-                                        {r.byGuide && editable ? (
-                                            <TextField size="small" label="項目（日付・内容）" placeholder="例：09/21 入場料" value={r.label} maxLength={80} showCounter={false}
-                                                onChange={(e) => patchRow(r.id, { label: e.target.value })} />
-                                        ) : (
-                                            <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'baseline' }}>
-                                                <span style={{ fontSize: 15, fontWeight: 700, minWidth: 0, wordBreak: 'break-word' }}>{r.label || 'その他'}</span>
-                                                {r.byGuide && <span style={{ fontSize: 12, color: C.gray600, flex: 'none' }}>予定外</span>}
-                                            </div>
-                                        )}
-                                        {!r.byGuide && (
-                                            <div style={{ fontSize: 13, color: C.gray600 }}>
-                                                予定 <b style={{ fontFamily: NUM, color: C.gray900 }}>{tugrik(p)}</b>
-                                                {r.unit > 0 && <span style={{ fontFamily: NUM }}>（{r.qty} × {tugrik(r.unit)}）</span>}
-                                            </div>
-                                        )}
-                                        <div style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: 10, alignItems: 'end' }}>
-                                            <TextField size="small" label="実際の金額（₮）" inputMode="numeric" placeholder="0"
-                                                value={drafts[r.id] ?? ''} readOnly={!editable}
-                                                onChange={(e) => setActual(r.id, e.target.value)} />
-                                            <div style={{ textAlign: 'right', minWidth: 84, paddingBottom: 8 }}>
-                                                {!r.byGuide && d != null && (
-                                                    <>
-                                                        <div style={{ fontSize: 11, color: d < 0 ? C.danger : C.gray600 }}>{d < 0 ? '超過' : '差額'}</div>
-                                                        <div style={{ fontFamily: NUM, fontSize: 14, fontWeight: 700, color: d < 0 ? C.danger : C.gray900 }}>{signed(d)}</div>
-                                                    </>
-                                                )}
-                                            </div>
-                                        </div>
-                                        {editable && r.byGuide && (
-                                            <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-                                                <BoxButton size="xsmall" variant="ghost" onClick={() => removeRow(r.id)}>削除</BoxButton>
-                                            </div>
-                                        )}
-                                    </div>
-                                );
-                            })}
-                            {!rows.length && <div style={{ ...muted, padding: 16 }}>項目はまだありません。</div>}
-                        </div>
-                        {g.title === '経費' && editable && (
-                            <div style={{ marginTop: 8 }}>
-                                <BoxButton size="small" variant="outlined" onClick={addExtra}>
-                                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><SIcon d={PLUS} size={16} width={2} />予定外の費用を追加</span>
-                                </BoxButton>
+                    <section key={g.key} id={`settle-day-${g.key}`} style={{ ...card, overflow: 'hidden', scrollMarginTop: 72 }}>
+                        <button type="button" onClick={() => toggle(g.key)} aria-expanded={isOpen}
+                            style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 10, padding: '14px 16px', minHeight: 60, background: 'none', border: 'none', textAlign: 'left', cursor: 'pointer', font: 'inherit', color: C.gray900 }}>
+                            <div style={{ flex: 1, minWidth: 0 }}>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                                    <span style={{ fontSize: 16, fontWeight: 700 }}>{g.title}</span>
+                                    {isToday && <span style={{ fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 999, background: C.primary, color: C.onPrimary }}>今日</span>}
+                                </div>
+                                {g.sub && <div style={{ fontSize: 12, color: C.gray600, marginTop: 2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{g.sub}</div>}
                             </div>
-                        )}
+                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 13, fontWeight: 700, color: allOk ? C.mint700 : C.gray600, whiteSpace: 'nowrap' }}>
+                                {allOk ? <><Ico d={SI.check} size={14} w={2.4} />確認済み</> : <span style={{ fontFamily: NUM }}>{gDone}/{g.rows.length}</span>}
+                            </span>
+                            <span style={{ color: C.gray500, display: 'inline-flex', transform: isOpen ? 'rotate(180deg)' : 'none' }}><Ico d={SI.chevronDown} size={18} /></span>
+                        </button>
+                        {isOpen && g.rows.map((r) => {
+                            const p = planOf(r);
+                            const has = r.actual != null;
+                            const over = has && !r.byGuide && (r.actual as number) > p;
+                            const photos = rowPhotos(r.id).length;
+                            return (
+                                <div key={r.id} style={{ borderTop: `1px solid ${C.gray200}`, display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px 10px 16px', minHeight: 64 }}>
+                                    <button type="button" onClick={() => setEditId(r.id)} disabled={!editable && !photos && !r.note}
+                                        style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 10, background: 'none', border: 'none', padding: 0, textAlign: 'left', cursor: 'pointer', font: 'inherit', color: C.gray900 }}>
+                                        {has ? <Done /> : <Todo />}
+                                        <span style={{ flex: 1, minWidth: 0 }}>
+                                            <span style={{ display: 'block', fontSize: 15, fontWeight: 700, wordBreak: 'break-word' }}>
+                                                {nameOf(r)}
+                                                {r.byGuide && <span style={{ fontSize: 11, fontWeight: 400, color: C.gray600, marginLeft: 6 }}>予定外</span>}
+                                            </span>
+                                            <span style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 8, fontSize: 13, color: C.gray600, marginTop: 2 }}>
+                                                {has ? (
+                                                    <>
+                                                        <b style={{ fontFamily: NUM, fontSize: 15, color: over ? C.danger : C.gray900 }}>{tugrik(r.actual as number)}</b>
+                                                        {!r.byGuide && r.actual !== p && <span style={{ fontFamily: NUM }}>予定 {tugrik(p)}</span>}
+                                                    </>
+                                                ) : (
+                                                    <span>予定 <b style={{ fontFamily: NUM, fontSize: 15, color: C.gray900 }}>{tugrik(p)}</b></span>
+                                                )}
+                                                {photos > 0 && <span style={{ display: 'inline-flex', alignItems: 'center', gap: 2 }}><Ico d={CAMERA} size={14} /><span style={{ fontFamily: NUM }}>{photos}</span></span>}
+                                            </span>
+                                        </span>
+                                    </button>
+                                    {editable && !has && !r.byGuide && (
+                                        <BoxButton size="small" variant="outlined" onClick={() => patchRow(r.id, { actual: p })} style={{ flex: 'none', minWidth: 92 }}>
+                                            予定どおり
+                                        </BoxButton>
+                                    )}
+                                    {editable && has && (
+                                        <span style={{ color: C.gray400, display: 'inline-flex', flex: 'none' }}><Ico d={SI.chevronRight} size={18} /></span>
+                                    )}
+                                </div>
+                            );
+                        })}
                     </section>
                 );
             })}
 
-            {/* 영수증 사진 */}
-            <section>
-                <h3 style={sectionTitle}>領収書の写真 <span style={{ fontWeight: 400 }}>（{s.photos.length}枚）</span></h3>
-                <div style={{ ...card, padding: 14 }}>
-                    {s.photos.length > 0 && (
-                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8, marginBottom: editable ? 12 : 0 }}>
-                            {s.photos.map((ph) => (
-                                <div key={ph.id} style={{ position: 'relative', aspectRatio: '1 / 1', borderRadius: 6, overflow: 'hidden', background: C.gray100 }}>
-                                    <img src={ph.url || `${base}/photo/${ph.id}`} alt="領収書" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
-                                    {editable && (
-                                        <button type="button" aria-label="写真を削除" onClick={() => removePhoto(ph.id)}
-                                            style={{ position: 'absolute', top: 4, right: 4, width: 28, height: 28, borderRadius: 999, border: 'none', background: C.gray900, color: C.paperDefault, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
-                                            <SIcon d={SI.close} size={14} width={2} />
-                                        </button>
-                                    )}
-                                </div>
-                            ))}
-                        </div>
-                    )}
-                    {editable ? (
-                        <>
-                            <input ref={fileRef} type="file" accept="image/*" style={{ display: 'none' }} onChange={(e) => addPhoto(e.target.files?.[0])} />
-                            <BoxButton size="medium" variant="outlined" style={{ width: '100%' }} disabled={busy} onClick={() => fileRef.current?.click()}>
-                                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><SIcon d={CAMERA} size={18} width={1.8} />領収書を撮影・追加</span>
-                            </BoxButton>
-                        </>
-                    ) : !s.photos.length && <div style={muted}>写真はありません。</div>}
-                </div>
-            </section>
+            {editable && (
+                <BoxButton size="large" variant="outlined" onClick={() => setAdding(true)}>
+                    <IconLabel d={PLUS} size={20}>予定外の支出を追加</IconLabel>
+                </BoxButton>
+            )}
 
-            {/* 메모 · 반환 */}
-            <section style={{ ...card, padding: 14, display: 'grid', gap: 12 }}>
-                <MultilineTextField label="事務所へのメモ" rows={3} maxLength={1000} placeholder="例：入場料が値上がりしていました"
-                    value={s.guideNote} readOnly={!editable} onChange={(e) => edit((x) => ({ ...x, guideNote: e.target.value }))} />
-                <Checkbox checked={s.returned} disabled={!editable} onCheckedChange={(v) => edit((x) => ({ ...x, returned: !!v }))}>
-                    残りのお金を事務所に返しました
-                </Checkbox>
-            </section>
+            {/* 그 밖의 영수증 */}
+            {(otherPhotos.length > 0 || editable) && (
+                <section style={{ ...card, padding: 14, display: 'grid', gap: 10 }}>
+                    <div style={{ fontSize: 14, fontWeight: 700 }}>その他の領収書 <span style={{ fontWeight: 400, color: C.gray600 }}>（{otherPhotos.length}枚）</span></div>
+                    {editable && <div style={{ ...muted, fontSize: 12 }}>項目ごとの領収書は、その項目を押すと撮影できます。</div>}
+                    <PhotoStrip photos={otherPhotos} src={photoSrc} onRemove={editable ? removePhoto : undefined} />
+                    {editable && <CameraButton busy={busy} label="領収書を撮影" onFile={(f) => uploadPhoto(f)} />}
+                </section>
+            )}
+
+            {!editable && (s.guideNote || s.returned) && (
+                <section style={{ ...card, padding: 14, display: 'grid', gap: 6, fontSize: 14 }}>
+                    {s.guideNote && <div style={{ whiteSpace: 'pre-wrap' }}><span style={{ color: C.gray600 }}>事務所へのメモ：</span>{s.guideNote}</div>}
+                    {s.returned && <div>残りのお金を事務所に返しました</div>}
+                </section>
+            )}
 
             {err && <Callout variant="danger">{err}</Callout>}
 
             {editable && (
-                <div style={{ display: 'grid', gap: 8 }}>
-                    <BoxButton size="large" variant="primary" disabled={busy || saving || filled === 0} loading={busy} onClick={() => setConfirm(true)}>
-                        事務所に提出する
+                <div style={{ display: 'grid', gap: 8, marginTop: 4 }}>
+                    <BoxButton size="large" variant="primary" disabled={!allDone || busy} onClick={() => setReview(true)}>
+                        {allDone ? '提出へ進む' : `あと ${total - done} 項目を確認してください`}
                     </BoxButton>
-                    <div style={{ ...muted, fontSize: 12, textAlign: 'center', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
-                        {saving ? <><Spinner size="small" />保存中</> : local ? '見本のため保存されません' : savedAt ? `自動保存しました（${hm(savedAt)}）` : '入力すると自動で保存されます'}
-                    </div>
+                    {!allDone && total > 0 && (
+                        <BoxButton size="medium" variant="ghost" onClick={jumpToTodo}>未確認の項目を見る</BoxButton>
+                    )}
                 </div>
             )}
 
-            <AlertDialog
-                open={confirm}
-                title="精算を提出しますか？"
-                description={`実際の合計 ${tugrik(actual)}、${left >= 0 ? `残り ${tugrik(left)}` : `超過 ${tugrik(-left)}`}。提出すると、このページでは修正できません。`}
-                primaryLabel="提出する"
-                onPrimaryAction={submit}
-                secondaryLabel="戻る"
-                onSecondaryAction={() => setConfirm(false)}
-            />
+            {/* 항목 시트 */}
+            {editing && (
+                <RowSheet key={editing.id} row={editing} editable={editable} busy={busy}
+                    photos={rowPhotos(editing.id)} src={photoSrc}
+                    onClose={() => setEditId(null)}
+                    onSave={(p) => { patchRow(editing.id, p); setEditId(null); }}
+                    onDelete={() => { removeRow(editing.id); setEditId(null); }}
+                    onPhoto={(f) => uploadPhoto(f, editing.id)} onRemovePhoto={removePhoto} />
+            )}
+
+            {/* 지출 추가 */}
+            {adding && (
+                <AddSheet days={days} defaultDay={defaultDay} busy={busy}
+                    onClose={() => setAdding(false)}
+                    onAdd={async ({ cat, day, label, amount, file }) => {
+                        const id = `g${Date.now().toString(36)}`;
+                        const row: SettleRow = { id, kind: 'extra', cat, ...(day ? { day } : {}), label, qty: 0, unit: 0, actual: amount, note: '', byGuide: true };
+                        const next = { ...latest.current, rows: [...latest.current.rows, row] };
+                        latest.current = next;
+                        setS(next);
+                        setOpen((o) => new Set([...o, day || 0]));
+                        setAdding(false);
+                        if (file) {
+                            // 사진은 서버에 그 항목이 있어야 붙일 수 있음 → 먼저 저장
+                            if (await save()) await uploadPhoto(file, id);
+                        } else {
+                            setDirty((n) => n + 1);
+                        }
+                    }} />
+            )}
+
+            {/* 제출 전 확인 */}
+            {review && (
+                <BottomSheet open tall onClose={() => setReview(false)} title="提出前の確認"
+                    footer={(
+                        <div style={{ display: 'grid', gap: 8 }}>
+                            <BoxButton size="large" variant="primary" loading={busy} onClick={submit}>この内容で提出する</BoxButton>
+                            <BoxButton size="medium" variant="ghost" onClick={() => setReview(false)}>戻る</BoxButton>
+                        </div>
+                    )}>
+                    <div style={{ display: 'grid', gap: 14, paddingBottom: 8 }}>
+                        <div style={{ ...card, padding: 16, display: 'grid', gap: 10 }}>
+                            <Totals advance={s.advance} used={used} />
+                        </div>
+                        <div style={{ fontSize: 14, lineHeight: 1.7, padding: '12px 14px', borderRadius: 8, background: left > 0 ? C.mint50 : left < 0 ? C.dangerLow : C.gray50 }}>
+                            {left > 0 ? `残りの ${tugrik(left)} は事務所に返してください。` : left < 0 ? `${tugrik(-left)} を立て替えています。事務所で精算します。` : '受け取った金額をちょうど使いました。'}
+                        </div>
+                        <div>
+                            <div style={{ fontSize: 13, fontWeight: 700, color: C.gray600, marginBottom: 6 }}>日ごとの合計</div>
+                            <div style={card}>
+                                {groups.map((g, i) => (
+                                    <div key={g.key} style={{ display: 'flex', justifyContent: 'space-between', padding: '10px 14px', borderTop: i ? `1px solid ${C.gray200}` : 'none', fontSize: 14 }}>
+                                        <span>{g.title}</span>
+                                        <span style={{ fontFamily: NUM, fontWeight: 700 }}>{tugrik(g.rows.reduce((sum, r) => sum + (r.actual ?? 0), 0))}</span>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                        <MultilineTextField label="事務所へのメモ（任意）" rows={3} maxLength={1000} placeholder="例：入場料が値上がりしていました"
+                            value={s.guideNote} onChange={(e) => edit((x) => ({ ...x, guideNote: e.target.value }))} />
+                        {left > 0 && (
+                            <Checkbox checked={s.returned} onCheckedChange={(v) => edit((x) => ({ ...x, returned: !!v }))}>
+                                残りのお金を事務所に返しました
+                            </Checkbox>
+                        )}
+                        <div style={{ ...muted, fontSize: 12 }}>提出すると、このページでは修正できなくなります。</div>
+                        {err && <Callout variant="danger">{err}</Callout>}
+                    </div>
+                </BottomSheet>
+            )}
         </div>
+    );
+};
+
+/* ── 사진 줄 · 카메라 버튼 ── */
+const PhotoStrip: React.FC<{ photos: Photo[]; src: (p: Photo) => string; onRemove?: (id: string) => void }> = ({ photos, src, onRemove }) =>
+    photos.length ? (
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            {photos.map((ph) => (
+                <div key={ph.id} style={{ position: 'relative', width: 76, height: 76, borderRadius: 6, overflow: 'hidden', background: C.gray100 }}>
+                    <img src={src(ph)} alt="領収書" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+                    {onRemove && (
+                        <button type="button" aria-label="写真を削除" onClick={() => onRemove(ph.id)}
+                            style={{ position: 'absolute', top: 4, right: 4, width: 26, height: 26, borderRadius: 999, border: 'none', background: C.gray900, color: C.gray00, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
+                            <Ico d={SI.close} size={13} w={2} />
+                        </button>
+                    )}
+                </div>
+            ))}
+        </div>
+    ) : null;
+
+const CameraButton: React.FC<{ busy: boolean; label: string; onFile: (f: File) => void }> = ({ busy, label, onFile }) => {
+    const ref = useRef<HTMLInputElement>(null);
+    return (
+        <>
+            <input ref={ref} type="file" accept="image/*" capture="environment" style={{ display: 'none' }}
+                onChange={(e) => { const f = e.target.files?.[0]; if (f) onFile(f); if (ref.current) ref.current.value = ''; }} />
+            <BoxButton size="medium" variant="outlined" loading={busy} onClick={() => ref.current?.click()}>
+                <IconLabel d={CAMERA}>{label}</IconLabel>
+            </BoxButton>
+        </>
+    );
+};
+
+/** 금액 입력(큰 숫자) */
+const AmountField: React.FC<{ value: string; onChange: (v: string) => void; label: string; autoFocus?: boolean }> = ({ value, onChange, label, autoFocus }) => (
+    <TextField size="large" label={label} inputMode="numeric" placeholder="0" autoFocus={autoFocus} suffix="₮"
+        value={value} onChange={(e) => onChange(e.target.value.replace(/[^\d,]/g, ''))}
+        inputStyle={{ fontFamily: NUM, fontSize: 24, fontWeight: 700 }} />
+);
+
+/* ── 항목 시트 ── */
+const RowSheet: React.FC<{
+    row: SettleRow; editable: boolean; busy: boolean;
+    photos: Photo[]; src: (p: Photo) => string;
+    onClose: () => void; onSave: (p: Partial<SettleRow>) => void; onDelete: () => void;
+    onPhoto: (f: File) => void; onRemovePhoto: (id: string) => void;
+}> = ({ row, editable, busy, photos, src, onClose, onSave, onDelete, onPhoto, onRemovePhoto }) => {
+    const p = planOf(row);
+    const [amount, setAmount] = useState(withComma(row.actual));
+    const [note, setNote] = useState(row.note);
+    const [label, setLabel] = useState(nameOf(row));
+    const value = parseMoney(amount);
+    return (
+        <BottomSheet open tall onClose={onClose} title={nameOf(row)}
+            description={row.byGuide ? '予定外の支出' : `予定 ${tugrik(p)}`}
+            footer={editable ? (
+                <div style={{ display: 'grid', gap: 8 }}>
+                    <BoxButton size="large" variant="primary" disabled={value == null}
+                        onClick={() => onSave({ actual: value, note: note.trim(), ...(row.byGuide ? { label: label.trim() || nameOf(row) } : {}) })}>
+                        この金額で確認する
+                    </BoxButton>
+                    {row.actual != null && !row.byGuide && (
+                        <BoxButton size="medium" variant="ghost" onClick={() => onSave({ actual: null, note: note.trim() })}>未確認に戻す</BoxButton>
+                    )}
+                    {row.byGuide && <BoxButton size="medium" variant="ghost" onClick={onDelete}>この支出を削除する</BoxButton>}
+                </div>
+            ) : undefined}>
+            <div style={{ display: 'grid', gap: 14, paddingBottom: 8 }}>
+                {editable ? (
+                    <>
+                        {row.byGuide && (
+                            <TextField size="medium" label="内容" value={label} maxLength={80} showCounter={false} onChange={(e) => setLabel(e.target.value)} />
+                        )}
+                        <AmountField label="使った金額" value={amount} onChange={setAmount} />
+                        {!row.byGuide && (
+                            <div style={{ display: 'flex', gap: 8 }}>
+                                <BoxButton size="medium" variant="tertiary" style={{ flex: 1 }} onClick={() => setAmount(withComma(p))}>予定どおり</BoxButton>
+                                <BoxButton size="medium" variant="tertiary" style={{ flex: 1 }} onClick={() => setAmount('0')}>使わなかった</BoxButton>
+                            </div>
+                        )}
+                        {value != null && !row.byGuide && value !== p && (
+                            <div style={{ fontSize: 13, color: value > p ? C.danger : C.gray700 }}>
+                                {value > p ? `予定より ${tugrik(value - p)} 多いです` : `予定より ${tugrik(p - value)} 少ないです`}
+                            </div>
+                        )}
+                    </>
+                ) : (
+                    <div style={{ fontFamily: NUM, fontSize: 24, fontWeight: 700 }}>{row.actual == null ? '未入力' : tugrik(row.actual)}</div>
+                )}
+                {(editable || photos.length > 0) && (
+                    <div style={{ display: 'grid', gap: 8 }}>
+                        <div style={{ fontSize: 13, fontWeight: 700, color: C.gray600 }}>領収書 <span style={{ fontWeight: 400 }}>（任意）</span></div>
+                        <PhotoStrip photos={photos} src={src} onRemove={editable ? onRemovePhoto : undefined} />
+                        {editable && <CameraButton busy={busy} label={photos.length ? 'もう1枚撮る' : '領収書を撮影'} onFile={onPhoto} />}
+                    </div>
+                )}
+                {editable ? (
+                    <TextField size="medium" label="メモ（任意）" placeholder="例：1名キャンセル" value={note} maxLength={200} showCounter={false} onChange={(e) => setNote(e.target.value)} />
+                ) : row.note ? <div style={muted}>メモ：{row.note}</div> : null}
+            </div>
+        </BottomSheet>
+    );
+};
+
+/* ── 지출 추가(3단계) ── */
+const AddSheet: React.FC<{
+    days: SettleDay[]; defaultDay: number; busy: boolean;
+    onClose: () => void;
+    onAdd: (v: { cat: ExtraCat; day: number; label: string; amount: number; file: File | null }) => void;
+}> = ({ days, defaultDay, busy, onClose, onAdd }) => {
+    const [step, setStep] = useState(1);
+    const [cat, setCat] = useState<ExtraCat | null>(null);
+    const [day, setDay] = useState(defaultDay);
+    const [amount, setAmount] = useState('');
+    const [label, setLabel] = useState('');
+    const [file, setFile] = useState<File | null>(null);
+    const [preview, setPreview] = useState('');
+    const ref = useRef<HTMLInputElement>(null);
+    const value = parseMoney(amount);
+    const c = CATS.find((x) => x.id === cat);
+    useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
+
+    const titles = ['何に使いましたか？', 'いくら使いましたか？', '領収書の写真（任意）'];
+    const chip = (on: boolean): React.CSSProperties => ({
+        padding: '8px 14px', minHeight: 40, borderRadius: 999, border: `1px solid ${on ? C.gray900 : C.gray200}`, background: on ? C.gray900 : C.paperDefault,
+        color: on ? C.gray00 : C.gray900, fontSize: 14, fontWeight: on ? 700 : 400, cursor: 'pointer', fontFamily: 'inherit', whiteSpace: 'nowrap', flex: 'none',
+    });
+    const finish = () => { if (cat && value != null) onAdd({ cat, day, label: label.trim() || c?.label || 'その他', amount: value, file }); };
+
+    return (
+        <BottomSheet open tall onClose={onClose} title={titles[step - 1]} description={`${step} / 3`}
+            footer={(
+                <div style={{ display: 'flex', gap: 8 }}>
+                    {step > 1 && <BoxButton size="large" variant="tertiary" style={{ flex: 'none', minWidth: 96 }} onClick={() => setStep(step - 1)}>戻る</BoxButton>}
+                    {step === 1 && <BoxButton size="large" variant="primary" style={{ flex: 1 }} disabled={!cat} onClick={() => setStep(2)}>次へ</BoxButton>}
+                    {step === 2 && <BoxButton size="large" variant="primary" style={{ flex: 1 }} disabled={value == null} onClick={() => setStep(3)}>次へ</BoxButton>}
+                    {step === 3 && <BoxButton size="large" variant="primary" style={{ flex: 1 }} loading={busy} onClick={finish}>{file ? '追加する' : '写真なしで追加する'}</BoxButton>}
+                </div>
+            )}>
+            <div style={{ display: 'grid', gap: 16, paddingBottom: 8 }}>
+                {step === 1 && (
+                    <>
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
+                            {CATS.map((x) => {
+                                const on = cat === x.id;
+                                return (
+                                    <button key={x.id} type="button" onClick={() => setCat(x.id)} aria-pressed={on}
+                                        style={{ height: 84, borderRadius: 8, border: `${on ? 2 : 1}px solid ${on ? C.gray900 : C.gray200}`, background: on ? C.mint50 : C.paperDefault, display: 'grid', placeItems: 'center', alignContent: 'center', gap: 6, cursor: 'pointer', fontFamily: 'inherit', color: C.gray900 }}>
+                                        <Ico d={x.d} size={26} w={x.w ?? 1.8} />
+                                        <span style={{ fontSize: 14, fontWeight: 700 }}>{x.label}</span>
+                                    </button>
+                                );
+                            })}
+                        </div>
+                        {days.length > 0 && (
+                            <div>
+                                <div style={{ fontSize: 13, fontWeight: 700, color: C.gray600, marginBottom: 8 }}>いつ使いましたか？</div>
+                                <div style={{ display: 'flex', gap: 6, overflowX: 'auto', paddingBottom: 4 }}>
+                                    {days.map((d) => (
+                                        <button key={d.day} type="button" style={chip(day === d.day)} onClick={() => setDay(d.day)}>{d.day}日目{d.date ? `（${d.date}）` : ''}</button>
+                                    ))}
+                                    <button type="button" style={chip(day === 0)} onClick={() => setDay(0)}>ツアー全体</button>
+                                </div>
+                            </div>
+                        )}
+                    </>
+                )}
+                {step === 2 && (
+                    <>
+                        <AmountField label="使った金額" value={amount} onChange={setAmount} autoFocus />
+                        <TextField size="medium" label="内容（任意）" placeholder={c?.hint || ''} value={label} maxLength={60} showCounter={false} onChange={(e) => setLabel(e.target.value)} />
+                    </>
+                )}
+                {step === 3 && (
+                    <>
+                        <div style={{ ...card, padding: 14, display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 }}>
+                            <span style={{ fontSize: 14 }}>{label.trim() || c?.label}{day ? `（${day}日目）` : '（ツアー全体）'}</span>
+                            <span style={{ fontFamily: NUM, fontSize: 18, fontWeight: 700 }}>{tugrik(value || 0)}</span>
+                        </div>
+                        {preview ? (
+                            <div style={{ position: 'relative', width: 120, height: 120, borderRadius: 8, overflow: 'hidden', background: C.gray100 }}>
+                                <img src={preview} alt="領収書" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+                                <button type="button" aria-label="写真を外す" onClick={() => { setFile(null); setPreview(''); }}
+                                    style={{ position: 'absolute', top: 4, right: 4, width: 28, height: 28, borderRadius: 999, border: 'none', background: C.gray900, color: C.gray00, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
+                                    <Ico d={SI.close} size={14} w={2} />
+                                </button>
+                            </div>
+                        ) : (
+                            <>
+                                <input ref={ref} type="file" accept="image/*" capture="environment" style={{ display: 'none' }}
+                                    onChange={(e) => { const f = e.target.files?.[0]; if (f) { setFile(f); setPreview(URL.createObjectURL(f)); } }} />
+                                <BoxButton size="large" variant="outlined" onClick={() => ref.current?.click()}>
+                                    <IconLabel d={CAMERA} size={20}>領収書を撮影</IconLabel>
+                                </BoxButton>
+                                <div style={{ ...muted, fontSize: 12 }}>領収書がないときは、そのまま「写真なしで追加する」を押してください。</div>
+                            </>
+                        )}
+                    </>
+                )}
+            </div>
+        </BottomSheet>
     );
 };
