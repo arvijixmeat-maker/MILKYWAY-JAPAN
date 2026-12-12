@@ -285,6 +285,12 @@ export const api = {
             body: JSON.stringify(patch),
         }),
     },
+    /** 가이드 전용 링크 발급 · 끊기 (관리자) — functions/lib/guideLinks.ts */
+    guideLinks: {
+        get: async (reservationId: string) => request(`${API_BASE}/guide-links/${reservationId}`),
+        issue: async (reservationId: string) => request(`${API_BASE}/guide-links/${reservationId}`, { method: 'POST' }),
+        revoke: async (reservationId: string) => request(`${API_BASE}/guide-links/${reservationId}`, { method: 'DELETE' }),
+    },
     tourGuides: {
         list: async () => request(`${API_BASE}/tour-guides`),
         create: async (data: any) => request(`${API_BASE}/tour-guides`, {

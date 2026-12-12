@@ -111,6 +111,16 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
         return Response.redirect(`${SEO_CONSTANTS.SITE_URL}${path}${url.search}`, 301);
     }
 
+    // 가이드 전용 링크(/guide/:token) — 검색 · 캐시 · 리퍼러로 토큰이 새지 않게 첫 HTML 에 헤더만 붙여 그대로 돌려준다.
+    if (/^\/guide\/[^/]+\/?$/.test(path)) {
+        const res = await context.next();
+        const headers = new Headers(res.headers);
+        headers.set('X-Robots-Tag', 'noindex, nofollow');
+        headers.set('Referrer-Policy', 'no-referrer');
+        headers.set('Cache-Control', 'no-store');
+        return new Response(res.body, { status: res.status, headers });
+    }
+
     // Legacy Redirects
     if (path.startsWith('/shop_view') || url.searchParams.has('idx')) {
         return Response.redirect(`${SEO_CONSTANTS.SITE_URL}/products`, 301);
