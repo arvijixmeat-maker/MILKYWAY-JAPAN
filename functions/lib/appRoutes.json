@@ -40,6 +40,7 @@
   "/estimate/:id",
   "/faq",
   "/guide-apply",
+  "/guide/:token",
   "/login",
   "/my-booking/:id",
   "/mypage",
