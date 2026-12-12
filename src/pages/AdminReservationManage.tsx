@@ -2,7 +2,7 @@ import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { CalendarDays, Check, ChevronLeft, ChevronRight, Download, FilePen, Plus, ReceiptText, RefreshCw, Search, Trash2, Users } from 'lucide-react';
 import { Button, ChipFilter, EmptyState, Modal, STATUS_META, toneClass } from '../components/admin/ui';
 import { AdminLayout } from '../components/admin/AdminLayout';
-import { GuideLinkButton, guideLinkEventText, type GuideLinkEvent } from '../components/admin/GuideLinkButton';
+import { GuideLinkButton, GuideLinkChip, guideLinkEventText, noticeArrival, type GuideLinkEvent, type GuideLinkView } from '../components/admin/GuideLinkButton';
 import { Icon } from '../components/admin/console/Icon';
 import { api } from '../lib/api';
 import { DEPOSIT_PER_GROUP, groupDeposit } from '../constants/company';
@@ -401,6 +401,8 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate, products = [] 
     const [activeSec, setActiveSec] = useState<'info' | 'pay' | 'assign' | 'log'>('info');
     // 가이드 링크 발급 · 재발급 · 끊김 기록(guide_links 표) — 처리 이력에 섞어 보여 준다. 고객에게는 나가지 않음.
     const [guideLinkEvents, setGuideLinkEvents] = useState<GuideLinkEvent[]>([]);
+    // 지금 살아 있는 링크 — 담당 가이드 카드에 상태(열람 · 안 열어 봄)와 복사 · 보내기를 바로 보여 준다
+    const [guideLink, setGuideLink] = useState<{ ready: boolean; link: GuideLinkView | null }>({ ready: false, link: null });
     const guideKey = (() => { const g: any = reservation?.assignedGuide; return g ? String(g.id || g.name || '') : ''; })();
     useEffect(() => {
         if (!reservation?.id) return;
@@ -408,7 +410,11 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate, products = [] 
         // 담당 가이드를 바꾸면 서버가 링크를 저절로 맞추므로 저장이 끝난 뒤 다시 읽는다
         const t = window.setTimeout(() => {
             api.guideLinks.get(reservation.id)
-                .then((res: any) => { if (alive && Array.isArray(res?.events)) setGuideLinkEvents(res.events); })
+                .then((res: any) => {
+                    if (!alive) return;
+                    if (Array.isArray(res?.events)) setGuideLinkEvents(res.events);
+                    setGuideLink({ ready: res?.ready !== false, link: res?.link || null });
+                })
                 .catch(() => { /* 표가 없거나 실패 — 이력만 빠짐 */ });
         }, 800);
         return () => { alive = false; window.clearTimeout(t); };
@@ -877,6 +883,12 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate, products = [] 
     // 이미지 없이 압축한 전용 인쇄 레이아웃(DocumentItinerary의 guide 모드)으로 연다.
     // 가이드 전용 정보(항공편·요청메모·담당가이드·차량)는 고객용 API 응답에 없으므로
     // localStorage(같은 origin·일회성)로만 전달한다 — 고객에게는 절대 노출되지 않는다.
+    // 가이드에게 보내는 안내문 — 도착편까지 한 번에
+    const guideNotice = {
+        productName: reservation?.productName, startDate: (reservation as any)?.startDate, endDate: (reservation as any)?.endDate,
+        customerName: reservation?.customerName, travelers: reservation?.totalPeople,
+        arrival: noticeArrival((editForm as any)?.contractData?.arrival || (reservation as any)?.contractData?.arrival),
+    };
     const printGuideSheet = () => {
         const d = bookingSheet();
         const g: any = (reservation.assignedGuide as any) || {};
@@ -1766,7 +1778,7 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate, products = [] 
                                 <div className="card-pad" style={{ paddingTop: 12, paddingBottom: 0, display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                                     <GuideLinkButton
                                         reservationId={reservation.id}
-                                        notice={{ productName: reservation.productName, startDate: (reservation as any).startDate, endDate: (reservation as any).endDate, customerName: reservation.customerName, travelers: reservation.totalPeople }}
+                                        notice={guideNotice}
                                         onEvents={setGuideLinkEvents}
                                     />
                                     <button type="button" className="btn btn-sm btn-ink" style={{ flex: 'none' }} onClick={printGuideSheet} title="가이드용 안내서(확정 일정표·항공편·고객명·요청사항)를 PDF로 저장·인쇄">
@@ -1776,6 +1788,18 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate, products = [] 
                                         <Icon name="badge" />가이드 피켓
                                     </button>
                                 </div>
+                                {reservation.assignedGuide && guideLink.ready && (
+                                    <div className="card-pad" style={{ paddingTop: 10, paddingBottom: 0 }}>
+                                        <GuideLinkChip
+                                            reservationId={reservation.id}
+                                            link={guideLink.link || undefined}
+                                            ready={guideLink.ready}
+                                            notice={guideNotice}
+                                            nudge
+                                            onLink={(link) => setGuideLink((g) => ({ ...g, link }))}
+                                        />
+                                    </div>
+                                )}
                                 <div className="card-pad" style={{ paddingTop: 12 }}>
                                     {reservation.assignedGuide ? (
                                         <div className="assign-row">

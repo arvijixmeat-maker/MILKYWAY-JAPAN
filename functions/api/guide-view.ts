@@ -69,6 +69,15 @@ const calcKeyOf = async (reservationId: string) => {
     return [...new Uint8Array(buf)].slice(0, 8).map((b) => b.toString(16).padStart(2, '0')).join('');
 };
 
+/**
+ * 고객 요청 메모에 고객이 직접 적은 연락처(메일 · 전화 · LINE ID)는 가이드에게 보내지 않는다.
+ * 날짜(8자리 이하 숫자) · 항공편명은 그대로 둔다.
+ */
+const maskContacts = (text: string): string => text
+    .replace(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g, '［メール非表示］')
+    .replace(/(?:LINE|ライン|ﾗｲﾝ)\s*(?:ID|ＩＤ)?\s*[:：]\s*@?[\w.\-]+|(?:LINE|ライン|ﾗｲﾝ)\s*(?:ID|ＩＤ)\s*@?[\w.\-]+/gi, 'LINE［非表示］')
+    .replace(/[+＋]?[0-9０-９][0-9０-９\s\-‐－ー()（）]{6,}[0-9０-９]/g, (m) => ((m.match(/[0-9０-９]/g) || []).length >= 9 ? '［電話番号非表示］' : m));
+
 const flight = (f: any) => (f && typeof f === 'object' ? { date: str(f.date), time: str(f.time), flight: str(f.flight) } : null);
 
 /** 몽골 시각 오늘(YYYY-MM-DD) */
@@ -179,7 +188,7 @@ app.get('/:token', async (c) => {
             departure: flight(cd.departure),
             pickupAt: ops?.pickupAt || '',
             pickupFlight: ops?.flightNo || '',
-            customerNote: str(r.notes),
+            customerNote: maskContacts(str(r.notes)),
             fieldNote: ops?.note || '',
             guideName: str(assignedGuide?.name),
             vehicle,

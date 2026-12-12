@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, CalendarDays, ExternalLink, Truck } from 'lucide-react';
 import { ChipFilter, EmptyState, Notice } from '../ui';
 import { AssignFields, type OpsGuide } from './AssignFields';
-import { GuideLinkChip, type GuideLinkView } from '../GuideLinkButton';
+import { GuideLinkChip, noticeArrival, type GuideLinkView } from '../GuideLinkButton';
 import { api } from '../../../lib/api';
 import {
     CONFLICT_LABEL, dayKey, daysUntil, findConflicts, guideKeyOf, todayDayKey,
@@ -216,7 +216,7 @@ export const OpsDateBoard: React.FC<{
                                             reservationId={r.id}
                                             link={links[r.id]}
                                             ready={linksReady}
-                                            notice={{ productName: r.productName, startDate: r.startDate, endDate: r.endDate, customerName: r.customerName, travelers: r.travelers }}
+                                            notice={{ productName: r.productName, startDate: r.startDate, endDate: r.endDate, customerName: r.customerName, travelers: r.travelers, arrival: noticeArrival(r.contractData?.arrival, ops.get(r.id)?.pickupAt, ops.get(r.id)?.flightNo) }}
                                             onLink={(link) => setLinks((m) => {
                                                 const next = { ...m };
                                                 if (link) next[r.id] = link; else delete next[r.id];

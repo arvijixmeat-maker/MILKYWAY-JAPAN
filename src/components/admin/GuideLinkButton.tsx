@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Copy, ExternalLink, Link2, FileText, RefreshCw, Smartphone, Unlink } from 'lucide-react';
+import { Copy, Eye, ExternalLink, Link2, FileText, RefreshCw, Share2, Smartphone, Unlink } from 'lucide-react';
 import { Badge, Button, Modal, Notice } from './ui';
 import { api } from '../../lib/api';
 import { fmtAdminDateTime, fmtAdminShortDateTime } from './ui/date';
@@ -57,7 +57,19 @@ export interface GuideNoticeInfo {
     endDate?: string;
     customerName?: string;
     travelers?: number | string;
+    /** 공항 도착 · 픽업 한 줄(일본어) — noticeArrival() 로 만든다 */
+    arrival?: string;
 }
+
+/** 안내문의 「到着・お迎え」 줄 — 계약서 도착편 · 배정표의 픽업 시각 중 있는 것만 */
+export const noticeArrival = (arrival?: { date?: string; time?: string; flight?: string } | null, pickupAt?: string, pickupFlight?: string) => {
+    const parts: string[] = [];
+    const arr = [arrival?.date, arrival?.time, arrival?.flight].map((v) => String(v || '').trim()).filter(Boolean).join(' ');
+    if (arr) parts.push(`到着 ${arr}`);
+    const pick = [String(pickupAt || '').replace('T', ' ').trim(), String(pickupFlight || '').trim()].filter(Boolean).join(' ');
+    if (pick) parts.push(`お迎え ${pick}`);
+    return parts.join(' ・ ');
+};
 const ymd = (v?: string) => String(v || '').slice(0, 10);
 export const guideNoticeText = (url: string, info?: GuideNoticeInfo) => {
     const lines = ['【ガイド用ツアーページ】'];
@@ -65,15 +77,43 @@ export const guideNoticeText = (url: string, info?: GuideNoticeInfo) => {
     const period = [ymd(info?.startDate), ymd(info?.endDate)].filter(Boolean).join(' 〜 ');
     if (period) lines.push(period);
     if (info?.customerName) lines.push(`代表者 ${info.customerName} 様${info.travelers ? ` ・ ${String(info.travelers).replace(/名$/, '')}名` : ''}`);
+    if (info?.arrival) lines.push(info.arrival);
     lines.push('', '日程・ホテル・精算・残金はこちらから確認してください。', url, '', '※ログイン不要です。ツアー終了後は自動で見られなくなります。');
     return lines.join('\n');
 };
 
 const linkUrl = (link: GuideLinkView | null) => (link ? `${window.location.origin}/guide/${link.token}` : '');
 
+/** 복사 — 클립보드가 막힌 브라우저(일부 휴대폰 · 앱 안 브라우저)는 옛 방식으로 한 번 더. 그래도 안 되면 false. */
 const copyText = async (text: string) => {
-    try { await navigator.clipboard.writeText(text); return true; } catch { return false; }
+    try { await navigator.clipboard.writeText(text); return true; } catch { /* 아래 */ }
+    try {
+        const ta = document.createElement('textarea');
+        ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        return ok;
+    } catch { return false; }
 };
+
+/** 휴대폰이면 공유 시트(카톡 · 라인 바로 보내기)를 쓸 수 있다 */
+const canShare = () => typeof navigator !== 'undefined' && typeof (navigator as any).share === 'function';
+const shareText = async (text: string) => {
+    try { await (navigator as any).share({ text }); return true; } catch { return false; }
+};
+
+/** 복사가 끝내 막혔을 때 — 글을 직접 길게 눌러 복사하도록 보여 준다 */
+const ManualCopy: React.FC<{ text: string; onClose: () => void }> = ({ text, onClose }) => (
+    <div style={{ display: 'grid', gap: 6, width: '100%' }}>
+        <div style={{ fontSize: 12, color: 'var(--mw-muted)' }}>이 브라우저에서는 자동 복사가 막혀 있어요. 아래 글을 길게 눌러 복사하세요.</div>
+        <textarea className="inp" readOnly value={text} rows={Math.min(8, text.split('\n').length + 1)} onFocus={(e) => e.currentTarget.select()} style={{ width: '100%', fontSize: 13 }} />
+        <div><button type="button" className="link-action" onClick={onClose}>닫기</button></div>
+    </div>
+);
+
+/** 열람 기록이 안 남는 관리자 미리보기 */
+const openPreview = (url: string) => { if (url) window.open(`${url}?preview=1`, '_blank', 'noopener'); };
 
 export const GuideLinkButton: React.FC<{
     reservationId: string;
@@ -113,8 +153,10 @@ export const GuideLinkButton: React.FC<{
         if (!window.confirm('이 링크를 끊을까요? 가이드는 더 이상 열 수 없습니다.')) return;
         run(() => api.guideLinks.revoke(reservationId));
     };
+    const [manual, setManual] = useState('');
     const copy = async (what: 'url' | 'notice') => {
-        if (await copyText(what === 'url' ? url : guideNoticeText(url, notice))) { setCopied(what); setTimeout(() => setCopied(''), 1500); }
+        const text = what === 'url' ? url : guideNoticeText(url, notice);
+        if (await copyText(text)) { setManual(''); setCopied(what); setTimeout(() => setCopied(''), 1500); } else setManual(text);
     };
 
     return (
@@ -145,8 +187,14 @@ export const GuideLinkButton: React.FC<{
                                     {copied === 'notice' ? '안내문 복사됨' : '가이드 안내문 복사(일본어 · 링크 포함)'}
                                 </Button>
                             )}
+                            {link.active && canShare() && (
+                                <Button icon={<Share2 size={14} />} onClick={() => shareText(guideNoticeText(url, notice))}>
+                                    카톡 · 라인으로 보내기(안내문)
+                                </Button>
+                            )}
+                            {manual && <ManualCopy text={manual} onClose={() => setManual('')} />}
                             {link.active && (
-                                <Button icon={<ExternalLink size={14} />} onClick={() => window.open(`${url}?preview=1`, '_blank', 'noopener')}>
+                                <Button icon={<ExternalLink size={14} />} onClick={() => openPreview(url)}>
                                     가이드 화면 미리보기(열람 기록 안 남음)
                                 </Button>
                             )}
@@ -182,9 +230,12 @@ export const GuideLinkChip: React.FC<{
     ready: boolean;
     notice?: GuideNoticeInfo;
     onLink: (link: GuideLinkView | null) => void;
-}> = ({ reservationId, link, ready, notice, onLink }) => {
+    /** 아직 안 열어 본 링크면 「안내문을 보내 주세요」 한 줄(예약 상세용) */
+    nudge?: boolean;
+}> = ({ reservationId, link, ready, notice, onLink, nudge }) => {
     const [busy, setBusy] = useState(false);
     const [copied, setCopied] = useState<'' | 'url' | 'notice'>('');
+    const [manual, setManual] = useState('');
     if (!ready) return null;
     const url = linkUrl(link || null);
     const active = !!link?.active;
@@ -202,7 +253,8 @@ export const GuideLinkChip: React.FC<{
         }
     };
     const copy = async (what: 'url' | 'notice') => {
-        if (await copyText(what === 'url' ? url : guideNoticeText(url, notice))) { setCopied(what); setTimeout(() => setCopied(''), 1500); }
+        const text = what === 'url' ? url : guideNoticeText(url, notice);
+        if (await copyText(text)) { setManual(''); setCopied(what); setTimeout(() => setCopied(''), 1500); } else setManual(text);
     };
 
     return (
@@ -216,6 +268,8 @@ export const GuideLinkChip: React.FC<{
                     </span>
                     <button type="button" className="link-action" onClick={() => copy('url')}><Copy size={13} strokeWidth={1.5} />{copied === 'url' ? '복사됨' : '링크 복사'}</button>
                     <button type="button" className="link-action" onClick={() => copy('notice')}><FileText size={13} strokeWidth={1.5} />{copied === 'notice' ? '복사됨' : '안내문 복사'}</button>
+                    {canShare() && <button type="button" className="link-action" onClick={() => shareText(guideNoticeText(url, notice))}><Share2 size={13} strokeWidth={1.5} />보내기</button>}
+                    <button type="button" className="link-action" onClick={() => openPreview(url)}><Eye size={13} strokeWidth={1.5} />미리보기</button>
                 </>
             ) : (
                 <>
@@ -223,6 +277,12 @@ export const GuideLinkChip: React.FC<{
                     <button type="button" className="link-action" disabled={busy} onClick={issue}><Link2 size={13} strokeWidth={1.5} />{busy ? '만드는 중…' : '링크 만들기'}</button>
                 </>
             )}
+            {nudge && active && !link!.lastOpenedAt && (
+                <span style={{ fontSize: 12, color: 'var(--mw-muted)', width: '100%' }}>
+                    {link!.createdBy === 'auto' ? '가이드 배정으로 만들어진 링크예요. ' : ''}아직 가이드가 열어 보지 않았어요. 안내문을 보내 주세요.
+                </span>
+            )}
+            {manual && <ManualCopy text={manual} onClose={() => setManual('')} />}
         </div>
     );
 };

@@ -158,6 +158,16 @@ export const syncGuideLinkOnAssign = async (db: D1Database, reservationId: strin
         if (DEAD_STATUSES.has(String(status || ''))) return '';
         const current = await currentLink(db, reservationId);
         if (current === undefined) return '';
+        // 같은 사람(목록에서 다시 고르거나 이름만 적었다가 목록에서 고른 경우) — 링크 그대로
+        const prevName = String(prevGuide?.name || '').trim();
+        const nextName = String(nextGuide?.name || '').trim();
+        const samePerson = !!prevKey && !!prevName && prevName === nextName;
+        // 가이드 배정 전에 담당자가 만들어 이미 보냈을 수 있는 링크 — 끊지 않고 가이드 이름만 붙인다
+        const preAssignLink = !prevKey && !!current;
+        if (current && (samePerson || preAssignLink)) {
+            try { await db.prepare('UPDATE guide_links SET guide_name = ? WHERE token = ?').bind(nextName, current.token).run(); } catch { /* 칸이 아직 없음 */ }
+            return '';
+        }
         await issueGuideLink(db, reservationId, { by: 'auto', oldReason: 'guide-changed', guideName: String(nextGuide?.name || '') });
         return current ? 'reissued' : 'issued';
     } catch (e) {

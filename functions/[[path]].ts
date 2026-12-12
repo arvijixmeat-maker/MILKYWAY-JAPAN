@@ -119,7 +119,22 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
         headers.set('X-Robots-Tag', 'noindex, nofollow');
         headers.set('Referrer-Policy', 'no-referrer');
         headers.set('Cache-Control', 'no-store');
-        return new Response(res.body, { status: res.status, headers });
+        // 카톡 · 라인 미리보기 카드 — 홈페이지 광고 문구 대신 「ガイド用」 페이지임을 알린다.
+        // 투어 · 고객 정보는 넣지 않는다(카드는 대화방 누구에게나 보이고, 크롤러가 API 를 부르지도 않음).
+        const GUIDE_TITLE = 'ガイド用ツアーページ | Milkyway Japan';
+        const GUIDE_DESC = '担当ガイド専用のツアー情報ページです。日程・ホテル・精算・残金を確認できます。';
+        const setContent = (value: string) => ({ element: (el: any) => { el.setAttribute('content', value); } });
+        const rewritten = new HTMLRewriter()
+            .on('title', { element: (el) => { el.setInnerContent(GUIDE_TITLE); } })
+            .on('meta[name="description"]', setContent(GUIDE_DESC))
+            .on('meta[property="og:title"]', setContent(GUIDE_TITLE))
+            .on('meta[property="og:description"]', setContent(GUIDE_DESC))
+            .on('meta[name="twitter:title"]', setContent(GUIDE_TITLE))
+            .on('meta[name="twitter:description"]', setContent(GUIDE_DESC))
+            .on('meta[property="og:url"]', { element: (el) => { el.remove(); } })
+            .on('link[rel="canonical"]', { element: (el) => { el.remove(); } })
+            .transform(new Response(res.body, { status: res.status, headers }));
+        return rewritten;
     }
 
     // Legacy Redirects

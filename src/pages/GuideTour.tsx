@@ -1,6 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { BoxButton, BoxButtonLink, Callout, Spinner, Tabs, TextField, SEED } from '../design-system';
+import { LINE_URL, PHONE_HQ } from '../components/common-shell/seed';
+import { GUIDE_SAMPLE, GUIDE_SAMPLE_TOKEN } from './guideSample';
 
 /**
  * 가이드 전용 모바일 화면 /guide/:token (2026-12-12, 어드민 남은 작업 1번).
@@ -25,6 +27,8 @@ interface GuideData {
     expiresAt: string | null;
     /** 관리자 미리보기(열람 기록 안 남김) */
     preview?: boolean;
+    /** /guide/sample 견본(가짜 예약 · 저장 안 함) */
+    sample?: boolean;
     /** 예약 기준 계산기 저장 키(링크를 다시 만들어도 같음) */
     calcKey?: string;
     tour: {
@@ -72,6 +76,17 @@ const card: React.CSSProperties = {
 };
 const label: React.CSSProperties = { fontSize: 12, color: SEED.color.gray600, marginBottom: 2 };
 const muted: React.CSSProperties = { fontSize: 13, color: SEED.color.gray600, lineHeight: 1.6 };
+
+/** 사무실 연락처 — 링크가 끊겼을 때도 가이드가 바로 연락할 수 있게 */
+const OfficeContact: React.FC = () => (
+    <div style={{ ...card, display: 'grid', gap: 8 }}>
+        <div style={label}>困ったときは事務所へ</div>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+            <BoxButtonLink size="small" variant="outlined" href={`tel:${PHONE_HQ.replace(/[^\d+]/g, '')}`}>電話 {PHONE_HQ}</BoxButtonLink>
+            <BoxButtonLink size="small" variant="outlined" href={LINE_URL} target="_blank">LINE</BoxButtonLink>
+        </div>
+    </div>
+);
 
 /* ── 精算(현장 숙박 · 경비 계산기) ── */
 interface CalcRow { id: string; label: string; unit: string; qty: string }
@@ -150,6 +165,11 @@ const BalancePanel: React.FC<{ token: string; data: GuideData; onChange: (b: Bal
         if (collected && !window.confirm(`${yen(b.amount)} を受け取ったと記録しますか？`)) return;
         if (!collected && !window.confirm('受け取りの記録を取り消しますか？')) return;
         setSaving(true); setErr('');
+        if (data.sample) { // 견본은 이 화면에서만 바뀐다
+            onChange({ ...b, collected, collectedBy: collected ? by : '', collectedRole: collected ? 'guide' : '', collectedAt: collected ? new Date().toISOString().slice(0, 10) : '' });
+            setSaving(false);
+            return;
+        }
         try {
             const res = await fetch(`/api/guide-view/${encodeURIComponent(token)}/balance`, {
                 method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ collected, by }),
@@ -204,6 +224,7 @@ export const GuideTour: React.FC = () => {
     useEffect(() => {
         document.title = 'ガイド用ツアー情報';
         (async () => {
+            if (token === GUIDE_SAMPLE_TOKEN) { setData(GUIDE_SAMPLE as GuideData); return; }
             try {
                 const preview = new URLSearchParams(window.location.search).get('preview') === '1';
                 const res = await fetch(`/api/guide-view/${encodeURIComponent(token)}${preview ? '?preview=1' : ''}`, { cache: 'no-store' });
@@ -231,7 +252,14 @@ export const GuideTour: React.FC = () => {
     const shell: React.CSSProperties = { minHeight: '100vh', background: SEED.color.gray50, fontFamily: SEED.font, color: SEED.color.gray900 };
 
     if (error) {
-        return <div style={{ ...shell, padding: 24 }}><Callout variant="warning" title="ページを開けません">{error}</Callout></div>;
+        return (
+            <div style={{ ...shell, padding: 24 }}>
+                <div style={{ maxWidth: 560, margin: '0 auto', display: 'grid', gap: 12 }}>
+                    <Callout variant="warning" title="ページを開けません">{error} 新しいリンクは事務所にお問い合わせください。</Callout>
+                    <OfficeContact />
+                </div>
+            </div>
+        );
     }
     if (!data) {
         return <div style={{ ...shell, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Spinner /></div>;
@@ -250,6 +278,11 @@ export const GuideTour: React.FC = () => {
                         {t.guideName && <><br />担当ガイド {t.guideName}</>}
                     </div>
                 </header>
+                {data.sample && (
+                    <div style={{ background: SEED.color.gray100, padding: '8px 16px', fontSize: 13, color: SEED.color.gray700 }}>
+                        見本ページです。実際の予約ではありません。
+                    </div>
+                )}
                 {data.preview && (
                     <div style={{ background: SEED.color.gray100, padding: '8px 16px', fontSize: 13, color: SEED.color.gray700 }}>
                         관리자 미리보기 — 열람 기록에 남지 않습니다.
@@ -338,6 +371,7 @@ export const GuideTour: React.FC = () => {
                     {tab === 'calc' && <Calculator token={token} storeKey={data.calcKey} days={data.days} />}
                     {tab === 'zankin' && <BalancePanel token={token} data={data} onChange={(balance) => setData({ ...data, balance })} />}
 
+                    <OfficeContact />
                     {data.expiresAt && <div style={{ ...muted, textAlign: 'center', marginTop: 8 }}>このページはツアー終了後に自動で見られなくなります。</div>}
                 </main>
             </div>
