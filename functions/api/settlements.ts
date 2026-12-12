@@ -1,8 +1,6 @@
 import { Hono } from 'hono';
-import { getCookie } from 'hono/cookie';
 import { requireAdmin } from '../lib/adminAuth';
-import { initializeLucia } from '../lib/auth';
-import { RateError, loadRates, saveRates } from '../lib/settleRates';
+import { loadRates } from '../lib/settleRates';
 import { buildItineraryDays } from '../lib/itineraryDays';
 import {
     MAX_ROWS, cleanRow, draftFromItinerary, getSettlement, listSettlements, putSettlement, totalsOf, type Settlement, type SettleRow,
@@ -17,8 +15,7 @@ import {
  * POST /api/settlements/:rid/reopen         → 가이드가 다시 고칠 수 있게(작성 중으로)
  * GET  /api/settlements/:rid/photos/:pid    → 영수증 사진
  * POST /api/settlements/:rid/confirm        → 비용 담당자 확정(가이드 「精算」 탭에 보이기) / { undo: true } 확정 취소
- * GET  /api/settlements/rates               → 정산 단가표(settleRates.ts)
- * PUT  /api/settlements/rates               → 단가표 저장 { items, fuelPerLiter } — 이력에 고친 사람 · 바뀐 점
+ * /api/settlements/rates 는 settle-rates.ts
  */
 const app = new Hono<{ Bindings: Env }>();
 
@@ -38,35 +35,6 @@ const guideNameOf = (r: Record<string, any>) => {
     try { return str(JSON.parse(String(r.assigned_guide || 'null'))?.name, 80); } catch { return ''; }
 };
 
-/** 지금 로그인한 관리자 이름(단가표 「마지막 수정」) */
-const adminNameOf = async (c: any): Promise<string> => {
-    try {
-        const lucia = initializeLucia(c.env.DB);
-        const sid = getCookie(c, lucia.sessionCookieName);
-        if (!sid) return '';
-        const { user } = await lucia.validateSession(sid);
-        return str((user as any)?.name, 60) || str((user as any)?.email, 80);
-    } catch { return ''; }
-};
-
-// 단가표 — /:rid 보다 먼저
-app.get('/rates', requireAdmin, async (c) => c.json({ rates: await loadRates(c.env.DB) }));
-
-app.put('/rates', requireAdmin, async (c) => {
-    let body: any = {};
-    try { body = await c.req.json(); } catch { /* 빈 요청 */ }
-    const current = await loadRates(c.env.DB);
-    if (body?.baseUpdatedAt !== undefined && str(body.baseUpdatedAt, 40) !== current.updatedAt) {
-        return c.json({ error: `다른 관리자(${current.updatedBy || '알 수 없음'})가 방금 단가표를 고쳤습니다. 다시 불러온 뒤 저장해 주세요.`, conflict: true }, 409);
-    }
-    try {
-        const rates = await saveRates(c.env.DB, body, await adminNameOf(c));
-        return c.json({ rates });
-    } catch (e) {
-        if (e instanceof RateError) return c.json({ error: e.message }, 400);
-        throw e;
-    }
-});
 
 app.get('/', requireAdmin, async (c) => {
     const list = await listSettlements(c.env.DB);
