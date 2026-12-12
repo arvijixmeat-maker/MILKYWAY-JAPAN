@@ -6,7 +6,7 @@ import { COMPANY_INFO } from '../../constants/company';
 import { GuideDetailModal, AccommodationDetailModal } from '../common/DetailModals';
 import { toTourDateKey } from '../../utils/formatDate';
 import { computeDays, paymentSummary, parseImage, type Accommodation, type ReservationDetail } from '../../utils/reservationDetail';
-import { isInternalHistoryEntry } from '../../utils/reservationHistory';
+import { isInternalHistoryEntry, localizeHistoryDescription } from '../../utils/reservationHistory';
 import { isUsableImage } from '../desktop-primitives/mwTokens';
 import { LINE_URL } from '../common-shell/seed';
 import { packageLabel } from '../home-seed/seedHome';
@@ -221,7 +221,7 @@ function DetailBody({ r, m, pc }: { r: Detail; m: MyModel; pc: boolean }) {
                     <li key={i} style={{ position: 'relative', padding: `0 0 ${i === shown.length - 1 ? 0 : pc ? 20 : 18}px ${pc ? 24 : 22}px` }}>
                         <span style={{ position: 'absolute', left: 0, top: 5, width: 10, height: 10, boxSizing: 'border-box', borderRadius: '50%', background: i === 0 ? SEED.color.gray900 : SEED.color.gray00, border: i === 0 ? 'none' : `2px solid ${SEED.color.gray200}` }} />
                         <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: pc ? 12 : 8 }}>
-                            <span style={{ fontSize: pc ? 14 : 13, lineHeight: 1.5, fontWeight: i === 0 ? 700 : 400, color: i === 0 ? SEED.color.gray900 : SEED.color.gray700 }}>{h.description}</span>
+                            <span style={{ fontSize: pc ? 14 : 13, lineHeight: 1.5, fontWeight: i === 0 ? 700 : 400, color: i === 0 ? SEED.color.gray900 : SEED.color.gray700 }}>{localizeHistoryDescription(h.description)}</span>
                             <span style={{ fontSize: pc ? 12 : 11, color: SEED.color.gray500, whiteSpace: 'nowrap' }}>{stampText(h.timestamp)}</span>
                         </div>
                     </li>
