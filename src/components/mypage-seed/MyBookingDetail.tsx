@@ -6,6 +6,7 @@ import { COMPANY_INFO } from '../../constants/company';
 import { GuideDetailModal, AccommodationDetailModal } from '../common/DetailModals';
 import { toTourDateKey } from '../../utils/formatDate';
 import { computeDays, paymentSummary, parseImage, type Accommodation, type ReservationDetail } from '../../utils/reservationDetail';
+import { isInternalHistoryEntry } from '../../utils/reservationHistory';
 import { isUsableImage } from '../desktop-primitives/mwTokens';
 import { LINE_URL } from '../common-shell/seed';
 import { packageLabel } from '../home-seed/seedHome';
@@ -61,7 +62,8 @@ function DetailBody({ r, m, pc }: { r: Detail; m: MyModel; pc: boolean }) {
     const [guideOpen, setGuideOpen] = useState(false);
     const [stay, setStay] = useState<{ accommodation: Accommodation; day: number } | null>(null);
     const [allHistory, setAllHistory] = useState(false);
-    const history = useMemo(() => [...(r.history || [])].reverse(), [r.history]);
+    // 관리자 메모(admin_memo) 같은 내부 항목은 고객 타임라인에 절대 보여 주지 않는다 (서버에서도 걸러지지만 이중으로 막는다)
+    const history = useMemo(() => [...(r.history || [])].filter((h) => h && !isInternalHistoryEntry(h)).reverse(), [r.history]);
 
     const start = toTourDateKey(r.startDate);
     const end = toTourDateKey(r.endDate);
