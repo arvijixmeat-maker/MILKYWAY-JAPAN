@@ -1,0 +1,153 @@
+/**
+ * 정산 단가표 (2026-12-12, 오너 요청 — 「비용 담당 관리자가 단가를 넣으면 그걸로 정산서를 준비」).
+ *
+ * - 저장 = settings `private_settle_rates`(JSON, 관리자만 읽음 — 마이그레이션 없음).
+ *   { items: RateItem[], fuelPerLiter, updatedAt, updatedBy, history: [{ at, by, summary }] (최근 30) }
+ * - 관리자 화면 `/admin/settle-rates`(한국어 · 몽골어 전환)에서 비용 담당자가 고친다.
+ * - `draftFromItinerary`(tourSettlements.ts)가 이 표와 예약의 일정 · 숙소 · 인원 · 일수로 정산서 초안을 만든다.
+ *   단가가 없어 계산 못 한 항목은 unit 0 + noRate(관리자 화면 「단가 없음」).
+ * - `label`(가이드에게 보이는 이름)은 일본어 · 몽골어만 — 가이드 화면에 한국어가 나가지 않게 한글이면 저장을 막는다.
+ */
+
+export const SETTLE_RATES_KEY = 'private_settle_rates';
+
+export type RateCat = 'meal' | 'entry' | 'activity' | 'fuel' | 'stay' | 'staff' | 'other';
+/** person = 1인당(인원만큼), once = 한 번, day = 하루마다 */
+export type RateBasis = 'person' | 'once' | 'day';
+
+export interface RateItem {
+    id: string;
+    cat: RateCat;
+    /** 관리자용 이름(한국어 · 몽골어 아무거나) */
+    name: string;
+    /** 가이드 정산서에 보이는 이름(일본어 · 몽골어) — 비면 name */
+    label: string;
+    /** 단가(₮) — 식사 · 입장료 · 체험 = 1인, 숙박 = 1실 1박, 인건비 = 1일, 연료 = 코스 정액(비면 리터 × 리터당) */
+    price: number;
+    /** 일정 · 숙소 이름에서 찾을 말(쉼표로 여러 개). 식사 = 점심 글, 숙소 = 숙소 이름 */
+    keywords: string[];
+    /** 기타 항목의 계산 방식 */
+    basis?: RateBasis;
+    /** 식사 · 입장료 · 체험: 가이드 · 기사도 인원에 넣는다 */
+    staff?: boolean;
+    /** 인건비: guide | driver */
+    role?: 'guide' | 'driver';
+    /** 숙박: 호텔 마스터 ID */
+    hotelId?: string;
+    /** 연료 코스: 하루 리터 */
+    liters?: number;
+    active: boolean;
+}
+
+export interface RateHistory { at: string; by: string; summary: string }
+
+export interface SettleRates {
+    items: RateItem[];
+    /** 휘발유 리터당(₮) */
+    fuelPerLiter: number;
+    updatedAt: string;
+    updatedBy: string;
+    history: RateHistory[];
+}
+
+export const RATE_CATS: RateCat[] = ['meal', 'entry', 'activity', 'fuel', 'stay', 'staff', 'other'];
+export const MAX_RATE_ITEMS = 300;
+const HISTORY_MAX = 30;
+
+const str = (v: unknown, max = 120) => (typeof v === 'string' ? v.trim() : v == null ? '' : String(v)).slice(0, max);
+const money = (v: unknown): number => {
+    const n = Number(typeof v === 'string' ? v.replace(/[,\s₮]/g, '') : v);
+    return Number.isFinite(n) ? Math.max(0, Math.min(Math.round(n), 9_999_999_999)) : 0;
+};
+export const HANGUL = /[ᄀ-ᇿ㄰-㆏가-힯]/;
+
+export const emptyRates = (): SettleRates => ({ items: [], fuelPerLiter: 0, updatedAt: '', updatedBy: '', history: [] });
+
+export const cleanRateItem = (v: any): RateItem | null => {
+    if (!v || typeof v !== 'object') return null;
+    const cat = RATE_CATS.includes(v.cat) ? v.cat as RateCat : 'other';
+    const name = str(v.name, 80);
+    if (!name) return null;
+    const kw = (Array.isArray(v.keywords) ? v.keywords : String(v.keywords || '').split(/[,、，\n]/))
+        .map((k: unknown) => str(k, 40)).filter(Boolean).slice(0, 12);
+    const item: RateItem = {
+        id: str(v.id, 40) || `r${crypto.randomUUID().slice(0, 8)}`,
+        cat, name, label: str(v.label, 80), price: money(v.price), keywords: kw, active: v.active !== false,
+    };
+    if (cat === 'other') item.basis = (['person', 'once', 'day'].includes(v.basis) ? v.basis : 'once') as RateBasis;
+    if (['meal', 'entry', 'activity'].includes(cat) && v.staff) item.staff = true;
+    if (cat === 'staff') item.role = v.role === 'driver' ? 'driver' : 'guide';
+    if (cat === 'stay' && v.hotelId) item.hotelId = str(v.hotelId, 80);
+    if (cat === 'fuel') { const l = Number(v.liters); if (Number.isFinite(l) && l > 0) item.liters = Math.min(Math.round(l * 10) / 10, 9999); }
+    return item;
+};
+
+export const parseRates = (raw: unknown): SettleRates => {
+    let d: any = raw;
+    if (typeof raw === 'string') { try { d = JSON.parse(raw); } catch { d = null; } }
+    if (!d || typeof d !== 'object') return emptyRates();
+    return {
+        items: (Array.isArray(d.items) ? d.items : []).map(cleanRateItem).filter(Boolean).slice(0, MAX_RATE_ITEMS) as RateItem[],
+        fuelPerLiter: money(d.fuelPerLiter),
+        updatedAt: str(d.updatedAt, 40),
+        updatedBy: str(d.updatedBy, 80),
+        history: (Array.isArray(d.history) ? d.history : []).filter((h: any) => h && h.at)
+            .map((h: any) => ({ at: str(h.at, 40), by: str(h.by, 80), summary: str(h.summary, 400) })).slice(0, HISTORY_MAX),
+    };
+};
+
+export const loadRates = async (db: D1Database): Promise<SettleRates> => {
+    try {
+        const row: any = await db.prepare('SELECT value FROM settings WHERE key = ?').bind(SETTLE_RATES_KEY).first();
+        return parseRates(row?.value);
+    } catch {
+        return emptyRates();
+    }
+};
+
+/** 바뀐 점 한 줄(이력용) */
+const describeChange = (prev: SettleRates, next: SettleRates) => {
+    const before = new Map(prev.items.map((i) => [i.id, i]));
+    const after = new Map(next.items.map((i) => [i.id, i]));
+    const parts: string[] = [];
+    const added = next.items.filter((i) => !before.has(i.id)).map((i) => i.name);
+    const removed = prev.items.filter((i) => !after.has(i.id)).map((i) => i.name);
+    const changed = next.items.filter((i) => {
+        const p = before.get(i.id);
+        return p && JSON.stringify(p) !== JSON.stringify(i);
+    }).map((i) => {
+        const p = before.get(i.id)!;
+        return p.price !== i.price ? `${i.name} ${p.price.toLocaleString()}→${i.price.toLocaleString()}₮` : i.name;
+    });
+    if (prev.fuelPerLiter !== next.fuelPerLiter) parts.push(`휘발유 1L ${prev.fuelPerLiter.toLocaleString()}→${next.fuelPerLiter.toLocaleString()}₮`);
+    if (added.length) parts.push(`추가: ${added.slice(0, 6).join(', ')}${added.length > 6 ? ` 외 ${added.length - 6}` : ''}`);
+    if (changed.length) parts.push(`수정: ${changed.slice(0, 6).join(', ')}${changed.length > 6 ? ` 외 ${changed.length - 6}` : ''}`);
+    if (removed.length) parts.push(`삭제: ${removed.slice(0, 6).join(', ')}${removed.length > 6 ? ` 외 ${removed.length - 6}` : ''}`);
+    return parts.join(' / ') || '변경 없음';
+};
+
+export const saveRates = async (db: D1Database, body: any, by: string): Promise<SettleRates> => {
+    const prev = await loadRates(db);
+    const items = (Array.isArray(body?.items) ? body.items : []).map(cleanRateItem).filter(Boolean).slice(0, MAX_RATE_ITEMS) as RateItem[];
+    const bad = items.find((i) => HANGUL.test(i.label));
+    if (bad) throw new RateError(`「${bad.name}」의 가이드에게 보이는 이름에 한글이 있습니다. 일본어나 몽골어로 적어 주세요.`);
+    const at = new Date().toISOString();
+    const next: SettleRates = { items, fuelPerLiter: money(body?.fuelPerLiter), updatedAt: at, updatedBy: str(by, 80), history: prev.history };
+    next.history = [{ at, by: next.updatedBy, summary: describeChange(prev, next) }, ...prev.history].slice(0, HISTORY_MAX);
+    await db.prepare("INSERT OR REPLACE INTO settings (key, value, updated_at) VALUES (?, ?, datetime('now'))")
+        .bind(SETTLE_RATES_KEY, JSON.stringify(next)).run();
+    return next;
+};
+
+export class RateError extends Error {}
+
+/* ── 초안 계산에 쓰는 도우미 ── */
+
+const norm = (s: string) => s.toLowerCase().replace(/\s+/g, '');
+/** 글 안에 키워드가 하나라도 있으면 true */
+export const matches = (item: RateItem, text: string) => {
+    const t = norm(text);
+    return item.keywords.some((k) => k && t.includes(norm(k)));
+};
+export const labelOf = (item: RateItem) => item.label || item.name;
+export const activeOf = (rates: SettleRates, cat: RateCat) => rates.items.filter((i) => i.active && i.cat === cat);

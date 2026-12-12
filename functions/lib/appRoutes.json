@@ -22,6 +22,7 @@
   "/admin/quotes",
   "/admin/reservations",
   "/admin/reviews",
+  "/admin/settle-rates",
   "/admin/templates",
   "/admin/tour-faqs",
   "/admin/tourist-spots",

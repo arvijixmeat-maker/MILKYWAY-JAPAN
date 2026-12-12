@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import {
-    BedDouble, CalendarDays, CircleHelp, ContactRound, FolderTree, Hotel, House, Images, Inbox, LayoutDashboard,
+    BedDouble, CalendarDays, CircleHelp, ContactRound, FolderTree, Hotel, House, Images, Inbox, ListOrdered, LayoutDashboard,
     LayoutTemplate, Luggage, Megaphone, CalendarRange, MountainSnow, Newspaper, ReceiptText, Star, Ticket, UsersRound, Wallet, type LucideIcon,
 } from 'lucide-react';
 import { api } from '../../lib/api';
@@ -24,6 +24,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
             { id: 'payments', icon: Wallet, label: '수금 체크보드', href: '/admin/payments' },
             { id: 'calendar', icon: CalendarDays, label: '투어 캘린더', href: '/admin/calendar' },
             { id: 'guides', icon: UsersRound, label: '가이드 관리', href: '/admin/guides' },
+            { id: 'settle-rates', icon: ListOrdered, label: '정산 단가표', href: '/admin/settle-rates' },
         ],
     },
     {
