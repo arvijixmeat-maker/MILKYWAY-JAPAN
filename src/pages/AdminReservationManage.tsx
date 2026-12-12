@@ -2,6 +2,7 @@ import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { CalendarDays, Check, ChevronLeft, ChevronRight, Download, FilePen, Plus, ReceiptText, RefreshCw, Search, Trash2, Users } from 'lucide-react';
 import { Button, ChipFilter, EmptyState, Modal, STATUS_META, toneClass } from '../components/admin/ui';
 import { AdminLayout } from '../components/admin/AdminLayout';
+import { GuideLinkButton } from '../components/admin/GuideLinkButton';
 import { Icon } from '../components/admin/console/Icon';
 import { api } from '../lib/api';
 import { DEPOSIT_PER_GROUP, groupDeposit } from '../constants/company';
@@ -10,6 +11,7 @@ import { buildReservationFromQuote } from '../components/admin/quoteConvert';
 import { sendNotificationEmail, sendNotificationEmailOrThrow } from '../lib/email';
 import { sendNotification } from '../utils/notification';
 import { ReservationDocumentEditor, type ReservationDocContent, type DocPricing } from '../components/admin/ReservationDocumentEditor';
+import { MarginCalculator } from '../components/admin/MarginCalculator';
 import { decodeTemplateDescription, mergeDocumentSettings } from './AdminTemplateManage';
 import { toTourDateKey } from '../utils/formatDate';
 import { fmtAdminDate, fmtAdminDateTime, fmtAdminShortDateTime, parseAdminDate } from '../components/admin/ui/date';
@@ -1563,6 +1565,7 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate, products = [] 
                                     <button type="button" className="btn btn-sm btn-ink" style={{ flex: 'none' }} onClick={downloadGuidePicket} title="고객명과 투어 기간이 자동 입력된 공항 미팅 피켓을 PNG로 다운로드">
                                         <Icon name="badge" />가이드 피켓
                                     </button>
+                                    <GuideLinkButton reservationId={reservation.id} />
                                     <button type="button" className="btn btn-sm btn-ghost" style={{ flex: 'none' }} onClick={downloadBookingSheetExcel} title="일차별 숙소 수배 정보를 Excel 파일로 다운로드">
                                         <Icon name="table_view" />수배서 Excel
                                     </button>
@@ -1718,6 +1721,10 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate, products = [] 
                                             </button>
                                         )}
                                     </div>
+                                </div>
+                                {/* 간이 마진 계산기 — 내부 전용(고객 화면에 나가지 않음), 견적 · 일정 편집기와 같은 기록 */}
+                                <div style={{ marginTop: 12 }}>
+                                    <MarginCalculator kind="reservation" ownerId={reservation.id} saleTotal={editForm.totalAmount || 0} people={Number(editForm.totalPeople) || 0} />
                                 </div>
                             </div>
 
@@ -2246,6 +2253,7 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate, products = [] 
             previewMode={isQuoteRes ? 'quote' : 'confirmed'}
             previewUrl={isQuoteRes ? `${window.location.origin}/estimate/${reservation.id}` : itineraryUrl}
             aiDraftQuoteId={isQuoteRes ? reservation.id : undefined}
+            marginOwner={{ kind: 'reservation', id: reservation.id }}
         />
     </>);
 };
