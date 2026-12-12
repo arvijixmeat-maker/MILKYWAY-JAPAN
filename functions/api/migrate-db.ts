@@ -2,6 +2,7 @@ import { Hono } from 'hono';
 import { requireAdmin } from '../lib/adminAuth';
 import { QUOTE_TRACKING_TABLE_SQL } from '../lib/quoteTracking';
 import { TOUR_OPS_ADDED_COLUMNS, TOUR_OPS_TABLE_SQL } from '../lib/tourOps';
+import { GUIDE_LINKS_INDEX_SQL, GUIDE_LINKS_TABLE_SQL } from '../lib/guideLinks';
 
 type Env = {
     DB: any;
@@ -610,6 +611,15 @@ app.get('/', requireAdmin, async (c) => {
         migrationResults.push('Created tour_ops table');
     } catch (e) {
         migrationResults.push(`Skipped tour_ops table: ${e instanceof Error ? e.message : String(e)}`);
+    }
+
+    // 가이드 전용 링크 (functions/lib/guideLinks.ts)
+    try {
+        await c.env.DB.prepare(GUIDE_LINKS_TABLE_SQL).run();
+        await c.env.DB.prepare(GUIDE_LINKS_INDEX_SQL).run();
+        migrationResults.push('Created guide_links table');
+    } catch (e) {
+        migrationResults.push(`Skipped guide_links table: ${e instanceof Error ? e.message : String(e)}`);
     }
 
     // Inquiries (お問い合わせ) — /contact form intake, read at /admin/inquiries.

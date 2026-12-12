@@ -6,6 +6,7 @@ import { Login } from './pages/Login'
 const TourProducts = lazy(() => import('./pages/TourProducts').then(module => ({ default: module.TourProducts })))
 const ProductDetail = lazy(() => import('./pages/ProductDetail').then(module => ({ default: module.ProductDetail })))
 const DocumentItinerary = lazy(() => import('./pages/DocumentItinerary').then(module => ({ default: module.DocumentItinerary })))
+const GuideTour = lazy(() => import('./pages/GuideTour').then(module => ({ default: module.GuideTour })))
 const DocumentContract = lazy(() => import('./pages/DocumentContract').then(module => ({ default: module.DocumentContract })))
 const CategoryPage = lazy(() => import('./pages/CategoryPage').then(module => ({ default: module.CategoryPage })))
 const About = lazy(() => import('./pages/About').then(module => ({ default: module.About })))
@@ -103,6 +104,8 @@ function App() {
   const isGuidePrintRoute =
     location.pathname.startsWith('/documents/itinerary/') &&
     new URLSearchParams(location.search).get('guide') === '1';
+  // 가이드 전용 링크(/guide/:token) — 상담 버튼 없이 화면만
+  const isGuideLinkRoute = location.pathname.startsWith('/guide/');
   const appWrapperClass = isAdminRoute
     ? 'admin-app-wrapper'
     : isGuidePrintRoute
@@ -124,7 +127,7 @@ function App() {
     <div className={appWrapperClass}>
       <SEO />
       <NotificationProvider>
-        {!isAdminRoute && !isGuidePrintRoute && <FloatingConsultation />}
+        {!isAdminRoute && !isGuidePrintRoute && !isGuideLinkRoute && <FloatingConsultation />}
         <Suspense fallback={<PageLoader />}>
           <Routes>
             <Route path="/login" element={<Login />} />
@@ -209,6 +212,7 @@ function App() {
             <Route path="/booking-flow" element={<BookingFlow />} />
             <Route path="/documents/itinerary/:reservationId" element={<DocumentItinerary />} />
             <Route path="/documents/contract/:reservationId" element={<DocumentContract />} />
+            <Route path="/guide/:token" element={<GuideTour />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </Suspense>
