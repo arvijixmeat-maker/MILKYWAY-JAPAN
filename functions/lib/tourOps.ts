@@ -20,9 +20,16 @@ export const TOUR_OPS_TABLE_SQL = `
         balance_by TEXT,
         balance_role TEXT,
         balance_at TEXT,
-        updated_at TEXT
+        updated_at TEXT,
+        deposit_due TEXT
     )
 `;
+
+/**
+ * 나중에 더한 칸 — 이미 만들어진 운영 표에는 /api/migrate-db 가 ALTER 로 붙인다.
+ * deposit_due: 예약금 입금 기한(「YYYY-MM-DD」, 담당자가 적음 — 정해진 규칙 없음). 수금 체크보드(2026-12-12).
+ */
+export const TOUR_OPS_ADDED_COLUMNS = ['deposit_due TEXT'];
 
 export interface TourOps {
     reservationId: string;
@@ -36,6 +43,8 @@ export interface TourOps {
     balanceBy: string;
     balanceRole: string;
     balanceAt: string;
+    /** 예약금 입금 기한 「YYYY-MM-DD」(비면 기한 없음) */
+    depositDue: string;
     updatedAt: string;
 }
 
@@ -49,9 +58,12 @@ const FIELDS: Record<Exclude<keyof TourOps, 'reservationId' | 'updatedAt'>, [str
     balanceBy: ['balance_by', 80],
     balanceRole: ['balance_role', 20],
     balanceAt: ['balance_at', 20],
+    depositDue: ['deposit_due', 10],
 };
 
 export const isMissingTable = (e: unknown) => /no such table/i.test(e instanceof Error ? e.message : String(e));
+/** 마이그레이션 전이라 나중에 더한 칸(deposit_due 등)이 없을 때 */
+const isMissingColumn = (e: unknown) => /no such column|has no column named/i.test(e instanceof Error ? e.message : String(e));
 
 const str = (v: unknown) => (typeof v === 'string' ? v : v == null ? '' : String(v));
 
@@ -65,6 +77,7 @@ export const rowToOps = (row: Record<string, unknown>): TourOps => ({
     balanceBy: str(row.balance_by),
     balanceRole: str(row.balance_role),
     balanceAt: str(row.balance_at),
+    depositDue: str(row.deposit_due),
     updatedAt: str(row.updated_at),
 });
 
@@ -79,7 +92,7 @@ export const listTourOps = async (db: D1Database): Promise<TourOps[] | null> => 
     }
 };
 
-/** 보낸 칸만 바꿔 저장(없으면 새로). 표가 없으면 null. */
+/** 보낸 칸만 바꿔 저장(없으면 새로). 표나 보낸 칸이 아직 없으면(마이그레이션 전) null. */
 export const saveTourOps = async (db: D1Database, reservationId: string, patch: Record<string, unknown>): Promise<TourOps | null> => {
     const cols: string[] = [];
     const vals: string[] = [];
@@ -97,7 +110,7 @@ export const saveTourOps = async (db: D1Database, reservationId: string, patch: 
         const row = await db.prepare('SELECT * FROM tour_ops WHERE reservation_id = ?').bind(reservationId).first();
         return row ? rowToOps(row as Record<string, unknown>) : null;
     } catch (e) {
-        if (isMissingTable(e)) return null;
+        if (isMissingTable(e) || isMissingColumn(e)) return null;
         throw e;
     }
 };

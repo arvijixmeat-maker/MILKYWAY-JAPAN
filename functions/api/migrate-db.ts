@@ -1,7 +1,7 @@
 import { Hono } from 'hono';
 import { requireAdmin } from '../lib/adminAuth';
 import { QUOTE_TRACKING_TABLE_SQL } from '../lib/quoteTracking';
-import { TOUR_OPS_TABLE_SQL } from '../lib/tourOps';
+import { TOUR_OPS_ADDED_COLUMNS, TOUR_OPS_TABLE_SQL } from '../lib/tourOps';
 import { GUIDE_LINKS_INDEX_SQL, GUIDE_LINKS_TABLE_SQL } from '../lib/guideLinks';
 
 type Env = {
@@ -605,6 +605,9 @@ app.get('/', requireAdmin, async (c) => {
     // 예약별 현장 배정 · 잔금 수금 기록 (functions/lib/tourOps.ts)
     try {
         await c.env.DB.prepare(TOUR_OPS_TABLE_SQL).run();
+        for (const colDef of TOUR_OPS_ADDED_COLUMNS) {
+            try { await c.env.DB.prepare(`ALTER TABLE tour_ops ADD COLUMN ${colDef}`).run(); migrationResults.push(`Added tour_ops.${colDef.split(' ')[0]}`); } catch { /* 이미 있음 */ }
+        }
         migrationResults.push('Created tour_ops table');
     } catch (e) {
         migrationResults.push(`Skipped tour_ops table: ${e instanceof Error ? e.message : String(e)}`);

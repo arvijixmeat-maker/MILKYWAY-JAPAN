@@ -16,6 +16,7 @@
   "/admin/inquiries",
   "/admin/login",
   "/admin/magazines",
+  "/admin/payments",
   "/admin/products",
   "/admin/promotions",
   "/admin/quotes",
