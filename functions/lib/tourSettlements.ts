@@ -318,11 +318,36 @@ export const draftFromItinerary = (reservation: any, days: any[], guideName: str
     const driver = staff.find((x) => x.role === 'driver');
     add('guide', `ガイド日当（${dayCount}日）`, dayCount, guide?.price || 0, !guide);
     add('guide', `ドライバー日当（${dayCount}日）`, dayCount, driver?.price || 0, !driver);
-    // 기타
+    // 공통 항목 — 모든 투어(또는 찾을 말이 일정에 있는 투어 · 최소 일수 이상)에 투어 조건대로 계산
     const others = activeOf(rates, 'other');
+    const nights = Math.max(dayCount - 1, 0);
     others.forEach((it) => {
-        const qty = it.basis === 'day' ? dayCount : it.basis === 'person' ? travelers : 1;
-        add('expense', label(it, 'その他'), qty, it.price);
+        if (it.minDays && dayCount < it.minDays) return;
+        // 찾을 말이 있으면 그 말이 나오는 날만(투어 전체 항목은 하루라도 있으면 한 번)
+        const hitDays = list.map((d, i) => (!it.keywords.length || matches(it, dayText(d)) ? i : -1)).filter((i) => i >= 0);
+        if (it.keywords.length && !hitDays.length) return;
+        const ppl = people(it);
+        const basis = it.basis || 'once';
+        const name = label(it, 'その他');
+        const perDay = basis === 'day' || basis === 'personDay' || basis === 'night';
+        if (perDay) {
+            // 1박마다 = 마지막 날 빼고, 찾을 말이 있으면 맞는 날만
+            const usable = (list.length ? hitDays : [0]).filter((i) => basis !== 'night' || i < dayCount - 1);
+            if (!usable.length) return;
+            const each = basis === 'personDay' ? ppl : 1;
+            if (it.split && list.length) {
+                usable.forEach((i) => { curDay = dayNo(list[i], i); add('expense', `${dayLabel(list[i], i)} ${name}`, each, it.price); });
+                curDay = 0;
+                return;
+            }
+            const count = it.keywords.length ? usable.length : (basis === 'night' ? nights : dayCount);
+            if (!count) return;
+            const unitWord = basis === 'night' ? '泊' : '日';
+            const detail = basis === 'personDay' ? `${ppl}名×${count}${unitWord}` : `${count}${unitWord}`;
+            add('expense', `${name}（${detail}）`, each * count, it.price);
+            return;
+        }
+        add('expense', basis === 'person' ? `${name}（${ppl}名）` : name, basis === 'person' ? ppl : 1, it.price);
     });
     if (!others.length) add('expense', '水', 1, 0, true);
 
