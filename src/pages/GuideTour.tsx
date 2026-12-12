@@ -406,7 +406,7 @@ const BalancePanel: React.FC<{ token: string; data: GuideData; onChange: (b: Bal
                     {!b.canSave ? (
                         <Callout variant="warning">現在ここでは記録できません。受け取ったら事務所に連絡してください。</Callout>
                     ) : b.collected ? (
-                        b.collectedRole === 'guide' || !b.collectedRole
+                        !b.receipt && (b.collectedRole === 'guide' || !b.collectedRole)
                             ? <BoxButton variant="outlined" fullWidth loading={saving} onClick={() => send(false)}>受け取りを取り消す</BoxButton>
                             : null
                     ) : (

@@ -211,7 +211,7 @@ export const ReceiptScreen: React.FC<{
 
                             <div style={{ marginTop: 18, padding: '16px 16px 14px', borderRadius: 8, background: C.mint50, borderLeft: `4px solid ${C.mint400}` }}>
                                 <div style={{ fontSize: 12, color: C.gray700 }}>金額（現金・日本円）</div>
-                                <div style={{ fontFamily: NUM, fontSize: 36, fontWeight: 700, lineHeight: 1.2, marginTop: 2 }}>{yen(info.amount)}<span style={{ fontFamily: SEED.font, fontSize: 14, marginLeft: 4 }}>（税込）</span></div>
+                                <div style={{ fontFamily: NUM, fontSize: 36, fontWeight: 700, lineHeight: 1.2, marginTop: 2 }}>{yen(info.amount)}</div>
                             </div>
                             <p style={{ fontSize: 14, margin: '14px 0 10px', lineHeight: 1.7 }}>但し、ツアー代金の残金として<br />上記金額を現金で正に受領いたしました。</p>
 
