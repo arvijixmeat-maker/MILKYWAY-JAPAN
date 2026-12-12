@@ -52,7 +52,8 @@ const balanceOf = (r: Row) => (num(r.balanceAmount) > 0 ? num(r.balanceAmount) :
 
 type BalanceState = 'paid' | 'guide' | 'open';
 const balanceState = (r: Row, o?: TourOps): BalanceState => {
-    if (r.balanceStatus === 'paid' || r.status === 'completed') return 'paid';
+    // 여행 완료(completed)는 잔금 수금 완료를 뜻하지 않는다 — 잔금은 balance_status · 가이드 기록으로만 판단
+    if (r.balanceStatus === 'paid') return 'paid';
     if (o?.balanceAt) return 'guide';
     return 'open';
 };
@@ -124,12 +125,13 @@ export default function AdminPaymentBoard() {
             });
     }, [rows, ops, range, only, q, today]);
 
-    // 위 숫자 — 지난 여행을 빼고(앞으로 · 진행 중) 센다
+    // 위 숫자 — 기본은 지난 여행을 뺀다(앞으로 · 진행 중). 「지난 여행」·「전체」로 보고 있으면 지난 여행도 센다.
     const kpi = useMemo(() => {
         let depCount = 0, depSum = 0, lateCount = 0, balCount = 0, balSum = 0, guideCount = 0;
+        const includePast = range === 'past' || range === 'all';
         for (const r of rows) {
             const end = dayKey(r.endDate) || dayKey(r.startDate);
-            if (end && end < today) continue;
+            if (!includePast && end && end < today) continue;
             const o = ops.get(r.id);
             if (!depositPaid(r)) {
                 depCount += 1; depSum += depositOf(r);
@@ -140,7 +142,7 @@ export default function AdminPaymentBoard() {
             if (bs === 'guide') guideCount += 1;
         }
         return { depCount, depSum, lateCount, balCount, balSum, guideCount };
-    }, [rows, ops, today]);
+    }, [rows, ops, range, today]);
 
     const patchRow = (id: string, patch: Partial<Row>) => setRows((prev) => prev.map((r) => (r.id === id ? { ...r, ...patch } : r)));
     const putOps = (saved: TourOps) => setOps((prev) => new Map(prev).set(saved.reservationId, saved));
