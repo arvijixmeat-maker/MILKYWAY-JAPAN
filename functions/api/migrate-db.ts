@@ -341,6 +341,23 @@ app.get('/', requireAdmin, async (c) => {
         migrationResults.push(`Skipped guides.experience_years: ${e.message}`);
     }
 
+    // 2026-12-12 가이드 등록: 일본어 능력(JLPT) 등급 · 역할(가이드만 / 가이드 겸 기사) · 기사일 때 차량(차종 · 인원 · 사진) (functions/lib/guideProfile.ts)
+    for (const colDef of [
+        "jlpt_level TEXT DEFAULT ''",
+        "guide_role TEXT DEFAULT 'guide'",
+        'has_vehicle INTEGER',
+        "vehicle_model TEXT DEFAULT ''",
+        'vehicle_seats INTEGER DEFAULT 0',
+        "vehicle_photos TEXT DEFAULT '[]'",
+    ]) {
+        try {
+            await c.env.DB.prepare(`ALTER TABLE guides ADD COLUMN ${colDef}`).run();
+            migrationResults.push(`Added guides.${colDef}`);
+        } catch (e: any) {
+            migrationResults.push(`Skipped guides.${colDef}: ${e.message}`);
+        }
+    }
+
     // Create itinerary_templates table
     try {
         await c.env.DB.prepare(`

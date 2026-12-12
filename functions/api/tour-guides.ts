@@ -3,6 +3,7 @@ import { requireAdmin } from '../lib/adminAuth';
 import { sendAdminEmail } from '../lib/adminMail';
 import { isMissingTable } from '../lib/guideLinks';
 import { inviteExpiresAt, inviteState, looksLikeInvite, newInviteToken } from '../lib/guideInvites';
+import { MAX_VEHICLE_PHOTOS, guideProfileLineJa, isMissingColumn, readGuideProfile, type GuideProfileFields } from '../lib/guideProfile';
 
 interface Env {
     DB: any;
@@ -12,6 +13,9 @@ interface Env {
 }
 
 const app = new Hono<{ Bindings: Env }>();
+
+/** guides 의 일본어 등급 · 역할 · 차량 칸(migrate-db 2026-12-12) 순서대로 */
+const profileBinds = (p: GuideProfileFields) => [p.jlptLevel, p.guideRole, p.hasVehicle, p.vehicleModel, p.vehicleSeats, JSON.stringify(p.vehiclePhotos)];
 
 const escapeHtml = (value: unknown) =>
     String(value ?? '')
@@ -59,14 +63,17 @@ app.get('/invite/:token', async (c) => {
 });
 
 // POST /api/tour-guides/apply (public — no auth required)
-// multipart/form-data: name · phone · bio · experience_years · languages / specialties (JSON arrays)
-// and the `photo` file the form already shrank. Auto-approval (owner's call, 2026-12-12): an application with every
-// required field (photo · name · phone · bio · at least one language) is saved as 'active' right away; anything
+// multipart/form-data: name · phone · bio · experience_years · languages / specialties (JSON arrays) ·
+// jlpt_level (N1~N5 | none) · guide_role (guide | guide_driver) · vehicle_model · vehicle_seats ·
+// vehicle_photo_0..2 (guide-driver's car) and the `photo` file the form already shrank. Auto-approval (owner's call,
+// 2026-12-12): an application with every required field (photo · name · phone · bio · at least one language ·
+// JLPT level · role, and for a guide-driver the car model and at least one car photo) is saved as 'active' right away; anything
 // missing is refused with code MISSING_FIELDS. An optional `invite` token (/guide-register?invite=…) is only recorded
 // (used_at) and exempts the hourly limit. Applicants are not signed in and
 // /api/upload needs a session, so the photo comes with the application; the server stores it in R2
 // only after the checks below pass, so the public form cannot be used as free file storage.
-const MAX_APPLY_BYTES = 2 * 1024 * 1024;
+/** 프로필 사진 1장 + 가이드 겸 기사의 차량 사진 최대 3장(화면이 각각 800px WebP 로 줄여 보냄) */
+const MAX_APPLY_BYTES = 5 * 1024 * 1024;
 const MAX_PHOTO_BYTES = 1.5 * 1024 * 1024;
 const PHOTO_TYPES: Record<string, string> = { 'image/webp': 'webp', 'image/jpeg': 'jpg', 'image/png': 'png' };
 /** Applications one phone number may send per hour / the whole site accepts per hour. */
@@ -101,10 +108,24 @@ app.post('/apply', async (c) => {
     const bio = clip(data.bio, 2000);
     const languages = strList(data.languages);
     const specialties = strList(data.specialties);
+    const profile = readGuideProfile(data);
+    profile.vehiclePhotos = []; // 신청자는 주소를 보내지 않는다 — 여기서 저장한 사진만 연결
+    const roleGiven = data.guide_role === 'guide' || data.guide_role === 'guide_driver';
     const photo = data.photo instanceof File && data.photo.size > 0 ? data.photo : null;
     const photoExt = photo ? PHOTO_TYPES[(photo.type || '').toLowerCase()] : undefined;
     if (photo && (!photoExt || photo.size > MAX_PHOTO_BYTES)) {
         return c.json({ error: 'Invalid photo', code: 'BAD_PHOTO' }, 400);
+    }
+    // 차량 사진(가이드 겸 기사만) — vehicle_photo_0 … _2
+    const carPhotos: { file: File; ext: string }[] = [];
+    if (profile.guideRole === 'guide_driver') {
+        for (let i = 0; i < MAX_VEHICLE_PHOTOS; i++) {
+            const f = data[`vehicle_photo_${i}`];
+            if (!(f instanceof File) || f.size === 0) continue;
+            const ext = PHOTO_TYPES[(f.type || '').toLowerCase()];
+            if (!ext || f.size > MAX_PHOTO_BYTES) return c.json({ error: 'Invalid vehicle photo', code: 'BAD_PHOTO' }, 400);
+            carPhotos.push({ file: f, ext });
+        }
     }
 
     // 2026-12-12 자동 승인 — 등록 화면의 필수 항목(사진 · 이름 · 전화 8~15자리 · 자기소개 · 언어 1개 이상)을
@@ -116,6 +137,10 @@ app.post('/apply', async (c) => {
         (phoneDigits < 8 || phoneDigits > 15) && 'phone',
         !bio && 'bio',
         languages.length === 0 && 'languages',
+        !profile.jlptLevel && 'jlpt',
+        !roleGiven && 'role',
+        profile.guideRole === 'guide_driver' && !profile.vehicleModel && 'vehicle_model',
+        profile.guideRole === 'guide_driver' && carPhotos.length === 0 && 'vehicle_photos',
     ].filter(Boolean);
     if (missing.length) {
         return c.json({ error: 'Required fields are missing', code: 'MISSING_FIELDS', fields: missing }, 400);
@@ -164,27 +189,42 @@ app.post('/apply', async (c) => {
                 image = `/api/images/${key}`;
             }
         }
+        if (carPhotos.length && c.env.BUCKET) {
+            const urls: string[] = [];
+            for (const [i, { file, ext }] of carPhotos.entries()) {
+                const key = `guides/vehicle_${id}_${i + 1}.${ext}`;
+                await c.env.BUCKET.put(key, await file.arrayBuffer(), { httpMetadata: { contentType: file.type } });
+                urls.push(`/api/images/${key}`);
+            }
+            profile.vehiclePhotos = urls;
+        }
 
-        await db.prepare(
-            `INSERT INTO guides (id, name, bio, phone, languages, specialties, image, experience_years, status, created_at)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))`
-        ).bind(
-            id,
-            name,
-            bio,
-            phone,
-            JSON.stringify(languages),
-            JSON.stringify(specialties),
-            image,
-            Math.max(0, Math.min(80, Math.floor(Number(data.experience_years) || 0))),
-            status,
-        ).run();
+        const base = [
+            id, name, bio, phone, JSON.stringify(languages), JSON.stringify(specialties), image,
+            Math.max(0, Math.min(80, Math.floor(Number(data.experience_years) || 0))), status,
+        ];
+        try {
+            await db.prepare(
+                `INSERT INTO guides (id, name, bio, phone, languages, specialties, image, experience_years, status,
+                                     jlpt_level, guide_role, has_vehicle, vehicle_model, vehicle_seats, vehicle_photos, created_at)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))`
+            ).bind(...base, ...profileBinds(profile)).run();
+        } catch (e) {
+            if (!isMissingColumn(e)) throw e;
+            // migrate-db 전 — 등록은 받되 등급 · 역할은 소개글 끝에 한 줄로 남긴다(관리자가 나중에 옮길 수 있게)
+            base[2] = [bio, `【${guideProfileLineJa(profile)}】`, ...profile.vehiclePhotos].join('\n\n');
+            await db.prepare(
+                `INSERT INTO guides (id, name, bio, phone, languages, specialties, image, experience_years, status, created_at)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))`
+            ).bind(...base).run();
+        }
 
         // Admin notification email (받는 주소 · 실패 기록은 adminMail.ts)
         await sendAdminEmail(c.env, '가이드 신청', `【ガイド登録・自動承認】${name} 様`, `<p>新しいガイドが登録され、自動で承認されました（すぐ配置できます${invited ? '・招待リンクから登録' : ''}）。</p>
                            <p><strong>名前:</strong> ${escapeHtml(name)}</p>
                            <p><strong>電話:</strong> ${escapeHtml(phone)}</p>
                            <p><strong>言語:</strong> ${escapeHtml(languages.join(', '))}</p>
+                           <p><strong>日本語・役割:</strong> ${escapeHtml(guideProfileLineJa(profile))}</p>
                            <p><strong>専門分野:</strong> ${escapeHtml(specialties.join(', '))}</p>
                            <p><a href="https://mongolryokou.com/admin/guides">管理画面で確認する</a></p>`);
 
@@ -216,20 +256,30 @@ app.post('/', requireAdmin, async (c) => {
     const data = await c.req.json();
     const db = c.env.DB;
     const id = data.id || crypto.randomUUID();
+    const base = [
+        id,
+        String(data.name || ''),
+        String(data.bio || ''),
+        String(data.phone || ''),
+        JSON.stringify(data.languages || []),
+        JSON.stringify(data.specialties || []),
+        String(data.image || ''),
+        Number(data.experience_years || 0),
+    ];
     try {
-        await db.prepare(
-            `INSERT INTO guides (id, name, bio, phone, languages, specialties, image, experience_years, status, created_at)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'active', datetime('now'))`
-        ).bind(
-            id,
-            String(data.name || ''),
-            String(data.bio || ''),
-            String(data.phone || ''),
-            JSON.stringify(data.languages || []),
-            JSON.stringify(data.specialties || []),
-            String(data.image || ''),
-            Number(data.experience_years || 0),
-        ).run();
+        try {
+            await db.prepare(
+                `INSERT INTO guides (id, name, bio, phone, languages, specialties, image, experience_years, status,
+                                     jlpt_level, guide_role, has_vehicle, vehicle_model, vehicle_seats, vehicle_photos, created_at)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'active', ?, ?, ?, ?, ?, ?, datetime('now'))`
+            ).bind(...base, ...profileBinds(readGuideProfile(data))).run();
+        } catch (e) {
+            if (!isMissingColumn(e)) throw e;
+            await db.prepare(
+                `INSERT INTO guides (id, name, bio, phone, languages, specialties, image, experience_years, status, created_at)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'active', datetime('now'))`
+            ).bind(...base).run();
+        }
         return c.json({ id, ...data });
     } catch (e: any) {
         return c.json({ error: e.message }, 500);
@@ -241,21 +291,34 @@ app.put('/:id', requireAdmin, async (c) => {
     const id = c.req.param('id');
     const data = await c.req.json();
     const db = c.env.DB;
+    const base = [
+        String(data.name || ''),
+        String(data.bio || ''),
+        String(data.phone || ''),
+        JSON.stringify(data.languages || []),
+        JSON.stringify(data.specialties || []),
+        String(data.image || ''),
+        Number(data.experience_years || 0),
+        // 상태를 보내지 않은 수정(가이드 정보만 고침)은 승인 대기를 그대로 둔다 — 승인은 PATCH /:id/status
+        GUIDE_STATUSES.has(String(data.status || '')) ? String(data.status) : null,
+    ];
+    // 일본어 등급 · 역할을 보내지 않은 수정(예전 화면 등)은 그 칸을 그대로 둔다
+    const sendsProfile = ['jlpt_level', 'jlptLevel', 'guide_role', 'guideRole'].some((k) => k in data);
     try {
+        if (sendsProfile) {
+            try {
+                await db.prepare(
+                    `UPDATE guides SET name=?, bio=?, phone=?, languages=?, specialties=?, image=?, experience_years=?, status=COALESCE(?, status),
+                                       jlpt_level=?, guide_role=?, has_vehicle=?, vehicle_model=?, vehicle_seats=?, vehicle_photos=? WHERE id=?`
+                ).bind(...base, ...profileBinds(readGuideProfile(data)), id).run();
+                return c.json({ success: true });
+            } catch (e) {
+                if (!isMissingColumn(e)) throw e;
+            }
+        }
         await db.prepare(
             `UPDATE guides SET name=?, bio=?, phone=?, languages=?, specialties=?, image=?, experience_years=?, status=COALESCE(?, status) WHERE id=?`
-        ).bind(
-            String(data.name || ''),
-            String(data.bio || ''),
-            String(data.phone || ''),
-            JSON.stringify(data.languages || []),
-            JSON.stringify(data.specialties || []),
-            String(data.image || ''),
-            Number(data.experience_years || 0),
-            // 상태를 보내지 않은 수정(가이드 정보만 고침)은 승인 대기를 그대로 둔다 — 승인은 PATCH /:id/status
-            GUIDE_STATUSES.has(String(data.status || '')) ? String(data.status) : null,
-            id
-        ).run();
+        ).bind(...base, id).run();
         return c.json({ success: true });
     } catch (e: any) {
         return c.json({ error: e.message }, 500);
