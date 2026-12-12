@@ -52,11 +52,12 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     },
 ];
 
-/** 휴대폰 하단 탭 — 자주 쓰는 세 화면 + 「더보기」(전체 메뉴) */
+/** 휴대폰 하단 탭 — 현장에서 가장 자주 여는 네 화면 + 「메뉴」(전체 메뉴 시트) */
 export const MOBILE_TABS: { id: string; icon: LucideIcon; label: string; href: string }[] = [
+    { id: 'dashboard', icon: LayoutDashboard, label: '홈', href: '/admin' },
     { id: 'reservations', icon: Ticket, label: '예약', href: '/admin/reservations' },
-    { id: 'accommodation-ops', icon: BedDouble, label: '숙소배정', href: '/admin/accommodation-ops' },
-    { id: 'products', icon: Luggage, label: '상품', href: '/admin/products' },
+    { id: 'accommodation-ops', icon: BedDouble, label: '배정', href: '/admin/accommodation-ops' },
+    { id: 'payments', icon: Wallet, label: '수금', href: '/admin/payments' },
 ];
 
 /** 메뉴 id → 상단 바에 보여 줄 분류 이름 (대시보드는 분류 없이 이름만) */

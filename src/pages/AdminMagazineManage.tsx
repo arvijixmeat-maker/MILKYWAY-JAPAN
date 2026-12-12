@@ -753,7 +753,7 @@ export const AdminMagazineManage: React.FC = () => {
                             <Icon name="add" />카테고리 추가
                         </button>
                     </div>
-                    <div className="tbl-wrap">
+                    <div className="tbl-wrap m-cards">
                         <table className="tbl">
                             <thead>
                                 <tr>

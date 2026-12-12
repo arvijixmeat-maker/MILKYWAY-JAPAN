@@ -1,11 +1,14 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ChevronRight, Ellipsis, ExternalLink, Search } from 'lucide-react';
 import { AdminSidebar } from './AdminSidebar';
 import { AdminAlerts } from './AdminAlerts';
 import { AdminSearch } from './AdminSearch';
+import { AdminMobileMenu } from './AdminMobileMenu';
 import { MOBILE_TABS, navCount, navGroupLabel, useAdminPending } from './adminNav';
 import { CountBadge } from './ui';
 import '../../styles/admin-console.css';
+// 휴대폰 전용 화면(768px 이하) — admin-console.css 뒤에 와야 덮어쓴다
+import '../../styles/admin-mobile.css';
 
 interface AdminLayoutProps {
     activePage: string;
@@ -22,12 +25,59 @@ interface AdminLayoutProps {
     children: React.ReactNode;
 }
 
+/** 숫자(금액 · 건수 · 날짜)에 쓰는 Montserrat — 관리자 화면에서 한 번만 불러온다 */
+const MONTSERRAT_HREF = 'https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&display=swap';
+const useMontserrat = () => {
+    useEffect(() => {
+        if (document.querySelector('link[data-mw-montserrat]')) return;
+        const link = document.createElement('link');
+        link.rel = 'stylesheet';
+        link.href = MONTSERRAT_HREF;
+        link.setAttribute('data-mw-montserrat', '');
+        document.head.appendChild(link);
+    }, []);
+};
+
+/**
+ * 휴대폰에서 표를 카드로 바꿔 보일 때 쓰는 칸 이름표.
+ * `.m-cards` 안의 표마다 머리글(th) 글자를 같은 순서의 칸(td)에 data-label 로 적어 둔다.
+ * 표 내용이 바뀌면 다시 적는다(필터 · 새로고침).
+ */
+const labelTables = (root: HTMLElement) => {
+    root.querySelectorAll<HTMLTableElement>('.m-cards table.tbl').forEach((table) => {
+        const heads = Array.from(table.querySelectorAll<HTMLTableCellElement>('thead th')).map((th) => (th.textContent || '').trim());
+        if (heads.length === 0) return;
+        table.querySelectorAll<HTMLTableRowElement>('tbody tr').forEach((tr) => {
+            let col = 0;
+            Array.from(tr.cells).forEach((td) => {
+                const label = heads[col] || '';
+                if (td.getAttribute('data-label') !== label) {
+                    if (label) td.setAttribute('data-label', label); else td.removeAttribute('data-label');
+                }
+                col += td.colSpan || 1;
+            });
+        });
+    });
+};
+const useMobileTableLabels = (ref: React.RefObject<HTMLElement | null>) => {
+    useEffect(() => {
+        const root = ref.current;
+        if (!root || typeof MutationObserver === 'undefined') return;
+        let raf = 0;
+        const run = () => { raf = 0; labelTables(root); };
+        run();
+        const mo = new MutationObserver(() => { if (!raf) raf = window.requestAnimationFrame(run); });
+        mo.observe(root, { childList: true, subtree: true });
+        return () => { mo.disconnect(); if (raf) window.cancelAnimationFrame(raf); };
+    }, [ref]);
+};
+
 const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || '');
 
 /**
  * 관리자 공통 틀 (Claude Design 「MILKYWAY 관리자 · mymilkyway 기준 화면」).
  * PC: 사이드바 240px + 흰 상단 바(위치 · 검색 · 알림 · 사이트 보기) + 본문 최대 1200px(제목 28px · 설명 · 오른쪽 버튼).
- * 768px 이하: 상단 바에 화면 제목, 아래에 탭 4개(예약 · 숙소배정 · 상품 · 더보기). 「더보기」가 전체 메뉴 서랍을 연다.
+ * 768px 이하: 상단 바에 화면 제목, 아래에 탭 5개(홈 · 예약 · 배정 · 수금 · 메뉴). 「메뉴」가 전체 메뉴 시트(AdminMobileMenu)를 연다.
  */
 export const AdminLayout: React.FC<AdminLayoutProps> = ({
     activePage, title, description, eyebrow, actions, children,
@@ -35,7 +85,11 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
     const group = eyebrow || navGroupLabel(activePage);
     const pending = useAdminPending();
     const [drawerOpen, setDrawerOpen] = useState(false);
+    const [menuOpen, setMenuOpen] = useState(false);
     const [searchOpen, setSearchOpen] = useState(false);
+    const contentRef = useRef<HTMLElement>(null);
+    useMontserrat();
+    useMobileTableLabels(contentRef);
 
     useEffect(() => {
         const onKey = (e: KeyboardEvent) => {
@@ -46,7 +100,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
         return () => window.removeEventListener('keydown', onKey);
     }, []);
 
-    const openSearch = () => { setDrawerOpen(false); setSearchOpen(true); };
+    const openSearch = () => { setDrawerOpen(false); setMenuOpen(false); setSearchOpen(true); };
     const onTab = MOBILE_TABS.some((t) => t.id === activePage);
 
     return (
@@ -81,7 +135,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
                     </div>
                 </header>
 
-                <main className="content">
+                <main className="content" ref={contentRef}>
                     <div className="content-in">
                         <div className="header">
                             <div className="header-in">
@@ -110,12 +164,15 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
                         </a>
                     );
                 })}
-                <button type="button" className={`tabbar-item${onTab ? '' : ' active'}`} aria-expanded={drawerOpen} onClick={() => setDrawerOpen(true)}>
+                <button type="button" className={`tabbar-item${onTab ? '' : ' active'}`} aria-haspopup="dialog" aria-expanded={menuOpen} onClick={() => setMenuOpen(true)}>
                     <span className="tabbar-pill"><Ellipsis size={22} strokeWidth={1.5} aria-hidden="true" /></span>
-                    <span>더보기</span>
+                    <span>메뉴</span>
                 </button>
             </nav>
 
+            {menuOpen && (
+                <AdminMobileMenu activePage={activePage} pending={pending} onClose={() => setMenuOpen(false)} onSearch={openSearch} />
+            )}
             {searchOpen && <AdminSearch onClose={() => setSearchOpen(false)} />}
         </div>
     );
