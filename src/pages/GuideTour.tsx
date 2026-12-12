@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { BottomSheet, BoxButton, BoxButtonLink, Callout, ChipRadioGroup, Spinner, TextField, SEED } from '../design-system';
+import { BottomSheet, BoxButton, BoxButtonLink, Callout, Spinner, TextField, SEED } from '../design-system';
 import { LINE_URL, PHONE_HQ, SI } from '../components/common-shell/seed';
 import { SIcon } from '../components/common-shell/ShellIcons';
 import { guideSample, GUIDE_SAMPLE_TOKEN } from './guideSample';
@@ -9,7 +9,7 @@ import { ReceiptScreen } from '../components/guide-tour/ReceiptScreen';
 /**
  * 가이드 전용 모바일 화면 /guide/:token (2026-12-12 처음, 같은 날 오너 요청으로 다시 디자인).
  * 로그인 없이 링크만으로 열림 — 토큰 · 만료 규칙은 functions/lib/guideLinks.ts, 데이터는 /api/guide-view/:token.
- * 아래 탭 넷: 今日(오늘 일차 · 픽업 · 오늘 밤 숙소 · 고객 요청) · 日程 · 宿泊 · お金(残金 체크 + 精算 계산기).
+ * 아래 탭 다섯: 今日(오늘 일차 · 픽업 · 오늘 밤 숙소 · 고객 요청) · 日程 · 宿泊 · 残金(잔금 · 영수증 서명) · 精算(숙박 · 경비 계산기).
  * 오른쪽 위 「連絡先」 = 사무실 · 기사 · 오늘 숙소 전화를 시트 한 장에.
  * 숫자(일차 · 시각 · 금액)만 Montserrat, 글은 사이트 글꼴(Pretendard JP). 민트는 오늘 표시 · 주요 버튼에만.
  */
@@ -51,7 +51,7 @@ interface BalanceInfo {
     canSign?: boolean;
 }
 
-type Tab = 'today' | 'days' | 'stays' | 'cash';
+type Tab = 'today' | 'days' | 'stays' | 'cash' | 'calc';
 
 /* ── 모양 ── */
 const NUM = `'Montserrat', ${SEED.font}`;
@@ -109,6 +109,7 @@ const Icon: React.FC<{ d: string; size?: number; color?: string }> = ({ d, size 
 );
 const YEN_PATH = 'M7 4l5 7 5-7M12 11v9M8 13h8M8 16.5h8';
 const LIST_PATH = 'M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01';
+const CALC_PATH = 'M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM8 7h8M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01';
 
 const Row: React.FC<{ k: string; children: React.ReactNode }> = ({ k, children }) => (
     <div style={{ display: 'grid', gridTemplateColumns: '84px 1fr', gap: 8, padding: '10px 0', borderTop: `1px solid ${C.gray100}` }}>
@@ -283,7 +284,8 @@ const WelcomeView: React.FC<{ data: GuideData; onStart: () => void }> = ({ data,
         [LIST_PATH, '日程とお客様の航空便', '到着・出発便と、毎日の予定'],
         [SI.bed, '宿泊先', 'ホテル・キャンプの連絡先と地図'],
         [SI.info, 'ご要望と事務所のメモ', 'お客様のご要望、現地での注意点'],
-        [YEN_PATH, '残金と精算', '残金の受け取りと領収書のサイン'],
+        [YEN_PATH, '残金', '残金の受け取りと領収書のサイン'],
+        [CALC_PATH, '精算', '宿泊費・経費の計算（この端末に保存）'],
     ];
     return (
         <div style={{ maxWidth: 480, margin: '0 auto', minHeight: '100vh', display: 'flex', flexDirection: 'column', padding: '40px 20px calc(24px + env(safe-area-inset-bottom))' }}>
@@ -411,7 +413,7 @@ const StaysView: React.FC<{ data: GuideData }> = ({ data }) => {
     );
 };
 
-/* ── お金: 残金 ── */
+/* ── 残金 탭 ── */
 /** 「12月12日 14:05」(몽골 시각) */
 const fmtSigned = (iso: string) => {
     const t = Date.parse(iso);
@@ -511,7 +513,7 @@ const BalancePanel: React.FC<{ token: string; data: GuideData; onChange: (b: Bal
     );
 };
 
-/* ── お金: 精算(이 휴대폰에만 저장) ── */
+/* ── 精算 탭(이 휴대폰에만 저장) ── */
 interface CalcRow { id: string; label: string; unit: string; qty: string }
 const legacyCalcKey = (token: string) => `mw-guide-calc:${token.slice(0, 12)}`;
 const calcStoreKey = (token: string, key?: string) => (key ? `mw-guide-calc:r:${key}` : legacyCalcKey(token));
@@ -570,18 +572,26 @@ const Calculator: React.FC<{ token: string; storeKey?: string; days: Day[] }> = 
     );
 };
 
-const MoneyView: React.FC<{ token: string; data: GuideData; setData: (d: GuideData) => void }> = ({ token, data, setData }) => {
-    const [part, setPart] = useState<'zankin' | 'calc'>('zankin');
-    return (
-        <div style={{ display: 'grid', gap: 12 }}>
-            <ChipRadioGroup<'zankin' | 'calc'> aria-label="表示切り替え" value={part} onValueChange={setPart}
-                items={[{ value: 'zankin', label: '残金' }, { value: 'calc', label: '精算' }]} />
-            {part === 'zankin'
-                ? <BalancePanel token={token} data={data} onChange={(balance) => setData({ ...data, balance })} />
-                : <Calculator token={token} storeKey={data.calcKey} days={data.days} />}
-        </div>
-    );
-};
+const PageTitle: React.FC<{ title: string; sub: string }> = ({ title, sub }) => (
+    <div style={{ padding: '2px 2px 4px' }}>
+        <h2 style={{ fontSize: 20, fontWeight: 700, margin: 0 }}>{title}</h2>
+        <div style={{ ...muted, marginTop: 2 }}>{sub}</div>
+    </div>
+);
+
+const BalanceView: React.FC<{ token: string; data: GuideData; setData: (d: GuideData) => void }> = ({ token, data, setData }) => (
+    <div style={{ display: 'grid', gap: 12 }}>
+        <PageTitle title="残金" sub="現地で受け取る残金と、お客様の領収書サイン" />
+        <BalancePanel token={token} data={data} onChange={(balance) => setData({ ...data, balance })} />
+    </div>
+);
+
+const CalcView: React.FC<{ token: string; data: GuideData }> = ({ token, data }) => (
+    <div style={{ display: 'grid', gap: 12 }}>
+        <PageTitle title="精算" sub="宿泊費と経費をまとめて計算します" />
+        <Calculator token={token} storeKey={data.calcKey} days={data.days} />
+    </div>
+);
 
 /* ── 連絡先 ── */
 const ContactRow: React.FC<{ icon: string; title: string; sub: string; href: string; external?: boolean }> = ({ icon, title, sub, href, external }) => (
@@ -702,7 +712,8 @@ export const GuideTour: React.FC = () => {
         { value: 'today', label: '今日', icon: SI.home },
         { value: 'days', label: '日程', icon: LIST_PATH },
         { value: 'stays', label: '宿泊', icon: SI.bed },
-        { value: 'cash', label: 'お金', icon: YEN_PATH },
+        { value: 'cash', label: '残金', icon: YEN_PATH },
+        { value: 'calc', label: '精算', icon: CALC_PATH },
     ];
 
     if (welcome) {
@@ -756,16 +767,17 @@ export const GuideTour: React.FC = () => {
                     {tab === 'today' && <TodayView data={data} onOpenDay={(day) => { setOpenDay(day); setTab('days'); }} />}
                     {tab === 'days' && <DaysView data={data} open={openDay} setOpen={setOpenDay} />}
                     {tab === 'stays' && <StaysView data={data} />}
-                    {tab === 'cash' && <MoneyView token={token} data={data} setData={setData} />}
+                    {tab === 'cash' && <BalanceView token={token} data={data} setData={setData} />}
+                    {tab === 'calc' && <CalcView token={token} data={data} />}
                     {data.expiresAt && <div style={{ ...muted, fontSize: 12, textAlign: 'center', marginTop: 24 }}>このページはツアー終了後に自動で見られなくなります。</div>}
                 </main>
             </div>
 
             <nav role="tablist" aria-label="表示切り替え" style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 10, background: C.paperDefault, borderTop: `1px solid ${C.gray200}`, paddingBottom: 'env(safe-area-inset-bottom)' }}>
-                <div style={{ maxWidth: 480, margin: '0 auto', display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)' }}>
+                <div style={{ maxWidth: 480, margin: '0 auto', display: 'grid', gridTemplateColumns: `repeat(${tabs.length}, 1fr)` }}>
                     {tabs.map((x) => (
                         <button key={x.value} type="button" role="tab" aria-selected={tab === x.value} className="gt-tab"
-                            onClick={() => setTab(x.value)}
+                            onClick={() => { setTab(x.value); window.scrollTo(0, 0); }}
                             style={{ height: 60, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 3, background: 'none', border: 0, font: 'inherit', fontSize: 11, fontWeight: 700, color: C.gray500, cursor: 'pointer', position: 'relative' }}>
                             <span className="gt-tab-dot" style={{ position: 'absolute', top: 0, left: '30%', right: '30%', height: 3, borderRadius: 999, background: 'transparent' }} />
                             <SIcon d={x.icon} size={22} width={1.8} />
