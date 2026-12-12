@@ -622,7 +622,7 @@ const AddSheet: React.FC<{
                     {step === 3 && <BoxButton size="large" variant="primary" style={{ flex: 1 }} loading={busy} onClick={finish}>{file ? '追加する' : '写真なしで追加する'}</BoxButton>}
                 </div>
             )}>
-            <div style={{ display: 'grid', gap: 16, paddingBottom: 8 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 16, paddingBottom: 8 }}>
                 {step === 1 && (
                     <>
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
@@ -640,7 +640,7 @@ const AddSheet: React.FC<{
                         {days.length > 0 && (
                             <div>
                                 <div style={{ fontSize: 13, fontWeight: 700, color: C.gray600, marginBottom: 8 }}>いつ使いましたか？</div>
-                                <div style={{ display: 'flex', gap: 6, overflowX: 'auto', paddingBottom: 4 }}>
+                                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
                                     {days.map((d) => (
                                         <button key={d.day} type="button" style={chip(day === d.day)} onClick={() => setDay(d.day)}>{d.day}日目{d.date ? `（${d.date}）` : ''}</button>
                                     ))}
