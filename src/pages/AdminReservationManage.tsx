@@ -15,6 +15,7 @@ import { sendNotificationEmail, sendNotificationEmailOrThrow } from '../lib/emai
 import { sendNotification } from '../utils/notification';
 import { ReservationDocumentEditor, type ReservationDocContent, type DocPricing } from '../components/admin/ReservationDocumentEditor';
 import { MarginCalculator } from '../components/admin/MarginCalculator';
+import { MailThreadPanel } from '../components/admin/MailThreadPanel';
 import { decodeTemplateDescription, mergeDocumentSettings } from './AdminTemplateManage';
 import { toTourDateKey } from '../utils/formatDate';
 import { fmtAdminDate, fmtAdminDateTime, fmtAdminShortDateTime, parseAdminDate } from '../components/admin/ui/date';
@@ -1730,6 +1731,10 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate, products = [] 
                                 {/* 간이 마진 계산기 — 내부 전용(고객 화면에 나가지 않음), 견적 · 일정 편집기와 같은 기록 */}
                                 <div style={{ marginTop: 12 }}>
                                     <MarginCalculator kind="reservation" ownerId={reservation.id} saleTotal={editForm.totalAmount || 0} people={Number(editForm.totalPeople) || 0} />
+                                </div>
+                                {/* 고객 메일 — 받은 답장 · 여기서 보내는 답장 (관리자 전용) */}
+                                <div style={{ marginTop: 12 }}>
+                                    <MailThreadPanel kind="reservation" ownerId={reservation.id} customerEmail={reservation.email} recordNo={reservation.reservationNumber || reservation.quoteNumber || null} />
                                 </div>
                             </div>
 

@@ -56,6 +56,8 @@ import promotions from './promotions';
 import inquiries from './inquiries';
 import tourOps from './tour-ops';
 import margins from './margins';
+import mailMessages from './mail-messages';
+import resendInbound from './webhooks/resend-inbound';
 
 // Register routes
 app.route('/products', products);
@@ -90,6 +92,7 @@ app.route('/cron/payment-reminder', paymentReminder);
 app.route('/cron/daily-digest', dailyDigest);
 app.route('/cron/review-request', reviewRequest);
 app.route('/webhooks/paypal', paypalWebhook);
+app.route('/webhooks/resend-inbound', resendInbound);
 app.route('/test-paypal', testPaypal);
 app.route('/tour-guides', tourGuides);
 app.route('/guide-links', guideLinks);
@@ -100,5 +103,6 @@ app.route('/promotions', promotions);
 app.route('/inquiries', inquiries);
 app.route('/tour-ops', tourOps);
 app.route('/margins', margins);
+app.route('/mail-messages', mailMessages);
 
 export const onRequest = handle(app);

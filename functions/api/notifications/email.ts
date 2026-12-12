@@ -2,11 +2,14 @@ import { Hono } from 'hono';
 import { createNotification } from './index';
 import { getSessionUser } from '../../lib/userAuth';
 import { sendAdminEmail } from '../../lib/adminMail';
+import { inboundAddressOf } from '../../lib/mailInbox';
 
 interface Env {
     DB: any;
     RESEND_API_KEY: string;
     ADMIN_EMAIL: string;
+    /** 고객 답장을 어드민 메일함으로 받는 주소(설정했을 때만 reply_to) — functions/lib/mailInbox.ts */
+    MAIL_INBOUND_ADDRESS?: string;
 }
 
 const app = new Hono<{ Bindings: Env }>();
@@ -15,7 +18,7 @@ const FROM = 'Milkyway Japan <noreply@mongolryokou.com>';
 const SITE_URL = 'https://mongolryokou.com';
 const CONTACT_EMAIL = 'info@mongolryokou.com';
 
-async function sendEmail(apiKey: string, to: string | string[], subject: string, html: string) {
+async function sendEmail(apiKey: string, to: string | string[], subject: string, html: string, replyTo = '') {
     const res = await fetch('https://api.resend.com/emails', {
         method: 'POST',
         headers: {
@@ -27,6 +30,7 @@ async function sendEmail(apiKey: string, to: string | string[], subject: string,
             to: Array.isArray(to) ? to : [to],
             subject,
             html,
+            ...(replyTo ? { reply_to: replyTo } : {}),
         }),
     });
 
@@ -490,7 +494,7 @@ app.post('/', async (c) => {
         let emailError = '';
         if (apiKey) {
             try {
-                await sendEmail(apiKey, to, subject, html);
+                await sendEmail(apiKey, to, subject, html, inboundAddressOf(c.env));
                 emailed = true;
             } catch (mailErr: any) {
                 emailError = String(mailErr?.message || mailErr).slice(0, 300);

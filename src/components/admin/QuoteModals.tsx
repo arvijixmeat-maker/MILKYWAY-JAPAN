@@ -18,6 +18,7 @@ const followDeposit = (prevDeposit: number | undefined, prevTotal: number | unde
     !prevDeposit || prevDeposit === groupDeposit(prevTotal || 0) ? groupDeposit(nextTotal) : prevDeposit;
 import type { QuoteTrackingInfo } from './quoteFollowUp';
 import { quoteNoOf } from './recordNo';
+import { MailThreadPanel } from './MailThreadPanel';
 
 export interface QuoteRequest {
     id: string;
@@ -795,6 +796,8 @@ export const QuoteDetailModal: React.FC<{
                                 </div>
                             </div>
                         </div>
+                        {/* 고객 메일 — 받은 답장 · 여기서 보내는 답장 (관리자 전용) */}
+                        <MailThreadPanel kind="quote" ownerId={request.id} customerEmail={request.email} recordNo={/^MN\d+$/.test(quoteNoOf(request)) ? quoteNoOf(request) : null} />
                         <div className="card">
                             <div className="card-head"><Icon name="format_list_bulleted" style={{ fontSize: 17, color: 'var(--mrt-gray-600)' }} /><h2>상세 요청</h2></div>
                             <div className="card-pad" style={{ paddingTop: 12 }}>

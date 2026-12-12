@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Bell, ChevronRight, CircleCheck, Inbox, ReceiptText, Ticket, type LucideIcon } from 'lucide-react';
+import { Bell, ChevronRight, CircleCheck, Inbox, Mail, ReceiptText, Ticket, type LucideIcon } from 'lucide-react';
 import type { AdminPending } from './adminNav';
 
 /**
@@ -23,6 +23,7 @@ export const AdminAlerts: React.FC<{ pending: AdminPending | null; className?: s
         { icon: ReceiptText, title: '새 견적 요청', count: pending?.newQuotes ?? 0, href: '/admin/quotes' },
         { icon: Ticket, title: '예약 요청', count: pending?.requested ?? 0, href: '/admin/reservations' },
         { icon: Inbox, title: '새 문의', count: pending?.newInquiries ?? 0, href: '/admin/inquiries' },
+        { icon: Mail, title: '고객 답장 메일', count: pending?.unreadMail ?? 0, href: '/admin/mail' },
     ];
     const rows = all.filter((r) => r.count > 0);
     const total = rows.reduce((sum, r) => sum + r.count, 0);

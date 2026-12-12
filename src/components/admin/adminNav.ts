@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import {
     BedDouble, CalendarDays, CircleHelp, ContactRound, FolderTree, Hotel, House, Images, Inbox, LayoutDashboard,
-    LayoutTemplate, Luggage, Megaphone, CalendarRange, MountainSnow, Newspaper, ReceiptText, Star, Ticket, UsersRound, Wallet, type LucideIcon,
+    LayoutTemplate, Luggage, Mail, Megaphone, CalendarRange, MountainSnow, Newspaper, ReceiptText, Star, Ticket, UsersRound, Wallet, type LucideIcon,
 } from 'lucide-react';
 import { api } from '../../lib/api';
 
@@ -22,6 +22,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
             { id: 'quotes', icon: ReceiptText, label: '맞춤견적 관리', href: '/admin/quotes' },
             { id: 'accommodation-ops', icon: BedDouble, label: '숙소배정', href: '/admin/accommodation-ops' },
             { id: 'payments', icon: Wallet, label: '수금 체크보드', href: '/admin/payments' },
+            { id: 'mail', icon: Mail, label: '메일함', href: '/admin/mail' },
             { id: 'calendar', icon: CalendarDays, label: '투어 캘린더', href: '/admin/calendar' },
             { id: 'guides', icon: UsersRound, label: '가이드 관리', href: '/admin/guides' },
         ],
@@ -71,6 +72,8 @@ export interface AdminPending {
     requested: number;
     /** 아직 읽지 않은 문의 */
     newInquiries: number;
+    /** 아직 읽지 않은 고객 답장 메일 (메일함) */
+    unreadMail?: number;
 }
 
 const CACHE_KEY = 'mw-admin-pending';
@@ -99,16 +102,18 @@ export const useAdminPending = (): AdminPending | null => {
         if (cached && Date.now() - cached.at < TTL_MS) return;
         let alive = true;
         const timer = window.setTimeout(async () => {
-            const [reservations, quotes, inquiries] = await Promise.all([
+            const [reservations, quotes, inquiries, mail] = await Promise.all([
                 api.reservations.list().catch(() => null),
                 api.quotes.list().catch(() => null),
                 api.inquiries.list('new').catch(() => null),
+                api.mailMessages.status().catch(() => null),
             ]);
             if (!alive) return;
             const next: AdminPending = {
                 newQuotes: Array.isArray(quotes) ? quotes.filter(isNewQuote).length : 0,
                 requested: Array.isArray(reservations) ? reservations.filter((r: any) => r?.status === 'reservation_requested').length : 0,
                 newInquiries: Array.isArray(inquiries) ? inquiries.length : 0,
+                unreadMail: Number(mail?.unread || 0),
             };
             setPending(next);
             try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ ...next, at: Date.now() })); } catch { /* 저장 못 해도 무방 */ }
@@ -124,5 +129,6 @@ export const navCount = (pageId: string, p: AdminPending | null): number => {
     if (!p) return 0;
     if (pageId === 'reservations') return p.newQuotes + p.requested;
     if (pageId === 'inquiries') return p.newInquiries;
+    if (pageId === 'mail') return p.unreadMail || 0;
     return 0;
 };

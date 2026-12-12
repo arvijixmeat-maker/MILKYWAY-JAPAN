@@ -3,6 +3,7 @@ import { requireAdmin } from '../lib/adminAuth';
 import { QUOTE_TRACKING_TABLE_SQL } from '../lib/quoteTracking';
 import { backfillRecordNumbers } from '../lib/recordNumbers';
 import { MARGIN_SHEETS_TABLE_SQL } from '../lib/marginSheets';
+import { MAIL_MESSAGES_INDEX_SQL, MAIL_MESSAGES_TABLE_SQL } from '../lib/mailInbox';
 import { TOUR_OPS_ADDED_COLUMNS, TOUR_OPS_TABLE_SQL } from '../lib/tourOps';
 import { GUIDE_LINKS_INDEX_SQL, GUIDE_LINKS_TABLE_SQL } from '../lib/guideLinks';
 
@@ -636,6 +637,15 @@ app.get('/', requireAdmin, async (c) => {
         migrationResults.push('Created margin_sheets table');
     } catch (e) {
         migrationResults.push(`Skipped margin_sheets table: ${e instanceof Error ? e.message : String(e)}`);
+    }
+
+    // 고객 답장 메일 어드민 연동 (functions/lib/mailInbox.ts)
+    try {
+        await c.env.DB.prepare(MAIL_MESSAGES_TABLE_SQL).run();
+        for (const sql of MAIL_MESSAGES_INDEX_SQL) await c.env.DB.prepare(sql).run();
+        migrationResults.push('Created mail_messages table');
+    } catch (e) {
+        migrationResults.push(`Skipped mail_messages table: ${e instanceof Error ? e.message : String(e)}`);
     }
 
     // 가이드 전용 링크 (functions/lib/guideLinks.ts)
