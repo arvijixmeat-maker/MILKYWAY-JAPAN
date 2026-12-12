@@ -6,6 +6,11 @@ import { Icon } from '../components/admin/console/Icon';
 import { Button, Notice } from '../components/admin/ui';
 import { fmtAdminDate } from '../components/admin/ui/date';
 import { api } from '../lib/api';
+import {
+    JLPT_FILTERS, JLPT_LABEL_KO, JLPT_LEVELS, MAX_VEHICLE_PHOTOS, ROLE_FILTERS, ROLE_LABEL_KO,
+    guideProfileOf, guideProfilePayload, passesJlpt, passesRole, vehicleTextKo,
+    type GuideProfile, type JlptFilter, type RoleFilter,
+} from '../lib/guideProfile';
 import { uploadImage } from '../utils/upload';
 
 /** 가이드 등록 화면(/guide-register) 주소 — 관리자가 보고 있는 사이트 주소 기준 */
@@ -32,7 +37,11 @@ interface Guide {
     status: string;
     experienceYears: number;
     createdAt: string;
+    /** 일본어 등급 · 역할 · 차량(2026-12-12) */
+    profile: GuideProfile;
 }
+
+const EMPTY_PROFILE: GuideProfile = { jlptLevel: '', guideRole: 'guide', hasVehicle: null, vehicleModel: '', vehicleSeats: 0, vehiclePhotos: [] };
 
 export const AdminGuideManage: React.FC = () => {
     const [guides, setGuides] = useState<Guide[]>([]);
@@ -40,6 +49,8 @@ export const AdminGuideManage: React.FC = () => {
     const [editingGuide, setEditingGuide] = useState<Guide | null>(null);
     const [searchTerm, setSearchTerm] = useState('');
     const [statusFilter, setStatusFilter] = useState('all');
+    const [jlptFilter, setJlptFilter] = useState<JlptFilter>('all');
+    const [roleFilter, setRoleFilter] = useState<RoleFilter>('all');
     const [linkNote, setLinkNote] = useState<LinkNote | null>(null);
     const [linkBusy, setLinkBusy] = useState(false);
     const [approvedNote, setApprovedNote] = useState('');
@@ -52,7 +63,8 @@ export const AdminGuideManage: React.FC = () => {
         phone: '',
         experienceYears: 0,
         languages: [],
-        specialties: []
+        specialties: [],
+        profile: EMPTY_PROFILE,
     });
 
     const loadGuides = async () => {
@@ -69,7 +81,8 @@ export const AdminGuideManage: React.FC = () => {
                     languages: typeof g.languages === 'string' ? JSON.parse(g.languages || '[]') : (g.languages || []),
                     specialties: typeof g.specialties === 'string' ? JSON.parse(g.specialties || '[]') : (g.specialties || []),
                     status: g.status || 'active',
-                    createdAt: g.created_at || g.createdAt
+                    createdAt: g.created_at || g.createdAt,
+                    profile: guideProfileOf(g),
                 })));
             }
         } catch (error) {
@@ -119,6 +132,20 @@ export const AdminGuideManage: React.FC = () => {
         }
     };
 
+    /** 가이드 겸 기사 차량 사진 — 한 장씩 올려 목록에 붙임(최대 3장) */
+    const handleVehiclePhoto = async (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        e.target.value = '';
+        if (!file) return;
+        try {
+            const url = await uploadImage(file, 'guides');
+            setFormData((f) => ({ ...f, profile: { ...f.profile, vehiclePhotos: [...f.profile.vehiclePhotos, url].slice(0, MAX_VEHICLE_PHOTOS) } }));
+        } catch (error) {
+            console.error('Vehicle photo upload failed:', error);
+            alert('차량 사진 업로드 실패');
+        }
+    };
+
     const handleLanguageToggle = (lang: string) => {
         const updated = formData.languages.includes(lang)
             ? formData.languages.filter(l => l !== lang)
@@ -148,6 +175,7 @@ export const AdminGuideManage: React.FC = () => {
                 experience_years: formData.experienceYears,
                 languages: formData.languages,
                 specialties: formData.specialties,
+                ...guideProfilePayload(formData.profile),
             };
 
             if (editingGuide) {
@@ -189,7 +217,8 @@ export const AdminGuideManage: React.FC = () => {
             phone: guide.phone,
             experienceYears: guide.experienceYears,
             languages: guide.languages,
-            specialties: guide.specialties
+            specialties: guide.specialties,
+            profile: guide.profile,
         });
         setIsModalOpen(true);
     };
@@ -213,15 +242,19 @@ export const AdminGuideManage: React.FC = () => {
             phone: '',
             experienceYears: 0,
             languages: [],
-            specialties: []
+            specialties: [],
+            profile: EMPTY_PROFILE,
         });
         setEditingGuide(null);
     };
 
     const filteredGuides = guides.filter(g =>
         g.name.toLowerCase().includes(searchTerm.toLowerCase()) &&
-        (statusFilter === 'all' || g.status === statusFilter)
+        (statusFilter === 'all' || g.status === statusFilter) &&
+        passesJlpt(g.profile, jlptFilter) &&
+        passesRole(g.profile, roleFilter)
     );
+    const setProfile = (patch: Partial<GuideProfile>) => setFormData((f) => ({ ...f, profile: { ...f.profile, ...patch } }));
 
     const pendingGuides = guides.filter(g => g.status === 'pending');
     const pendingCount = pendingGuides.length;
@@ -272,7 +305,7 @@ export const AdminGuideManage: React.FC = () => {
                                     <div style={{ minWidth: 0, flex: 1 }}>
                                         <div className="cell-strong">{g.name}</div>
                                         <div className="cell-muted" style={{ fontSize: 12.5, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                                            {[g.phone, g.languages.join(' · '), g.createdAt ? `신청 ${fmtAdminDate(g.createdAt)}` : ''].filter(Boolean).join('  ·  ')}
+                                            {[g.phone, g.languages.join(' · '), g.profile.jlptLevel ? `일본어 ${JLPT_LABEL_KO[g.profile.jlptLevel]}` : '', g.profile.guideRole === 'guide_driver' ? '가이드 겸 기사' : '', g.createdAt ? `신청 ${fmtAdminDate(g.createdAt)}` : ''].filter(Boolean).join('  ·  ')}
                                         </div>
                                     </div>
                                     <button className="btn btn-sm btn-ghost" onClick={() => handleEdit(g)}>
@@ -305,6 +338,12 @@ export const AdminGuideManage: React.FC = () => {
                         <option value="all">전체 상태</option>
                         <option value="active">활동중</option>
                         <option value="pending">승인대기</option>
+                    </select>
+                    <select className="select" value={jlptFilter} onChange={(e) => setJlptFilter(e.target.value as JlptFilter)} aria-label="일본어 등급">
+                        {JLPT_FILTERS.map((f) => <option key={f.value} value={f.value}>{f.label}</option>)}
+                    </select>
+                    <select className="select" value={roleFilter} onChange={(e) => setRoleFilter(e.target.value as RoleFilter)} aria-label="역할">
+                        {ROLE_FILTERS.map((f) => <option key={f.value} value={f.value}>{f.label}</option>)}
                     </select>
                     <div className="spacer" />
                     <button
@@ -343,9 +382,27 @@ export const AdminGuideManage: React.FC = () => {
                                     <div className="cell-muted" style={{ fontSize: 12.5, marginTop: 2 }}>
                                         {guide.phone || '연락처 미등록'}
                                     </div>
-                                    <div style={{ marginTop: 10 }}>
+                                    <div className="row" style={{ marginTop: 10, gap: 4, justifyContent: 'center', flexWrap: 'wrap' }}>
                                         <span className={`badge ${isActive ? 'b-green' : 'b-amber'}`}>{statusLabel}</span>
+                                        <span className="badge" title="일본어 능력(JLPT)">
+                                            {guide.profile.jlptLevel ? `일본어 ${JLPT_LABEL_KO[guide.profile.jlptLevel]}` : '일본어 미입력'}
+                                        </span>
+                                        {guide.profile.guideRole === 'guide_driver' && <span className="badge b-blue">가이드 겸 기사</span>}
                                     </div>
+                                    {guide.profile.guideRole === 'guide_driver' && (
+                                        <div style={{ marginTop: 8, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
+                                            <div className="cell-muted" style={{ fontSize: 12 }}>{vehicleTextKo(guide.profile)}</div>
+                                            {guide.profile.vehiclePhotos.length > 0 && (
+                                                <div className="row" style={{ gap: 4, justifyContent: 'center' }}>
+                                                    {guide.profile.vehiclePhotos.map((url) => (
+                                                        <a key={url} href={url} target="_blank" rel="noopener noreferrer" title="차량 사진 크게 보기">
+                                                            <img src={url} alt={`${guide.name} 차량`} loading="lazy" style={{ width: 56, height: 42, borderRadius: 6, objectFit: 'cover', display: 'block' }} />
+                                                        </a>
+                                                    ))}
+                                                </div>
+                                            )}
+                                        </div>
+                                    )}
                                     <div className="gstat">
                                         <div>
                                             <b>{guide.experienceYears > 0 ? `${guide.experienceYears}년` : '–'}</b>
@@ -484,6 +541,57 @@ export const AdminGuideManage: React.FC = () => {
                                     <span className="cell-muted" style={{ fontSize: 13.5 }}>년</span>
                                 </div>
                             </div>
+
+                            {/* 일본어 등급 · 역할 · 차량 */}
+                            <div className="field-row">
+                                <div className="field" style={{ marginBottom: 0 }}>
+                                    <label>일본어 능력(JLPT)</label>
+                                    <select className="select" value={formData.profile.jlptLevel}
+                                        onChange={(e) => setProfile({ jlptLevel: e.target.value as GuideProfile['jlptLevel'] })}>
+                                        <option value="">미입력</option>
+                                        {JLPT_LEVELS.map((lv) => <option key={lv} value={lv}>{JLPT_LABEL_KO[lv]}</option>)}
+                                    </select>
+                                </div>
+                                <div className="field" style={{ marginBottom: 0 }}>
+                                    <label>역할</label>
+                                    <div className="chip-row">
+                                        {(['guide', 'guide_driver'] as const).map((r) => (
+                                            <button key={r} type="button" className={`chip ${formData.profile.guideRole === r ? 'active' : ''}`}
+                                                onClick={() => setProfile({ guideRole: r })}>
+                                                {ROLE_LABEL_KO[r]}
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
+                            </div>
+                            {formData.profile.guideRole === 'guide_driver' && (
+                                <div className="field" style={{ marginTop: 14 }}>
+                                    <label>차량(가이드 겸 기사) · 차종 · 손님 최대 인원 · 사진</label>
+                                    <div className="row" style={{ gap: 8 }}>
+                                        <input className="inp" value={formData.profile.vehicleModel} placeholder="예: Toyota Land Cruiser"
+                                            onChange={(e) => setProfile({ vehicleModel: e.target.value })} />
+                                        <input className="inp" type="number" min={0} max={60} style={{ width: 90, textAlign: 'center' }}
+                                            value={formData.profile.vehicleSeats || ''} placeholder="인원"
+                                            onChange={(e) => setProfile({ vehicleSeats: Number(e.target.value) || 0 })} />
+                                    </div>
+                                    <div className="row" style={{ gap: 8, marginTop: 10, flexWrap: 'wrap' }}>
+                                        {formData.profile.vehiclePhotos.map((url) => (
+                                            <span key={url} style={{ position: 'relative' }}>
+                                                <a href={url} target="_blank" rel="noopener noreferrer">
+                                                    <img src={url} alt="차량 사진" loading="lazy" style={{ width: 96, height: 72, borderRadius: 8, objectFit: 'cover', display: 'block' }} />
+                                                </a>
+                                                <button type="button" className="act-btn" title="사진 빼기" style={{ position: 'absolute', top: 2, right: 2 }}
+                                                    onClick={() => setProfile({ vehiclePhotos: formData.profile.vehiclePhotos.filter((u) => u !== url) })}>
+                                                    <Icon name="close" />
+                                                </button>
+                                            </span>
+                                        ))}
+                                        {formData.profile.vehiclePhotos.length < MAX_VEHICLE_PHOTOS && (
+                                            <input type="file" accept="image/*" onChange={handleVehiclePhoto} style={{ fontSize: 13, color: 'var(--text-tertiary)' }} />
+                                        )}
+                                    </div>
+                                </div>
+                            )}
 
                             {/* Languages */}
                             <div className="field">

@@ -5,6 +5,10 @@ import { AdminLayout } from '../components/admin/AdminLayout';
 import { GuideLinkButton, GuideLinkChip, guideLinkEventText, noticeArrival, type GuideLinkEvent, type GuideLinkView } from '../components/admin/GuideLinkButton';
 import { Icon } from '../components/admin/console/Icon';
 import { api } from '../lib/api';
+import {
+    JLPT_FILTERS, ROLE_FILTERS, guideProfileOf, guideTagKo, passesJlpt, passesRole, vehicleTextKo,
+    type JlptFilter, type RoleFilter,
+} from '../lib/guideProfile';
 import { DEPOSIT_PER_GROUP, groupDeposit } from '../constants/company';
 import { type QuoteRequest, ConvertSelectionModal, QuoteDetailModal } from '../components/admin/QuoteModals';
 import { buildReservationFromQuote } from '../components/admin/quoteConvert';
@@ -388,6 +392,9 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate, products = [] 
     const [showAccommodationModal, setShowAccommodationModal] = useState(false);
     const [selectedDay, setSelectedDay] = useState(1);
     const [guideList, setGuideList] = useState<any[]>([]);
+    /** 가이드 고르기 필터 — 일본어 등급(그 이상) · 역할 */
+    const [guideJlpt, setGuideJlpt] = useState<JlptFilter>('all');
+    const [guideRole, setGuideRole] = useState<RoleFilter>('all');
     const [accommodationList, setAccommodationList] = useState<any[]>([]);
     const [hotelList, setHotelList] = useState<any[]>([]);
     const [memoDraft, setMemoDraft] = useState('');
@@ -2236,10 +2243,22 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate, products = [] 
                         <div className="spacer" style={{ flex: 1 }} />
                         <button className="icon-btn" style={{ width: 34, height: 34 }} onClick={() => setShowGuideModal(false)}><Icon name="close" /></button>
                     </div>
+                    <div className="row" style={{ gap: 8, padding: '0 18px 10px' }}>
+                        <select className="select" value={guideJlpt} onChange={(e) => setGuideJlpt(e.target.value as JlptFilter)} aria-label="일본어 등급">
+                            {JLPT_FILTERS.map((f) => <option key={f.value} value={f.value}>{f.label}</option>)}
+                        </select>
+                        <select className="select" value={guideRole} onChange={(e) => setGuideRole(e.target.value as RoleFilter)} aria-label="역할">
+                            {ROLE_FILTERS.map((f) => <option key={f.value} value={f.value}>{f.label}</option>)}
+                        </select>
+                    </div>
                     <div className="picker-list">
-                        {guideList.length === 0 ? (
-                            <div className="empty"><Icon name="person_off" /><p>등록된 가이드가 없습니다</p></div>
-                        ) : guideList.map((guide: any) => (
+                        {(() => {
+                            const shown = guideList.filter((g: any) => passesJlpt(guideProfileOf(g), guideJlpt) && passesRole(guideProfileOf(g), guideRole));
+                            if (guideList.length === 0) return <div className="empty"><Icon name="person_off" /><p>등록된 가이드가 없습니다</p></div>;
+                            if (shown.length === 0) return <div className="empty"><Icon name="person_off" /><p>조건에 맞는 가이드가 없습니다</p></div>;
+                            return shown.map((guide: any) => {
+                                const prof = guideProfileOf(guide);
+                                return (
                             <button
                                 key={guide.id}
                                 className="picker-item"
@@ -2252,7 +2271,16 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate, products = [] 
                                 )}
                                 <div style={{ minWidth: 0, flex: 1 }}>
                                     <div className="cell-strong">{guide.name}</div>
-                                    <div className="cell-muted" style={{ fontSize: 12, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{guide.phone}</div>
+                                    <div className="cell-muted" style={{ fontSize: 12, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                                        {[guide.phone, guideTagKo(prof), vehicleTextKo(prof)].filter(Boolean).join(' · ')}
+                                    </div>
+                                    {prof.vehiclePhotos.length > 0 && (
+                                        <div className="row" style={{ gap: 4, marginTop: 4 }}>
+                                            {prof.vehiclePhotos.map((url) => (
+                                                <img key={url} src={url} alt={`${guide.name} 차량`} loading="lazy" style={{ width: 48, height: 36, borderRadius: 6, objectFit: 'cover' }} />
+                                            ))}
+                                        </div>
+                                    )}
                                     {guide.languages && (
                                         <div className="row" style={{ gap: 4, marginTop: 4, flexWrap: 'wrap' }}>
                                             {(typeof guide.languages === 'string' ? JSON.parse(guide.languages) : guide.languages).slice(0, 3).map((l: string) => (
@@ -2263,7 +2291,9 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate, products = [] 
                                 </div>
                                 <Icon name="add_circle" style={{ color: 'var(--mw-green-700)' }} />
                             </button>
-                        ))}
+                                );
+                            });
+                        })()}
                     </div>
                 </div>
             </div>

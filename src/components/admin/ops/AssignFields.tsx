@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { api } from '../../../lib/api';
+import { guideProfileOf, guideTagKo, vehicleTextKo } from '../../../lib/guideProfile';
 import {
     driverLabel, saveTourOps, vehicleLabel,
     type OpsFleet, type TourOps, type TourOpsPatch,
@@ -103,6 +104,9 @@ export const AssignFields: React.FC<{
     const disabled = !ready;
     // 가이드 신청(/guide-apply)으로 들어온 사람(pending)은 고르지 않음 — 예약 상세의 가이드 고르기와 같은 규칙
     const activeGuides = guides.filter((x) => (x.status !== 'pending' && x.status !== 'inactive') || x.id === g?.id);
+    // 배정된 가이드가 가이드 겸 기사면 차량(차종 · 사진)을 아래에 보여 줌
+    const pickedProfile = g?.id ? guideProfileOf(guides.find((x) => x.id === g.id)) : null;
+    const pickedCar = pickedProfile?.guideRole === 'guide_driver' ? pickedProfile : null;
 
     return (
         <div className={`ops-fields${compact ? ' compact' : ''}`}>
@@ -111,7 +115,10 @@ export const AssignFields: React.FC<{
                 <select className="select" value={g?.id || (legacyGuide ? '__legacy__' : '')} onChange={(e) => e.target.value !== '__legacy__' && pickGuide(e.target.value)}>
                     <option value="">배정 안 함</option>
                     {legacyGuide && <option value="__legacy__">직접 적은 가이드: {legacyGuide.name}</option>}
-                    {activeGuides.map((x) => <option key={x.id} value={x.id}>{x.name}{x.phone ? ` · ${x.phone}` : ''}</option>)}
+                    {activeGuides.map((x) => {
+                        const tag = guideTagKo(guideProfileOf(x));
+                        return <option key={x.id} value={x.id}>{x.name}{tag ? ` · ${tag}` : ''}{x.phone ? ` · ${x.phone}` : ''}</option>;
+                    })}
                 </select>
             </label>
             <label className="ops-f">
@@ -158,6 +165,16 @@ export const AssignFields: React.FC<{
                 {state === 'error' && <span className="ops-err">저장 실패</span>}
                 {arrivalText && !ops?.pickupAt && <span className="cell-muted">계약서 도착편: {arrivalText}</span>}
                 {legacyVehicle && <span className="cell-muted">예전 입력 차량: {[legacyVehicle.type, legacyVehicle.phone].filter(Boolean).join(' · ')}</span>}
+                {pickedCar && (
+                    <span className="cell-muted" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                        가이드 차량: {vehicleTextKo(pickedCar)}
+                        {pickedCar.vehiclePhotos.slice(0, 2).map((url) => (
+                            <a key={url} href={url} target="_blank" rel="noopener noreferrer" title="차량 사진 크게 보기">
+                                <img src={url} alt="가이드 차량" loading="lazy" style={{ width: 40, height: 30, borderRadius: 4, objectFit: 'cover', display: 'block' }} />
+                            </a>
+                        ))}
+                    </span>
+                )}
             </div>
         </div>
     );
