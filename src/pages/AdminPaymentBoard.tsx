@@ -96,18 +96,24 @@ export default function AdminPaymentBoard() {
 
     const today = todayDayKey();
 
+    /** 기간 칩과 표가 쓰는 같은 기준 — 위 숫자(KPI)도 이 기준으로 센다 */
+    const inRange = useCallback((r: Row) => {
+        const start = dayKey(r.startDate);
+        const end = dayKey(r.endDate) || start;
+        if (range === 'upcoming') return !(end && end < today);
+        if (range === 'month') {
+            const d = daysUntil(r.startDate);
+            return !(d === null || d > 31 || (end && end < today));
+        }
+        if (range === 'past') return !!(end && end < today);
+        return true;
+    }, [range, today]);
+
     const filtered = useMemo(() => {
         const needle = q.trim().toLowerCase();
         return rows
             .filter((r) => {
-                const start = dayKey(r.startDate);
-                const end = dayKey(r.endDate) || start;
-                if (range === 'upcoming' && end && end < today) return false;
-                if (range === 'month') {
-                    const d = daysUntil(r.startDate);
-                    if (d === null || d > 31 || (end && end < today)) return false;
-                }
-                if (range === 'past' && !(end && end < today)) return false;
+                if (!inRange(r)) return false;
                 if (only === 'due') {
                     const open = !depositPaid(r) || balanceState(r, ops.get(r.id)) !== 'paid';
                     if (!open) return false;
@@ -123,15 +129,13 @@ export default function AdminPaymentBoard() {
                 const kb = dayKey(b.startDate) || '9999';
                 return range === 'past' ? kb.localeCompare(ka) : ka.localeCompare(kb);
             });
-    }, [rows, ops, range, only, q, today]);
+    }, [rows, ops, inRange, only, q, range]);
 
-    // 위 숫자 — 기본은 지난 여행을 뺀다(앞으로 · 진행 중). 「지난 여행」·「전체」로 보고 있으면 지난 여행도 센다.
+    // 위 숫자 — 표와 같은 기간(기간 칩)으로 센다. 검색어·「받을 돈 남은 팀만」에는 흔들리지 않는다.
     const kpi = useMemo(() => {
         let depCount = 0, depSum = 0, lateCount = 0, balCount = 0, balSum = 0, guideCount = 0;
-        const includePast = range === 'past' || range === 'all';
         for (const r of rows) {
-            const end = dayKey(r.endDate) || dayKey(r.startDate);
-            if (!includePast && end && end < today) continue;
+            if (!inRange(r)) continue;
             const o = ops.get(r.id);
             if (!depositPaid(r)) {
                 depCount += 1; depSum += depositOf(r);
@@ -142,7 +146,7 @@ export default function AdminPaymentBoard() {
             if (bs === 'guide') guideCount += 1;
         }
         return { depCount, depSum, lateCount, balCount, balSum, guideCount };
-    }, [rows, ops, range, today]);
+    }, [rows, ops, inRange]);
 
     const patchRow = (id: string, patch: Partial<Row>) => setRows((prev) => prev.map((r) => (r.id === id ? { ...r, ...patch } : r)));
     const putOps = (saved: TourOps) => setOps((prev) => new Map(prev).set(saved.reservationId, saved));
