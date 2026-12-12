@@ -2,7 +2,7 @@ import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { CalendarDays, Check, ChevronLeft, ChevronRight, Download, FilePen, Plus, ReceiptText, RefreshCw, Search, Trash2, Users } from 'lucide-react';
 import { Button, ChipFilter, EmptyState, Modal, STATUS_META, toneClass } from '../components/admin/ui';
 import { AdminLayout } from '../components/admin/AdminLayout';
-import { GuideLinkButton } from '../components/admin/GuideLinkButton';
+import { GuideLinkButton, guideLinkEventText, type GuideLinkEvent } from '../components/admin/GuideLinkButton';
 import { Icon } from '../components/admin/console/Icon';
 import { api } from '../lib/api';
 import { DEPOSIT_PER_GROUP, groupDeposit } from '../constants/company';
@@ -399,6 +399,20 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate, products = [] 
     const [activeDocument, setActiveDocument] = useState<'itinerary' | 'contract'>('itinerary');
     // Trip.com식 원페이지: 탭 대신 섹션 앵커 스크롤
     const [activeSec, setActiveSec] = useState<'info' | 'pay' | 'assign' | 'log'>('info');
+    // 가이드 링크 발급 · 재발급 · 끊김 기록(guide_links 표) — 처리 이력에 섞어 보여 준다. 고객에게는 나가지 않음.
+    const [guideLinkEvents, setGuideLinkEvents] = useState<GuideLinkEvent[]>([]);
+    const guideKey = (() => { const g: any = reservation?.assignedGuide; return g ? String(g.id || g.name || '') : ''; })();
+    useEffect(() => {
+        if (!reservation?.id) return;
+        let alive = true;
+        // 담당 가이드를 바꾸면 서버가 링크를 저절로 맞추므로 저장이 끝난 뒤 다시 읽는다
+        const t = window.setTimeout(() => {
+            api.guideLinks.get(reservation.id)
+                .then((res: any) => { if (alive && Array.isArray(res?.events)) setGuideLinkEvents(res.events); })
+                .catch(() => { /* 표가 없거나 실패 — 이력만 빠짐 */ });
+        }, 800);
+        return () => { alive = false; window.clearTimeout(t); };
+    }, [reservation?.id, guideKey]);
     const [paypalBusy, setPaypalBusy] = useState(false);
     const bodyRef = useRef<HTMLDivElement | null>(null);
     const scrollToSec = (id: 'info' | 'pay' | 'assign' | 'log') => {
@@ -624,6 +638,11 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate, products = [] 
     // Derived data
     const memos = (reservation.history || []).filter((h: any) => h.type === 'admin_memo');
     const timelineEvents = (reservation.history || []).filter((h: any) => h.type !== 'admin_memo');
+    // 처리 이력 카드용 — 예약 history + 가이드 링크 기록(시간순). 문서 발송 여부 판단은 위 timelineEvents 로만.
+    const logEvents = [
+        ...timelineEvents,
+        ...guideLinkEvents.map((e) => ({ timestamp: e.at, type: 'guide_link', ...guideLinkEventText(e) })),
+    ].sort((a: any, b: any) => String(a.timestamp || '').localeCompare(String(b.timestamp || '')));
     const paidAmount = (editForm.depositStatus === 'paid' ? editForm.deposit : 0) + (editForm.balanceStatus === 'paid' ? (editForm.totalAmount - editForm.deposit) : 0);
     const paidPercent = editForm.totalAmount > 0 ? Math.round((paidAmount / editForm.totalAmount) * 100) : 0;
     const getInitials = (name: string) => (name || '?').split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
@@ -1304,6 +1323,7 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate, products = [] 
         payment: 'payments',
         document_added: 'description',
         assignment: 'assignment_ind',
+        guide_link: 'smartphone',
     };
 
     // Trip.com식 섹션 앵커 (탭 대신 원페이지 스크롤)
@@ -1744,7 +1764,11 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate, products = [] 
                                 {/* 가이드에게 넘기는 것 — 계약서 제출 전(방금 들어온 예약)에도 바로 쓰도록 여기 둔다.
                                     계약서의 항공편 · 여권 정보가 없으면 그 칸만 빈 채로 나온다. */}
                                 <div className="card-pad" style={{ paddingTop: 12, paddingBottom: 0, display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-                                    <GuideLinkButton reservationId={reservation.id} />
+                                    <GuideLinkButton
+                                        reservationId={reservation.id}
+                                        notice={{ productName: reservation.productName, startDate: (reservation as any).startDate, endDate: (reservation as any).endDate, customerName: reservation.customerName, travelers: reservation.totalPeople }}
+                                        onEvents={setGuideLinkEvents}
+                                    />
                                     <button type="button" className="btn btn-sm btn-ink" style={{ flex: 'none' }} onClick={printGuideSheet} title="가이드용 안내서(확정 일정표·항공편·고객명·요청사항)를 PDF로 저장·인쇄">
                                         <Icon name="hiking" />가이드 PDF
                                     </button>
@@ -1952,9 +1976,9 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate, products = [] 
                             {/* History Timeline */}
                             <div className="card">
                                 <div className="card-head"><Icon name="history" style={{ color: 'var(--mrt-gray-600)' }} /><h2>처리 이력</h2></div>
-                                {timelineEvents.length > 0 ? (
+                                {logEvents.length > 0 ? (
                                     <div style={{ padding: '8px 20px 16px' }}>
-                                        {[...timelineEvents].reverse().map((e: any, i: number, arr: any[]) => (
+                                        {[...logEvents].reverse().map((e: any, i: number, arr: any[]) => (
                                             <div key={i} className="tl-row">
                                                 <span className="tl-ico tint-blue"><Icon name={timelineIcon[e.type] || 'radio_button_checked'} /></span>
                                                 {i < arr.length - 1 && <span className="tl-line" />}

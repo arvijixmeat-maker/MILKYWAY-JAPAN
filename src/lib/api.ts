@@ -296,6 +296,8 @@ export const api = {
     },
     /** 가이드 전용 링크 발급 · 끊기 (관리자) — functions/lib/guideLinks.ts */
     guideLinks: {
+        /** 배정표 — 예약마다 살아 있는 최신 링크 { ready, links: { [예약 ID]: link } } */
+        list: async () => request(`${API_BASE}/guide-links`),
         get: async (reservationId: string) => request(`${API_BASE}/guide-links/${reservationId}`),
         issue: async (reservationId: string) => request(`${API_BASE}/guide-links/${reservationId}`, { method: 'POST' }),
         revoke: async (reservationId: string) => request(`${API_BASE}/guide-links/${reservationId}`, { method: 'DELETE' }),

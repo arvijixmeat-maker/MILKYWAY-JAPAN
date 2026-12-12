@@ -77,3 +77,148 @@ export const currentLink = async (db: D1Database, reservationId: string): Promis
         throw e;
     }
 };
+
+/* ── 발급 · 끊기 · 기록 (2026-12-12, 가이드 링크 실무 개선 2 · 3번) ── */
+
+/**
+ * 나중에 더한 칸 — /api/migrate-db 가 ALTER 로 붙인다. 칸이 없어도 발급 · 끊기는 되고(이 칸만 빠짐),
+ * 처리 이력에는 「누가(자동/담당자) · 왜 끊겼는지」만 덜 자세히 나온다.
+ * - created_by: 'admin'(담당자가 버튼으로) | 'auto'(담당 가이드를 배정할 때 저절로)
+ * - guide_name: 발급할 때의 담당 가이드 이름(이력 표시용)
+ * - revoke_reason: 'reissued'(새 링크로 바꿈) | 'guide-changed' | 'guide-removed' | 'manual'(링크 끊기 버튼)
+ */
+export const GUIDE_LINKS_ADDED_COLUMNS = ['created_by TEXT', 'guide_name TEXT', 'revoke_reason TEXT'];
+
+export type IssuedBy = 'admin' | 'auto';
+export type RevokeReason = 'reissued' | 'guide-changed' | 'guide-removed' | 'manual';
+
+const isMissingColumn = (e: unknown) => /no (such )?column|has no column named/i.test(e instanceof Error ? e.message : String(e));
+
+/** 예약의 지금 링크를 끊고 새 링크를 만든다. 표가 없으면 예외(isMissingTable). */
+export const issueGuideLink = async (
+    db: D1Database,
+    reservationId: string,
+    opts: { by: IssuedBy; oldReason: RevokeReason; guideName?: string },
+): Promise<{ token: string; created_at: string; last_opened_at: null; created_by: IssuedBy }> => {
+    const token = newGuideToken();
+    const now = new Date().toISOString();
+    try {
+        await db.batch([
+            db.prepare('UPDATE guide_links SET revoked_at = ?, revoke_reason = ? WHERE reservation_id = ? AND revoked_at IS NULL').bind(now, opts.oldReason, reservationId),
+            db.prepare('INSERT INTO guide_links (token, reservation_id, created_at, created_by, guide_name) VALUES (?, ?, ?, ?, ?)')
+                .bind(token, reservationId, now, opts.by, String(opts.guideName || '').slice(0, 80)),
+        ]);
+    } catch (e) {
+        if (!isMissingColumn(e)) throw e;
+        // /api/migrate-db 전(새 칸 없음) — 예전 방식 그대로
+        await db.batch([
+            db.prepare('UPDATE guide_links SET revoked_at = ? WHERE reservation_id = ? AND revoked_at IS NULL').bind(now, reservationId),
+            db.prepare('INSERT INTO guide_links (token, reservation_id, created_at) VALUES (?, ?, ?)').bind(token, reservationId, now),
+        ]);
+    }
+    return { token, created_at: now, last_opened_at: null, created_by: opts.by };
+};
+
+/** 예약의 살아 있는 링크를 끊는다. 끊은 개수. 표가 없으면 예외(isMissingTable). */
+export const revokeGuideLinks = async (db: D1Database, reservationId: string, reason: RevokeReason): Promise<number> => {
+    const now = new Date().toISOString();
+    let res: any;
+    try {
+        res = await db.prepare('UPDATE guide_links SET revoked_at = ?, revoke_reason = ? WHERE reservation_id = ? AND revoked_at IS NULL').bind(now, reason, reservationId).run();
+    } catch (e) {
+        if (!isMissingColumn(e)) throw e;
+        res = await db.prepare('UPDATE guide_links SET revoked_at = ? WHERE reservation_id = ? AND revoked_at IS NULL').bind(now, reservationId).run();
+    }
+    return Number(res?.meta?.changes || 0);
+};
+
+/** 담당 가이드가 같은 사람인지 가르는 열쇠(가이드 관리 id, 없으면 직접 적은 이름) */
+export const guideKeyOf = (g: any): string => {
+    if (!g || typeof g !== 'object') return '';
+    if (g.id) return `id:${String(g.id)}`;
+    const name = String(g.name || '').trim();
+    return name ? `nm:${name}` : '';
+};
+
+/**
+ * 담당 가이드가 바뀐 뒤(예약 저장 API) — 링크를 저절로 맞춘다.
+ * - 가이드를 새로 배정 → 링크가 없으면 만들고, 다른 가이드의 링크가 살아 있으면 새 링크로 바꾼다(예전 가이드는 못 엶).
+ * - 배정을 뺌 → 살아 있는 링크를 끊는다.
+ * - 취소 · 환불 예약은 만들지 않는다. 표가 없거나 실패해도 예약 저장은 그대로(조용히 건너뜀).
+ */
+export const syncGuideLinkOnAssign = async (db: D1Database, reservationId: string, prevGuide: any, nextGuide: any, status?: unknown): Promise<'issued' | 'reissued' | 'revoked' | ''> => {
+    const prevKey = guideKeyOf(prevGuide);
+    const nextKey = guideKeyOf(nextGuide);
+    if (prevKey === nextKey) return '';
+    try {
+        if (!nextKey) {
+            const n = await revokeGuideLinks(db, reservationId, 'guide-removed');
+            return n ? 'revoked' : '';
+        }
+        if (DEAD_STATUSES.has(String(status || ''))) return '';
+        const current = await currentLink(db, reservationId);
+        if (current === undefined) return '';
+        await issueGuideLink(db, reservationId, { by: 'auto', oldReason: 'guide-changed', guideName: String(nextGuide?.name || '') });
+        return current ? 'reissued' : 'issued';
+    } catch (e) {
+        console.error('guide link auto sync failed', e);
+        return '';
+    }
+};
+
+export interface GuideLinkEvent {
+    at: string;
+    kind: 'issued' | 'reissued' | 'revoked';
+    by: IssuedBy | '';
+    reason: RevokeReason | '';
+    guideName: string;
+}
+
+/**
+ * 예약의 링크 발급 · 재발급 · 끊김 기록 — guide_links 줄에서 그대로 읽는다(예약 history 에 따로 적지 않음:
+ * 관리자 화면이 예약 전체를 다시 저장할 때 서버가 넣은 줄이 지워질 수 있고, history 는 고객 화면에도 나간다).
+ * 새 링크로 바꾸면서 끊긴 예전 링크는 「재발급」 한 줄로 합친다.
+ */
+export const guideLinkEvents = async (db: D1Database, reservationId: string): Promise<GuideLinkEvent[] | undefined> => {
+    let rows: Record<string, any>[] = [];
+    try {
+        rows = ((await db.prepare('SELECT * FROM guide_links WHERE reservation_id = ? ORDER BY created_at ASC').bind(reservationId).all()).results || []) as Record<string, any>[];
+    } catch (e) {
+        if (isMissingTable(e)) return undefined;
+        throw e;
+    }
+    const createdAts = new Set(rows.map((r) => String(r.created_at || '')));
+    const out: GuideLinkEvent[] = [];
+    rows.forEach((r, i) => {
+        out.push({
+            at: String(r.created_at || ''),
+            kind: i > 0 && rows[i - 1].revoked_at && createdAts.has(String(rows[i - 1].revoked_at)) && String(rows[i - 1].revoked_at) === String(r.created_at) ? 'reissued' : 'issued',
+            by: r.created_by === 'auto' ? 'auto' : r.created_by === 'admin' ? 'admin' : '',
+            reason: '',
+            guideName: String(r.guide_name || ''),
+        });
+        // 새 링크로 바꾸면서 끊긴 것은 위 「재발급」에 들어감 — 따로 적지 않는다
+        if (r.revoked_at && !createdAts.has(String(r.revoked_at))) {
+            out.push({ at: String(r.revoked_at), kind: 'revoked', by: '', reason: (r.revoke_reason || '') as RevokeReason | '', guideName: String(r.guide_name || '') });
+        }
+    });
+    return out.sort((a, b) => a.at.localeCompare(b.at));
+};
+
+/** 배정표용 — 예약마다 살아 있는(끊지 않은) 최신 링크. 표가 없으면 undefined. */
+export const latestLinksByReservation = async (db: D1Database): Promise<Map<string, Record<string, any>> | undefined> => {
+    let rows: Record<string, any>[] = [];
+    try {
+        rows = ((await db.prepare(
+            `SELECT g.token, g.reservation_id, g.created_at, g.last_opened_at, r.end_date, r.status
+             FROM guide_links g JOIN reservations r ON r.id = g.reservation_id
+             WHERE g.revoked_at IS NULL ORDER BY g.created_at ASC`,
+        ).all()).results || []) as Record<string, any>[];
+    } catch (e) {
+        if (isMissingTable(e)) return undefined;
+        throw e;
+    }
+    const map = new Map<string, Record<string, any>>();
+    for (const r of rows) map.set(String(r.reservation_id), r); // 뒤(최신)가 덮음
+    return map;
+};

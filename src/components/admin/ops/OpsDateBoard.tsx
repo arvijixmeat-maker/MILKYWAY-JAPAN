@@ -1,7 +1,9 @@
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, CalendarDays, ExternalLink, Truck } from 'lucide-react';
 import { ChipFilter, EmptyState, Notice } from '../ui';
 import { AssignFields, type OpsGuide } from './AssignFields';
+import { GuideLinkChip, type GuideLinkView } from '../GuideLinkButton';
+import { api } from '../../../lib/api';
 import {
     CONFLICT_LABEL, dayKey, daysUntil, findConflicts, guideKeyOf, todayDayKey,
     type OpsFleet, type OpsTrip, type TourOps,
@@ -52,6 +54,23 @@ export const OpsDateBoard: React.FC<{
 }> = ({ reservations, ops, ready, fleet, guides, onOps, onReservation }) => {
     const [range, setRange] = useState<Range>('month');
     const [onlyWarn, setOnlyWarn] = useState(false);
+
+    // 가이드 전용 링크 — 예약마다 살아 있는 최신 링크(발급 상태 · 마지막 열람). 표가 없으면 줄을 그리지 않는다.
+    const [links, setLinks] = useState<Record<string, GuideLinkView>>({});
+    const [linksReady, setLinksReady] = useState(false);
+    const loadLinks = useCallback(async () => {
+        try {
+            const res: any = await api.guideLinks.list();
+            setLinksReady(res?.ready !== false);
+            setLinks(res?.links && typeof res.links === 'object' ? res.links : {});
+        } catch { setLinksReady(false); }
+    }, []);
+    useEffect(() => { loadLinks(); }, [loadLinks]);
+    // 담당 가이드를 바꾸면 서버가 링크를 저절로 만들거나 끊으므로 다시 읽는다
+    const onReservationPatch = (id: string, patch: Partial<BoardReservation>) => {
+        onReservation(id, patch);
+        if ('assignedGuide' in patch) loadLinks();
+    };
 
     // 지워진 차량 · 기사 id 는 빈 칸으로 본다(목록에서 지워도 tour_ops 에는 id 가 남음)
     const vehicleIds = useMemo(() => new Set(fleet.vehicles.map((v) => v.id)), [fleet]);
@@ -193,6 +212,17 @@ export const OpsDateBoard: React.FC<{
                                         <a className="link-action ops-open" href={`/admin/reservations?open=${r.id}`}>
                                             예약 상세 <ExternalLink size={13} strokeWidth={1.5} aria-hidden="true" />
                                         </a>
+                                        <GuideLinkChip
+                                            reservationId={r.id}
+                                            link={links[r.id]}
+                                            ready={linksReady}
+                                            notice={{ productName: r.productName, startDate: r.startDate, endDate: r.endDate, customerName: r.customerName, travelers: r.travelers }}
+                                            onLink={(link) => setLinks((m) => {
+                                                const next = { ...m };
+                                                if (link) next[r.id] = link; else delete next[r.id];
+                                                return next;
+                                            })}
+                                        />
                                     </div>
                                     <AssignFields
                                         compact
@@ -202,7 +232,7 @@ export const OpsDateBoard: React.FC<{
                                         guides={guides}
                                         ready={ready}
                                         onOps={onOps}
-                                        onReservation={(patch) => onReservation(r.id, patch)}
+                                        onReservation={(patch) => onReservationPatch(r.id, patch)}
                                     />
                                 </article>
                             );
