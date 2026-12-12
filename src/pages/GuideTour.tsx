@@ -358,10 +358,10 @@ const DaysView: React.FC<{ data: GuideData; open: number | null; setOpen: (d: nu
                     return (
                         <div key={d.day} style={{ borderTop: i ? `1px solid ${C.gray200}` : 'none' }}>
                             <button type="button" aria-expanded={isOpen} className="gt-press" onClick={() => setOpen(isOpen ? null : d.day)}
-                                style={{ width: '100%', display: 'grid', gridTemplateColumns: '56px 1fr 20px', gap: 12, alignItems: 'center', padding: '14px 16px', background: 'none', border: 0, font: 'inherit', color: past ? C.gray500 : C.gray900, textAlign: 'left', cursor: 'pointer' }}>
+                                style={{ width: '100%', display: 'grid', gridTemplateColumns: '68px 1fr 20px', gap: 12, alignItems: 'center', padding: '14px 16px', background: 'none', border: 0, font: 'inherit', color: past ? C.gray500 : C.gray900, textAlign: 'left', cursor: 'pointer' }}>
                                 <span>
                                     <span style={{ display: 'block', fontFamily: NUM, fontSize: 18, fontWeight: 700, lineHeight: 1.1 }}>{md(dt)}</span>
-                                    <span style={{ fontSize: 11, color: C.gray500 }}>{wd(dt)} ・ DAY {d.day}</span>
+                                    <span style={{ fontSize: 11, color: C.gray500, whiteSpace: 'nowrap' }}>{wd(dt)} ・ DAY {d.day}</span>
                                 </span>
                                 <span style={{ minWidth: 0 }}>
                                     {isToday && <span style={{ display: 'inline-block', fontSize: 11, fontWeight: 700, padding: '1px 8px', borderRadius: 999, background: C.mint400, color: C.onPrimary, marginBottom: 3 }}>今日</span>}
