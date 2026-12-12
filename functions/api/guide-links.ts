@@ -1,13 +1,17 @@
 import { Hono } from 'hono';
 import { requireAdmin } from '../lib/adminAuth';
-import { currentLink, isMissingTable, linkState, newGuideToken } from '../lib/guideLinks';
+import {
+    currentLink, guideLinkEvents, isMissingTable, issueGuideLink, latestLinksByReservation, linkState, revokeGuideLinks,
+} from '../lib/guideLinks';
 
 /**
  * 가이드 전용 링크 발급 · 끊기 (관리자 전용) — functions/lib/guideLinks.ts
- * GET    /api/guide-links/:reservationId → { ready, link }   (ready=false 면 /api/migrate-db 전)
+ * GET    /api/guide-links                → { ready, links: { [예약 ID]: link } }  (배정표 — 살아 있는 최신 링크만)
+ * GET    /api/guide-links/:reservationId → { ready, link, events }   (ready=false 면 /api/migrate-db 전)
  * POST   /api/guide-links/:reservationId → 새 링크(예전 링크는 끊김)
  * DELETE /api/guide-links/:reservationId → 지금 링크 끊기
  * 주소는 화면이 `${location.origin}/guide/${token}` 로 만든다(미리보기 · 운영 모두 같은 규칙).
+ * 담당 가이드를 배정 · 변경 · 해제하면 예약 저장 API(reservations.ts)가 syncGuideLinkOnAssign 으로 저절로 맞춘다.
  */
 const app = new Hono<{ Bindings: Env }>();
 
@@ -20,20 +24,34 @@ const view = (link: Record<string, any> | null, reservation: Record<string, any>
         token: String(link.token),
         createdAt: String(link.created_at || ''),
         lastOpenedAt: String(link.last_opened_at || ''),
+        createdBy: link.created_by === 'auto' ? 'auto' : link.created_by === 'admin' ? 'admin' : '',
         ...state,
     };
 };
 
 const loadReservation = (db: D1Database, id: string) =>
-    db.prepare('SELECT id, end_date, status FROM reservations WHERE id = ?').bind(id).first() as Promise<Record<string, any> | null>;
+    db.prepare('SELECT id, end_date, status, assigned_guide FROM reservations WHERE id = ?').bind(id).first() as Promise<Record<string, any> | null>;
+
+const guideNameOf = (r: Record<string, any>) => {
+    try { return String(JSON.parse(String(r.assigned_guide || 'null'))?.name || ''); } catch { return ''; }
+};
+
+app.get('/', requireAdmin, async (c) => {
+    const map = await latestLinksByReservation(c.env.DB);
+    if (!map) return c.json({ ready: false, links: {} });
+    const links: Record<string, any> = {};
+    for (const [id, row] of map) links[id] = view(row, row);
+    return c.json({ ready: true, links });
+});
 
 app.get('/:id', requireAdmin, async (c) => {
     const id = c.req.param('id');
     const reservation = await loadReservation(c.env.DB, id);
     if (!reservation) return c.json({ error: '예약을 찾을 수 없습니다.' }, 404);
     const link = await currentLink(c.env.DB, id);
-    if (link === undefined) return c.json({ ready: false, link: null });
-    return c.json({ ready: true, link: view(link, reservation) });
+    if (link === undefined) return c.json({ ready: false, link: null, events: [] });
+    const events = (await guideLinkEvents(c.env.DB, id)) || [];
+    return c.json({ ready: true, link: view(link, reservation), events });
 });
 
 app.post('/:id', requireAdmin, async (c) => {
@@ -41,30 +59,27 @@ app.post('/:id', requireAdmin, async (c) => {
     const db = c.env.DB;
     const reservation = await loadReservation(db, id);
     if (!reservation) return c.json({ error: '예약을 찾을 수 없습니다.' }, 404);
-    const token = newGuideToken();
-    const now = new Date().toISOString();
+    let link;
     try {
-        await db.batch([
-            db.prepare('UPDATE guide_links SET revoked_at = ? WHERE reservation_id = ? AND revoked_at IS NULL').bind(now, id),
-            db.prepare('INSERT INTO guide_links (token, reservation_id, created_at) VALUES (?, ?, ?)').bind(token, id, now),
-        ]);
+        link = await issueGuideLink(db, id, { by: 'admin', oldReason: 'reissued', guideName: guideNameOf(reservation) });
     } catch (e) {
         if (isMissingTable(e)) return c.json(NEEDS_MIGRATION, 503);
         throw e;
     }
-    return c.json({ ready: true, link: view({ token, created_at: now, last_opened_at: null }, reservation) });
+    const events = (await guideLinkEvents(db, id)) || [];
+    return c.json({ ready: true, link: view(link, reservation), events });
 });
 
 app.delete('/:id', requireAdmin, async (c) => {
     const id = c.req.param('id');
     try {
-        await c.env.DB.prepare('UPDATE guide_links SET revoked_at = ? WHERE reservation_id = ? AND revoked_at IS NULL')
-            .bind(new Date().toISOString(), id).run();
+        await revokeGuideLinks(c.env.DB, id, 'manual');
     } catch (e) {
         if (isMissingTable(e)) return c.json(NEEDS_MIGRATION, 503);
         throw e;
     }
-    return c.json({ ready: true, link: null });
+    const events = (await guideLinkEvents(c.env.DB, id)) || [];
+    return c.json({ ready: true, link: null, events });
 });
 
 export default app;

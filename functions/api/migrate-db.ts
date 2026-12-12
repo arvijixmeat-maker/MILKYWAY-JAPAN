@@ -4,7 +4,7 @@ import { QUOTE_TRACKING_TABLE_SQL } from '../lib/quoteTracking';
 import { backfillRecordNumbers } from '../lib/recordNumbers';
 import { MARGIN_SHEETS_TABLE_SQL } from '../lib/marginSheets';
 import { TOUR_OPS_ADDED_COLUMNS, TOUR_OPS_TABLE_SQL } from '../lib/tourOps';
-import { GUIDE_LINKS_INDEX_SQL, GUIDE_LINKS_TABLE_SQL } from '../lib/guideLinks';
+import { GUIDE_LINKS_ADDED_COLUMNS, GUIDE_LINKS_INDEX_SQL, GUIDE_LINKS_TABLE_SQL } from '../lib/guideLinks';
 import { GUIDE_INVITES_TABLE_SQL } from '../lib/guideInvites';
 
 type Env = {
@@ -643,6 +643,9 @@ app.get('/', requireAdmin, async (c) => {
     try {
         await c.env.DB.prepare(GUIDE_LINKS_TABLE_SQL).run();
         await c.env.DB.prepare(GUIDE_LINKS_INDEX_SQL).run();
+        for (const colDef of GUIDE_LINKS_ADDED_COLUMNS) {
+            try { await c.env.DB.prepare(`ALTER TABLE guide_links ADD COLUMN ${colDef}`).run(); migrationResults.push(`Added guide_links.${colDef.split(' ')[0]}`); } catch { /* 이미 있음 */ }
+        }
         migrationResults.push('Created guide_links table');
     } catch (e) {
         migrationResults.push(`Skipped guide_links table: ${e instanceof Error ? e.message : String(e)}`);

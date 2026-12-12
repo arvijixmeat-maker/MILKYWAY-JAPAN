@@ -11,6 +11,7 @@ import { stripOpsFromContract } from '../lib/tourOps';
 import { getSessionUser } from '../lib/userAuth';
 import { reservationNumberFor } from '../lib/recordNumbers';
 import { filterHistoryForViewer } from '../../src/utils/reservationHistory';
+import { syncGuideLinkOnAssign } from '../lib/guideLinks';
 
 // Define Env locally if global scope is not picked up
 interface Env {
@@ -254,12 +255,24 @@ app.put('/:id', async (c) => {
         if (schemaKeys.has(k)) filtered[k] = v;
     }
 
+    // 담당 가이드가 바뀌는지 — 바뀌면 아래에서 가이드 전용 링크를 저절로 맞춘다(functions/lib/guideLinks.ts)
+    const guideTouched = 'assignedGuide' in filtered;
+    const before = guideTouched
+        ? await c.env.DB.prepare('SELECT assigned_guide, status FROM reservations WHERE id = ?').bind(id).first() as Record<string, any> | null
+        : null;
+
     if (Object.keys(filtered).length > 0) {
         await db.update(reservations).set(filtered).where(eq(reservations.id, id)).run();
     }
 
     // Fetch updated
     const updated = await db.select().from(reservations).where(eq(reservations.id, id)).get();
+
+    let guideLinkSync = '';
+    if (guideTouched && before && updated) {
+        const parseGuide = (v: unknown) => { try { return v ? JSON.parse(String(v)) : null; } catch { return null; } };
+        guideLinkSync = await syncGuideLinkOnAssign(c.env.DB, id, parseGuide(before.assigned_guide), parseGuide(updated.assignedGuide), updated.status);
+    }
 
     const parsed = {
         ...updated!,
@@ -280,6 +293,8 @@ app.put('/:id', async (c) => {
         balanceStatus: updated?.status === 'completed' ? 'paid' : 'unpaid',
         dailyAccommodations: updated?.dailyAccommodations ? JSON.parse(updated.dailyAccommodations) : undefined,
         history: updated?.history ? JSON.parse(updated.history) : undefined,
+        // 'issued' | 'reissued' | 'revoked' | '' — 담당 가이드 배정으로 가이드 링크가 저절로 바뀌었는지
+        guideLinkSync,
     };
 
     return c.json(parsed);
