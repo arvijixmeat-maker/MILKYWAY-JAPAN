@@ -148,8 +148,14 @@ export const buildItineraryDays = async (db: any, reservation: any): Promise<{ d
             day: dayNumber,
             date: tday.date || '',
             title: tday.title || '',
+            // 편집기에서 DAY 제목으로 고른 관광지 사진 — 고객 화면 일정 카드 · 경로 사진에 쓴다
+            titleImage: typeof tday.titleImage === 'string' ? tday.titleImage : '',
             region: tday.region || '',
+            // 편집기 「이동 시간」 — 고객 화면 DAY 머리에 「(移動 約4時間)」으로 보인다
+            move: tday.move || '',
             summary: tday.summary || '',
+            // 편집기 「DAY 포인트」 — 고객 화면 DAY 안 POINT 줄. 이 필드가 빠져 고객에게 안 보였다
+            note: tday.note || '',
             activities: Array.isArray(tday.activities) ? tday.activities : [],
             meals: tday.meals || {},
             accommodation: assignedAccommodation || templateAccommodation,
