@@ -39,6 +39,8 @@ export interface TourOps {
     balanceBy: string;
     balanceRole: string;
     balanceAt: string;
+    /** 예약금 입금 기한 「YYYY-MM-DD」(수금 체크보드) */
+    depositDue: string;
     updatedAt: string;
 }
 export type TourOpsPatch = Partial<Omit<TourOps, 'reservationId' | 'updatedAt'>>;
