@@ -239,10 +239,16 @@ const TodayView: React.FC<{ data: GuideData; onOpenDay: (day: number) => void }>
 
             {d.stay?.name && <StayCard stay={d.stay} label="今夜の宿泊" />}
 
-            {(t.customerNote || t.fieldNote) && (
-                <section style={{ ...card, padding: 16, display: 'grid', gap: 12 }}>
-                    {t.customerNote && <div><div style={sectionTitle}>お客様からのご要望</div><div style={{ fontSize: 14, lineHeight: 1.7, whiteSpace: 'pre-wrap' }}>{t.customerNote}</div></div>}
-                    {t.fieldNote && <div><div style={sectionTitle}>事務所からのメモ</div><div style={{ fontSize: 14, lineHeight: 1.7, whiteSpace: 'pre-wrap' }}>{t.fieldNote}</div></div>}
+            {t.customerNote && (
+                <section style={{ background: C.mint50, border: `1px solid ${C.mint100}`, borderRadius: 8, padding: 16 }}>
+                    <div style={{ ...sectionTitle, color: C.mint700 }}>お客様からのご要望</div>
+                    <div style={{ fontSize: 14, lineHeight: 1.7, whiteSpace: 'pre-wrap', color: C.gray900 }}>{t.customerNote}</div>
+                </section>
+            )}
+            {t.fieldNote && (
+                <section style={{ ...card, padding: 16 }}>
+                    <div style={sectionTitle}>事務所からのメモ</div>
+                    <div style={{ fontSize: 14, lineHeight: 1.7, whiteSpace: 'pre-wrap' }}>{t.fieldNote}</div>
                 </section>
             )}
 
