@@ -16,6 +16,7 @@ import { sendNotification } from '../utils/notification';
 import { statusLabelJa } from '../utils/reservationHistory';
 import { ReservationDocumentEditor, type ReservationDocContent, type DocPricing } from '../components/admin/ReservationDocumentEditor';
 import { MarginCalculator } from '../components/admin/MarginCalculator';
+import { BalanceReceiptPanel } from '../components/admin/BalanceReceiptPanel';
 import { decodeTemplateDescription, mergeDocumentSettings } from './AdminTemplateManage';
 import { toTourDateKey } from '../utils/formatDate';
 import { fmtAdminDate, fmtAdminDateTime, fmtAdminShortDateTime, parseAdminDate } from '../components/admin/ui/date';
@@ -1753,6 +1754,16 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate, products = [] 
                                         )}
                                     </div>
                                 </div>
+                                {/* 고객이 가이드 화면에서 서명한 잔금 영수증 — 「잔금 처리」를 누르면 서버가 잔금 상태를 「입금」으로 바꿈 */}
+                                <BalanceReceiptPanel
+                                    reservationId={reservation.id}
+                                    balancePaid={editForm.balanceStatus === 'paid'}
+                                    onProcessed={() => {
+                                        const updated = { ...editForm, balanceStatus: 'paid' as const };
+                                        setEditForm(updated);
+                                        if (!isEditing) onUpdate(updated);
+                                    }}
+                                />
                                 {/* 간이 마진 계산기 — 내부 전용(고객 화면에 나가지 않음), 견적 · 일정 편집기와 같은 기록 */}
                                 <div style={{ marginTop: 12 }}>
                                     <MarginCalculator kind="reservation" ownerId={reservation.id} saleTotal={editForm.totalAmount || 0} people={Number(editForm.totalPeople) || 0} />

@@ -4,6 +4,7 @@ import { QUOTE_TRACKING_TABLE_SQL } from '../lib/quoteTracking';
 import { backfillRecordNumbers } from '../lib/recordNumbers';
 import { MARGIN_SHEETS_TABLE_SQL } from '../lib/marginSheets';
 import { TOUR_OPS_ADDED_COLUMNS, TOUR_OPS_TABLE_SQL } from '../lib/tourOps';
+import { BALANCE_RECEIPTS_INDEX_SQL, BALANCE_RECEIPTS_TABLE_SQL } from '../lib/balanceReceipts';
 import { GUIDE_LINKS_ADDED_COLUMNS, GUIDE_LINKS_INDEX_SQL, GUIDE_LINKS_TABLE_SQL } from '../lib/guideLinks';
 import { GUIDE_INVITES_TABLE_SQL } from '../lib/guideInvites';
 
@@ -649,6 +650,15 @@ app.get('/', requireAdmin, async (c) => {
         migrationResults.push('Created guide_links table');
     } catch (e) {
         migrationResults.push(`Skipped guide_links table: ${e instanceof Error ? e.message : String(e)}`);
+    }
+
+    // 잔금 영수증 · 고객 서명 (functions/lib/balanceReceipts.ts)
+    try {
+        await c.env.DB.prepare(BALANCE_RECEIPTS_TABLE_SQL).run();
+        await c.env.DB.prepare(BALANCE_RECEIPTS_INDEX_SQL).run();
+        migrationResults.push('Created balance_receipts table');
+    } catch (e) {
+        migrationResults.push(`Skipped balance_receipts table: ${e instanceof Error ? e.message : String(e)}`);
     }
 
     // 가이드 등록 초대 링크 (functions/lib/guideInvites.ts)

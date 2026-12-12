@@ -1,9 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { AlertTriangle, Banknote, CalendarClock, ExternalLink, RefreshCw, Wallet } from 'lucide-react';
+import { AlertTriangle, Banknote, CalendarClock, ExternalLink, FileSignature, RefreshCw, Wallet } from 'lucide-react';
 import { AdminLayout } from '../components/admin/AdminLayout';
 import { Badge, Button, ChipFilter, DataTable, EmptyState, KpiCard, Notice, SearchInput, type Column } from '../components/admin/ui';
 import { api } from '../lib/api';
 import { daysUntil, dayKey, saveTourOps, todayDayKey, type TourOps } from '../components/admin/ops/opsData';
+import { BalanceReceiptModal, type BalanceReceipt, type ReceiptsResponse } from '../components/admin/BalanceReceiptPanel';
 
 /**
  * 예약금 · 잔금 수금 체크보드 (2026-12-12, 어드민 남은 개발 2번) — 팀(예약)마다 예약금 입금 · 잔금 현지 수금을 한 줄로.
@@ -13,6 +14,7 @@ import { daysUntil, dayKey, saveTourOps, todayDayKey, type TourOps } from '../co
  *   사무실 확인 = reservations.balance_status. 가이드만 적고 사무실 확인 전이면 「가이드 기록」으로 보이고 「확인」 버튼.
  * - 잔금 기한은 따로 두지 않음 — 현지에서 받으므로 출발일.
  * - 대상 = 취소 · 환불을 뺀 모든 예약(예약 요청 포함 — 예약금을 아직 안 받은 팀도 보여야 함).
+ * - 고객이 가이드 화면에서 서명한 잔금 영수증이 있으면 「서명 영수증」 → 모달에서 서명 확인 · 「잔금 처리」(2026-12-12).
  */
 
 interface Row {
@@ -72,15 +74,19 @@ export default function AdminPaymentBoard() {
     const [only, setOnly] = useState<Only>('due');
     const [q, setQ] = useState('');
     const [busy, setBusy] = useState<string | null>(null);
+    const [receipts, setReceipts] = useState<Record<string, BalanceReceipt>>({});
+    const [openReceipt, setOpenReceipt] = useState<string | null>(null);
 
     const load = useCallback(async () => {
         setLoading(true);
         setError('');
         try {
-            const [list, opsRes] = await Promise.all([
+            const [list, opsRes, recRes] = await Promise.all([
                 api.reservations.list(),
                 api.tourOps.list().catch(() => null) as Promise<OpsResponse | null>,
+                api.balanceReceipts.list().catch(() => null) as Promise<ReceiptsResponse | null>,
             ]);
+            setReceipts(recRes?.receipts || {});
             setRows((Array.isArray(list) ? list : []).filter((r: Row) => !HIDDEN.includes(r.status || '')));
             const map = new Map<string, TourOps>();
             for (const it of Array.isArray(opsRes?.items) ? opsRes.items : []) if (it?.reservationId) map.set(it.reservationId, it);
@@ -261,6 +267,11 @@ export default function AdminPaymentBoard() {
                                 : <Button size="sm" variant="soft" disabled={busy === r.id} onClick={() => markBalance(r)}>{bs === 'guide' ? '확인' : '받음 표시'}</Button>}
                         </div>
                         {who && <div style={{ fontSize: 12, color: 'var(--mw-muted)' }}>{who}</div>}
+                        {receipts[r.id] && (
+                            <Button size="sm" variant={bs === 'paid' ? 'link' : 'outline'} icon={<FileSignature size={14} />} onClick={() => setOpenReceipt(r.id)}>
+                                서명 영수증{bs !== 'paid' ? ' · 잔금 처리' : ''}
+                            </Button>
+                        )}
                     </div>
                 );
             },
@@ -336,7 +347,23 @@ export default function AdminPaymentBoard() {
                     />
                 </div>
 
-                <DataTable<Row>
+{(() => {
+                    const rr = openReceipt ? rows.find((x) => x.id === openReceipt) : undefined;
+                    return (
+                        <BalanceReceiptModal
+                            receipt={openReceipt ? receipts[openReceipt] || null : null}
+                            teamName={rr?.customerName || ''}
+                            balancePaid={rr?.balanceStatus === 'paid'}
+                            onClose={() => setOpenReceipt(null)}
+                            onProcessed={(rec) => {
+                                setReceipts((prev) => ({ ...prev, [rec.reservationId]: rec }));
+                                patchRow(rec.reservationId, { balanceStatus: 'paid' });
+                            }}
+                        />
+                    );
+                })()}
+
+                                <DataTable<Row>
                     columns={columns}
                     rows={filtered}
                     rowKey={(r) => r.id}

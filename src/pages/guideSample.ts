@@ -45,5 +45,5 @@ export const guideSample = () => ({
         { day: 4, date: '', title: 'ウランバートルへ戻る', region: 'ウランバートル', summary: '市内でお土産と民族ショー。', activities: [{ time: '18:00', title: '民族ショー', description: '' }], meals: { breakfast: true, dinner: true }, stay: stay('Blue Sky Hotel', '4つ星ホテル（2名1室）', 'Peace Ave 17, Ulaanbaatar') },
         { day: 5, date: '', title: '帰国', region: 'ウランバートル', summary: '空港へお送り。', activities: [], meals: { breakfast: '朝食ボックス' }, stay: null },
     ],
-    balance: { amount: 180000, depositPaid: true, collected: false, collectedBy: '', collectedRole: '', collectedAt: '', canSave: true },
+    balance: { amount: 180000, depositPaid: true, collected: false, collectedBy: '', collectedRole: '', collectedAt: '', canSave: true, officeDone: false, receipt: null, canSign: true },
 });

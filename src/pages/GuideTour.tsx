@@ -4,6 +4,7 @@ import { BottomSheet, BoxButton, BoxButtonLink, Callout, ChipRadioGroup, Spinner
 import { LINE_URL, PHONE_HQ, SI } from '../components/common-shell/seed';
 import { SIcon } from '../components/common-shell/ShellIcons';
 import { guideSample, GUIDE_SAMPLE_TOKEN } from './guideSample';
+import { ReceiptScreen } from '../components/guide-tour/ReceiptScreen';
 
 /**
  * 가이드 전용 모바일 화면 /guide/:token (2026-12-12 처음, 같은 날 오너 요청으로 다시 디자인).
@@ -42,6 +43,12 @@ interface GuideData {
 interface BalanceInfo {
     amount: number; depositPaid: boolean; collected: boolean; collectedBy: string;
     collectedRole: string; collectedAt: string; canSave: boolean;
+    /** 사무실에서 잔금 처리(balance_status = paid)를 마쳤는지 */
+    officeDone?: boolean;
+    /** 고객이 서명한 최근 영수증 (없으면 null) */
+    receipt?: { signedAt: string; signerName: string; status: string } | null;
+    /** 영수증 서명을 받을 수 있는지(표가 준비됨) */
+    canSign?: boolean;
 }
 
 type Tab = 'today' | 'days' | 'stays' | 'cash';
@@ -330,11 +337,19 @@ const StaysView: React.FC<{ data: GuideData }> = ({ data }) => {
 };
 
 /* ── お金: 残金 ── */
+/** 「12月12日 14:05」(몽골 시각) */
+const fmtSigned = (iso: string) => {
+    const t = Date.parse(iso);
+    if (!Number.isFinite(t)) return iso;
+    const u = new Date(t + 8 * 3600000);
+    return `${u.getUTCMonth() + 1}月${u.getUTCDate()}日 ${String(u.getUTCHours()).padStart(2, '0')}:${String(u.getUTCMinutes()).padStart(2, '0')}`;
+};
 const BalancePanel: React.FC<{ token: string; data: GuideData; onChange: (b: BalanceInfo) => void }> = ({ token, data, onChange }) => {
     const b = data.balance;
     const [by, setBy] = useState(data.tour.guideName || '');
     const [saving, setSaving] = useState(false);
     const [err, setErr] = useState('');
+    const [receiptOpen, setReceiptOpen] = useState(false);
     const send = async (collected: boolean) => {
         if (collected && !window.confirm(`${yen(b.amount)} を受け取ったと記録しますか？`)) return;
         if (!collected && !window.confirm('受け取りの記録を取り消しますか？')) return;
@@ -368,19 +383,53 @@ const BalancePanel: React.FC<{ token: string; data: GuideData; onChange: (b: Bal
                 </div>
                 {!b.depositPaid && <div style={{ ...muted, color: C.danger, marginTop: 8 }}>予約金の入金が確認できていません。受け取る前に事務所へ確認してください。</div>}
             </section>
-            {data.preview ? (
-                <Callout variant="info">관리자 미리보기에서는 잔금을 기록하지 않습니다. 수금 체크보드에서 기록하세요.</Callout>
-            ) : !b.canSave ? (
-                <Callout variant="warning">現在ここでは記録できません。受け取ったら事務所に連絡してください。</Callout>
-            ) : b.collected ? (
-                b.collectedRole === 'guide' || !b.collectedRole
-                    ? <BoxButton variant="outlined" fullWidth loading={saving} onClick={() => send(false)}>受け取りを取り消す</BoxButton>
-                    : null
-            ) : (
-                <section style={{ ...card, padding: 16, display: 'grid', gap: 10 }}>
-                    <TextField label="受け取った人" value={by} maxLength={40} showCounter={false} onChange={(e) => setBy(e.target.value)} />
-                    <BoxButton size="large" fullWidth loading={saving} disabled={!by.trim()} onClick={() => send(true)}>残金を受け取りました</BoxButton>
+            {b.receipt && (
+                <section style={{ ...card, padding: 16, display: 'grid', gap: 6 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 14, fontWeight: 700 }}>
+                        <Icon d={SI.pen} size={16} color={C.mint700} />お客様の署名済み領収書
+                    </div>
+                    <div style={muted}>{b.receipt.signerName} 様 ・ {fmtSigned(b.receipt.signedAt)}</div>
+                    <div style={{ fontSize: 13, color: b.officeDone || b.receipt.status === 'processed' ? C.mint700 : C.gray700 }}>
+                        {b.officeDone || b.receipt.status === 'processed' ? '事務所で残金の処理が完了しました' : '事務所の確認待ちです'}
+                    </div>
                 </section>
+            )}
+            {data.preview ? (
+                <Callout variant="info">관리자 미리보기에서는 잔금 · 영수증을 기록하지 않습니다. 수금 체크보드에서 기록하세요.</Callout>
+            ) : b.officeDone ? null : (
+                <>
+                    {(b.canSign || data.sample) && (
+                        <BoxButton size="large" fullWidth prefix={<SIcon d={SI.pen} size={18} />} onClick={() => setReceiptOpen(true)}>
+                            {b.receipt ? '領収書のサインをもらい直す' : '領収書を表示してサインをもらう'}
+                        </BoxButton>
+                    )}
+                    {!b.canSave ? (
+                        <Callout variant="warning">現在ここでは記録できません。受け取ったら事務所に連絡してください。</Callout>
+                    ) : b.collected ? (
+                        b.collectedRole === 'guide' || !b.collectedRole
+                            ? <BoxButton variant="outlined" fullWidth loading={saving} onClick={() => send(false)}>受け取りを取り消す</BoxButton>
+                            : null
+                    ) : (
+                        <section style={{ ...card, padding: 16, display: 'grid', gap: 10 }}>
+                            <div style={muted}>お客様のサインなしで受け取りだけを記録する場合</div>
+                            <TextField label="受け取った人" value={by} maxLength={40} showCounter={false} onChange={(e) => setBy(e.target.value)} />
+                            <BoxButton size="medium" variant="outlined" fullWidth loading={saving} disabled={!by.trim()} onClick={() => send(true)}>サインなしで受け取りを記録</BoxButton>
+                        </section>
+                    )}
+                </>
+            )}
+            {receiptOpen && (
+                <ReceiptScreen
+                    token={token}
+                    sample={data.sample}
+                    info={{
+                        amount: b.amount, reservationNumber: data.tour.reservationNumber, productName: data.tour.productName,
+                        leadName: data.tour.leadName, travelers: data.tour.travelers, guideName: by || data.tour.guideName,
+                        period: `${data.tour.startDate.replace(/-/g, '.')} 〜 ${data.tour.endDate.replace(/-/g, '.')}`,
+                    }}
+                    onClose={() => setReceiptOpen(false)}
+                    onSubmitted={(r) => onChange({ ...b, receipt: r.receipt, collected: r.collected, collectedBy: r.collectedBy, collectedRole: r.collectedRole, collectedAt: r.collectedAt })}
+                />
             )}
             {err && <Callout variant="danger">{err}</Callout>}
         </div>
