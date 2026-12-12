@@ -8,7 +8,7 @@
  * - 다른 글이 같은 주소를 쓰고 있으면 주소만 빼고 저장한다.
  * - coverAlt 는 그 글의 대표 사진(thumbnail) 주소를 키로 imageAlts 에 넣는다.
  */
-import { normalizeSlug, serializeSeoMeta, type MagazineSeoMeta } from '../../src/lib/magazineSeo';
+import { normalizeSlug, parseSeoMeta, serializeSeoMeta, type MagazineSeoMeta } from '../../src/lib/magazineSeo';
 
 const MARK = 'seeded_magazine_seo:v1';
 
@@ -784,7 +784,7 @@ const SEO: SeoSeed[] = [
 ];
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export async function seedMagazineSeoOnce(db: any): Promise<number> {
+async function seedV1(db: any): Promise<number> {
     try {
         const done = await db.prepare('SELECT 1 AS x FROM settings WHERE key = ?').bind(MARK).first();
         if (done) return 0;
@@ -823,4 +823,75 @@ export async function seedMagazineSeoOnce(db: any): Promise<number> {
     stmts.push(db.prepare("INSERT OR IGNORE INTO settings (key, value) VALUES (?, datetime('now'))").bind(MARK));
     await db.batch(stmts);
     return stmts.length - 1;
+}
+
+/*
+ * v2(2026-12-12): v1 이 건너뛴 글 6개 — 12월 11일 사진 작업으로 사진 설명만 먼저 들어가 있던 글.
+ * 이미 있는 사진 설명은 그대로 두고, 비어 있는 주소 · 검색 제목 · 설명 · FAQ 만 채운다. 한 번만 실행.
+ */
+const MARK_V2 = 'seeded_magazine_seo:v2';
+const V2_IDS = new Set([
+    'ca552114-f723-4ef7-a88e-7c94d9fb41f7',
+    '1bbe3383-65e5-48bd-8d18-6fa1c320553a',
+    'ce32dfd6-ff6e-4bb3-b4ba-c115303ece0e',
+    'a35e55f7-d394-4bef-9cf7-b7e6e77ef6d7',
+    '56759f1a-07b4-4310-a0c6-df2989f0caa1',
+    '619be3c6-94e4-48ff-a1f3-b9682af13174',
+]);
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export async function seedMagazineSeoFillOnce(db: any): Promise<number> {
+    try {
+        const done = await db.prepare('SELECT 1 AS x FROM settings WHERE key = ?').bind(MARK_V2).first();
+        if (done) return 0;
+    } catch {
+        return 0;
+    }
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    let rows: any[];
+    try {
+        const r = await db.prepare('SELECT * FROM magazines').all();
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        rows = (r?.results || []) as any[];
+    } catch {
+        return 0;
+    }
+    if (rows.length && !('slug' in rows[0] && 'seo_meta' in rows[0])) return 0;
+    const byId = new Map(rows.map((row) => [String(row.id), row]));
+    const used = new Set<string>();
+    for (const row of rows) {
+        used.add(String(row.id));
+        if (row.slug) used.add(String(row.slug));
+    }
+    const stmts = [];
+    for (const s of SEO) {
+        if (!V2_IDS.has(s.id)) continue;
+        const row = byId.get(s.id);
+        if (!row) continue;
+        const cur = parseSeoMeta(row.seo_meta);
+        let slug = row.slug && String(row.slug).trim() ? String(row.slug) : normalizeSlug(s.slug);
+        if (slug !== row.slug && used.has(slug)) slug = '';
+        if (slug) used.add(slug);
+        const imageAlts = { ...(s.meta.imageAlts || {}), ...(cur.imageAlts || {}) };
+        const cover = String(row.thumbnail || row.image || '').trim();
+        if (s.coverAlt && cover && !imageAlts[cover]) imageAlts[cover] = s.coverAlt;
+        const meta: MagazineSeoMeta = {
+            title: cur.title || s.meta.title,
+            description: cur.description || s.meta.description,
+            faq: cur.faq && cur.faq.length ? cur.faq : s.meta.faq,
+            imageAlts,
+        };
+        stmts.push(db.prepare('UPDATE magazines SET slug = ?, seo_meta = ? WHERE id = ?').bind(slug || null, serializeSeoMeta(meta), s.id));
+    }
+    stmts.push(db.prepare("INSERT OR IGNORE INTO settings (key, value) VALUES (?, datetime('now'))").bind(MARK_V2));
+    await db.batch(stmts);
+    return stmts.length - 1;
+}
+
+/** 매거진을 읽을 때 부르는 곳(목록 · 글 · 첫 HTML · sitemap)은 이것 하나. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export async function seedMagazineSeoOnce(db: any): Promise<number> {
+    const a = await seedV1(db);
+    const b = await seedMagazineSeoFillOnce(db);
+    return a + b;
 }
