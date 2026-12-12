@@ -313,6 +313,14 @@ export const api = {
             body: JSON.stringify(data)
         }),
         delete: async (id: string) => request(`${API_BASE}/tour-guides/${id}`, { method: 'DELETE' }),
+        /** 승인 대기 → 활동중(1클릭 승인) 등 상태만 바꿈 */
+        setStatus: async (id: string, status: 'active' | 'pending' | 'inactive') => request(`${API_BASE}/tour-guides/${id}/status`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ status })
+        }),
+        /** 가이드 등록 초대 링크 토큰(한 번 · 14일) — functions/lib/guideInvites.ts */
+        createInvite: async (): Promise<{ token: string; expiresAt: string }> => request(`${API_BASE}/tour-guides/invites`, { method: 'POST' }),
     },
     guides: {
         list: async () => request(`${API_BASE}/guides`),

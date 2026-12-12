@@ -1,6 +1,8 @@
 import { Hono } from 'hono';
 import { requireAdmin } from '../lib/adminAuth';
 import { sendAdminEmail } from '../lib/adminMail';
+import { isMissingTable } from '../lib/guideLinks';
+import { inviteExpiresAt, inviteState, looksLikeInvite, newInviteToken } from '../lib/guideInvites';
 
 interface Env {
     DB: any;
@@ -29,9 +31,38 @@ app.get('/', requireAdmin, async (c) => {
     }
 });
 
+// POST /api/tour-guides/invites (admin) — 가이드 한 사람용 초대 링크 토큰(한 번 · 14일, functions/lib/guideInvites.ts)
+app.post('/invites', requireAdmin, async (c) => {
+    const token = newInviteToken();
+    const createdAt = new Date().toISOString();
+    const expiresAt = inviteExpiresAt();
+    try {
+        await c.env.DB.prepare('INSERT INTO guide_invites (token, created_at, expires_at) VALUES (?, ?, ?)')
+            .bind(token, createdAt, expiresAt).run();
+        return c.json({ token, expiresAt });
+    } catch (e: any) {
+        if (isMissingTable(e)) return c.json({ error: 'guide_invites table missing — run /api/migrate-db', code: 'NO_TABLE' }, 503);
+        return c.json({ error: e.message }, 500);
+    }
+});
+
+// GET /api/tour-guides/invite/:token (public) — 등록 화면이 「이 초대 링크가 아직 쓰이는지」만 확인(다른 정보는 주지 않음)
+app.get('/invite/:token', async (c) => {
+    const token = c.req.param('token');
+    if (!looksLikeInvite(token)) return c.json({ state: 'unknown' });
+    try {
+        const row = await c.env.DB.prepare('SELECT expires_at, used_at FROM guide_invites WHERE token = ?').bind(token).first();
+        return c.json({ state: inviteState(row as any) });
+    } catch {
+        return c.json({ state: 'unknown' });
+    }
+});
+
 // POST /api/tour-guides/apply (public — no auth required)
 // multipart/form-data: name · phone · bio · experience_years · languages / specialties (JSON arrays)
-// and an optional `photo` file the form already shrank. Applicants are not signed in and
+// and an optional `photo` file the form already shrank. An optional `invite` token (/guide-register?invite=…)
+// that is still unused and unexpired saves the guide as 'active' right away (and uses the token up);
+// without one, or with a used / expired one, the guide waits as 'pending' for an admin to approve. Applicants are not signed in and
 // /api/upload needs a session, so the photo comes with the application; the server stores it in R2
 // only after the checks below pass, so the public form cannot be used as free file storage.
 const MAX_APPLY_BYTES = 2 * 1024 * 1024;
@@ -76,13 +107,35 @@ app.post('/apply', async (c) => {
         return c.json({ error: 'Invalid photo', code: 'BAD_PHOTO' }, 400);
     }
 
+    // 초대 토큰을 먼저 「사용됨」으로 잡는다(동시에 두 번 써도 한 번만 성공). 표가 없거나 못 쓰는 토큰이면 보통 신청.
+    const invite = clip(data.invite, 64);
+    let invited = false;
+    if (invite && looksLikeInvite(invite)) {
+        try {
+            const now = new Date().toISOString();
+            const claim = await db.prepare(
+                'UPDATE guide_invites SET used_at = ?, guide_id = ? WHERE token = ? AND used_at IS NULL AND expires_at > ?'
+            ).bind(now, id, invite, now).run();
+            invited = Number(claim?.meta?.changes || 0) === 1;
+        } catch { invited = false; }
+    }
+    const status = invited ? 'active' : 'pending';
+    const releaseInvite = async () => {
+        if (!invited) return;
+        try {
+            await db.prepare('UPDATE guide_invites SET used_at = NULL, guide_id = NULL WHERE token = ? AND guide_id = ?').bind(invite, id).run();
+        } catch { /* 토큰은 쓰인 채로 남음 — 관리자가 새 링크를 만들면 됨 */ }
+    };
+
     try {
-        const recent = await db.prepare(
-            `SELECT COUNT(*) AS site, SUM(CASE WHEN phone = ? THEN 1 ELSE 0 END) AS same
-               FROM guides WHERE status = 'pending' AND created_at > datetime('now', '-1 hour')`
-        ).bind(phone).first();
-        if (Number(recent?.same || 0) >= PHONE_HOURLY_LIMIT || Number(recent?.site || 0) >= SITE_HOURLY_LIMIT) {
-            return c.json({ error: 'Too many applications', code: 'RATE_LIMITED' }, 429);
+        if (!invited) {
+            const recent = await db.prepare(
+                `SELECT COUNT(*) AS site, SUM(CASE WHEN phone = ? THEN 1 ELSE 0 END) AS same
+                   FROM guides WHERE status = 'pending' AND created_at > datetime('now', '-1 hour')`
+            ).bind(phone).first();
+            if (Number(recent?.same || 0) >= PHONE_HOURLY_LIMIT || Number(recent?.site || 0) >= SITE_HOURLY_LIMIT) {
+                return c.json({ error: 'Too many applications', code: 'RATE_LIMITED' }, 429);
+            }
         }
 
         // Applicants never send a URL of their own: only a photo stored here is linked.
@@ -101,7 +154,7 @@ app.post('/apply', async (c) => {
         const specialties = strList(data.specialties);
         await db.prepare(
             `INSERT INTO guides (id, name, bio, phone, languages, specialties, image, experience_years, status, created_at)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending', datetime('now'))`
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))`
         ).bind(
             id,
             name,
@@ -111,17 +164,35 @@ app.post('/apply', async (c) => {
             JSON.stringify(specialties),
             image,
             Math.max(0, Math.min(80, Math.floor(Number(data.experience_years) || 0))),
+            status,
         ).run();
 
         // Admin notification email (받는 주소 · 실패 기록은 adminMail.ts)
-        await sendAdminEmail(c.env, '가이드 신청', `【ガイド申請】${name} 様`, `<p>新しいガイド申請が届きました。</p>
+        await sendAdminEmail(c.env, '가이드 신청', `【ガイド${invited ? '登録' : '申請'}】${name} 様`, `<p>${invited ? '招待リンクからガイドが登録されました（すぐ配置できます）。' : '新しいガイド申請が届きました（承認待ち）。'}</p>
                            <p><strong>名前:</strong> ${escapeHtml(name)}</p>
                            <p><strong>電話:</strong> ${escapeHtml(phone)}</p>
                            <p><strong>言語:</strong> ${escapeHtml(languages.join(', '))}</p>
                            <p><strong>専門分野:</strong> ${escapeHtml(specialties.join(', '))}</p>
                            <p><a href="https://mongolryokou.com/admin/guides">管理画面で確認する</a></p>`);
 
-        return c.json({ success: true, id });
+        return c.json({ success: true, id, status, invite: invite ? (invited ? 'used' : 'invalid') : 'none' });
+    } catch (e: any) {
+        await releaseInvite();
+        return c.json({ error: e.message }, 500);
+    }
+});
+
+// PATCH /api/tour-guides/:id/status (admin) — 승인 대기 1클릭 승인 · 비활성. 다른 칸은 건드리지 않는다.
+const GUIDE_STATUSES = new Set(['active', 'pending', 'inactive']);
+app.patch('/:id/status', requireAdmin, async (c) => {
+    const id = c.req.param('id');
+    const body = await c.req.json().catch(() => ({}));
+    const status = String((body as any)?.status || '');
+    if (!GUIDE_STATUSES.has(status)) return c.json({ error: 'status must be active, pending or inactive' }, 400);
+    try {
+        const r = await c.env.DB.prepare('UPDATE guides SET status = ? WHERE id = ?').bind(status, id).run();
+        if (!Number(r?.meta?.changes || 0)) return c.json({ error: 'Guide not found' }, 404);
+        return c.json({ success: true, id, status });
     } catch (e: any) {
         return c.json({ error: e.message }, 500);
     }
@@ -159,7 +230,7 @@ app.put('/:id', requireAdmin, async (c) => {
     const db = c.env.DB;
     try {
         await db.prepare(
-            `UPDATE guides SET name=?, bio=?, phone=?, languages=?, specialties=?, image=?, experience_years=?, status=? WHERE id=?`
+            `UPDATE guides SET name=?, bio=?, phone=?, languages=?, specialties=?, image=?, experience_years=?, status=COALESCE(?, status) WHERE id=?`
         ).bind(
             String(data.name || ''),
             String(data.bio || ''),
@@ -168,7 +239,8 @@ app.put('/:id', requireAdmin, async (c) => {
             JSON.stringify(data.specialties || []),
             String(data.image || ''),
             Number(data.experience_years || 0),
-            String(data.status || 'active'),
+            // 상태를 보내지 않은 수정(가이드 정보만 고침)은 승인 대기를 그대로 둔다 — 승인은 PATCH /:id/status
+            GUIDE_STATUSES.has(String(data.status || '')) ? String(data.status) : null,
             id
         ).run();
         return c.json({ success: true });
