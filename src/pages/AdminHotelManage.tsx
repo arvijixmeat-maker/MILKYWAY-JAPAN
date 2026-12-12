@@ -205,7 +205,7 @@ export const AdminHotelManage: React.FC = () => {
                 </div>
 
                 <div className="card">
-                    <div className="tbl-wrap">
+                    <div className="tbl-wrap m-cards">
                         <table className="tbl">
                             <thead>
                                 <tr>

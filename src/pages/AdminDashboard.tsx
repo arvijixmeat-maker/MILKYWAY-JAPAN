@@ -131,7 +131,11 @@ export const AdminDashboard: React.FC = () => {
         const now = new Date();
         const today = localDay(now);
         const yesterday = localDay(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1));
-        const createdOn = (day: string) => reservations.filter((item) => item.createdAt && localDay(new Date(item.createdAt)) === day).length;
+        // created_at 은 D1 의 "YYYY-MM-DD HH:MM:SS"(UTC) — new Date() 로 바로 읽으면 Safari 에서 Invalid Date 라 serverMs 로 읽는다
+        const createdOn = (day: string) => reservations.filter((item) => {
+            const ms = serverMs(item.createdAt);
+            return Number.isFinite(ms) && localDay(new Date(ms)) === day;
+        }).length;
         const sold = reservations.filter((item) => item.status === 'confirmed' || item.status === 'completed' || item.status === 'paid');
         return {
             todayReservations: createdOn(today),
@@ -194,7 +198,7 @@ export const AdminDashboard: React.FC = () => {
         { icon: Wallet, title: '예약금 미입금', count: metrics.unpaid, sub: '입금이 확인되면 예약을 확정해 주세요', action: '입금 확인', href: '/admin/reservations' },
         { icon: ReceiptText, title: '새 견적 요청', count: metrics.newQuotes, sub: '아직 견적을 보내지 않은 요청', action: '견적 작성', href: '/admin/quotes' },
         { icon: Ticket, title: '예약 요청', count: metrics.requested, sub: '고객이 견적을 보고 예약을 요청했어요', action: '예약 확인', href: '/admin/reservations' },
-        { icon: Truck, title: '출발 D-7 배정 미완료', count: unassignedSoon.length, sub: ops.ready ? '7일 안에 출발하는데 가이드 · 차량 · 기사 중 빠진 예약' : '7일 안에 출발하는데 가이드가 정해지지 않은 예약', action: '배정하기', href: '/admin/accommodations?view=assign' },
+        { icon: Truck, title: '출발 D-7 배정 미완료', count: unassignedSoon.length, sub: ops.ready ? '7일 안에 출발하는데 가이드 · 차량 · 기사 중 빠진 예약' : '7일 안에 출발하는데 가이드가 정해지지 않은 예약', action: '배정하기', href: '/admin/accommodation-ops?view=assign' },
         { icon: MailQuestion, title: '견적 발송 후 3일 무응답', count: quietQuotes, sub: '보낸 지 3일이 지났는데 예약 요청이 없는 견적', action: '리마인드', href: '/admin/quotes' },
         { icon: Inbox, title: '미답변 문의', count: pending?.newInquiries ?? 0, sub: '아직 읽지 않은 문의', action: '답변하기', href: '/admin/inquiries' },
     ].filter((t) => t.count > 0);
@@ -307,7 +311,7 @@ export const AdminDashboard: React.FC = () => {
                 <Card title="최근 예약" action={<a className="link-action" href="/admin/reservations">통합 예약 관리로</a>}>
                     <div className="dash-table">
                         <DataTable
-                            framed={false} columns={columns} rows={recent} rowKey={(r) => r.id} loading={isLoading} caption="최근 예약"
+                            framed={false} mobileCards={false} columns={columns} rows={recent} rowKey={(r) => r.id} loading={isLoading} caption="최근 예약"
                             empty={<EmptyState icon={<Ticket strokeWidth={1.5} />}>최근 예약이 없습니다.</EmptyState>}
                         />
                     </div>
