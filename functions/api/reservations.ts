@@ -6,7 +6,8 @@ import { eq, desc, or } from 'drizzle-orm';
 import { initializeLucia } from '../lib/auth';
 import { getCookie } from 'hono/cookie';
 import { issueReservationInvoice, missingPayPalEnv, readInvoice } from '../lib/reservationInvoice';
-import { requireAdmin } from '../lib/adminAuth';
+import { isAdminRequest, requireAdmin } from '../lib/adminAuth';
+import { stripOpsFromContract } from '../lib/tourOps';
 import { getSessionUser } from '../lib/userAuth';
 
 // Define Env locally if global scope is not picked up
@@ -79,7 +80,8 @@ app.get('/', async (c) => {
         balanceStatus: r.balanceStatus || (r.status === 'completed' ? 'paid' : 'unpaid'),
         dailyAccommodations: tryParse(r.dailyAccommodations),
         assignedGuide: tryParse(r.assignedGuide),
-        contractData: tryParse(r.contractData),
+        // 고객에게는 차량 · 기사(현장 배정) 칸을 보내지 않는다
+        contractData: user.role === 'admin' ? tryParse(r.contractData) : stripOpsFromContract(tryParse(r.contractData)),
         areAssignmentsVisibleToUser: !!r.areAssignmentsVisibleToUser,
         history: tryParse(r.history) || [],
     }));
@@ -128,6 +130,7 @@ app.get('/:id', async (c) => {
         } catch { /* no column yet */ }
     }
 
+    const viewerIsAdmin = await isAdminRequest(c);
     const parsed = {
         paypalPayUrl,
         ...result,
@@ -144,7 +147,12 @@ app.get('/:id', async (c) => {
         balanceStatus: result.balanceStatus || (result.status === 'completed' ? 'paid' : 'unpaid'),
         dailyAccommodations: (() => { try { return result.dailyAccommodations ? JSON.parse(result.dailyAccommodations) : undefined; } catch { return undefined; } })(),
         assignedGuide: (() => { try { return result.assignedGuide ? JSON.parse(result.assignedGuide) : undefined; } catch { return undefined; } })(),
-        contractData: (() => { try { return result.contractData ? JSON.parse(result.contractData) : undefined; } catch { return undefined; } })(),
+        contractData: (() => {
+            try {
+                const cd = result.contractData ? JSON.parse(result.contractData) : undefined;
+                return viewerIsAdmin ? cd : stripOpsFromContract(cd); // 고객에게는 차량 · 기사 칸을 보내지 않음
+            } catch { return undefined; }
+        })(),
         areAssignmentsVisibleToUser: !!result.areAssignmentsVisibleToUser,
         history: (() => { try { return result.history ? JSON.parse(result.history) : []; } catch { return []; } })(),
     };

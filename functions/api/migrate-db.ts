@@ -1,6 +1,7 @@
 import { Hono } from 'hono';
 import { requireAdmin } from '../lib/adminAuth';
 import { QUOTE_TRACKING_TABLE_SQL } from '../lib/quoteTracking';
+import { TOUR_OPS_TABLE_SQL } from '../lib/tourOps';
 
 type Env = {
     DB: any;
@@ -407,6 +408,15 @@ app.get('/', requireAdmin, async (c) => {
     } catch (e: any) {
         migrationResults.push(`Skipped hotels table: ${e.message}`);
     }
+    // 호텔 현장 정보(2026-12-11, 개선 계획 G) — 전화 · 체크인/아웃 · 지도 링크. 가이드 링크(7번)의 숙소 안내에 씀.
+    for (const colDef of ["phone TEXT DEFAULT ''", "check_in TEXT DEFAULT ''", "check_out TEXT DEFAULT ''", "map_url TEXT DEFAULT ''"]) {
+        try {
+            await c.env.DB.prepare(`ALTER TABLE hotels ADD COLUMN ${colDef}`).run();
+            migrationResults.push(`hotels: added ${colDef.split(' ')[0]}`);
+        } catch (e: any) {
+            migrationResults.push(`Skipped hotels.${colDef.split(' ')[0]}: ${e.message}`);
+        }
+    }
 
     // Tourist spots — reusable master library for the timeline blocks.
     // Picked from timeline events in the product itinerary editor so
@@ -589,6 +599,14 @@ app.get('/', requireAdmin, async (c) => {
         migrationResults.push('Created quote_tracking table');
     } catch (e) {
         migrationResults.push(`Skipped quote_tracking table: ${e instanceof Error ? e.message : String(e)}`);
+    }
+
+    // 예약별 현장 배정 · 잔금 수금 기록 (functions/lib/tourOps.ts)
+    try {
+        await c.env.DB.prepare(TOUR_OPS_TABLE_SQL).run();
+        migrationResults.push('Created tour_ops table');
+    } catch (e) {
+        migrationResults.push(`Skipped tour_ops table: ${e instanceof Error ? e.message : String(e)}`);
     }
 
     // Inquiries (お問い合わせ) — /contact form intake, read at /admin/inquiries.

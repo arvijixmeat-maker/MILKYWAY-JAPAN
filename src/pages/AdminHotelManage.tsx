@@ -3,7 +3,7 @@ import { AdminLayout } from '../components/admin/AdminLayout';
 import { Icon } from '../components/admin/console/Icon';
 import { api } from '../lib/api';
 import { uploadImage } from '../utils/upload';
-import type { Hotel } from '../types/hotel';
+import { hotelMapUrl, type Hotel } from '../types/hotel';
 
 const EMPTY_HOTEL: Hotel = {
     id: '',
@@ -19,6 +19,10 @@ const EMPTY_HOTEL: Hotel = {
     longitude: null,
     description: '',
     website: '',
+    phone: '',
+    check_in: '',
+    check_out: '',
+    map_url: '',
     images: [],
     amenities: [],
     is_active: true,
@@ -91,10 +95,10 @@ export const AdminHotelManage: React.FC = () => {
         }
         setSaving(true);
         try {
-            if (isNew) {
-                await api.hotels.create(editing);
-            } else {
-                await api.hotels.update(editing.id, editing);
+            const res: any = isNew ? await api.hotels.create(editing) : await api.hotels.update(editing.id, editing);
+            // 전화 · 체크인 · 지도 링크 칸이 아직 없는 DB(/api/migrate-db 전) — 나머지는 저장됨
+            if (res && res.siteInfo === false && (editing.phone || editing.check_in || editing.check_out || editing.map_url)) {
+                alert('호텔은 저장했지만 전화 · 체크인 · 지도 링크는 저장하지 못했습니다. /api/migrate-db 를 한 번 열어 주세요.');
             }
             await load();
             setEditing(null);
@@ -378,6 +382,52 @@ export const AdminHotelManage: React.FC = () => {
                                     placeholder="10 Bayfront Ave, Singapore 018956"
                                 />
                             </Field>
+
+                            {/* 현장 정보 — 가이드 · 기사에게 보내는 숙소 안내에 씀 */}
+                            <Field label="지도 링크" hint="구글 지도에서 「공유 → 링크 복사」한 주소. 비우면 주소로 지도 검색 링크를 만듭니다.">
+                                <input
+                                    type="url"
+                                    className="inp"
+                                    value={editing.map_url || ''}
+                                    onChange={(e) => setEditing({ ...editing, map_url: e.target.value })}
+                                    placeholder="https://maps.app.goo.gl/..."
+                                />
+                                {hotelMapUrl(editing) && (
+                                    <a className="link-action" href={hotelMapUrl(editing)} target="_blank" rel="noreferrer" style={{ display: 'inline-block', marginTop: 6, fontSize: 13 }}>
+                                        지도 열어 보기
+                                    </a>
+                                )}
+                            </Field>
+
+                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 12 }}>
+                                <Field label="전화">
+                                    <input
+                                        type="tel"
+                                        className="inp"
+                                        value={editing.phone || ''}
+                                        onChange={(e) => setEditing({ ...editing, phone: e.target.value })}
+                                        placeholder="+976 ..."
+                                    />
+                                </Field>
+                                <Field label="체크인">
+                                    <input
+                                        type="text"
+                                        className="inp"
+                                        value={editing.check_in || ''}
+                                        onChange={(e) => setEditing({ ...editing, check_in: e.target.value })}
+                                        placeholder="14:00"
+                                    />
+                                </Field>
+                                <Field label="체크아웃">
+                                    <input
+                                        type="text"
+                                        className="inp"
+                                        value={editing.check_out || ''}
+                                        onChange={(e) => setEditing({ ...editing, check_out: e.target.value })}
+                                        placeholder="11:00"
+                                    />
+                                </Field>
+                            </div>
 
                             <Field label="상세 설명">
                                 <textarea

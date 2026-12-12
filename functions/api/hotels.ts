@@ -25,6 +25,32 @@ const decorate = (row: any) => ({
     is_active: row.is_active === 1 || row.is_active === true,
 });
 
+// 현장 정보(전화 · 체크인/아웃 · 지도 링크) — /api/migrate-db 가 칸을 더하기 전에도 호텔 저장이 깨지지 않게
+// 본 저장과 따로, 실패(칸 없음)는 건너뛴다.
+const saveSiteInfo = async (db: D1Database, id: string, data: any) => {
+    const txt = (v: unknown, max: number) => String(v ?? '').trim().slice(0, max);
+    // 보낸 칸만 바꾼다(예전 화면 · 다른 호출이 이 칸 없이 저장해도 지우지 않게)
+    const pick = (snake: string, camel: string) => (snake in data ? data[snake] : camel in data ? data[camel] : undefined);
+    const sets: string[] = [];
+    const vals: string[] = [];
+    const phone = pick('phone', 'phone');
+    if (phone !== undefined) { sets.push('phone = ?'); vals.push(txt(phone, 60)); }
+    const checkIn = pick('check_in', 'checkIn');
+    if (checkIn !== undefined) { sets.push('check_in = ?'); vals.push(txt(checkIn, 20)); }
+    const checkOut = pick('check_out', 'checkOut');
+    if (checkOut !== undefined) { sets.push('check_out = ?'); vals.push(txt(checkOut, 20)); }
+    const mapUrl = pick('map_url', 'mapUrl');
+    if (mapUrl !== undefined) { const u = txt(mapUrl, 600); sets.push('map_url = ?'); vals.push(/^https?:\/\//i.test(u) ? u : ''); }
+    if (sets.length === 0) return true;
+    try {
+        await db.prepare(`UPDATE hotels SET ${sets.join(', ')} WHERE id = ?`).bind(...vals, id).run();
+        return true;
+    } catch (e: any) {
+        if (/no such column/i.test(String(e?.message || e))) return false;
+        throw e;
+    }
+};
+
 // ─── GET /api/hotels ─────────────────────────────────────────────
 // Public list — admin picker + (future) public-facing pages can use this.
 // Supports basic search via ?q= and country/city filters.
@@ -97,7 +123,8 @@ app.post('/', requireAdmin, async (c) => {
             JSON.stringify(safeArr(data.amenities)),
             data.is_active === false || data.is_active === 0 ? 0 : 1
         ).run();
-        return c.json({ id });
+        const siteInfo = await saveSiteInfo(db, id, data);
+        return c.json({ id, siteInfo });
     } catch (e: any) {
         return c.json({ error: e.message }, 500);
     }
@@ -135,7 +162,8 @@ app.put('/:id', requireAdmin, async (c) => {
             data.is_active === false || data.is_active === 0 ? 0 : 1,
             id
         ).run();
-        return c.json({ success: true });
+        const siteInfo = await saveSiteInfo(db, id, data);
+        return c.json({ success: true, siteInfo });
     } catch (e: any) {
         return c.json({ error: e.message }, 500);
     }

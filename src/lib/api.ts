@@ -276,6 +276,15 @@ export const api = {
             }),
         },
     },
+    /** 예약별 현장 배정 · 잔금 수금 기록 (관리자) — functions/lib/tourOps.ts */
+    tourOps: {
+        list: async () => request(`${API_BASE}/tour-ops`),
+        save: async (reservationId: string, patch: Record<string, string>) => request(`${API_BASE}/tour-ops/${reservationId}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(patch),
+        }),
+    },
     tourGuides: {
         list: async () => request(`${API_BASE}/tour-guides`),
         create: async (data: any) => request(`${API_BASE}/tour-guides`, {
