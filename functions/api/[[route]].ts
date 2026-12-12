@@ -57,6 +57,7 @@ import promotions from './promotions';
 import inquiries from './inquiries';
 import tourOps from './tour-ops';
 import margins from './margins';
+import settleRates from './settle-rates';
 
 // Register routes
 app.route('/products', products);
@@ -102,5 +103,6 @@ app.route('/promotions', promotions);
 app.route('/inquiries', inquiries);
 app.route('/tour-ops', tourOps);
 app.route('/margins', margins);
+app.route('/settlements/rates', settleRates);
 
 export const onRequest = handle(app);

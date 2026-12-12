@@ -285,6 +285,15 @@ export const api = {
             body: JSON.stringify(sheet),
         }),
     },
+    /** 정산 단가표 (관리자 전용) — functions/lib/settleRates.ts */
+    settlements: {
+        rates: async () => request(`${API_BASE}/settlements/rates`),
+        saveRates: async (body: unknown) => request(`${API_BASE}/settlements/rates`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body),
+        }),
+    },
     /** 예약별 현장 배정 · 잔금 수금 기록 (관리자) — functions/lib/tourOps.ts */
     tourOps: {
         list: async () => request(`${API_BASE}/tour-ops`),
