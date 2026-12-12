@@ -10,6 +10,7 @@ import { isAdminRequest, requireAdmin } from '../lib/adminAuth';
 import { stripOpsFromContract } from '../lib/tourOps';
 import { getSessionUser } from '../lib/userAuth';
 import { reservationNumberFor } from '../lib/recordNumbers';
+import { filterHistoryForViewer } from '../../src/utils/reservationHistory';
 
 // Define Env locally if global scope is not picked up
 interface Env {
@@ -92,7 +93,8 @@ app.get('/', async (c) => {
         // 고객에게는 차량 · 기사(현장 배정) 칸을 보내지 않는다
         contractData: user.role === 'admin' ? tryParse(r.contractData) : stripOpsFromContract(tryParse(r.contractData)),
         areAssignmentsVisibleToUser: !!r.areAssignmentsVisibleToUser,
-        history: tryParse(r.history) || [],
+        // 관리자 메모(admin_memo)는 관리자에게만 — 고객 목록 응답에는 내려보내지 않는다
+        history: filterHistoryForViewer(tryParse(r.history) || [], user.role === 'admin'),
     }));
 
     return c.json(parsed);
@@ -163,7 +165,11 @@ app.get('/:id', async (c) => {
             } catch { return undefined; }
         })(),
         areAssignmentsVisibleToUser: !!result.areAssignmentsVisibleToUser,
-        history: (() => { try { return result.history ? JSON.parse(result.history) : []; } catch { return []; } })(),
+        // 관리자 메모(admin_memo)는 관리자에게만 — 고객 상세 응답에는 내려보내지 않는다
+        history: filterHistoryForViewer(
+            (() => { try { return result.history ? JSON.parse(result.history) : []; } catch { return []; } })(),
+            viewerIsAdmin,
+        ),
     };
 
     return c.json(parsed);
