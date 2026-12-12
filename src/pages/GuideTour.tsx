@@ -34,6 +34,8 @@ interface GuideData {
     calcKey?: string;
     /** 경비 정산서 — 표가 없으면 null(예전 계산기) */
     settlement?: GuideSettlement | null;
+    /** 정산서는 있지만 사무실이 아직 확정하지 않음 */
+    settlementPending?: boolean;
     tour: {
         reservationNumber: string; productName: string; leadName: string; travelers: number;
         startDate: string; endDate: string; arrival: Flight | null; departure: Flight | null;
@@ -687,6 +689,9 @@ const CalcView: React.FC<{ token: string; data: GuideData }> = ({ token, data })
         ) : (
             <>
                 <PageTitle title="精算" sub="宿泊費と経費をまとめて計算します" />
+                {data.settlementPending && (
+                    <Callout variant="info">事務所が経費精算書を準備しています。準備ができると、ここに予定の費用と受け取る現金が表示されます。</Callout>
+                )}
                 <Calculator token={token} storeKey={data.calcKey} days={data.days} />
             </>
         )}

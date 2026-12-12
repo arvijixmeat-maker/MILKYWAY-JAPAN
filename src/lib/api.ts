@@ -312,6 +312,13 @@ export const api = {
             method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ undo }),
         }),
         reopen: async (reservationId: string) => request(`${API_BASE}/settlements/${reservationId}/reopen`, { method: 'POST' }),
+        confirm: async (reservationId: string, undo = false) => request(`${API_BASE}/settlements/${reservationId}/confirm`, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ undo }),
+        }),
+        rates: async () => request(`${API_BASE}/settlements/rates`),
+        saveRates: async (body: unknown) => request(`${API_BASE}/settlements/rates`, {
+            method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+        }),
         photoUrl: (reservationId: string, photoId: string) => `${API_BASE}/settlements/${reservationId}/photos/${photoId}`,
     },
     /** 가이드 전용 링크 발급 · 끊기 (관리자) — functions/lib/guideLinks.ts */

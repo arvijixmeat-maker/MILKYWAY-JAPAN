@@ -76,6 +76,7 @@ const AdminAccommodationManage = lazy(() => import('./pages/AdminAccommodationMa
 const AdminHotelManage = lazy(() => import('./pages/AdminHotelManage').then(module => ({ default: module.AdminHotelManage })))
 const AdminPaymentBoard = lazy(() => import('./pages/AdminPaymentBoard'))
 const AdminSettlements = lazy(() => import('./pages/AdminSettlements'))
+const AdminSettleRates = lazy(() => import('./pages/AdminSettleRates'))
 const AdminAccommodationOps = lazy(() => import('./pages/AdminAccommodationOps').then(module => ({ default: module.AdminAccommodationOps })))
 const AdminTouristSpotManage = lazy(() => import('./pages/AdminTouristSpotManage').then(module => ({ default: module.AdminTouristSpotManage })))
 const AdminDesignSpotManage = lazy(() => import('./pages/AdminDesignSpotManage').then(module => ({ default: module.AdminDesignSpotManage })))
@@ -185,6 +186,7 @@ function App() {
             <Route path="/admin/accommodation-ops" element={<AdminGuard><AdminAccommodationOps /></AdminGuard>} />
             <Route path="/admin/payments" element={<AdminGuard><AdminPaymentBoard /></AdminGuard>} />
             <Route path="/admin/settlements" element={<AdminGuard><AdminSettlements /></AdminGuard>} />
+            <Route path="/admin/settle-rates" element={<AdminGuard><AdminSettleRates /></AdminGuard>} />
             <Route path="/admin/calendar" element={<AdminGuard><AdminCalendar /></AdminGuard>} />
             <Route path="/admin/banners" element={<AdminGuard><AdminBannerManage /></AdminGuard>} />
             <Route path="/admin/products" element={<AdminGuard><AdminProductManage /></AdminGuard>} />

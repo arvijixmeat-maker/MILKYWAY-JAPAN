@@ -7,7 +7,7 @@ import {
     SIGNATURE_MAX, SIGNATURE_RE, isMissingReceiptTable, isPng, latestReceipt, pngBytes,
 } from '../lib/balanceReceipts';
 import {
-    MAX_PHOTOS, MAX_ROWS, PHOTO_MAX_BYTES, PHOTO_TYPES, cleanRow, draftFromItinerary, forGuide, getSettlement, putSettlement,
+    MAX_PHOTOS, MAX_ROWS, PHOTO_MAX_BYTES, PHOTO_TYPES, cleanRow, forGuide, getSettlement, putSettlement, visibleToGuide,
     type Settlement, type SettleRow,
 } from '../lib/tourSettlements';
 
@@ -173,8 +173,9 @@ app.get('/:token', async (c) => {
 
     const receipt = await latestReceipt(db, str(r.id)).catch(() => undefined);
     const settled = await getSettlement(db, str(r.id)).catch(() => undefined);
-    const settlement = settled === undefined ? null
-        : forGuide(settled || draftFromItinerary(r, days, str(assignedGuide?.name)));
+    // 비용 담당자가 확정한 정산서만 가이드에게 보인다(그 전에는 「事務所で準備中」)
+    const settlement = settled && visibleToGuide(settled) ? forGuide(settled) : null;
+    const settlementPending = settled !== undefined && !settlement;
 
     const total = num(r.total_price);
     const deposit = num(r.deposit_amount);
@@ -228,6 +229,8 @@ app.get('/:token', async (c) => {
         },
         /** 경비 정산서 — 표가 없으면(/api/migrate-db 전) null → 화면은 예전 계산기 */
         settlement,
+        /** 표는 있지만 사무실이 아직 확정하지 않음 → 가이드 화면은 「準備中」 안내 + 예전 계산기 */
+        settlementPending,
     });
 });
 
@@ -332,13 +335,12 @@ app.post('/:token/receipt', async (c) => {
 const SETTLE_LOCKED = { error: '提出済みです。修正が必要なときは事務所に連絡してください。' };
 const SETTLE_UNAVAILABLE = { error: '現在保存できません。事務所に連絡してください。' };
 
-/** 링크 → 예약의 정산서(없으면 일정에서 만든 초안). 표가 없으면 undefined */
+/** 링크 → 예약의 정산서(사무실이 확정한 것만). 없거나 표가 없으면 undefined */
 const settlementFor = async (db: D1Database, r: Record<string, any>): Promise<Settlement | undefined> => {
     const s = await getSettlement(db, String(r.id));
     if (s === undefined) return undefined;
-    if (s) return s;
-    const { assignedGuide, days } = await buildItineraryDays(db, r);
-    return draftFromItinerary(r, days, str(assignedGuide?.name));
+    // 사무실이 확정하기 전에는 가이드가 적을 수 없다
+    return s && visibleToGuide(s) ? s : undefined;
 };
 
 const guideRespond = (c: any, s: Settlement) => c.json({ settlement: forGuide(s) });
@@ -382,7 +384,7 @@ app.post('/:token/settlement/submit', async (c) => {
     if (!found) return c.json(GONE, 404);
     const s = await getSettlement(db, String(found.reservation.id));
     if (s === undefined) return c.json(SETTLE_UNAVAILABLE, 503);
-    if (!s) return c.json({ error: '先に実際の金額を入力して保存してください。' }, 400);
+    if (!s || !visibleToGuide(s)) return c.json({ error: '先に実際の金額を入力して保存してください。' }, 400);
     if (s.status !== 'editing') return c.json(SETTLE_LOCKED, 409);
     if (!s.rows.some((row) => row.actual !== null)) return c.json({ error: '実際の金額を1つ以上入力してください。' }, 400);
     const saved = await putSettlement(db, { ...s, status: 'submitted', submittedAt: new Date().toISOString() });

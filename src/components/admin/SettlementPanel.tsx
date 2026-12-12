@@ -12,7 +12,7 @@ import { fmtAdminDateTime } from './ui/date';
  */
 
 export type SettleKind = 'expense' | 'stay' | 'guide' | 'extra';
-export interface SettleRow { id: string; kind: SettleKind; label: string; qty: number; unit: number; actual: number | null; note: string; byGuide?: boolean }
+export interface SettleRow { id: string; kind: SettleKind; label: string; qty: number; unit: number; actual: number | null; note: string; byGuide?: boolean; noRate?: boolean }
 export interface Settlement {
     reservationId: string;
     status: 'editing' | 'submitted' | 'approved';
@@ -28,6 +28,8 @@ export interface Settlement {
     updatedAt: string;
     submittedAt: string;
     approvedAt: string;
+    /** 비용 담당자 확정 — 이때부터 가이드 「精算」 탭에 보임 */
+    confirmedAt?: string;
 }
 interface GetResponse { ready?: boolean; settlement?: Settlement | null; draft?: Settlement }
 
@@ -61,6 +63,8 @@ const th: React.CSSProperties = { padding: '8px 10px', fontSize: 12, fontWeight:
 const td: React.CSSProperties = { padding: '8px 10px', fontSize: 13, borderBottom: '1px solid var(--mw-line)', verticalAlign: 'middle' };
 const numCell: React.CSSProperties = { ...td, textAlign: 'right', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' };
 const over: React.CSSProperties = { color: 'var(--mw-error)', fontWeight: 700 };
+const missing = (r: SettleRow) => !!r.noRate && !r.unit && !r.byGuide;
+const NoRate = () => <Badge tone="wait" small>단가 없음</Badge>;
 
 /** 합계 줄 네 칸 — 선지급 · 예정 · 실제 · 남은 돈(또는 초과 지출) */
 const Totals: React.FC<{ s: Pick<Settlement, 'advance' | 'rows'> }> = ({ s }) => {
@@ -87,7 +91,7 @@ const Totals: React.FC<{ s: Pick<Settlement, 'advance' | 'rows'> }> = ({ s }) =>
 
 /** 사무실이 예정을 적는 편집표 (작성 중일 때) */
 const PlanEditor: React.FC<{ value: Settlement; onChange: (s: Settlement) => void }> = ({ value, onChange }) => {
-    const setRow = (id: string, p: Partial<SettleRow>) => onChange({ ...value, rows: value.rows.map((r) => (r.id === id ? { ...r, ...p } : r)) });
+    const setRow = (id: string, p: Partial<SettleRow>) => onChange({ ...value, rows: value.rows.map((r) => (r.id === id ? { ...r, ...p, ...('unit' in p && p.unit ? { noRate: false } : {}) } : r)) });
     const move = (i: number, d: number) => {
         const rows = [...value.rows];
         const j = i + d;
@@ -127,7 +131,12 @@ const PlanEditor: React.FC<{ value: Settlement; onChange: (s: Settlement) => voi
                                         </select>
                                     )}
                                 </td>
-                                <td style={td}><input style={field} value={r.label} maxLength={80} disabled={r.byGuide} onChange={(e) => setRow(r.id, { label: e.target.value })} /></td>
+                                <td style={td}>
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                                        <input style={field} value={r.label} maxLength={80} disabled={r.byGuide} onChange={(e) => setRow(r.id, { label: e.target.value })} />
+                                        {missing(r) && <NoRate />}
+                                    </div>
+                                </td>
                                 <td style={{ ...td, width: 70 }}>
                                     <input style={{ ...field, textAlign: 'right' }} inputMode="numeric" value={r.qty || ''} disabled={r.byGuide}
                                         onChange={(e) => setRow(r.id, { qty: num(e.target.value) })} />
@@ -187,7 +196,7 @@ const CompareTable: React.FC<{ s: Settlement }> = ({ s }) => {
                             <tr key={r.id}>
                                 <td style={{ ...td, color: 'var(--mw-muted)' }}>{i + 1}</td>
                                 <td style={td}>{r.byGuide ? <Badge tone="sent" small>예정 밖</Badge> : KIND_LABEL[r.kind]}</td>
-                                <td style={td}>{r.label || '—'}</td>
+                                <td style={td}>{r.label || '—'} {missing(r) && <NoRate />}</td>
                                 <td style={{ ...numCell, color: 'var(--mw-muted)' }}>{r.unit ? `${r.qty} × ${tug(r.unit)}` : ''}</td>
                                 <td style={numCell}>{p ? tug(p) : '—'}</td>
                                 <td style={numCell}>{r.actual == null ? <span style={{ color: 'var(--mw-muted)' }}>미입력</span> : tug(r.actual)}</td>
@@ -209,6 +218,7 @@ const CompareTable: React.FC<{ s: Settlement }> = ({ s }) => {
 
 /** 예약 상세 · 가이드 정산 목록이 같이 쓰는 본문 */
 export const SettlementPanel: React.FC<{ reservationId: string; onChanged?: () => void }> = ({ reservationId, onChanged }) => {
+    const [refilled, setRefilled] = useState(false);
     const [loading, setLoading] = useState(true);
     const [ready, setReady] = useState(true);
     const [saved, setSaved] = useState<Settlement | null>(null);
@@ -254,12 +264,33 @@ export const SettlementPanel: React.FC<{ reservationId: string; onChanged?: () =
     if (edit) {
         return (
             <div style={{ display: 'grid', gap: 12 }}>
+                {edit.rows.some(missing) && (
+                    <Notice icon={<AlertTriangle size={16} />}>
+                        단가표에 없는 항목 {edit.rows.filter(missing).length}줄이 「단가 없음」으로 표시돼 있습니다. 여기서 단가를 적거나, 메뉴 「정산 단가표」에 넣은 뒤 「단가표로 다시 채우기」를 누르세요.
+                    </Notice>
+                )}
+                {draft && !edit.rows.some((r) => r.actual != null) && (
+                    <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+                        <Button size="sm" icon={<RefreshCw size={14} strokeWidth={1.5} />} onClick={async () => {
+                            // 최신 단가표로 다시 계산한 초안을 받아 사무실 줄 · 선지급을 바꾼다(가이드가 더한 줄은 그대로)
+                            setBusy(true); setError('');
+                            try {
+                                const res = (await api.settlements.get(reservationId)) as GetResponse;
+                                const d = res.draft || draft;
+                                setDraft(d);
+                                setEdit({ ...edit, advance: d.advance, rows: [...d.rows.map((r) => ({ ...r })), ...edit.rows.filter((r) => r.byGuide)] });
+                                setRefilled(true);
+                            } catch (e) { setError(errText(e)); } finally { setBusy(false); }
+                        }} disabled={busy}>단가표로 다시 채우기</Button>
+                        {refilled && <span style={{ fontSize: 12, color: 'var(--mw-muted)' }}>지금 단가표로 다시 채웠습니다. 저장해야 반영됩니다.</span>}
+                    </div>
+                )}
                 <PlanEditor value={edit} onChange={setEdit} />
                 <Totals s={edit} />
                 {error && <Notice error>{error}</Notice>}
                 <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', flexWrap: 'wrap' }}>
                     <Button onClick={() => setEdit(null)} disabled={busy}>취소</Button>
-                    <Button variant="primary" onClick={save} disabled={busy}>{busy ? '저장 중…' : '저장 · 가이드 화면에 반영'}</Button>
+                    <Button variant="primary" onClick={save} disabled={busy}>{busy ? '저장 중…' : saved?.confirmedAt ? '저장 · 가이드 화면에 반영' : '저장'}</Button>
                 </div>
             </div>
         );
@@ -269,8 +300,8 @@ export const SettlementPanel: React.FC<{ reservationId: string; onChanged?: () =
         return (
             <div style={{ display: 'grid', gap: 10 }}>
                 <div style={{ fontSize: 13, color: 'var(--mw-muted)', lineHeight: 1.6 }}>
-                    아직 정산서가 없습니다. 일정 · 숙소로 만든 초안({draft?.rows.length ?? 0}줄)에 단가와 가이드에게 줄 현금을 적어 저장하면, 가이드 링크 「精算」 탭에 그대로 보입니다.
-                    저장하지 않아도 가이드는 이 초안을 보고 실제 금액을 적을 수 있습니다.
+                    아직 정산서가 없습니다. 담당 가이드를 배정하면 「정산 단가표」와 일정 · 숙소 · 인원 · 일수로 초안({draft?.rows.length ?? 0}줄)이 저절로 만들어집니다.
+                    지금 만들려면 아래 버튼 — 확인 · 수정 후 「확정」해야 가이드 링크 「精算」 탭에 보입니다.
                 </div>
                 {error && <Notice error>{error}</Notice>}
                 <div><Button variant="primary" icon={<Calculator size={15} strokeWidth={1.5} />} disabled={!draft}
@@ -283,6 +314,9 @@ export const SettlementPanel: React.FC<{ reservationId: string; onChanged?: () =
         <div style={{ display: 'grid', gap: 12 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                 {meta && <Badge tone={meta.tone}>{meta.label}</Badge>}
+                {s.status === 'editing' && (s.confirmedAt
+                    ? <Badge tone="confirmed">확정 · 가이드에게 보임</Badge>
+                    : <Badge tone="wait">확정 전 · 가이드에게 안 보임</Badge>)}
                 <span style={{ fontSize: 12, color: 'var(--mw-muted)' }}>
                     {s.guideName && `가이드 ${s.guideName} · `}실제 입력 {filled}/{s.rows.length}줄
                     {s.submittedAt && ` · 제출 ${fmtAdminDateTime(s.submittedAt)}`}
@@ -291,6 +325,9 @@ export const SettlementPanel: React.FC<{ reservationId: string; onChanged?: () =
                 <span style={{ flex: 1 }} />
                 <Button size="sm" icon={<RefreshCw size={14} strokeWidth={1.5} />} onClick={load} disabled={busy}>새로고침</Button>
             </div>
+            {s.rows.some(missing) && (
+                <Notice icon={<AlertTriangle size={16} />}>단가 없음 {s.rows.filter(missing).length}줄 — 「예정 · 선지급 고치기」에서 단가를 적어 주세요.</Notice>
+            )}
             <Totals s={s} />
             <CompareTable s={s} />
             {(s.guideNote || s.returned || s.adminNote) && (
@@ -315,7 +352,14 @@ export const SettlementPanel: React.FC<{ reservationId: string; onChanged?: () =
             </div>
             {error && <Notice error>{error}</Notice>}
             <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', flexWrap: 'wrap' }}>
-                {s.status === 'editing' && <Button onClick={() => setEdit({ ...s, rows: s.rows.map((r) => ({ ...r })) })} disabled={busy}>예정 · 선지급 고치기</Button>}
+                {s.status === 'editing' && <Button onClick={() => { setRefilled(false); setEdit({ ...s, rows: s.rows.map((r) => ({ ...r })) }); }} disabled={busy}>예정 · 선지급 고치기</Button>}
+                {s.status === 'editing' && s.confirmedAt && filled === 0 && s.photos.length === 0 && (
+                    <Button disabled={busy} onClick={() => act(() => api.settlements.confirm(reservationId, true))}>확정 취소</Button>
+                )}
+                {s.status === 'editing' && !s.confirmedAt && (
+                    <Button variant="primary" icon={<CircleCheck size={15} strokeWidth={1.5} />} disabled={busy}
+                        onClick={() => act(() => api.settlements.confirm(reservationId))}>확정 · 가이드에게 보이기</Button>
+                )}
                 {s.status === 'submitted' && <Button icon={<RotateCcw size={14} strokeWidth={1.5} />} disabled={busy}
                     onClick={() => act(() => api.settlements.reopen(reservationId))}>가이드에게 다시 고치게 하기</Button>}
                 {s.status === 'submitted' && <Button variant="primary" icon={<CircleCheck size={15} strokeWidth={1.5} />} disabled={busy}
