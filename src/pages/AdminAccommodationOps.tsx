@@ -144,13 +144,18 @@ const regionOf = (r: Reservation) => (r.contractData?.region || r.contractData?.
 const genderKo = (g?: string) => g === '男性' || g === 'male' ? '남성' : g === '女性' || g === 'female' ? '여성' : (g || '-');
 const flightLine = (f?: Flight) => [f?.date, f?.time, f?.flight].filter(Boolean).join(' · ') || '-';
 
-// 저장된 dailyAccommodations이 있으면 그대로(추가/삭제 보존), 없으면 박일수만큼 빈 행 생성
+// 저장된 dailyAccommodations은 그대로(추가/삭제 보존) 쓰되, 박수보다 적으면 빠진 일차를 빈 행으로 채운다.
+// (5박인데 3일치만 입력돼 있으면 3/3 완료가 아니라 3/5로 보이게)
 const daysOf = (r: Reservation): DailyAcc[] => {
     const existing = Array.isArray(r.dailyAccommodations) ? r.dailyAccommodations : [];
-    if (existing.length > 0) return existing;
     const nights = nightsOf(r);
-    if (nights <= 0) return [];
-    return Array.from({ length: nights }, (_, i) => ({ day: i + 1, date: isoOffset(r.startDate, i), accommodation: {} }));
+    if (existing.length >= nights) return existing;
+    const have = new Set(existing.map(d => Number(d.day)));
+    const missing: DailyAcc[] = [];
+    for (let day = 1; day <= nights; day++) {
+        if (!have.has(day)) missing.push({ day, date: isoOffset(r.startDate, day - 1), accommodation: {} });
+    }
+    return [...existing, ...missing].sort((a, b) => (Number(a.day) || 0) - (Number(b.day) || 0));
 };
 const summaryOf = (r: Reservation) => {
     const rows = daysOf(r);
