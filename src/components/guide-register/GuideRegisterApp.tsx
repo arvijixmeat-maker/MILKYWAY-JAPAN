@@ -3,6 +3,7 @@ import imageCompression from 'browser-image-compression';
 import {
     ActionSheet, BoxButton, Callout, ChipRadioGroup, ChipToggleButton, MultilineTextField, TextField,
 } from '../../design-system';
+import { MW_FONT_EN } from '../desktop-primitives/mwTokens';
 import { SIcon } from '../common-shell/ShellIcons';
 import './guideRegister.css';
 
@@ -149,7 +150,7 @@ export function GuideRegisterApp() {
         return (
             <div className="gr-stage">
                 <div className="gr-root">
-                    <header className="gr-header"><span className="gr-header__brand">Milkyway Japan</span><h1>ガイド登録</h1></header>
+                    <header className="gr-header"><span className="gr-header__brand" style={{ fontFamily: MW_FONT_EN }}>Milkyway Japan</span><h1>ガイド登録</h1></header>
                     <div className="gr-done" role="status">
                         <span className="gr-done__mark"><SIcon d={CHECK} size={34} width={2.4} /></span>
                         <h2>登録を受け付けました</h2>
@@ -178,7 +179,7 @@ export function GuideRegisterApp() {
         <div className="gr-stage">
             <div className="gr-root">
                 <header className="gr-header">
-                    <span className="gr-header__brand">Milkyway Japan</span>
+                    <span className="gr-header__brand" style={{ fontFamily: MW_FONT_EN }}>Milkyway Japan</span>
                     <h1>ガイド登録</h1>
                 </header>
 

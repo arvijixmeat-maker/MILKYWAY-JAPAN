@@ -1,57 +1,29 @@
 /*
- * 가이드 모바일 등록(/guide-register) — 당근 앱 스타일(2026-12-12 오너 요청).
- * 사이트 primary 는 민트지만 이 화면만 당근 오렌지 #FF6F0F 를 포인트로 쓴다(오너 지정).
- * 디자인 시스템 컴포넌트는 그대로 쓰고, 이 화면 안에서만 Seed 「carrot」 단계 값을 오렌지로 되돌린다.
- * (:root 의 semantic 변수는 :root 에서 이미 민트로 풀렸으므로 여기서 다시 선언한다.)
+ * 가이드 모바일 등록(/guide-register) — 2026-12-12 오너 요청.
+ * 색 · 글꼴 · 모양은 사이트 디자인 시스템(Seed · 민트) 그대로 — 이 화면만의 색 덮어쓰기 없음.
+ * 이 파일은 모바일 앱 배치(430px 프레임 · 고정 헤더 · 하단 고정 버튼)만 맡는다.
  */
 .gr-stage {
   min-height: 100dvh;
   display: flex;
   justify-content: center;
-  background: #f2f3f6;
+  background: var(--seed-semantic-color-paper-background);
 }
 
 .gr-root {
-  --seed-scale-color-carrot-50: #fff3eb;
-  --seed-scale-color-carrot-100: #ffe3d0;
-  --seed-scale-color-carrot-200: #ffc8a3;
-  --seed-scale-color-carrot-300: #ffa066;
-  --seed-scale-color-carrot-400: #ff6f0f;
-  --seed-scale-color-carrot-500: #f06200;
-  --seed-scale-color-carrot-600: #c24e00;
-  --seed-scale-color-carrot-700: #a84400;
-  --seed-scale-color-carrot-800: #8a3800;
-  --seed-scale-color-carrot-900: #6e2d00;
-  --seed-scale-color-carrot-950: #3d1900;
-  --seed-scale-color-carrot-alpha-50: #ff6f0f0d;
-  --seed-scale-color-carrot-alpha-100: #ff6f0f24;
-  --seed-scale-color-carrot-alpha-200: #ff6f0f33;
-  --seed-semantic-color-primary: #ff6f0f;
-  --seed-semantic-color-primary-hover: #f06200;
-  --seed-semantic-color-primary-pressed: #f06200;
-  --seed-semantic-color-primary-low: #ff6f0f24;
-  --seed-semantic-color-paper-accent: #fff3eb;
-  /* 오렌지 위 글씨는 흰색(당근 앱과 같음) */
-  --seed-semantic-color-on-primary: #ffffff;
-
   position: relative;
   width: 100%;
   max-width: 430px;
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  background: #ffffff;
+  background: var(--seed-semantic-color-paper-default);
   color: var(--seed-scale-color-gray-900);
   font-family: var(--seed-font-family);
 }
 @media (min-width: 431px) {
   .gr-root { border-left: 1px solid var(--seed-scale-color-gray-200); border-right: 1px solid var(--seed-scale-color-gray-200); }
 }
-
-/* 입력창: 연한 회색 바탕, 테두리 없음 → 포커스 때만 진한 테두리 */
-.gr-root .sd-field__control { background: var(--seed-scale-color-gray-100); --sd-bd: transparent; border-radius: 12px; }
-.gr-root .sd-field__control:focus-within { --sd-bd: var(--seed-scale-color-gray-900); }
-.gr-root .sd-field[data-invalid] .sd-field__control { background: var(--seed-semantic-color-danger-low); --sd-bd: var(--seed-semantic-color-danger); }
 
 .gr-header {
   position: sticky;
@@ -61,7 +33,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #ffffff;
+  background: var(--seed-semantic-color-paper-default);
   border-bottom: 1px solid var(--seed-scale-color-gray-100);
 }
 .gr-header h1 { margin: 0; font-size: 17px; font-weight: 700; }
@@ -121,7 +93,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #ffffff;
+  background: var(--seed-semantic-color-paper-default);
   color: var(--seed-scale-color-gray-900);
   border: 1px solid var(--seed-scale-color-gray-200);
 }
@@ -141,10 +113,9 @@
   box-sizing: border-box;
   transform: translateX(-50%);
   padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
-  background: #ffffff;
+  background: var(--seed-semantic-color-paper-default);
   border-top: 1px solid var(--seed-scale-color-gray-100);
 }
-.gr-cta .sd-box-btn { border-radius: 12px; }
 
 /* 등록 완료 */
 .gr-done {
@@ -164,8 +135,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--seed-scale-color-carrot-50);
-  color: var(--seed-scale-color-carrot-400);
+  background: var(--seed-semantic-color-paper-accent);
+  color: var(--seed-scale-color-carrot-700);
 }
 .gr-done h2 { margin: 0; font-size: 22px; font-weight: 700; }
 .gr-done p { margin: 0; font-size: 15px; line-height: 1.8; color: var(--seed-scale-color-gray-700); }
@@ -174,7 +145,7 @@
   box-sizing: border-box;
   margin-top: 8px;
   padding: 16px;
-  border-radius: 12px;
+  border-radius: 8px;
   background: var(--seed-scale-color-gray-100);
   font-size: 14px;
   line-height: 1.7;
