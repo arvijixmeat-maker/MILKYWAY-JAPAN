@@ -86,7 +86,6 @@ const diffDays = (a: Date, b: Date) => Math.round((a.getTime() - b.getTime()) / 
 const yen = (n: number) => `¥${Math.round(n || 0).toLocaleString('ja-JP')}`;
 const tugrik = (n: number) => `${Math.round(n || 0).toLocaleString('ja-JP')}₮`;
 const telHref = (p: string) => `tel:${p.replace(/[^\d+]/g, '')}`;
-const flightLine = (f: Flight | null) => (f ? [f.date, f.time, f.flight].filter(Boolean).join(' ') : '');
 
 const MEALS: [string, string][] = [['breakfast', '朝'], ['lunch', '昼'], ['dinner', '夕']];
 const mealText = (v: unknown) => (v == null || v === '' || v === false ? '' : v === true ? 'あり' : String(v));
@@ -261,19 +260,95 @@ const TodayView: React.FC<{ data: GuideData; onOpenDay: (day: number) => void }>
 };
 
 /* ── 日程 ── */
+/** 고객 항공편 카드 — 日程 탭 맨 위 */
+const FlightCard: React.FC<{ label: string; f: Flight }> = ({ label, f }) => {
+    const dt = ymd(f.date);
+    return (
+        <div style={{ ...card, padding: '12px 14px' }}>
+            <div style={{ fontSize: 12, fontWeight: 700, color: C.gray600 }}>{label}</div>
+            <div style={{ fontFamily: NUM, fontSize: 26, fontWeight: 700, lineHeight: 1.25, fontVariantNumeric: 'tabular-nums' }}>{f.time || '—'}</div>
+            <div style={{ fontSize: 13, color: C.gray700 }}>
+                {dt ? <span style={{ fontFamily: NUM }}>{md(dt)}</span> : f.date}{dt ? `(${wd(dt)})` : ''}
+                {f.flight && <span style={{ fontFamily: NUM, fontWeight: 700, marginLeft: 6 }}>{f.flight}</span>}
+            </div>
+        </div>
+    );
+};
+
+/** 처음 여는 가이드에게 보여 주는 환영 화면 — 버튼을 누르면 日程 탭으로 */
+const WelcomeView: React.FC<{ data: GuideData; onStart: () => void }> = ({ data, onStart }) => {
+    const t = data.tour;
+    const start = ymd(t.startDate); const end = ymd(t.endDate);
+    const items: [string, string, string][] = [
+        [LIST_PATH, '日程とお客様の航空便', '到着・出発便と、毎日の予定'],
+        [SI.bed, '宿泊先', 'ホテル・キャンプの連絡先と地図'],
+        [SI.info, 'ご要望と事務所のメモ', 'お客様のご要望、現地での注意点'],
+        [YEN_PATH, '残金と精算', '残金の受け取りと領収書のサイン'],
+    ];
+    return (
+        <div style={{ maxWidth: 480, margin: '0 auto', minHeight: '100vh', display: 'flex', flexDirection: 'column', padding: '40px 20px calc(24px + env(safe-area-inset-bottom))' }}>
+            <div style={eyebrow}>MILKYWAY JAPAN ・ GUIDE</div>
+            <h1 style={{ fontSize: 28, fontWeight: 700, lineHeight: 1.35, margin: '20px 0 12px' }}>
+                こんにちは、<br />{t.guideName ? <>{t.guideName} <span style={{ fontSize: 20 }}>さん</span></> : 'ガイドの皆さん'}
+            </h1>
+            <p style={{ ...muted, fontSize: 15, margin: 0 }}>
+                ご担当いただくツアーのページです。<br />これから、このツアーの日程・宿泊先・メモをここで確認できます。
+            </p>
+
+            <section style={{ ...card, padding: 16, marginTop: 28 }}>
+                <div style={{ fontSize: 12, color: C.gray600 }}>担当ツアー</div>
+                <div style={{ fontSize: 17, fontWeight: 700, lineHeight: 1.4, marginTop: 4 }}>{t.productName}</div>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 12px', marginTop: 8, fontSize: 13, color: C.gray600 }}>
+                    {start && <span style={{ fontFamily: NUM, fontWeight: 700, color: C.gray900 }}>{md(start)}({wd(start)}) – {md(end)}({wd(end)})</span>}
+                    <span>{t.travelers}名</span>
+                    <span>代表 {t.leadName} 様</span>
+                </div>
+            </section>
+
+            <section style={{ marginTop: 20 }}>
+                <h2 style={sectionTitle}>このページでできること</h2>
+                <div style={{ ...card, padding: '4px 16px' }}>
+                    {items.map(([icon, title, sub], i) => (
+                        <div key={title} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 0', borderTop: i ? `1px solid ${C.gray100}` : 'none' }}>
+                            <span style={{ width: 36, height: 36, flex: 'none', borderRadius: 999, background: C.gray100, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', color: C.gray700 }}>
+                                <SIcon d={icon} size={18} width={1.8} />
+                            </span>
+                            <span style={{ minWidth: 0 }}>
+                                <span style={{ display: 'block', fontSize: 14, fontWeight: 700 }}>{title}</span>
+                                <span style={{ display: 'block', fontSize: 12, color: C.gray600 }}>{sub}</span>
+                            </span>
+                        </div>
+                    ))}
+                </div>
+            </section>
+
+            <div style={{ flex: 1, minHeight: 24 }} />
+            <BoxButton size="large" fullWidth onClick={onStart}>ツアー日程を見る</BoxButton>
+        </div>
+    );
+};
+
 const DaysView: React.FC<{ data: GuideData; open: number | null; setOpen: (d: number | null) => void }> = ({ data, open, setOpen }) => {
     const t = data.tour;
     const phase = tourPhase(data);
     const today = todayUB();
     return (
         <div style={{ display: 'grid', gap: 12 }}>
+            {(t.arrival || t.departure) && (
+                <section>
+                    <h2 style={sectionTitle}>お客様の航空便</h2>
+                    <div style={{ display: 'grid', gridTemplateColumns: t.arrival && t.departure ? '1fr 1fr' : '1fr', gap: 8 }}>
+                        {t.arrival && <FlightCard label="到着" f={t.arrival} />}
+                        {t.departure && <FlightCard label="出発" f={t.departure} />}
+                    </div>
+                </section>
+            )}
             <section style={{ ...card, padding: '6px 16px' }}>
-                {flightLine(t.arrival) && <Row k="到着便">{flightLine(t.arrival)}</Row>}
                 {(t.pickupAt || t.pickupFlight) && <Row k="お迎え">{[t.pickupAt.replace('T', ' '), t.pickupFlight].filter(Boolean).join(' ・ ')}</Row>}
-                {flightLine(t.departure) && <Row k="出発便">{flightLine(t.departure)}</Row>}
                 {(t.vehicle || t.driver) && <Row k="車両">{[t.vehicle?.type, t.vehicle?.plate].filter(Boolean).join(' ')}{t.driver?.name ? ` ・ ${t.driver.name}` : ''}</Row>}
                 <Row k="人数">{t.travelers}名 ・ 代表 {t.leadName} 様</Row>
             </section>
+            <h2 style={{ ...sectionTitle, margin: '8px 0 0' }}>日程表</h2>
             <section style={{ ...card, overflow: 'hidden' }}>
                 {data.days.map((d, i) => {
                     const dt = dayDateOf(t.startDate, d);
@@ -546,21 +621,46 @@ export const GuideTour: React.FC = () => {
     const { token = '' } = useParams();
     const [data, setData] = useState<GuideData | null>(null);
     const [error, setError] = useState('');
-    const [tab, setTab] = useState<Tab>('today');
+    const [tab, setTab] = useState<Tab>('days');
     const [openDay, setOpenDay] = useState<number | null>(null);
     const [contact, setContact] = useState(false);
+    const [welcome, setWelcome] = useState(false);
     useMontserrat();
+
+    /**
+     * 첫 화면: 이 기기에서 이 링크를 처음 열면 환영 화면 → 「ツアー日程を見る」 → 日程 탭.
+     * 두 번째부터는 환영 없이 — 여행 중이면 今日, 출발 전 · 끝난 뒤는 日程.
+     * 견본(/guide/sample)과 관리자 미리보기는 매번 환영 화면부터(기록 안 함).
+     */
+    const welcomeKey = (d: GuideData) => `mw-guide-welcome:${d.calcKey || token.slice(0, 16)}`;
+    const openFirst = (d: GuideData) => {
+        let seen = false;
+        if (!d.sample && !d.preview) {
+            try { seen = localStorage.getItem(welcomeKey(d)) === '1'; } catch { /* 저장 불가 = 처음처럼 */ }
+        }
+        setWelcome(!seen);
+        setTab(seen && tourPhase(d).kind === 'during' ? 'today' : 'days');
+        setData(d);
+    };
+    const startTour = () => {
+        if (data && !data.sample && !data.preview) {
+            try { localStorage.setItem(welcomeKey(data), '1'); } catch { /* 무시 */ }
+        }
+        setWelcome(false);
+        setTab('days');
+        window.scrollTo(0, 0);
+    };
 
     useEffect(() => {
         document.title = 'ガイド用ツアー情報';
-        if (token === GUIDE_SAMPLE_TOKEN) { setData(guideSample() as GuideData); return; }
+        if (token === GUIDE_SAMPLE_TOKEN) { openFirst(guideSample() as GuideData); return; }
         (async () => {
             try {
                 const preview = new URLSearchParams(window.location.search).get('preview') === '1';
                 const res = await fetch(`/api/guide-view/${encodeURIComponent(token)}${preview ? '?preview=1' : ''}`, { cache: 'no-store' });
                 const json = await res.json().catch(() => ({}));
                 if (!res.ok) throw new Error(json.error || 'このリンクは無効か、期限が切れています。');
-                setData(json);
+                openFirst(json as GuideData);
             } catch (e: any) {
                 setError(e.message || '読み込めませんでした。');
             }
@@ -604,6 +704,20 @@ export const GuideTour: React.FC = () => {
         { value: 'stays', label: '宿泊', icon: SI.bed },
         { value: 'cash', label: 'お金', icon: YEN_PATH },
     ];
+
+    if (welcome) {
+        return (
+            <div style={shell}>
+                <style>{PAGE_CSS}</style>
+                {(data.sample || data.preview) && (
+                    <div style={{ background: C.gray900, color: C.gray00, padding: '6px 16px', fontSize: 12, textAlign: 'center' }}>
+                        {data.sample ? '見本ページです。実際の予約ではありません。' : '관리자 미리보기 — 열람 기록에 남지 않습니다.'}
+                    </div>
+                )}
+                <WelcomeView data={data} onStart={startTour} />
+            </div>
+        );
+    }
 
     return (
         <div style={shell}>
