@@ -9,6 +9,7 @@ import { SimpleSlider } from '../components/ui/SimpleSlider';
 import { fmtAdminDate } from '../components/admin/ui/date';
 import { MagazineSeoPanel } from '../components/admin/MagazineSeoPanel';
 import { parseSeoMeta, serializeSeoMeta, type MagazineSeoMeta } from '../lib/magazineSeo';
+import { isFutureIso, isoToKstInput, kstInputToIso, kstLabel, nextFreeSlot } from '../lib/magazineSchedule';
 
 interface Magazine {
     id: string;
@@ -29,6 +30,8 @@ interface Magazine {
     slug?: string;
     /** 검색 제목 · 설명 · FAQ · 사진 설명 */
     seoMeta?: MagazineSeoMeta;
+    /** 예약 발행 시각(ISO) — 비면 발행 상태대로 바로 */
+    publishAt?: string;
 }
 
 interface MagazineCategory {
@@ -275,6 +278,7 @@ export const AdminMagazineManage: React.FC = () => {
         order: 0,
         slug: '',
         seoMeta: {},
+        publishAt: '',
     });
 
     // Editor Handlers
@@ -451,6 +455,7 @@ export const AdminMagazineManage: React.FC = () => {
                     updatedAt: m.updated_at,
                     slug: m.slug || '',
                     seoMeta: parseSeoMeta(m.seo_meta),
+                    publishAt: m.publish_at || '',
                 })));
             }
         } catch (error) {
@@ -554,6 +559,7 @@ export const AdminMagazineManage: React.FC = () => {
             order: 0,
             slug: '',
             seoMeta: {},
+            publishAt: '',
         });
         setEditorContent('');
         setEditingMagazine(null);
@@ -610,6 +616,7 @@ export const AdminMagazineManage: React.FC = () => {
                 updated_at: new Date().toISOString(),
                 slug: (formData.slug || '').trim(),
                 seo_meta: serializeSeoMeta(formData.seoMeta || {}),
+                publish_at: formData.publishAt || null,
             };
 
             const res = editingMagazine
@@ -621,7 +628,9 @@ export const AdminMagazineManage: React.FC = () => {
                 });
 
             // 글은 저장됐지만 검색 설정 칸이 아직 없는 DB(마이그레이션 전)면 서버가 알려 준다.
-            alert(res && res.seoSaved === false && res.warning ? `저장되었습니다. 다만 ${res.warning}` : '저장되었습니다!');
+            const scheduledFor = formData.isActive !== false && isFutureIso(formData.publishAt) ? kstLabel(formData.publishAt) : '';
+            const done = scheduledFor ? `저장되었습니다. ${scheduledFor}(한국 시간)에 공개됩니다.` : '저장되었습니다!';
+            alert(res && res.warning ? `${done} 다만 ${res.warning}` : done);
             fetchMagazines();
             resetForm();
         } catch (error: any) {
@@ -845,9 +854,14 @@ export const AdminMagazineManage: React.FC = () => {
                                                 {magazine.image && (
                                                     <img src={magazine.image} alt={magazine.title} loading="lazy" />
                                                 )}
-                                                <span className={`badge ${magazine.isActive ? 'b-green' : 'b-amber'}`}>
-                                                    {magazine.isActive ? '게시중' : '임시저장'}
-                                                </span>
+                                                {(() => {
+                                                    const scheduled = magazine.isActive && isFutureIso(magazine.publishAt);
+                                                    return (
+                                                        <span className={`badge ${scheduled ? 'b-blue' : magazine.isActive ? 'b-green' : 'b-amber'}`}>
+                                                            {scheduled ? `예약 ${kstLabel(magazine.publishAt)}` : magazine.isActive ? '게시중' : '임시저장'}
+                                                        </span>
+                                                    );
+                                                })()}
                                             </div>
                                             <div className="mag-body">
                                                 <h4>{magazine.title}</h4>
@@ -1041,6 +1055,42 @@ export const AdminMagazineManage: React.FC = () => {
                                             <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-secondary)' }}>발행 상태</span>
                                             <input type="checkbox" checked={formData.isActive} onChange={(e) => setFormData(prev => ({ ...prev, isActive: e.target.checked }))} style={{ width: 16, height: 16 }} />
                                         </label>
+                                        <div className="stack" style={{ gap: 6 }}>
+                                            <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-secondary)' }}>예약 발행 (한국 시간)</span>
+                                            <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
+                                                <input
+                                                    type="datetime-local"
+                                                    className="inp"
+                                                    aria-label="예약 발행 시각 (한국 시간)"
+                                                    value={isoToKstInput(formData.publishAt)}
+                                                    onChange={(e) => setFormData(prev => ({ ...prev, publishAt: kstInputToIso(e.target.value) }))}
+                                                    style={{ height: 36, flex: '1 1 180px', minWidth: 0 }}
+                                                />
+                                                <button
+                                                    type="button"
+                                                    className="btn btn-ghost"
+                                                    style={{ minHeight: 36, padding: '4px 10px' }}
+                                                    title="오전 9시 · 낮 12시 · 오후 3시 중 다른 글이 예약하지 않은 다음 시각"
+                                                    onClick={() => setFormData(prev => ({
+                                                        ...prev,
+                                                        isActive: true,
+                                                        publishAt: nextFreeSlot(magazines.filter(m => m.id !== editingMagazine?.id && m.isActive).map(m => m.publishAt)),
+                                                    }))}
+                                                >
+                                                    다음 빈 시간
+                                                </button>
+                                                {formData.publishAt && (
+                                                    <button type="button" className="btn btn-ghost" style={{ minHeight: 36, padding: '4px 10px' }} onClick={() => setFormData(prev => ({ ...prev, publishAt: '' }))}>
+                                                        예약 해제
+                                                    </button>
+                                                )}
+                                            </div>
+                                            <span style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
+                                                {isFutureIso(formData.publishAt)
+                                                    ? (formData.isActive ? `${kstLabel(formData.publishAt)}까지 고객 화면 · 검색에 나오지 않고, 그 시각부터 자동 공개됩니다.` : '발행 상태가 꺼져 있어 시각이 와도 공개되지 않습니다.')
+                                                    : '비워 두면 발행 상태대로 바로 공개됩니다.'}
+                                            </span>
+                                        </div>
                                         <label className="toggle-row" style={{ justifyContent: 'space-between', cursor: 'pointer' }}>
                                             <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-secondary)' }}>인기 게시물</span>
                                             <input type="checkbox" checked={formData.isFeatured} onChange={(e) => setFormData(prev => ({ ...prev, isFeatured: e.target.checked }))} style={{ width: 16, height: 16 }} />
@@ -1050,7 +1100,7 @@ export const AdminMagazineManage: React.FC = () => {
 
                                 <div className="row" style={{ gap: 10 }}>
                                     <button className="btn btn-ghost" style={{ flex: 1 }} onClick={resetForm}>작성 취소</button>
-                                    <button className="btn btn-ink" style={{ flex: 1 }} onClick={handleSubmit}>{editingMagazine ? '수정 완료' : '발행하기'}</button>
+                                    <button className="btn btn-ink" style={{ flex: 1 }} onClick={handleSubmit}>{formData.isActive !== false && isFutureIso(formData.publishAt) ? '예약 발행' : editingMagazine ? '수정 완료' : '발행하기'}</button>
                                 </div>
                             </div>
 

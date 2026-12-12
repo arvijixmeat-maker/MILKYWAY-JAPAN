@@ -4,6 +4,7 @@ import { SITE_ARTICLE_IDS, seedSiteArticlesOnce } from './lib/articleSeed';
 import { seedMagazineSeoOnce } from './lib/magazineSeoSeed';
 import { isAppRoute, oldSiteRedirect } from './lib/siteRoutes';
 import { findMagazine } from './lib/magazineLookup';
+import { isLiveMagazine, publicMagazineRow } from '../src/lib/magazineSchedule';
 import { faqPageLd, magazinePath, parseSeoMeta, seoDescriptionOf, seoTitleOf } from '../src/lib/magazineSeo';
 import { categoryBody, guideBody, matchesCategory, notFoundBody, parseCustomSceneTexts, parseRouteTexts, productBody, routeIdsOfRaw, type CustomSceneText, type ProductRow, type RouteText } from './lib/preRender';
 
@@ -109,6 +110,16 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
     // duplicates) — send it to the main host. Preview hosts (*.pages.dev) are left alone.
     if (url.hostname === `www.${new URL(SEO_CONSTANTS.SITE_URL).hostname}`) {
         return Response.redirect(`${SEO_CONSTANTS.SITE_URL}${path}${url.search}`, 301);
+    }
+
+    // 가이드 전용 링크(/guide/:token) — 검색 · 캐시 · 리퍼러로 토큰이 새지 않게 첫 HTML 에 헤더만 붙여 그대로 돌려준다.
+    if (/^\/guide\/[^/]+\/?$/.test(path)) {
+        const res = await context.next();
+        const headers = new Headers(res.headers);
+        headers.set('X-Robots-Tag', 'noindex, nofollow');
+        headers.set('Referrer-Policy', 'no-referrer');
+        headers.set('Cache-Control', 'no-store');
+        return new Response(res.body, { status: res.status, headers });
     }
 
     // Legacy Redirects
@@ -346,11 +357,8 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
                     try { await seedMagazineSeoOnce(context.env.DB); } catch (e) { console.error('[magazines seo seed] failed', e); }
                     // ID 또는 영문 주소(slug)로 찾음 — slug 칸이 없으면(마이그레이션 전) ID 로만
                     const guide = await findMagazine(context.env.DB, guideId);
-                    // 임시저장 글은 없는 글처럼 404 + noindex
-                    const guidePublished = !!guide && (() => {
-                        const v = guide.is_published ?? guide.is_active ?? 1;
-                        return v === true || Number(v) === 1;
-                    })();
+                    // 임시저장 · 예약 발행 전 글은 없는 글처럼 404 + noindex (src/lib/magazineSchedule.ts)
+                    const guidePublished = !!guide && isLiveMagazine(guide);
                     if (!guidePublished) notFound = true;
                     if (guide && guidePublished) {
                         // 영문 주소가 있는 글을 예전 ID 주소로 열면 새 주소로 301 (예전 링크 · 검색 결과도 그대로 이어짐)
@@ -362,7 +370,7 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
                         const seo = parseSeoMeta(guide.seo_meta);
                         pageTitle = `${seoTitleOf(guide, seo)} | Milkyway Japan`;
                         pageDescription = seoDescriptionOf(guide, seo) || SEO_CONSTANTS.DESCRIPTION;
-                        articleMeta = { published: dbTimeIso(guide.created_at), modified: dbTimeIso(guide.updated_at || guide.created_at) };
+                        articleMeta = { published: dbTimeIso(publicMagazineRow(guide).created_at), modified: dbTimeIso(guide.updated_at || guide.created_at) };
 
                         const imageStr = (guide.thumbnail || guide.image) as string;
                         const absoluteGuideImage = imageStr ? getAbsoluteImageUrl(imageStr) : pageImage;

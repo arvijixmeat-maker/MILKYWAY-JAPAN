@@ -19,6 +19,7 @@ import { MEAL_KO, INC_OPTS, EXC_OPTS, inferActivityType } from '../../constants/
 import { DEPOSIT_PER_GROUP, groupDeposit } from '../../constants/company';
 import { downloadKoItineraryImage } from './koItineraryImage';
 import { RequestSummaryCard, savedRequestSummary } from './RequestSummaryCard';
+import { MarginCalculator, type MarginOwnerKind } from './MarginCalculator';
 import { useTripSources, resolveTripImages, fallbackSpots, cleanSpotName } from '../trip-doc/tripDocSources';
 
 /**
@@ -71,6 +72,8 @@ interface Props {
     previewUrl?: string;
     /** 견적이면 그 견적 ID — 일정이 비어 있으면 AI 초안을 자동으로 만들고, 「AI 초안」 버튼도 보인다 */
     aiDraftQuoteId?: string;
+    /** 간이 마진 계산기(내부 전용)를 붙일 견적 · 예약 — 없으면 카드가 안 보인다 */
+    marginOwner?: { kind: MarginOwnerKind; id: string };
 }
 
 const parseBlock = <T,>(content: T | string): T => {
@@ -288,7 +291,7 @@ const WEEKDAY_KO = ['일', '월', '화', '수', '목', '금', '토'];
 export const ReservationDocumentEditor: React.FC<Props> = ({
     open, onClose, title, templateMode = false, previewMode = 'quote', customer, initialContent, onSave,
     tourStartDate, tourEndDate, assignedGuide, dailyAccommodations, onAssignGuide, onAssignAccommodation, onUnassignAccommodation, previewUrl,
-    aiDraftQuoteId,
+    aiDraftQuoteId, marginOwner,
 }) => {
     const [name, setName] = useState('');
     /** 여행 제목의 한국어 (AI 초안) — 한국어 일정표 이미지 제목에만 씀 */
@@ -1021,6 +1024,9 @@ export const ReservationDocumentEditor: React.FC<Props> = ({
                                     <span style={{ fontFamily: EN, fontSize: 20, fontWeight: 700, letterSpacing: '-0.02em' }}>¥{yen(balance)}</span>
                                 </div>
                             </div>
+                        )}
+                        {!templateMode && marginOwner && (
+                            <MarginCalculator kind={marginOwner.kind} ownerId={marginOwner.id} saleTotal={total} people={people} />
                         )}
                         <button type="button" onClick={() => setShowMore(v => !v)}
                             style={{ alignSelf: 'flex-start', display: 'flex', alignItems: 'center', gap: 6, height: 32, padding: '0 4px', border: 0, background: 'transparent', fontSize: 12, fontWeight: 700, color: C.sub, cursor: 'pointer', whiteSpace: 'nowrap' }}>

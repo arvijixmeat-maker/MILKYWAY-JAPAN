@@ -2,7 +2,9 @@ import { Hono } from 'hono';
 import { requireAdmin } from '../lib/adminAuth';
 import { QUOTE_TRACKING_TABLE_SQL } from '../lib/quoteTracking';
 import { backfillRecordNumbers } from '../lib/recordNumbers';
-import { TOUR_OPS_TABLE_SQL } from '../lib/tourOps';
+import { MARGIN_SHEETS_TABLE_SQL } from '../lib/marginSheets';
+import { TOUR_OPS_ADDED_COLUMNS, TOUR_OPS_TABLE_SQL } from '../lib/tourOps';
+import { GUIDE_LINKS_INDEX_SQL, GUIDE_LINKS_TABLE_SQL } from '../lib/guideLinks';
 
 type Env = {
     DB: any;
@@ -492,6 +494,7 @@ app.get('/', requireAdmin, async (c) => {
         "blog_meta TEXT",               // JSON for translated Naver blog posts (functions/lib/blogSeed.ts)
         "slug TEXT",                    // 영문 키워드 주소 /travel-guide/<slug> (src/lib/magazineSeo.ts)
         "seo_meta TEXT",                // JSON: 검색용 제목 · 설명 · FAQ · 사진 설명 (src/lib/magazineSeo.ts)
+        "publish_at TEXT",              // 예약 발행 시각(ISO, UTC) — 그 전엔 고객 화면에서 빠짐 (src/lib/magazineSchedule.ts)
     ];
     for (const colDef of magazineLocationColumns) {
         try {
@@ -619,9 +622,29 @@ app.get('/', requireAdmin, async (c) => {
     // 예약별 현장 배정 · 잔금 수금 기록 (functions/lib/tourOps.ts)
     try {
         await c.env.DB.prepare(TOUR_OPS_TABLE_SQL).run();
+        for (const colDef of TOUR_OPS_ADDED_COLUMNS) {
+            try { await c.env.DB.prepare(`ALTER TABLE tour_ops ADD COLUMN ${colDef}`).run(); migrationResults.push(`Added tour_ops.${colDef.split(' ')[0]}`); } catch { /* 이미 있음 */ }
+        }
         migrationResults.push('Created tour_ops table');
     } catch (e) {
         migrationResults.push(`Skipped tour_ops table: ${e instanceof Error ? e.message : String(e)}`);
+    }
+
+    // 간이 마진 계산기 — 견적 · 예약별 원가(관리자 전용, functions/lib/marginSheets.ts)
+    try {
+        await c.env.DB.prepare(MARGIN_SHEETS_TABLE_SQL).run();
+        migrationResults.push('Created margin_sheets table');
+    } catch (e) {
+        migrationResults.push(`Skipped margin_sheets table: ${e instanceof Error ? e.message : String(e)}`);
+    }
+
+    // 가이드 전용 링크 (functions/lib/guideLinks.ts)
+    try {
+        await c.env.DB.prepare(GUIDE_LINKS_TABLE_SQL).run();
+        await c.env.DB.prepare(GUIDE_LINKS_INDEX_SQL).run();
+        migrationResults.push('Created guide_links table');
+    } catch (e) {
+        migrationResults.push(`Skipped guide_links table: ${e instanceof Error ? e.message : String(e)}`);
     }
 
     // Inquiries (お問い合わせ) — /contact form intake, read at /admin/inquiries.

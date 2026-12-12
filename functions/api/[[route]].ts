@@ -48,11 +48,14 @@ import reviewRequest from './cron/review-request';
 import paypalWebhook from './webhooks/paypal';
 import testPaypal from './test-paypal';
 import tourGuides from './tour-guides';
+import guideLinks from './guide-links';
+import guideView from './guide-view';
 import itineraryTemplates from './itinerary-templates';
 import documents from './documents';
 import promotions from './promotions';
 import inquiries from './inquiries';
 import tourOps from './tour-ops';
+import margins from './margins';
 
 // Register routes
 app.route('/products', products);
@@ -89,10 +92,13 @@ app.route('/cron/review-request', reviewRequest);
 app.route('/webhooks/paypal', paypalWebhook);
 app.route('/test-paypal', testPaypal);
 app.route('/tour-guides', tourGuides);
+app.route('/guide-links', guideLinks);
+app.route('/guide-view', guideView);
 app.route('/itinerary-templates', itineraryTemplates);
 app.route('/documents', documents);
 app.route('/promotions', promotions);
 app.route('/inquiries', inquiries);
 app.route('/tour-ops', tourOps);
+app.route('/margins', margins);
 
 export const onRequest = handle(app);

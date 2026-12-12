@@ -1033,6 +1033,7 @@ export const QuoteDetailModal: React.FC<{
                 tourEndDate={confirmedEndDate || (confirmedStartDate ? '' : periodDates(request.period).end)}
                 previewUrl={estimatePageUrl}
                 aiDraftQuoteId={request.id}
+                marginOwner={{ kind: 'quote', id: request.id }}
             />
 
     </>
