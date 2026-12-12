@@ -10,7 +10,14 @@ const stay = (name: string, roomType: string, address: string) => ({
     roomCount: 2, occupancy: '2名1室',
 });
 
-export const GUIDE_SAMPLE = {
+/** 오늘(몽골 시각) 기준으로 날짜를 옮긴 견본 — 언제 열어도 「투어 2일째」 화면이 보인다. */
+const iso = (offset: number) => {
+    const u = new Date(Date.now() + 8 * 3600000);
+    const d = new Date(Date.UTC(u.getUTCFullYear(), u.getUTCMonth(), u.getUTCDate() + offset));
+    return d.toISOString().slice(0, 10);
+};
+
+export const guideSample = () => ({
     expiresAt: null,
     sample: true,
     calcKey: 'sample',
@@ -19,11 +26,11 @@ export const GUIDE_SAMPLE = {
         productName: 'ゴビ砂漠と星空 4泊5日（見本）',
         leadName: '見本 太郎',
         travelers: 4,
-        startDate: '2027-07-20',
-        endDate: '2027-07-24',
-        arrival: { date: '2027-07-20', time: '13:30', flight: 'OM502' },
-        departure: { date: '2027-07-24', time: '08:00', flight: 'OM501' },
-        pickupAt: '2027-07-20T13:30',
+        startDate: iso(-1),
+        endDate: iso(3),
+        arrival: { date: iso(-1), time: '13:30', flight: 'OM502' },
+        departure: { date: iso(3), time: '08:00', flight: 'OM501' },
+        pickupAt: `${iso(-1)}T13:30`,
         pickupFlight: 'OM502',
         customerNote: '星空の写真をたくさん撮りたいです。1名は乗り物酔いしやすいので前の席希望。連絡先 ［電話番号非表示］',
         fieldNote: '2日目の昼食は遊牧民のお宅でホルホグ。',
@@ -39,4 +46,4 @@ export const GUIDE_SAMPLE = {
         { day: 5, date: '', title: '帰国', region: 'ウランバートル', summary: '空港へお送り。', activities: [], meals: { breakfast: '朝食ボックス' }, stay: null },
     ],
     balance: { amount: 180000, depositPaid: true, collected: false, collectedBy: '', collectedRole: '', collectedAt: '', canSave: true },
-};
+});
