@@ -44,7 +44,7 @@ interface BalanceInfo {
     collectedRole: string; collectedAt: string; canSave: boolean;
 }
 
-type Tab = 'today' | 'days' | 'stays' | 'money';
+type Tab = 'today' | 'days' | 'stays' | 'cash';
 
 /* ── 모양 ── */
 const NUM = `'Montserrat', ${SEED.font}`;
@@ -553,7 +553,7 @@ export const GuideTour: React.FC = () => {
         { value: 'today', label: '今日', icon: SI.home },
         { value: 'days', label: '日程', icon: LIST_PATH },
         { value: 'stays', label: '宿泊', icon: SI.bed },
-        { value: 'money', label: 'お金', icon: YEN_PATH },
+        { value: 'cash', label: 'お金', icon: YEN_PATH },
     ];
 
     return (
@@ -593,7 +593,7 @@ export const GuideTour: React.FC = () => {
                     {tab === 'today' && <TodayView data={data} onOpenDay={(day) => { setOpenDay(day); setTab('days'); }} />}
                     {tab === 'days' && <DaysView data={data} open={openDay} setOpen={setOpenDay} />}
                     {tab === 'stays' && <StaysView data={data} />}
-                    {tab === 'money' && <MoneyView token={token} data={data} setData={setData} />}
+                    {tab === 'cash' && <MoneyView token={token} data={data} setData={setData} />}
                     {data.expiresAt && <div style={{ ...muted, fontSize: 12, textAlign: 'center', marginTop: 24 }}>このページはツアー終了後に自動で見られなくなります。</div>}
                 </main>
             </div>
