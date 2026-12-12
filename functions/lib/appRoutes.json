@@ -41,6 +41,7 @@
   "/estimate/:id",
   "/faq",
   "/guide-apply",
+  "/guide-register",
   "/guide/:token",
   "/login",
   "/my-booking/:id",

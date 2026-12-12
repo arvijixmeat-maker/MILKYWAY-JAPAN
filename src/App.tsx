@@ -43,6 +43,7 @@ const FAQPage = lazy(() => import('./pages/FAQ').then(module => ({ default: modu
 const TermsOfService = lazy(() => import('./pages/TermsOfService').then(module => ({ default: module.TermsOfService })))
 const PrivacyPolicy = lazy(() => import('./pages/PrivacyPolicy').then(module => ({ default: module.PrivacyPolicy })))
 const GuideApply = lazy(() => import('./pages/GuideApply').then(module => ({ default: module.GuideApply })))
+const GuideRegister = lazy(() => import('./pages/GuideRegister').then(module => ({ default: module.GuideRegister })))
 const BookingFlow = lazy(() => import('./pages/BookingFlow').then(module => ({ default: module.BookingFlow })))
 const Promotions = lazy(() => import('./pages/Promotions').then(module => ({ default: module.Promotions })))
 const PromotionDetail = lazy(() => import('./pages/PromotionDetail').then(module => ({ default: module.PromotionDetail })))
@@ -104,8 +105,8 @@ function App() {
   const isGuidePrintRoute =
     location.pathname.startsWith('/documents/itinerary/') &&
     new URLSearchParams(location.search).get('guide') === '1';
-  // 가이드 전용 링크(/guide/:token) — 상담 버튼 없이 화면만
-  const isGuideLinkRoute = location.pathname.startsWith('/guide/');
+  // 가이드 전용 링크(/guide/:token) · 가이드 등록(/guide-register) — 상담 버튼 없이 화면만
+  const isGuideLinkRoute = location.pathname.startsWith('/guide/') || location.pathname.startsWith('/guide-register');
   const appWrapperClass = isAdminRoute
     ? 'admin-app-wrapper'
     : isGuidePrintRoute
@@ -209,6 +210,7 @@ function App() {
             <Route path="/terms-of-service" element={<TermsOfService />} />
             <Route path="/privacy-policy" element={<PrivacyPolicy />} />
             <Route path="/guide-apply" element={<GuideApply />} />
+            <Route path="/guide-register" element={<GuideRegister />} />
             <Route path="/booking-flow" element={<BookingFlow />} />
             <Route path="/documents/itinerary/:reservationId" element={<DocumentItinerary />} />
             <Route path="/documents/contract/:reservationId" element={<DocumentContract />} />

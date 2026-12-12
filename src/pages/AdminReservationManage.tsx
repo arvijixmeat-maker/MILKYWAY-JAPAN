@@ -411,12 +411,12 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate, products = [] 
         }).catch(() => {});
     }, []);
 
+    // 열 때마다 다시 읽음 — 가이드 관리에서 방금 승인한 가이드도 바로 보이게. 승인 대기 · 비활성은 뺌(날짜별 배정과 같은 규칙)
     useEffect(() => {
-        if (showGuideModal && guideList.length === 0) {
-            api.tourGuides.list().then((data: any) => {
-                if (Array.isArray(data)) setGuideList(data.filter((g: any) => g.status !== 'pending'));
-            }).catch(() => {});
-        }
+        if (!showGuideModal) return;
+        api.tourGuides.list().then((data: any) => {
+            if (Array.isArray(data)) setGuideList(data.filter((g: any) => g.status !== 'pending' && g.status !== 'inactive'));
+        }).catch(() => {});
     }, [showGuideModal]);
 
     useEffect(() => {
