@@ -3,6 +3,7 @@ import { isAdminRequest, requireAdmin } from '../lib/adminAuth';
 import { BLOG_ID_PREFIX, seedBlogPostsOnce } from '../lib/blogSeed';
 import { SITE_ARTICLE_IDS, seedSiteArticlesOnce } from '../lib/articleSeed';
 import { findMagazine } from '../lib/magazineLookup';
+import { seedMagazineSeoOnce } from '../lib/magazineSeoSeed';
 import { fixQuoteLinks, normalizeSlug, serializeSeoMeta, slugProblem } from '../../src/lib/magazineSeo';
 
 const app = new Hono<{ Bindings: Env }>();
@@ -72,6 +73,7 @@ app.get('/', async (c) => {
     const db = c.env.DB;
     try { await seedBlogPostsOnce(db); } catch (e) { console.error('[magazines blog seed] failed', e); }
     try { await seedSiteArticlesOnce(db); } catch (e) { console.error('[magazines article seed] failed', e); }
+    try { await seedMagazineSeoOnce(db); } catch (e) { console.error('[magazines seo seed] failed', e); }
     try {
         const result = await db.prepare('SELECT * FROM magazines ORDER BY created_at DESC').all();
         // 임시저장 글은 관리자에게만
@@ -100,6 +102,7 @@ app.get('/:id', async (c) => {
     if (SITE_ARTICLE_IDS.has(id)) {
         try { await seedSiteArticlesOnce(db); } catch (e) { console.error('[magazines article seed] failed', e); }
     }
+    try { await seedMagazineSeoOnce(db); } catch (e) { console.error('[magazines seo seed] failed', e); }
     try {
         const result = await findMagazine(db, id);
         if (!result) return c.json({ error: 'Not found' }, 404);
