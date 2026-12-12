@@ -40,6 +40,8 @@ export interface QuoteTracking {
     lastViewedAt: string | null;
     viewCount: number;
     merged: MergedQuoteSnapshot[];
+    /** 견적번호 MN### (functions/lib/recordNumbers.ts) — 칸이 없으면 null */
+    quoteNumber: string | null;
 }
 
 const isMissingTable = (e: unknown) => /no such table/i.test(e instanceof Error ? e.message : String(e));
@@ -60,6 +62,7 @@ const rowToTracking = (row: Record<string, unknown>): QuoteTracking => ({
     lastViewedAt: (row.last_viewed_at as string) || null,
     viewCount: Number(row.view_count) || 0,
     merged: parseMerged(row.merged),
+    quoteNumber: (row.quote_number as string) || null,
 });
 
 /** 모든 견적의 기록. 표가 없으면 ready: false (화면은 기록 없이 그린다). */

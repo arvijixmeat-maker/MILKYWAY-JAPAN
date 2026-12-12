@@ -7,6 +7,9 @@ import { api } from '../lib/api';
 import { DEPOSIT_PER_GROUP, groupDeposit } from '../constants/company';
 import { type QuoteRequest, ConvertSelectionModal, QuoteDetailModal } from '../components/admin/QuoteModals';
 import { buildReservationFromQuote } from '../components/admin/quoteConvert';
+import { groupDuplicates, quoteFollowUp, type FollowUp } from '../components/admin/quoteFollowUp';
+import { FollowUpBadges } from '../components/admin/QuoteFollowUpParts';
+import { numberKey } from '../components/admin/recordNo';
 import { sendNotificationEmail, sendNotificationEmailOrThrow } from '../lib/email';
 import { sendNotification } from '../utils/notification';
 import { ReservationDocumentEditor, type ReservationDocContent, type DocPricing } from '../components/admin/ReservationDocumentEditor';
@@ -20,6 +23,8 @@ interface Reservation {
     /** 고객이 예약 때 남긴 여권 영문 이름 · 요청 (notes 컬럼). */
     notes?: string | null;
     reservationNumber?: string;
+    /** 견적 행의 견적번호 MN### (견적을 예약으로 바꾸면 이 번호가 예약번호가 된다) */
+    quoteNumber?: string | null;
     /** product=상품 예약, custom=맞춤견적에서 전환된 예약, quote=아직 견적 단계(견적 테이블 행) */
     type: 'product' | 'quote' | 'custom';
     productName: string;
@@ -280,7 +285,7 @@ const STAGE_CHIPS: { value: string; label: string; status?: string }[] = [
     { value: '여행 완료', label: '여행 완료', status: 'completed' },
     { value: '취소됨', label: '취소됨', status: 'cancelled' },
 ];
-const reservationNoOf = (res: Reservation) => res.reservationNumber || `#${res.id.slice(0, 8).toUpperCase()}`;
+const reservationNoOf = (res: Reservation) => res.reservationNumber || res.quoteNumber || `#${res.id.slice(0, 8).toUpperCase()}`;
 const typeLabelOf = (res: Reservation) => (res.type === 'quote' ? '맞춤견적' : res.type === 'custom' ? '맞춤예약' : '일반상품');
 const amountOf = (res: Reservation) => (typeof res.totalAmount === 'number' && !isNaN(res.totalAmount) && res.totalAmount > 0 ? `¥${res.totalAmount.toLocaleString()}` : '–');
 /** 지금 쪽 둘레로 최대 다섯 쪽 번호 */
@@ -1454,7 +1459,7 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate, products = [] 
                             <span className={`tag-type ${reservation.type !== 'quote' ? 'reservation' : 'quote'}`}>
                                 {reservation.type !== 'quote' ? '일반상품' : '맞춤견적'}
                             </span>
-                            <span className="cell-mono" style={{ fontSize: 13 }}>#{(reservation as any).reservationNumber || reservation.id.slice(0, 8).toUpperCase()}</span>
+                            <span className="cell-mono" style={{ fontSize: 13 }}>{reservationNoOf(reservation)}</span>
                         </div>
                         <div className="page-title" style={{ fontSize: 18, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{reservation.productName}</div>
                     </div>
@@ -2395,6 +2400,7 @@ export const AdminReservationManage: React.FC = () => {
                     const createdAt = q.createdAt || q.created_at;
                     return {
                         id: q.id,
+                        quoteNumber: q.quoteNumber || q.quote_number || null,
                         type: 'quote',
                         productName: `${q.destination || 'モンゴル'} 맞춤 견적`,
                         customerName: q.name,
@@ -2776,6 +2782,38 @@ export const AdminReservationManage: React.FC = () => {
         }
     };
 
+    // 견적 행의 열람 · 만료 · 중복 (맞춤견적 화면과 같은 규칙 — components/admin/quoteFollowUp.ts)
+    const quoteFollowUps = useMemo(() => {
+        const now = new Date();
+        return new Map<string, FollowUp>(reservations
+            .filter(r => r.type === 'quote' && r.quoteDetail)
+            .map(r => [r.id, quoteFollowUp(r.quoteDetail as unknown as Record<string, unknown>, now)]));
+    }, [reservations]);
+    const quoteDup = useMemo(() => groupDuplicates(
+        reservations.filter(r => r.type === 'quote'),
+        r => {
+            const q = (r.quoteDetail || {}) as unknown as Record<string, string | undefined>;
+            return { id: r.id, email: r.email, phone: r.phone, createdAt: q.created_at ?? q.createdAt ?? null };
+        },
+    ), [reservations]);
+    const quoteExtras = (res: Reservation) => {
+        if (res.type !== 'quote') return null;
+        const follow = quoteFollowUps.get(res.id);
+        const group = quoteDup.groupOf.get(res.id);
+        const groupSize = group ? quoteDup.groups.get(group)?.length || 0 : 0;
+        if (!follow?.active && !groupSize) return null;
+        return (
+            <>
+                {follow && <FollowUpBadges follow={follow} />}
+                {groupSize > 1 && (
+                    <div style={{ marginTop: 4 }}>
+                        <span className="badge b-wait sm" title="같은 메일 · 전화번호로 14일 안에 들어온 견적 — 맞춤견적 화면에서 합칠 수 있어요">중복 {groupSize}건</span>
+                    </div>
+                )}
+            </>
+        );
+    };
+
     const filteredReservations = useMemo(() => {
         const normalizedSearch = searchTerm.trim().toLowerCase();
         const list = reservations.filter(res => {
@@ -2789,7 +2827,9 @@ export const AdminReservationManage: React.FC = () => {
                 res.headcount,
             ].filter(Boolean).join(' ').toLowerCase();
 
-            const matchesSearch = !normalizedSearch || haystack.includes(normalizedSearch);
+            const searchKey = numberKey(normalizedSearch);
+            const matchesSearch = !normalizedSearch || haystack.includes(normalizedSearch) ||
+                (!!searchKey && [res.reservationNumber, res.quoteNumber, res.id.slice(0, 8)].some(n => !!n && numberKey(String(n)) === searchKey));
             const matchesStatus = filterStatus === '전체 상태' ||
                 (filterStatus === '입금 대기' && res.status === 'pending_payment') ||
                 (filterStatus === '결제 완료' && res.status === 'paid') ||
@@ -3273,7 +3313,7 @@ export const AdminReservationManage: React.FC = () => {
                                                 <td className="wrap">{res.productName}</td>
                                                 <td className="c">{res.headcount || '미정'}</td>
                                                 <td className="tnum date">{res.date}</td>
-                                                <td><span className={`badge ${STATUS_TONE[res.status] || 'b-new'}`}>{workflow.label}</span></td>
+                                                <td><span className={`badge ${STATUS_TONE[res.status] || 'b-new'}`}>{workflow.label}</span>{quoteExtras(res)}</td>
                                                 <td className="r cell-price tnum">{amountOf(res)}</td>
                                                 <td className="r" onClick={(e) => e.stopPropagation()}>
                                                     <div className="row-actions">
@@ -3311,6 +3351,7 @@ export const AdminReservationManage: React.FC = () => {
                                             </div>
                                             <div className="rcard-mid"><b>{res.customerName}</b><b className="tnum">{amountOf(res)}</b></div>
                                             <span className="rcard-product">{res.productName}</span>
+                                            {quoteExtras(res)}
                                             <div className="rcard-meta">
                                                 <span><CalendarDays size={14} strokeWidth={1.5} aria-hidden="true" />{res.date}</span>
                                                 <span><Users size={14} strokeWidth={1.5} aria-hidden="true" />{res.headcount || '미정'}</span>

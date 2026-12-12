@@ -17,9 +17,12 @@ import { groupDeposit } from '../../constants/company';
 const followDeposit = (prevDeposit: number | undefined, prevTotal: number | undefined, nextTotal: number): number =>
     !prevDeposit || prevDeposit === groupDeposit(prevTotal || 0) ? groupDeposit(nextTotal) : prevDeposit;
 import type { QuoteTrackingInfo } from './quoteFollowUp';
+import { quoteNoOf } from './recordNo';
 
 export interface QuoteRequest {
     id: string;
+    /** 견적번호 MN### (서버 quote_tracking) */
+    quoteNumber?: string | null;
     type: 'personal' | 'business';
     name: string;
     destination: string;
@@ -452,7 +455,7 @@ export const QuoteDetailModal: React.FC<{
         return `${nights}泊${nights + 1}日`;
     })();
     const docCustomer = {
-        tripNumber: request.id.slice(0, 8).toUpperCase(),
+        tripNumber: quoteNoOf(request).replace(/^#/, ''),
         period: request.period || '',
         tripLength: docTripLength || undefined,
         headcount: quoteHeadcount || '',
@@ -728,7 +731,7 @@ export const QuoteDetailModal: React.FC<{
                     <div style={{ minWidth: 0, flex: 1 }}>
                         <div className="row" style={{ gap: 8, marginBottom: 5, flexWrap: 'wrap' }}>
                             <span className="tag-type quote">맞춤견적</span>
-                            <span className="cell-mono" style={{ fontSize: 13 }}>#{request.id.slice(0, 8).toUpperCase()}</span>
+                            <span className="cell-mono" style={{ fontSize: 13 }}>{quoteNoOf(request)}</span>
                         </div>
                         <div className="page-title" style={{ fontSize: 17, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{request.destination || '맞춤 견적'} · {request.name}</div>
                     </div>

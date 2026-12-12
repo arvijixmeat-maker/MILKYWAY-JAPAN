@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-    BadgeCheck, CalendarDays, CalendarPlus, CircleAlert, ContactRound, Inbox, MailWarning, ReceiptText, RefreshCw, Ticket, Wallet, type LucideIcon,
+    BadgeCheck, CalendarDays, CalendarPlus, CircleAlert, ContactRound, Inbox, MailWarning, MailQuestion, ReceiptText, RefreshCw, Ticket, Truck, Wallet, type LucideIcon,
 } from 'lucide-react';
 import { api } from '../lib/api';
 import { fmtAdminShortDateTime } from '../components/admin/ui/date';
@@ -23,7 +23,19 @@ type Reservation = {
     guideName: string;
 };
 
-type Quote = { id: string; status?: string };
+type Quote = { id: string; status?: string; updatedAt?: string; updated_at?: string; tracking?: { sentAt?: string | null; viewCount?: number } | null };
+/** 예약별 현장 배정(차량 · 기사) — /api/tour-ops. 표가 없으면 ready=false 라 가이드만 본다 */
+type OpsRow = { reservationId: string; vehicleId?: string; driverId?: string };
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+/** 배정표(숙소배정 「날짜별 배정」)와 같은 대상 — 확정 · 결제된 예약 */
+const BOOKED_STATUSES = new Set(['confirmed', 'paid']);
+/** 서버 시각 → ms. D1 의 "YYYY-MM-DD HH:MM:SS"(UTC)는 Z 를 붙여 읽는다 */
+const serverMs = (v?: string | null): number => {
+    if (!v) return NaN;
+    const s = String(v).trim();
+    return Date.parse(/[zZ]|[+-]\d\d:?\d\d$/.test(s) ? s : `${s.replace(' ', 'T')}Z`);
+};
 /** 보내지 못한 관리자 알림 메일 — functions/lib/adminMail.ts 의 기록(설정 private_admin_mail_failures) */
 type MailFailure = { at: string; kind: string; subject: string; error: string };
 const MAIL_FAILURES_KEY = 'private_admin_mail_failures';
@@ -56,7 +68,7 @@ const tourRange = (r: Reservation) => {
     return `${dots(r.startDate)} – ${r.endDate.slice(0, 4) === r.startDate.slice(0, 4) ? dots(r.endDate.slice(5)) : dots(r.endDate)}`;
 };
 const formatNumber = (value: number) => new Intl.NumberFormat('ko-KR').format(value);
-const bookingNo = (r: Reservation) => r.reservationNumber || `#${r.id.slice(0, 6).toUpperCase()}`;
+const bookingNo = (r: Reservation) => r.reservationNumber || `#${r.id.slice(0, 8).toUpperCase()}`;
 const guideNameOf = (raw: unknown): string => {
     if (!raw) return '';
     if (typeof raw === 'object') return String((raw as any).name || '');
@@ -69,6 +81,7 @@ export const AdminDashboard: React.FC = () => {
     const [reservations, setReservations] = useState<Reservation[]>([]);
     const [quotes, setQuotes] = useState<Quote[]>([]);
     const [mailFailures, setMailFailures] = useState<MailFailure[]>([]);
+    const [ops, setOps] = useState<{ ready: boolean; byId: Map<string, OpsRow> }>({ ready: false, byId: new Map() });
     const pending = useAdminPending();
 
     const fetchData = useCallback(async () => {
@@ -95,6 +108,12 @@ export const AdminDashboard: React.FC = () => {
                 };
             }));
             setQuotes(quoteData || []);
+            api.tourOps.list()
+                .then((res: { ready?: boolean; items?: OpsRow[] }) => setOps({
+                    ready: !!res?.ready,
+                    byId: new Map((res?.items || []).map((o) => [String(o.reservationId), o])),
+                }))
+                .catch(() => setOps({ ready: false, byId: new Map() }));
             api.settings.get(MAIL_FAILURES_KEY)
                 .then((row: { value?: unknown }) => setMailFailures(parseFailures(row?.value)))
                 .catch(() => setMailFailures([]));
@@ -126,6 +145,29 @@ export const AdminDashboard: React.FC = () => {
         };
     }, [reservations, quotes]);
 
+    // 출발 7일 안인데 가이드 · 차량 · 기사 중 빠진 예약
+    const unassignedSoon = useMemo(() => {
+        const now = new Date();
+        const today = localDay(now);
+        const limit = localDay(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 7));
+        return reservations.filter((r) => {
+            if (!r.startDate || r.startDate < today || r.startDate > limit) return false;
+            if (!BOOKED_STATUSES.has(String(r.status))) return false;
+            const o = ops.byId.get(r.id);
+            return !r.guideName || (ops.ready && (!o?.vehicleId || !o?.driverId));
+        });
+    }, [reservations, ops]);
+
+    // 견적을 보낸 지 3일이 지났는데 고객이 아직 예약 요청을 하지 않은 견적 (상태가 그대로 「발송됨」)
+    const quietQuotes = useMemo(() => {
+        const nowMs = new Date().getTime();
+        return quotes.filter((q) => {
+            if (q.status !== 'answered') return false;
+            const sent = serverMs(q.tracking?.sentAt || q.updatedAt || q.updated_at);
+            return Number.isFinite(sent) && nowMs - sent >= 3 * DAY_MS;
+        }).length;
+    }, [quotes]);
+
     const upcoming = useMemo(() => {
         const today = localDay(new Date());
         return reservations
@@ -152,6 +194,8 @@ export const AdminDashboard: React.FC = () => {
         { icon: Wallet, title: '예약금 미입금', count: metrics.unpaid, sub: '입금이 확인되면 예약을 확정해 주세요', action: '입금 확인', href: '/admin/reservations' },
         { icon: ReceiptText, title: '새 견적 요청', count: metrics.newQuotes, sub: '아직 견적을 보내지 않은 요청', action: '견적 작성', href: '/admin/quotes' },
         { icon: Ticket, title: '예약 요청', count: metrics.requested, sub: '고객이 견적을 보고 예약을 요청했어요', action: '예약 확인', href: '/admin/reservations' },
+        { icon: Truck, title: '출발 D-7 배정 미완료', count: unassignedSoon.length, sub: ops.ready ? '7일 안에 출발하는데 가이드 · 차량 · 기사 중 빠진 예약' : '7일 안에 출발하는데 가이드가 정해지지 않은 예약', action: '배정하기', href: '/admin/accommodations?view=assign' },
+        { icon: MailQuestion, title: '견적 발송 후 3일 무응답', count: quietQuotes, sub: '보낸 지 3일이 지났는데 예약 요청이 없는 견적', action: '리마인드', href: '/admin/quotes' },
         { icon: Inbox, title: '미답변 문의', count: pending?.newInquiries ?? 0, sub: '아직 읽지 않은 문의', action: '답변하기', href: '/admin/inquiries' },
     ].filter((t) => t.count > 0);
 
