@@ -4,30 +4,33 @@ import { AdminLayout } from '../components/admin/AdminLayout';
 import { Button, Card, ChipFilter, Notice, Tabs } from '../components/admin/ui';
 import { fmtAdminDateTime } from '../components/admin/ui/date';
 import { api } from '../lib/api';
+import { useSettleLang, type SettleLang } from '../components/admin/settleLang';
 
 /**
  * 정산 단가표 (2026-12-12 오너 요청) — `/admin/settle-rates`. 서버 규칙 functions/lib/settleRates.ts.
- * 비용 담당 관리자가 식사 · 입장료 · 체험 · 연료 · 숙박 · 인건비 · 기타 단가(₮)를 적어 두면,
+ * 비용 담당 관리자가 공통 항목 · 식사 · 입장료 · 체험 · 연료 · 숙박 · 인건비 단가(₮)를 적어 두면,
  * 가이드를 배정할 때 예약의 일정 · 숙소 · 인원 · 일수로 경비 정산서 초안이 저절로 만들어진다.
- * 화면 글자는 한국어 기본, 몽골어 전환(브라우저 localStorage `mw-admin-rates-lang`).
+ * 화면 글자는 몽골어 기본(2026-12-12 오너 요청), 한국어 전환(브라우저 localStorage `mw-admin-rates-lang`).
  */
 
 type Cat = 'meal' | 'entry' | 'activity' | 'fuel' | 'stay' | 'staff' | 'other';
-type Basis = 'person' | 'once' | 'day';
+type Basis = 'person' | 'once' | 'day' | 'personDay' | 'night';
+const BASES: Basis[] = ['once', 'person', 'day', 'personDay', 'night'];
 interface RateItem {
     id: string; cat: Cat; name: string; label: string; price: number; keywords: string[];
-    basis?: Basis; staff?: boolean; role?: 'guide' | 'driver'; hotelId?: string; liters?: number; active: boolean;
+    basis?: Basis; minDays?: number; split?: boolean; staff?: boolean; role?: 'guide' | 'driver'; hotelId?: string; liters?: number; active: boolean;
 }
 interface Rates { items: RateItem[]; fuelPerLiter: number; updatedAt: string; updatedBy: string; history: { at: string; by: string; summary: string }[] }
-type Lang = 'ko' | 'mn';
+type Lang = SettleLang;
 
-const CATS: Cat[] = ['meal', 'entry', 'activity', 'fuel', 'stay', 'staff', 'other'];
+/** 공통 항목을 맨 앞에 — 한 번 넣어 두면 모든 투어에 저절로 들어가는 것 */
+const CATS: Cat[] = ['other', 'meal', 'entry', 'activity', 'fuel', 'stay', 'staff'];
 
 const T = {
     ko: {
         title: '정산 단가표',
         desc: '여기 단가로 가이드 배정 때 경비 정산서 초안이 저절로 만들어집니다. 금액은 투그릭(₮).',
-        cat: { meal: '식사', entry: '입장료', activity: '체험', fuel: '연료', stay: '숙박', staff: '인건비', other: '기타' } as Record<Cat, string>,
+        cat: { meal: '식사', entry: '입장료', activity: '체험', fuel: '연료', stay: '숙박', staff: '인건비', other: '공통 항목' } as Record<Cat, string>,
         help: {
             meal: '점심이 있는 날마다 1인 단가 × 인원. 점심 글에 키워드가 있으면 그 항목(예: 샌드위치), 키워드가 없는 항목은 기본 점심.',
             entry: '그날 일정 제목 · 내용에 키워드가 있으면 1인 단가 × 인원.',
@@ -35,11 +38,13 @@ const T = {
             fuel: '그날 일정에 키워드가 맞는 코스: 정액이 있으면 정액, 없으면 리터 × 리터당 휘발유 값. 키워드 없는 코스 = 다른 날 기본.',
             stay: '숙소 이름 키워드 또는 호텔 마스터 연결 → 1실 1박 단가 × 방 수.',
             staff: '가이드 · 기사 하루 일당 × 일수.',
-            other: '모든 투어에 들어가는 비용(물 · 커피 · 차량 렌트 …). 계산 방식을 고르세요.',
+            other: '한 번만 넣어 두면 모든 투어 정산서에 저절로 들어갑니다. 계산 방식만 고르면 인원 · 일수는 투어마다 알아서 맞춰요. 「찾을 말」을 적으면 일정에 그 말이 있는 날 · 투어에만, 「최소 일수」를 적으면 그보다 긴 투어에만 들어갑니다.',
         } as Record<Cat, string>,
-        name: '이름(관리자용)', label: '가이드에게 보이는 이름', labelHint: '일본어 · 몽골어 (한글 불가)', price: '단가 ₮', keywords: '찾을 말(쉼표로)',
+        name: '이름(관리자용)', label: '가이드에게 보이는 이름', labelHint: '몽골어로 적어 주세요 (한글 불가)', price: '단가 ₮', keywords: '찾을 말(쉼표로)',
         staff: '가이드 · 기사 포함', liters: '하루 리터', role: '역할', guide: '가이드', driver: '기사', basis: '계산',
-        basisOpt: { person: '1인당', once: '한 번', day: '하루마다' } as Record<Basis, string>,
+        basisOpt: { once: '투어당 한 번', person: '1인당', day: '하루마다', personDay: '1인 × 하루', night: '1박마다' } as Record<Basis, string>,
+        cond: '찾을 말(비우면 모든 투어)', minDays: '최소 일수', split: '날짜별로', example: '예시', exampleOf: (p: number, d: number) => `계산 예시: ${p}명 · ${d}일 투어`, people: '명', days: '일',
+        seedCommon: '자주 쓰는 공통 항목 넣기',
         hotel: '호텔 마스터', noHotel: '연결 안 함', active: '사용', add: '항목 추가', addHotels: '호텔 마스터에서 한 번에 추가',
         seed: '기본 항목 넣기', seedHint: '아직 항목이 없습니다. 「기본 항목 넣기」로 자주 쓰는 항목을 넣고 단가만 채워도 됩니다.',
         fuelPerLiter: '휘발유 1리터 ₮', save: '저장', saving: '저장 중…', saved: '저장했습니다.', unsaved: '저장하지 않은 변경이 있습니다.',
@@ -49,7 +54,7 @@ const T = {
     mn: {
         title: 'Зардлын үнийн жагсаалт',
         desc: 'Хөтөч томилоход энэ үнээр зардлын тооцооны ноорог автоматаар гарна. Дүн төгрөгөөр (₮).',
-        cat: { meal: 'Хоол', entry: 'Тасалбар', activity: 'Үйл ажиллагаа', fuel: 'Шатахуун', stay: 'Байр', staff: 'Цалин', other: 'Бусад' } as Record<Cat, string>,
+        cat: { meal: 'Хоол', entry: 'Тасалбар', activity: 'Үйл ажиллагаа', fuel: 'Шатахуун', stay: 'Байр', staff: 'Цалин', other: 'Нийтлэг зардал' } as Record<Cat, string>,
         help: {
             meal: 'Өдрийн хоолтой өдөр бүр: 1 хүний үнэ × хүний тоо. Түлхүүр үг таарвал тэр (жишээ: сэндвич), түлхүүр үггүй нь үндсэн өдрийн хоол.',
             entry: 'Тухайн өдрийн хөтөлбөрт түлхүүр үг байвал 1 хүний үнэ × хүний тоо.',
@@ -57,11 +62,13 @@ const T = {
             fuel: 'Түлхүүр үг таарсан маршрут: тогтмол дүн байвал түүгээр, үгүй бол литр × 1 литрийн үнэ. Түлхүүр үггүй нь бусад өдрийн үндсэн.',
             stay: 'Байрны нэрийн түлхүүр үг эсвэл зочид буудлын бүртгэл → 1 өрөө 1 шөнийн үнэ × өрөөний тоо.',
             staff: 'Хөтөч · жолоочийн өдрийн цалин × өдөр.',
-            other: 'Бүх аялалд орох зардал (ус · кофе · машин түрээс …). Тооцох аргаа сонгоно уу.',
+            other: 'Нэг удаа оруулахад бүх аялалын тооцоонд автоматаар орно. Тооцох аргаа сонговол хүн · өдрийг аялал бүрт тааруулна. 「Түлхүүр үг」 бичвэл хөтөлбөрт тэр үг орсон өдөр · аялалд л, 「Хамгийн бага өдөр」 бичвэл түүнээс урт аялалд л орно.',
         } as Record<Cat, string>,
-        name: 'Нэр (ажилтанд)', label: 'Хөтөчид харагдах нэр', labelHint: 'Япон · монголоор (солонгос үсэг болохгүй)', price: 'Үнэ ₮', keywords: 'Түлхүүр үг (таслалаар)',
+        name: 'Нэр (ажилтанд)', label: 'Хөтөчид харагдах нэр', labelHint: 'Монголоор бичнэ үү (солонгос үсэг болохгүй)', price: 'Үнэ ₮', keywords: 'Түлхүүр үг (таслалаар)',
         staff: 'Хөтөч · жолооч орно', liters: 'Өдрийн литр', role: 'Үүрэг', guide: 'Хөтөч', driver: 'Жолооч', basis: 'Тооцоо',
-        basisOpt: { person: '1 хүнд', once: 'Нэг удаа', day: 'Өдөр бүр' } as Record<Basis, string>,
+        basisOpt: { once: 'Аялалд нэг удаа', person: '1 хүнд', day: 'Өдөр бүр', personDay: '1 хүн × өдөр', night: 'Шөнө бүр' } as Record<Basis, string>,
+        cond: 'Түлхүүр үг (хоосон бол бүх аялал)', minDays: 'Хамгийн бага өдөр', split: 'Өдрөөр', example: 'Жишээ', exampleOf: (p: number, d: number) => `Тооцооны жишээ: ${p} хүн · ${d} өдөр`, people: 'хүн', days: 'өдөр',
+        seedCommon: 'Түгээмэл нийтлэг зардал нэмэх',
         hotel: 'Зочид буудал', noHotel: 'Холбохгүй', active: 'Ашиглах', add: 'Мөр нэмэх', addHotels: 'Зочид буудлуудыг бүгдийг нэмэх',
         seed: 'Үндсэн мөрүүд нэмэх', seedHint: 'Одоогоор мөр алга. 「Үндсэн мөрүүд нэмэх」 дарж үнээ бөглөхөд болно.',
         fuelPerLiter: 'Бензин 1 литр ₮', save: 'Хадгалах', saving: 'Хадгалж байна…', saved: 'Хадгаллаа.', unsaved: 'Хадгалаагүй өөрчлөлт байна.',
@@ -81,21 +88,42 @@ const blank = (cat: Cat): RateItem => ({
 
 /** 처음 쓸 때 넣는 자주 쓰는 항목(단가는 비워 둠) — 키워드는 일정 글(일본어)과 몽골어 */
 const SEED_ITEMS = (): RateItem[] => [
-    { ...blank('meal'), name: '점심(식당)', label: '昼食' },
-    { ...blank('meal'), name: '샌드위치 점심', label: 'サンドイッチ', keywords: ['サンドイッチ', 'сэндвич'] },
-    { ...blank('entry'), name: '칭기즈칸 기마상 입장료', label: 'チンギスハーン騎馬像 入場料', keywords: ['騎馬像'] },
-    { ...blank('entry'), name: '거북바위 · 테를지 국립공원', label: 'テレルジ国立公園 入場料', keywords: ['テレルジ'] },
-    { ...blank('activity'), name: '승마', label: '乗馬', keywords: ['乗馬', 'морь'] },
-    { ...blank('activity'), name: '낙타 타기', label: 'ラクダ乗り', keywords: ['ラクダ', 'тэмээ'] },
-    { ...blank('activity'), name: '유목민 가정 방문', label: '遊牧民宅訪問', keywords: ['遊牧民', 'малчин'] },
-    { ...blank('activity'), name: '개썰매', label: '犬ぞり', keywords: ['犬ぞり', 'нохой чарга'] },
-    { ...blank('fuel'), name: '기본(하루)', label: '燃料', liters: 40 },
-    { ...blank('fuel'), name: '고비 코스(하루)', label: '燃料（ゴビ）', keywords: ['ゴビ'], liters: 70 },
-    { ...blank('staff'), name: '가이드 일당', label: 'ガイド日当', role: 'guide' },
-    { ...blank('staff'), name: '기사 일당', label: 'ドライバー日当', role: 'driver' },
-    { ...blank('other'), name: '물', label: '水', basis: 'day' },
-    { ...blank('other'), name: '커피 · 간식', label: 'コーヒー・おやつ', basis: 'once' },
+    { ...blank('meal'), name: 'Өдрийн хоол (ресторан)', label: 'Өдрийн хоол' },
+    { ...blank('meal'), name: 'Сэндвич өдрийн хоол', label: 'Сэндвич', keywords: ['サンドイッチ', 'сэндвич'] },
+    { ...blank('entry'), name: 'Чингисийн морьт хөшөө', label: 'Чингис хааны морьт хөшөө - тасалбар', keywords: ['騎馬像'] },
+    { ...blank('entry'), name: 'Мэлхий хад, Тэрэлж', label: 'Тэрэлжийн байгалийн цогцолбор - тасалбар', keywords: ['テレルジ'] },
+    { ...blank('activity'), name: 'Морь', label: 'Морь унах', keywords: ['乗馬', 'морь'] },
+    { ...blank('activity'), name: 'Тэмээ', label: 'Тэмээ унах', keywords: ['ラクダ', 'тэмээ'] },
+    { ...blank('activity'), name: 'Малчин айл', label: 'Малчин айлд зочлох', keywords: ['遊牧民', 'малчин'] },
+    { ...blank('activity'), name: 'Нохой чарга', label: 'Нохой чарга', keywords: ['犬ぞり', 'нохой чарга'] },
+    { ...blank('fuel'), name: 'Үндсэн (өдөрт)', label: 'Шатахуун', liters: 40 },
+    { ...blank('fuel'), name: 'Говийн маршрут (өдөрт)', label: 'Шатахуун (Говь)', keywords: ['ゴビ'], liters: 70 },
+    { ...blank('staff'), name: 'Хөтөчийн цалин', label: 'Хөтөчийн өдрийн цалин', role: 'guide' },
+    { ...blank('staff'), name: 'Жолоочийн цалин', label: 'Жолоочийн өдрийн цалин', role: 'driver' },
+    ...COMMON_SEED(),
 ];
+
+/** 공통 항목 기본 — 단가는 비워 둠 */
+const COMMON_SEED = (): RateItem[] => [
+    { ...blank('other'), name: 'Ус', label: 'Ус', basis: 'personDay', staff: true },
+    { ...blank('other'), name: 'Кофе, амттан', label: 'Кофе, амттан', basis: 'once' },
+    { ...blank('other'), name: 'Салфетка, цаас', label: 'Нойтон салфетка, цаас', basis: 'once' },
+    { ...blank('other'), name: 'Нисэх буудлын зогсоол', label: 'Нисэх буудлын зогсоолын төлбөр', basis: 'once' },
+    { ...blank('other'), name: 'Замын хураамж', label: 'Замын хураамж', basis: 'day' },
+];
+
+/** 공통 항목 한 줄이 「인원 · 일수」 투어에서 몇 개로 계산되는지(서버 draftFromItinerary 와 같은 규칙, 찾을 말은 모든 날 맞는 것으로 봄) */
+const commonQty = (i: RateItem, people: number, days: number) => {
+    if (i.minDays && days < i.minDays) return 0;
+    const ppl = people + (i.staff ? 2 : 0);
+    switch (i.basis || 'once') {
+        case 'person': return ppl;
+        case 'day': return days;
+        case 'personDay': return ppl * days;
+        case 'night': return Math.max(days - 1, 0);
+        default: return 1;
+    }
+};
 
 const cell: React.CSSProperties = { padding: '6px 8px', borderBottom: '1px solid var(--mw-line)', verticalAlign: 'middle' };
 const th: React.CSSProperties = { ...cell, fontSize: 12, fontWeight: 700, color: 'var(--mw-muted)', textAlign: 'left', whiteSpace: 'nowrap' };
@@ -105,12 +133,14 @@ const field: React.CSSProperties = {
 };
 
 const AdminSettleRates: React.FC = () => {
-    const [lang, setLang] = useState<Lang>(() => { try { return localStorage.getItem('mw-admin-rates-lang') === 'mn' ? 'mn' : 'ko'; } catch { return 'ko'; } });
+    const { lang, setLang } = useSettleLang();
     const t = T[lang];
     const [rates, setRates] = useState<Rates | null>(null);
     const [items, setItems] = useState<RateItem[]>([]);
     const [fuelPerLiter, setFuel] = useState(0);
-    const [cat, setCat] = useState<Cat>('meal');
+    const [cat, setCat] = useState<Cat>('other');
+    const [exPeople, setExPeople] = useState(4);
+    const [exDays, setExDays] = useState(5);
     const [hotels, setHotels] = useState<{ id: string; name: string }[]>([]);
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState('');
@@ -127,7 +157,6 @@ const AdminSettleRates: React.FC = () => {
         } catch (e) { setError(errText(e)); }
     }, []);
     useEffect(() => { void load(); }, [load]);
-    useEffect(() => { try { localStorage.setItem('mw-admin-rates-lang', lang); } catch { /* 무방 */ } }, [lang]);
 
     const dirty = useMemo(() => !!rates && (JSON.stringify(items) !== JSON.stringify(rates.items) || fuelPerLiter !== rates.fuelPerLiter), [rates, items, fuelPerLiter]);
     const list = items.filter((i) => i.cat === cat);
@@ -156,7 +185,7 @@ const AdminSettleRates: React.FC = () => {
             actions={<Button variant="primary" icon={<Save size={15} strokeWidth={1.5} />} onClick={save} disabled={busy || !dirty || !!badLabel}>{busy ? t.saving : t.save}</Button>}>
             <div className="stack" style={{ gap: 14 }}>
                 <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
-                    <ChipFilter<Lang> label="언어 · Хэл" value={lang} onChange={setLang} options={[{ value: 'ko', label: '한국어' }, { value: 'mn', label: 'Монгол' }]} />
+                    <ChipFilter<Lang> label="언어 · Хэл" value={lang} onChange={setLang} options={[{ value: 'mn', label: 'Монгол' }, { value: 'ko', label: '한국어' }]} />
                     <span style={{ flex: 1 }} />
                     {rates?.updatedAt && (
                         <span style={{ fontSize: 12, color: 'var(--mw-muted)' }}>{t.last}: {fmtAdminDateTime(rates.updatedAt)}{rates.updatedBy ? ` · ${rates.updatedBy}` : ''}</span>
@@ -179,6 +208,20 @@ const AdminSettleRates: React.FC = () => {
                     <Card>
                         <Tabs<Cat> tabs={tabs} value={cat} onChange={setCat} label={t.title} />
                         <p style={{ fontSize: 13, color: 'var(--mw-muted)', lineHeight: 1.6, margin: '12px 0' }}>{t.help[cat]}</p>
+                        {cat === 'other' && (
+                            <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', fontSize: 13, marginBottom: 12 }}>
+                                <span style={{ fontWeight: 700 }}>{t.exampleOf(exPeople, exDays)}</span>
+                                <input style={{ ...field, width: 64, textAlign: 'right' }} inputMode="numeric" aria-label={t.people} value={exPeople}
+                                    onChange={(e) => setExPeople(Math.max(1, Math.min(99, Math.round(num(e.target.value)) || 1)))} />
+                                <span>{t.people}</span>
+                                <input style={{ ...field, width: 64, textAlign: 'right' }} inputMode="numeric" aria-label={t.days} value={exDays}
+                                    onChange={(e) => setExDays(Math.max(1, Math.min(60, Math.round(num(e.target.value)) || 1)))} />
+                                <span>{t.days}</span>
+                                <span style={{ color: 'var(--mw-muted)' }}>
+                                    · {list.filter((i) => i.active).reduce((a, i) => a + commonQty(i, exPeople, exDays) * i.price, 0).toLocaleString('ja-JP')}₮
+                                </span>
+                            </div>
+                        )}
                         {cat === 'fuel' && (
                             <label style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 13, marginBottom: 12, maxWidth: 360 }}>
                                 <span style={{ whiteSpace: 'nowrap', fontWeight: 700 }}>{t.fuelPerLiter}</span>
@@ -187,18 +230,19 @@ const AdminSettleRates: React.FC = () => {
                             </label>
                         )}
                         <div style={{ overflowX: 'auto' }}>
-                            <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 860 }}>
+                            <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: cat === 'other' ? 1080 : 860 }}>
                                 <thead>
                                     <tr>
                                         <th style={th}>{t.active}</th><th style={th}>{t.name}</th>
                                         <th style={th}>{t.label}</th>
                                         <th style={{ ...th, textAlign: 'right' }}>{cat === 'fuel' ? `${t.price} (정액 · тогтмол)` : t.price}</th>
-                                        {cat !== 'staff' && cat !== 'other' && <th style={th}>{t.keywords}</th>}
-                                        {(cat === 'meal' || cat === 'entry' || cat === 'activity') && <th style={th}>{t.staff}</th>}
+                                        {cat === 'other' && <th style={th}>{t.basis}</th>}
+                                        {cat !== 'staff' && <th style={th}>{cat === 'other' ? t.cond : t.keywords}</th>}
+                                        {(cat === 'meal' || cat === 'entry' || cat === 'activity' || cat === 'other') && <th style={th}>{t.staff}</th>}
+                                        {cat === 'other' && <><th style={th}>{t.minDays}</th><th style={th}>{t.split}</th><th style={{ ...th, textAlign: 'right' }}>{t.example}</th></>}
                                         {cat === 'fuel' && <th style={th}>{t.liters}</th>}
                                         {cat === 'stay' && <th style={th}>{t.hotel}</th>}
                                         {cat === 'staff' && <th style={th}>{t.role}</th>}
-                                        {cat === 'other' && <th style={th}>{t.basis}</th>}
                                         <th style={th} />
                                     </tr>
                                 </thead>
@@ -215,7 +259,17 @@ const AdminSettleRates: React.FC = () => {
                                                 <input style={{ ...field, textAlign: 'right' }} inputMode="numeric" value={i.price ? i.price.toLocaleString('ja-JP') : ''}
                                                     placeholder="0" onChange={(e) => set(i.id, { price: num(e.target.value) })} />
                                             </td>
-                                            {cat !== 'staff' && cat !== 'other' && (
+                                            {cat === 'other' && (
+                                                <td style={{ ...cell, width: 130 }}>
+                                                    <select style={field} value={i.basis || 'once'} onChange={(e) => {
+                                                        const b = e.target.value as Basis;
+                                                        set(i.id, { basis: b, ...(b === 'day' || b === 'personDay' || b === 'night' ? {} : { split: undefined }) });
+                                                    }}>
+                                                        {BASES.map((b) => <option key={b} value={b}>{t.basisOpt[b]}</option>)}
+                                                    </select>
+                                                </td>
+                                            )}
+                                            {cat !== 'staff' && (
                                                 <td style={cell}>
                                                     <input style={field} value={kwDraft[i.id] ?? i.keywords.join(', ')} maxLength={300}
                                                         onChange={(e) => {
@@ -225,9 +279,32 @@ const AdminSettleRates: React.FC = () => {
                                                         }} />
                                                 </td>
                                             )}
-                                            {(cat === 'meal' || cat === 'entry' || cat === 'activity') && (
-                                                <td style={{ ...cell, width: 110 }}><input type="checkbox" checked={!!i.staff} aria-label={t.staff} onChange={(e) => set(i.id, { staff: e.target.checked })} /></td>
+                                            {(cat === 'meal' || cat === 'entry' || cat === 'activity' || cat === 'other') && (
+                                                <td style={{ ...cell, width: 110 }}>
+                                                    <input type="checkbox" checked={!!i.staff} aria-label={t.staff}
+                                                        disabled={cat === 'other' && i.basis !== 'person' && i.basis !== 'personDay'}
+                                                        onChange={(e) => set(i.id, { staff: e.target.checked })} />
+                                                </td>
                                             )}
+                                            {cat === 'other' && (() => {
+                                                const daily = i.basis === 'day' || i.basis === 'personDay' || i.basis === 'night';
+                                                const q = commonQty(i, exPeople, exDays);
+                                                return (
+                                                    <>
+                                                        <td style={{ ...cell, width: 90 }}>
+                                                            <input style={{ ...field, textAlign: 'right' }} inputMode="numeric" value={i.minDays || ''} placeholder="-"
+                                                                onChange={(e) => set(i.id, { minDays: num(e.target.value) > 1 ? Math.round(num(e.target.value)) : undefined })} />
+                                                        </td>
+                                                        <td style={{ ...cell, width: 80 }}>
+                                                            <input type="checkbox" checked={!!i.split} disabled={!daily} aria-label={t.split}
+                                                                onChange={(e) => set(i.id, { split: e.target.checked || undefined })} />
+                                                        </td>
+                                                        <td style={{ ...cell, width: 150, textAlign: 'right', fontSize: 12, color: 'var(--mw-muted)', whiteSpace: 'nowrap' }}>
+                                                            {q ? <>{q} × {i.price.toLocaleString('ja-JP')} = <b style={{ color: 'var(--mw-ink)' }}>{(q * i.price).toLocaleString('ja-JP')}₮</b></> : '-'}
+                                                        </td>
+                                                    </>
+                                                );
+                                            })()}
                                             {cat === 'fuel' && (
                                                 <td style={{ ...cell, width: 100 }}>
                                                     <input style={{ ...field, textAlign: 'right' }} inputMode="decimal" value={i.liters || ''} placeholder="L"
@@ -249,13 +326,6 @@ const AdminSettleRates: React.FC = () => {
                                                     </select>
                                                 </td>
                                             )}
-                                            {cat === 'other' && (
-                                                <td style={{ ...cell, width: 130 }}>
-                                                    <select style={field} value={i.basis || 'once'} onChange={(e) => set(i.id, { basis: e.target.value as Basis })}>
-                                                        {(['once', 'day', 'person'] as Basis[]).map((b) => <option key={b} value={b}>{t.basisOpt[b]}</option>)}
-                                                    </select>
-                                                </td>
-                                            )}
                                             <td style={{ ...cell, width: 44 }}>
                                                 <button type="button" className="btn btn-link btn-sm" aria-label={t.del}
                                                     onClick={() => { setNotice(''); setItems((xs) => xs.filter((x) => x.id !== i.id)); }}><Trash2 size={14} strokeWidth={1.5} /></button>
@@ -263,13 +333,21 @@ const AdminSettleRates: React.FC = () => {
                                         </tr>
                                     ))}
                                     {list.length === 0 && (
-                                        <tr><td style={{ ...cell, color: 'var(--mw-muted)', fontSize: 13 }} colSpan={8}>{t.empty}</td></tr>
+                                        <tr><td style={{ ...cell, color: 'var(--mw-muted)', fontSize: 13 }} colSpan={10}>{t.empty}</td></tr>
                                     )}
                                 </tbody>
                             </table>
                         </div>
                         <div style={{ display: 'flex', gap: 8, marginTop: 12, flexWrap: 'wrap' }}>
                             <Button size="sm" icon={<Plus size={14} strokeWidth={1.5} />} onClick={() => setItems((xs) => [...xs, blank(cat)])}>{t.add}</Button>
+                            {cat === 'other' && (() => {
+                                const have = new Set(list.map((i) => i.label || i.name));
+                                const extra = COMMON_SEED().filter((x) => !have.has(x.label));
+                                return extra.length > 0 && (
+                                    <Button size="sm" icon={<ListPlus size={14} strokeWidth={1.5} />}
+                                        onClick={() => { setNotice(''); setItems((xs) => [...xs, ...extra]); }}>{t.seedCommon}</Button>
+                                );
+                            })()}
                             {cat === 'stay' && hotels.length > 0 && (
                                 <Button size="sm" icon={<ListPlus size={14} strokeWidth={1.5} />} onClick={addHotels}>{t.addHotels}</Button>
                             )}

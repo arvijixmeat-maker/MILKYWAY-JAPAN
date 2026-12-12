@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, Calculator, CircleCheck, ImageIcon, Plus, RefreshCw, RotateCcw, Trash2 } from 'lucide-react';
+import { useSettleLang } from './settleLang';
 import { api } from '../../lib/api';
 import { Badge, Button, Modal, Notice } from './ui';
 import { fmtAdminDateTime } from './ui/date';
@@ -64,16 +65,17 @@ const td: React.CSSProperties = { padding: '8px 10px', fontSize: 13, borderBotto
 const numCell: React.CSSProperties = { ...td, textAlign: 'right', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' };
 const over: React.CSSProperties = { color: 'var(--mw-error)', fontWeight: 700 };
 const missing = (r: SettleRow) => !!r.noRate && !r.unit && !r.byGuide;
-const NoRate = () => <Badge tone="wait" small>단가 없음</Badge>;
+const NoRate = () => { const { L } = useSettleLang(); return <Badge tone="wait" small>{L('단가 없음')}</Badge>; };
 
 /** 합계 줄 네 칸 — 선지급 · 예정 · 실제 · 남은 돈(또는 초과 지출) */
 const Totals: React.FC<{ s: Pick<Settlement, 'advance' | 'rows'> }> = ({ s }) => {
+    const { L } = useSettleLang();
     const t = totalsOf(s);
     const cells: [string, string, boolean][] = [
-        ['가이드에게 준 현금', tug(s.advance), false],
-        ['예정 합계', tug(t.plan), false],
-        ['실제 합계', tug(t.actual), t.actual > t.plan && t.plan > 0],
-        [t.left >= 0 ? '남은 돈(돌려받을 돈)' : '초과 지출(가이드가 더 씀)', tug(Math.abs(t.left)), t.left < 0],
+        [L('가이드에게 준 현금'), tug(s.advance), false],
+        [L('예정 합계'), tug(t.plan), false],
+        [L('실제 합계'), tug(t.actual), t.actual > t.plan && t.plan > 0],
+        [t.left >= 0 ? L('남은 돈(돌려받을 돈)') : L('초과 지출(가이드가 더 씀)'), tug(Math.abs(t.left)), t.left < 0],
     ];
     return (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 8 }}>
@@ -91,6 +93,7 @@ const Totals: React.FC<{ s: Pick<Settlement, 'advance' | 'rows'> }> = ({ s }) =>
 
 /** 사무실이 예정을 적는 편집표 (작성 중일 때) */
 const PlanEditor: React.FC<{ value: Settlement; onChange: (s: Settlement) => void }> = ({ value, onChange }) => {
+    const { L } = useSettleLang();
     const setRow = (id: string, p: Partial<SettleRow>) => onChange({ ...value, rows: value.rows.map((r) => (r.id === id ? { ...r, ...p, ...('unit' in p && p.unit ? { noRate: false } : {}) } : r)) });
     const move = (i: number, d: number) => {
         const rows = [...value.rows];
@@ -103,11 +106,11 @@ const PlanEditor: React.FC<{ value: Settlement; onChange: (s: Settlement) => voi
         <div style={{ display: 'grid', gap: 12 }}>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 10 }}>
                 <label style={{ display: 'grid', gap: 4, fontSize: 12, color: 'var(--mw-muted)' }}>
-                    정산서 제목(가이드 화면에 일본어로 보임)
+                    {L('정산서 제목(가이드 화면에는 안 보임)')}
                     <input style={field} value={value.title} maxLength={120} onChange={(e) => onChange({ ...value, title: e.target.value })} />
                 </label>
                 <label style={{ display: 'grid', gap: 4, fontSize: 12, color: 'var(--mw-muted)' }}>
-                    가이드에게 준 현금(₮)
+                    {L('가이드에게 준 현금(₮)')}
                     <input style={{ ...field, textAlign: 'right' }} inputMode="numeric" value={value.advance ? value.advance.toLocaleString('ja-JP') : ''}
                         placeholder="0" onChange={(e) => onChange({ ...value, advance: num(e.target.value) })} />
                 </label>
@@ -116,18 +119,18 @@ const PlanEditor: React.FC<{ value: Settlement; onChange: (s: Settlement) => voi
                 <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 720 }}>
                     <thead>
                         <tr>
-                            <th style={th}>구분</th><th style={th}>항목(날짜 · 내용 — 일본어)</th>
-                            <th style={{ ...th, textAlign: 'right' }}>수량</th><th style={{ ...th, textAlign: 'right' }}>단가 ₮</th>
-                            <th style={{ ...th, textAlign: 'right' }}>예정</th><th style={{ ...th, textAlign: 'right' }}>실제(가이드)</th><th style={th} />
+                            <th style={th}>{L('구분')}</th><th style={th}>{L('항목(날짜 · 내용)')}</th>
+                            <th style={{ ...th, textAlign: 'right' }}>{L('수량')}</th><th style={{ ...th, textAlign: 'right' }}>{L('단가 ₮')}</th>
+                            <th style={{ ...th, textAlign: 'right' }}>{L('예정')}</th><th style={{ ...th, textAlign: 'right' }}>{L('실제(가이드)')}</th><th style={th} />
                         </tr>
                     </thead>
                     <tbody>
                         {value.rows.map((r, i) => (
                             <tr key={r.id}>
                                 <td style={{ ...td, width: 96 }}>
-                                    {r.byGuide ? <Badge tone="sent" small>가이드 추가</Badge> : (
+                                    {r.byGuide ? <Badge tone="sent" small>{L('가이드 추가')}</Badge> : (
                                         <select style={field} value={r.kind} onChange={(e) => setRow(r.id, { kind: e.target.value as SettleKind })}>
-                                            {(['expense', 'stay', 'guide'] as SettleKind[]).map((k) => <option key={k} value={k}>{KIND_LABEL[k]}</option>)}
+                                            {(['expense', 'stay', 'guide'] as SettleKind[]).map((k) => <option key={k} value={k}>{L(KIND_LABEL[k])}</option>)}
                                         </select>
                                     )}
                                 </td>
@@ -148,9 +151,9 @@ const PlanEditor: React.FC<{ value: Settlement; onChange: (s: Settlement) => voi
                                 <td style={numCell}>{tug(planOf(r))}</td>
                                 <td style={{ ...numCell, color: 'var(--mw-muted)' }}>{r.actual == null ? '—' : tug(r.actual)}</td>
                                 <td style={{ ...td, whiteSpace: 'nowrap', width: 100 }}>
-                                    <button type="button" className="btn btn-link btn-sm" aria-label="위로" onClick={() => move(i, -1)} disabled={i === 0}>↑</button>
-                                    <button type="button" className="btn btn-link btn-sm" aria-label="아래로" onClick={() => move(i, 1)} disabled={i === value.rows.length - 1}>↓</button>
-                                    <button type="button" className="btn btn-link btn-sm" aria-label="줄 삭제"
+                                    <button type="button" className="btn btn-link btn-sm" aria-label={L('위로')} onClick={() => move(i, -1)} disabled={i === 0}>↑</button>
+                                    <button type="button" className="btn btn-link btn-sm" aria-label={L('아래로')} onClick={() => move(i, 1)} disabled={i === value.rows.length - 1}>↓</button>
+                                    <button type="button" className="btn btn-link btn-sm" aria-label={L('줄 삭제')}
                                         onClick={() => onChange({ ...value, rows: value.rows.filter((x) => x.id !== r.id) })}><Trash2 size={14} strokeWidth={1.5} /></button>
                                 </td>
                             </tr>
@@ -161,13 +164,13 @@ const PlanEditor: React.FC<{ value: Settlement; onChange: (s: Settlement) => voi
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                 {(['expense', 'stay', 'guide'] as SettleKind[]).map((k) => (
                     <Button key={k} size="sm" icon={<Plus size={14} strokeWidth={1.5} />}
-                        onClick={() => onChange({ ...value, rows: [...value.rows, { id: newId(), kind: k, label: k === 'guide' ? 'ドライバー日当' : '', qty: 1, unit: 0, actual: null, note: '' }] })}>
-                        {KIND_LABEL[k]} 줄 추가
+                        onClick={() => onChange({ ...value, rows: [...value.rows, { id: newId(), kind: k, label: k === 'guide' ? 'Жолоочийн өдрийн цалин' : '', qty: 1, unit: 0, actual: null, note: '' }] })}>
+                        {L(KIND_LABEL[k])} {L('줄 추가')}
                     </Button>
                 ))}
             </div>
             <label style={{ display: 'grid', gap: 4, fontSize: 12, color: 'var(--mw-muted)' }}>
-                사무실 메모(가이드에게 안 보임 — 예약금 · 잔금 · 환율 등)
+                {L('사무실 메모(가이드에게 안 보임 — 예약금 · 잔금 · 환율 등)')}
                 <textarea style={{ ...field, height: 72, padding: 8 }} value={value.adminNote} maxLength={1000}
                     onChange={(e) => onChange({ ...value, adminNote: e.target.value })} />
             </label>
@@ -177,15 +180,16 @@ const PlanEditor: React.FC<{ value: Settlement; onChange: (s: Settlement) => voi
 
 /** 예정 · 실제 · 차액 비교표 (제출 · 승인 뒤, 또는 작성 중 미리보기) */
 const CompareTable: React.FC<{ s: Settlement }> = ({ s }) => {
+    const { L } = useSettleLang();
     const t = totalsOf(s);
     return (
         <div style={{ overflowX: 'auto', ...box }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 640 }}>
                 <thead>
                     <tr>
-                        <th style={th}>№</th><th style={th}>구분</th><th style={th}>항목</th>
-                        <th style={{ ...th, textAlign: 'right' }}>수량 × 단가</th><th style={{ ...th, textAlign: 'right' }}>예정</th>
-                        <th style={{ ...th, textAlign: 'right' }}>실제</th><th style={{ ...th, textAlign: 'right' }}>차액</th>
+                        <th style={th}>№</th><th style={th}>{L('구분')}</th><th style={th}>{L('항목')}</th>
+                        <th style={{ ...th, textAlign: 'right' }}>{L('수량 × 단가')}</th><th style={{ ...th, textAlign: 'right' }}>{L('예정')}</th>
+                        <th style={{ ...th, textAlign: 'right' }}>{L('실제')}</th><th style={{ ...th, textAlign: 'right' }}>{L('차액')}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -195,20 +199,20 @@ const CompareTable: React.FC<{ s: Settlement }> = ({ s }) => {
                         return (
                             <tr key={r.id}>
                                 <td style={{ ...td, color: 'var(--mw-muted)' }}>{i + 1}</td>
-                                <td style={td}>{r.byGuide ? <Badge tone="sent" small>예정 밖</Badge> : KIND_LABEL[r.kind]}</td>
+                                <td style={td}>{r.byGuide ? <Badge tone="sent" small>{L('예정 밖')}</Badge> : L(KIND_LABEL[r.kind])}</td>
                                 <td style={td}>{r.label || '—'} {missing(r) && <NoRate />}</td>
                                 <td style={{ ...numCell, color: 'var(--mw-muted)' }}>{r.unit ? `${r.qty} × ${tug(r.unit)}` : ''}</td>
                                 <td style={numCell}>{p ? tug(p) : '—'}</td>
-                                <td style={numCell}>{r.actual == null ? <span style={{ color: 'var(--mw-muted)' }}>미입력</span> : tug(r.actual)}</td>
-                                <td style={{ ...numCell, ...(d != null && d < 0 ? over : {}) }}>{d == null ? '' : d < 0 ? `초과 ${signedTug(d)}` : signedTug(d)}</td>
+                                <td style={numCell}>{r.actual == null ? <span style={{ color: 'var(--mw-muted)' }}>{L('미입력')}</span> : tug(r.actual)}</td>
+                                <td style={{ ...numCell, ...(d != null && d < 0 ? over : {}) }}>{d == null ? '' : d < 0 ? `${L('초과')} ${signedTug(d)}` : signedTug(d)}</td>
                             </tr>
                         );
                     })}
                     <tr>
-                        <td style={{ ...td, fontWeight: 700 }} colSpan={4}>합계</td>
+                        <td style={{ ...td, fontWeight: 700 }} colSpan={4}>{L('합계')}</td>
                         <td style={{ ...numCell, fontWeight: 700 }}>{tug(t.plan)}</td>
                         <td style={{ ...numCell, fontWeight: 700 }}>{tug(t.actual)}</td>
-                        <td style={{ ...numCell, fontWeight: 700, ...(t.diff < 0 ? over : {}) }}>{t.diff < 0 ? `초과 ${signedTug(t.diff)}` : signedTug(t.diff)}</td>
+                        <td style={{ ...numCell, fontWeight: 700, ...(t.diff < 0 ? over : {}) }}>{t.diff < 0 ? `${L('초과')} ${signedTug(t.diff)}` : signedTug(t.diff)}</td>
                     </tr>
                 </tbody>
             </table>
@@ -218,6 +222,7 @@ const CompareTable: React.FC<{ s: Settlement }> = ({ s }) => {
 
 /** 예약 상세 · 가이드 정산 목록이 같이 쓰는 본문 */
 export const SettlementPanel: React.FC<{ reservationId: string; onChanged?: () => void }> = ({ reservationId, onChanged }) => {
+    const { L, lang, setLang } = useSettleLang();
     const [refilled, setRefilled] = useState(false);
     const [loading, setLoading] = useState(true);
     const [ready, setReady] = useState(true);
@@ -258,15 +263,15 @@ export const SettlementPanel: React.FC<{ reservationId: string; onChanged?: () =
     const meta = s ? STATUS_META[s.status] : null;
     const filled = useMemo(() => (s ? s.rows.filter((r) => r.actual != null).length : 0), [s]);
 
-    if (loading) return <div style={{ fontSize: 13, color: 'var(--mw-muted)', padding: 8 }}>정산서를 불러오는 중…</div>;
-    if (!ready) return <Notice icon={<AlertTriangle size={16} />}>정산서 표가 아직 없습니다. 관리자 로그인 상태에서 /api/migrate-db 를 한 번 열어 주세요.</Notice>;
+    if (loading) return <div style={{ fontSize: 13, color: 'var(--mw-muted)', padding: 8 }}>{L('정산서를 불러오는 중…')}</div>;
+    if (!ready) return <Notice icon={<AlertTriangle size={16} />}>{L('정산서 표가 아직 없습니다. 관리자 로그인 상태에서 /api/migrate-db 를 한 번 열어 주세요.')}</Notice>;
 
     if (edit) {
         return (
             <div style={{ display: 'grid', gap: 12 }}>
                 {edit.rows.some(missing) && (
                     <Notice icon={<AlertTriangle size={16} />}>
-                        단가표에 없는 항목 {edit.rows.filter(missing).length}줄이 「단가 없음」으로 표시돼 있습니다. 여기서 단가를 적거나, 메뉴 「정산 단가표」에 넣은 뒤 「단가표로 다시 채우기」를 누르세요.
+                        {L('단가표에 없는 항목')} {edit.rows.filter(missing).length}{L('줄이 「단가 없음」으로 표시돼 있습니다. 여기서 단가를 적거나, 메뉴 「정산 단가표」에 넣은 뒤 「단가표로 다시 채우기」를 누르세요.')}
                     </Notice>
                 )}
                 {draft && !edit.rows.some((r) => r.actual != null) && (
@@ -281,16 +286,16 @@ export const SettlementPanel: React.FC<{ reservationId: string; onChanged?: () =
                                 setEdit({ ...edit, advance: d.advance, rows: [...d.rows.map((r) => ({ ...r })), ...edit.rows.filter((r) => r.byGuide)] });
                                 setRefilled(true);
                             } catch (e) { setError(errText(e)); } finally { setBusy(false); }
-                        }} disabled={busy}>단가표로 다시 채우기</Button>
-                        {refilled && <span style={{ fontSize: 12, color: 'var(--mw-muted)' }}>지금 단가표로 다시 채웠습니다. 저장해야 반영됩니다.</span>}
+                        }} disabled={busy}>{L('단가표로 다시 채우기')}</Button>
+                        {refilled && <span style={{ fontSize: 12, color: 'var(--mw-muted)' }}>{L('지금 단가표로 다시 채웠습니다. 저장해야 반영됩니다.')}</span>}
                     </div>
                 )}
                 <PlanEditor value={edit} onChange={setEdit} />
                 <Totals s={edit} />
                 {error && <Notice error>{error}</Notice>}
                 <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', flexWrap: 'wrap' }}>
-                    <Button onClick={() => setEdit(null)} disabled={busy}>취소</Button>
-                    <Button variant="primary" onClick={save} disabled={busy}>{busy ? '저장 중…' : saved?.confirmedAt ? '저장 · 가이드 화면에 반영' : '저장'}</Button>
+                    <Button onClick={() => setEdit(null)} disabled={busy}>{L('취소')}</Button>
+                    <Button variant="primary" onClick={save} disabled={busy}>{busy ? L('저장 중…') : saved?.confirmedAt ? L('저장 · 가이드 화면에 반영') : L('저장')}</Button>
                 </div>
             </div>
         );
@@ -300,12 +305,12 @@ export const SettlementPanel: React.FC<{ reservationId: string; onChanged?: () =
         return (
             <div style={{ display: 'grid', gap: 10 }}>
                 <div style={{ fontSize: 13, color: 'var(--mw-muted)', lineHeight: 1.6 }}>
-                    아직 정산서가 없습니다. 담당 가이드를 배정하면 「정산 단가표」와 일정 · 숙소 · 인원 · 일수로 초안({draft?.rows.length ?? 0}줄)이 저절로 만들어집니다.
-                    지금 만들려면 아래 버튼 — 확인 · 수정 후 「확정」해야 가이드 링크 「精算」 탭에 보입니다.
+                    {L('아직 정산서가 없습니다. 담당 가이드를 배정하면 「정산 단가표」와 일정 · 숙소 · 인원 · 일수로 초안이 저절로 만들어집니다.')} ({draft?.rows.length ?? 0})
+                    {' '}{L('지금 만들려면 아래 버튼 — 확인 · 수정 후 「확정」해야 가이드 링크 「Тооцоо」 탭에 보입니다.')}
                 </div>
                 {error && <Notice error>{error}</Notice>}
                 <div><Button variant="primary" icon={<Calculator size={15} strokeWidth={1.5} />} disabled={!draft}
-                    onClick={() => draft && setEdit({ ...draft, rows: draft.rows.map((r) => ({ ...r })) })}>정산서 만들기</Button></div>
+                    onClick={() => draft && setEdit({ ...draft, rows: draft.rows.map((r) => ({ ...r })) })}>{L('정산서 만들기')}</Button></div>
             </div>
         );
     }
@@ -313,32 +318,33 @@ export const SettlementPanel: React.FC<{ reservationId: string; onChanged?: () =
     return (
         <div style={{ display: 'grid', gap: 12 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                {meta && <Badge tone={meta.tone}>{meta.label}</Badge>}
+                {meta && <Badge tone={meta.tone}>{L(meta.label)}</Badge>}
                 {s.status === 'editing' && (s.confirmedAt
-                    ? <Badge tone="confirmed">확정 · 가이드에게 보임</Badge>
-                    : <Badge tone="wait">확정 전 · 가이드에게 안 보임</Badge>)}
+                    ? <Badge tone="confirmed">{L('확정 · 가이드에게 보임')}</Badge>
+                    : <Badge tone="wait">{L('확정 전 · 가이드에게 안 보임')}</Badge>)}
                 <span style={{ fontSize: 12, color: 'var(--mw-muted)' }}>
-                    {s.guideName && `가이드 ${s.guideName} · `}실제 입력 {filled}/{s.rows.length}줄
-                    {s.submittedAt && ` · 제출 ${fmtAdminDateTime(s.submittedAt)}`}
-                    {s.approvedAt && ` · 승인 ${fmtAdminDateTime(s.approvedAt)}`}
+                    {s.guideName && `${L('가이드')} ${s.guideName} · `}{L('실제 입력')} {filled}/{s.rows.length}
+                    {s.submittedAt && ` · ${L('제출')} ${fmtAdminDateTime(s.submittedAt)}`}
+                    {s.approvedAt && ` · ${L('승인')} ${fmtAdminDateTime(s.approvedAt)}`}
                 </span>
                 <span style={{ flex: 1 }} />
-                <Button size="sm" icon={<RefreshCw size={14} strokeWidth={1.5} />} onClick={load} disabled={busy}>새로고침</Button>
+                <Button size="sm" icon={<RefreshCw size={14} strokeWidth={1.5} />} onClick={load} disabled={busy}>{L('새로고침')}</Button>
+                <Button size="sm" onClick={() => setLang(lang === 'mn' ? 'ko' : 'mn')}>{lang === 'mn' ? '한국어' : 'Монгол'}</Button>
             </div>
             {s.rows.some(missing) && (
-                <Notice icon={<AlertTriangle size={16} />}>단가 없음 {s.rows.filter(missing).length}줄 — 「예정 · 선지급 고치기」에서 단가를 적어 주세요.</Notice>
+                <Notice icon={<AlertTriangle size={16} />}>{L('단가 없음')}: {s.rows.filter(missing).length} — {L('「예정 · 선지급 고치기」에서 단가를 적어 주세요.')}</Notice>
             )}
             <Totals s={s} />
             <CompareTable s={s} />
             {(s.guideNote || s.returned || s.adminNote) && (
                 <div style={{ display: 'grid', gap: 6, fontSize: 13, lineHeight: 1.6 }}>
-                    {s.guideNote && <div><b>가이드 메모</b> · {s.guideNote}</div>}
-                    <div><b>남은 돈 반환</b> · {s.returned ? '가이드가 「돌려줬다」고 체크함' : '체크 안 함'}</div>
-                    {s.adminNote && <div style={{ color: 'var(--mw-muted)' }}><b>사무실 메모</b> · {s.adminNote}</div>}
+                    {s.guideNote && <div><b>{L('가이드 메모')}</b> · {s.guideNote}</div>}
+                    <div><b>{L('남은 돈 반환')}</b> · {s.returned ? L('가이드가 「돌려줬다」고 체크함') : L('체크 안 함')}</div>
+                    {s.adminNote && <div style={{ color: 'var(--mw-muted)' }}><b>{L('사무실 메모')}</b> · {s.adminNote}</div>}
                 </div>
             )}
             <div>
-                <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--mw-muted)', marginBottom: 6 }}>영수증 사진 {s.photos.length}장</div>
+                <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--mw-muted)', marginBottom: 6 }}>{L('영수증 사진')} ({s.photos.length})</div>
                 {s.photos.length > 0 ? (
                     <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                         {s.photos.map((p) => {
@@ -347,33 +353,33 @@ export const SettlementPanel: React.FC<{ reservationId: string; onChanged?: () =
                                 <div key={p.id} style={{ width: 84 }}>
                                     <button type="button" onClick={() => setPhoto(api.settlements.photoUrl(reservationId, p.id))}
                                         style={{ width: 84, height: 84, borderRadius: 6, overflow: 'hidden', border: '1px solid var(--mw-line)', padding: 0, cursor: 'zoom-in', background: 'var(--mw-bg)' }}>
-                                        <img src={api.settlements.photoUrl(reservationId, p.id)} alt="영수증" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+                                        <img src={api.settlements.photoUrl(reservationId, p.id)} alt={L('영수증')} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
                                     </button>
-                                    <div style={{ fontSize: 11, color: 'var(--mw-muted)', marginTop: 2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{row ? row.label || '추가 비용' : '기타 영수증'}</div>
+                                    <div style={{ fontSize: 11, color: 'var(--mw-muted)', marginTop: 2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{row ? row.label || L('추가 비용') : L('기타 영수증')}</div>
                                 </div>
                             );
                         })}
                     </div>
-                ) : <div style={{ fontSize: 13, color: 'var(--mw-muted)', display: 'flex', alignItems: 'center', gap: 4 }}><ImageIcon size={14} strokeWidth={1.5} />없음</div>}
+                ) : <div style={{ fontSize: 13, color: 'var(--mw-muted)', display: 'flex', alignItems: 'center', gap: 4 }}><ImageIcon size={14} strokeWidth={1.5} />{L('없음')}</div>}
             </div>
             {error && <Notice error>{error}</Notice>}
             <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', flexWrap: 'wrap' }}>
-                {s.status === 'editing' && <Button onClick={() => { setRefilled(false); setEdit({ ...s, rows: s.rows.map((r) => ({ ...r })) }); }} disabled={busy}>예정 · 선지급 고치기</Button>}
+                {s.status === 'editing' && <Button onClick={() => { setRefilled(false); setEdit({ ...s, rows: s.rows.map((r) => ({ ...r })) }); }} disabled={busy}>{L('예정 · 선지급 고치기')}</Button>}
                 {s.status === 'editing' && s.confirmedAt && filled === 0 && s.photos.length === 0 && (
-                    <Button disabled={busy} onClick={() => act(() => api.settlements.confirm(reservationId, true))}>확정 취소</Button>
+                    <Button disabled={busy} onClick={() => act(() => api.settlements.confirm(reservationId, true))}>{L('확정 취소')}</Button>
                 )}
                 {s.status === 'editing' && !s.confirmedAt && (
                     <Button variant="primary" icon={<CircleCheck size={15} strokeWidth={1.5} />} disabled={busy}
-                        onClick={() => act(() => api.settlements.confirm(reservationId))}>확정 · 가이드에게 보이기</Button>
+                        onClick={() => act(() => api.settlements.confirm(reservationId))}>{L('확정 · 가이드에게 보이기')}</Button>
                 )}
                 {s.status === 'submitted' && <Button icon={<RotateCcw size={14} strokeWidth={1.5} />} disabled={busy}
-                    onClick={() => act(() => api.settlements.reopen(reservationId))}>가이드에게 다시 고치게 하기</Button>}
+                    onClick={() => act(() => api.settlements.reopen(reservationId))}>{L('가이드에게 다시 고치게 하기')}</Button>}
                 {s.status === 'submitted' && <Button variant="primary" icon={<CircleCheck size={15} strokeWidth={1.5} />} disabled={busy}
-                    onClick={() => act(() => api.settlements.approve(reservationId))}>정산 승인</Button>}
-                {s.status === 'approved' && <Button disabled={busy} onClick={() => act(() => api.settlements.approve(reservationId, true))}>승인 취소</Button>}
+                    onClick={() => act(() => api.settlements.approve(reservationId))}>{L('정산 승인')}</Button>}
+                {s.status === 'approved' && <Button disabled={busy} onClick={() => act(() => api.settlements.approve(reservationId, true))}>{L('승인 취소')}</Button>}
             </div>
-            <Modal open={!!photo} onClose={() => setPhoto('')} title="영수증 사진" size="lg">
-                {photo && <img src={photo} alt="영수증" style={{ width: '100%', height: 'auto', display: 'block', borderRadius: 6 }} />}
+            <Modal open={!!photo} onClose={() => setPhoto('')} title={L('영수증 사진')} size="lg">
+                {photo && <img src={photo} alt={L('영수증')} style={{ width: '100%', height: 'auto', display: 'block', borderRadius: 6 }} />}
             </Modal>
         </div>
     );
@@ -381,16 +387,17 @@ export const SettlementPanel: React.FC<{ reservationId: string; onChanged?: () =
 
 /** 접이식 카드 — 예약 상세 「가이드·숙소」 칸에 넣는다 */
 export const SettlementCard: React.FC<{ reservationId: string }> = ({ reservationId }) => {
+    const { L } = useSettleLang();
     const [open, setOpen] = useState(false);
     return (
         <div style={{ ...box, padding: 14 }}>
             <button type="button" onClick={() => setOpen((v) => !v)}
                 style={{ display: 'flex', alignItems: 'center', gap: 8, width: '100%', background: 'none', border: 'none', padding: 0, cursor: 'pointer', color: 'var(--mw-ink)', font: 'inherit' }}>
                 <Calculator size={16} strokeWidth={1.5} />
-                <span style={{ fontSize: 14, fontWeight: 700 }}>가이드 경비 정산서</span>
-                <span style={{ fontSize: 12, color: 'var(--mw-muted)' }}>선지급 · 예정 · 실제 · 영수증</span>
+                <span style={{ fontSize: 14, fontWeight: 700 }}>{L('가이드 경비 정산서')}</span>
+                <span style={{ fontSize: 12, color: 'var(--mw-muted)' }}>{L('선지급 · 예정 · 실제 · 영수증')}</span>
                 <span style={{ flex: 1 }} />
-                <span style={{ fontSize: 12, color: 'var(--mw-muted)' }}>{open ? '접기' : '펼치기'}</span>
+                <span style={{ fontSize: 12, color: 'var(--mw-muted)' }}>{open ? L('접기') : L('펼치기')}</span>
             </button>
             {open && <div style={{ marginTop: 12 }}><SettlementPanel reservationId={reservationId} /></div>}
         </div>

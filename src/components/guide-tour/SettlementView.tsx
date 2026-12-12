@@ -10,7 +10,7 @@ import { SIcon } from '../common-shell/ShellIcons';
  * - 항목은 일차별 카드(오늘 일차가 먼저 펼쳐짐), 투어 전체 비용(일당 등)은 맨 아래 카드.
  * - 항목 한 줄 = 이름 + 예정 금액 + 「予定どおり」 한 번 탭. 금액이 다르면 줄을 눌러 시트에서 금액 · 영수증 사진 · 메모.
  *   인원 × 단가 계산은 가이드에게 보이지 않음(예정 금액만).
- * - 예정에 없는 지출 = 「予定外の支出を追加」 → 종류 · 날 → 금액 → 영수증 사진(선택) 3단계.
+ * - 예정에 없는 지출 = 「Төлөвлөөгүй зардал нэмэх」 → 종류 · 날 → 금액 → 영수증 사진(선택) 3단계.
  * - 모든 항목을 확인해야 「提出へ進む」 → 요약 시트(받은 돈 · 쓴 돈 · 남은 돈/초과 · 날짜별 합계 · 메모 · 반환 체크) → 제출.
  * 입력은 1초 뒤 서버에 자동 저장. 견본(/guide/sample) · 관리자 미리보기는 서버에 보내지 않는다.
  */
@@ -67,17 +67,17 @@ const CAMERA = 'M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-
 
 /** 예정에 없는 지출의 종류 */
 const CATS: { id: ExtraCat; label: string; hint: string; d: string; w?: number }[] = [
-    { id: 'meal', label: '食事', hint: '例：昼食の追加', d: 'M7 3v7a2 2 0 0 0 4 0V3M9 10v11M16 21V3c-2 1.5-3 4-3 7h3' },
-    { id: 'entry', label: '入場料', hint: '例：博物館の入場料', d: 'M3 8h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4zM15 8v10' },
-    { id: 'activity', label: '体験', hint: '例：乗馬の追加', d: 'M3 20l6-10 4 6 3-4 5 8z' },
-    { id: 'fuel', label: '燃料', hint: '例：ガソリンの追加', d: 'M5 21V5a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v16M3 21h13M7 9h5M14 10h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V9l-3-3' },
-    { id: 'stay', label: '宿泊', hint: '例：部屋の追加', d: SI.bed },
-    { id: 'other', label: 'その他', hint: '例：水・薪', d: 'M6 12h.01M12 12h.01M18 12h.01', w: 3 },
+    { id: 'meal', label: 'Хоол', hint: 'Жишээ: нэмэлт өдрийн хоол', d: 'M7 3v7a2 2 0 0 0 4 0V3M9 10v11M16 21V3c-2 1.5-3 4-3 7h3' },
+    { id: 'entry', label: 'Тасалбар', hint: 'Жишээ: музейн тасалбар', d: 'M3 8h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4zM15 8v10' },
+    { id: 'activity', label: 'Үйл ажиллагаа', hint: 'Жишээ: нэмэлт морь унах', d: 'M3 20l6-10 4 6 3-4 5 8z' },
+    { id: 'fuel', label: 'Шатахуун', hint: 'Жишээ: нэмэлт бензин', d: 'M5 21V5a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v16M3 21h13M7 9h5M14 10h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V9l-3-3' },
+    { id: 'stay', label: 'Байр', hint: 'Жишээ: нэмэлт өрөө', d: SI.bed },
+    { id: 'other', label: 'Бусад', hint: 'Жишээ: ус, түлээ', d: 'M6 12h.01M12 12h.01M18 12h.01', w: 3 },
 ];
 const catOf = (id?: string) => CATS.find((c) => c.id === id);
 
 /** 「09/21 昼食」 「2日目 昼食」 → 「昼食」 */
-const nameOf = (r: SettleRow) => r.label.replace(/^\s*(\d{1,2}\/\d{1,2}|\d+日目)\s*/, '').trim() || catOf(r.cat)?.label || 'その他';
+const nameOf = (r: SettleRow) => r.label.replace(/^\s*(\d{1,2}\/\d{1,2}|\d+日目|\d+-р өдөр)\s*/, '').trim() || catOf(r.cat)?.label || 'Бусад';
 
 /** 사진을 긴 변 1600px JPEG 로 줄임(2MB 이하로) */
 const shrink = (file: File): Promise<Blob> => new Promise((resolve, reject) => {
@@ -89,9 +89,9 @@ const shrink = (file: File): Promise<Blob> => new Promise((resolve, reject) => {
         cv.width = Math.round(img.width * scale); cv.height = Math.round(img.height * scale);
         cv.getContext('2d')?.drawImage(img, 0, 0, cv.width, cv.height);
         URL.revokeObjectURL(url);
-        cv.toBlob((b) => (b ? resolve(b) : reject(new Error('画像を読み込めませんでした。'))), 'image/jpeg', 0.82);
+        cv.toBlob((b) => (b ? resolve(b) : reject(new Error('Зургийг уншиж чадсангүй.'))), 'image/jpeg', 0.82);
     };
-    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('画像を読み込めませんでした。')); };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Зургийг уншиж чадсангүй.')); };
     img.src = url;
 });
 
@@ -119,10 +119,10 @@ const Totals: React.FC<{ advance: number; used: number }> = ({ advance, used }) 
     const left = advance - used;
     return (
         <>
-            <Figure label="受け取った金額" value={tugrik(advance)} />
-            <Figure label="使った金額" value={tugrik(used)} />
+            <Figure label="Авсан мөнгө" value={tugrik(advance)} />
+            <Figure label="Зарцуулсан мөнгө" value={tugrik(used)} />
             <div style={{ height: 1, background: C.gray200 }} />
-            <Figure strong label={left >= 0 ? '残り' : '超過（立て替え）'} value={tugrik(Math.abs(left))} danger={left < 0} />
+            <Figure strong label={left >= 0 ? 'Үлдэгдэл' : 'Хэтэрсэн (өөрөөсөө төлсөн)'} value={tugrik(Math.abs(left))} danger={left < 0} />
         </>
     );
 };
@@ -157,17 +157,17 @@ export const SettlementView: React.FC<{
             if (r.day) return r.day;
             const m = r.label.match(/^\s*(\d{1,2})\/(\d{1,2})/);
             if (m) { const hit = days.find((d) => d.date === `${Number(m[1])}/${Number(m[2])}`); if (hit) return hit.day; }
-            const n = r.label.match(/^\s*(\d+)日目/);
+            const n = r.label.match(/^\s*(\d+)(?:日目|-р өдөр)/);
             return n ? Number(n[1]) : 0;
         };
         const byDay = new Map<number, SettleRow[]>();
         s.rows.forEach((r) => { const k = dayOf(r); byDay.set(k, [...(byDay.get(k) || []), r]); });
         const list = [...byDay.keys()].filter((n) => n > 0).sort((a, b) => a - b).map((n) => {
             const d = days.find((x) => x.day === n);
-            return { key: n, title: `${n}日目`, sub: [d?.date, d?.title].filter(Boolean).join('　'), rows: byDay.get(n) || [] };
+            return { key: n, title: `${n}-р өдөр`, sub: [d?.date, d?.title].filter(Boolean).join('　'), rows: byDay.get(n) || [] };
         });
         const whole = byDay.get(0);
-        if (whole?.length) list.push({ key: 0, title: 'ツアー全体', sub: '日当など、日にちに関係ない費用', rows: whole });
+        if (whole?.length) list.push({ key: 0, title: 'Аялал бүхэлдээ', sub: 'Өдрийн цалин гэх мэт, өдөрт хамааралгүй зардал', rows: whole });
         return list;
     }, [s.rows, days]);
 
@@ -183,7 +183,7 @@ export const SettlementView: React.FC<{
     const call = async (url: string, init: RequestInit) => {
         const res = await fetch(url, { cache: 'no-store', ...init });
         const j = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(j?.error || '保存できませんでした。通信状況を確認してください。');
+        if (!res.ok) throw new Error(j?.error || 'Хадгалж чадсангүй. Интернэт холболтоо шалгана уу.');
         return j.settlement as GuideSettlement;
     };
     const save = async () => {
@@ -285,8 +285,8 @@ export const SettlementView: React.FC<{
 
     return (
         <div style={{ display: 'grid', gap: 12 }}>
-            {s.status === 'approved' && <Callout variant="info">事務所で精算が承認されました。</Callout>}
-            {s.status === 'submitted' && <Callout variant="normal">{`事務所に提出しました（${hm(s.submittedAt)}）。修正が必要なときは事務所に連絡してください。`}</Callout>}
+            {s.status === 'approved' && <Callout variant="info">Оффис таны тооцоог баталлаа.</Callout>}
+            {s.status === 'submitted' && <Callout variant="normal">{`Оффист илгээлээ (${hm(s.submittedAt)}). Засах шаардлагатай бол оффист холбогдоно уу.`}</Callout>}
 
             {/* 숫자 셋 + 진행 */}
             <section style={{ ...card, padding: 18, display: 'grid', gap: 10 }}>
@@ -297,8 +297,8 @@ export const SettlementView: React.FC<{
                             <div style={{ width: `${total ? (done / total) * 100 : 0}%`, height: '100%', background: C.primary }} />
                         </div>
                         <div style={{ ...muted, fontSize: 12, marginTop: 6, display: 'flex', justifyContent: 'space-between', gap: 8 }}>
-                            <span><b style={{ fontFamily: NUM, color: C.gray900 }}>{total}</b>項目中 <b style={{ fontFamily: NUM, color: C.gray900 }}>{done}</b>項目 確認済み</span>
-                            <span>{saving ? '保存中…' : local ? '見本（保存されません）' : savedAt ? `自動保存 ${hm(savedAt)}` : ''}</span>
+                            <span><b style={{ fontFamily: NUM, color: C.gray900 }}>{total}</b> зүйлээс <b style={{ fontFamily: NUM, color: C.gray900 }}>{done}</b> нь шалгагдсан</span>
+                            <span>{saving ? 'Хадгалж байна…' : local ? 'Жишээ (хадгалагдахгүй)' : savedAt ? `Хадгалсан ${hm(savedAt)}` : ''}</span>
                         </div>
                     </div>
                 )}
@@ -306,7 +306,7 @@ export const SettlementView: React.FC<{
 
             {editable && done === 0 && (
                 <div style={{ ...card, padding: '12px 14px', background: C.gray50, fontSize: 13, lineHeight: 1.7, color: C.gray700 }}>
-                    予定どおりに使った項目は <b>「予定どおり」</b> を押すだけです。金額が違うときは項目を押して、使った金額を入れてください。
+                    Төлөвлөсний дагуу зарцуулсан бол <b>«Төлөвлөсөн ёсоор»</b> товчийг дарахад л болно. Дүн өөр бол тухайн мөрийг дарж, зарцуулсан мөнгөө оруулна уу.
                 </div>
             )}
 
@@ -323,12 +323,12 @@ export const SettlementView: React.FC<{
                             <div style={{ flex: 1, minWidth: 0 }}>
                                 <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                                     <span style={{ fontSize: 16, fontWeight: 700 }}>{g.title}</span>
-                                    {isToday && <span style={{ fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 999, background: C.primary, color: C.onPrimary }}>今日</span>}
+                                    {isToday && <span style={{ fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 999, background: C.primary, color: C.onPrimary }}>Өнөөдөр</span>}
                                 </div>
                                 {g.sub && <div style={{ fontSize: 12, color: C.gray600, marginTop: 2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{g.sub}</div>}
                             </div>
                             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 13, fontWeight: 700, color: allOk ? C.mint700 : C.gray600, whiteSpace: 'nowrap' }}>
-                                {allOk ? <><Ico d={SI.check} size={14} w={2.4} />確認済み</> : <span style={{ fontFamily: NUM }}>{gDone}/{g.rows.length}</span>}
+                                {allOk ? <><Ico d={SI.check} size={14} w={2.4} />Шалгасан</> : <span style={{ fontFamily: NUM }}>{gDone}/{g.rows.length}</span>}
                             </span>
                             <span style={{ color: C.gray500, display: 'inline-flex', transform: isOpen ? 'rotate(180deg)' : 'none' }}><Ico d={SI.chevronDown} size={18} /></span>
                         </button>
@@ -345,16 +345,16 @@ export const SettlementView: React.FC<{
                                         <span style={{ flex: 1, minWidth: 0 }}>
                                             <span style={{ display: 'block', fontSize: 15, fontWeight: 700, wordBreak: 'break-word' }}>
                                                 {nameOf(r)}
-                                                {r.byGuide && <span style={{ fontSize: 11, fontWeight: 400, color: C.gray600, marginLeft: 6 }}>予定外</span>}
+                                                {r.byGuide && <span style={{ fontSize: 11, fontWeight: 400, color: C.gray600, marginLeft: 6 }}>Төлөвлөөгүй</span>}
                                             </span>
                                             <span style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 8, fontSize: 13, color: C.gray600, marginTop: 2 }}>
                                                 {has ? (
                                                     <>
                                                         <b style={{ fontFamily: NUM, fontSize: 15, color: over ? C.danger : C.gray900 }}>{tugrik(r.actual as number)}</b>
-                                                        {!r.byGuide && r.actual !== p && <span style={{ fontFamily: NUM }}>予定 {tugrik(p)}</span>}
+                                                        {!r.byGuide && r.actual !== p && <span style={{ fontFamily: NUM }}>Төлөвлөсөн {tugrik(p)}</span>}
                                                     </>
                                                 ) : (
-                                                    <span>予定 <b style={{ fontFamily: NUM, fontSize: 15, color: C.gray900 }}>{tugrik(p)}</b></span>
+                                                    <span>Төлөвлөсөн <b style={{ fontFamily: NUM, fontSize: 15, color: C.gray900 }}>{tugrik(p)}</b></span>
                                                 )}
                                                 {photos > 0 && <span style={{ display: 'inline-flex', alignItems: 'center', gap: 2 }}><Ico d={CAMERA} size={14} /><span style={{ fontFamily: NUM }}>{photos}</span></span>}
                                             </span>
@@ -362,7 +362,7 @@ export const SettlementView: React.FC<{
                                     </button>
                                     {editable && !has && !r.byGuide && (
                                         <BoxButton size="small" variant="outlined" onClick={() => patchRow(r.id, { actual: p })} style={{ flex: 'none', minWidth: 92 }}>
-                                            予定どおり
+                                            Төлөвлөсөн ёсоор
                                         </BoxButton>
                                     )}
                                     {editable && has && (
@@ -377,24 +377,24 @@ export const SettlementView: React.FC<{
 
             {editable && (
                 <BoxButton size="large" variant="outlined" onClick={() => setAdding(true)}>
-                    <IconLabel d={PLUS} size={20}>予定外の支出を追加</IconLabel>
+                    <IconLabel d={PLUS} size={20}>Төлөвлөөгүй зардал нэмэх</IconLabel>
                 </BoxButton>
             )}
 
             {/* 그 밖의 영수증 */}
             {(otherPhotos.length > 0 || editable) && (
                 <section style={{ ...card, padding: 14, display: 'grid', gap: 10 }}>
-                    <div style={{ fontSize: 14, fontWeight: 700 }}>その他の領収書 <span style={{ fontWeight: 400, color: C.gray600 }}>（{otherPhotos.length}枚）</span></div>
-                    {editable && <div style={{ ...muted, fontSize: 12 }}>項目ごとの領収書は、その項目を押すと撮影できます。</div>}
+                    <div style={{ fontSize: 14, fontWeight: 700 }}>Бусад баримт <span style={{ fontWeight: 400, color: C.gray600 }}>({otherPhotos.length})</span></div>
+                    {editable && <div style={{ ...muted, fontSize: 12 }}>Мөр бүрийн баримтын зургийг тухайн мөрийг дарж авна.</div>}
                     <PhotoStrip photos={otherPhotos} src={photoSrc} onRemove={editable ? removePhoto : undefined} />
-                    {editable && <CameraButton busy={busy} label="領収書を撮影" onFile={(f) => uploadPhoto(f)} />}
+                    {editable && <CameraButton busy={busy} label="Баримтын зураг авах" onFile={(f) => uploadPhoto(f)} />}
                 </section>
             )}
 
             {!editable && (s.guideNote || s.returned) && (
                 <section style={{ ...card, padding: 14, display: 'grid', gap: 6, fontSize: 14 }}>
-                    {s.guideNote && <div style={{ whiteSpace: 'pre-wrap' }}><span style={{ color: C.gray600 }}>事務所へのメモ：</span>{s.guideNote}</div>}
-                    {s.returned && <div>残りのお金を事務所に返しました</div>}
+                    {s.guideNote && <div style={{ whiteSpace: 'pre-wrap' }}><span style={{ color: C.gray600 }}>Оффист үлдээх тэмдэглэл: </span>{s.guideNote}</div>}
+                    {s.returned && <div>Үлдсэн мөнгийг оффист буцааж өгсөн</div>}
                 </section>
             )}
 
@@ -403,10 +403,10 @@ export const SettlementView: React.FC<{
             {editable && (
                 <div style={{ display: 'grid', gap: 8, marginTop: 4 }}>
                     <BoxButton size="large" variant="primary" disabled={!allDone || busy} onClick={() => setReview(true)}>
-                        {allDone ? '提出へ進む' : `あと ${total - done} 項目を確認してください`}
+                        {allDone ? 'Илгээх рүү шилжих' : `Дахиад ${total - done} мөр шалгана уу`}
                     </BoxButton>
                     {!allDone && total > 0 && (
-                        <BoxButton size="medium" variant="ghost" onClick={jumpToTodo}>未確認の項目を見る</BoxButton>
+                        <BoxButton size="medium" variant="ghost" onClick={jumpToTodo}>Шалгаагүй мөрүүдийг харах</BoxButton>
                     )}
                 </div>
             )}
@@ -444,11 +444,11 @@ export const SettlementView: React.FC<{
 
             {/* 제출 전 확인 */}
             {review && (
-                <BottomSheet open tall onClose={() => setReview(false)} title="提出前の確認"
+                <BottomSheet open tall onClose={() => setReview(false)} title="Илгээхийн өмнөх шалгалт"
                     footer={(
                         <div style={{ display: 'grid', gap: 8 }}>
-                            <BoxButton size="large" variant="primary" loading={busy} onClick={submit}>この内容で提出する</BoxButton>
-                            <BoxButton size="medium" variant="ghost" onClick={() => setReview(false)}>戻る</BoxButton>
+                            <BoxButton size="large" variant="primary" loading={busy} onClick={submit}>Ингээд илгээх</BoxButton>
+                            <BoxButton size="medium" variant="ghost" onClick={() => setReview(false)}>Буцах</BoxButton>
                         </div>
                     )}>
                     <div style={{ display: 'grid', gap: 14, paddingBottom: 8 }}>
@@ -456,10 +456,10 @@ export const SettlementView: React.FC<{
                             <Totals advance={s.advance} used={used} />
                         </div>
                         <div style={{ fontSize: 14, lineHeight: 1.7, padding: '12px 14px', borderRadius: 8, background: left > 0 ? C.mint50 : left < 0 ? C.dangerLow : C.gray50 }}>
-                            {left > 0 ? `残りの ${tugrik(left)} は事務所に返してください。` : left < 0 ? `${tugrik(-left)} を立て替えています。事務所で精算します。` : '受け取った金額をちょうど使いました。'}
+                            {left > 0 ? `Үлдсэн ${tugrik(left)}-ийг оффист буцааж өгнө үү.` : left < 0 ? `Та ${tugrik(-left)}-ийг өөрөөсөө төлсөн байна. Оффис тооцоо хийнэ.` : 'Авсан мөнгөө яг бүгдийг нь зарцуулсан.'}
                         </div>
                         <div>
-                            <div style={{ fontSize: 13, fontWeight: 700, color: C.gray600, marginBottom: 6 }}>日ごとの合計</div>
+                            <div style={{ fontSize: 13, fontWeight: 700, color: C.gray600, marginBottom: 6 }}>Өдөр бүрийн нийт дүн</div>
                             <div style={card}>
                                 {groups.map((g, i) => (
                                     <div key={g.key} style={{ display: 'flex', justifyContent: 'space-between', padding: '10px 14px', borderTop: i ? `1px solid ${C.gray200}` : 'none', fontSize: 14 }}>
@@ -469,14 +469,14 @@ export const SettlementView: React.FC<{
                                 ))}
                             </div>
                         </div>
-                        <MultilineTextField label="事務所へのメモ（任意）" rows={3} maxLength={1000} placeholder="例：入場料が値上がりしていました"
+                        <MultilineTextField label="Оффист үлдээх тэмдэглэл (заавал биш)" rows={3} maxLength={1000} placeholder="Жишээ: тасалбарын үнэ нэмэгдсэн байсан"
                             value={s.guideNote} onChange={(e) => edit((x) => ({ ...x, guideNote: e.target.value }))} />
                         {left > 0 && (
                             <Checkbox checked={s.returned} onCheckedChange={(v) => edit((x) => ({ ...x, returned: !!v }))}>
-                                残りのお金を事務所に返しました
+                                Үлдсэн мөнгийг оффист буцааж өгсөн
                             </Checkbox>
                         )}
-                        <div style={{ ...muted, fontSize: 12 }}>提出すると、このページでは修正できなくなります。</div>
+                        <div style={{ ...muted, fontSize: 12 }}>Илгээсний дараа энэ хуудсанд засах боломжгүй.</div>
                         {err && <Callout variant="danger">{err}</Callout>}
                     </div>
                 </BottomSheet>
@@ -491,9 +491,9 @@ const PhotoStrip: React.FC<{ photos: Photo[]; src: (p: Photo) => string; onRemov
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             {photos.map((ph) => (
                 <div key={ph.id} style={{ position: 'relative', width: 76, height: 76, borderRadius: 6, overflow: 'hidden', background: C.gray100 }}>
-                    <img src={src(ph)} alt="領収書" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+                    <img src={src(ph)} alt="Баримт" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
                     {onRemove && (
-                        <button type="button" aria-label="写真を削除" onClick={() => onRemove(ph.id)}
+                        <button type="button" aria-label="Зургийг устгах" onClick={() => onRemove(ph.id)}
                             style={{ position: 'absolute', top: 4, right: 4, width: 26, height: 26, borderRadius: 999, border: 'none', background: C.gray900, color: C.gray00, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
                             <Ico d={SI.close} size={13} w={2} />
                         </button>
@@ -537,51 +537,51 @@ const RowSheet: React.FC<{
     const value = parseMoney(amount);
     return (
         <BottomSheet open tall onClose={onClose} title={nameOf(row)}
-            description={row.byGuide ? '予定外の支出' : `予定 ${tugrik(p)}`}
+            description={row.byGuide ? 'Төлөвлөөгүй зардал' : `Төлөвлөсөн ${tugrik(p)}`}
             footer={editable ? (
                 <div style={{ display: 'grid', gap: 8 }}>
                     <BoxButton size="large" variant="primary" disabled={value == null}
                         onClick={() => onSave({ actual: value, note: note.trim(), ...(row.byGuide ? { label: label.trim() || nameOf(row) } : {}) })}>
-                        この金額で確認する
+                        Энэ дүнгээр баталгаажуулах
                     </BoxButton>
                     {row.actual != null && !row.byGuide && (
-                        <BoxButton size="medium" variant="ghost" onClick={() => onSave({ actual: null, note: note.trim() })}>未確認に戻す</BoxButton>
+                        <BoxButton size="medium" variant="ghost" onClick={() => onSave({ actual: null, note: note.trim() })}>Шалгаагүй болгох</BoxButton>
                     )}
-                    {row.byGuide && <BoxButton size="medium" variant="ghost" onClick={onDelete}>この支出を削除する</BoxButton>}
+                    {row.byGuide && <BoxButton size="medium" variant="ghost" onClick={onDelete}>Энэ зардлыг устгах</BoxButton>}
                 </div>
             ) : undefined}>
             <div style={{ display: 'grid', gap: 14, paddingBottom: 8 }}>
                 {editable ? (
                     <>
                         {row.byGuide && (
-                            <TextField size="medium" label="内容" value={label} maxLength={80} showCounter={false} onChange={(e) => setLabel(e.target.value)} />
+                            <TextField size="medium" label="Юунд" value={label} maxLength={80} showCounter={false} onChange={(e) => setLabel(e.target.value)} />
                         )}
-                        <AmountField label="使った金額" value={amount} onChange={setAmount} />
+                        <AmountField label="Зарцуулсан мөнгө" value={amount} onChange={setAmount} />
                         {!row.byGuide && (
                             <div style={{ display: 'flex', gap: 8 }}>
-                                <BoxButton size="medium" variant="tertiary" style={{ flex: 1 }} onClick={() => setAmount(withComma(p))}>予定どおり</BoxButton>
-                                <BoxButton size="medium" variant="tertiary" style={{ flex: 1 }} onClick={() => setAmount('0')}>使わなかった</BoxButton>
+                                <BoxButton size="medium" variant="tertiary" style={{ flex: 1 }} onClick={() => setAmount(withComma(p))}>Төлөвлөсөн ёсоор</BoxButton>
+                                <BoxButton size="medium" variant="tertiary" style={{ flex: 1 }} onClick={() => setAmount('0')}>Зарцуулаагүй</BoxButton>
                             </div>
                         )}
                         {value != null && !row.byGuide && value !== p && (
                             <div style={{ fontSize: 13, color: value > p ? C.danger : C.gray700 }}>
-                                {value > p ? `予定より ${tugrik(value - p)} 多いです` : `予定より ${tugrik(p - value)} 少ないです`}
+                                {value > p ? `Төлөвлөснөөс ${tugrik(value - p)} илүү` : `Төлөвлөснөөс ${tugrik(p - value)} бага`}
                             </div>
                         )}
                     </>
                 ) : (
-                    <div style={{ fontFamily: NUM, fontSize: 24, fontWeight: 700 }}>{row.actual == null ? '未入力' : tugrik(row.actual)}</div>
+                    <div style={{ fontFamily: NUM, fontSize: 24, fontWeight: 700 }}>{row.actual == null ? 'Оруулаагүй' : tugrik(row.actual)}</div>
                 )}
                 {(editable || photos.length > 0) && (
                     <div style={{ display: 'grid', gap: 8 }}>
-                        <div style={{ fontSize: 13, fontWeight: 700, color: C.gray600 }}>領収書 <span style={{ fontWeight: 400 }}>（任意）</span></div>
+                        <div style={{ fontSize: 13, fontWeight: 700, color: C.gray600 }}>Баримт <span style={{ fontWeight: 400 }}>(заавал биш)</span></div>
                         <PhotoStrip photos={photos} src={src} onRemove={editable ? onRemovePhoto : undefined} />
-                        {editable && <CameraButton busy={busy} label={photos.length ? 'もう1枚撮る' : '領収書を撮影'} onFile={onPhoto} />}
+                        {editable && <CameraButton busy={busy} label={photos.length ? 'Дахин зураг авах' : 'Баримтын зураг авах'} onFile={onPhoto} />}
                     </div>
                 )}
                 {editable ? (
-                    <TextField size="medium" label="メモ（任意）" placeholder="例：1名キャンセル" value={note} maxLength={200} showCounter={false} onChange={(e) => setNote(e.target.value)} />
-                ) : row.note ? <div style={muted}>メモ：{row.note}</div> : null}
+                    <TextField size="medium" label="Тэмдэглэл (заавал биш)" placeholder="Жишээ: 1 хүн цуцалсан" value={note} maxLength={200} showCounter={false} onChange={(e) => setNote(e.target.value)} />
+                ) : row.note ? <div style={muted}>Тэмдэглэл: {row.note}</div> : null}
             </div>
         </BottomSheet>
     );
@@ -605,21 +605,21 @@ const AddSheet: React.FC<{
     const c = CATS.find((x) => x.id === cat);
     useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
 
-    const titles = ['何に使いましたか？', 'いくら使いましたか？', '領収書の写真（任意）'];
+    const titles = ['Юунд зарцуулсан бэ?', 'Хэдийг зарцуулсан бэ?', 'Баримтын зураг (заавал биш)'];
     const chip = (on: boolean): React.CSSProperties => ({
         padding: '8px 14px', minHeight: 40, borderRadius: 999, border: `1px solid ${on ? C.gray900 : C.gray200}`, background: on ? C.gray900 : C.paperDefault,
         color: on ? C.gray00 : C.gray900, fontSize: 14, fontWeight: on ? 700 : 400, cursor: 'pointer', fontFamily: 'inherit', whiteSpace: 'nowrap', flex: 'none',
     });
-    const finish = () => { if (cat && value != null) onAdd({ cat, day, label: label.trim() || c?.label || 'その他', amount: value, file }); };
+    const finish = () => { if (cat && value != null) onAdd({ cat, day, label: label.trim() || c?.label || 'Бусад', amount: value, file }); };
 
     return (
         <BottomSheet open tall onClose={onClose} title={titles[step - 1]} description={`${step} / 3`}
             footer={(
                 <div style={{ display: 'flex', gap: 8 }}>
-                    {step > 1 && <BoxButton size="large" variant="tertiary" style={{ flex: 'none', minWidth: 96 }} onClick={() => setStep(step - 1)}>戻る</BoxButton>}
-                    {step === 1 && <BoxButton size="large" variant="primary" style={{ flex: 1 }} disabled={!cat} onClick={() => setStep(2)}>次へ</BoxButton>}
-                    {step === 2 && <BoxButton size="large" variant="primary" style={{ flex: 1 }} disabled={value == null} onClick={() => setStep(3)}>次へ</BoxButton>}
-                    {step === 3 && <BoxButton size="large" variant="primary" style={{ flex: 1 }} loading={busy} onClick={finish}>{file ? '追加する' : '写真なしで追加する'}</BoxButton>}
+                    {step > 1 && <BoxButton size="large" variant="tertiary" style={{ flex: 'none', minWidth: 96 }} onClick={() => setStep(step - 1)}>Буцах</BoxButton>}
+                    {step === 1 && <BoxButton size="large" variant="primary" style={{ flex: 1 }} disabled={!cat} onClick={() => setStep(2)}>Дараах</BoxButton>}
+                    {step === 2 && <BoxButton size="large" variant="primary" style={{ flex: 1 }} disabled={value == null} onClick={() => setStep(3)}>Дараах</BoxButton>}
+                    {step === 3 && <BoxButton size="large" variant="primary" style={{ flex: 1 }} loading={busy} onClick={finish}>{file ? 'Нэмэх' : 'Зураггүй нэмэх'}</BoxButton>}
                 </div>
             )}>
             <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 16, paddingBottom: 8 }}>
@@ -639,12 +639,12 @@ const AddSheet: React.FC<{
                         </div>
                         {days.length > 0 && (
                             <div>
-                                <div style={{ fontSize: 13, fontWeight: 700, color: C.gray600, marginBottom: 8 }}>いつ使いましたか？</div>
+                                <div style={{ fontSize: 13, fontWeight: 700, color: C.gray600, marginBottom: 8 }}>Хэзээ зарцуулсан бэ?</div>
                                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
                                     {days.map((d) => (
-                                        <button key={d.day} type="button" style={chip(day === d.day)} onClick={() => setDay(d.day)}>{d.day}日目{d.date ? `（${d.date}）` : ''}</button>
+                                        <button key={d.day} type="button" style={chip(day === d.day)} onClick={() => setDay(d.day)}>{d.day}-р өдөр{d.date ? ` (${d.date})` : ''}</button>
                                     ))}
-                                    <button type="button" style={chip(day === 0)} onClick={() => setDay(0)}>ツアー全体</button>
+                                    <button type="button" style={chip(day === 0)} onClick={() => setDay(0)}>Аялал бүхэлдээ</button>
                                 </div>
                             </div>
                         )}
@@ -652,20 +652,20 @@ const AddSheet: React.FC<{
                 )}
                 {step === 2 && (
                     <>
-                        <AmountField label="使った金額" value={amount} onChange={setAmount} autoFocus />
-                        <TextField size="medium" label="内容（任意）" placeholder={c?.hint || ''} value={label} maxLength={60} showCounter={false} onChange={(e) => setLabel(e.target.value)} />
+                        <AmountField label="Зарцуулсан мөнгө" value={amount} onChange={setAmount} autoFocus />
+                        <TextField size="medium" label="Юунд (заавал биш)" placeholder={c?.hint || ''} value={label} maxLength={60} showCounter={false} onChange={(e) => setLabel(e.target.value)} />
                     </>
                 )}
                 {step === 3 && (
                     <>
                         <div style={{ ...card, padding: 14, display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 }}>
-                            <span style={{ fontSize: 14 }}>{label.trim() || c?.label}{day ? `（${day}日目）` : '（ツアー全体）'}</span>
+                            <span style={{ fontSize: 14 }}>{label.trim() || c?.label}{day ? ` (${day}-р өдөр)` : ' (Аялал бүхэлдээ)'}</span>
                             <span style={{ fontFamily: NUM, fontSize: 18, fontWeight: 700 }}>{tugrik(value || 0)}</span>
                         </div>
                         {preview ? (
                             <div style={{ position: 'relative', width: 120, height: 120, borderRadius: 8, overflow: 'hidden', background: C.gray100 }}>
-                                <img src={preview} alt="領収書" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
-                                <button type="button" aria-label="写真を外す" onClick={() => { setFile(null); setPreview(''); }}
+                                <img src={preview} alt="Баримт" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+                                <button type="button" aria-label="Зургийг хасах" onClick={() => { setFile(null); setPreview(''); }}
                                     style={{ position: 'absolute', top: 4, right: 4, width: 28, height: 28, borderRadius: 999, border: 'none', background: C.gray900, color: C.gray00, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
                                     <Ico d={SI.close} size={14} w={2} />
                                 </button>
@@ -675,9 +675,9 @@ const AddSheet: React.FC<{
                                 <input ref={ref} type="file" accept="image/*" capture="environment" style={{ display: 'none' }}
                                     onChange={(e) => { const f = e.target.files?.[0]; if (f) { setFile(f); setPreview(URL.createObjectURL(f)); } }} />
                                 <BoxButton size="large" variant="outlined" onClick={() => ref.current?.click()}>
-                                    <IconLabel d={CAMERA} size={20}>領収書を撮影</IconLabel>
+                                    <IconLabel d={CAMERA} size={20}>Баримтын зураг авах</IconLabel>
                                 </BoxButton>
-                                <div style={{ ...muted, fontSize: 12 }}>領収書がないときは、そのまま「写真なしで追加する」を押してください。</div>
+                                <div style={{ ...muted, fontSize: 12 }}>Баримт байхгүй бол «Зураггүй нэмэх» товчийг дарна уу.</div>
                             </>
                         )}
                     </>

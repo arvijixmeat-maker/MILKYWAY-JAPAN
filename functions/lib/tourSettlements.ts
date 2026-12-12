@@ -244,7 +244,7 @@ export const draftFromItinerary = (reservation: any, days: any[], guideName: str
     const travelers = Math.max(1, Number(reservation?.travelers) || 1);
     const list = Array.isArray(days) ? days : [];
     const dayCount = list.length || 1;
-    const dayLabel = (d: any, i: number) => mmdd(str(d?.date, 10)) || mmdd(addDays(start, i)) || `${Number(d?.day) || i + 1}日目`;
+    const dayLabel = (d: any, i: number) => mmdd(str(d?.date, 10)) || mmdd(addDays(start, i)) || `${Number(d?.day) || i + 1}-р өдөр`;
     const dayText = (d: any) => [d?.title, d?.region, d?.summary, ...(Array.isArray(d?.activities) ? d.activities : [])
         .flatMap((a: any) => (typeof a === 'string' ? [a] : [a?.title, a?.description]))]
         .filter((x) => typeof x === 'string').join(' ');
@@ -272,8 +272,8 @@ export const draftFromItinerary = (reservation: any, days: any[], guideName: str
         if (!lunch) return;
         const text = typeof lunch === 'string' ? lunch : '';
         const it = meals.find((m) => m.keywords.length && matches(m, text)) || meals.find((m) => !m.keywords.length);
-        if (it) add('expense', `${dayLabel(d, i)} ${label(it, '昼食')}`, people(it), it.price);
-        else add('expense', `${dayLabel(d, i)} 昼食`, travelers, 0, true);
+        if (it) add('expense', `${dayLabel(d, i)} ${label(it, 'Өдрийн хоол')}`, people(it), it.price);
+        else add('expense', `${dayLabel(d, i)} Өдрийн хоол`, travelers, 0, true);
     });
     // 입장료 · 체험
     const entries = [...activeOf(rates, 'entry'), ...activeOf(rates, 'activity')].filter((it) => it.keywords.length);
@@ -281,7 +281,7 @@ export const draftFromItinerary = (reservation: any, days: any[], guideName: str
         curDay = dayNo(d, i);
         const text = dayText(d);
         entries.filter((it) => matches(it, text)).forEach((it) =>
-            add('expense', `${dayLabel(d, i)} ${label(it, it.cat === 'entry' ? '入場料' : 'アクティビティ')}`, people(it), it.price));
+            add('expense', `${dayLabel(d, i)} ${label(it, it.cat === 'entry' ? 'Тасалбар' : 'Үйл ажиллагаа')}`, people(it), it.price));
     });
     // 연료
     const fuels = activeOf(rates, 'fuel');
@@ -292,13 +292,13 @@ export const draftFromItinerary = (reservation: any, days: any[], guideName: str
         const it = fuels.find((f) => f.keywords.length && matches(f, text)) || fuels.find((f) => !f.keywords.length);
         if (!it) return;
         fuelRows++;
-        const name = `${dayLabel(d, i)} ${label(it, '燃料')}`;
+        const name = `${dayLabel(d, i)} ${label(it, 'Шатахуун')}`;
         if (it.price > 0) add('expense', name, 1, it.price);
         else if (it.liters) add('expense', `${name}（${it.liters}L）`, it.liters, rates.fuelPerLiter, !rates.fuelPerLiter);
         else add('expense', name, 1, 0, true);
     });
     curDay = 0;
-    if (!fuelRows) add('expense', '燃料（ガソリン）', 1, 0, true);
+    if (!fuelRows) add('expense', 'Шатахуун (бензин)', 1, 0, true);
     // 숙박
     const stays = activeOf(rates, 'stay');
     list.forEach((d, i) => {
@@ -308,7 +308,7 @@ export const draftFromItinerary = (reservation: any, days: any[], guideName: str
         if (!acc || !accName) return;
         const rooms = Number(acc.roomCount) > 0 ? Number(acc.roomCount) : 1;
         const it = stays.find((x) => x.hotelId && acc.id && x.hotelId === String(acc.id)) || stays.find((x) => x.keywords.length && matches(x, accName));
-        const shown = it && (HANGUL.test(accName) || !accName) ? label(it, '宿泊') : accName;
+        const shown = it && (HANGUL.test(accName) || !accName) ? label(it, 'Байр') : accName;
         add('stay', `${dayLabel(d, i)} ${shown}`, rooms, it ? it.price : 0, !it);
     });
     curDay = 0;
@@ -316,15 +316,40 @@ export const draftFromItinerary = (reservation: any, days: any[], guideName: str
     const staff = activeOf(rates, 'staff');
     const guide = staff.find((x) => x.role !== 'driver');
     const driver = staff.find((x) => x.role === 'driver');
-    add('guide', `ガイド日当（${dayCount}日）`, dayCount, guide?.price || 0, !guide);
-    add('guide', `ドライバー日当（${dayCount}日）`, dayCount, driver?.price || 0, !driver);
-    // 기타
+    add('guide', `Хөтөчийн өдрийн цалин (${dayCount} өдөр)`, dayCount, guide?.price || 0, !guide);
+    add('guide', `Жолоочийн өдрийн цалин (${dayCount} өдөр)`, dayCount, driver?.price || 0, !driver);
+    // 공통 항목 — 모든 투어(또는 찾을 말이 일정에 있는 투어 · 최소 일수 이상)에 투어 조건대로 계산
     const others = activeOf(rates, 'other');
+    const nights = Math.max(dayCount - 1, 0);
     others.forEach((it) => {
-        const qty = it.basis === 'day' ? dayCount : it.basis === 'person' ? travelers : 1;
-        add('expense', label(it, 'その他'), qty, it.price);
+        if (it.minDays && dayCount < it.minDays) return;
+        // 찾을 말이 있으면 그 말이 나오는 날만(투어 전체 항목은 하루라도 있으면 한 번)
+        const hitDays = list.map((d, i) => (!it.keywords.length || matches(it, dayText(d)) ? i : -1)).filter((i) => i >= 0);
+        if (it.keywords.length && !hitDays.length) return;
+        const ppl = people(it);
+        const basis = it.basis || 'once';
+        const name = label(it, 'Бусад');
+        const perDay = basis === 'day' || basis === 'personDay' || basis === 'night';
+        if (perDay) {
+            // 1박마다 = 마지막 날 빼고, 찾을 말이 있으면 맞는 날만
+            const usable = (list.length ? hitDays : [0]).filter((i) => basis !== 'night' || i < dayCount - 1);
+            if (!usable.length) return;
+            const each = basis === 'personDay' ? ppl : 1;
+            if (it.split && list.length) {
+                usable.forEach((i) => { curDay = dayNo(list[i], i); add('expense', `${dayLabel(list[i], i)} ${name}`, each, it.price); });
+                curDay = 0;
+                return;
+            }
+            const count = it.keywords.length ? usable.length : (basis === 'night' ? nights : dayCount);
+            if (!count) return;
+            const unitWord = basis === 'night' ? 'шөнө' : 'өдөр';
+            const detail = basis === 'personDay' ? `${ppl} хүн × ${count} ${unitWord}` : `${count} ${unitWord}`;
+            add('expense', `${name} (${detail})`, each * count, it.price);
+            return;
+        }
+        add('expense', basis === 'person' ? `${name} (${ppl} хүн)` : name, basis === 'person' ? ppl : 1, it.price);
     });
-    if (!others.length) add('expense', '水', 1, 0, true);
+    if (!others.length) add('expense', 'Ус', 1, 0, true);
 
     const draft: Settlement = { ...s, title: str(reservation?.product_name, 120), rows, guideName };
     return { ...draft, advance: totalsOf(draft).plan };

@@ -5,6 +5,7 @@ import { Badge, Button, ChipFilter, DataTable, EmptyState, Modal, Notice, type C
 import { SettlementPanel, settleStatusMeta, tug } from '../components/admin/SettlementPanel';
 import { fmtAdminDateTime } from '../components/admin/ui/date';
 import { api } from '../lib/api';
+import { useSettleLang, type SettleLang } from '../components/admin/settleLang';
 
 /**
  * 가이드 경비 정산 목록 (2026-12-12 오너 요청) — `/admin/settlements`.
@@ -31,6 +32,7 @@ type Filter = 'submitted' | 'editing' | 'approved' | 'all';
 const errText = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
 const AdminSettlements: React.FC = () => {
+    const { L, lang, setLang } = useSettleLang();
     const [items, setItems] = useState<Item[]>([]);
     const [resv, setResv] = useState<Record<string, any>>({});
     const [ready, setReady] = useState(true);
@@ -62,46 +64,47 @@ const AdminSettlements: React.FC = () => {
         .sort((a, b) => String(b.submittedAt || b.updatedAt).localeCompare(String(a.submittedAt || a.updatedAt))), [items, filter]);
 
     const columns: Column<Item>[] = [
-        { key: 'status', header: '상태', render: (i) => <Badge tone={settleStatusMeta[i.status].tone} small>{settleStatusMeta[i.status].label}</Badge> },
+        { key: 'status', header: L('상태'), render: (i) => <Badge tone={settleStatusMeta[i.status].tone} small>{L(settleStatusMeta[i.status].label)}</Badge> },
         {
-            key: 'tour', header: '예약', wrap: true, render: (i) => {
+            key: 'tour', header: L('예약'), wrap: true, render: (i) => {
                 const r = resv[i.reservationId];
                 return (
                     <div style={{ display: 'grid', gap: 2 }}>
                         <b style={{ fontSize: 13 }}>{r ? `${r.reservationNumber || `#${String(r.id).slice(0, 8).toUpperCase()}`} · ${r.customerName || ''}` : i.reservationId.slice(0, 8)}</b>
-                        <span style={{ fontSize: 12, color: 'var(--mw-muted)' }}>{r?.productName || i.title}{r?.startDate ? ` · ${r.startDate} 출발` : ''}</span>
+                        <span style={{ fontSize: 12, color: 'var(--mw-muted)' }}>{r?.productName || i.title}{r?.startDate ? ` · ${r.startDate} ${L('출발')}` : ''}</span>
                     </div>
                 );
             },
         },
-        { key: 'guide', header: '가이드', render: (i) => i.guideName || '—' },
-        { key: 'advance', header: '선지급', align: 'right', numeric: true, render: (i) => tug(i.advance) },
-        { key: 'plan', header: '예정', align: 'right', numeric: true, render: (i) => tug(i.plan) },
-        { key: 'actual', header: '실제', align: 'right', numeric: true, render: (i) => tug(i.actual) },
+        { key: 'guide', header: L('가이드'), render: (i) => i.guideName || '—' },
+        { key: 'advance', header: L('선지급'), align: 'right', numeric: true, render: (i) => tug(i.advance) },
+        { key: 'plan', header: L('예정'), align: 'right', numeric: true, render: (i) => tug(i.plan) },
+        { key: 'actual', header: L('실제'), align: 'right', numeric: true, render: (i) => tug(i.actual) },
         {
-            key: 'left', header: '남은 돈 / 초과', align: 'right', numeric: true,
+            key: 'left', header: L('남은 돈 / 초과'), align: 'right', numeric: true,
             render: (i) => (i.left < 0
-                ? <span style={{ color: 'var(--mw-error)', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 4 }}><AlertTriangle size={13} strokeWidth={1.8} />초과 {tug(-i.left)}</span>
+                ? <span style={{ color: 'var(--mw-error)', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 4 }}><AlertTriangle size={13} strokeWidth={1.8} />{L('초과')} {tug(-i.left)}</span>
                 : tug(i.left)),
         },
-        { key: 'photos', header: '영수증', align: 'right', render: (i) => `${i.photos}장` },
-        { key: 'at', header: '제출', render: (i) => (i.submittedAt ? fmtAdminDateTime(i.submittedAt) : '—') },
+        { key: 'photos', header: L('영수증'), align: 'right', render: (i) => `${i.photos}` },
+        { key: 'at', header: L('제출'), render: (i) => (i.submittedAt ? fmtAdminDateTime(i.submittedAt) : '—') },
     ];
 
     return (
-        <AdminLayout activePage="settlements" title="가이드 정산" description="가이드가 링크에서 제출한 투어 경비 정산서 — 예정 · 실제 · 차액을 보고 승인합니다.">
+        <AdminLayout activePage="settlements" title={L('가이드 정산')} description={L('가이드가 링크에서 제출한 투어 경비 정산서 — 예정 · 실제 · 차액을 보고 승인합니다.')}>
             <div className="stack" style={{ gap: 14 }}>
-                {!ready && <Notice icon={<AlertTriangle size={16} />}>정산서 표가 아직 없습니다. 관리자 로그인 상태에서 /api/migrate-db 를 한 번 열어 주세요.</Notice>}
+                {!ready && <Notice icon={<AlertTriangle size={16} />}>{L('정산서 표가 아직 없습니다. 관리자 로그인 상태에서 /api/migrate-db 를 한 번 열어 주세요.')}</Notice>}
                 {error && <Notice error>{error}</Notice>}
+                <ChipFilter<SettleLang> label="언어 · Хэл" value={lang} onChange={setLang} options={[{ value: 'mn', label: 'Монгол' }, { value: 'ko', label: '한국어' }]} />
                 <ChipFilter<Filter>
-                    label="상태"
+                    label={L('상태')}
                     value={filter}
                     onChange={setFilter}
                     options={[
-                        { value: 'submitted', label: '제출됨 · 승인 대기', count: counts.submitted },
-                        { value: 'editing', label: '작성 중', count: counts.editing },
-                        { value: 'approved', label: '승인됨', count: counts.approved },
-                        { value: 'all', label: '전체', count: items.length },
+                        { value: 'submitted', label: L('제출됨 · 승인 대기'), count: counts.submitted },
+                        { value: 'editing', label: L('작성 중'), count: counts.editing },
+                        { value: 'approved', label: L('승인됨'), count: counts.approved },
+                        { value: 'all', label: L('전체'), count: items.length },
                     ]}
                 />
                 <DataTable<Item>
@@ -112,17 +115,17 @@ const AdminSettlements: React.FC = () => {
                     loading={loading}
                     minWidth={980}
                     empty={<EmptyState icon={<Calculator size={22} strokeWidth={1.5} />}>
-                        {filter === 'submitted' ? '승인을 기다리는 정산서가 없습니다.' : '정산서가 없습니다. 예약 상세 「가이드 경비 정산서」에서 만들 수 있어요.'}
+                        {filter === 'submitted' ? L('승인을 기다리는 정산서가 없습니다.') : L('정산서가 없습니다. 예약 상세 「가이드 경비 정산서」에서 만들 수 있어요.')}
                     </EmptyState>}
                 />
             </div>
             <Modal
                 open={!!open}
                 onClose={() => { setOpen(null); void load(); }}
-                title="가이드 경비 정산서"
+                title={L('가이드 경비 정산서')}
                 description={open ? (resv[open.reservationId]?.productName || open.title) : undefined}
                 size="lg"
-                footer={open ? <Button href={`/admin/reservations?open=${open.reservationId}`} icon={<ExternalLink size={14} strokeWidth={1.5} />}>예약 상세 열기</Button> : undefined}
+                footer={open ? <Button href={`/admin/reservations?open=${open.reservationId}`} icon={<ExternalLink size={14} strokeWidth={1.5} />}>{L('예약 상세 열기')}</Button> : undefined}
             >
                 {open && <SettlementPanel reservationId={open.reservationId} />}
             </Modal>

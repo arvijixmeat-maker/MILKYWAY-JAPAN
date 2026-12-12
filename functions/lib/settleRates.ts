@@ -12,8 +12,12 @@
 export const SETTLE_RATES_KEY = 'private_settle_rates';
 
 export type RateCat = 'meal' | 'entry' | 'activity' | 'fuel' | 'stay' | 'staff' | 'other';
-/** person = 1인당(인원만큼), once = 한 번, day = 하루마다 */
-export type RateBasis = 'person' | 'once' | 'day';
+/**
+ * 공통 항목(cat 'other')의 계산 방식 — 2026-12-12 오너 요청 「공통 부분을 미리 넣어 두면 투어에 맞게 자동으로」.
+ * once = 투어당 한 번, person = 1인당(인원만큼), day = 하루마다, personDay = 인원 × 일수, night = 1박마다(일수 − 1)
+ */
+export type RateBasis = 'person' | 'once' | 'day' | 'personDay' | 'night';
+export const RATE_BASES: RateBasis[] = ['once', 'person', 'day', 'personDay', 'night'];
 
 export interface RateItem {
     id: string;
@@ -26,9 +30,13 @@ export interface RateItem {
     price: number;
     /** 일정 · 숙소 이름에서 찾을 말(쉼표로 여러 개). 식사 = 점심 글, 숙소 = 숙소 이름 */
     keywords: string[];
-    /** 기타 항목의 계산 방식 */
+    /** 공통 항목의 계산 방식 */
     basis?: RateBasis;
-    /** 식사 · 입장료 · 체험: 가이드 · 기사도 인원에 넣는다 */
+    /** 공통 항목: 이 일수 이상인 투어에만(0 · 비면 모든 투어) */
+    minDays?: number;
+    /** 공통 항목: 날마다 · 1박마다 계산을 그날 줄로 나눠 적는다(가이드 화면의 일차 카드에 들어감) */
+    split?: boolean;
+    /** 식사 · 입장료 · 체험 · 공통 항목(1인당): 가이드 · 기사도 인원에 넣는다 */
     staff?: boolean;
     /** 인건비: guide | driver */
     role?: 'guide' | 'driver';
@@ -74,8 +82,13 @@ export const cleanRateItem = (v: any): RateItem | null => {
         id: str(v.id, 40) || `r${crypto.randomUUID().slice(0, 8)}`,
         cat, name, label: str(v.label, 80), price: money(v.price), keywords: kw, active: v.active !== false,
     };
-    if (cat === 'other') item.basis = (['person', 'once', 'day'].includes(v.basis) ? v.basis : 'once') as RateBasis;
-    if (['meal', 'entry', 'activity'].includes(cat) && v.staff) item.staff = true;
+    if (cat === 'other') {
+        item.basis = (RATE_BASES.includes(v.basis) ? v.basis : 'once') as RateBasis;
+        const md = Math.round(Number(v.minDays));
+        if (Number.isFinite(md) && md > 1) item.minDays = Math.min(md, 60);
+        if (v.split && ['day', 'personDay', 'night'].includes(item.basis)) item.split = true;
+    }
+    if (['meal', 'entry', 'activity', 'other'].includes(cat) && v.staff) item.staff = true;
     if (cat === 'staff') item.role = v.role === 'driver' ? 'driver' : 'guide';
     if (cat === 'stay' && v.hotelId) item.hotelId = str(v.hotelId, 80);
     if (cat === 'fuel') { const l = Number(v.liters); if (Number.isFinite(l) && l > 0) item.liters = Math.min(Math.round(l * 10) / 10, 9999); }
