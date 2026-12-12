@@ -759,16 +759,16 @@ export const GuideTour: React.FC = () => {
         setTab(seen && tourPhase(d).kind === 'during' ? 'today' : 'days');
         setData(d);
     };
-    /** 「ツアー前に必ずお読みください」 확인 — 이 기기에 저장(견본 · 미리보기는 화면에서만) */
+    /** 「ツアー前に必ずお読みください」 확인 — 이 기기에 저장(견본도 저장, 관리자 미리보기만 화면에서만). 한 번 확인하면 다시 막지 않음 */
     const [mustDone, setMustDone] = useState(false);
-    const mustKey = (d: GuideData) => `mw-guide-mustread:${d.calcKey || token.slice(0, 16)}`;
+    const mustKey = (d: GuideData) => `mw-guide-mustread:${d.sample ? 'sample' : d.calcKey || token.slice(0, 16)}`;
     useEffect(() => {
-        if (!data || data.sample || data.preview) return;
-        try { setMustDone(localStorage.getItem(mustKey(data)) === '1'); } catch { /* 무시 */ }
+        if (!data || data.preview) return;
+        try { if (localStorage.getItem(mustKey(data)) === '1') setMustDone(true); } catch { /* 무시 */ }
     }, [data]);
     const confirmMust = () => {
         setMustDone(true);
-        if (data && !data.sample && !data.preview) {
+        if (data && !data.preview) {
             try { localStorage.setItem(mustKey(data), '1'); } catch { /* 무시 */ }
         }
     };
