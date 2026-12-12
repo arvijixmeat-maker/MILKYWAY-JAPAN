@@ -276,6 +276,15 @@ export const api = {
             }),
         },
     },
+    /** 간이 마진 계산기 (관리자 전용 — 고객 화면에 나가지 않음) — functions/lib/marginSheets.ts */
+    margins: {
+        get: async (kind: 'quote' | 'reservation', id: string) => request(`${API_BASE}/margins/${kind}/${id}`),
+        save: async (kind: 'quote' | 'reservation', id: string, sheet: unknown) => request(`${API_BASE}/margins/${kind}/${id}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(sheet),
+        }),
+    },
     /** 예약별 현장 배정 · 잔금 수금 기록 (관리자) — functions/lib/tourOps.ts */
     tourOps: {
         list: async () => request(`${API_BASE}/tour-ops`),

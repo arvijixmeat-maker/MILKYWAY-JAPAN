@@ -53,6 +53,7 @@ import documents from './documents';
 import promotions from './promotions';
 import inquiries from './inquiries';
 import tourOps from './tour-ops';
+import margins from './margins';
 
 // Register routes
 app.route('/products', products);
@@ -94,5 +95,6 @@ app.route('/documents', documents);
 app.route('/promotions', promotions);
 app.route('/inquiries', inquiries);
 app.route('/tour-ops', tourOps);
+app.route('/margins', margins);
 
 export const onRequest = handle(app);

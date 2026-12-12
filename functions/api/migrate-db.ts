@@ -1,6 +1,7 @@
 import { Hono } from 'hono';
 import { requireAdmin } from '../lib/adminAuth';
 import { QUOTE_TRACKING_TABLE_SQL } from '../lib/quoteTracking';
+import { MARGIN_SHEETS_TABLE_SQL } from '../lib/marginSheets';
 import { TOUR_OPS_TABLE_SQL } from '../lib/tourOps';
 
 type Env = {
@@ -607,6 +608,14 @@ app.get('/', requireAdmin, async (c) => {
         migrationResults.push('Created tour_ops table');
     } catch (e) {
         migrationResults.push(`Skipped tour_ops table: ${e instanceof Error ? e.message : String(e)}`);
+    }
+
+    // 간이 마진 계산기 — 견적 · 예약별 원가(관리자 전용, functions/lib/marginSheets.ts)
+    try {
+        await c.env.DB.prepare(MARGIN_SHEETS_TABLE_SQL).run();
+        migrationResults.push('Created margin_sheets table');
+    } catch (e) {
+        migrationResults.push(`Skipped margin_sheets table: ${e instanceof Error ? e.message : String(e)}`);
     }
 
     // Inquiries (お問い合わせ) — /contact form intake, read at /admin/inquiries.

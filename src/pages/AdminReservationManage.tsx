@@ -10,6 +10,7 @@ import { buildReservationFromQuote } from '../components/admin/quoteConvert';
 import { sendNotificationEmail, sendNotificationEmailOrThrow } from '../lib/email';
 import { sendNotification } from '../utils/notification';
 import { ReservationDocumentEditor, type ReservationDocContent, type DocPricing } from '../components/admin/ReservationDocumentEditor';
+import { MarginCalculator } from '../components/admin/MarginCalculator';
 import { decodeTemplateDescription, mergeDocumentSettings } from './AdminTemplateManage';
 import { toTourDateKey } from '../utils/formatDate';
 import { fmtAdminDate, fmtAdminDateTime, fmtAdminShortDateTime, parseAdminDate } from '../components/admin/ui/date';
@@ -1719,6 +1720,10 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate, products = [] 
                                         )}
                                     </div>
                                 </div>
+                                {/* 간이 마진 계산기 — 내부 전용(고객 화면에 나가지 않음), 견적 · 일정 편집기와 같은 기록 */}
+                                <div style={{ marginTop: 12 }}>
+                                    <MarginCalculator kind="reservation" ownerId={reservation.id} saleTotal={editForm.totalAmount || 0} people={Number(editForm.totalPeople) || 0} />
+                                </div>
                             </div>
 
                     </div>
@@ -2246,6 +2251,7 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate, products = [] 
             previewMode={isQuoteRes ? 'quote' : 'confirmed'}
             previewUrl={isQuoteRes ? `${window.location.origin}/estimate/${reservation.id}` : itineraryUrl}
             aiDraftQuoteId={isQuoteRes ? reservation.id : undefined}
+            marginOwner={{ kind: 'reservation', id: reservation.id }}
         />
     </>);
 };
