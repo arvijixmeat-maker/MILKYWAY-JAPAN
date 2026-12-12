@@ -377,7 +377,7 @@ const WelcomeView: React.FC<{ data: GuideData; onStart: () => void }> = ({ data,
         [SI.bed, '宿泊先', 'ホテル・キャンプの連絡先と地図'],
         [SI.info, 'ご要望と事務所のメモ', 'お客様のご要望、現地での注意点'],
         [YEN_PATH, '残金', '残金の受け取りと領収書のサイン'],
-        [CALC_PATH, '精算', '宿泊費・経費の計算（この端末に保存）'],
+        [CALC_PATH, '精算', '経費の記入と精算書の提出'],
     ];
     return (
         <div style={{ maxWidth: 480, margin: '0 auto', minHeight: '100vh', display: 'flex', flexDirection: 'column', padding: '40px 20px calc(24px + env(safe-area-inset-bottom))' }}>
