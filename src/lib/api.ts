@@ -294,6 +294,13 @@ export const api = {
             body: JSON.stringify(patch),
         }),
     },
+    /** 고객이 서명한 잔금 영수증 (관리자) — functions/lib/balanceReceipts.ts */
+    balanceReceipts: {
+        /** { ready, receipts: { [예약 ID]: 최신 영수증 } } */
+        list: async () => request(`${API_BASE}/balance-receipts`),
+        imageUrl: (id: string) => `${API_BASE}/balance-receipts/${id}/image`,
+        process: async (id: string) => request(`${API_BASE}/balance-receipts/${id}/process`, { method: 'POST' }),
+    },
     /** 가이드 전용 링크 발급 · 끊기 (관리자) — functions/lib/guideLinks.ts */
     guideLinks: {
         /** 배정표 — 예약마다 살아 있는 최신 링크 { ready, links: { [예약 ID]: link } } */

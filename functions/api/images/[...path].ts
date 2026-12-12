@@ -16,6 +16,11 @@ app.get('/*', async (c) => {
         return c.json({ error: 'No image path provided' }, 400);
     }
 
+    // private/ 아래(고객 서명 영수증 등)는 공개하지 않는다 — 관리자 전용 라우트로만(functions/lib/balanceReceipts.ts)
+    if (/^private(\/|%2f)/i.test(path) || /(^|\/)\.\.(\/|$)/.test(path)) {
+        return c.json({ error: 'Image not found' }, 404);
+    }
+
     if (!c.env.BUCKET) {
         return c.json({ error: 'Storage not configured properly' }, 500);
     }
