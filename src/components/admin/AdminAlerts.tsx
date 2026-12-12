@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Banknote, Bell, ChevronRight, CircleCheck, Inbox, ReceiptText, Ticket, UserPlus, UsersRound, type LucideIcon } from 'lucide-react';
+import { Banknote, Calculator, Bell, ChevronRight, CircleCheck, Inbox, ReceiptText, Ticket, UserPlus, UsersRound, type LucideIcon } from 'lucide-react';
 import type { AdminPending } from './adminNav';
 
 /**
@@ -24,6 +24,7 @@ export const AdminAlerts: React.FC<{ pending: AdminPending | null; className?: s
         { icon: Ticket, title: '예약 요청', count: pending?.requested ?? 0, href: '/admin/reservations' },
         { icon: Inbox, title: '새 문의', count: pending?.newInquiries ?? 0, href: '/admin/inquiries' },
         { icon: Banknote, title: '가이드가 받은 잔금 · 확인 전', count: pending?.guideBalances ?? 0, href: '/admin/payments?view=guide' },
+        { icon: Calculator, title: '가이드 정산 · 제출됨', count: pending?.settlements ?? 0, href: '/admin/settlements' },
         { icon: UsersRound, title: '가이드 등록 · 승인 대기', count: pending?.pendingGuides ?? 0, href: '/admin/guides' },
         { icon: UserPlus, title: '새 가이드 등록 · 자동 승인됨', count: pending?.newGuides ?? 0, href: '/admin/guides' },
     ];

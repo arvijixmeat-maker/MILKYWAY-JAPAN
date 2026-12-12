@@ -16,6 +16,7 @@ import { sendNotification } from '../utils/notification';
 import { statusLabelJa } from '../utils/reservationHistory';
 import { ReservationDocumentEditor, type ReservationDocContent, type DocPricing } from '../components/admin/ReservationDocumentEditor';
 import { MarginCalculator } from '../components/admin/MarginCalculator';
+import { SettlementCard } from '../components/admin/SettlementPanel';
 import { BalanceReceiptPanel } from '../components/admin/BalanceReceiptPanel';
 import { decodeTemplateDescription, mergeDocumentSettings } from './AdminTemplateManage';
 import { toTourDateKey } from '../utils/formatDate';
@@ -1767,6 +1768,10 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate, products = [] 
                                 {/* 간이 마진 계산기 — 내부 전용(고객 화면에 나가지 않음), 견적 · 일정 편집기와 같은 기록 */}
                                 <div style={{ marginTop: 12 }}>
                                     <MarginCalculator kind="reservation" ownerId={reservation.id} saleTotal={editForm.totalAmount || 0} people={Number(editForm.totalPeople) || 0} />
+                                </div>
+                                {/* 가이드 경비 정산서 — 선지급 · 예정은 사무실, 실제 · 영수증은 가이드가 링크 「精算」 탭에서 */}
+                                <div style={{ marginTop: 12 }}>
+                                    <SettlementCard reservationId={reservation.id} />
                                 </div>
                             </div>
 

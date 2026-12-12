@@ -301,6 +301,19 @@ export const api = {
         imageUrl: (id: string) => `${API_BASE}/balance-receipts/${id}/image`,
         process: async (id: string) => request(`${API_BASE}/balance-receipts/${id}/process`, { method: 'POST' }),
     },
+    /** 가이드 경비 정산서 (관리자) — functions/lib/tourSettlements.ts */
+    settlements: {
+        list: async () => request(`${API_BASE}/settlements`),
+        get: async (reservationId: string) => request(`${API_BASE}/settlements/${reservationId}`),
+        save: async (reservationId: string, body: unknown) => request(`${API_BASE}/settlements/${reservationId}`, {
+            method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+        }),
+        approve: async (reservationId: string, undo = false) => request(`${API_BASE}/settlements/${reservationId}/approve`, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ undo }),
+        }),
+        reopen: async (reservationId: string) => request(`${API_BASE}/settlements/${reservationId}/reopen`, { method: 'POST' }),
+        photoUrl: (reservationId: string, photoId: string) => `${API_BASE}/settlements/${reservationId}/photos/${photoId}`,
+    },
     /** 가이드 전용 링크 발급 · 끊기 (관리자) — functions/lib/guideLinks.ts */
     guideLinks: {
         /** 배정표 — 예약마다 살아 있는 최신 링크 { ready, links: { [예약 ID]: link } } */

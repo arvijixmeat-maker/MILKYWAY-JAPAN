@@ -3,6 +3,7 @@ import { useParams } from 'react-router-dom';
 import { BottomSheet, BoxButton, BoxButtonLink, Callout, Spinner, TextField, SEED } from '../design-system';
 import { LINE_URL, PHONE_HQ, SI } from '../components/common-shell/seed';
 import { SIcon } from '../components/common-shell/ShellIcons';
+import { SettlementView, type GuideSettlement } from '../components/guide-tour/SettlementView';
 import { guideSample, GUIDE_SAMPLE_TOKEN } from './guideSample';
 import { ReceiptScreen } from '../components/guide-tour/ReceiptScreen';
 
@@ -31,6 +32,8 @@ interface GuideData {
     preview?: boolean;
     sample?: boolean;
     calcKey?: string;
+    /** 경비 정산서 — 표가 없으면 null(예전 계산기) */
+    settlement?: GuideSettlement | null;
     tour: {
         reservationNumber: string; productName: string; leadName: string; travelers: number;
         startDate: string; endDate: string; arrival: Flight | null; departure: Flight | null;
@@ -676,8 +679,17 @@ const BalanceView: React.FC<{ token: string; data: GuideData; setData: (d: Guide
 
 const CalcView: React.FC<{ token: string; data: GuideData }> = ({ token, data }) => (
     <div style={{ display: 'grid', gap: 12 }}>
-        <PageTitle title="精算" sub="宿泊費と経費をまとめて計算します" />
-        <Calculator token={token} storeKey={data.calcKey} days={data.days} />
+        {data.settlement ? (
+            <>
+                <PageTitle title="精算" sub="受け取った現金と、実際に使った費用を記録して事務所に提出します" />
+                <SettlementView token={token} initial={data.settlement} local={!!(data.sample || data.preview)} />
+            </>
+        ) : (
+            <>
+                <PageTitle title="精算" sub="宿泊費と経費をまとめて計算します" />
+                <Calculator token={token} storeKey={data.calcKey} days={data.days} />
+            </>
+        )}
     </div>
 );
 
