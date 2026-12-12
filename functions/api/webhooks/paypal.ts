@@ -72,6 +72,48 @@ async function verifyWebhookSignature(
     }
 }
 
+// PayPal Invoicing webhooks carry the invoice number in several different
+// places depending on the API version and event. Read every known location.
+function readInvoiceNumber(resource: any): string {
+    const candidates = [
+        resource?.detail?.invoice_number,
+        resource?.invoice_number,
+        resource?.invoice?.detail?.invoice_number,
+        resource?.invoice?.number,
+        resource?.invoice?.invoice_number,
+        resource?.number,
+    ];
+    for (const value of candidates) {
+        if (typeof value === 'string' && value.trim()) return value.trim();
+    }
+    return '';
+}
+
+// INVOICING.INVOICE.PAID is also sent for partial or pending payments, which
+// must not confirm a reservation.
+function isFullyPaidInvoice(resource: any): boolean {
+    const status = resource?.status ?? resource?.invoice?.status;
+    if (typeof status !== 'string' || !status.trim()) return true;
+    const normalized = status.trim().toUpperCase();
+    return normalized !== 'PARTIALLY_PAID' && normalized !== 'PAYMENT_PENDING';
+}
+
+// Amount actually paid, read from every location PayPal is known to use.
+function readPaymentAmount(resource: any): number | undefined {
+    const candidates = [
+        resource?.amount?.value,
+        resource?.payments?.[0]?.amount?.value,
+        resource?.payment_amount?.value,
+        resource?.detail?.payment_amount?.value,
+        resource?.invoice?.paid_amount?.paypal?.value,
+    ];
+    for (const value of candidates) {
+        const amount = Number(value);
+        if (Number.isFinite(amount) && amount > 0) return amount;
+    }
+    return undefined;
+}
+
 const app = new Hono<{ Bindings: Env }>();
 
 // POST /api/webhooks/paypal
@@ -112,9 +154,19 @@ app.post('/', async (c) => {
     const eventType: string = event.event_type || '';
 
     // Invoice payment completed → confirm reservation
-    if (eventType === 'INVOICES.PAYMENT.COMPLETED') {
-        const invoiceNumber: string = event.resource?.detail?.invoice_number || '';
+    // INVOICING.INVOICE.PAID is the event PayPal actually sends for a paid
+    // invoice; INVOICES.PAYMENT.COMPLETED is kept for backwards compatibility.
+    if (eventType === 'INVOICING.INVOICE.PAID' || eventType === 'INVOICES.PAYMENT.COMPLETED') {
+        const resource = event.resource || {};
+
+        if (!isFullyPaidInvoice(resource)) {
+            console.log(`[PayPal Webhook] Skipped ${eventType} with status ${resource?.status ?? resource?.invoice?.status}`);
+            return c.json({ received: true, note: 'invoice not fully paid' });
+        }
+
+        const invoiceNumber: string = readInvoiceNumber(resource);
         if (!invoiceNumber) {
+            console.warn(`[PayPal Webhook] No invoice number found in ${eventType}: ${JSON.stringify(resource).slice(0, 500)}`);
             return c.json({ received: true, note: 'no invoice_number' });
         }
 
@@ -175,14 +227,7 @@ app.post('/', async (c) => {
 
             console.log(`[PayPal Webhook] Confirmed reservation ${invoiceNumber}`);
 
-            const rawPaymentAmount =
-                event.resource?.amount?.value
-                ?? event.resource?.payment_amount?.value
-                ?? event.resource?.detail?.payment_amount?.value;
-            const parsedPaymentAmount = Number(rawPaymentAmount);
-            const paymentAmount = Number.isFinite(parsedPaymentAmount)
-                ? parsedPaymentAmount
-                : (reservation.depositAmount || 0);
+            const paymentAmount = readPaymentAmount(resource) ?? (reservation.depositAmount || 0);
 
             try {
                 if (!c.env.RESEND_API_KEY) {
