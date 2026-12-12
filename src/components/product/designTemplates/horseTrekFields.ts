@@ -27,7 +27,7 @@ export const horseTrekFields: DesignTemplateField[] = [
     { key: 'intro_bg', label: '배경 사진 (산맥 아래 초원)', type: 'image', section: '03 소개 배너' },
 
     // ── 04 이용자 특전 ────────────────────────────────────────
-    { key: 'perks_title', label: '제목', type: 'text', section: '04 이용자 특전', default: '2026年夏ツアーご利用者限定特典' },
+    { key: 'perks_title', label: '제목', type: 'text', section: '04 이용자 특전', default: 'ツアーご利用者限定特典' },
     { key: 'perks_sub', label: '부제', type: 'text', section: '04 이용자 특전', default: '― 4月〜10月出発のツアーが対象 ―' },
     { key: 'perk1_img', label: '특전 1 사진', type: 'image', section: '04 이용자 특전' },
     { key: 'perk1_title', label: '특전 1 제목', type: 'text', section: '04 이용자 특전', default: '空港送迎サービス' },
