@@ -73,6 +73,10 @@ export interface AdminPending {
     newInquiries: number;
     /** 가이드가 「잔금 받음」으로 적었고 사무실은 아직 확인 안 한 팀(지난 여행 포함) */
     guideBalances?: number;
+    /** 가이드 등록 화면(/guide-register)으로 들어와 승인을 기다리는 가이드 */
+    pendingGuides?: number;
+    /** 초대 링크로 등록해 바로 활성이 된 가이드 중, 관리자가 「가이드 관리」를 마지막으로 연 뒤에 들어온 사람 */
+    newGuides?: number;
 }
 
 const CACHE_KEY = 'mw-admin-pending';
@@ -98,6 +102,41 @@ export const countGuideBalances = (reservations: unknown, ops: any): number => {
     return reservations.filter((r: any) => guideIds.has(r?.id) && r?.balanceStatus !== 'paid' && !CLOSED_STATUSES.includes(r?.status || '')).length;
 };
 
+/** 관리자가 「가이드 관리」를 마지막으로 연 시각(ms) — 이 브라우저에만 적어 둔다. 처음이면 지금으로 시작(예전 가이드를 새 등록으로 세지 않음). */
+const GUIDES_SEEN_KEY = 'mw-admin-guides-seen';
+const readGuidesSeen = (): number => {
+    try {
+        const v = Number(localStorage.getItem(GUIDES_SEEN_KEY));
+        if (v > 0) return v;
+        const now = Date.now();
+        localStorage.setItem(GUIDES_SEEN_KEY, String(now));
+        return now;
+    } catch { return Date.now(); }
+};
+/** 「가이드 관리」를 열면 부른다 — 새 등록 숫자를 지우고 알림 숫자를 다시 세게 한다. */
+export const markGuidesSeen = () => {
+    try {
+        localStorage.setItem(GUIDES_SEEN_KEY, String(Date.now()));
+        sessionStorage.removeItem(CACHE_KEY);
+    } catch { /* 저장 못 해도 무방 */ }
+};
+/** guides.created_at = SQLite datetime('now')(UTC, "YYYY-MM-DD HH:MM:SS") 또는 ISO */
+const guideCreatedMs = (v: unknown): number => {
+    if (typeof v !== 'string' || !v) return 0;
+    const iso = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(v) ? `${v.replace(' ', 'T')}Z` : v;
+    const t = Date.parse(iso);
+    return Number.isFinite(t) ? t : 0;
+};
+export const countGuides = (guides: unknown): { pendingGuides: number; newGuides: number } => {
+    if (!Array.isArray(guides)) return { pendingGuides: 0, newGuides: 0 };
+    const seen = readGuidesSeen();
+    const rows = guides as { status?: string; created_at?: string; createdAt?: string }[];
+    return {
+        pendingGuides: rows.filter((g) => g?.status === 'pending').length,
+        newGuides: rows.filter((g) => (g?.status || 'active') === 'active' && guideCreatedMs(g?.created_at ?? g?.createdAt) > seen).length,
+    };
+};
+
 const isNewQuote = (q: any) => q?.status === 'new' || q?.status === 'pending';
 
 /**
@@ -112,11 +151,12 @@ export const useAdminPending = (): AdminPending | null => {
         if (cached && Date.now() - cached.at < TTL_MS) return;
         let alive = true;
         const timer = window.setTimeout(async () => {
-            const [reservations, quotes, inquiries, ops] = await Promise.all([
+            const [reservations, quotes, inquiries, ops, guides] = await Promise.all([
                 api.reservations.list().catch(() => null),
                 api.quotes.list().catch(() => null),
                 api.inquiries.list('new').catch(() => null),
                 api.tourOps.list().catch(() => null),
+                api.tourGuides.list().catch(() => null),
             ]);
             if (!alive) return;
             const next: AdminPending = {
@@ -124,6 +164,7 @@ export const useAdminPending = (): AdminPending | null => {
                 requested: Array.isArray(reservations) ? reservations.filter((r: any) => r?.status === 'reservation_requested').length : 0,
                 newInquiries: Array.isArray(inquiries) ? inquiries.length : 0,
                 guideBalances: countGuideBalances(reservations, ops),
+                ...countGuides(guides),
             };
             setPending(next);
             try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ ...next, at: Date.now() })); } catch { /* 저장 못 해도 무방 */ }
@@ -140,5 +181,6 @@ export const navCount = (pageId: string, p: AdminPending | null): number => {
     if (pageId === 'reservations') return p.newQuotes + p.requested;
     if (pageId === 'inquiries') return p.newInquiries;
     if (pageId === 'payments') return p.guideBalances ?? 0;
+    if (pageId === 'guides') return (p.pendingGuides ?? 0) + (p.newGuides ?? 0);
     return 0;
 };
