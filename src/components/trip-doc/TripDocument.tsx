@@ -398,7 +398,7 @@ export const TripDocument: React.FC<TripDocumentProps> = ({ doc, images, bar, no
             )}
 
             {/* ─── 이용자 특전 — 금액 바로 아래 (상품 디자인 「04 이용자 특전」과 같은 값) ─── */}
-            <TripDocPerks pad={pad} wide={wide} />
+            <TripDocPerks pad={pad} wide={wide} year={Number(doc.startDate.slice(0, 4)) || undefined} />
 
             {/* ─── 03 Included ─── */}
             <section id="q-inc" style={secStyle()}>
