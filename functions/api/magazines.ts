@@ -5,6 +5,7 @@ import { SITE_ARTICLE_IDS, seedSiteArticlesOnce } from '../lib/articleSeed';
 import { findMagazine } from '../lib/magazineLookup';
 import { seedMagazineSeoOnce } from '../lib/magazineSeoSeed';
 import { fixQuoteLinks, normalizeSlug, serializeSeoMeta, slugProblem } from '../../src/lib/magazineSeo';
+import { isLiveMagazine, magazineDateMs, normalizePublishAt, publicMagazineRow } from '../../src/lib/magazineSchedule';
 
 const app = new Hono<{ Bindings: Env }>();
 
@@ -13,10 +14,6 @@ const publishedFlag = (data: Record<string, unknown>): number => {
     const v = data.is_published ?? data.is_active ?? data.isActive;
     if (v === undefined || v === null) return 1;
     return v === true || Number(v) === 1 ? 1 : 0;
-};
-const isPublishedRow = (row: Record<string, unknown>): boolean => {
-    const v = row.is_published ?? row.is_active ?? 1;
-    return v === true || Number(v) === 1;
 };
 
 /**
@@ -66,6 +63,33 @@ async function writeSeo(db: any, id: string, seo: SeoInput): Promise<boolean | u
         return false;
     }
 }
+/**
+ * 예약 발행 시각(publish_at) 저장 — 보내지 않았으면 건드리지 않음(undefined).
+ * 칸이 없으면(마이그레이션 전) false. src/lib/magazineSchedule.ts
+ */
+async function writeSchedule(db: any, id: string, data: Record<string, any>): Promise<boolean | undefined> {
+    if (!('publish_at' in data) && !('publishAt' in data)) return undefined;
+    const value = normalizePublishAt(data.publish_at ?? data.publishAt);
+    if (value === undefined) return undefined;
+    try {
+        await db.prepare('UPDATE magazines SET publish_at = ? WHERE id = ?').bind(value, id).run();
+        return true;
+    } catch (e) {
+        console.error('[magazines schedule] not saved (run /api/migrate-db?)', e);
+        return false;
+    }
+}
+const SCHEDULE_NOT_SAVED = '예약 발행 시각은 저장되지 않았어요(지금 발행 상태 그대로). 관리자 로그인 상태에서 /api/migrate-db 를 한 번 열어 주세요.';
+/** 저장 응답의 안내 — 검색 설정 · 예약 시각이 저장되지 않았을 때 */
+const saveWarnings = (seoSaved: boolean | undefined, scheduleSaved: boolean | undefined) => {
+    const warnings = [seoSaved === false ? SEO_NOT_SAVED : '', scheduleSaved === false ? SCHEDULE_NOT_SAVED : ''].filter(Boolean);
+    return {
+        ...(seoSaved === false ? { seoSaved } : {}),
+        ...(scheduleSaved === false ? { scheduleSaved } : {}),
+        ...(warnings.length ? { warning: warnings.join(' ') } : {}),
+    };
+};
+
 const SEO_NOT_SAVED = '검색 설정(주소 · 검색 제목 · FAQ · 사진 설명)은 저장되지 않았어요. 관리자 로그인 상태에서 /api/migrate-db 를 한 번 열어 주세요.';
 
 // GET /api/magazines  (?summary=1 leaves out the article bodies)
@@ -76,9 +100,15 @@ app.get('/', async (c) => {
     try { await seedMagazineSeoOnce(db); } catch (e) { console.error('[magazines seo seed] failed', e); }
     try {
         const result = await db.prepare('SELECT * FROM magazines ORDER BY created_at DESC').all();
-        // 임시저장 글은 관리자에게만
+        // 임시저장 · 예약 발행 전 글은 관리자에게만. 고객에게는 글 날짜 = 공개 시각, 새 글 순.
         const admin = await isAdminRequest(c);
-        const rows = (result.results || []).filter((row: Record<string, unknown>) => admin || isPublishedRow(row));
+        const now = Date.now();
+        const all = (result.results || []) as Record<string, unknown>[];
+        const rows = admin
+            ? all
+            : all.filter((row) => isLiveMagazine(row, now))
+                .sort((a, b) => magazineDateMs(b) - magazineDateMs(a))
+                .map(publicMagazineRow);
         if (c.req.query('summary')) {
             return c.json(rows.map((row: Record<string, unknown>) => {
                 const rest = { ...row };
@@ -106,8 +136,9 @@ app.get('/:id', async (c) => {
     try {
         const result = await findMagazine(db, id);
         if (!result) return c.json({ error: 'Not found' }, 404);
-        // 임시저장 글은 관리자만 볼 수 있다.
-        if (!isPublishedRow(result) && !(await isAdminRequest(c))) return c.json({ error: 'Not found' }, 404);
+        // 임시저장 · 예약 발행 전 글은 관리자만 볼 수 있다.
+        if (isLiveMagazine(result)) return c.json(publicMagazineRow(result));
+        if (!(await isAdminRequest(c))) return c.json({ error: 'Not found' }, 404);
         return c.json(result);
     } catch (e: any) {
         return c.json({ error: e.message }, 500);
@@ -151,7 +182,8 @@ app.post('/', requireAdmin, async (c) => {
             data.map_query ?? data.mapQuery ?? null,
         ).run();
         const seoSaved = await writeSeo(db, id, seo);
-        return c.json({ id, ...data, ...(seoSaved === false ? { seoSaved, warning: SEO_NOT_SAVED } : {}) });
+        const scheduleSaved = await writeSchedule(db, id, data);
+        return c.json({ id, ...data, ...saveWarnings(seoSaved, scheduleSaved) });
     } catch (e: any) {
         return c.json({ error: e.message }, 500);
     }
@@ -195,7 +227,8 @@ app.put('/:id', requireAdmin, async (c) => {
             id,
         ).run();
         const seoSaved = await writeSeo(db, id, seo);
-        return c.json({ success: true, ...(seoSaved === false ? { seoSaved, warning: SEO_NOT_SAVED } : {}) });
+        const scheduleSaved = await writeSchedule(db, id, data);
+        return c.json({ success: true, ...saveWarnings(seoSaved, scheduleSaved) });
     } catch (e: any) {
         return c.json({ error: e.message }, 500);
     }

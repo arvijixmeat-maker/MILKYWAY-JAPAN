@@ -493,6 +493,7 @@ app.get('/', requireAdmin, async (c) => {
         "blog_meta TEXT",               // JSON for translated Naver blog posts (functions/lib/blogSeed.ts)
         "slug TEXT",                    // 영문 키워드 주소 /travel-guide/<slug> (src/lib/magazineSeo.ts)
         "seo_meta TEXT",                // JSON: 검색용 제목 · 설명 · FAQ · 사진 설명 (src/lib/magazineSeo.ts)
+        "publish_at TEXT",              // 예약 발행 시각(ISO, UTC) — 그 전엔 고객 화면에서 빠짐 (src/lib/magazineSchedule.ts)
     ];
     for (const colDef of magazineLocationColumns) {
         try {

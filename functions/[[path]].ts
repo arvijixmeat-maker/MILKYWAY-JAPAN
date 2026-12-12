@@ -4,6 +4,7 @@ import { SITE_ARTICLE_IDS, seedSiteArticlesOnce } from './lib/articleSeed';
 import { seedMagazineSeoOnce } from './lib/magazineSeoSeed';
 import { isAppRoute, oldSiteRedirect } from './lib/siteRoutes';
 import { findMagazine } from './lib/magazineLookup';
+import { isLiveMagazine, publicMagazineRow } from '../src/lib/magazineSchedule';
 import { faqPageLd, magazinePath, parseSeoMeta, seoDescriptionOf, seoTitleOf } from '../src/lib/magazineSeo';
 import { categoryBody, guideBody, matchesCategory, notFoundBody, parseCustomSceneTexts, parseRouteTexts, productBody, routeIdsOfRaw, type CustomSceneText, type ProductRow, type RouteText } from './lib/preRender';
 
@@ -356,11 +357,8 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
                     try { await seedMagazineSeoOnce(context.env.DB); } catch (e) { console.error('[magazines seo seed] failed', e); }
                     // ID 또는 영문 주소(slug)로 찾음 — slug 칸이 없으면(마이그레이션 전) ID 로만
                     const guide = await findMagazine(context.env.DB, guideId);
-                    // 임시저장 글은 없는 글처럼 404 + noindex
-                    const guidePublished = !!guide && (() => {
-                        const v = guide.is_published ?? guide.is_active ?? 1;
-                        return v === true || Number(v) === 1;
-                    })();
+                    // 임시저장 · 예약 발행 전 글은 없는 글처럼 404 + noindex (src/lib/magazineSchedule.ts)
+                    const guidePublished = !!guide && isLiveMagazine(guide);
                     if (!guidePublished) notFound = true;
                     if (guide && guidePublished) {
                         // 영문 주소가 있는 글을 예전 ID 주소로 열면 새 주소로 301 (예전 링크 · 검색 결과도 그대로 이어짐)
@@ -372,7 +370,7 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
                         const seo = parseSeoMeta(guide.seo_meta);
                         pageTitle = `${seoTitleOf(guide, seo)} | Milkyway Japan`;
                         pageDescription = seoDescriptionOf(guide, seo) || SEO_CONSTANTS.DESCRIPTION;
-                        articleMeta = { published: dbTimeIso(guide.created_at), modified: dbTimeIso(guide.updated_at || guide.created_at) };
+                        articleMeta = { published: dbTimeIso(publicMagazineRow(guide).created_at), modified: dbTimeIso(guide.updated_at || guide.created_at) };
 
                         const imageStr = (guide.thumbnail || guide.image) as string;
                         const absoluteGuideImage = imageStr ? getAbsoluteImageUrl(imageStr) : pageImage;
