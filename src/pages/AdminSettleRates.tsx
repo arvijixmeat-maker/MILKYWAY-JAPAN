@@ -20,8 +20,11 @@ type Basis = 'person' | 'once' | 'day' | 'personDay' | 'night';
 const BASES: Basis[] = ['once', 'person', 'day', 'personDay', 'night'];
 interface RateItem {
     id: string; cat: Cat; name: string; label: string; price: number; keywords: string[];
-    basis?: Basis; minDays?: number; split?: boolean; staff?: boolean; role?: 'guide' | 'driver'; hotelId?: string; liters?: number; active: boolean;
+    basis?: Basis; minDays?: number; split?: boolean; staff?: boolean; role?: 'guide' | 'driver'; hotelId?: string; liters?: number; mode?: Mode; active: boolean;
 }
+type Mode = 'auto' | 'pick';
+/** 서버 settleRates.modeOf 와 같은 기본값 */
+const modeOf = (i: RateItem): Mode => i.mode || (i.cat === 'other' || i.cat === 'staff' || i.cat === 'fuel' ? 'auto' : (i.keywords.length || i.hotelId ? 'auto' : 'pick'));
 interface Rates { items: RateItem[]; fuelPerLiter: number; yenRate?: number; updatedAt: string; updatedBy: string; history: { at: string; by: string; summary: string }[] }
 
 /** 공통 항목을 맨 앞에 — 한 번 넣어 두면 모든 투어에 저절로 들어가는 것 */
@@ -59,6 +62,9 @@ const T = {
         revert: '되돌리기', changes: (n: number) => `저장하지 않은 변경 ${n}건`, inactive: '사용 안 함', guideSees: '가이드 화면', kwShort: '찾을 말',
         perNight: '1실 1박', perDayUnit: '하루', fixed: '정액', calcBy: (d: number) => `${d}일 기준`, roomsAuto: (n: number) => `방 ${n}개`,
         noItems: '항목이 없어 계산할 수 없습니다. 오른쪽에서 단가를 넣어 주세요.', historyN: (n: number) => `변경 이력 ${n}`,
+        mode: '정산서에 넣는 때', modeAuto: '모든 투어에 자동', modePick: '정산 때 골라 넣기',
+        modeAutoHint: '가이드를 배정하면 초안에 저절로 들어갑니다.', modePickHint: '정산서 「단가표에서 고르기」에서 날짜를 고르고 눌러 넣습니다.',
+        pickBadge: '골라 넣기', advanced: '자동으로 넣을 조건 (선택)',
     },
     mn: {
         title: 'Зардлын үнийн жагсаалт',
@@ -91,6 +97,9 @@ const T = {
         revert: 'Буцаах', changes: (n: number) => `Хадгалаагүй ${n} өөрчлөлт`, inactive: 'Ашиглахгүй', guideSees: 'Хөтөчид', kwShort: 'Түлхүүр үг',
         perNight: '1 өрөө 1 шөнө', perDayUnit: 'Өдөрт', fixed: 'Тогтмол', calcBy: (d: number) => `${d} өдрөөр`, roomsAuto: (n: number) => `${n} өрөө`,
         noItems: 'Мөр алга тул тооцох боломжгүй. Баруун талд үнээ оруулна уу.', historyN: (n: number) => `Өөрчлөлтийн түүх ${n}`,
+        mode: 'Тооцоонд орох үе', modeAuto: 'Бүх аялалд автомат', modePick: 'Тооцоо хийхдээ сонгох',
+        modeAutoHint: 'Хөтөч томилоход ноорогт автоматаар орно.', modePickHint: 'Тооцооны 「Үнийн жагсаалтаас сонгох」 дээр өдрөө сонгоод дарж нэмнэ.',
+        pickBadge: 'Сонгож нэмэх', advanced: 'Автоматаар оруулах нөхцөл (заавал биш)',
     },
 };
 
@@ -105,7 +114,7 @@ const blank = (cat: Cat): RateItem => ({
 
 /** 처음 쓸 때 넣는 자주 쓰는 항목(단가는 비워 둠) — 키워드는 일정 글(일본어)과 몽골어 */
 const SEED_ITEMS = (): RateItem[] => [
-    { ...blank('meal'), name: 'Өдрийн хоол (ресторан)', label: 'Өдрийн хоол' },
+    { ...blank('meal'), name: 'Өдрийн хоол (ресторан)', label: 'Өдрийн хоол', mode: 'auto' },
     { ...blank('meal'), name: 'Сэндвич өдрийн хоол', label: 'Сэндвич', keywords: ['サンドイッチ', 'сэндвич'] },
     { ...blank('entry'), name: 'Чингисийн морьт хөшөө', label: 'Чингис хааны морьт хөшөө - тасалбар', keywords: ['騎馬像'] },
     { ...blank('entry'), name: 'Мэлхий хад, Тэрэлж', label: 'Тэрэлжийн байгалийн цогцолбор - тасалбар', keywords: ['テレルジ'] },
@@ -190,6 +199,7 @@ const unitWord = (i: RateItem, t: TT) => {
 /** 항목 카드의 둘째 줄 — 계산에 쓰는 조건만 짧게 */
 const subOf = (i: RateItem, t: TT, hotels: Record<string, string>) => {
     const bits: string[] = [];
+    if (modeOf(i) === 'pick') bits.push(t.pickBadge);
     if (i.label && i.label !== i.name) bits.push(`${t.guideSees}: ${i.label}`);
     if (i.cat === 'staff') bits.push(i.role === 'driver' ? t.driver : t.guide);
     if (i.cat === 'fuel' && !i.price && i.liters) bits.push(`${i.liters}L/${t.perDayUnit}`);
@@ -208,8 +218,10 @@ const ItemEditor: React.FC<{ item: RateItem; isNew: boolean; t: TT; hotels: { id
     const [kw, setKw] = useState(item.keywords.join(', '));
     const set = (p: Partial<RateItem>) => setD((x) => ({ ...x, ...p }));
     const daily = d.basis === 'day' || d.basis === 'personDay' || d.basis === 'night';
+    const mode = modeOf({ ...d, keywords: kw.split(/[,、，]/).map((k) => k.trim()).filter(Boolean) });
     const bad = HANGUL.test(d.label);
-    const apply = () => onApply({ ...d, keywords: kw.split(/[,、，]/).map((k) => k.trim()).filter(Boolean).slice(0, 12) });
+    // 골라 넣기로 바꾸면 찾을 말은 쓰지 않음(남겨 두면 다시 자동으로 바꿀 때 그대로)
+    const apply = () => onApply({ ...d, mode, keywords: kw.split(/[,、，]/).map((k) => k.trim()).filter(Boolean).slice(0, 12) });
     const check = (label: string, checked: boolean, onChange: (v: boolean) => void, disabled = false) => (
         <label style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 14, opacity: disabled ? 0.5 : 1 }}>
             <input type="checkbox" checked={checked} disabled={disabled} onChange={(e) => onChange(e.target.checked)} style={{ width: 18, height: 18 }} />{label}
@@ -226,6 +238,17 @@ const ItemEditor: React.FC<{ item: RateItem; isNew: boolean; t: TT; hotels: { id
             <div style={{ display: 'grid', gap: 14 }}>
                 <Input label={t.name} value={d.name} maxLength={80} onChange={(e) => set({ name: e.target.value })} />
                 <Input label={t.label} value={d.label} maxLength={80} placeholder={t.labelHint} error={bad ? t.labelHint : undefined} onChange={(e) => set({ label: e.target.value })} />
+                <div style={{ display: 'grid', gap: 6 }}>
+                    <span style={{ fontSize: 13, fontWeight: 700 }}>{t.mode}</span>
+                    <div className="st-seg" role="radiogroup" aria-label={t.mode}>
+                        {(['auto', 'pick'] as Mode[]).map((m) => (
+                            <button key={m} type="button" role="radio" aria-checked={mode === m} className={mode === m ? 'on' : ''} onClick={() => set({ mode: m })}>
+                                {m === 'auto' ? t.modeAuto : t.modePick}
+                            </button>
+                        ))}
+                    </div>
+                    <span style={{ fontSize: 12, color: 'var(--mw-muted)', lineHeight: 1.5 }}>{mode === 'auto' ? t.modeAutoHint : t.modePickHint}</span>
+                </div>
                 <div className="st-grid2">
                     <Input label={d.cat === 'fuel' ? `${t.price} (${t.fixed})` : t.price} inputMode="numeric" value={d.price ? d.price.toLocaleString('ja-JP') : ''} placeholder="0"
                         onChange={(e) => set({ price: num(e.target.value) })} />
@@ -243,8 +266,15 @@ const ItemEditor: React.FC<{ item: RateItem; isNew: boolean; t: TT; hotels: { id
                             onChange={(e) => set({ hotelId: e.target.value || undefined })} />
                     )}
                 </div>
-                {d.cat !== 'staff' && <Input label={d.cat === 'other' ? t.cond : t.keywords} value={kw} maxLength={300} onChange={(e) => setKw(e.target.value)} />}
-                <p style={{ margin: 0, fontSize: 12, color: 'var(--mw-muted)', lineHeight: 1.6 }}>{t.help[d.cat]}</p>
+                {d.cat !== 'staff' && mode === 'auto' && (
+                    <details open={!!kw.trim()} style={{ display: 'grid', gap: 8 }}>
+                        <summary style={{ cursor: 'pointer', fontSize: 13, fontWeight: 700 }}>{t.advanced}</summary>
+                        <div style={{ display: 'grid', gap: 8, marginTop: 8 }}>
+                            <Input label={d.cat === 'other' ? t.cond : t.keywords} value={kw} maxLength={300} onChange={(e) => setKw(e.target.value)} />
+                            <p style={{ margin: 0, fontSize: 12, color: 'var(--mw-muted)', lineHeight: 1.6 }}>{t.help[d.cat]}</p>
+                        </div>
+                    </details>
+                )}
                 {d.cat === 'other' && (
                     <div className="st-grid2">
                         <Input label={t.minDays} inputMode="numeric" value={d.minDays || ''} placeholder="-" onChange={(e) => set({ minDays: num(e.target.value) > 1 ? Math.round(num(e.target.value)) : undefined })} />

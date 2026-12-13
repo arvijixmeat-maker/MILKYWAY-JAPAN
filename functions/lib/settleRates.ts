@@ -44,8 +44,21 @@ export interface RateItem {
     hotelId?: string;
     /** 연료 코스: 하루 리터 */
     liters?: number;
+    /**
+     * 정산서에 들어가는 때 (2026-12-13 오너 선택 「항상 자동 + 정산 때 골라 넣기」).
+     * auto = 가이드 배정 때 초안에 저절로, pick = 정산서 「단가표에서 고르기」에서 날짜별로 골라 넣음.
+     * 비면 modeOf 의 기본값(공통 · 인건비 · 연료 = auto, 식사 · 입장료 · 체험 · 숙박 = 찾을 말 · 호텔 연결이 있으면 auto, 없으면 pick).
+     */
+    mode?: RateMode;
     active: boolean;
 }
+
+export type RateMode = 'auto' | 'pick';
+export const modeOf = (i: Pick<RateItem, 'mode' | 'cat' | 'keywords' | 'hotelId'>): RateMode => {
+    if (i.mode === 'auto' || i.mode === 'pick') return i.mode;
+    if (i.cat === 'other' || i.cat === 'staff' || i.cat === 'fuel') return 'auto';
+    return (i.keywords && i.keywords.length) || i.hotelId ? 'auto' : 'pick';
+};
 
 export interface RateHistory { at: string; by: string; summary: string }
 
@@ -89,6 +102,7 @@ export const cleanRateItem = (v: any): RateItem | null => {
         id: str(v.id, 40) || `r${crypto.randomUUID().slice(0, 8)}`,
         cat, name, label: str(v.label, 80), price: money(v.price), keywords: kw, active: v.active !== false,
     };
+    if (v.mode === 'auto' || v.mode === 'pick') item.mode = v.mode;
     if (cat === 'other') {
         item.basis = (RATE_BASES.includes(v.basis) ? v.basis : 'once') as RateBasis;
         const md = Math.round(Number(v.minDays));
@@ -106,8 +120,12 @@ export const parseRates = (raw: unknown): SettleRates => {
     let d: any = raw;
     if (typeof raw === 'string') { try { d = JSON.parse(raw); } catch { d = null; } }
     if (!d || typeof d !== 'object') return emptyRates();
+    const items = (Array.isArray(d.items) ? d.items : []).map(cleanRateItem).filter(Boolean).slice(0, MAX_RATE_ITEMS) as RateItem[];
+    // 넣는 때(mode)가 생기기 전 단가표: 찾을 말 없는 첫 식사가 기본 점심이었음 → 그 항목은 자동으로 둬 초안이 그대로 나오게
+    const lunch = items.find((i) => i.active && i.cat === 'meal' && !i.keywords.length);
+    if (lunch && !items.some((i) => i.cat === 'meal' && i.mode)) lunch.mode = 'auto';
     return {
-        items: (Array.isArray(d.items) ? d.items : []).map(cleanRateItem).filter(Boolean).slice(0, MAX_RATE_ITEMS) as RateItem[],
+        items,
         fuelPerLiter: money(d.fuelPerLiter),
         yenRate: rate(d.yenRate),
         updatedAt: str(d.updatedAt, 40),
@@ -172,4 +190,5 @@ export const matches = (item: RateItem, text: string) => {
     return item.keywords.some((k) => k && t.includes(norm(k)));
 };
 export const labelOf = (item: RateItem) => item.label || item.name;
-export const activeOf = (rates: SettleRates, cat: RateCat) => rates.items.filter((i) => i.active && i.cat === cat);
+/** 초안에 저절로 넣는 항목만(골라 넣기 항목은 빼고) */
+export const activeOf = (rates: SettleRates, cat: RateCat) => rates.items.filter((i) => i.active && i.cat === cat && modeOf(i) === 'auto');
