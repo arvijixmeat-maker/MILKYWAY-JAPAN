@@ -1841,6 +1841,9 @@ body:has(.admin-app-wrapper) #ch-plugin-launcher { display: none !important; }
 .admin-app-wrapper .st-chips::-webkit-scrollbar { display: none; }
 .admin-app-wrapper .st-chip { flex: none; height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--mw-line); background: var(--mw-surface); color: var(--mw-ink); font: inherit; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
 .admin-app-wrapper .st-chip.on { background: var(--mw-accent); border-color: var(--mw-accent); color: var(--mw-on-dark); font-weight: 700; }
+.admin-app-wrapper .st-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 10px; background: var(--mw-gray-50); border: 1px solid var(--mw-line); }
+.admin-app-wrapper .st-seg button { min-height: 40px; padding: 6px 10px; border: 0; border-radius: 7px; background: none; color: var(--mw-muted); font: inherit; font-size: 14px; cursor: pointer; line-height: 1.3; }
+.admin-app-wrapper .st-seg button.on { background: var(--mw-surface); color: var(--mw-ink); font-weight: 700; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12); }
 .admin-app-wrapper .st-grid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
 .admin-app-wrapper .st-split { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); gap: 16px; align-items: start; }
 .admin-app-wrapper .st-split > :first-child { position: sticky; top: 76px; }
