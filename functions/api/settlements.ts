@@ -1,6 +1,6 @@
 import { Hono } from 'hono';
 import { requireAdmin } from '../lib/adminAuth';
-import { loadRates } from '../lib/settleRates';
+import { loadRates, rate } from '../lib/settleRates';
 import { buildItineraryDays } from '../lib/itineraryDays';
 import {
     MAX_ROWS, cleanRow, draftFromItinerary, getSettlement, listSettlements, putSettlement, totalsOf, type Settlement, type SettleRow,
@@ -25,7 +25,8 @@ const money = (v: unknown) => { const n = Number(typeof v === 'string' ? v.repla
 
 const summary = (s: Settlement) => ({
     reservationId: s.reservationId, status: s.status, title: s.title, advance: s.advance, guideName: s.guideName,
-    ...totalsOf(s), photos: s.photos.length, confirmedAt: s.confirmedAt, updatedAt: s.updatedAt, submittedAt: s.submittedAt, approvedAt: s.approvedAt,
+    ...totalsOf(s), cost: s.rows.reduce((a, r) => a + (r.actual ?? Math.round((r.qty || 0) * (r.unit || 0))), 0),
+    rowCount: s.rows.length, filled: s.rows.filter((r) => r.actual !== null).length, yenRate: s.yenRate, photos: s.photos.length, confirmedAt: s.confirmedAt, updatedAt: s.updatedAt, submittedAt: s.submittedAt, approvedAt: s.approvedAt,
 });
 
 const reservationOf = async (db: D1Database, id: string) =>
@@ -110,6 +111,18 @@ app.post('/:rid/confirm', requireAdmin, async (c) => {
         return c.json({ settlement: saved, totals: totalsOf(saved) });
     }
     const saved = await putSettlement(db, { ...s, confirmedAt: new Date().toISOString() });
+    return c.json({ settlement: saved, totals: totalsOf(saved) });
+});
+
+/** 이 투어의 환율 ¥1 = ₮ (0 = 단가표 기본값) — 수익 계산용, 상태와 무관하게 바꿀 수 있음 */
+app.post('/:rid/fx', requireAdmin, async (c) => {
+    const db = c.env.DB;
+    const s = await getSettlement(db, c.req.param('rid'));
+    if (s === undefined) return c.json(NEEDS_MIGRATION, 503);
+    if (!s) return c.json({ error: '정산서를 먼저 저장해 주세요.' }, 404);
+    let body: any = {};
+    try { body = await c.req.json(); } catch { /* 빈 요청 */ }
+    const saved = await putSettlement(db, { ...s, yenRate: rate(body?.rate) });
     return c.json({ settlement: saved, totals: totalsOf(saved) });
 });
 

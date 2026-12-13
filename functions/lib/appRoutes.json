@@ -24,6 +24,7 @@
   "/admin/reviews",
   "/admin/settle-rates",
   "/admin/settlements",
+  "/admin/settlements/:rid",
   "/admin/templates",
   "/admin/tour-faqs",
   "/admin/tourist-spots",

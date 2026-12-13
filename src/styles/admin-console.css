@@ -1830,3 +1830,24 @@ body:has(.admin-app-wrapper) #ch-plugin-launcher { display: none !important; }
   .admin-app-wrapper .ops-f .select, .admin-app-wrapper .ops-f .inp { height: 44px; }
   .admin-app-wrapper .ops-fleet { grid-template-columns: 1fr; }
 }
+
+/* ============ 정산 화면(단가표 · 정산 상세) — 2026-12-12 ============ */
+.admin-app-wrapper .st-num { font-family: 'Montserrat', var(--font-sans); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.admin-app-wrapper .st-savebar { position: sticky; bottom: 16px; z-index: 40; display: flex; align-items: center; gap: 10px; padding: 10px 12px 10px 16px; border-radius: 8px; background: var(--mw-ink); color: var(--mw-on-dark); box-shadow: var(--mw-shadow-pop); }
+.admin-app-wrapper .st-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; border: 0; border-top: 1px solid var(--mw-line); background: none; font: inherit; color: var(--mw-ink); text-align: left; cursor: pointer; }
+.admin-app-wrapper .st-row:first-child { border-top: 0; }
+@media (hover: hover) { .admin-app-wrapper .st-row:hover { background: var(--mw-gray-50); } }
+.admin-app-wrapper .st-chips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+.admin-app-wrapper .st-chips::-webkit-scrollbar { display: none; }
+.admin-app-wrapper .st-chip { flex: none; height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--mw-line); background: var(--mw-surface); color: var(--mw-ink); font: inherit; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.admin-app-wrapper .st-chip.on { background: var(--mw-accent); border-color: var(--mw-accent); color: var(--mw-on-dark); font-weight: 700; }
+.admin-app-wrapper .st-grid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+.admin-app-wrapper .st-split { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); gap: 16px; align-items: start; }
+.admin-app-wrapper .st-split > :first-child { position: sticky; top: 76px; }
+@media (max-width: 960px) {
+  .admin-app-wrapper .st-split { grid-template-columns: minmax(0, 1fr); }
+  .admin-app-wrapper .st-split > :first-child { position: static; }
+}
+@media (max-width: 768px) {
+  .admin-app-wrapper .st-savebar { bottom: calc(80px + env(safe-area-inset-bottom, 0px)); }
+}

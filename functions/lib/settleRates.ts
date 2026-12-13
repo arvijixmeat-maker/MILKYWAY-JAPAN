@@ -53,6 +53,8 @@ export interface SettleRates {
     items: RateItem[];
     /** 휘발유 리터당(₮) */
     fuelPerLiter: number;
+    /** 환율 ¥1 = ₮ — 투어별 수익(판매가 ¥ − 경비 ₮) 계산의 기본값(정산서마다 바꿀 수 있음, 2026-12-12) */
+    yenRate: number;
     updatedAt: string;
     updatedBy: string;
     history: RateHistory[];
@@ -67,9 +69,14 @@ const money = (v: unknown): number => {
     const n = Number(typeof v === 'string' ? v.replace(/[,\s₮]/g, '') : v);
     return Number.isFinite(n) ? Math.max(0, Math.min(Math.round(n), 9_999_999_999)) : 0;
 };
+/** 환율(소수 둘째 자리까지) */
+export const rate = (v: unknown): number => {
+    const n = Number(typeof v === 'string' ? v.replace(/[,\s₮]/g, '') : v);
+    return Number.isFinite(n) && n > 0 ? Math.min(Math.round(n * 100) / 100, 100_000) : 0;
+};
 export const HANGUL = /[ᄀ-ᇿ㄰-㆏가-힯]/;
 
-export const emptyRates = (): SettleRates => ({ items: [], fuelPerLiter: 0, updatedAt: '', updatedBy: '', history: [] });
+export const emptyRates = (): SettleRates => ({ items: [], fuelPerLiter: 0, yenRate: 0, updatedAt: '', updatedBy: '', history: [] });
 
 export const cleanRateItem = (v: any): RateItem | null => {
     if (!v || typeof v !== 'object') return null;
@@ -102,6 +109,7 @@ export const parseRates = (raw: unknown): SettleRates => {
     return {
         items: (Array.isArray(d.items) ? d.items : []).map(cleanRateItem).filter(Boolean).slice(0, MAX_RATE_ITEMS) as RateItem[],
         fuelPerLiter: money(d.fuelPerLiter),
+        yenRate: rate(d.yenRate),
         updatedAt: str(d.updatedAt, 40),
         updatedBy: str(d.updatedBy, 80),
         history: (Array.isArray(d.history) ? d.history : []).filter((h: any) => h && h.at)
@@ -132,6 +140,7 @@ const describeChange = (prev: SettleRates, next: SettleRates) => {
         const p = before.get(i.id)!;
         return p.price !== i.price ? `${i.name} ${p.price.toLocaleString()}→${i.price.toLocaleString()}₮` : i.name;
     });
+    if (prev.yenRate !== next.yenRate) parts.push(`환율 ¥1 ${prev.yenRate}→${next.yenRate}₮`);
     if (prev.fuelPerLiter !== next.fuelPerLiter) parts.push(`휘발유 1L ${prev.fuelPerLiter.toLocaleString()}→${next.fuelPerLiter.toLocaleString()}₮`);
     if (added.length) parts.push(`추가: ${added.slice(0, 6).join(', ')}${added.length > 6 ? ` 외 ${added.length - 6}` : ''}`);
     if (changed.length) parts.push(`수정: ${changed.slice(0, 6).join(', ')}${changed.length > 6 ? ` 외 ${changed.length - 6}` : ''}`);
@@ -145,7 +154,7 @@ export const saveRates = async (db: D1Database, body: any, by: string): Promise<
     const bad = items.find((i) => HANGUL.test(i.label));
     if (bad) throw new RateError(`「${bad.name}」의 가이드에게 보이는 이름에 한글이 있습니다. 일본어나 몽골어로 적어 주세요.`);
     const at = new Date().toISOString();
-    const next: SettleRates = { items, fuelPerLiter: money(body?.fuelPerLiter), updatedAt: at, updatedBy: str(by, 80), history: prev.history };
+    const next: SettleRates = { items, fuelPerLiter: money(body?.fuelPerLiter), yenRate: rate(body?.yenRate), updatedAt: at, updatedBy: str(by, 80), history: prev.history };
     next.history = [{ at, by: next.updatedBy, summary: describeChange(prev, next) }, ...prev.history].slice(0, HISTORY_MAX);
     await db.prepare("INSERT OR REPLACE INTO settings (key, value, updated_at) VALUES (?, ?, datetime('now'))")
         .bind(SETTLE_RATES_KEY, JSON.stringify(next)).run();
