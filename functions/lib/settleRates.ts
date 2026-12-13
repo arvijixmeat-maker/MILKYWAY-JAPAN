@@ -120,8 +120,12 @@ export const parseRates = (raw: unknown): SettleRates => {
     let d: any = raw;
     if (typeof raw === 'string') { try { d = JSON.parse(raw); } catch { d = null; } }
     if (!d || typeof d !== 'object') return emptyRates();
+    const items = (Array.isArray(d.items) ? d.items : []).map(cleanRateItem).filter(Boolean).slice(0, MAX_RATE_ITEMS) as RateItem[];
+    // 넣는 때(mode)가 생기기 전 단가표: 찾을 말 없는 첫 식사가 기본 점심이었음 → 그 항목은 자동으로 둬 초안이 그대로 나오게
+    const lunch = items.find((i) => i.active && i.cat === 'meal' && !i.keywords.length);
+    if (lunch && !items.some((i) => i.cat === 'meal' && i.mode)) lunch.mode = 'auto';
     return {
-        items: (Array.isArray(d.items) ? d.items : []).map(cleanRateItem).filter(Boolean).slice(0, MAX_RATE_ITEMS) as RateItem[],
+        items,
         fuelPerLiter: money(d.fuelPerLiter),
         yenRate: rate(d.yenRate),
         updatedAt: str(d.updatedAt, 40),
