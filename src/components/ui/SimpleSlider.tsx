@@ -77,6 +77,8 @@ export const SimpleSlider: React.FC<SimpleSliderProps> = ({ images, altPrefix = 
                                     style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', display: 'block', margin: 0, borderRadius: 0 }}
                                     loading="lazy"
                                     decoding="async"
+                                    // Where image resizing is off (branch previews), fall back to the original file once.
+                                    onError={(e) => { const img = e.currentTarget; if (!img.dataset.raw) { img.dataset.raw = '1'; img.src = src; } }}
                                 />
                                 {/* Counter sits on each photo's own corner, so it never floats between two photos. */}
                                 {multi && (
