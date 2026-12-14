@@ -203,7 +203,7 @@
    "label": "사진 — 羊肉のしゃぶしゃぶ",
    "type": "image",
    "section": "02 걱정 · 고급 게르 · 차량 · 식사 · 하이라이트",
-   "default": ""
+   "default": "/api/images/designs/centralcommon/c78583fb-d0054662.webp"
   },
   {
    "key": "img_bf6e50d3",
@@ -238,7 +238,7 @@
    "label": "사진 — 羊肉のしゃぶしゃぶ",
    "type": "image",
    "section": "02 걱정 · 고급 게르 · 차량 · 식사 · 하이라이트",
-   "default": ""
+   "default": "/api/images/designs/centralcommon/c78583fb-d0054662.webp"
   },
   {
    "key": "img_6b4bdcc4",
@@ -347,10 +347,10 @@
   },
   {
    "key": "ph_e07b46cb",
-   "label": "사진 — ツェンヘル天然温泉",
+   "label": "사진 — 鷲（ワシ）体験",
    "type": "image",
    "section": "02 걱정 · 고급 게르 · 차량 · 식사 · 하이라이트",
-   "default": ""
+   "default": "/img/central/eagle-arm.webp"
   },
   {
    "key": "img_02857956",
@@ -382,10 +382,10 @@
   },
   {
    "key": "ph_bd6b2e9c",
-   "label": "사진 — ツェンヘルの夜空",
+   "label": "사진 — 草原の天の川",
    "type": "image",
    "section": "02 걱정 · 고급 게르 · 차량 · 식사 · 하이라이트",
-   "default": ""
+   "default": "/api/images/designs/gobi/97c723ef-dd0ddaa5.webp"
   },
   {
    "key": "img_f280a584",
