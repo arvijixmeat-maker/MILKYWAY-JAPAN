@@ -136,6 +136,11 @@ export interface DesignTemplateDef {
      * coverKey = 상품 대표 사진으로 쓸 사진 입력칸.
      */
     product?: { name: string; duration: string; category?: string; coverKey?: string };
+    /**
+     * 상품별 기본값 — { [상품 id]: { [필드key]: 값 } }. 같은 시안을 쓰는 상품끼리 사진이 겹치지 않게 할 때 쓴다.
+     * 순서: 상품에 직접 입력한 값 → 여기 → 사이트 공통값 → 시안 기본값.
+     */
+    productDefaults?: Record<string, Record<string, string>>;
     /** 관리자에서 복제·삭제할 수 있는 섹션 목록 (표시 순서) */
     sectionDefs: DesignSectionDef[];
     Component: React.ComponentType<DesignTemplateProps>;

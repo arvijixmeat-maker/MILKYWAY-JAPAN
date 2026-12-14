@@ -35,6 +35,22 @@ const gobiTpl = makeBoardTemplate({
  * 일차는 상품 일정 탭의 일차를 「03 루트」 바로 뒤에 새 일차 화면으로 그린다(중앙몽골 여행지 장면 등).
  */
 const central = centralData as BoardFieldsFile;
+
+/*
+ * 중앙몽골 상품별 표지 사진(2026-12-14 오너 요청) — 상품마다 다른 사진, 겹치지 않게.
+ * img_fe1bbe2f = 맨 위 표지(MILKY WAY SUMMER ADVENTURE), img_10bb7083 = 「07 ツアー表紙」(シグネチャーコース).
+ * 사진은 public/img/central/. 관리자에서 그 상품에 사진을 올리면 그게 먼저다.
+ */
+const CENTRAL_PRODUCT_PHOTOS: Record<string, Record<string, string>> = {
+    // 銀河の大自然満喫ツアー 3泊4日
+    'prod-1771904050522': { img_fe1bbe2f: '/img/central/lake-road.webp', img_10bb7083: '/img/central/horse-caravan-forest.webp' },
+    // 銀河の大自然満喫ツアー 4泊5日
+    'prod-1773292439567': { img_fe1bbe2f: '/img/central/steppe-herder.webp', img_10bb7083: '/img/central/river-canyon.webp' },
+    // 銀河砂漠＆温泉満喫ツアー 4泊5日
+    'prod-1772687629599': { img_fe1bbe2f: '/img/central/ger-family.webp', img_10bb7083: '/img/central/mother-child-horse.webp' },
+    // 銀河砂漠＆温泉満喫ツアー 5泊6日
+    'prod-1774837755080': { img_fe1bbe2f: '/img/central/ger-camp-steppe.webp', img_10bb7083: '/img/central/forest-trail-rider.webp' },
+};
 const CENTRAL_ROUTE = '03 루트';
 const centralTpl = makeBoardTemplate({
     sectionDefs: central.sectionDefs,
@@ -96,6 +112,7 @@ export const designTemplates: DesignTemplateDef[] = [
         autoRoute: { text: 'centralcommon' },
         // 기간은 상품마다 달라 비움. 카테고리 이름이 없으면(로컬 DB 등) 건너뜀
         product: { name: '銀河砂漠＆温泉満喫ツアー', duration: '', category: '中央モンゴル', coverKey: 'img_fe1bbe2f' },
+        productDefaults: CENTRAL_PRODUCT_PHOTOS,
         Component: centralTpl.pc,
         mobile: { canvasWidth: 430, Component: centralTpl.mobile },
     },
