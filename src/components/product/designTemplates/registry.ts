@@ -48,7 +48,8 @@ const CENTRAL_PRODUCT_PHOTOS: Record<string, Record<string, string>> = {
     'prod-1773292439567': { img_fe1bbe2f: '/img/central/steppe-herder.webp', img_10bb7083: '/img/central/river-canyon.webp' },
     // 銀河砂漠＆温泉満喫ツアー 4泊5日
     'prod-1772687629599': { img_fe1bbe2f: '/img/central/ger-family.webp', img_10bb7083: '/img/central/mother-child-horse.webp' },
-    // 銀河砂漠＆温泉満喫ツアー 5泊6日 — 사진 2장 더 받으면 채움
+    // 銀河砂漠＆温泉満喫ツアー 5泊6日
+    'prod-1774837755080': { img_fe1bbe2f: '/img/central/ger-camp-steppe.webp', img_10bb7083: '/img/central/forest-trail-rider.webp' },
 };
 const CENTRAL_ROUTE = '03 루트';
 const centralTpl = makeBoardTemplate({
