@@ -345,9 +345,12 @@ export function DesignTemplateBlockEditor({
     itineraryBlocks,
     productName,
     productDuration,
+    productId,
 }: {
     content: DesignBlockContent;
     onChange: (next: DesignBlockContent) => void;
+    /** 편집 중인 상품 id — 상품별 기본 사진(productDefaults)을 미리보기에 보여 준다 */
+    productId?: string;
     /** 상품 「가격/옵션」 탭의 인원별 가격 — 있으면 디자인 가격표에 자동 반영된다 */
     pricingOptions?: TourPricingOption[];
     /** 상품 「일정」 탭 — 장면 템플릿 미리보기가 고른 장면으로 일차를 그린다 */
@@ -616,6 +619,7 @@ export function DesignTemplateBlockEditor({
                             onFieldClick={handlePreviewFieldClick}
                             selectedField={selectedField}
                             valueOverrides={valueOverrides}
+                            productId={productId}
                             days={sceneDaysFromItinerary(itineraryBlocks)}
                             itinerarySlot={(
                                 <div style={{ padding: '28px 16px', background: 'var(--mw-gray-50)', border: '2px dashed var(--mw-gray-300)', borderRadius: 8, margin: '8px 0', textAlign: 'center', color: 'var(--mw-muted)', fontSize: 14 }}>

@@ -50,7 +50,7 @@ export function ScaledDesign({ canvasWidth, children }: { canvasWidth: number; c
  * variant='mobile'이면 템플릿의 모바일 전용 디자인(있을 때)을 렌더링한다.
  * editing=true면 빈 이미지 슬롯에 업로드 안내 placeholder를 표시한다.
  */
-export default function DesignBlockView({ content, editing, variant = 'desktop', onFieldClick, selectedField, itinerarySlot, valueOverrides, planAnchorId, days, renderDay, renderRoute }: {
+export default function DesignBlockView({ content, editing, variant = 'desktop', onFieldClick, selectedField, itinerarySlot, valueOverrides, productId, planAnchorId, days, renderDay, renderRoute }: {
     content: DesignBlockContent;
     editing?: boolean;
     variant?: 'desktop' | 'mobile';
@@ -68,6 +68,8 @@ export default function DesignBlockView({ content, editing, variant = 'desktop',
      * 템플릿에 직접 입력한 값보다 우선한다 — 상품 정보 탭이 원본이기 때문.
      */
     valueOverrides?: Record<string, string>;
+    /** 상품 id — 템플릿의 상품별 기본값(productDefaults)을 고른다 */
+    productId?: string;
     /** 일정표를 스스로 그리는 템플릿(itineraryBuiltIn)의 일정 시작 지점 id — 「日程」 탭 이동용 */
     planAnchorId?: string;
     /** 상품 일정 탭에서 장면을 고른 일차들 — 장면 템플릿(usesScenes)만 쓴다 */
@@ -93,6 +95,9 @@ export default function DesignBlockView({ content, editing, variant = 'desktop',
         if (raw !== undefined && raw !== '') return raw;
         // 복제 섹션의 key는 '@2' 접미사가 붙으므로 원본 key로 되돌려 찾는다
         const base = baseKey(key);
+        // 상품에 값이 없으면 이 상품 몫으로 정해 둔 사진(시안 공유 상품끼리 안 겹치게)
+        const own = productId ? def?.productDefaults?.[productId]?.[base] : undefined;
+        if (own) return own;
         // 상품에 값이 없으면 사이트 공통값 → 원본 디자인 기본값 순으로 사용
         const shared = globalDefaults[base];
         if (shared !== undefined && shared !== '') return shared;
