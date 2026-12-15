@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
-import { CalendarDays, Check, ChevronLeft, ChevronRight, Download, FilePen, Plus, ReceiptText, RefreshCw, Search, Trash2, Users } from 'lucide-react';
+import { CalendarDays, Check, ChevronLeft, ChevronRight, Download, FilePen, Plus, ReceiptText, RefreshCw, Search, SlidersHorizontal, Trash2, Users } from 'lucide-react';
 import { Button, ChipFilter, EmptyState, Modal, STATUS_META, toneClass } from '../components/admin/ui';
 import { AdminLayout } from '../components/admin/AdminLayout';
 import { GuideLinkButton, GuideLinkChip, guideLinkEventText, noticeArrival, type GuideLinkEvent, type GuideLinkView } from '../components/admin/GuideLinkButton';
@@ -2372,6 +2372,8 @@ export const AdminReservationManage: React.FC = () => {
     const [filterPayment, setFilterPayment] = useState('전체 결제');
     const [filterType, setFilterType] = useState('전체 유형');
     const [filterDeparture, setFilterDeparture] = useState('');
+    /** 휴대폰: 세부 필터(유형 · 결제 · 경로 · 정렬 · 출발일)를 접어 두고 「필터」 버튼으로 연다 */
+    const [mFiltersOpen, setMFiltersOpen] = useState(false);
     const [filterSource, setFilterSource] = useState('전체 경로');
     const [convertTarget, setConvertTarget] = useState<QuoteRequest | null>(null);
     // 수동 예약 추가(LINE·메일 등 사이트 외 주문)
@@ -3333,7 +3335,7 @@ export const AdminReservationManage: React.FC = () => {
 
                     {/* 필터 + 목록 */}
                     <section className="card card-clip">
-                        <div className="resv-filters">
+                        <div className={`resv-filters${mFiltersOpen ? ' open' : ''}`}>
                             <label className="tb-search">
                                 <Search size={18} strokeWidth={1.5} aria-hidden="true" />
                                 <span className="sr-only">예약 검색</span>
@@ -3344,6 +3346,19 @@ export const AdminReservationManage: React.FC = () => {
                                     onChange={(e) => { setSearchTerm(e.target.value); setCurrentPage(1); }}
                                 />
                             </label>
+                            {(() => {
+                                const n = (filterType !== '전체 유형' ? 1 : 0) + (filterPayment !== '전체 결제' ? 1 : 0)
+                                    + (filterSource !== '전체 경로' ? 1 : 0) + (filterDeparture ? 1 : 0) + (sortKey !== 'booked_desc' ? 1 : 0);
+                                return (
+                                    <button
+                                        type="button" className={`btn btn-outline m-only resv-filter-toggle${n > 0 ? ' on' : ''}`}
+                                        aria-expanded={mFiltersOpen} onClick={() => setMFiltersOpen((v) => !v)}
+                                    >
+                                        <SlidersHorizontal size={18} strokeWidth={1.5} aria-hidden="true" />
+                                        필터{n > 0 && <span className="resv-filter-n">{n}</span>}
+                                    </button>
+                                );
+                            })()}
                             <select aria-label="유형" value={filterType} onChange={(e) => { setFilterType(e.target.value); setCurrentPage(1); }} className="select">
                                 <option value="전체 유형">유형: 전체</option>
                                 <option value="일반 상품">일반 상품</option>
@@ -3458,17 +3473,17 @@ export const AdminReservationManage: React.FC = () => {
                                                 <span><Users size={14} strokeWidth={1.5} aria-hidden="true" />{res.headcount || '미정'}</span>
                                             </div>
                                         </a>
-                                        <div className="rcard-actions">
-                                            {nextAction.nextStatus && (
+                                        {/* 카드를 누르면 상세가 열리므로 「상세」 버튼은 두지 않고, 다음 단계 버튼만 남긴다 */}
+                                        {nextAction.nextStatus && (
+                                            <div className="rcard-actions">
                                                 <button
                                                     type="button" className="btn btn-soft"
                                                     onClick={() => handleStatusChange(res.id, nextAction.nextStatus!, res.type)}
                                                 >
                                                     {nextAction.label}
                                                 </button>
-                                            )}
-                                            <button type="button" className="btn btn-outline" onClick={() => openReservation(res)}>상세</button>
-                                        </div>
+                                            </div>
+                                        )}
                                     </article>
                                 );
                             })}

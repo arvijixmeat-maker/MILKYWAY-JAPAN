@@ -207,7 +207,7 @@ export const AdminReviewManage: React.FC = () => {
 
             {/* Review List Table */}
             <div className="card">
-                <div className="tbl-wrap">
+                <div className="tbl-wrap m-cards">
                     <table className="tbl">
                         <thead>
                             <tr>
