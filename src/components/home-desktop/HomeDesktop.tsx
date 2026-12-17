@@ -34,7 +34,7 @@ export function HomeDesktop({ data, isLoading, loadFailed = false }: Props) {
 
             {/* SEO H1 — visible to crawlers, visually offscreen */}
             <section className="sr-only">
-                <h1>モンゴルツアー・モンゴル旅行専門の現地旅行社</h1>
+                <h1>モンゴルツアー・モンゴル旅行専門の現地旅行会社</h1>
                 <p>
                     Milkyway Japanは日本語ガイド同行で安心のモンゴルツアーをご案内。乗馬旅行、ゴビ砂漠、テレルジ国立公園など多彩なプランをご用意しています。
                 </p>

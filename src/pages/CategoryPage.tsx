@@ -10,6 +10,8 @@ import { SEED, Spinner } from '../design-system';
 import { useIsDesktop } from '../hooks/useIsDesktop';
 import type { Category } from '../types/category';
 import { productPath } from '../lib/tourPath';
+import { findCategorySeo } from '../lib/categorySeo';
+import { CategoryGuideBlock } from '../components/category/CategoryGuideBlock';
 
 // Fallback hero when admin hasn't configured the landing page yet.
 const FALLBACK_HERO = 'https://images.unsplash.com/photo-1508009603885-50cf7c579365?w=1200';
@@ -99,7 +101,8 @@ export const CategoryPage: React.FC = () => {
     };
 
     // ─── Structured Data (JSON-LD) for SEO ──────────────────────────
-    const seoDescription = category.landing_hero_subtitle || category.description || `${category.name}のモンゴルツアーをご案内します。`;
+    const catSeo = findCategorySeo(slug);
+    const seoDescription = catSeo?.description || category.landing_hero_subtitle || category.description || `${category.name}のモンゴルツアーをご案内します。`;
     const seoUrl = `https://mongolryokou.com/category/${slug}`;
     const heroOgImage = heroImages[0]?.startsWith('http') ? heroImages[0] : undefined;
 
@@ -138,7 +141,7 @@ export const CategoryPage: React.FC = () => {
     return (
         <>
             <SEO
-                title={category.name}
+                title={catSeo?.title || category.name}
                 description={seoDescription}
                 canonical={`/category/${slug}`}
                 image={heroOgImage}
@@ -149,6 +152,7 @@ export const CategoryPage: React.FC = () => {
             ) : (
                 <CategoryLandingMobile key={slug} slug={slug} content={content} products={products} isLoadingProducts={isLoadingProducts} />
             )}
+            {catSeo && <CategoryGuideBlock seo={catSeo} pc={isDesktop} />}
         </>
     );
 };

@@ -8,6 +8,7 @@ import { isLiveMagazine, publicMagazineRow } from '../src/lib/magazineSchedule';
 import { faqPageLd, magazinePath, parseSeoMeta, seoDescriptionOf, seoTitleOf } from '../src/lib/magazineSeo';
 import { productIdFromSlug, productPath, TOUR_SLUGS } from '../src/lib/tourPath';
 import { findTheme, themePath } from '../src/lib/tourThemes';
+import { findCategorySeo } from '../src/lib/categorySeo';
 import { categoryBody, guideBody, themeBody, matchesCategory, notFoundBody, parseCustomSceneTexts, parseRouteTexts, productBody, routeIdsOfRaw, type CustomSceneText, type ProductRow, type RouteText } from './lib/preRender';
 
 interface Env {
@@ -47,7 +48,7 @@ const LEGACY_REDIRECTS: Record<string, string> = {
 // Per-page SEO configurations for static routes
 const STATIC_PAGE_META: Record<string, { title: string; description: string }> = {
     '/products': {
-        title: 'モンゴルツアー商品一覧 | Milkyway Japan',
+        title: 'モンゴルツアー一覧｜日程・料金で比べるモンゴル旅行 | Milkyway Japan',
         description: 'モンゴル乗馬旅行、ゴビ砂漠ツアー、テレルジ国立公園、フブスグル湖など、地域・テーマ別にモンゴルツアーをお探しいただけます。日本語ガイド同行で安心。'
     },
     '/travel-guide': {
@@ -326,8 +327,9 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
             if (category) {
                 const name = String(category.name || '');
                 const str = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : '');
-                pageTitle = `${name} | Milkyway Japan`;
-                pageDescription = str(category.landing_hero_subtitle) || str(category.description) || `${name}のモンゴルツアーをご案内します。`;
+                const catSeo = findCategorySeo(slug);
+                pageTitle = `${catSeo?.title || name} | Milkyway Japan`;
+                pageDescription = catSeo?.description || str(category.landing_hero_subtitle) || str(category.description) || `${name}のモンゴルツアーをご案内します。`;
 
                 let heroImages: string[] = [];
                 try {
@@ -343,7 +345,21 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
                     "SELECT id, name, category, tags, duration, price, status FROM products WHERE status = 'active' ORDER BY sort_order ASC"
                 ).all<ProductRow>();
                 const tours = (results || []).filter((p) => matchesCategory(p, slug, name));
+                const catArticles: Array<{ path: string; title: string }> = [];
+                if (catSeo?.articles.length) {
+                    try {
+                        const keys = catSeo.articles;
+                        const marks = keys.map(() => '?').join(',');
+                        const { results: mags } = await context.env.DB.prepare(`SELECT * FROM magazines WHERE slug IN (${marks}) OR id IN (${marks})`).bind(...keys, ...keys).all<Record<string, unknown>>();
+                        for (const key of keys) {
+                            const m = (mags || []).find((r) => r.slug === key || r.id === key);
+                            if (m && isLiveMagazine(m as never)) catArticles.push({ path: magazinePath({ id: String(m.id), slug: (m.slug as string | null) ?? null }), title: String(m.title ?? '') });
+                        }
+                    } catch (e) { console.error('[category] magazines', e); }
+                }
                 preRenderHtml = categoryBody({
+                    guide: catSeo,
+                    articles: catArticles,
                     name,
                     title: str(category.landing_hero_title) || name,
                     lead: pageDescription,

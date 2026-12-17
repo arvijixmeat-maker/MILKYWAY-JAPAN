@@ -10,6 +10,7 @@ import ROUTE_TEXT from '../../src/components/product/designTemplates/routes/rout
 import { paragraphsFromHtml, type MagazineFaq } from '../../src/lib/magazineSeo';
 import { productPath } from '../../src/lib/tourPath';
 import type { TourTheme } from '../../src/lib/tourThemes';
+import type { CategorySeo } from '../../src/lib/categorySeo';
 
 /** products row (snake_case, as D1 returns it). Text columns hold JSON. */
 export interface ProductRow {
@@ -313,7 +314,7 @@ export function matchesCategory(p: ProductRow, slug: string, categoryName: strin
     return targets.some((t) => cat === t || cat.includes(t) || tags.some((tag) => tag === t || tag.includes(t)));
 }
 
-export function categoryBody(c: { name: string; title: string; lead: string; gridTitle: string; tours: ProductRow[] }): string {
+export function categoryBody(c: { name: string; title: string; lead: string; gridTitle: string; tours: ProductRow[]; guide?: CategorySeo; articles?: Array<{ path: string; title: string }> }): string {
     const tours = c.tours.map((p) => {
         const meta = [p.duration, yenFrom(p.price)].filter(Boolean).map(esc).join(' ');
         return `<li><a href="${productPath(p.id)}">${esc(p.name)}</a>${meta ? `（${meta}）` : ''}</li>`;
@@ -322,6 +323,8 @@ export function categoryBody(c: { name: string; title: string; lead: string; gri
         `<h1>${esc(c.title)}</h1>`,
         c.lead ? `<p>${text(c.lead)}</p>` : '',
         tours.length ? `<h2>${esc(c.gridTitle)}</h2><ul>${tours.join('')}</ul>` : '',
+        c.guide ? `<h2>${esc(c.guide.heading)}</h2><p>${esc(c.guide.lead)}</p>${c.guide.points.map((pt) => `<h3>${esc(pt.h)}</h3><p>${esc(pt.t)}</p>`).join('')}` : '',
+        c.guide && c.articles?.length ? `<h2>${esc(c.guide.articlesHeading)}</h2><ul>${c.articles.map((a) => `<li><a href="${esc(a.path)}">${esc(a.title)}</a></li>`).join('')}</ul>` : '',
         NAV,
     ].join('\n');
 }
