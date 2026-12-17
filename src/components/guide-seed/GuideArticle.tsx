@@ -13,6 +13,7 @@ import { GLink, Pic } from './GuideParts';
 import { G, GI, GUIDE_CSS, GUIDE_ROUTES, guidePath } from './guideTheme';
 import { SEED } from '../../design-system';
 import { faqPageLd, seoDescriptionOf, seoTitleOf } from '../../lib/magazineSeo';
+import { productPath } from '../../lib/tourPath';
 
 const SITE = 'https://mongolryokou.com';
 const abs = (u: string) => (u.startsWith('http') ? u : `${SITE}${u.startsWith('/') ? '' : '/'}${u}`);
@@ -266,7 +267,7 @@ export function GuideArticle({ id, pc }: { id: string; pc: boolean }) {
             <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 12 }}>
                 {tours.map((t) => (
                     <li key={t.id}>
-                        <GLink to={`/products/${t.id}`} style={{ display: 'flex', alignItems: 'center', gap: 12, color: SEED.color.gray900 }}>
+                        <GLink to={productPath(t.id)} style={{ display: 'flex', alignItems: 'center', gap: 12, color: SEED.color.gray900 }}>
                             <span style={{ position: 'relative', flex: 'none', width: 64, height: 64, borderRadius: SEED.radius.medium, overflow: 'hidden', background: SEED.color.gray100 }}><Pic src={t.mainImages[0]} alt={t.name} sizes="128px" /></span>
                             <span style={{ flex: '1 1 auto', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 3 }}>
                                 <span style={{ fontSize: 14, lineHeight: 1.4, fontWeight: 700, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{t.name}</span>

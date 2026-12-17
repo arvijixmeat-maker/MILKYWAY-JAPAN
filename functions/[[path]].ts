@@ -6,7 +6,9 @@ import { isAppRoute, oldSiteRedirect } from './lib/siteRoutes';
 import { findMagazine } from './lib/magazineLookup';
 import { isLiveMagazine, publicMagazineRow } from '../src/lib/magazineSchedule';
 import { faqPageLd, magazinePath, parseSeoMeta, seoDescriptionOf, seoTitleOf } from '../src/lib/magazineSeo';
-import { categoryBody, guideBody, matchesCategory, notFoundBody, parseCustomSceneTexts, parseRouteTexts, productBody, routeIdsOfRaw, type CustomSceneText, type ProductRow, type RouteText } from './lib/preRender';
+import { productIdFromSlug, productPath, TOUR_SLUGS } from '../src/lib/tourPath';
+import { findTheme, themePath } from '../src/lib/tourThemes';
+import { categoryBody, guideBody, themeBody, matchesCategory, notFoundBody, parseCustomSceneTexts, parseRouteTexts, productBody, routeIdsOfRaw, type CustomSceneText, type ProductRow, type RouteText } from './lib/preRender';
 
 interface Env {
     DB: D1Database;
@@ -152,6 +154,16 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
     if (oldPage) {
         return Response.redirect(`${SEO_CONSTANTS.SITE_URL}${oldPage}`, 301);
     }
+    // 상품 예전 주소(/products/<id>) → 읽기 쉬운 주소(/tours/<slug>) (2026-12-17). 표에 없는 상품은 그대로.
+    const oldProduct = path.match(/^\/products\/([^/]+)\/?$/);
+    if (oldProduct) {
+        let pid = oldProduct[1];
+        try { pid = decodeURIComponent(pid); } catch { /* keep raw */ }
+        if (TOUR_SLUGS[pid]) {
+            const host = url.hostname.endsWith('.pages.dev') ? url.origin : SEO_CONSTANTS.SITE_URL;
+            return Response.redirect(`${host}${productPath(pid)}${url.search}`, 301);
+        }
+    }
 
     // 1. Get the original response from the asset (usually index.html for unknown routes in an SPA)
     const response = await context.next();
@@ -196,9 +208,13 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
     try {
         // --- Logic for Products ---
         const productMatch = path.match(/^\/products\/([^/]+)$/);
+        const tourMatch = path.match(/^\/tours\/([^/]+)\/?$/);
         const categoryMatch = path.match(/^\/category\/([^/]+)$/);
-        if (productMatch) {
-            const productId = decodeURIComponent(productMatch[1]);
+        const themeMatch = path.match(/^\/theme\/([^/]+)\/?$/);
+        // /tours/<slug> = 같은 상품 화면. 모르는 slug 는 404.
+        const productId = tourMatch ? productIdFromSlug(decodeURIComponent(tourMatch[1])) : productMatch ? decodeURIComponent(productMatch[1]) : null;
+        if (tourMatch && !productId) notFound = true;
+        if (productId) {
             const product = await context.env.DB.prepare('SELECT * FROM products WHERE id = ? LIMIT 1').bind(productId).first<ProductRow>();
             if (!product) notFound = true;
             if (product) {
@@ -352,9 +368,52 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
                         itemListElement: tours.slice(0, 20).map((p, i) => ({
                             '@type': 'ListItem',
                             position: i + 1,
-                            url: `${SEO_CONSTANTS.SITE_URL}/products/${p.id}`,
+                            url: `${SEO_CONSTANTS.SITE_URL}${productPath(p.id)}`,
                             name: p.name,
                         })),
+                    }));
+                }
+            }
+        }
+        // --- テーマ別ページ (/theme/:slug) ---
+        else if (themeMatch) {
+            const theme = findTheme(decodeURIComponent(themeMatch[1]));
+            if (!theme) notFound = true;
+            else {
+                pageTitle = `${theme.title} | Milkyway Japan`;
+                pageDescription = theme.description;
+                canonicalUrl = `${SEO_CONSTANTS.SITE_URL}${themePath(theme.slug)}`;
+                const marks = (n: number) => Array.from({ length: n }, () => '?').join(',');
+                const tours: ProductRow[] = [];
+                if (theme.productIds.length) {
+                    const { results } = await context.env.DB.prepare(`SELECT * FROM products WHERE id IN (${marks(theme.productIds.length)})`).bind(...theme.productIds).all<ProductRow>();
+                    const byId = new Map((results || []).filter((p) => !p.status || p.status === 'active').map((p) => [p.id, p]));
+                    for (const id of theme.productIds) { const p = byId.get(id); if (p) tours.push(p); }
+                }
+                const articles: Array<{ path: string; title: string }> = [];
+                try {
+                    const keys = theme.articles;
+                    const { results } = await context.env.DB.prepare(`SELECT * FROM magazines WHERE slug IN (${marks(keys.length)}) OR id IN (${marks(keys.length)})`).bind(...keys, ...keys).all<Record<string, unknown>>();
+                    for (const key of keys) {
+                        const m = (results || []).find((r) => r.slug === key || r.id === key);
+                        if (m && isLiveMagazine(m as never)) articles.push({ path: magazinePath({ id: String(m.id), slug: (m.slug as string | null) ?? null }), title: String(m.title ?? '') });
+                    }
+                } catch (e) { console.error('[theme] magazines', e); }
+                preRenderHtml = themeBody(theme, tours, articles);
+                extraJsonLd.push(JSON.stringify({
+                    '@context': 'https://schema.org',
+                    '@type': 'BreadcrumbList',
+                    itemListElement: [
+                        { '@type': 'ListItem', position: 1, name: 'ホーム', item: `${SEO_CONSTANTS.SITE_URL}/` },
+                        { '@type': 'ListItem', position: 2, name: theme.label, item: canonicalUrl },
+                    ],
+                }));
+                if (tours.length) {
+                    extraJsonLd.push(JSON.stringify({
+                        '@context': 'https://schema.org',
+                        '@type': 'ItemList',
+                        name: theme.h1,
+                        itemListElement: tours.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SEO_CONSTANTS.SITE_URL}${productPath(p.id)}`, name: p.name })),
                     }));
                 }
             }

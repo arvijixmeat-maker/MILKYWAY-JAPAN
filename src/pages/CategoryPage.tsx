@@ -9,6 +9,7 @@ import { CategoryLandingMobile } from '../components/category-mobile/CategoryLan
 import { SEED, Spinner } from '../design-system';
 import { useIsDesktop } from '../hooks/useIsDesktop';
 import type { Category } from '../types/category';
+import { productPath } from '../lib/tourPath';
 
 // Fallback hero when admin hasn't configured the landing page yet.
 const FALLBACK_HERO = 'https://images.unsplash.com/photo-1508009603885-50cf7c579365?w=1200';
@@ -119,7 +120,7 @@ export const CategoryPage: React.FC = () => {
         itemListElement: products.slice(0, 20).map((p, i) => ({
             '@type': 'ListItem',
             position: i + 1,
-            url: `https://mongolryokou.com/products/${p.id}`,
+            url: `https://mongolryokou.com${productPath(p.id)}`,
             name: p.name,
         })),
     };

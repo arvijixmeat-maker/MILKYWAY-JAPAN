@@ -5,7 +5,7 @@ export const PHONE_HQ = '+976 9594 5838';
 
 /** Main navigation shared by the PC nav row, the mobile nav row and the drawer. */
 export const MAIN_NAV: { label: string; path: string; match: (p: string) => boolean }[] = [
-    { label: 'ツアー一覧', path: '/products', match: (p) => p === '/products' || p.startsWith('/products/') || p.startsWith('/category/') },
+    { label: 'ツアー一覧', path: '/products', match: (p) => p === '/products' || p.startsWith('/products/') || p.startsWith('/tours/') || p.startsWith('/category/') },
     { label: '旅仲間募集', path: '/travel-mates', match: (p) => p.startsWith('/travel-mates') },
     { label: '口コミ', path: '/reviews', match: (p) => p.startsWith('/reviews') },
     { label: '旅行ガイド', path: '/travel-guide', match: (p) => p.startsWith('/travel-guide') },

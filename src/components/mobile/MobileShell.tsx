@@ -16,6 +16,7 @@ import { AppInstallBanner } from './AppInstallBanner';
 import { MobileShellContext } from './mobileShellContext';
 import { MobileTabBar, OPEN_SEARCH_EVENT } from './MobileTabBar';
 import { BoxButtonLink, SEED } from '../../design-system';
+import { productPath } from '../../lib/tourPath';
 
 /**
  * Mobile app shell (Claude Design 「홈·공통」 — HomeMobile / MenuMobile / Footer compact).
@@ -415,7 +416,7 @@ export function MobileShell({ children, home = false, title, onBack, barActions,
                                                 </button>
                                             )}
                                             {results.slice(0, 5).map((t) => (
-                                                <button key={t.id} type="button" onClick={() => go(`/products/${t.id}`)} style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 12, padding: '8px 16px', border: 0, background: 'transparent', fontFamily: 'inherit', cursor: 'pointer', textAlign: 'left' }}>
+                                                <button key={t.id} type="button" onClick={() => go(productPath(t.id))} style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 12, padding: '8px 16px', border: 0, background: 'transparent', fontFamily: 'inherit', cursor: 'pointer', textAlign: 'left' }}>
                                                     <span style={{ width: 48, height: 48, borderRadius: 8, overflow: 'hidden', flexShrink: 0, background: SEED.color.gray100 }}>
                                                         {isUsableImage(t.image) && <img src={t.image} alt="" loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />}
                                                     </span>

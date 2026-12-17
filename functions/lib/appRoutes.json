@@ -69,6 +69,8 @@
   "/reviews/:id",
   "/reviews/write",
   "/terms-of-service",
+  "/theme/:slug",
+  "/tours/:slug",
   "/travel-guide",
   "/travel-guide/:id",
   "/travel-guide/list",

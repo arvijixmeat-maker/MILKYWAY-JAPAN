@@ -13,6 +13,7 @@ import type { DetailSectionId, DetailTab, ReviewSummary } from '../product/detai
 import { NOTICE_LINES_SHOWN, STAY_TYPES } from './tourDetailContent';
 import { REVIEW_SORTS, TABLE_ROLE, planLabel, regionName, useStayPhotos, type PriceRow, type ReviewSort, type RowTour, type SeedFact } from './tourDetailSeed';
 import { SEED } from '../../design-system';
+import { productPath } from '../../lib/tourPath';
 
 /* Pieces of the Claude Design 「홈·공통」 tour detail (TourDetail / TourDetailMobile); `pc` picks the PC sizes. */
 
@@ -657,7 +658,7 @@ export function TourRow({ title, items, pc = false, isFav, onFav }: { title: str
             <h2 style={{ margin: 0, padding: pc ? 0 : '0 20px', fontSize: pc ? 20 : 18, fontWeight: 700, color: SEED.color.gray900 }}>{title}</h2>
             <ul className="sh-hscroll" style={{ margin: 0, padding: pc ? '0 0 4px' : '0 20px', listStyle: 'none', display: 'flex', gap: pc ? 14 : 10, overflowX: 'auto' }}>
                 {items.map((t) => {
-                    const link = linkTo(go, `/products/${t.id}`);
+                    const link = linkTo(go, productPath(t.id));
                     const full = t.packageType === 'full';
                     const label = planLabel({ packageType: t.packageType ?? null });
                     return (

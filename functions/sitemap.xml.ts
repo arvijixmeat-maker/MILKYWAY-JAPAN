@@ -6,6 +6,8 @@ import { seedBlogPostsOnce } from './lib/blogSeed';
 import { seedSiteArticlesOnce } from './lib/articleSeed';
 import { seedMagazineSeoOnce } from './lib/magazineSeoSeed';
 import { magazinePath } from '../src/lib/magazineSeo';
+import { productPath } from '../src/lib/tourPath';
+import { TOUR_THEMES, themePath } from '../src/lib/tourThemes';
 import { isLiveMagazine } from '../src/lib/magazineSchedule';
 
 // Define the Cloudflare Env interface
@@ -68,6 +70,8 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
             { loc: `${baseUrl}/contact`, lastmod: today, changefreq: 'yearly', priority: '0.3' },
             { loc: `${baseUrl}/privacy-policy`, lastmod: today, changefreq: 'yearly', priority: '0.3' },
             { loc: `${baseUrl}/terms-of-service`, lastmod: today, changefreq: 'yearly', priority: '0.3' },
+            // テーマ別ページ (2026-12-17)
+            ...TOUR_THEMES.map((t): SitemapUrl => ({ loc: `${baseUrl}${themePath(t.slug)}`, lastmod: today, changefreq: 'weekly', priority: '0.8' })),
         ];
 
         // Add dynamic product URLs (with up to 5 images each for Google Image Search)
@@ -87,7 +91,7 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
                 // mainImages may be malformed JSON for legacy rows — skip images, keep the URL
             }
             urls.push({
-                loc: `${baseUrl}/products/${product.id}`,
+                loc: `${baseUrl}${productPath(product.id)}`,
                 lastmod: lastModFormat,
                 changefreq: 'weekly',
                 priority: '0.8',

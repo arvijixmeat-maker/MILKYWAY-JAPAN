@@ -13,6 +13,7 @@ import { packageLabel } from '../home-seed/seedHome';
 import { Chip, MIcon, MyButton, MyLoading, MyMobileFrame, MyPcFrame, Thumb } from './MyParts';
 import { BOOKING_LABEL, MI, bookingState, ddayText, stampText, tripDates, useMyGo, useMyModel, yenText, type BookingState, type MyModel } from './mySeed';
 import { BoxButtonLink, SEED, TextButton } from '../../design-system';
+import { productPath as tourPathOf } from '../../lib/tourPath';
 
 type Detail = ReservationDetail & { productId?: string; paypalPayUrl?: string | null };
 
@@ -80,7 +81,7 @@ function DetailBody({ r, m, pc }: { r: Detail; m: MyModel; pc: boolean }) {
     const contractUrl = r.contractUrl ? `/documents/contract/${r.id}` : '';
     const stays = r.dailyAccommodations || [];
     const guide = r.assignedGuide;
-    const productPath = r.productId ? `/products/${r.productId}` : '';
+    const productPath = r.productId ? tourPathOf(r.productId) : '';
 
     const statusPill = (
         <span style={{ height: pc ? 32 : 26, padding: pc ? '0 14px' : '0 10px', borderRadius: 9999, border: `1px solid ${SEED.color.gray200}`, background: SEED.color.gray00, display: 'inline-flex', alignItems: 'center', gap: pc ? 8 : 6, fontSize: pc ? 13 : 12, fontWeight: 700, color: SEED.color.gray900, flexShrink: 0 }}>

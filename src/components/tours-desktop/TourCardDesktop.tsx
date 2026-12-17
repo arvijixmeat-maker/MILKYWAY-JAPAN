@@ -4,6 +4,7 @@ import { isUsableImage, yen } from '../desktop-primitives/mwTokens';
 import { SEED } from '../../design-system';
 import { TypePill } from '../desktop-primitives/TypePill';
 import { discountPct, type HomeProduct, type ReviewStat } from '../home-desktop/homeDesktopData';
+import { productPath } from '../../lib/tourPath';
 
 interface Props {
     p: HomeProduct;
@@ -20,8 +21,8 @@ export function TourCardDesktop({ p, stat }: Props) {
 
     return (
         <a
-            href={`/products/${p.id}`}
-            onClick={(e) => { e.preventDefault(); navigate(`/products/${p.id}`); }}
+            href={productPath(p.id)}
+            onClick={(e) => { e.preventDefault(); navigate(productPath(p.id)); }}
             style={{ display: 'flex', flexDirection: 'column', gap: 10, color: SEED.color.gray900, transition: 'transform .2s', textDecoration: 'none' }}
             onMouseEnter={(e) => (e.currentTarget.style.transform = 'translateY(-4px)')}
             onMouseLeave={(e) => (e.currentTarget.style.transform = '')}

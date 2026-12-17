@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
+import { productIdFromSlug, productPath } from '../lib/tourPath';
 import { api } from '../lib/api';
 import { SEO } from '../components/seo/SEO';
 import { useToast } from '../components/ui/Toast';
@@ -31,7 +32,9 @@ interface ReviewRow extends RawReview {
  */
 export const ProductDetail: React.FC = () => {
     const navigate = useNavigate();
-    const { id } = useParams<{ id: string }>();
+    // /tours/<slug>(읽기 쉬운 주소)와 예전 /products/<id> 둘 다 같은 화면
+    const params = useParams<{ id?: string; slug?: string }>();
+    const id = params.slug ? (productIdFromSlug(params.slug) ?? params.slug) : params.id;
     const { t } = useTranslation();
     const { showToast } = useToast();
     const isDesktop = useIsDesktop();
@@ -286,7 +289,7 @@ export const ProductDetail: React.FC = () => {
         "itemListElement": [
             { "@type": "ListItem", "position": 1, "name": "ホーム", "item": "https://mongolryokou.com/" },
             { "@type": "ListItem", "position": 2, "name": "モンゴルツアー商品", "item": "https://mongolryokou.com/products" },
-            { "@type": "ListItem", "position": 3, "name": product.name, "item": `https://mongolryokou.com/products/${id}` }
+            { "@type": "ListItem", "position": 3, "name": product.name, "item": `https://mongolryokou.com${productPath(id ?? '')}` }
         ]
     };
 
@@ -296,7 +299,7 @@ export const ProductDetail: React.FC = () => {
             description={productMetaDescription}
             image={product.mainImages?.find(img => !img.startsWith('data:'))}
             keywords={`${product.category}, ${product.tags.join(', ')}, モンゴルツアー, モンゴル旅行`}
-            canonical={`/products/${id}`}
+            canonical={productPath(id ?? '')}
             structuredData={[productStructuredData, breadcrumbData]}
         />
     );

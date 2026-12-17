@@ -7,6 +7,7 @@ import { DesktopLayout } from '../layout-desktop/DesktopLayout';
 import { MPhoto } from '../mobile/mobileUi';
 import { BI, BK_RED, BK_STEPS, bareName, type BookingStepNo, type CustomerInfo } from './bookingShared';
 import { BoxButton, BoxButtonLink, Checkbox, MultilineTextField, SEED, TextField } from '../../design-system';
+import { productPath } from '../../lib/tourPath';
 
 /** Building blocks of the booking screens (Claude Design: Booking / Booking2 / Booking3, BookingM1–M3). */
 
@@ -136,7 +137,7 @@ export function BookingPagePC({
                                 <>
                                     <span aria-hidden="true">›</span>
                                     {productId ? (
-                                        <a href={`/products/${productId}`} onClick={go(`/products/${productId}`)} style={{ ...crumb, overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 }}>{name}</a>
+                                        <a href={productPath(productId)} onClick={go(productPath(productId))} style={{ ...crumb, overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 }}>{name}</a>
                                     ) : (
                                         <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', minWidth: 0 }}>{name}</span>
                                     )}

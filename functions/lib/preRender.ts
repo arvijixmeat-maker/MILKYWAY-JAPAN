@@ -8,6 +8,8 @@ import { DESIGN_DAYS } from './designDays';
 import { SCENE_SETS, SCENES } from './designScenes';
 import ROUTE_TEXT from '../../src/components/product/designTemplates/routes/routeText.json';
 import { paragraphsFromHtml, type MagazineFaq } from '../../src/lib/magazineSeo';
+import { productPath } from '../../src/lib/tourPath';
+import type { TourTheme } from '../../src/lib/tourThemes';
 
 /** products row (snake_case, as D1 returns it). Text columns hold JSON. */
 export interface ProductRow {
@@ -314,12 +316,28 @@ export function matchesCategory(p: ProductRow, slug: string, categoryName: strin
 export function categoryBody(c: { name: string; title: string; lead: string; gridTitle: string; tours: ProductRow[] }): string {
     const tours = c.tours.map((p) => {
         const meta = [p.duration, yenFrom(p.price)].filter(Boolean).map(esc).join(' ');
-        return `<li><a href="/products/${encodeURIComponent(p.id)}">${esc(p.name)}</a>${meta ? `（${meta}）` : ''}</li>`;
+        return `<li><a href="${productPath(p.id)}">${esc(p.name)}</a>${meta ? `（${meta}）` : ''}</li>`;
     });
     return [
         `<h1>${esc(c.title)}</h1>`,
         c.lead ? `<p>${text(c.lead)}</p>` : '',
         tours.length ? `<h2>${esc(c.gridTitle)}</h2><ul>${tours.join('')}</ul>` : '',
+        NAV,
+    ].join('\n');
+}
+
+/** テーマ別ページ(/theme/:slug): 見出し · 導入 · ポイント · ツアー · 関連記事(画面と同じ文) */
+export function themeBody(t: TourTheme, tours: ProductRow[], articles: Array<{ path: string; title: string }>): string {
+    const tourItems = tours.map((p) => {
+        const meta = [p.duration, yenFrom(p.price)].filter(Boolean).map(esc).join(' ');
+        return `<li><a href="${productPath(p.id)}">${esc(p.name)}</a>${meta ? `（${meta}）` : ''}</li>`;
+    });
+    return [
+        `<h1>${esc(t.h1)}</h1>`,
+        `<p>${esc(t.lead)}</p>`,
+        t.points.map((pt) => `<h2>${esc(pt.h)}</h2><p>${esc(pt.t)}</p>`).join(''),
+        tourItems.length ? `<h2>${esc(t.label)}のツアー</h2><ul>${tourItems.join('')}</ul>` : (t.noTourNote ? `<p>${esc(t.noTourNote)} <a href="/custom-estimate">無料でお見積もり</a></p>` : ''),
+        articles.length ? `<h2>${esc(t.label)}の旅行ガイド</h2><ul>${articles.map((a) => `<li><a href="${esc(a.path)}">${esc(a.title)}</a></li>`).join('')}</ul>` : '',
         NAV,
     ].join('\n');
 }
