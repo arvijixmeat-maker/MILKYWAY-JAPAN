@@ -37,6 +37,9 @@ export const HI = {
 /** 「89,000円」 — the design's price format (the small 「 ~」 is drawn next to it). */
 export const seedPrice = (n: number) => `${Math.round(n).toLocaleString('ja-JP')}円`;
 
+/** 「¥89,000」 — the price on tour cards and tour lists (¥ in front, as 강토 decided). */
+export const yenPrice = (n: number) => `¥${Math.round(n).toLocaleString('ja-JP')}`;
+
 /** Package badge on tour photos; tours without a package type show none. */
 export const packageLabel = (p: HomeProduct) => (p.packageType === 'full' ? 'フルパッケージ' : p.packageType === 'value' ? 'コスパ重視' : '');
 

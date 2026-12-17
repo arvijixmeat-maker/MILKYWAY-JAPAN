@@ -3,7 +3,7 @@ import { SIcon } from '../common-shell/ShellIcons';
 import type { HomeProduct } from '../home-desktop/homeDesktopData';
 import { linkTo, useGo } from '../home-mobile/homeMobileData';
 import { MPhoto } from '../mobile/mobileUi';
-import { HI, firstImage, packageLabel, seedPrice } from './seedHome';
+import { HI, firstImage, packageLabel, yenPrice } from './seedHome';
 import { SEED } from '../../design-system';
 import { productPath } from '../../lib/tourPath';
 
@@ -16,7 +16,7 @@ import { productPath } from '../../lib/tourPath';
 export function SeedPrice({ n, size, tilde, style }: { n: number; size: number; tilde: number; style?: CSSProperties }) {
     return (
         <span style={{ fontSize: size, fontWeight: 700, color: SEED.color.gray900, ...style }}>
-            {seedPrice(n)}
+            {yenPrice(n)}
             <span style={{ fontSize: tilde, fontWeight: 400, color: SEED.color.gray600 }}> ~</span>
         </span>
     );
