@@ -23,6 +23,74 @@ const MERGEABLE = new Set(['new', 'pending', 'processing']);
 // Local Modal definitions removed in favor of centralized QuoteModals.tsx
 
 
+/**
+ * 견적 상태 — 견적표(quotes.status)에서 실제로 쓰는 값만.
+ * (예전에는 예약 상태(입금 대기 · 결제 완료 · 예약 확정 · 취소됨)가 섞여 있어, 고르면 견적이 어느 필터에도 안 잡혔다)
+ */
+const QUOTE_STATUS_OPTIONS: Array<{ key: string; tone: string; label: string }> = [
+    { key: 'new', tone: 'b-new', label: '신규' },
+    { key: 'processing', tone: 'b-new', label: '작성중' },
+    { key: 'answered', tone: 'b-sent', label: '발송됨' },
+    { key: 'reservation_requested', tone: 'b-wait', label: '예약 요청' },
+    { key: 'converted', tone: 'b-new', label: '예약 전환' },
+    { key: 'completed', tone: 'b-new', label: '답변완료' },
+];
+
+/** 목록의 상태 버튼 + 메뉴 — 화면 밖(모듈)에 두어야 목록이 다시 그려질 때 메뉴가 저절로 닫히지 않는다 */
+const QuoteStatusDropdown = ({ status, onChange, fallback }: { status: string, onChange: (s: QuoteRequest['status']) => void, fallback: { tone: string; label: string } }) => {
+    const [isOpen, setIsOpen] = useState(false);
+    const dropdownRef = React.useRef<HTMLDivElement>(null);
+
+    // Close dropdown when clicking outside
+    React.useEffect(() => {
+        const handleClickOutside = (event: MouseEvent) => {
+            if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+                setIsOpen(false);
+            }
+        };
+        document.addEventListener('mousedown', handleClickOutside);
+        return () => document.removeEventListener('mousedown', handleClickOutside);
+    }, []);
+
+    const current = QUOTE_STATUS_OPTIONS.find(o => o.key === status || (status === 'pending' && o.key === 'new')) || fallback;
+
+    const handleSelect = (newStatus: string) => {
+        onChange(newStatus as any);
+        setIsOpen(false);
+    };
+
+    return (
+        <div className="statusdd" ref={dropdownRef}>
+            <button
+                type="button"
+                onClick={(e) => { e.stopPropagation(); setIsOpen(!isOpen); }}
+                className={`badge ${current.tone} statusdd-btn`}
+            >
+                <span className="pulse" />
+                {current.label}
+                <Icon name="expand_more" />
+            </button>
+
+            {isOpen && (
+                <div className="statusdd-menu" onClick={(e) => e.stopPropagation()}>
+                    {QUOTE_STATUS_OPTIONS.map((opt) => (
+                        <button
+                            key={opt.key}
+                            type="button"
+                            onClick={() => handleSelect(opt.key)}
+                            className={`statusdd-item${status === opt.key ? ' on' : ''}`}
+                        >
+                            <span className={`sd-dot ${opt.tone}`} />
+                            {opt.label}
+                            {status === opt.key && <Icon name="check" style={{ marginLeft: 'auto', fontSize: 16 }} />}
+                        </button>
+                    ))}
+                </div>
+            )}
+        </div>
+    );
+};
+
 export const AdminQuoteManage: React.FC = () => {
     const navigate = useNavigate();
     // Filter States
@@ -301,70 +369,6 @@ export const AdminQuoteManage: React.FC = () => {
     };
     const statusMeta = (status: string) => STATUS_META[status] || { tone: 'b-gray', label: status };
 
-    const StatusDropdown = ({ status, onChange }: { status: string, onChange: (s: QuoteRequest['status']) => void }) => {
-        const [isOpen, setIsOpen] = useState(false);
-        const dropdownRef = React.useRef<HTMLDivElement>(null);
-
-        // Close dropdown when clicking outside
-        React.useEffect(() => {
-            const handleClickOutside = (event: MouseEvent) => {
-                if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
-                    setIsOpen(false);
-                }
-            };
-            document.addEventListener('mousedown', handleClickOutside);
-            return () => document.removeEventListener('mousedown', handleClickOutside);
-        }, []);
-
-        // status options shown in the dropdown menu (preserves original keys)
-        const OPTIONS: Array<{ key: string; tone: string; label: string }> = [
-            { key: 'pending_payment', tone: 'b-amber', label: '입금 대기' },
-            { key: 'paid', tone: 'b-blue', label: '결제 완료' },
-            { key: 'confirmed', tone: 'b-green', label: '예약 확정' },
-            { key: 'cancelled', tone: 'b-red', label: '취소됨' },
-            { key: 'converted', tone: 'b-gray', label: '예약 전환' },
-            { key: 'reservation_requested', tone: 'b-purple', label: '예약 요청' },
-        ];
-
-        const current = OPTIONS.find(o => o.key === status) || statusMeta(status);
-
-        const handleSelect = (newStatus: string) => {
-            onChange(newStatus as any);
-            setIsOpen(false);
-        };
-
-        return (
-            <div className="statusdd" ref={dropdownRef}>
-                <button
-                    type="button"
-                    onClick={(e) => { e.stopPropagation(); setIsOpen(!isOpen); }}
-                    className={`badge ${current.tone} statusdd-btn`}
-                >
-                    <span className="pulse" />
-                    {current.label}
-                    <Icon name="expand_more" />
-                </button>
-
-                {isOpen && (
-                    <div className="statusdd-menu" onClick={(e) => e.stopPropagation()}>
-                        {OPTIONS.map((opt) => (
-                            <button
-                                key={opt.key}
-                                type="button"
-                                onClick={() => handleSelect(opt.key)}
-                                className={`statusdd-item${status === opt.key ? ' on' : ''}`}
-                            >
-                                <span className={`sd-dot ${opt.tone}`} />
-                                {opt.label}
-                                {status === opt.key && <Icon name="check" style={{ marginLeft: 'auto', fontSize: 16 }} />}
-                            </button>
-                        ))}
-                    </div>
-                )}
-            </div>
-        );
-    };
-
     // Status filter chips (mirrors original select options + counts)
     const filters = useMemo(() => ([
         { id: '전체 상태', label: '전체', count: requests.length },
@@ -510,7 +514,7 @@ export const AdminQuoteManage: React.FC = () => {
                         <option value="old">접수 오래된 순</option>
                     </select>
                 </div>
-                <div className="tbl-wrap">
+                <div className="tbl-wrap m-cards">
                     <table className="tbl">
                         <thead>
                             <tr>
@@ -558,8 +562,9 @@ export const AdminQuoteManage: React.FC = () => {
                                         <td className="c cell-mono">{request.headcount}</td>
                                         <td className="cell-muted">{request.period}</td>
                                         <td onClick={(e) => e.stopPropagation()}>
-                                            <StatusDropdown
+                                            <QuoteStatusDropdown
                                                 status={request.status}
+                                                fallback={statusMeta(request.status)}
                                                 onChange={(newStatus) => handleStatusChange(request.id, newStatus)}
                                             />
                                             {followUps.get(request.id) && <FollowUpBadges follow={followUps.get(request.id)!} />}

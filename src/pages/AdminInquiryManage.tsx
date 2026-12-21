@@ -382,7 +382,7 @@ export const AdminInquiryManage: React.FC = () => {
 
                 <div className="card">
                     {visible.length > 0 && (
-                        <div className="tbl-wrap">
+                        <div className="tbl-wrap m-cards">
                             <table className="tbl">
                                 <thead>
                                     <tr>

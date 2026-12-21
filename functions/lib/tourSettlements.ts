@@ -11,7 +11,7 @@
  * - 통화는 투그릭(₮). 가이드 화면은 일본어, 관리자 화면은 한국어. 항목 이름은 담당자가 적은 그대로 가이드에게 보인다.
  */
 
-import { HANGUL, activeOf, emptyRates, labelOf, matches, type RateItem, type SettleRates } from './settleRates';
+import { HANGUL, activeOf, rate, emptyRates, labelOf, matches, type RateItem, type SettleRates } from './settleRates';
 
 export const TOUR_SETTLEMENTS_TABLE_SQL = `
     CREATE TABLE IF NOT EXISTS tour_settlements (
@@ -82,6 +82,8 @@ export interface Settlement {
     approvedAt: string;
     /** 비용 담당자가 확정한 시각 — 이때부터 가이드 「精算」 탭에 보인다 */
     confirmedAt: string;
+    /** 이 투어의 환율 ¥1 = ₮(0 = 단가표 기본값) — 수익 계산용, 가이드에게 안 보냄 */
+    yenRate: number;
 }
 
 export const MAX_ROWS = 80;
@@ -134,7 +136,7 @@ export const cleanRow = (v: any, byGuideDefault = false): SettleRow | null => {
 
 export const emptySettlement = (reservationId: string): Settlement => ({
     reservationId, status: 'editing', title: '', advance: 0, rows: [], guideNote: '', returned: false, photos: [],
-    adminNote: '', guideName: '', createdAt: '', updatedAt: '', submittedAt: '', approvedAt: '', confirmedAt: '',
+    adminNote: '', guideName: '', createdAt: '', updatedAt: '', submittedAt: '', approvedAt: '', confirmedAt: '', yenRate: 0,
 });
 
 export const rowToSettlement = (row: Record<string, unknown>): Settlement => {
@@ -158,6 +160,7 @@ export const rowToSettlement = (row: Record<string, unknown>): Settlement => {
         approvedAt: str(row.approved_at, 40),
         // 예전(확정 단계 전) 정산서는 이미 가이드가 보던 것 — 확정된 것으로 본다
         confirmedAt: str(data.confirmedAt, 40) || (data.confirmedAt === undefined ? str(row.created_at, 40) : ''),
+        yenRate: rate(data.yenRate),
     };
 };
 
@@ -189,7 +192,7 @@ export const putSettlement = async (db: D1Database, s: Settlement): Promise<Sett
     const next: Settlement = { ...s, updatedAt: now, createdAt: s.createdAt || now };
     const data = JSON.stringify({
         title: next.title, advance: next.advance, rows: next.rows, guideNote: next.guideNote,
-        returned: next.returned, photos: next.photos, adminNote: next.adminNote, confirmedAt: next.confirmedAt || '',
+        returned: next.returned, photos: next.photos, adminNote: next.adminNote, confirmedAt: next.confirmedAt || '', yenRate: next.yenRate || 0,
     });
     await db.prepare(`INSERT INTO tour_settlements
         (reservation_id, status, data, advance, plan_total, actual_total, guide_name, created_at, updated_at, submitted_at, approved_at)

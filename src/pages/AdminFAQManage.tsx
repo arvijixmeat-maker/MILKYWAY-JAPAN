@@ -342,7 +342,7 @@ export const AdminFAQManage: React.FC = () => {
 
                         {/* FAQ Table */}
                         <div className="card">
-                            <div className="tbl-wrap">
+                            <div className="tbl-wrap m-cards">
                                 <table className="tbl">
                                     <thead>
                                         <tr>
@@ -420,7 +420,7 @@ export const AdminFAQManage: React.FC = () => {
                 ) : (
                     /* Category Management */
                     <div className="card">
-                        <div className="tbl-wrap">
+                        <div className="tbl-wrap m-cards">
                             <table className="tbl">
                                 <thead>
                                     <tr>
