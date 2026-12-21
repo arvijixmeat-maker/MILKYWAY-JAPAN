@@ -2155,6 +2155,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({ product, categories,
                                                                 itineraryBlocks={formData.itineraryBlocks}
                                                                 productName={formData.name}
                                                                 productDuration={formData.duration}
+                                                                productId={product?.id}
                                                             />
                                                         ) : (
                                                             // DIVIDER BLOCK

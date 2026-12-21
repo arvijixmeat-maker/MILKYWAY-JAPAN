@@ -132,6 +132,7 @@ ${t.duration}` : t.name,
                                         </div>
                                     ) : undefined}
                                     valueOverrides={{ ...productTitleValues(product.name, product.duration), ...(priceRows ? { price_rows: priceRows } : {}) }}
+                                    productId={product.id}
                                     days={sceneDays}
                                     renderDay={renderDay}
                                     renderRoute={i === routeHost || (i === autoHost && auto) ? renderRoute : undefined}

@@ -13,6 +13,7 @@ import { GLink, Pic } from './GuideParts';
 import { G, GI, GUIDE_CSS, GUIDE_ROUTES, guidePath } from './guideTheme';
 import { SEED } from '../../design-system';
 import { faqPageLd, seoDescriptionOf, seoTitleOf } from '../../lib/magazineSeo';
+import { dbTimeIso } from '../../lib/magazineSchedule';
 
 const SITE = 'https://mongolryokou.com';
 const abs = (u: string) => (u.startsWith('http') ? u : `${SITE}${u.startsWith('/') ? '' : '/'}${u}`);
@@ -105,9 +106,9 @@ export function GuideArticle({ id, pc }: { id: string; pc: boolean }) {
             headline: item.title,
             description: item.sub,
             image: item.img ? [abs(item.img)] : undefined,
-            datePublished: raw.created_at,
-            dateModified: raw.updated_at || raw.created_at,
-            author: item.author ? { '@type': 'Person', name: item.author } : { '@type': 'Organization', name: 'Milkyway Japan' },
+            datePublished: dbTimeIso(raw.created_at),
+            dateModified: dbTimeIso(raw.updated_at || raw.created_at),
+            author: item.author ? { '@type': 'Person', name: item.author, url: `${SITE}/about` } : { '@type': 'Organization', name: 'Milkyway Japan', url: SITE },
             publisher: { '@type': 'Organization', name: 'Milkyway Japan', logo: { '@type': 'ImageObject', url: `${SITE}/favicon.png` } },
             mainEntityOfPage: { '@type': 'WebPage', '@id': url },
             articleSection: blog ? blogCatLabel(blog.cat) : item.cat || undefined,
