@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../../lib/api';
 import type { HomeProduct } from '../home-desktop/homeDesktopData';
+import { yenPrice } from '../home-seed/seedHome';
 
 interface ApiBanner {
     id: string;
@@ -150,7 +151,7 @@ export function useHeroSlides(products: HomeProduct[], pc = false) {
                 img: b.pc_image || b.pcImage || b.image || b.image_url || '',
                 eyebrow: tag || (product ? [product.category, product.duration].filter(Boolean).join('・') : ''),
                 title: pick(b.title, b.pc_title || b.pcTitle) || product?.name || 'モンゴル旅行',
-                sub: sub || (product ? `${Math.round(product.price).toLocaleString('ja-JP')}円〜` : ''),
+                sub: sub || (product ? `${yenPrice(product.price)}〜` : ''),
                 label: product?.category || 'モンゴル旅行',
                 path,
             };

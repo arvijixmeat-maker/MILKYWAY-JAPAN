@@ -4,6 +4,7 @@ import { useRecentActions } from '../mypage-desktop/useMyPageData';
 import { MIcon, MyButton, MyCard, MyCardHead, MyEmpty, MyLoading, MyMobileFrame, MyPcFrame, PillTabs, Thumb } from './MyParts';
 import { MI, groupByDay, recentCard, tourCard, useMyGo, useMyModel, type MyModel, type TourCard } from './mySeed';
 import { SEED } from '../../design-system';
+import { productPath } from '../../lib/tourPath';
 
 type Plan = 'all' | 'full' | 'value';
 
@@ -72,7 +73,7 @@ function PlanBadge({ c, pc }: { c: TourCard; pc: boolean }) {
 
 function WishCard({ c, pc, onRemove }: { c: TourCard; pc: boolean; onRemove: () => void }) {
     const go = useMyGo();
-    const path = `/products/${c.productId}`;
+    const path = productPath(c.productId);
     const sub = [c.region, c.days].filter(Boolean).join(' · ');
     return (
         <div style={{ display: 'flex', flexDirection: 'column', gap: pc ? 8 : 6, minWidth: 0 }}>
@@ -165,7 +166,7 @@ export function MyRecent({ pc }: { pc: boolean }) {
 
 function RecentRow({ c, pc, liked, onLike, onRemove }: { c: TourCard; pc: boolean; liked: boolean; onLike: () => void; onRemove: () => void }) {
     const go = useMyGo();
-    const path = `/products/${c.productId}`;
+    const path = productPath(c.productId);
     const sub = (pc ? [c.planLabel, c.region, c.days] : [c.planLabel, c.days]).filter(Boolean).join(' · ');
     const round = (on?: boolean) => ({
         width: 36, height: 36, padding: 0, borderRadius: '50%', border: pc ? `1px solid ${SEED.color.gray200}` : 0, background: pc ? SEED.color.gray00 : 'transparent',

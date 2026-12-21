@@ -3,8 +3,9 @@ import { SIcon } from '../common-shell/ShellIcons';
 import type { HomeProduct } from '../home-desktop/homeDesktopData';
 import { linkTo, useGo } from '../home-mobile/homeMobileData';
 import { MPhoto } from '../mobile/mobileUi';
-import { HI, firstImage, packageLabel, seedPrice } from './seedHome';
+import { HI, firstImage, packageLabel, yenPrice } from './seedHome';
 import { SEED } from '../../design-system';
+import { productPath } from '../../lib/tourPath';
 
 /*
  * Building blocks of the Claude Design 「홈·공통」 home body, shared by the PC and phone layouts.
@@ -15,7 +16,7 @@ import { SEED } from '../../design-system';
 export function SeedPrice({ n, size, tilde, style }: { n: number; size: number; tilde: number; style?: CSSProperties }) {
     return (
         <span style={{ fontSize: size, fontWeight: 700, color: SEED.color.gray900, ...style }}>
-            {seedPrice(n)}
+            {yenPrice(n)}
             <span style={{ fontSize: tilde, fontWeight: 400, color: SEED.color.gray600 }}> ~</span>
         </span>
     );
@@ -53,7 +54,7 @@ interface CardProps {
 /** Tour card: photo with package badge and heart, then length, name and price. */
 export function SeedTourCard({ p, fav, onFav, pc = false, ratio = '1 / 1', sizes, style }: CardProps) {
     const go = useGo();
-    const link = linkTo(go, `/products/${p.id}`);
+    const link = linkTo(go, productPath(p.id));
     const badge = packageLabel(p);
     return (
         <div style={{ position: 'relative', display: 'flex', flexDirection: 'column', gap: pc ? 12 : 8, minWidth: 0, color: SEED.color.gray900, ...style }}>

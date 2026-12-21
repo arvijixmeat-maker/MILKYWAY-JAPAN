@@ -10,6 +10,7 @@ import {
     DEPOSIT_GROUP_NOTE, totalNoteOf, tripRows, useRegionName, yenJa, type CustomerInfo, type PaymentStepProps,
 } from '../reservation-shared/bookingShared';
 import { SEED } from '../../design-system';
+import { productPath } from '../../lib/tourPath';
 
 /**
  * STEP 2 on mobile (Claude Design: BookingM2) — the chosen trip, the customer form, the amounts,
@@ -43,7 +44,7 @@ export function PaymentMobile(props: PaymentStepProps) {
         <MobileShell
             title="予約する"
             onBack={onBack}
-            barActions={<CloseBarButton onClick={() => navigate(product.id ? `/products/${product.id}` : '/')} />}
+            barActions={<CloseBarButton onClick={() => navigate(product.id ? productPath(product.id) : '/')} />}
             footer={false}
             bottomBar={(
                 <BottomBarM

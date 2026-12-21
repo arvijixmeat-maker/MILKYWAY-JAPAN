@@ -7,6 +7,7 @@ import { DesktopLayout } from '../components/layout-desktop/DesktopLayout';
 import { TourListDesktop } from '../components/tours-desktop/TourListDesktop';
 import { MobileShell } from '../components/mobile/MobileShell';
 import { TourListMobile } from '../components/tours-mobile/TourListMobile';
+import { productPath } from '../lib/tourPath';
 
 export const TourProducts: React.FC = () => {
     const { t } = useTranslation();
@@ -32,7 +33,7 @@ export const TourProducts: React.FC = () => {
         itemListElement: products.slice(0, 30).map((p, i) => ({
             '@type': 'ListItem',
             position: i + 1,
-            url: `https://mongolryokou.com/products/${p.id}`,
+            url: `https://mongolryokou.com${productPath(p.id)}`,
             name: p.name,
         })),
     };

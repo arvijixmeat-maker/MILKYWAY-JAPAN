@@ -9,6 +9,7 @@ import { MobileShell } from '../components/mobile/MobileShell';
 import { PromotionDetailDesktop } from '../components/promotions/PromotionDetailDesktop';
 import { PromotionDetailMobile } from '../components/promotions/PromotionDetailMobile';
 import { usePromotionDetail } from '../components/promotions/promotionsData';
+import { productPath } from '../lib/tourPath';
 
 const SITE = SEO_CONSTANTS.SITE_URL;
 
@@ -58,7 +59,7 @@ export const PromotionDetail: React.FC = () => {
                         itemListElement: tours.slice(0, 30).map((p, i) => ({
                             '@type': 'ListItem',
                             position: i + 1,
-                            url: `${SITE}/products/${p.id}`,
+                            url: `${SITE}${productPath(p.id)}`,
                             name: p.name,
                         })),
                     }]

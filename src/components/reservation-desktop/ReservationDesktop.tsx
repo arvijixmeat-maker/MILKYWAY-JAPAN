@@ -8,6 +8,7 @@ import {
     useRegionName, yenJa, type ReservationStepProps,
 } from '../reservation-shared/bookingShared';
 import { SEED } from '../../design-system';
+import { productPath } from '../../lib/tourPath';
 
 /**
  * STEP 1 on PC (Claude Design: Booking) — departure date, head count and any options, with the sticky summary.
@@ -36,7 +37,7 @@ export function ReservationDesktop({
     const min = tiers[0]?.people;
     const max = tiers[tiers.length - 1]?.people;
     const groupSaves = tiers.length > 1 && tiers[tiers.length - 1].pricePerPerson < tiers[0].pricePerPerson;
-    const back = () => navigate(product.id ? `/products/${product.id}` : '/products');
+    const back = () => navigate(product.id ? productPath(product.id) : '/products');
     const openTip = () => {
         setTipOpen(true);
         setTipSeen(true);

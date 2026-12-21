@@ -8,6 +8,7 @@ import { linkTo, useGo } from '../home-mobile/homeMobileData';
 import { MPhoto } from '../mobile/mobileUi';
 import { PLAN_OPTS, SORT_OPTS, metaLine, stayOf, type Plan, type Sort } from './toursSeed';
 import { SEED } from '../../design-system';
+import { productPath } from '../../lib/tourPath';
 
 /* Pieces of the Claude Design 「홈·공통」 tour list (Tours / ToursMobile); `pc` picks the PC sizes. */
 
@@ -47,7 +48,7 @@ interface CardProps {
 /** Grid card: photo with plan badge and heart, then area · length, name, (PC) stay and price. */
 export function TourListCard({ p, categories, fav, onFav, pc = false, eager }: CardProps) {
     const go = useGo();
-    const link = linkTo(go, `/products/${p.id}`);
+    const link = linkTo(go, productPath(p.id));
     const stay = stayOf(p);
     return (
         <div style={{ display: 'flex', flexDirection: 'column', gap: pc ? 10 : 6, minWidth: 0 }}>
@@ -83,7 +84,7 @@ export function BestList({ title, list, categories, pc = false }: { title: strin
             >
                 {list.map((p, k) => (
                     <li key={p.id} style={pc ? undefined : { borderBottom: `1px solid ${SEED.color.gray100}` }}>
-                        <a {...linkTo(go, `/products/${p.id}`)} style={{ display: 'flex', alignItems: 'flex-start', gap: pc ? 20 : 14, padding: pc ? 0 : '16px 0', textDecoration: 'none', color: SEED.color.gray900, minWidth: 0 }}>
+                        <a {...linkTo(go, productPath(p.id))} style={{ display: 'flex', alignItems: 'flex-start', gap: pc ? 20 : 14, padding: pc ? 0 : '16px 0', textDecoration: 'none', color: SEED.color.gray900, minWidth: 0 }}>
                             <span style={{ position: 'relative', flex: 'none', width: box.w, height: box.h, borderRadius: box.r, overflow: 'hidden', background: SEED.color.gray100 }}>
                                 <MPhoto src={firstImage(p)} alt={`${p.name}｜モンゴルツアー`} sizes={`${box.w}px`} />
                                 <span style={{ position: 'absolute', left: 0, top: 0, width: box.rank, height: box.rank, borderRadius: `${box.r}px 0 ${box.r}px 0`, background: SEED.color.gray900, color: SEED.color.gray00, fontSize: pc ? 16 : 13, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{k + 1}</span>
@@ -206,7 +207,7 @@ export function SuggestList({ list }: { list: HomeProduct[] }) {
             <p style={{ margin: 0, fontSize: 17, fontWeight: 700, color: SEED.color.gray900 }}>こんなツアーはいかがですか？</p>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: 24 }}>
                 {list.map((p) => (
-                    <a key={p.id} {...linkTo(go, `/products/${p.id}`)} style={{ display: 'flex', gap: 14, alignItems: 'center', padding: 12, border: `1px solid ${SEED.color.gray200}`, borderRadius: SEED.radius.medium, textDecoration: 'none', color: SEED.color.gray900, minWidth: 0 }}>
+                    <a key={p.id} {...linkTo(go, productPath(p.id))} style={{ display: 'flex', gap: 14, alignItems: 'center', padding: 12, border: `1px solid ${SEED.color.gray200}`, borderRadius: SEED.radius.medium, textDecoration: 'none', color: SEED.color.gray900, minWidth: 0 }}>
                         <span style={{ position: 'relative', flex: 'none', width: 72, height: 72, borderRadius: 8, overflow: 'hidden', background: SEED.color.gray100 }}>
                             <MPhoto src={firstImage(p)} alt="" sizes="72px" />
                         </span>

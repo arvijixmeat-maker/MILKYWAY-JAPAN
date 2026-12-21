@@ -78,7 +78,7 @@ export const Home: React.FC = () => {
 
             {/* SEO: H1 + Intro (Visually hidden but available for crawlers and screen readers) */}
             <section className="sr-only">
-                <h1>モンゴルツアー・モンゴル旅行専門の現地旅行社</h1>
+                <h1>モンゴルツアー・モンゴル旅行専門の現地旅行会社</h1>
                 <p>
                     Milkyway Japanは日本語ガイド同行で安心のモンゴルツアーをご案内。乗馬旅行、ゴビ砂漠、テレルジ国立公園など多彩なプランをご用意しています。
                 </p>

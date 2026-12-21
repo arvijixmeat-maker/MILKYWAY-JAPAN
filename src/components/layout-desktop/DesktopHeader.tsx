@@ -12,6 +12,7 @@ import { MW_FONT_EN, isUsableImage, yen } from '../desktop-primitives/mwTokens';
 import { MAIN_NAV, PROMO_NAV, REC_KEYWORDS, SHELL_CSS, SI, TICKER_WORDS } from '../common-shell/seed';
 import { SIcon } from '../common-shell/ShellIcons';
 import { SEED } from '../../design-system';
+import { productPath } from '../../lib/tourPath';
 
 const RECENT_KEY = 'mw_recent_searches';
 
@@ -334,7 +335,7 @@ export function DesktopHeader() {
                                             <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
                                                 <span style={dropLabel}>ツアー</span>
                                                 {hitTours.map((t) => (
-                                                    <HoverButton key={t.id} onClick={() => { closeSearch(); navigate(`/products/${t.id}`); }} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: 8, borderRadius: SEED.radius.medium }}>
+                                                    <HoverButton key={t.id} onClick={() => { closeSearch(); navigate(productPath(t.id)); }} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: 8, borderRadius: SEED.radius.medium }}>
                                                         <span style={{ width: 48, height: 48, borderRadius: 8, flexShrink: 0, background: isUsableImage(t.image) ? `center/cover url(${t.image})` : SEED.color.gray100 }} />
                                                         <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
                                                             <span style={{ fontSize: 14, fontWeight: 700, color: SEED.color.gray900, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>

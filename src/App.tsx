@@ -9,6 +9,7 @@ const DocumentItinerary = lazy(() => import('./pages/DocumentItinerary').then(mo
 const GuideTour = lazy(() => import('./pages/GuideTour').then(module => ({ default: module.GuideTour })))
 const DocumentContract = lazy(() => import('./pages/DocumentContract').then(module => ({ default: module.DocumentContract })))
 const CategoryPage = lazy(() => import('./pages/CategoryPage').then(module => ({ default: module.CategoryPage })))
+const ThemePage = lazy(() => import('./pages/ThemePage').then(module => ({ default: module.ThemePage })))
 const About = lazy(() => import('./pages/About').then(module => ({ default: module.About })))
 import { AdminGuard } from './components/auth/AdminGuard'
 import { AuthGuard } from './components/auth/AuthGuard'
@@ -144,6 +145,8 @@ function App() {
             <Route path="/about" element={<Layout><About /></Layout>} />
             <Route path="/products" element={<TourProducts />} />
             <Route path="/products/:id" element={<ProductDetail />} />
+            <Route path="/tours/:slug" element={<ProductDetail />} />
+            <Route path="/theme/:slug" element={<Layout><ThemePage /></Layout>} />
             <Route path="/reservation/:id" element={<Reservation />} />
             <Route path="/payment" element={<Payment />} />
             <Route path="/reservation-complete" element={<ReservationComplete />} />

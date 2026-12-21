@@ -10,6 +10,7 @@ import { linkTo, useGo } from '../home-mobile/homeMobileData';
 import { MPhoto } from '../mobile/mobileUi';
 import type { HomeProduct, HomeReview } from './homeDesktopData';
 import { SEED } from '../../design-system';
+import { productPath } from '../../lib/tourPath';
 
 /* Home body sections of Claude Design 「홈·공통」 Home (PC). Same width as the header row. */
 
@@ -268,7 +269,7 @@ export function PickDesktop({ products, categories }: { products: HomeProduct[];
                 <div style={{ flex: '1 1 auto', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 28 }}>
                     <div ref={trackRef} onScroll={onScroll} className="sh-hscroll" style={{ ...TRACK, gap: 24 }}>
                         {list.map((p) => (
-                            <a key={p.id} {...linkTo(go, `/products/${p.id}`)} style={{ flex: '0 0 384px', scrollSnapAlign: 'start', display: 'flex', flexDirection: 'column', gap: 8, color: SEED.color.gray900, textDecoration: 'none' }}>
+                            <a key={p.id} {...linkTo(go, productPath(p.id))} style={{ flex: '0 0 384px', scrollSnapAlign: 'start', display: 'flex', flexDirection: 'column', gap: 8, color: SEED.color.gray900, textDecoration: 'none' }}>
                                 <span style={{ marginBottom: 10 }}>
                                     <SeedCollage imgs={collage(p)} height={230} gap={8} alt={`${p.name}｜モンゴルツアー`} sizes="200px" />
                                 </span>

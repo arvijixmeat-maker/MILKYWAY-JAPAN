@@ -6,13 +6,14 @@ import { SIcon } from '../common-shell/ShellIcons';
 import type { HomeProduct } from '../home-desktop/homeDesktopData';
 import { linkTo, useGo } from '../home-mobile/homeMobileData';
 import { SeedHeart, SeedStars } from '../home-seed/SeedParts';
-import { HI, seedPrice } from '../home-seed/seedHome';
+import { HI, seedPrice, yenPrice } from '../home-seed/seedHome';
 import { MPhoto } from '../mobile/mobileUi';
 import { DetailBlocks } from '../product/detail/DetailParts';
 import type { DetailSectionId, DetailTab, ReviewSummary } from '../product/detail/productDetailData';
 import { NOTICE_LINES_SHOWN, STAY_TYPES } from './tourDetailContent';
 import { REVIEW_SORTS, TABLE_ROLE, planLabel, regionName, useStayPhotos, type PriceRow, type ReviewSort, type RowTour, type SeedFact } from './tourDetailSeed';
 import { SEED } from '../../design-system';
+import { productPath } from '../../lib/tourPath';
 
 /* Pieces of the Claude Design 「홈·공통」 tour detail (TourDetail / TourDetailMobile); `pc` picks the PC sizes. */
 
@@ -657,7 +658,7 @@ export function TourRow({ title, items, pc = false, isFav, onFav }: { title: str
             <h2 style={{ margin: 0, padding: pc ? 0 : '0 20px', fontSize: pc ? 20 : 18, fontWeight: 700, color: SEED.color.gray900 }}>{title}</h2>
             <ul className="sh-hscroll" style={{ margin: 0, padding: pc ? '0 0 4px' : '0 20px', listStyle: 'none', display: 'flex', gap: pc ? 14 : 10, overflowX: 'auto' }}>
                 {items.map((t) => {
-                    const link = linkTo(go, `/products/${t.id}`);
+                    const link = linkTo(go, productPath(t.id));
                     const full = t.packageType === 'full';
                     const label = planLabel({ packageType: t.packageType ?? null });
                     return (
@@ -675,7 +676,7 @@ export function TourRow({ title, items, pc = false, isFav, onFav }: { title: str
                                 {t.product && <SeedHeart on={isFav(t.id)} onToggle={() => onFav(t.product!)} />}
                             </div>
                             <a {...link} style={{ marginTop: 4, fontSize: pc ? 14 : 13, lineHeight: 1.45, color: SEED.color.gray900, textDecoration: 'none', minHeight: pc ? 41 : 38, ...CLAMP(2) }}>{t.name}</a>
-                            {!!t.price && <span style={{ fontSize: pc ? 15 : 14, fontWeight: 700, color: SEED.color.gray900 }}>{seedPrice(t.price)}</span>}
+                            {!!t.price && <span style={{ fontSize: pc ? 15 : 14, fontWeight: 700, color: SEED.color.gray900 }}>{yenPrice(t.price)}</span>}
                             {t.sub && <span style={{ fontSize: pc ? 12 : 11, color: SEED.color.gray500 }}>{t.sub}</span>}
                         </li>
                     );

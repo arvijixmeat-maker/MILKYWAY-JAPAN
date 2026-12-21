@@ -9,6 +9,7 @@ import {
     type ReservationStepProps,
 } from '../reservation-shared/bookingShared';
 import { SEED } from '../../design-system';
+import { productPath } from '../../lib/tourPath';
 
 /**
  * STEP 1 on mobile (Claude Design: BookingM1) — departure date, head count, options and the amount,
@@ -34,7 +35,7 @@ export function ReservationMobile({
     const max = tiers[tiers.length - 1]?.people;
     const groupSaves = tiers.length > 1 && tiers[tiers.length - 1].pricePerPerson < tiers[0].pricePerPerson;
     const hasDeposit = priceBreakdown.deposit > 0;
-    const tourPath = product.id ? `/products/${product.id}` : '/products';
+    const tourPath = product.id ? productPath(product.id) : '/products';
     // Back from STEP 1 returns to the tour page (also when the booking URL was opened directly).
     const back = () => {
         if (window.history.length > 1) navigate(-1);

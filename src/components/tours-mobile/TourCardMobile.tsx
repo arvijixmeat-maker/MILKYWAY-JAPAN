@@ -3,6 +3,7 @@ import { isUsableImage, yen } from '../desktop-primitives/mwTokens';
 import { SEED } from '../../design-system';
 import { discountPct, type HomeProduct, type ReviewStat } from '../home-desktop/homeDesktopData';
 import { HeartButton, MPhoto, TypeBadge } from '../mobile/mobileUi';
+import { productPath } from '../../lib/tourPath';
 
 interface Props {
     p: HomeProduct;
@@ -23,8 +24,8 @@ export function TourCardMobile({ p, eager = false, fav, onFav, stat }: Props) {
 
     return (
         <a
-            href={`/products/${p.id}`}
-            onClick={(e) => { e.preventDefault(); navigate(`/products/${p.id}`); }}
+            href={productPath(p.id)}
+            onClick={(e) => { e.preventDefault(); navigate(productPath(p.id)); }}
             style={{ display: 'flex', flexDirection: 'column', gap: 5, color: SEED.color.gray900, minWidth: 0, textDecoration: 'none' }}
         >
             <div style={{ position: 'relative', aspectRatio: '1/1', borderRadius: SEED.radius.medium, overflow: 'hidden', background: SEED.color.gray100, marginBottom: 6 }}>

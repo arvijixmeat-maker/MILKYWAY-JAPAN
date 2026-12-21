@@ -12,6 +12,7 @@ import { useReviewDetail } from './useReviewDetail';
 import { Avatar, HelpfulButton, HighlightChips, OtherReviews, ReviewTourCard, SeedStars } from './ReviewParts';
 import { RI, RV, reviewLabel, reviewParagraphs, reviewQuote, useOpen } from './reviewSeed';
 import { SEED } from '../../design-system';
+import { productPath } from '../../lib/tourPath';
 
 /** 口コミ詳細 (Claude Design: ReviewDetail / ReviewDetailMobile). The page keys this by review id. */
 export function ReviewDetailView({ id, pc }: { id: string; pc: boolean }) {
@@ -58,7 +59,7 @@ function Detail({ id, pc, d, r }: { id: string; pc: boolean; d: DetailModel; r: 
     useEffect(() => () => window.clearTimeout(timer.current), []);
 
     const loginPath = { state: { from: `/reviews/${id}` } };
-    const tourPath = tour ? `/products/${tour.id}` : `/products`;
+    const tourPath = tour ? productPath(tour.id) : `/products`;
     const paragraphs = reviewParagraphs(r.content);
     const sameTour = d.more.filter((o) => o.productName === r.productName);
     const sideTitle = sameTour.length ? '同じツアーのほかの口コミ' : 'ほかの口コミ';

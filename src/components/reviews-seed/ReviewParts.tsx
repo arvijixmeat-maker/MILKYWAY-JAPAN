@@ -6,6 +6,7 @@ import type { DesktopReview, ReviewTour } from '../reviews-desktop/reviewsData';
 import { REVIEW_HIGHLIGHTS } from '../../constants/reviewTags';
 import { FALLBACK_PHOTOS, HIGHLIGHT_ICON, RI, RV, STAR_PATH, useOpen } from './reviewSeed';
 import { SEED } from '../../design-system';
+import { productPath } from '../../lib/tourPath';
 
 /* Shared pieces of the review list, detail and form. */
 
@@ -139,7 +140,7 @@ export function HighlightChips({ keys, pc }: { keys: DesktopReview['highlights']
 export function ReviewTourCard({ tour, review, pc }: { tour?: ReviewTour; review: DesktopReview; pc: boolean }) {
     const open = useOpen();
     const photo = tour?.image || review.images[0] || FALLBACK_PHOTOS[0];
-    const tourPath = tour ? `/products/${tour.id}` : '/products';
+    const tourPath = tour ? productPath(tour.id) : '/products';
     return (
         <div style={{ borderRadius: SEED.radius.medium, border: `1px solid ${SEED.color.gray200}`, background: SEED.color.gray00, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
             <div style={{ position: 'relative', aspectRatio: '16 / 10', background: SEED.color.gray800 }}>

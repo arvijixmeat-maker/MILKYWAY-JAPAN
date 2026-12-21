@@ -9,7 +9,7 @@ import { useWishlist } from '../../hooks/useWishlist';
 import { toTourDateKey } from '../../utils/formatDate';
 import type { HomeProduct } from '../home-desktop/homeDesktopData';
 import { cleanTitle, isUsableImage } from '../desktop-primitives/mwTokens';
-import { packageLabel, seedPrice } from '../home-seed/seedHome';
+import { packageLabel, yenPrice } from '../home-seed/seedHome';
 import { Q_PHOTOS, Q_REGIONS, type RegionKey } from '../estimate-seed/quoteSeed';
 import { daysUntil, parseDbTime, useMe, useMyPageData, type MyQuote, type MyReservation, type RecentItem } from '../mypage-desktop/useMyPageData';
 import { SEED } from '../../design-system';
@@ -271,7 +271,7 @@ export function tourCard(p: HomeProduct, regionOf: (p: HomeProduct) => string): 
         region: regionOf(p),
         days: p.duration || '',
         price: p.price,
-        priceText: p.price > 0 ? seedPrice(p.price) : '',
+        priceText: p.price > 0 ? yenPrice(p.price) : '',
     };
 }
 
@@ -285,7 +285,7 @@ export const recentCard = (r: RecentItem): TourCard => ({
     region: r.category,
     days: '',
     price: r.price,
-    priceText: r.price > 0 ? seedPrice(r.price) : '',
+    priceText: r.price > 0 ? yenPrice(r.price) : '',
 });
 
 /* ------------------------------------------------------------------ the shared model */

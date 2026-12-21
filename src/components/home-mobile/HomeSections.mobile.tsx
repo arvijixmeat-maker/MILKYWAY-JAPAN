@@ -11,6 +11,7 @@ import { QUICK_MENU } from '../mobile/mobileTheme';
 import { MPhoto } from '../mobile/mobileUi';
 import { linkTo, useGo } from './homeMobileData';
 import { SEED } from '../../design-system';
+import { productPath } from '../../lib/tourPath';
 
 /* Home body sections of Claude Design 「홈·공통」 HomeMobile (390px artboard). */
 
@@ -180,7 +181,7 @@ export function PickMobile({ products, categories }: { products: HomeProduct[]; 
             )}
             <div className="sh-hscroll" style={{ ...ROW, gap: 16 }}>
                 {list.map((p) => (
-                    <a key={p.id} {...linkTo(go, `/products/${p.id}`)} style={{ flex: '0 0 280px', display: 'flex', flexDirection: 'column', gap: 6, color: SEED.color.gray900, textDecoration: 'none' }}>
+                    <a key={p.id} {...linkTo(go, productPath(p.id))} style={{ flex: '0 0 280px', display: 'flex', flexDirection: 'column', gap: 6, color: SEED.color.gray900, textDecoration: 'none' }}>
                         <span style={{ marginBottom: 8 }}>
                             <SeedCollage imgs={collage(p)} height={170} gap={6} alt={`${p.name}｜モンゴルツアー`} sizes="140px" />
                         </span>
