@@ -13,10 +13,21 @@ interface SimpleSliderProps {
 
 const GAP = 12;
 
+// Spacing and alignment live in CSS so the article layout can set them per screen:
+// - the slider keeps clear air above and below, so it reads as its own block, not the end of a paragraph;
+// - on the mobile article (.gd-m) it runs edge to edge, the first photo lines up with the text column
+//   and the next photo peeks in from the right only.
 // Arrows only on wide screens; hover only on devices that can hover (Seed rule).
 const SLIDER_CSS = `
-.mw-slider-track { scrollbar-width: none; }
+.mw-slider { position: relative; width: 100%; margin: 36px 0 40px; user-select: none; }
+.mw-slider-track { display: flex; gap: ${GAP}px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
 .mw-slider-track::-webkit-scrollbar { display: none; }
+.mw-slide { flex: none; width: 88%; aspect-ratio: 4 / 3; scroll-snap-align: start; }
+.mw-slider[data-single] .mw-slide { width: 100%; }
+.gd-m .mw-slider { width: auto; margin: 28px -20px 36px; }
+.gd-m .mw-slider-track { padding: 0 20px; scroll-padding-inline: 20px; }
+.gd-m .mw-slide { width: calc(100% - 44px); }
+.gd-m .mw-slider[data-single] .mw-slide { width: 100%; }
 .mw-slider-arrows { display: none; }
 @media (min-width: 768px) { .mw-slider-arrows { display: flex; } }
 @media (hover: hover) { .mw-slider-arrow:hover { background: ${SEED.color.gray00}; } }
@@ -50,38 +61,54 @@ export const SimpleSlider: React.FC<SimpleSliderProps> = ({ images, altPrefix = 
 
     if (!images || images.length === 0) return null;
 
-    return (
-        <div className="magazine-slider-container" style={{ position: 'relative', width: '100%', marginTop: '-1.5em', marginBottom: 20, userSelect: 'none' }}>
-            <style>{SLIDER_CSS}</style>
-            <div
-                ref={scrollRef}
-                className="mw-slider-track"
-                style={{ display: 'flex', gap: GAP, overflowX: 'auto', scrollSnapType: 'x mandatory', paddingBottom: 12 }}
-                onScroll={handleScroll}
-            >
-                {images.map((src, index) => (
-                    <div key={index} data-slide style={{ flex: 'none', width: '88%', aspectRatio: '4 / 3', scrollSnapAlign: 'center' }}>
-                        <div style={{ position: 'relative', width: '100%', height: '100%', borderRadius: SEED.radius.medium, overflow: 'hidden', background: SEED.color.gray100 }}>
-                            <img
-                                src={getOptimizedImageUrl(src, 'contentImage')}
-                                alt={(alts?.[index] && !/[가-힣]/.test(alts[index]) ? alts[index] : '') || `${altPrefix} 写真${index + 1}｜モンゴル旅行ガイド`}
-                                style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', display: 'block', margin: 0 }}
-                                loading="lazy"
-                                decoding="async"
-                            />
-                        </div>
-                    </div>
-                ))}
-            </div>
+    const multi = images.length > 1;
 
-            {/* Counter */}
-            <div style={{ position: 'absolute', top: 12, right: '8%', zIndex: 1, pointerEvents: 'none', padding: '2px 8px', borderRadius: 9999, background: 'rgba(0,0,0,0.55)', color: SEED.color.gray00, fontSize: 11, fontWeight: 700 }}>
-                {activeIndex + 1} / {images.length}
+    return (
+        <div className="magazine-slider-container mw-slider" data-single={multi ? undefined : ''}>
+            <style>{SLIDER_CSS}</style>
+            <div style={{ position: 'relative' }}>
+                <div ref={scrollRef} className="mw-slider-track" onScroll={handleScroll}>
+                    {images.map((src, index) => (
+                        <div key={index} data-slide className="mw-slide">
+                            <div style={{ position: 'relative', width: '100%', height: '100%', borderRadius: SEED.radius.medium, overflow: 'hidden', background: SEED.color.gray100 }}>
+                                <img
+                                    src={getOptimizedImageUrl(src, 'contentImage')}
+                                    alt={(alts?.[index] && !/[가-힣]/.test(alts[index]) ? alts[index] : '') || `${altPrefix} 写真${index + 1}｜モンゴル旅行ガイド`}
+                                    style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', display: 'block', margin: 0, borderRadius: 0 }}
+                                    loading="lazy"
+                                    decoding="async"
+                                    // Where image resizing is off (branch previews), fall back to the original file once.
+                                    onError={(e) => { const img = e.currentTarget; if (!img.dataset.raw) { img.dataset.raw = '1'; img.src = src; } }}
+                                />
+                                {/* Counter sits on each photo's own corner, so it never floats between two photos. */}
+                                {multi && (
+                                    <span aria-hidden="true" style={{ position: 'absolute', top: 10, right: 10, padding: '2px 8px', borderRadius: 9999, background: 'rgba(0,0,0,0.55)', color: SEED.color.gray00, fontSize: 11, lineHeight: '18px', fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>
+                                        {index + 1} / {images.length}
+                                    </span>
+                                )}
+                            </div>
+                        </div>
+                    ))}
+                </div>
+
+                {/* Arrows (768px and up), centred on the photos */}
+                <div className="mw-slider-arrows" style={{ position: 'absolute', top: '50%', left: 8, right: 8, transform: 'translateY(-50%)', justifyContent: 'space-between', pointerEvents: 'none' }}>
+                    {activeIndex > 0 && (
+                        <button type="button" className="mw-slider-arrow" onClick={() => scrollToIndex(activeIndex - 1)} aria-label="前の写真" style={ARROW}>
+                            <SIcon d={SI.chevronLeft} size={18} width={2} />
+                        </button>
+                    )}
+                    {activeIndex < images.length - 1 && (
+                        <button type="button" className="mw-slider-arrow" onClick={() => scrollToIndex(activeIndex + 1)} aria-label="次の写真" style={{ ...ARROW, marginLeft: 'auto' }}>
+                            <SIcon d={SI.chevronRight} size={18} width={2} />
+                        </button>
+                    )}
+                </div>
             </div>
 
             {/* Dots */}
-            {images.length > 1 && (
-                <div style={{ display: 'flex', justifyContent: 'center', gap: 6, marginTop: 4 }}>
+            {multi && (
+                <div style={{ display: 'flex', justifyContent: 'center', gap: 6, marginTop: 14 }}>
                     {images.map((_, i) => (
                         <button
                             key={i}
@@ -97,20 +124,6 @@ export const SimpleSlider: React.FC<SimpleSliderProps> = ({ images, altPrefix = 
                     ))}
                 </div>
             )}
-
-            {/* Arrows (768px and up) */}
-            <div className="mw-slider-arrows" style={{ position: 'absolute', top: '50%', left: 8, right: 8, transform: 'translateY(-50%)', justifyContent: 'space-between', pointerEvents: 'none' }}>
-                {activeIndex > 0 && (
-                    <button type="button" className="mw-slider-arrow" onClick={() => scrollToIndex(activeIndex - 1)} aria-label="前の写真" style={ARROW}>
-                        <SIcon d={SI.chevronLeft} size={18} width={2} />
-                    </button>
-                )}
-                {activeIndex < images.length - 1 && (
-                    <button type="button" className="mw-slider-arrow" onClick={() => scrollToIndex(activeIndex + 1)} aria-label="次の写真" style={{ ...ARROW, marginLeft: 'auto' }}>
-                        <SIcon d={SI.chevronRight} size={18} width={2} />
-                    </button>
-                )}
-            </div>
         </div>
     );
 };

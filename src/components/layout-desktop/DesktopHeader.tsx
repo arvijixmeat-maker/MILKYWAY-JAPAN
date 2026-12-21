@@ -206,7 +206,9 @@ export function DesktopHeader() {
     const recentOn = tab === 'recent';
 
     return (
-        <div style={{ fontFamily: SEED.font, color: SEED.color.gray900 }}>
+        // display: contents — 이 div 가 sticky 메뉴 줄의 부모가 되면 헤더 높이만큼만 붙어 있다가 같이 밀려 올라간다.
+        // 상자를 없애 메뉴 줄이 페이지 전체(DesktopLayout)에 붙게 한다(상품 상세의 목차 줄 top=MW_STICKY_TOP 이 이걸 전제).
+        <div style={{ display: 'contents', fontFamily: SEED.font, color: SEED.color.gray900 }}>
             <style>{SHELL_CSS}</style>
             <div style={{ background: SEED.color.gray00 }}>
                 <div style={{ ...ROW, minHeight: 84, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '12px 24px' }}>

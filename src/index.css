@@ -119,21 +119,6 @@ body {
     box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
 }
 
-/* Magazine slider in prose content: eliminate gap with preceding paragraph.
-   Prose p gets margin-bottom (1.14em~1.33em depending on size). Kill it when
-   the next sibling is our slider — and reset the slider's own top margin. */
-.prose > *:has(+ .magazine-slider-container) {
-    margin-bottom: 0 !important;
-}
-
-.prose > *:has(+ .magazine-slider-container) > *:last-child {
-    margin-bottom: 0 !important;
-}
-
-.prose > .magazine-slider-container {
-    margin-top: 0 !important;
-}
-
 .text-shadow-sm {
     text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
 }
@@ -276,7 +261,6 @@ img {
 .mw-article.mw-article-m th { white-space: normal; }
 .mw-article.mw-article-m .not-prose { margin: 6px 0; }
 .mw-article.mw-article-m .not-prose h3::before { content: none; }
-.mw-article.mw-article-m .magazine-slider-container { margin: 0; }
 
 /* Mobile redesign: the floating chat buttons step aside while a sheet / drawer is open
    and on screens whose bottom edge is a sticky action bar (quote form, mate detail). */
