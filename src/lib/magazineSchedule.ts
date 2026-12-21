@@ -104,3 +104,16 @@ export function isFutureIso(iso: string | null | undefined, now: number = Date.n
     const ms = iso ? Date.parse(iso) : NaN;
     return Number.isFinite(ms) && ms > now;
 }
+
+/**
+ * DB 시각(UTC) → 시간대가 붙은 ISO 8601(JSON-LD datePublished · dateModified 용).
+ * 「YYYY-MM-DD HH:MM:SS」 나 시간대 없는 「YYYY-MM-DDTHH:MM:SS」 는 UTC 라 Z 를 붙인다(시각은 그대로).
+ * 이미 Z · +09:00 같은 시간대가 있으면 그대로. 리치 결과 테스트 「시간대 누락」 경고(2026-12-21).
+ */
+export const dbTimeIso = (v: unknown): string | undefined => {
+    if (typeof v !== 'string' || !v.trim()) return undefined;
+    const t = v.trim();
+    const m = /^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?)$/.exec(t);
+    if (m) return `${m[1]}T${m[2]}Z`;
+    return t;
+};
