@@ -109,7 +109,17 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
     // www.mongolryokou.com served the same site as a second copy (Google counted the pages as
     // duplicates) — send it to the main host. Preview hosts (*.pages.dev) are left alone.
     if (url.hostname === `www.${new URL(SEO_CONSTANTS.SITE_URL).hostname}`) {
-        return Response.redirect(`${SEO_CONSTANTS.SITE_URL}${path}${url.search}`, 301);
+        // 끝 슬래시도 여기서 같이 떼서 한 번에 보낸다.
+        const wwwPath = path.length > 1 ? (path.replace(/\/+$/, '') || '/') : path;
+        return Response.redirect(`${SEO_CONSTANTS.SITE_URL}${wwwPath}${url.search}`, 301);
+    }
+
+    // 끝 슬래시 주소(/products/ · /travel-guide/<글>/ 등)는 같은 화면이 200 으로 한 벌 더 열렸다(글은 제목까지 홈 것) —
+    // Search Console 「중복 · 다른 표준 선택」. 루트 말고는 슬래시 없는 주소로 한 번에 301(쿼리 유지).
+    // 미리보기(*.pages.dev)에서도 확인할 수 있게 지금 호스트 그대로 보낸다(www 는 바로 위에서 이미 처리).
+    if (path.length > 1 && path.endsWith('/')) {
+        const bare = path.replace(/\/+$/, '') || '/';
+        return Response.redirect(`${url.origin}${bare}${url.search}`, 301);
     }
 
     // 가이드 전용 링크(/guide/:token) — 검색 · 캐시 · 리퍼러로 토큰이 새지 않게 첫 HTML 에 헤더만 붙여 그대로 돌려준다.
@@ -528,7 +538,7 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
                 }
                 for (const ld of extraJsonLd) {
                     const safe = ld.replace(/<\/script>/gi, '<\\/script>');
-                    el.append(`<script type="application/ld+json">${safe}</script>`, { html: true });
+                    el.append(`<script type="application/ld+json" data-ssr-ld>${safe}</script>`, { html: true });
                 }
             }
         })
