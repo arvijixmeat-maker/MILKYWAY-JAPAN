@@ -4,7 +4,7 @@ import { SITE_ARTICLE_IDS, seedSiteArticlesOnce } from './lib/articleSeed';
 import { seedMagazineSeoOnce } from './lib/magazineSeoSeed';
 import { isAppRoute, oldSiteRedirect } from './lib/siteRoutes';
 import { findMagazine } from './lib/magazineLookup';
-import { isLiveMagazine, publicMagazineRow } from '../src/lib/magazineSchedule';
+import { dbTimeIso, isLiveMagazine, publicMagazineRow } from '../src/lib/magazineSchedule';
 import { faqPageLd, magazinePath, parseSeoMeta, seoDescriptionOf, seoTitleOf } from '../src/lib/magazineSeo';
 import { categoryBody, guideBody, matchesCategory, notFoundBody, parseCustomSceneTexts, parseRouteTexts, productBody, routeIdsOfRaw, type CustomSceneText, type ProductRow, type RouteText } from './lib/preRender';
 
@@ -22,14 +22,6 @@ const getAbsoluteImageUrl = (url: string) => {
 /** Original (Korean) post URL of a translated magazine post. */
 const blogSource = (raw: unknown): string | undefined => {
     try { const m = typeof raw === 'string' ? JSON.parse(raw) : null; return typeof m?.source === 'string' ? m.source : undefined; } catch { return undefined; }
-};
-
-/** D1 의 「YYYY-MM-DD HH:MM:SS」(UTC, 시간대 없음) → ISO 8601. 이미 ISO 면 그대로. */
-const dbTimeIso = (v: unknown): string | undefined => {
-    if (typeof v !== 'string' || !v.trim()) return undefined;
-    const t = v.trim();
-    if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}(:\d{2})?$/.test(t)) return `${t.replace(' ', 'T')}Z`;
-    return t;
 };
 
 // 301 redirects from legacy hand-coded SEO pages.
@@ -414,6 +406,8 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
                             author: {
                                 '@type': guide.author ? 'Person' : 'Organization',
                                 name: guide.author || 'Milkyway Japan',
+                                // 작성자 url — 글쓴이는 회사 스태프라 회사 소개 페이지(리치 결과 「url 누락」 경고)
+                                url: guide.author ? `${SEO_CONSTANTS.SITE_URL}/about` : SEO_CONSTANTS.SITE_URL,
                             },
                             publisher: {
                                 '@type': 'Organization',
