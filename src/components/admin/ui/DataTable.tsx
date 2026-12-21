@@ -27,17 +27,19 @@ interface DataTableProps<T> {
     empty?: React.ReactNode;
     caption?: string;
     className?: string;
+    /** 휴대폰(768px 이하)에서 행마다 카드로 보여 줌 — 칸 이름은 머리글에서 가져온다. 기본 켜짐 */
+    mobileCards?: boolean;
 }
 
 const alignClass = (a?: 'left' | 'center' | 'right') => (a === 'right' ? 'r' : a === 'center' ? 'c' : '');
 
-/** 데이터 표 — 헤더 gray-60, 행 구분은 헤어라인만. 넓으면 가로 스크롤. */
+/** 데이터 표 — 헤더 gray-60, 행 구분은 헤어라인만. 넓으면 가로 스크롤. 휴대폰에서는 행마다 카드(mobileCards). */
 export function DataTable<T>({
-    columns, rows, rowKey, onRowClick, minWidth = 900, framed = true, loading, skeletonRows = 5, empty, caption, className = '',
+    columns, rows, rowKey, onRowClick, minWidth = 900, framed = true, loading, skeletonRows = 5, empty, caption, className = '', mobileCards = true,
 }: DataTableProps<T>) {
     const showEmpty = !loading && rows.length === 0 && !!empty;
     const table = (
-        <div className={`tbl-wrap ${className}`.trim()}>
+        <div className={`tbl-wrap${mobileCards ? ' m-cards' : ''} ${className}`.trim()}>
             <table className={`tbl${onRowClick ? '' : ' static'}`} style={{ minWidth }} aria-busy={loading || undefined}>
                 {caption && <caption className="sr-only">{caption}</caption>}
                 <thead><tr>
@@ -54,7 +56,7 @@ export function DataTable<T>({
                     {!loading && rows.map((row, i) => (
                         <tr key={rowKey(row, i)} onClick={onRowClick ? () => onRowClick(row) : undefined}>
                             {columns.map((c) => (
-                                <td key={c.key} className={[alignClass(c.align), c.wrap ? 'wrap' : '', c.numeric ? 'tnum' : ''].filter(Boolean).join(' ') || undefined}>
+                                <td key={c.key} data-label={typeof c.header === 'string' ? c.header : undefined} className={[alignClass(c.align), c.wrap ? 'wrap' : '', c.numeric ? 'tnum' : ''].filter(Boolean).join(' ') || undefined}>
                                     {c.render(row, i)}
                                 </td>
                             ))}

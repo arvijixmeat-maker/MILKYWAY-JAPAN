@@ -1,0 +1,190 @@
+/*
+ * 관리자 화면 — 휴대폰 전용(768px 이하) 레이아웃.
+ * admin-console.css 다음에 불러와 덮어쓴다(AdminLayout). PC 화면은 이 파일과 상관없다.
+ *
+ * 원칙: 색은 회색 + 민트(중요한 곳만), 숫자는 Montserrat, 글자는 Pretendard, 모서리 8, 그림자 · 그라데이션 없음,
+ * hover 는 (hover: hover) 안에서만, 누르는 곳은 44px 이상, 입력칸 글자는 16px(아이폰 자동 확대 방지).
+ */
+
+/* 숫자 글꼴 — Montserrat(AdminLayout 이 불러옴) → 없으면 Pretendard */
+.admin-app-wrapper {
+  --mw-num: 'Montserrat', 'Pretendard Variable', Pretendard, system-ui, sans-serif;
+}
+
+/* 전체 메뉴 시트는 휴대폰에서만 쓴다 — PC 폭으로 바뀌면 숨김 */
+.admin-app-wrapper .mmenu-scrim { display: none; }
+
+@media (max-width: 768px) {
+  /* ── 틀: 상단 바 · 하단 탭 ───────────────────────────── */
+  .admin-app-wrapper .side-scrim { display: none; }
+  .admin-app-wrapper .topbar { position: sticky; top: 0; z-index: 40; }
+  .admin-app-wrapper .tabbar-item { font-size: 12px; font-weight: 500; }
+  .admin-app-wrapper .tabbar-item.active { color: var(--mw-ink); font-weight: 700; }
+  .admin-app-wrapper .tabbar-count { font-family: var(--mw-num); }
+
+  /* 화면 위 버튼 줄 — 한 줄로 두고 넘치면 옆으로 민다(예전: 버튼마다 꽉 찬 줄로 쌓임) */
+  .admin-app-wrapper .header-tools {
+    flex-wrap: nowrap; overflow-x: auto; gap: 8px; margin: 0 -16px; padding: 0 16px 2px; width: auto;
+    scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  }
+  .admin-app-wrapper .header-tools::-webkit-scrollbar { display: none; }
+  .admin-app-wrapper .header-tools > * { flex: none; }
+  .admin-app-wrapper .header-tools .btn { flex: none; min-height: 40px; height: 40px; padding: 0 14px; font-size: 14px; white-space: nowrap; }
+  .admin-app-wrapper .header-tools .btn-icon { width: 40px; padding: 0; }
+
+  /* ── 전체 메뉴 시트 ───────────────────────────────────── */
+  .admin-app-wrapper .mmenu-scrim {
+    display: flex; align-items: flex-end; position: fixed; inset: 0; z-index: 80;
+    background: rgba(0, 0, 0, 0.45); animation: mmenu-fade var(--dur-base, 0.2s) ease-out;
+  }
+  .admin-app-wrapper .mmenu {
+    width: 100%; max-height: 92dvh; display: flex; flex-direction: column; outline: none;
+    background: var(--mw-surface); border-radius: 16px 16px 0 0;
+    animation: mmenu-up var(--dur-base, 0.2s) var(--ease-out, ease-out);
+  }
+  .admin-app-wrapper .mmenu-grab { width: 36px; height: 4px; margin: 8px auto 0; border-radius: 2px; background: var(--mw-gray-300); flex: none; }
+  .admin-app-wrapper .mmenu-head { display: flex; align-items: center; justify-content: space-between; padding: 4px 8px 4px 20px; flex: none; }
+  .admin-app-wrapper .mmenu-head b { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; color: var(--mw-ink); }
+  .admin-app-wrapper .mmenu-x { width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: none; color: var(--mw-ink); cursor: pointer; }
+  .admin-app-wrapper .mmenu-search {
+    flex: none; display: flex; align-items: center; gap: 8px; height: 44px; margin: 4px 16px 8px; padding: 0 14px;
+    border: 1px solid var(--mw-line); border-radius: 8px; background: var(--mw-field); color: var(--mw-muted);
+    font: inherit; font-size: 15px; text-align: left; cursor: pointer;
+  }
+  .admin-app-wrapper .mmenu-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 16px 8px; }
+  .admin-app-wrapper .mmenu-group + .mmenu-group { margin-top: 16px; }
+  .admin-app-wrapper .mmenu-label { margin: 8px 0; font-size: 13px; font-weight: 600; color: var(--mw-muted); }
+  .admin-app-wrapper .mmenu-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .admin-app-wrapper .mmenu-tile {
+    position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+    min-height: 76px; padding: 10px 4px; border: 1px solid var(--mw-line); border-radius: 8px; background: var(--mw-surface);
+    color: var(--mw-ink); text-decoration: none; text-align: center;
+  }
+  .admin-app-wrapper .mmenu-tile.active { border-color: var(--mw-ink); }
+  .admin-app-wrapper .mmenu-ico { display: grid; place-items: center; color: var(--mw-gray-700); }
+  .admin-app-wrapper .mmenu-tile.active .mmenu-ico { color: var(--mw-ink); }
+  .admin-app-wrapper .mmenu-name { font-size: 13px; font-weight: 500; line-height: 1.3; word-break: keep-all; }
+  .admin-app-wrapper .mmenu-count { position: absolute; top: 6px; right: 6px; font-family: var(--mw-num); }
+  .admin-app-wrapper .mmenu-foot {
+    flex: none; display: flex; align-items: center; gap: 4px; padding: 8px 8px calc(8px + env(safe-area-inset-bottom, 0px)) 16px;
+    border-top: 1px solid var(--mw-line);
+  }
+  .admin-app-wrapper .mmenu-who { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; }
+  .admin-app-wrapper .mmenu-who b { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .admin-app-wrapper .mmenu-who .av {
+    flex: none; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%;
+    background: var(--mw-gray-100); font-size: 14px; font-weight: 700; color: var(--mw-ink);
+  }
+  .admin-app-wrapper .mmenu-link {
+    flex: none; display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 10px;
+    border: 0; background: none; font: inherit; font-size: 14px; color: var(--mw-gray-800); text-decoration: none; cursor: pointer;
+  }
+  @keyframes mmenu-up { from { transform: translateY(24px); opacity: 0.6; } to { transform: none; opacity: 1; } }
+  @keyframes mmenu-fade { from { opacity: 0; } to { opacity: 1; } }
+
+  /* ── 숫자는 Montserrat ─────────────────────────────── */
+  .admin-app-wrapper .kpi-value, .admin-app-wrapper .stat b, .admin-app-wrapper .metric-value,
+  .admin-app-wrapper .mcard-mid b + b, .admin-app-wrapper .rcard-mid b + b, .admin-app-wrapper .rcard-top > span:first-child,
+  .admin-app-wrapper .mcard-no, .admin-app-wrapper .row-text em, .admin-app-wrapper .date-chip b,
+  .admin-app-wrapper .cell-price, .admin-app-wrapper .cell-mono, .admin-app-wrapper td.tnum {
+    font-family: var(--mw-num); letter-spacing: 0;
+  }
+
+  /* ── 대시보드: 처리할 일 → 지표 → 다가오는 투어 → 최근 예약 ── */
+  .admin-app-wrapper .dash > .dash-cols { order: 1; }
+  .admin-app-wrapper .dash > .kpi-grid { order: 2; }
+  .admin-app-wrapper .dash > .card { order: 3; }
+  .admin-app-wrapper .row-text em { font-style: normal; }
+
+  /* ── 입력칸: 글자 16px(아이폰이 화면을 확대하지 않게) ─────── */
+  .admin-app-wrapper .inp, .admin-app-wrapper .select, .admin-app-wrapper textarea.inp,
+  .admin-app-wrapper .tb-search input, .admin-app-wrapper .search-pill input, .admin-app-wrapper .memo-box textarea,
+  .admin-app-wrapper .inp-mini input, .admin-app-wrapper .cmdk-input input, .admin-app-wrapper .acc-day-no input,
+  .admin-app-wrapper .field input, .admin-app-wrapper .field select, .admin-app-wrapper .field textarea {
+    font-size: 16px !important;
+  }
+  .admin-app-wrapper .acc-day-no input { width: 48px; height: 36px; }
+
+  /* ── 표 → 카드 (.m-cards: DataTable 기본, 목록 표에 붙임) ── */
+  .admin-app-wrapper .m-cards { overflow: visible; }
+  .admin-app-wrapper .m-cards table.tbl { display: block; min-width: 0 !important; width: 100%; }
+  .admin-app-wrapper .m-cards table.tbl thead { display: none; }
+  .admin-app-wrapper .m-cards table.tbl tbody { display: block; }
+  .admin-app-wrapper .m-cards table.tbl tr {
+    display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border-bottom: 1px solid var(--mw-line); background: var(--mw-surface);
+  }
+  .admin-app-wrapper .m-cards table.tbl tbody tr:last-child { border-bottom: 0; }
+  .admin-app-wrapper .m-cards table.tbl td {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 0; max-width: none !important; width: auto !important;
+    height: auto; padding: 0; border: 0; text-align: right; white-space: normal; font-size: 15px;
+  }
+  .admin-app-wrapper .m-cards table.tbl td::before {
+    content: attr(data-label); flex: none; max-width: 40%; font-size: 13px; font-weight: 400; color: var(--mw-muted); text-align: left;
+  }
+  .admin-app-wrapper .m-cards table.tbl td:not([data-label])::before,
+  .admin-app-wrapper .m-cards table.tbl td[data-label=""]::before { content: none; }
+  .admin-app-wrapper .m-cards table.tbl td:not([data-label]),
+  .admin-app-wrapper .m-cards table.tbl td[data-label=""] { justify-content: flex-end; }
+  /* 첫 칸은 카드 제목 — 이름표 없이 왼쪽에 크게 */
+  .admin-app-wrapper .m-cards table.tbl td:first-child { justify-content: flex-start; text-align: left; font-weight: 600; }
+  .admin-app-wrapper .m-cards table.tbl td:first-child::before { content: none; }
+  .admin-app-wrapper .m-cards table.tbl td > * { min-width: 0; }
+  .admin-app-wrapper .m-cards table.tbl td > div[style*="nowrap"],
+  .admin-app-wrapper .m-cards table.tbl td > div > div[style*="nowrap"] { white-space: normal !important; }
+  .admin-app-wrapper .m-cards table.tbl td[colspan] { justify-content: center; text-align: center; }
+  .admin-app-wrapper .m-cards .row-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+  @media (hover: hover) { .admin-app-wrapper .m-cards table.tbl tbody tr:hover { background: var(--mw-gray-50); } }
+
+  /* 상태 메뉴: 카드 오른쪽에 붙으므로 오른쪽 기준으로 열고, 화면 밖으로 나가지 않게 */
+  .admin-app-wrapper .statusdd-menu { left: auto; right: 0; max-width: calc(100vw - 32px); }
+  .admin-app-wrapper .statusdd-btn { min-height: 32px; padding: 6px 10px 6px 12px; position: relative; }
+  .admin-app-wrapper .statusdd-btn::after { content: ''; position: absolute; inset: -6px -4px; }
+
+  /* ── 통합 예약 관리 ─────────────────────────────── */
+  .admin-app-wrapper .resv-filters { gap: 8px; }
+  .admin-app-wrapper .resv-filters .tb-search { flex: 1 1 0; }
+  .admin-app-wrapper .resv-filters .m-only.resv-filter-toggle {
+    display: inline-flex; flex: none; align-items: center; gap: 6px; height: 44px; min-height: 44px; padding: 0 14px; font-size: 14px;
+  }
+  .admin-app-wrapper .resv-filter-toggle.on { border-color: var(--mw-ink); }
+  .admin-app-wrapper .resv-filter-n {
+    min-width: 20px; height: 20px; padding: 0 6px; display: inline-grid; place-items: center; border-radius: 10px;
+    background: var(--mw-primary); color: var(--mw-on-primary); font-family: var(--mw-num); font-size: 12px; font-weight: 700;
+  }
+  .admin-app-wrapper .resv-filters:not(.open) > .select,
+  .admin-app-wrapper .resv-filters:not(.open) > .inp,
+  .admin-app-wrapper .resv-filters:not(.open) > .btn-link { display: none; }
+  .admin-app-wrapper .resv-filters.open > .select,
+  .admin-app-wrapper .resv-filters.open > .inp { flex: 1 1 calc(50% - 4px); }
+  .admin-app-wrapper .rcard-actions .btn { min-height: 40px; }
+
+  /* 예약 상세: 아이폰 주소창 · 홈 막대에 아래 버튼이 가리지 않게 */
+  .admin-app-wrapper .reservation-workspace,
+  .admin-app-wrapper .drawer { height: 100dvh; max-height: 100dvh; }
+  .admin-app-wrapper .drawer-foot { padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px)); }
+  .admin-app-wrapper .drawer-foot .btn { flex: 1 1 auto; }
+  /* 「다음 할 일」 줄: 버튼 글자가 잘리지 않게 두 줄로 */
+  .admin-app-wrapper .next-bar { flex-wrap: wrap; gap: 8px 12px; padding: 10px 16px; }
+  .admin-app-wrapper .next-bar .btn { max-width: 100%; height: auto; min-height: 40px; padding: 8px 12px; white-space: normal; text-align: left; }
+  .admin-app-wrapper .next-bar .nb-desc { flex: 1 1 100%; white-space: normal; order: 3; }
+  .admin-app-wrapper .tc-anchors { overflow-x: auto; padding: 0 16px; scrollbar-width: none; }
+  .admin-app-wrapper .tc-anchors::-webkit-scrollbar { display: none; }
+  .admin-app-wrapper .tc-anchors button { flex: none; min-height: 44px; }
+
+  /* ── 가이드 관리: 카드 한 줄에 하나, 버튼이 넘치지 않게 ── */
+  .admin-app-wrapper .guide-grid { grid-template-columns: minmax(0, 1fr) !important; }
+  .admin-app-wrapper .guide-card .row { flex-wrap: wrap; }
+  .admin-app-wrapper .guide-card .btn { flex: 1 1 auto; }
+
+  /* ── 투어 캘린더: 달력이 화면을 밀어내지 않게 달력만 옆으로 민다 ── */
+  .admin-app-wrapper .cal { min-width: 0; }
+  .admin-app-wrapper .cal-scroll { overflow-x: auto; margin: 0 -16px; padding: 0 16px; }
+  .admin-app-wrapper .cal-scroll .cal { min-width: 560px; }
+
+  /* ── 누르기 쉽게 ────────────────────────────────── */
+  .admin-app-wrapper .link-action { min-height: 44px; display: inline-flex; align-items: center; }
+  .admin-app-wrapper .card-head .link-action { min-height: 0; padding: 10px 0; margin: -10px 0; }
+
+  /* 수정 창(모달): 아이폰 화면 높이 기준 */
+  .admin-app-wrapper .ui-modal, .admin-app-wrapper .ui-modal.sm, .admin-app-wrapper .ui-modal.lg { max-height: 92dvh; }
+}

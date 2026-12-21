@@ -446,6 +446,8 @@ export const AdminCalendar: React.FC = () => {
                 </div>
             </div>
 
+            {/* 휴대폰: 달력만 옆으로 밀리고 화면 전체는 넘치지 않게 */}
+            <div className="cal-scroll">
             <div className="cal">
                 {dow.map((d, i) => (
                     <div
@@ -486,6 +488,7 @@ export const AdminCalendar: React.FC = () => {
                         </div>
                     );
                 })}
+            </div>
             </div>
 
             <div className="grid-2" style={{ marginTop: 22 }}>

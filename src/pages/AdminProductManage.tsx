@@ -152,7 +152,7 @@ export const AdminProductManage: React.FC = () => {
     const bookingsOf = (p: TourProduct) => (bookingCounts ? (bookingCounts.get(`id:${p.id}`) || 0) + ((nameCount.get(p.name) || 0) > 1 ? 0 : (bookingCounts.get(`name:${p.name}`) || 0)) : null);
     const updatedText = (v?: string) => {
         if (!v) return '-';
-        const d = new Date(/Z|[+-]dd:?dd$/.test(v) ? v : v.replace(' ', 'T') + 'Z');
+        const d = new Date(/[zZ]|[+-]\d\d:?\d\d$/.test(v) ? v : v.replace(' ', 'T') + 'Z');
         if (Number.isNaN(d.getTime())) return '-';
         return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
     };
