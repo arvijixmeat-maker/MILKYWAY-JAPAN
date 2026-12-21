@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { AlertTriangle, Calculator, CircleCheck, ImageIcon, Plus, RefreshCw, RotateCcw, Trash2 } from 'lucide-react';
+import { AlertTriangle, Calculator, ChevronRight, CircleCheck, ImageIcon, Plus, RefreshCw, RotateCcw, Trash2 } from 'lucide-react';
 import { useSettleLang } from './settleLang';
 import { api } from '../../lib/api';
 import { Badge, Button, Modal, Notice } from './ui';
@@ -13,7 +13,7 @@ import { fmtAdminDateTime } from './ui/date';
  */
 
 export type SettleKind = 'expense' | 'stay' | 'guide' | 'extra';
-export interface SettleRow { id: string; kind: SettleKind; label: string; qty: number; unit: number; actual: number | null; note: string; byGuide?: boolean; noRate?: boolean }
+export interface SettleRow { id: string; kind: SettleKind; label: string; qty: number; unit: number; actual: number | null; note: string; byGuide?: boolean; noRate?: boolean; day?: number; cat?: string }
 export interface Settlement {
     reservationId: string;
     status: 'editing' | 'submitted' | 'approved';
@@ -31,6 +31,8 @@ export interface Settlement {
     approvedAt: string;
     /** 비용 담당자 확정 — 이때부터 가이드 「精算」 탭에 보임 */
     confirmedAt?: string;
+    /** 이 투어 환율(¥1 = ₮, 0 = 단가표 기본값) — 수익 계산용, 가이드에게 안 보냄 */
+    yenRate?: number;
 }
 interface GetResponse { ready?: boolean; settlement?: Settlement | null; draft?: Settlement }
 
@@ -399,6 +401,9 @@ export const SettlementCard: React.FC<{ reservationId: string }> = ({ reservatio
                 <span style={{ flex: 1 }} />
                 <span style={{ fontSize: 12, color: 'var(--mw-muted)' }}>{open ? L('접기') : L('펼치기')}</span>
             </button>
+            <a href={`/admin/settlements/${reservationId}`} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, marginTop: 8, fontSize: 13, fontWeight: 700, color: 'var(--mw-green-700)', textDecoration: 'none' }}>
+                {L('수익 · 일자별 · 영수증 자세히 보기')}<ChevronRight size={14} strokeWidth={1.5} />
+            </a>
             {open && <div style={{ marginTop: 12 }}><SettlementPanel reservationId={reservationId} /></div>}
         </div>
     );
