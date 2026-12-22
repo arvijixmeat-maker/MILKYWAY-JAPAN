@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../../lib/api';
+import { cardFacts, type TourFacts } from '../../lib/tourFacts';
 
 export interface RelatedTourQuery {
     category?: string;
@@ -18,6 +19,8 @@ export interface RelatedTour {
     category: string;
     duration: string;
     mainImages: string[];
+    /** 숙소 등급 · 장점(일정표에서 읽음) */
+    facts: TourFacts;
 }
 
 interface RawProduct {
@@ -31,6 +34,9 @@ interface RawProduct {
     original_price?: number;
     status?: string;
     tags?: unknown;
+    included?: unknown;
+    itineraryBlocks?: unknown;
+    itinerary_blocks?: unknown;
     pricingOptions?: unknown;
     pricing_options?: unknown;
     mainImages?: unknown;
@@ -184,5 +190,6 @@ export function useRelatedTourMatches({ category, tag, title, description, limit
         category: p.category ?? '',
         duration: p.duration ?? '',
         mainImages: toImageArray(p.mainImages ?? p.main_images),
+        facts: cardFacts(p),
     }));
 }

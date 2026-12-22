@@ -1,3 +1,4 @@
+import { cardFacts, type TourFacts } from '../lib/tourFacts';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../lib/api';
 import type { Category } from '../types/category';
@@ -35,6 +36,8 @@ interface Product {
     mainImages: string[];
     duration: string;
     tags: string[];
+    /** 카드에 보이는 숙소 등급 · 장점(일정표에서 읽음) */
+    facts?: TourFacts;
 }
 
 interface Magazine {
@@ -81,7 +84,8 @@ export const useHomeData = () => {
                 packageType: p.packageType === 'full' || p.packageType === 'value' ? p.packageType : null,
                 mainImages: ensureStringArray(p.mainImages || p.main_images),
                 duration: p.duration,
-                tags: p.tags || []
+                tags: p.tags || [],
+                facts: cardFacts(p),
             }));
 
 

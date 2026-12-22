@@ -112,7 +112,7 @@ export const ThemePage: React.FC = () => {
                 ) : tours.length > 0 ? (
                     <div style={{ display: 'grid', gridTemplateColumns: pc ? 'repeat(3, 1fr)' : 'repeat(2, 1fr)', gap: pc ? '36px 20px' : '24px 12px' }}>
                         {tours.map((p, i) => (
-                            <TourListCard key={p.id} p={p} pc={pc} categories={data.categories} eager={i < 3} fav={wishlist.has(p.id)} onFav={() => wishlist.toggle(p)} />
+                            <TourListCard key={p.id} p={p} pc={pc} eager={i < 3} fav={wishlist.has(p.id)} onFav={() => wishlist.toggle(p)} />
                         ))}
                     </div>
                 ) : (

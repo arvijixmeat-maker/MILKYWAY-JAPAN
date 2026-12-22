@@ -6,6 +6,8 @@ import { SEO } from '../seo/SEO';
 import { LINE_URL } from '../common-shell/seed';
 import { MobileShell } from '../mobile/MobileShell';
 import { Crumbs, MIcon, MyEmpty, MyLoading } from '../mypage-seed/MyParts';
+import { factItems } from '../../lib/tourFacts';
+import { FactLine } from '../tour-card/FactLine';
 import { useRelatedTourMatches } from '../magazine/relatedTourMatches';
 import { buildArticleBody } from './ArticleBody';
 import { blogCatLabel, mapGuide, matchesQuery, useGuideData, type GuideItem } from './guideData';
@@ -272,6 +274,7 @@ export function GuideArticle({ id, pc }: { id: string; pc: boolean }) {
                             <span style={{ position: 'relative', flex: 'none', width: 64, height: 64, borderRadius: SEED.radius.medium, overflow: 'hidden', background: SEED.color.gray100 }}><Pic src={t.mainImages[0]} alt={t.name} sizes="128px" /></span>
                             <span style={{ flex: '1 1 auto', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 3 }}>
                                 <span style={{ fontSize: 14, lineHeight: 1.4, fontWeight: 700, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{t.name}</span>
+                                <FactLine items={factItems(t.duration, t.facts)} fontSize={12} />
                                 {t.price > 0 && <span style={{ fontSize: 13, fontWeight: 700, color: SEED.color.gray900 }}>¥{t.price.toLocaleString('ja-JP')}〜</span>}
                             </span>
                         </GLink>
