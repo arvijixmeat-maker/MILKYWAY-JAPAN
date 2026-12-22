@@ -1,10 +1,9 @@
 import type { CSSProperties } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { ConnectSection, SNS_LINKS } from '../common-shell/ConnectSection';
-import { LINE_URL, PHONE_HQ } from '../common-shell/seed';
+import { FOOTER_THEMES, LINE_URL, PHONE_HQ } from '../common-shell/seed';
 import { KoreaFlag, MongoliaFlag, SIcon } from '../common-shell/ShellIcons';
 import { SEED } from '../../design-system';
-import { FOOTER_THEMES } from '../../lib/themeLinks';
 
 interface FooterLink {
     label: string;
@@ -18,8 +17,6 @@ const COLS: { h: string; items: FooterLink[] }[] = [
         items: [
             { label: 'モンゴル旅行ガイド', path: '/travel-guide' },
             { label: 'ツアー一覧', path: '/products' },
-            { label: '乗馬旅行', path: '/category/horse-riding-tour' },
-            { label: 'ゴビ砂漠ツアー', path: '/category/gobi-desert' },
         ],
     },
     { h: 'テーマで探す', items: FOOTER_THEMES },

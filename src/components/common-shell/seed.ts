@@ -66,6 +66,14 @@ export const SI = {
     mail: 'M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM3.5 6.5l8.5 6 8.5-6',
 } as const;
 
+/** 푸터 「テーマで探す」 — PC(DesktopFooter) · 휴대폰(MobileShell) 공용. 이름과 순서는 오너가 정함(2026-12-22). 테마 페이지가 있으면 그쪽, 없으면 카테고리 랜딩으로. */
+export const FOOTER_THEMES: { label: string; path: string }[] = [
+    { label: '中央モンゴル', path: '/category/central-mongolia' },
+    { label: '乗馬旅行', path: '/category/horse-riding-tour' },
+    { label: 'フブスグル湖', path: '/theme/khuvsgul' },
+    { label: 'ゴビ砂漠', path: '/theme/gobi' },
+];
+
 /** Keyframes and hover rules the inline styles cannot express. Rendered once by each shell. */
 export const SHELL_CSS = `
 .sh-gnb{border-bottom:3px solid transparent}
