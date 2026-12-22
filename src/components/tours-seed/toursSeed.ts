@@ -1,3 +1,4 @@
+import { isDayOneTour } from '../../lib/dayOneTour';
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import type { Category } from '../../types/category';
@@ -26,7 +27,8 @@ export const SORT_OPTS: [Sort, string, string][] = [
 
 /** Stays of each 여행 타입 (the same wording the trip-type cards used). */
 const STAY = { full: '4つ星ホテル + デラックスゲル泊', value: '3つ星ホテル + スタンダードゲル泊' } as const;
-export const stayOf = (p: HomeProduct) => (p.packageType ? STAY[p.packageType] : '');
+/** 1일차부터 관광하는 상품은 호텔에 묵지 않고 돌아오는 길에 밤기차를 탄다 */
+export const stayOf = (p: HomeProduct) => (isDayOneTour(p.tags) ? 'スタンダードゲル泊 + 夜行列車' : p.packageType ? STAY[p.packageType] : '');
 
 const planOf = (v: string | null): Plan => (v === 'full' || v === 'value' ? v : 'all');
 
@@ -48,7 +50,8 @@ const rank = (p: HomeProduct) => Number(p.isPopular) * 2 + Number(p.isFeatured);
 function sortTours(list: HomeProduct[], sort: Sort, stats: Record<string, ReviewStat>) {
     const sorters: Record<Sort, (a: HomeProduct, b: HomeProduct) => number> = {
         rec: (a, b) => rank(b) - rank(a),
-        low: (a, b) => a.price - b.price,
+        // 금액을 아직 정하지 않은 상품(0)은 낮은 가격순에서도 맨 뒤로
+        low: (a, b) => (a.price || Infinity) - (b.price || Infinity) || 0,
         high: (a, b) => b.price - a.price,
         rating: (a, b) => (stats[b.id]?.avg ?? 0) - (stats[a.id]?.avg ?? 0) || (stats[b.id]?.count ?? 0) - (stats[a.id]?.count ?? 0),
         reviews: (a, b) => (stats[b.id]?.count ?? 0) - (stats[a.id]?.count ?? 0),

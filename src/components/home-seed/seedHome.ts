@@ -40,6 +40,10 @@ export const seedPrice = (n: number) => `${Math.round(n).toLocaleString('ja-JP')
 /** 「¥89,000」 — the price on tour cards and tour lists (¥ in front, as 강토 decided). */
 export const yenPrice = (n: number) => n === 0 ? '¥—' : `¥${Math.round(n).toLocaleString('ja-JP')}`;
 
+/** Tours registered before their price is decided have price 0 — shown as this line instead of ¥0. */
+export const PRICE_ON_REQUEST = '料金はお問い合わせください';
+export const hasPrice = (n: number | null | undefined): n is number => Number(n) > 0;
+
 /** Package badge on tour photos; tours without a package type show none. */
 export const packageLabel = (p: HomeProduct) => (p.packageType === 'full' ? 'フルパッケージ' : p.packageType === 'value' ? 'コスパ重視' : '');
 

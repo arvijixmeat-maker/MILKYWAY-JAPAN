@@ -1,3 +1,4 @@
+import { DayOneBadge } from '../desktop-primitives/DayOneBadge';
 import type { CSSProperties } from 'react';
 import type { Category } from '../../types/category';
 import { SIcon } from '../common-shell/ShellIcons';
@@ -17,21 +18,26 @@ const BED = 'M3 18V6M3 14h18v4M21 14v-3a3 3 0 0 0-3-3h-7v6M5.4 11a1.6 1.6 0 1 0 
 const MAP = 'M9 4L3.5 6v14L9 18l6 2 5.5-2V4L15 6zM9 4v14M15 6v14';
 const CLAMP2: CSSProperties = { display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' };
 
-/** フルパッケージ (green, with a star) or コスパ重視 (white) label on tour photos. */
+/** フルパッケージ (green, with a star) or コスパ重視 (white) label on tour photos, plus 「初日から観光」 for tours that start on day 1. */
 export function PlanBadge({ p, big, style }: { p: HomeProduct; big?: boolean; style?: CSSProperties }) {
     const label = packageLabel(p);
-    if (!label) return null;
     const full = p.packageType === 'full';
+    const { left, top, bottom, ...size } = style ?? {};
+    const shape: CSSProperties = { height: big ? 30 : 24, padding: big ? '0 12px' : '0 8px', borderRadius: big ? 8 : 6, fontSize: big ? 14 : 12, boxShadow: '0 1px 3px rgba(0,0,0,0.12)', ...size };
     return (
-        <span
-            style={{
-                position: 'absolute', height: big ? 30 : 24, padding: big ? '0 12px' : '0 8px', display: 'inline-flex', alignItems: 'center', gap: 4,
-                borderRadius: big ? 8 : 6, background: full ? SEED.color.primary : SEED.color.gray00, color: full ? SEED.color.onPrimary : SEED.color.gray900,
-                fontSize: big ? 14 : 12, fontWeight: 700, boxShadow: '0 1px 3px rgba(0,0,0,0.12)', pointerEvents: 'none', whiteSpace: 'nowrap', ...style,
-            }}
-        >
-            {full && <svg width={big ? 14 : 12} height={big ? 14 : 12} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style={{ flex: 'none' }}><path d={STAR} /></svg>}
-            {label}
+        <span style={{ position: 'absolute', left, top, bottom, display: 'flex', flexDirection: big ? 'row' : 'column', alignItems: 'flex-start', gap: 4, pointerEvents: 'none' }}>
+            {label && (
+                <span
+                    style={{
+                        display: 'inline-flex', alignItems: 'center', gap: 4, background: full ? SEED.color.primary : SEED.color.gray00, color: full ? SEED.color.onPrimary : SEED.color.gray900,
+                        fontWeight: 700, whiteSpace: 'nowrap', ...shape,
+                    }}
+                >
+                    {full && <svg width={big ? 14 : 12} height={big ? 14 : 12} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style={{ flex: 'none' }}><path d={STAR} /></svg>}
+                    {label}
+                </span>
+            )}
+            <DayOneBadge tags={p.tags} style={shape} />
         </span>
     );
 }

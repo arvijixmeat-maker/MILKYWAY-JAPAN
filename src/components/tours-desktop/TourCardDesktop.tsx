@@ -1,6 +1,9 @@
+import { DayOneBadge } from '../desktop-primitives/DayOneBadge';
+import { isDayOneTour } from '../../lib/dayOneTour';
 import { useNavigate } from 'react-router-dom';
 import { useWishlist } from '../../hooks/useWishlist';
 import { isUsableImage, yen } from '../desktop-primitives/mwTokens';
+import { PRICE_ON_REQUEST, hasPrice } from '../home-seed/seedHome';
 import { SEED } from '../../design-system';
 import { TypePill } from '../desktop-primitives/TypePill';
 import { discountPct, type HomeProduct, type ReviewStat } from '../home-desktop/homeDesktopData';
@@ -32,9 +35,10 @@ export function TourCardDesktop({ p, stat }: Props) {
                     <img src={img} alt={`${p.name}｜${p.category}`} loading="lazy" decoding="async" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
                 )}
                 <FavButton on={wishlist.has(p.id)} onToggle={() => wishlist.toggle(p)} />
-                {p.packageType && (
+                {(p.packageType || isDayOneTour(p.tags)) && (
                     <div style={{ position: 'absolute', left: 12, top: 12, right: 56, display: 'flex', gap: 4, pointerEvents: 'none' }}>
                         <TypePill type={p.packageType} lg />
+                        <DayOneBadge tags={p.tags} style={{ padding: '0 10px', borderRadius: 999, fontSize: 11 }} />
                     </div>
                 )}
             </div>
@@ -42,9 +46,11 @@ export function TourCardDesktop({ p, stat }: Props) {
             <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700, lineHeight: 1.5, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{p.name}</h3>
             <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' }}>
                 {off > 0 && <span style={{ fontSize: 15, fontWeight: 700, color: SEED.color.danger }}>{off}%OFF</span>}
-                <span style={{ fontSize: 20, fontWeight: 700 }}>
-                    {yen(p.price)}<span style={{ fontSize: 13, fontWeight: 700 }}>〜</span>
-                </span>
+                {hasPrice(p.price) ? (
+                    <span style={{ fontSize: 20, fontWeight: 700 }}>
+                        {yen(p.price)}<span style={{ fontSize: 13, fontWeight: 700 }}>〜</span>
+                    </span>
+                ) : <span style={{ fontSize: 14, fontWeight: 700, color: SEED.color.gray700 }}>{PRICE_ON_REQUEST}</span>}
             </div>
             {stat && stat.count > 0 && (
                 <span style={{ fontSize: 13, color: SEED.color.gray600 }}>

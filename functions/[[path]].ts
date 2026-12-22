@@ -275,7 +275,8 @@ export const onRequestGet: PagesFunction<Env> = async (rawContext) => {
                             { '@type': 'PropertyValue', name: '所要時間', value: product.duration }
                         ]
                     } : {}),
-                    offers: {
+                    // 금액을 아직 정하지 않은 상품(0)은 ¥0 상품으로 읽히지 않게 offers 를 넣지 않는다
+                    offers: Number(product.price) > 0 ? {
                         '@type': 'Offer',
                         url: pageUrl,
                         priceCurrency: 'JPY',
@@ -306,7 +307,7 @@ export const onRequestGet: PagesFunction<Env> = async (rawContext) => {
                             applicableCountry: 'JP',
                             returnPolicyCategory: 'https://schema.org/MerchantReturnNotPermitted',
                         },
-                    },
+                    } : undefined,
                 };
                 extraJsonLd.push(JSON.stringify(productLd));
 

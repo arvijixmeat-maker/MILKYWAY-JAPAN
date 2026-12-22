@@ -277,7 +277,8 @@ export const ProductDetail: React.FC = () => {
         ...(product.duration ? { "additionalProperty": [
             { "@type": "PropertyValue", "name": "所要時間", "value": product.duration }
         ]} : {}),
-        "offers": offersLd,
+        // 금액을 아직 정하지 않은 상품(0)은 ¥0 상품으로 읽히지 않게 offers 를 넣지 않는다
+        ...(product.price > 0 ? { "offers": offersLd } : {}),
         ...(aggregateRating ? { "aggregateRating": aggregateRating } : {}),
         ...(reviewLd.length > 0 ? { "review": reviewLd } : {}),
     };
@@ -303,7 +304,8 @@ export const ProductDetail: React.FC = () => {
             structuredData={[productStructuredData, breadcrumbData]}
         />
     );
-    const onBook = () => navigate(`/reservation/${product.id}`);
+    // 금액이 정해지기 전에는 예약 대신 무료 견적으로
+    const onBook = () => navigate(product.price > 0 ? `/reservation/${product.id}` : '/custom-estimate');
 
     // Keyed by tour so headcount, open rows and scroll position reset when moving to another tour.
     if (isDesktop) {

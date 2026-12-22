@@ -1,9 +1,10 @@
+import { DayOneBadge } from '../desktop-primitives/DayOneBadge';
 import type { CSSProperties, ReactNode } from 'react';
 import { SIcon } from '../common-shell/ShellIcons';
 import type { HomeProduct } from '../home-desktop/homeDesktopData';
 import { linkTo, useGo } from '../home-mobile/homeMobileData';
 import { MPhoto } from '../mobile/mobileUi';
-import { HI, firstImage, packageLabel, yenPrice } from './seedHome';
+import { HI, PRICE_ON_REQUEST, firstImage, hasPrice, packageLabel, yenPrice } from './seedHome';
 import { SEED } from '../../design-system';
 import { productPath } from '../../lib/tourPath';
 
@@ -14,6 +15,7 @@ import { productPath } from '../../lib/tourPath';
 
 /** Price with the design's small 「 ~」. */
 export function SeedPrice({ n, size, tilde, style }: { n: number; size: number; tilde: number; style?: CSSProperties }) {
+    if (!hasPrice(n)) return <span style={{ fontSize: tilde, fontWeight: 700, lineHeight: `${Math.round(size * 1.5)}px`, color: SEED.color.gray700, ...style }}>{PRICE_ON_REQUEST}</span>;
     return (
         <span style={{ fontSize: size, fontWeight: 700, color: SEED.color.gray900, ...style }}>
             {yenPrice(n)}
@@ -62,11 +64,14 @@ export function SeedTourCard({ p, fav, onFav, pc = false, ratio = '1 / 1', sizes
                 <a {...link} tabIndex={-1} aria-hidden="true" style={{ position: 'absolute', inset: 0 }}>
                     <MPhoto src={firstImage(p)} alt={`${p.name}｜モンゴルツアー`} sizes={sizes} />
                 </a>
-                {badge && (
-                    <span style={{ position: 'absolute', left: pc ? 10 : 8, top: pc ? 10 : 8, height: pc ? 24 : 22, padding: pc ? '0 8px' : '0 6px', display: 'inline-flex', alignItems: 'center', borderRadius: pc ? 6 : 5, background: SEED.color.gray00, color: SEED.color.gray900, fontSize: pc ? 12 : 11, fontWeight: 700, pointerEvents: 'none' }}>
-                        {badge}
-                    </span>
-                )}
+                <span style={{ position: 'absolute', left: pc ? 10 : 8, top: pc ? 10 : 8, display: 'flex', flexDirection: pc ? 'row' : 'column', alignItems: 'flex-start', gap: 4, pointerEvents: 'none' }}>
+                    {badge && (
+                        <span style={{ height: pc ? 24 : 22, padding: pc ? '0 8px' : '0 6px', display: 'inline-flex', alignItems: 'center', borderRadius: pc ? 6 : 5, background: SEED.color.gray00, color: SEED.color.gray900, fontSize: pc ? 12 : 11, fontWeight: 700 }}>
+                            {badge}
+                        </span>
+                    )}
+                    <DayOneBadge tags={p.tags} style={pc ? undefined : { height: 22, padding: '0 6px', borderRadius: 5, fontSize: 11 }} />
+                </span>
                 <SeedHeart on={fav} onToggle={onFav} pc={pc} />
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: pc ? 4 : 8 }}>
