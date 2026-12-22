@@ -2,6 +2,8 @@
  * 흰색 테마 페이지 4개(フブスグル湖 · ゴビ砂漠 · 中央モンゴル · 乗馬)가 같이 쓰는 내용의 모양 — 강토의 시안 「몽골 테마 소개 화이트 버전」(2026-12-22).
  * 내용은 khuvsgulTheme · gobiTheme · centralTheme · horseTheme, 화면은 src/components/theme-white/ThemeWhite.tsx.
  */
+import type { CategorySeo } from './categorySeo';
+
 export interface ThemeShot {
     /** public/img/<dir>/theme/<img>.webp — 다른 테마의 사진은 'khuvsgul/horses' 처럼 폴더까지 적는다 */
     img: string;
@@ -46,4 +48,6 @@ export interface WhiteTheme {
     tours: { eyebrow: string; title: string; note: string; cta: string; feature?: ThemeTour; listTitle?: string; items: ThemeTour[] };
     gallery: Array<{ eyebrow: string; title: string; text: string; /** 왼쪽 열이 넓은지 */ wideFirst: boolean; cols: ThemeTile[][] }>;
     end: { tours: string; line: string };
+    /** 맨 아래의 작은 안내 글(검색용으로 쓰던 카테고리 글). 관련 가이드 글도 여기에 붙는다 */
+    guide?: CategorySeo;
 }

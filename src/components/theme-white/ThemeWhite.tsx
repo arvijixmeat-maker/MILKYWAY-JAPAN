@@ -26,8 +26,9 @@ const NUM = `'Montserrat', ${SEED.font}`;
 interface Part { t: WhiteTheme; art: ThemeArt; pc: boolean; lake: boolean }
 
 /** 원본이 작아 큰 파일 하나만 있는 사진 */
-const ONE_SIZE = new Set(['khuvsgul/stars', 'khuvsgul/pier', 'gobi/gerroom', 'gobi/trek']);
+const ONE_SIZE = new Set(['khuvsgul/stars', 'gobi/gerroom', 'gobi/trek']);
 const photo = (dir: string, img: string, pc: boolean) => {
+    if (img.startsWith('/')) return img;
     const [d, name] = img.includes('/') ? img.split('/') : [dir, img];
     return `/img/${d}/theme/${name}${pc || ONE_SIZE.has(`${d}/${name}`) ? '' : '-m'}.webp`;
 };
@@ -646,9 +647,50 @@ function Gallery({ t, pc, lake, k, end }: Part & { k: number; end?: ReactNode })
     );
 }
 
+/* ───────── 맨 아래 안내 글 ───────── */
+
+export interface ThemeArticle { path: string; title: string }
+
+/** 시안에는 없는 구역 — 카테고리 페이지에 있던 안내 글과 가이드 글 링크를 작게 잇는다(강토, 2026-12-22) */
+function Guide({ t, pc, articles }: Part & { articles: ThemeArticle[] }) {
+    const go = useGo();
+    const g = t.guide;
+    if (!g) return null;
+    const h2: CSSProperties = { margin: 0, fontSize: u(pc ? 22 : 18), lineHeight: 1.45, fontWeight: 800 };
+    const text: CSSProperties = { margin: 0, fontSize: u(pc ? 15 : 13.5), lineHeight: 1.75, fontWeight: 500, color: SUB };
+    return (
+        <section style={{ background: PALE, padding: (pc ? [56, 48, 64] : [40, 18, 48]).map(u).join(' ') }}>
+            <h2 style={h2}>{g.heading}</h2>
+            <p style={{ ...text, marginTop: u(pc ? 12 : 8) }}>{g.lead}</p>
+            <div style={{ marginTop: u(pc ? 28 : 22), display: 'grid', gridTemplateColumns: pc ? 'repeat(3, 1fr)' : '1fr', gap: u(pc ? 28 : 18) }}>
+                {g.points.map((p) => (
+                    <div key={p.h}>
+                        <h3 style={{ margin: 0, fontSize: u(pc ? 16 : 14.5), lineHeight: 1.5, fontWeight: 800 }}>{p.h}</h3>
+                        <p style={{ ...text, marginTop: u(6), fontSize: u(pc ? 14 : 13) }}>{p.t}</p>
+                    </div>
+                ))}
+            </div>
+            {articles.length > 0 && (
+                <>
+                    <h2 style={{ ...h2, marginTop: u(pc ? 44 : 34), fontSize: u(pc ? 18 : 16) }}>{g.articlesHeading}</h2>
+                    <ul style={{ listStyle: 'none', margin: `${u(pc ? 12 : 8)} 0 0`, padding: 0 }}>
+                        {articles.map((a) => (
+                            <li key={a.path} style={{ borderTop: `1px solid ${HOLD}` }}>
+                                <a {...linkTo(go, a.path)} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: u(12), padding: `${u(pc ? 15 : 13)} 0`, fontSize: u(pc ? 15 : 13.5), lineHeight: 1.5, fontWeight: 600, color: INK, textDecoration: 'none' }}>
+                                    {a.title}<Stroke d={RIGHT} size={pc ? 18 : 16} color={SUB} />
+                                </a>
+                            </li>
+                        ))}
+                    </ul>
+                </>
+            )}
+        </section>
+    );
+}
+
 /* ───────── 전체 ───────── */
 
-export function ThemeWhite({ t, art, pc, tours }: { t: WhiteTheme; art: ThemeArt; pc: boolean; tours: HomeProduct[] }) {
+export function ThemeWhite({ t, art, pc, tours, articles }: { t: WhiteTheme; art: ThemeArt; pc: boolean; tours: HomeProduct[]; articles: ThemeArticle[] }) {
     const root = useRef<HTMLDivElement>(null);
     useReveal(root);
     const part: Part = { t, art, pc, lake: t.dir === 'khuvsgul' };
@@ -673,6 +715,7 @@ export function ThemeWhite({ t, art, pc, tours }: { t: WhiteTheme; art: ThemeArt
             <Gallery {...part} k={0} />
             <Gallery {...part} k={1} end={part.lake ? undefined : <div style={{ ...row, marginTop: u(pc ? 56 : 36) }}>{end}</div>} />
             {part.lake && <section aria-label="ご相談とモデルコース" style={{ ...row, padding: (pc ? [56, 48, 64] : [36, 18, 44]).map(u).join(' '), background: '#fff', justifyContent: 'center' }}>{end}</section>}
+            <Guide {...part} articles={articles} />
         </div>
     );
 }

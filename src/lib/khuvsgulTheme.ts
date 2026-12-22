@@ -92,7 +92,7 @@ export const KH_GALLERY: WhiteTheme['gallery'] = [
                 { img: 'woodland', alt: '森の向こうに広がるフブスグル湖', h: [300, 160] },
             ],
             [
-                { img: 'pier', alt: '湖にのびる桟橋', h: [230, 122] },
+                { img: 'meadow-fence', alt: '湖畔の草原と木の柵', h: [230, 122] },
                 { img: 'shore', alt: '青空の下のフブスグル湖畔', pos: 'center 80%', h: [440, 233] },
                 { img: 'grazing', alt: '湖畔の草原で草をはむ馬たち', pos: '60% 100%', h: [210, 111] },
                 { img: 'reindeer-lakeside', alt: '湖畔の森にたたずむ白いトナカイ', pos: '52% 60%', h: [256, 136] },

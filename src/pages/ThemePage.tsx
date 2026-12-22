@@ -17,13 +17,15 @@ import { CENTRAL_THEME } from '../lib/centralTheme';
 import { GOBI_THEME } from '../lib/gobiTheme';
 import { HORSE_THEME } from '../lib/horseTheme';
 import { KH_THEME } from '../lib/khuvsgulTheme';
+import { guidePath } from '../components/guide-seed/guideTheme';
 import type { WhiteTheme } from '../lib/whiteTheme';
+import type { ThemeArticle } from '../components/theme-white/ThemeWhite';
 import type { ThemeArt } from '../components/theme-white/art';
 
 /** 専用の画面(시안 「몽골 테마 소개 화이트 버전」)があるテーマ — 화면은 하나, 글과 그림만 테마마다 다르다 */
 const screen = (t: WhiteTheme, loadArt: () => Promise<{ default: ThemeArt }>) => lazy(async () => {
     const [{ ThemeWhite }, { default: art }] = await Promise.all([import('../components/theme-white/ThemeWhite'), loadArt()]);
-    return { default: (props: { pc: boolean; tours: HomeProduct[] }) => <ThemeWhite t={t} art={art} {...props} /> };
+    return { default: (props: { pc: boolean; tours: HomeProduct[]; articles: ThemeArticle[] }) => <ThemeWhite t={t} art={art} {...props} /> };
 });
 const SCREENS: Record<string, ReturnType<typeof screen>> = {
     khuvsgul: screen(KH_THEME, () => import('../components/theme-white/khuvsgulArt')),
@@ -100,7 +102,7 @@ export const ThemePage: React.FC = () => {
             <>
                 {seo}
                 <Suspense fallback={<div style={{ display: 'flex', justifyContent: 'center', padding: '160px 0' }}><Spinner /></div>}>
-                    <Screen key={pc ? 'pc' : 'm'} pc={pc} tours={tours} />
+                    <Screen key={pc ? 'pc' : 'm'} pc={pc} tours={tours} articles={related.map((a) => ({ path: guidePath(a), title: a.title }))} />
                 </Suspense>
             </>
         );

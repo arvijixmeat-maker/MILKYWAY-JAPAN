@@ -94,7 +94,7 @@ export const TOUR_THEMES: TourTheme[] = [
         label: '中央モンゴル',
         h1: CENTRAL_HERO.title,
         title: '中央モンゴルツアー｜ツェンヘル温泉・ハラホリン・テレルジ',
-        description: '日本語ガイドと専用車で巡る中央モンゴルツアーと見どころのご案内。森の露天風呂ツェンヘル温泉、古都ハラホリンのエルデニ・ゾー寺院、ミニゴビのエルセンタサルハイ、オルホン滝、オギー湖、テレルジ国立公園を地図と写真でご紹介します。',
+        description: '日本語ガイドと専用車で巡る中央モンゴルツアーと見どころのご案内。森の露天風呂ツェンヘル温泉、古都ハラホリンのエルデニ・ゾー寺院、ミニゴビのエルセンタサルハイ、テレルジ国立公園を地図と写真でご紹介します。',
         lead: CENTRAL_HERO.sub,
         points: CENTRAL_POINTS.items.map((p) => ({ h: p.h.replace('\n', ''), t: p.t.join('') })),
         productIds: CENTRAL_TOURS.items.map((t) => t.id),

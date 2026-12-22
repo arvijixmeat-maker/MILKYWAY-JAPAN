@@ -344,7 +344,7 @@ const SCREEN_THEMES: Record<string, WhiteTheme> = {
     'horse-riding': HORSE_THEME,
 };
 
-function screenThemeBody(t: WhiteTheme, tourItems: string[]): string {
+function screenThemeBody(t: WhiteTheme, tourItems: string[], articles: Array<{ path: string; title: string }>): string {
     const line = (v: string) => esc(v.replace(/\n/g, ''));
     return [
         `<h1>${line(t.hero.title)}</h1><p>${line(t.hero.sub)}</p>`,
@@ -358,6 +358,8 @@ function screenThemeBody(t: WhiteTheme, tourItems: string[]): string {
         tourItems.length ? `<ul>${tourItems.join('')}</ul>` : '',
         `<p>${line(t.tours.note)} <a href="/custom-estimate">${line(t.tours.cta)}</a></p>`,
         t.gallery.map((g) => `<h2>${line(g.title)}</h2><p>${line(g.text)}</p>`).join(''),
+        t.guide ? `<h2>${esc(t.guide.heading)}</h2><p>${esc(t.guide.lead)}</p>${t.guide.points.map((p) => `<h3>${esc(p.h)}</h3><p>${esc(p.t)}</p>`).join('')}` : '',
+        t.guide && articles.length ? `<h2>${esc(t.guide.articlesHeading)}</h2><ul>${articles.map((a) => `<li><a href="${esc(a.path)}">${esc(a.title)}</a></li>`).join('')}</ul>` : '',
         NAV,
     ].join('\n');
 }
@@ -369,7 +371,7 @@ export function themeBody(t: TourTheme, tours: ProductRow[], articles: Array<{ p
         return `<li><a href="${productPath(p.id)}">${esc(p.name)}</a>${meta ? `（${meta}）` : ''}</li>`;
     });
     const screen = SCREEN_THEMES[t.slug];
-    if (screen) return screenThemeBody(screen, tourItems);
+    if (screen) return screenThemeBody(screen, tourItems, articles);
     return [
         `<h1>${esc(t.h1)}</h1>`,
         `<p>${esc(t.lead)}</p>`,

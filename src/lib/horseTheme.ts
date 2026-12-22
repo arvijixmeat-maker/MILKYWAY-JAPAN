@@ -1,9 +1,10 @@
+import { CATEGORY_SEO } from './categorySeo';
 import type { PlayItem, PointItem, SpotItem, ThemeShot, ThemeTour, WhiteTheme } from './whiteTheme';
 
 /**
  * 乗馬テーマページ(/theme/horse-riding)の文と写真 — 강토의 시안 「몽골 테마 소개 화이트 버전」 그대로(2026-12-22).
  * 화면(src/components/theme-white/ThemeWhite.tsx)과 서버가 미리 그려 두는 HTML(functions/lib/preRender.ts)이 같이 쓴다.
- * 줄바꿈(\n)은 시안의 줄바꿈이다. 일정 · 숙소 · 가격은 상품과 맞춰 봤다.
+ * 줄바꿈(\n)은 시안의 줄바꿈이다. 지도는 상품 일정에 있는 곳만 — 시안의 オルホン渓谷 · ツェツェルレグ · ホスタイ는 뺐다(강토, 2026-12-22). 일정 · 숙소 · 가격은 상품과 맞춰 봤다.
  */
 export const HORSE_HERO = {
     title: '大草原を駆ける 乗馬の旅',
@@ -31,14 +32,13 @@ export const HORSE_POINTS = {
 export const HORSE_SPOTS = {
     en: 'Horse Riding',
     title: '馬と出会う場所',
-    mapAlt: 'モンゴルで馬と出会える6つの場所を描いた立体地図',
+    mapAlt: 'モンゴルで馬と出会える5つの場所を描いた立体地図',
     items: [
         { name: 'テレルジ国立公園', lead: '岩山のふもとの草原と川辺を歩きます。', more: 'ウランバートルから車で約1時間30分。近いので、短い日程でも乗馬を楽しめます。', img: 'trail', alt: '草原の道を馬で進む旅人たち', pos: '70% 62%' },
         { name: 'フブスグル湖畔', lead: '澄んだ湖とタイガの森のあいだを進みます。', more: '湖畔の道をゆっくりと。馬の背からは、湖がいっそう広く見えます。', img: 'lakeside', alt: 'フブスグル湖畔の道を馬で進む旅人たち', pos: '22% 92%' },
-        { name: 'オルホン渓谷', lead: 'ヤクや馬が草をはむ渓谷を歩きます。', more: 'オルホン滝を訪ねたあと、遊牧民の馬に乗って渓谷の草原を進みます。', img: 'orkhon', alt: 'オルホン渓谷の草原で馬に乗る人びと', pos: '50% 60%' },
         { name: 'ヨーリン・アム', lead: '切り立つ岩壁のあいだをたどります。', more: 'ゴビの旅で出会う涼やかな渓谷。鞍をつけた馬たちが入口で待っています。', img: 'gorge', alt: 'ヨーリン・アムの渓谷に集まる馬たち', pos: '66% 90%' },
-        { name: 'ツェツェルレグ草原', lead: '馬で旅し、キャンプで眠る草原です。', more: '谷や高原を越え、草原で一夜を過ごします。馬とじっくり過ごしたい方におすすめです。', img: 'rest', alt: '谷でひと休みする一行と馬たち', pos: '72% 40%' },
-        { name: 'ホスタイ国立公園', lead: '野生馬タヒに出会える国立公園です。', more: 'タヒは乗る馬ではなく、遠くから見守る野生の馬。1992年から草原に帰ってきました。', img: 'foal', alt: '子馬と一緒に花畑で草をはむタヒ', pos: '45% 60%' },
+        { name: 'ブーシーレイ山', lead: '花咲く山のふもとに広がる草原です。', more: 'フブスグル湖へ向かう旅の途中、午前は山をトレッキング、午後は馬に乗って草原をめぐります。', img: 'booshley', alt: '小川が流れるブルガンの草原と丘', pos: '40% 60%' },
+        { name: 'トゥブ県の草原', lead: '林道を抜け、川を渡って進みます。', more: '乗馬旅行の3日目は、約22kmの乗馬トレッキング。野の花が咲く草原を、馬の背からじっくり味わえます。', img: '/api/images/product-details/1775014314664_j7vmwhx43.webp', alt: '野の花が咲く草原を馬で進む旅人たち', pos: 'center 60%' },
     ] as SpotItem[],
 };
 
@@ -82,7 +82,7 @@ export const HORSE_GALLERY: WhiteTheme['gallery'] = [
             ],
             [
                 { img: 'central/horses', alt: 'ゲルの前で草をはむ馬', pos: '100% 82%', h: [286, 151] },
-                { img: 'central/takhi', alt: '草原を歩く野生馬タヒの群れ', pos: '58% 45%', h: [197, 104] },
+                { img: 'caravan', alt: '森のふもとを進む馬の列', pos: '50% 56%', h: [197, 104] },
                 { img: 'lasso', alt: '馬とり竿を手に馬を走らせる遊牧民', pos: '80% 45%', h: [207, 110] },
                 { img: 'khuvsgul/grazing', alt: 'きらめく湖畔で草をはむ馬', pos: '52% center', h: [216, 115] },
             ],
@@ -116,5 +116,6 @@ export const HORSE_THEME: WhiteTheme = {
     plays: HORSE_PLAYS,
     tours: HORSE_TOURS,
     gallery: HORSE_GALLERY,
+    guide: CATEGORY_SEO['horse-riding-tour'],
     end: { tours: 'ツアーを見る', line: 'LINEで相談する' },
 };
