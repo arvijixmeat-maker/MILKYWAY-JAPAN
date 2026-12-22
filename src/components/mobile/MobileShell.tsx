@@ -565,8 +565,8 @@ export function MobileShell({ children, home = false, title, onBack, barActions,
                 {!bottomBar && tabBar && <MobileTabBar />}
 
                 <BottomSheet open={destOpen} onClose={() => setDestOpen(false)} title={DESTINATION_NAV.label}>
-                    <nav aria-label={DESTINATION_NAV.label} style={{ margin: '0 -20px' }}>
-                        <DestinationRows path={path} go={go} />
+                    <nav aria-label={DESTINATION_NAV.label}>
+                        <DestinationRows path={path} go={go} pad={0} />
                     </nav>
                 </BottomSheet>
 
@@ -710,13 +710,13 @@ export function MobileShell({ children, home = false, title, onBack, barActions,
 }
 
 /** 目的地別ツアー の一覧（シートと全体メニューで共用） */
-function DestinationRows({ path, go }: { path: string; go: (to: string) => void }) {
+function DestinationRows({ path, go, pad = 20 }: { path: string; go: (to: string) => void; pad?: number }) {
     return (
         <div style={{ display: 'flex', flexDirection: 'column' }}>
             {[...DESTINATION_NAV.items, DESTINATION_NAV.all].map((d) => {
                 const on = d.path === path && d !== DESTINATION_NAV.all;
                 return (
-                    <a key={d.path} href={d.path} aria-current={on ? 'page' : undefined} onClick={(e) => { e.preventDefault(); go(d.path); }} style={{ display: 'flex', alignItems: 'center', minHeight: 52, padding: '0 20px', color: on ? SEED.color.mint700 : SEED.color.gray900, fontSize: 15, fontWeight: on ? 700 : 400, textDecoration: 'none' }}>
+                    <a key={d.path} href={d.path} aria-current={on ? 'page' : undefined} onClick={(e) => { e.preventDefault(); go(d.path); }} style={{ display: 'flex', alignItems: 'center', minHeight: 52, padding: `0 ${pad}px`, color: on ? SEED.color.mint700 : SEED.color.gray900, fontSize: 15, fontWeight: on ? 700 : 400, textDecoration: 'none' }}>
                         <span style={{ flex: '1 1 auto' }}>{d.label}</span>
                         <span style={{ display: 'flex', color: SEED.color.gray500 }}><SIcon d={SI.chevronRight} size={18} width={1.8} /></span>
                     </a>
