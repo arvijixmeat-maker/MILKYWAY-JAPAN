@@ -292,7 +292,36 @@ function routesHtml(detailRaw: unknown, routes: Map<string, RouteText>): string 
 const list = (title: string, items: string[]) =>
     items.length ? `<h2>${esc(title)}</h2><ul>${items.map((s) => `<li>${esc(s.trim())}</li>`).join('')}</ul>` : '';
 
-export function productBody(p: ProductRow, customScenes: Map<string, CustomSceneText> = new Map(), routes: Map<string, RouteText> = new Map()): string {
+/** 승인된 고객 리뷰 한 건(서버 첫 HTML 용). 글과 별점은 고객이 쓴 그대로. */
+export interface ReviewRow { user_name?: string | null; rating?: number | null; content?: string | null; title?: string | null; created_at?: string | null; product_name?: string | null }
+
+const reviewDate = (v: unknown) => String(v ?? '').slice(0, 10).replace(/-/g, '.');
+const stars = (n: number) => '★'.repeat(Math.max(0, Math.min(5, Math.round(n)))) + '☆'.repeat(5 - Math.max(0, Math.min(5, Math.round(n))));
+const reviewItems = (rows: ReviewRow[], withTour = false) => rows.map((r) => {
+    const rating = Number(r.rating) || 0;
+    const head = [esc(r.user_name || '匿名'), `${stars(rating)}（${rating}）`, reviewDate(r.created_at), withTour && r.product_name ? esc(String(r.product_name).trim()) : ''].filter(Boolean).join(' · ');
+    return `<li><p>${head}</p><p>${text(r.content || r.title || '')}</p></li>`;
+}).join('');
+
+/** 상품 페이지의 「お客様の口コミ」: 평균 별점 · 건수 · 리뷰 글. 리뷰가 없으면 아무것도 넣지 않는다. */
+export function productReviewsHtml(rows: ReviewRow[]): string {
+    if (!rows.length) return '';
+    const avg = rows.reduce((s, r) => s + (Number(r.rating) || 0), 0) / rows.length;
+    return `<h2>お客様の口コミ（平均${avg.toFixed(1)} · ${rows.length}件）</h2><ul>${reviewItems(rows)}</ul>`;
+}
+
+/** 口コミ一覧(/reviews): 승인된 리뷰 글. 여러 상품이 섞인 목록이라 별점 구조화 데이터는 넣지 않는다(구글 규칙). */
+export function reviewsPageBody(rows: ReviewRow[]): string {
+    const avg = rows.length ? rows.reduce((s, r) => s + (Number(r.rating) || 0), 0) / rows.length : 0;
+    return [
+        '<h1>お客様のモンゴル旅行レビュー</h1>',
+        rows.length ? `<p>Milkyway Japanのツアーに参加されたお客様の口コミ ${rows.length}件（平均${avg.toFixed(1)}）</p>` : '',
+        rows.length ? `<ul>${reviewItems(rows, true)}</ul>` : '',
+        NAV,
+    ].join('\n');
+}
+
+export function productBody(p: ProductRow, customScenes: Map<string, CustomSceneText> = new Map(), routes: Map<string, RouteText> = new Map(), reviews: ReviewRow[] = []): string {
     const facts = [
         p.duration ? `<li>日程：${esc(p.duration)}</li>` : '',
         yenFrom(tourFare(p)) ? `<li>旅行代金：${yenFrom(tourFare(p))}</li>` : '',
@@ -308,6 +337,7 @@ export function productBody(p: ProductRow, customScenes: Map<string, CustomScene
         list('料金に含まれるもの', strings(p.included)),
         list('料金に含まれないもの', strings(p.excluded)),
         faqs.length ? `<h2>よくある質問</h2><dl>${faqs.map((f) => `<dt>${text(f.q)}</dt><dd>${text(f.a)}</dd>`).join('')}</dl>` : '',
+        productReviewsHtml(reviews),
         NAV,
     ].join('\n');
 }

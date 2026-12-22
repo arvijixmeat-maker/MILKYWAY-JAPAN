@@ -11,6 +11,7 @@ import { productIdFromSlug, productPath, TOUR_SLUGS } from '../src/lib/tourPath'
 import { findTheme, themePath } from '../src/lib/tourThemes';
 import { categoryOfTheme, movedCategoryPath, themeProducts } from '../src/lib/categoryThemes';
 import { findCategorySeo } from '../src/lib/categorySeo';
+import { reviewsPageBody, type ReviewRow } from './lib/preRender';
 import { productImageSet } from '../src/utils/productImage';
 import { categoryBody, guideBody, themeBody, matchesCategory, notFoundBody, parseCustomSceneTexts, parseRouteTexts, productBody, routeIdsOfRaw, type CustomSceneText, type ProductRow, type RouteText } from './lib/preRender';
 
@@ -260,6 +261,14 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
     // Files (anything with an extension, e.g. the Search Console verification .html) are real assets.
     let notFound = !normalizedPath.includes('.') && !isAppRoute(normalizedPath);
 
+    // 口コミ一覧: 승인된 리뷰 글을 첫 HTML 에(구글이 화면을 그리기 전에도 읽게)
+    if (normalizedPath === '/reviews') {
+        try {
+            const r = await context.env.DB.prepare('SELECT user_name, rating, content, title, created_at, product_name FROM reviews WHERE is_approved = 1 ORDER BY created_at DESC').all<ReviewRow>();
+            preRenderHtml = reviewsPageBody(r.results || []);
+        } catch (e) { console.error('[reviews] list', e); }
+    }
+
     try {
         // --- Logic for Products ---
         const productMatch = path.match(/^\/products\/([^/]+)$/);
@@ -292,7 +301,13 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
                         routes = parseRouteTexts(row?.value);
                     } catch { /* 설정을 못 읽어도 나머지 글은 그대로 */ }
                 }
-                preRenderHtml = productBody(product, customScenes, routes);
+                // 승인된 리뷰(상품 화면 ProductDetail 과 같은 조건: 이 상품 · 승인 · 최신순)
+                let reviews: ReviewRow[] = [];
+                try {
+                    const r = await context.env.DB.prepare('SELECT user_name, rating, content, title, created_at FROM reviews WHERE product_id = ? AND is_approved = 1 ORDER BY created_at DESC').bind(product.id).all<ReviewRow>();
+                    reviews = r.results || [];
+                } catch (e) { console.error('[product] reviews', e); }
+                preRenderHtml = productBody(product, customScenes, routes, reviews);
 
                 // Parse images if stored as stringified JSON
                 let images: string[] = [];
@@ -325,6 +340,24 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
                         additionalProperty: [
                             { '@type': 'PropertyValue', name: '所要時間', value: product.duration }
                         ]
+                    } : {}),
+                    // 화면 ProductDetail 과 같은 계산: 승인 리뷰 평균(소수 1자리) · 건수, 최신 5건
+                    ...(reviews.length ? {
+                        aggregateRating: {
+                            '@type': 'AggregateRating',
+                            ratingValue: Number((reviews.reduce((s, r) => s + (Number(r.rating) || 0), 0) / reviews.length).toFixed(1)),
+                            reviewCount: reviews.length,
+                            bestRating: 5,
+                            worstRating: 1,
+                        },
+                        review: reviews.slice(0, 5).map((r) => ({
+                            '@type': 'Review',
+                            author: { '@type': 'Person', name: r.user_name || '匿名' },
+                            datePublished: r.created_at ? String(r.created_at).split(' ')[0] : undefined,
+                            reviewRating: { '@type': 'Rating', ratingValue: Number(r.rating) || 5, bestRating: 5, worstRating: 1 },
+                            reviewBody: r.content || r.title || '',
+                            name: r.title || undefined,
+                        })),
                     } : {}),
                     // 금액을 아직 정하지 않은 상품(0)은 ¥0 상품으로 읽히지 않게 offers 를 넣지 않는다
                     offers: Number(product.price) > 0 ? {
