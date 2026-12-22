@@ -4,12 +4,13 @@ import type { HomeData } from '../../hooks/useHomeData';
 import { useWishlist } from '../../hooks/useWishlist';
 import { SIcon } from '../common-shell/ShellIcons';
 import { isUsableImage } from '../desktop-primitives/mwTokens';
-import { SeedCollage, SeedRoundButton, SeedStars, SeedTourCard } from '../home-seed/SeedParts';
+import { SeedCollage, SeedRoundButton, SeedStars } from '../home-seed/SeedParts';
 import { HEAD_IMG, HI, MAG_TINTS, byPick, categoryChips, collage, firstImage, pickProducts, themeBlocks, useBenefitBands } from '../home-seed/seedHome';
 import { linkTo, useGo } from '../home-mobile/homeMobileData';
 import { MPhoto } from '../mobile/mobileUi';
 import type { HomeProduct, HomeReview } from './homeDesktopData';
 import { SEED } from '../../design-system';
+import { TourCard } from '../tour-card/TourCard';
 import { TourCardInfo } from '../tour-card/TourCardInfo';
 import { productPath } from '../../lib/tourPath';
 import { categoryPath } from '../../lib/categoryThemes';
@@ -103,7 +104,7 @@ export function SeasonToursDesktop({ products, categories }: { products: HomePro
             {list.length > 0 ? (
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: '32px 20px' }}>
                     {list.map((p) => (
-                        <SeedTourCard key={p.id} p={p} pc ratio="4 / 3" fav={wishlist.has(p.id)} onFav={() => wishlist.toggle(p)} sizes="260px" />
+                        <TourCard key={p.id} p={p} pc fav={wishlist.has(p.id)} onFav={() => wishlist.toggle(p)} sizes="260px" />
                     ))}
                 </div>
             ) : (
@@ -142,7 +143,7 @@ function ThemeBlockDesktop({ t }: { t: ReturnType<typeof themeBlocks>[number] })
                 </div>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0,1fr))', gap: 20 }}>
                     {shown.map((p) => (
-                        <SeedTourCard key={p.id} p={p} pc ratio="16 / 10" fav={wishlist.has(p.id)} onFav={() => wishlist.toggle(p)} sizes="240px" />
+                        <TourCard key={p.id} p={p} pc ratio="16 / 10" fav={wishlist.has(p.id)} onFav={() => wishlist.toggle(p)} sizes="240px" />
                     ))}
                 </div>
             </div>

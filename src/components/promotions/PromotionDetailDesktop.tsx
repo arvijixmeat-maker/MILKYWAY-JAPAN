@@ -1,8 +1,9 @@
 import type { CSSProperties } from 'react';
 import { BoxButtonLink, SEED, Spinner } from '../../design-system';
-import { useHomeReviews } from '../home-desktop/homeDesktopData';
+import { discountPct, useHomeReviews } from '../home-desktop/homeDesktopData';
 import { linkTo, useGo } from '../home-mobile/homeMobileData';
-import { TourCardDesktop } from '../tours-desktop/TourCardDesktop';
+import { useWishlist } from '../../hooks/useWishlist';
+import { TourCard } from '../tour-card/TourCard';
 import { PromoHero } from './PromoHero';
 import type { PromotionDetailView } from './promotionsData';
 
@@ -12,6 +13,7 @@ const crumb: CSSProperties = { color: SEED.color.gray600, textDecoration: 'none'
 export function PromotionDetailDesktop({ view }: { view: PromotionDetailView }) {
     const go = useGo();
     const { stats } = useHomeReviews();
+    const wishlist = useWishlist();
     const { item, tours, isLoading, toursLoading } = view;
 
     const link = (path: string) => linkTo((to) => { go(to); window.scrollTo(0, 0); }, path);
@@ -57,7 +59,7 @@ export function PromotionDetailDesktop({ view }: { view: PromotionDetailView }) 
                         ) : tours.length > 0 ? (
                             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(min(100%,250px),1fr))', gap: '40px 20px' }}>
                                 {tours.map((p) => (
-                                    <TourCardDesktop key={p.id} p={p} stat={stats[p.id]} />
+                                    <TourCard key={p.id} p={p} pc sizes="300px" off={discountPct(p)} fav={wishlist.has(p.id)} onFav={() => wishlist.toggle(p)} stat={stats[p.id]} />
                                 ))}
                             </div>
                         ) : (

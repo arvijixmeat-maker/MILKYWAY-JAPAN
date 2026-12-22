@@ -91,6 +91,8 @@
 
 기본 문구는 일본어입니다(「閉じる」「選択してください」「読み込み中」).
 
+상품 카드는 `src/components/tour-card/TourCard` 하나로 그린다(PC · 휴대폰 가로 줄 = 사진 아래 글, 휴대폰 목록 = `row`). 일수 · 여행 타입 → 상품명 → 숙소 → 6명 참가 시 1인 금액만 넣고, 사진 위에는 하트 말고 아무것도 얹지 않는다(2026-12-22 오너 결정).
+
 ## 6. 스타일 쓰는 법
 
 ```tsx
@@ -110,7 +112,7 @@ import { BoxButton, SEED } from '../../design-system';
 ## 7. 레이아웃
 
 - 화면 파일(`src/pages/*`)은 `useIsDesktop()` 으로 PC · 휴대폰 화면을 나누기만 함(CLAUDE.md 9.6).
-- 휴대폰: `mobile/MobileShell`(머리 · 뒤로 가기 바 · 하단 탭 · `bottomBar`), 공용 조각 `mobile/mobileUi.tsx`(`MPills` · `MEmpty` · `MLoading` · `MPhoto` · `TypeBadge` …). 사진은 `MPhoto`(화면 크기에 맞는 축소본).
+- 휴대폰: `mobile/MobileShell`(머리 · 뒤로 가기 바 · 하단 탭 · `bottomBar`), 공용 조각 `mobile/mobileUi.tsx`(`MPills` · `MEmpty` · `MLoading` · `MPhoto` …). 사진은 `MPhoto`(화면 크기에 맞는 축소본).
 - PC: `layout-desktop/DesktopLayout`(머리 · 바닥 포함), 본문 폭은 화면마다(대개 1180〜1200).
 - 하단 고정 버튼이 있는 휴대폰 화면은 `data-mw-actionbar`.
 

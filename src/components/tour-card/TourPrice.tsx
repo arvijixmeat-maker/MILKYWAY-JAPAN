@@ -13,29 +13,19 @@ const useMontserrat = () => useEffect(() => {
     document.head.appendChild(l);
 }, []);
 
-/**
- * 상품 금액 두 줄: 「¥109,000〜 / 1名様(6名参加時)」 와 그 아래 작은 「2名参加の場合 ¥219,000」.
- * 폭이 좁으면 인원 글이 다음 줄로 내려가고, 줄 맨 앞에 온 「/」 는 가려진다.
- */
+/** 상품 금액 「¥89,000〜 1名様(6名参加時)」. 폭이 좁으면 인원 글이 다음 줄로 내려간다. 2명 등 다른 인원의 금액은 상세 화면의 가격표에 있다. */
 export function TourPrice({ fare, size, small, off = 0, end = false }: { fare: TourFare; size: number; small: number; off?: number; end?: boolean }) {
     useMontserrat();
     if (!hasPrice(fare.price)) {
         return <span style={{ fontSize: small + 1, fontWeight: 700, lineHeight: `${Math.round(size * 1.4)}px`, color: SEED.color.gray700 }}>{PRICE_ON_REQUEST}</span>;
     }
-    const note = { fontSize: small, fontWeight: 400, lineHeight: 1.45, color: SEED.color.gray600, whiteSpace: 'nowrap' } as const;
     return (
-        <span style={{ display: 'flex', flexDirection: 'column', gap: 1, minWidth: 0, overflow: 'hidden', textAlign: end ? 'right' : undefined }}>
-            <span style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: end ? 'flex-end' : undefined, marginLeft: -13 }}>
-                <span style={{ paddingLeft: 13, fontFamily: NUM, fontSize: size, fontWeight: 700, lineHeight: 1.4, color: SEED.color.gray900 }}>
-                    {off > 0 && <span style={{ display: 'inline-block', marginRight: 6, fontSize: size - 4, color: SEED.color.danger }}>{off}%OFF</span>}
-                    <span style={{ whiteSpace: 'nowrap' }}>{yenPrice(fare.price)}<span style={{ fontFamily: SEED.font, fontSize: small, fontWeight: 400, color: SEED.color.gray600 }}>〜</span></span>
-                </span>
-                <span style={{ ...note, position: 'relative', paddingLeft: 13 }}>
-                    <span aria-hidden="true" style={{ position: 'absolute', left: 4 }}>/</span>
-                    {farePeople(fare)}
-                </span>
+        <span style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: end ? 'flex-end' : undefined, columnGap: 6, minWidth: 0 }}>
+            <span style={{ fontFamily: NUM, fontSize: size, fontWeight: 700, lineHeight: 1.4, color: SEED.color.gray900 }}>
+                {off > 0 && <span style={{ display: 'inline-block', marginRight: 6, fontSize: size - 4, color: SEED.color.danger }}>{off}%OFF</span>}
+                <span style={{ whiteSpace: 'nowrap' }}>{yenPrice(fare.price)}<span style={{ fontFamily: SEED.font, fontSize: small, fontWeight: 400, color: SEED.color.gray600 }}>〜</span></span>
             </span>
-            {fare.two > 0 && <span style={note}>2名参加の場合 <span style={{ fontFamily: NUM, fontWeight: 500 }}>{yenPrice(fare.two)}</span></span>}
+            <span style={{ fontSize: small, lineHeight: 1.45, color: SEED.color.gray600, whiteSpace: 'nowrap' }}>{farePeople(fare)}</span>
         </span>
     );
 }

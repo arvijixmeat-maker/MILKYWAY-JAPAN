@@ -1,51 +1,23 @@
 import { isDayOneTour } from './dayOneTour';
 
 /*
- * 상품 카드에 보이는 숙소 등급 · 장점. 모두 상품의 일정표(itinerary_blocks)와 포함 사항(included)에서 읽는다.
+ * 상품 카드에 보이는 숙소. 상품의 일정표(itinerary_blocks)에서 읽는다.
  * 일정표에 적혀 있지 않은 것은 비워 두고 카드에도 안 그린다 — 추측해서 채우지 않는다.
  */
 export interface TourFacts {
-    /** 상품명 위 한 줄 테마 */
-    theme: string;
-    /** 「ウランバートル発着」 */
-    departure: string;
     /** 「4つ星ホテル」 「3つ星ホテル（初日は4つ星）」 */
     hotel: string;
     /** 「高級ゲル」 「一般ゲル」 「高級ゲル（1泊は一般）」 */
     ger: string;
-    /** 숙소 장점(강조 태그) — 게르 안에 샤워 · 화장실이 있을 때만 */
-    stayPerk: string;
-    /** 회색 태그, 앞에 있을수록 중요 */
-    perks: string[];
+    /** 카드용 짧은 한 줄 「4つ星ホテル・高級ゲル」. 일반 게르가 섞이면 「主に高級ゲル」로 적어 과장하지 않는다 */
+    stay: string;
+    /** 現地発着ツアー(lib/dayOneTour.ts) */
+    dayOne: boolean;
 }
-
-/** 테마 한 줄. 상품마다 일정에 맞춰 직접 쓴 글이라 새 상품은 여기에 더한다(없으면 줄을 안 그림). */
-const THEMES: Record<string, string> = {
-    'prod-1771904050522': '草原と砂丘、はじめての旅',
-    'prod-1783405016600': '草原の山々を自分の足で歩く',
-    'prod-1772687629599': '天然温泉と砂丘をめぐる',
-    'prod-1773292439567': '古都カラコルムと砂丘',
-    'prod-1774837755080': '古都と温泉、砂丘をゆったり',
-    'prod-1775007433482': '馬の背から眺める大草原',
-    'prod-1780986540559': 'ゴビの絶景と市内観光',
-    'prod-1775701491017': 'ゴビとテレルジを一度に',
-    'prod-1779090515350': 'ゴビの名所をじっくり',
-    'prod-1797916000001': '青い湖のほとりに2連泊',
-    'prod-1797916000002': '青い湖のほとりに2連泊',
-    'prod-1797916000003': '湖に2連泊、市内観光も',
-    'prod-1797916000004': '湖に2連泊、市内観光も',
-    'prod-1797916000005': '砂丘から火山、青い湖へ',
-    'prod-1797916000006': '温泉と火山湖に立ち寄る',
-    'prod-1797916000007': '温泉と火山湖をゆったり',
-    'prod-1797916000008': '秘境の山で星空のテント泊',
-    'prod-1797916000009': '花の山と秘境をじっくり歩く',
-};
 
 interface RawTour {
     id?: string;
-    description?: unknown;
     tags?: unknown;
-    included?: unknown;
     itineraryBlocks?: unknown;
     itinerary_blocks?: unknown;
 }
@@ -104,30 +76,11 @@ export function cardFacts(p: RawTour): TourFacts {
         if (kind === 'hotel') stars.push(starsOf(text));
     }
 
-    const dinners = days.map((d) => String((d.meals as { dinner?: string } | undefined)?.dinner ?? '')).join(' ');
-    const included = list(p.included).map(String).join(' ');
-    const plan = JSON.stringify(blocks);
-    // 포함 사항과 일정표 양쪽에 있을 때만 태그로
-    const both = (re: RegExp) => re.test(included) && re.test(plan);
-    const perks = [
-        isDayOneTour(p.tags) && '初日の朝9〜10時お迎え',
-        !n.luxury && n.ger > 0 && 'シャワー・トイレは共用',
-        /ホルホグ/.test(dinners) && 'ホルホグの夕食',
-        /しゃぶしゃぶ/.test(dinners) && 'しゃぶしゃぶの夕食',
-        /サムギョプサル/.test(dinners) && 'サムギョプサルの夕食',
-        both(/乗馬/) && '乗馬体験付き',
-        both(/ラクダ/) && 'ラクダ乗り付き',
-        both(/ボート/) && 'ボート体験付き',
-        n.nightTrain > 0 && '帰りは夜行列車',
-        /日本語ガイド/.test(included) && '日本語ガイド同行',
-    ].filter((v): v is string => !!v);
-
-    const ub = /ウランバートル/;
-    const fromUb = ub.test(String(days[0]?.title ?? '')) || (isDayOneTour(p.tags) && ub.test(String(p.description ?? '')));
-
-    return { departure: fromUb ? 'ウランバートル発着' : '', theme: THEMES[p.id ?? ''] ?? '', hotel: hotelText(stars), ger: gerText(n), stayPerk: n.luxury ? 'ゲル内にシャワー・トイレ' : '', perks };
+    const hotel = hotelText(stars);
+    const ger = gerText(n);
+    const stay = [hotel.replace(/（.*）/, ''), n.luxury > n.ger ? ger.replace(/^高級ゲル（.*）/, '主に高級ゲル') : ger].filter(Boolean).join('・');
+    return { hotel, ger, stay, dayOne: isDayOneTour(p.tags) };
 }
 
-/** 카드의 「일정 | 호텔 | 게르」 한 줄에 들어갈 값 */
-export const factItems = (duration: string | undefined, facts: TourFacts | undefined) =>
-    [duration?.trim() ?? '', facts?.hotel ?? '', facts?.ger ?? ''];
+/** 작은 상품 줄(매거진 관련 투어 등)의 「일수 | 숙소」 */
+export const factItems = (duration: string | undefined, facts: TourFacts | undefined) => [duration?.trim() ?? '', facts?.stay ?? ''];
