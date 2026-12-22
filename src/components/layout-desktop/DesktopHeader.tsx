@@ -15,6 +15,7 @@ import { tourFare, type TourFare } from '../../lib/tourFare';
 import { TourPrice } from '../tour-card/TourPrice';
 import { SEED } from '../../design-system';
 import { productPath } from '../../lib/tourPath';
+import { categoryPath } from '../../lib/categoryThemes';
 
 const RECENT_KEY = 'mw_recent_searches';
 
@@ -180,7 +181,7 @@ export function DesktopHeader() {
         {
             en: 'TOURS',
             title: 'ツアー・旅行商品',
-            items: [{ label: 'ツアー一覧', onClick: () => go('/products') }, ...categories.map((c) => ({ label: c.name, onClick: () => go(`/category/${c.id}`) }))],
+            items: [{ label: 'ツアー一覧', onClick: () => go('/products') }, ...categories.map((c) => ({ label: c.name, onClick: () => go(categoryPath(c.id)) }))],
         },
         {
             en: 'GUIDE',
@@ -317,8 +318,8 @@ export function DesktopHeader() {
                                                 </div>
                                             )}
                                             <a
-                                                href="/category/horse-riding-tour"
-                                                onClick={(e) => { e.preventDefault(); closeSearch(); navigate('/category/horse-riding-tour'); }}
+                                                href="/theme/horse-riding"
+                                                onClick={(e) => { e.preventDefault(); closeSearch(); navigate('/theme/horse-riding'); }}
                                                 style={{ position: 'relative', display: 'block', marginTop: 20, height: 96, borderRadius: SEED.radius.medium, overflow: 'hidden', textDecoration: 'none' }}
                                             >
                                                 <img src={searchBanner} alt="草原を馬で駆ける旅行者たち" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />

@@ -21,8 +21,8 @@ export function isAppRoute(path: string): boolean {
  * below it (`/ゴビ砂漠/view/5324901`). Targets must exist — check the sitemap before adding.
  */
 const OLD_SITE_REDIRECTS: Array<[string, string]> = [
-    ['/中央モンゴル', '/category/central-mongolia'],
-    ['/ゴビ砂漠', '/category/gobi-desert'],
+    ['/中央モンゴル', '/theme/central-mongolia'],
+    ['/ゴビ砂漠', '/theme/gobi'],
     ['/旅行のレビュー', '/reviews'],
     ['/home', '/'],
 ];

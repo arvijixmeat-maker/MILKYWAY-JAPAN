@@ -10,6 +10,8 @@ import { useGuideData } from '../components/guide-seed/guideData';
 import { linkTo, useGo } from '../components/home-mobile/homeMobileData';
 import { BoxButtonLink, SEED, Spinner } from '../design-system';
 import { TOUR_THEMES, findTheme, themePath } from '../lib/tourThemes';
+import { categoryOfTheme, themeProducts } from '../lib/categoryThemes';
+import type { HomeProduct } from '../components/home-desktop/homeDesktopData';
 import { productPath } from '../lib/tourPath';
 import { CENTRAL_THEME } from '../lib/centralTheme';
 import { GOBI_THEME } from '../lib/gobiTheme';
@@ -21,7 +23,7 @@ import type { ThemeArt } from '../components/theme-white/art';
 /** 専用の画面(시안 「몽골 테마 소개 화이트 버전」)があるテーマ — 화면은 하나, 글과 그림만 테마마다 다르다 */
 const screen = (t: WhiteTheme, loadArt: () => Promise<{ default: ThemeArt }>) => lazy(async () => {
     const [{ ThemeWhite }, { default: art }] = await Promise.all([import('../components/theme-white/ThemeWhite'), loadArt()]);
-    return { default: (props: { pc: boolean; prices: Record<string, number> }) => <ThemeWhite t={t} art={art} {...props} /> };
+    return { default: (props: { pc: boolean; tours: HomeProduct[] }) => <ThemeWhite t={t} art={art} {...props} /> };
 });
 const SCREENS: Record<string, ReturnType<typeof screen>> = {
     khuvsgul: screen(KH_THEME, () => import('../components/theme-white/khuvsgulArt')),
@@ -58,9 +60,9 @@ export const ThemePage: React.FC = () => {
 
     const tours = useMemo(() => {
         if (!theme) return [];
-        const byId = new Map(data.products.filter((p) => !p.status || p.status === 'active').map((p) => [p.id, p]));
-        return theme.productIds.map((id) => byId.get(id)).filter((p): p is NonNullable<typeof p> => !!p);
-    }, [theme, data.products]);
+        const categoryId = categoryOfTheme(theme.slug);
+        return themeProducts(theme.productIds, data.products, categoryId, data.categories.find((c) => c.id === categoryId)?.name);
+    }, [theme, data.products, data.categories]);
     const related = useMemo(() => {
         if (!theme) return [];
         return theme.articles.map((key) => articles.find((a) => a.slug === key || a.id === key)).filter((a): a is NonNullable<typeof a> => !!a);
@@ -98,7 +100,7 @@ export const ThemePage: React.FC = () => {
             <>
                 {seo}
                 <Suspense fallback={<div style={{ display: 'flex', justifyContent: 'center', padding: '160px 0' }}><Spinner /></div>}>
-                    <Screen key={pc ? 'pc' : 'm'} pc={pc} prices={Object.fromEntries(tours.map((p) => [p.id, Number(p.price) || 0]))} />
+                    <Screen key={pc ? 'pc' : 'm'} pc={pc} tours={tours} />
                 </Suspense>
             </>
         );

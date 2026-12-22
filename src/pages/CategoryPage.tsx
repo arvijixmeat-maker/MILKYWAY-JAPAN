@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, Navigate, useLocation, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../lib/api';
 import { SEO } from '../components/seo/SEO';
@@ -10,6 +10,7 @@ import { SEED, Spinner } from '../design-system';
 import { useIsDesktop } from '../hooks/useIsDesktop';
 import type { Category } from '../types/category';
 import { productPath } from '../lib/tourPath';
+import { movedCategoryPath } from '../lib/categoryThemes';
 import { findCategorySeo } from '../lib/categorySeo';
 import { CategoryGuideBlock } from '../components/category/CategoryGuideBlock';
 
@@ -19,7 +20,14 @@ const FALLBACK_HERO = 'https://images.unsplash.com/photo-1508009603885-50cf7c579
 /** Row of /api/categories/:slug. */
 type CategoryRow = Category & { image?: string };
 
+/** 흰색 테마 페이지가 대신하는 카테고리(중앙몽골 · 승마 · 고비 · 홉스굴)는 새 주소로 넘긴다. 서버도 같은 주소로 301. */
 export const CategoryPage: React.FC = () => {
+    const { pathname, search } = useLocation();
+    const moved = movedCategoryPath(pathname.replace(/\/+$/, ''));
+    return moved ? <Navigate to={`${moved}${search}`} replace /> : <CategoryLanding />;
+};
+
+const CategoryLanding: React.FC = () => {
     const { slug } = useParams<{ slug: string }>();
     const isDesktop = useIsDesktop();
 

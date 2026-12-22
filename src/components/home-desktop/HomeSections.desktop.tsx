@@ -12,6 +12,7 @@ import type { HomeProduct, HomeReview } from './homeDesktopData';
 import { SEED } from '../../design-system';
 import { TourCardInfo } from '../tour-card/TourCardInfo';
 import { productPath } from '../../lib/tourPath';
+import { categoryPath } from '../../lib/categoryThemes';
 
 /* Home body sections of Claude Design 「홈·공통」 Home (PC). Same width as the header row. */
 
@@ -78,7 +79,7 @@ export function SeasonToursDesktop({ products, categories }: { products: HomePro
     const tabs = [{ id: 'rec', label: 'おすすめ', n: products.length }, ...chips.map((c) => ({ id: c.id, label: c.label, n: c.list.length }))];
     return (
         <section aria-label="今が旬のモンゴルツアー" style={{ ...WRAP, paddingTop: 80, display: 'flex', flexDirection: 'column', gap: 28 }}>
-            <Head icon={HI.trophy} image={HEAD_IMG.trophy} title="今が旬のモンゴルツアー" sub="日本語ガイドが同行する、現地発のモンゴルツアー" more={current ? `/category/${current.id}` : '/products'} />
+            <Head icon={HI.trophy} image={HEAD_IMG.trophy} title="今が旬のモンゴルツアー" sub="日本語ガイドが同行する、現地発のモンゴルツアー" more={current ? categoryPath(current.id) : '/products'} />
             <div role="tablist" className="sh-hscroll" style={{ display: 'flex', gap: 28, overflowX: 'auto', boxShadow: `inset 0 -1px 0 ${SEED.color.gray200}` }}>
                 {tabs.map((t) => {
                     const on = t.id === (current?.id ?? 'rec');

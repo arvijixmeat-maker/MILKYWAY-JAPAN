@@ -4,7 +4,7 @@ import { linkTo, useGo } from '../home-mobile/homeMobileData';
 import { firstImage } from '../home-seed/seedHome';
 import { PlanBadge } from '../tours-seed/ToursParts';
 import { SEED } from '../../design-system';
-import { useHomeData } from '../../hooks/useHomeData';
+import type { HomeProduct } from '../home-desktop/homeDesktopData';
 import { productPath } from '../../lib/tourPath';
 import type { ThemeShot, ThemeTile, ThemeTour, WhiteTheme } from '../../lib/whiteTheme';
 import { CAMEL, HORSE, SHEEP_LEGS, type ThemeArt } from './art';
@@ -523,20 +523,28 @@ function Plays({ t, pc, lake }: Part) {
 
 /* ───────── ツアー ───────── */
 
-function Tours({ t, pc, lake, prices }: Part & { prices: Record<string, number> }) {
+/** 카테고리에 새로 올라와 아직 손으로 쓴 카드가 없는 상품 — 상품 정보에 있는 것만 보여 준다 */
+const newTour = (p: HomeProduct): ThemeTour => ({
+    id: p.id,
+    tags: [p.duration].filter(Boolean),
+    h: p.name.trim(),
+    stay: [p.facts?.hotel, p.facts?.ger].filter(Boolean).join('・') || undefined,
+});
+
+function Tours({ t, pc, lake, tours }: Part & { tours: HomeProduct[] }) {
     const go = useGo();
-    const { data, isLoading } = useHomeData();
-    const live = useMemo(() => new Map(data.products.filter((p) => !p.status || p.status === 'active').map((p) => [p.id, p])), [data.products]);
-    // 상품을 내리면 여기서도 빠진다. 불러오는 중이거나 못 불러왔으면 글은 그대로 둔다
-    const known = isLoading || live.size === 0;
-    const items = known ? t.tours.items : t.tours.items.filter((x) => live.has(x.id));
-    const feature = t.tours.feature && (known || live.has(t.tours.feature.id)) ? t.tours.feature : undefined;
+    // tours = 카테고리에 올라 있는 상품(ThemePage). 불러오는 중이거나 못 불러왔으면 손으로 쓴 카드를 그대로 둔다
+    const live = useMemo(() => new Map(tours.map((p) => [p.id, p])), [tours]);
+    const known = tours.length > 0;
+    const written = [t.tours.feature, ...t.tours.items].filter((x): x is ThemeTour => !!x);
+    const feature = t.tours.feature && (!known || live.has(t.tours.feature.id)) ? t.tours.feature : undefined;
+    const items = known ? tours.filter((p) => p.id !== feature?.id).map((p) => written.find((x) => x.id === p.id) ?? newTour(p)) : t.tours.items;
 
     const tags = (x: ThemeTour, lead: boolean) => x.tags.map((s, i) => (
         <span key={s} style={{ padding: `${u(3)} ${u(8)}`, borderRadius: u(5), background: lead && i === 0 ? MINT : PALE, color: lead && i === 0 ? INK : SUB, fontSize: u(12), lineHeight: 1.4, fontWeight: 700, whiteSpace: 'nowrap' }}>{s}</span>
     ));
     const price = (x: ThemeTour, size: number, top: number) => {
-        const yen = prices[x.id] || x.price;
+        const yen = live.get(x.id)?.price || x.price;
         return yen ? <div style={{ marginTop: u(top), fontFamily: NUM, fontSize: u(size), lineHeight: 1.3, fontWeight: 800 }}>¥{yen.toLocaleString('ja-JP')}<span style={{ fontSize: '.75em' }}>〜</span></div> : null;
     };
     const cover = (x: ThemeTour) => {
@@ -640,7 +648,7 @@ function Gallery({ t, pc, lake, k, end }: Part & { k: number; end?: ReactNode })
 
 /* ───────── 전체 ───────── */
 
-export function ThemeWhite({ t, art, pc, prices }: { t: WhiteTheme; art: ThemeArt; pc: boolean; prices: Record<string, number> }) {
+export function ThemeWhite({ t, art, pc, tours }: { t: WhiteTheme; art: ThemeArt; pc: boolean; tours: HomeProduct[] }) {
     const root = useRef<HTMLDivElement>(null);
     useReveal(root);
     const part: Part = { t, art, pc, lake: t.dir === 'khuvsgul' };
@@ -661,7 +669,7 @@ export function ThemeWhite({ t, art, pc, prices }: { t: WhiteTheme; art: ThemeAr
             <Points {...part} />
             {pc ? <SpotsPc {...part} /> : <SpotsM {...part} />}
             <Plays {...part} />
-            <Tours {...part} prices={prices} />
+            <Tours {...part} tours={tours} />
             <Gallery {...part} k={0} />
             <Gallery {...part} k={1} end={part.lake ? undefined : <div style={{ ...row, marginTop: u(pc ? 56 : 36) }}>{end}</div>} />
             {part.lake && <section aria-label="ご相談とモデルコース" style={{ ...row, padding: (pc ? [56, 48, 64] : [36, 18, 44]).map(u).join(' '), background: '#fff', justifyContent: 'center' }}>{end}</section>}

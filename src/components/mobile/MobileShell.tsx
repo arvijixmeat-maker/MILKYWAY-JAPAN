@@ -395,8 +395,8 @@ export function MobileShell({ children, home = false, title, onBack, barActions,
                                                     </div>
                                                 )}
                                                 <a
-                                                    href="/category/horse-riding-tour"
-                                                    onClick={(e) => { e.preventDefault(); go('/category/horse-riding-tour'); }}
+                                                    href="/theme/horse-riding"
+                                                    onClick={(e) => { e.preventDefault(); go('/theme/horse-riding'); }}
                                                     style={{ position: 'relative', display: 'block', marginTop: 16, height: 88, borderRadius: SEED.radius.medium, overflow: 'hidden', textDecoration: 'none' }}
                                                 >
                                                     <img src={searchBanner} alt="草原を馬で駆ける旅行者たち" loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />

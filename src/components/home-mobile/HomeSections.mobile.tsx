@@ -13,6 +13,7 @@ import { linkTo, useGo } from './homeMobileData';
 import { SEED } from '../../design-system';
 import { TourCardInfo } from '../tour-card/TourCardInfo';
 import { productPath } from '../../lib/tourPath';
+import { categoryPath } from '../../lib/categoryThemes';
 
 /* Home body sections of Claude Design 「홈·공통」 HomeMobile (390px artboard). */
 
@@ -90,7 +91,7 @@ export function SeasonToursMobile({ products, categories }: { products: HomeProd
     const list = current ? current.list : byPick(products);
     return (
         <section aria-label="今が旬のモンゴルツアー" style={{ paddingTop: 40, display: 'flex', flexDirection: 'column', gap: 16 }}>
-            <Head icon={HI.trophy} image={HEAD_IMG.trophy} title="今が旬のモンゴルツアー" more={current ? `/category/${current.id}` : '/products'} />
+            <Head icon={HI.trophy} image={HEAD_IMG.trophy} title="今が旬のモンゴルツアー" more={current ? categoryPath(current.id) : '/products'} />
             <Chips>
                 <SeedChip on={!current} onClick={() => setTab('rec')}>おすすめ {products.length}</SeedChip>
                 {chips.map((c) => (
