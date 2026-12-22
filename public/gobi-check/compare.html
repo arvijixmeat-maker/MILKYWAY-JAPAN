@@ -23,7 +23,7 @@ function diff(a,b){const m=new Map();a.forEach(x=>m.set(x,(m.get(x)||0)+1));cons
 const src=await(await fetch('/gobi-check/'+(pc?'pc':'m')+'.txt')).text();const tpl=src.slice(src.indexOf('</helmet>')+9,src.indexOf('</x-dc>'));const css=src.slice(src.indexOf('<style>')+7,src.indexOf('</style>')).replace(/@import[^;]+;/,'').replace(/@font-face\{[^}]*\}/,'');
 const site=frame('/theme/gobi'),des=frame();const dd=des.contentDocument;
 for(let i=0;i<60&&!site.contentDocument.querySelector('.khp');i++)await wait(300);
-const sd=site.contentDocument;const heads=[...sd.querySelectorAll('link[rel=stylesheet],style')].map(x=>x.outerHTML).join('');
+const sd=site.contentDocument;{const s=sd.createElement('style');s.textContent='html{scrollbar-width:none!important}::-webkit-scrollbar{display:none!important}';sd.head.append(s)}const heads=[...sd.querySelectorAll('link[rel=stylesheet],style')].map(x=>x.outerHTML).join('');
 dd.open();dd.write('<!doctype html><html lang="ja"><head><meta charset="utf-8">'+heads+'<style>'+css+'</style></head><body><div id="r"></div></body></html>');dd.close();
 render(dd,tpl,{i:0,kp:0,open:false});await wait(2500);
 if(show){const y=+q.get('y')||0;const root=sd.querySelector('.khp');site.height=des.height=q.get('h')||900;[sd,dd].forEach(d=>{const s=d.createElement('style');s.textContent='.kh,.hv{animation:none!important}html{scroll-behavior:auto!important}'+(show==='2'?'body>*:not(#root){display:none!important}':'');d.head.append(s)});
