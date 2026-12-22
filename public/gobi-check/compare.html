@@ -30,10 +30,10 @@ if(show){const y=+q.get('y')||0;const root=sd.querySelector('.khp');site.height=
 site.contentWindow.scrollTo(0,root.getBoundingClientRect().top+site.contentWindow.scrollY+y);des.contentWindow.scrollTo(0,y);await wait(1500);sd.getAnimations().forEach(a=>{try{a.finish()}catch{}});document.getElementById('s').remove();return}
 const ff=sd.defaultView.getComputedStyle(sd.querySelector('.khp')).fontFamily;
 [sd,dd].forEach(d=>{const s=d.createElement('style');s.textContent='*{transition:none!important;animation:none!important}';d.head.append(s)});
-{const s=dd.createElement('style');s.textContent='[data-hv]{font-family:'+ff+'}';dd.head.append(s)}
+{const s=dd.createElement('style');s.textContent='[data-hv]{font-size:16px;line-height:normal;font-family:'+ff+'}';dd.head.append(s)}
 const states=pc?[{i:0,kp:0},{i:1,kp:1},{i:2,kp:2},{i:3,kp:3},{i:4,kp:0},{i:5,kp:0},...[0,1,2,3,4,5].map(i=>({i,kp:0,open:true}))]:[{i:0,kp:0},{i:1,kp:1},{i:2,kp:2},{i:3,kp:3},{i:4,kp:0},{i:5,kp:0}];let bad=0;
 for(const st of states){st.open=!!st.open;render(dd,tpl,st);const r=sd.querySelector('.khp');const x=r.querySelector('[aria-label="閉じる"]');if(x)x.click();await wait(60);r.querySelectorAll('[aria-expanded]')[st.kp].click();r.querySelectorAll('[aria-pressed]')[st.i].click();await wait(60);if(st.open)r.querySelector('[aria-label="写真を大きく見る"]').click();await wait(250);sd.getAnimations().forEach(a=>a.cancel());
 const A=collect(dd.querySelector('[data-hv]')),B=collect(r);O.textContent+='\n## '+JSON.stringify(st)+' design '+A.size+' site '+B.size;
-for(const k of['text','img','box','svg']){const[m,e]=diff(A[k],B[k]);bad+=m.length+e.length;O.textContent+='\n'+k+' n='+A[k].length+' missing='+m.length+' extra='+e.length;m.slice(0,14).forEach(z=>O.textContent+='\n  - '+z);e.slice(0,14).forEach(z=>O.textContent+='\n  + '+z)}}
+for(const k of['text','img','box','svg']){const[m,e]=diff(A[k],B[k]);bad+=m.length+e.length;O.textContent+='\n'+k+' n='+A[k].length+' missing='+m.length+' extra='+e.length;const N=window.seen||(window.seen=new Set());[['-',m],['+',e]].forEach(([g,l])=>l.filter(z=>!N.has(g+z)).slice(0,12).forEach(z=>{N.add(g+z);O.textContent+='\n  '+g+' '+z}))}}
 document.getElementById('s').textContent='done bad='+bad+' font '+ff}catch(e){document.getElementById('s').textContent='error';O.textContent+=e.stack}})();
 </script></body></html>
