@@ -41,6 +41,8 @@ export function HomeDesktop({ data, isLoading, loadFailed = false }: Props) {
             </section>
 
             {loadFailed && <HomeLoadError pc />}
+            {/* 투어 목록을 받는 동안 그 자리를 비워 둔다 — 아래 매거진 · 푸터가 화면에 먼저 보였다가 밀려나지 않게(CLS) */}
+            {isLoading && !loadFailed && <div aria-hidden="true" style={{ minHeight: '100vh' }} />}
             {!isLoading && !loadFailed && (
                 <>
                     <SeasonToursDesktop products={products} categories={categories} />

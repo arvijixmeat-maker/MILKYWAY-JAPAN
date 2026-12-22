@@ -98,9 +98,24 @@ export interface ApiEventBanner {
 }
 
 /** Everything 「홈 화면 관리」 saves, fetched once and shared by the hero and the benefit band. */
+type HomeBanners = { banners: ApiBanner[]; eventBanners: ApiEventBanner[] };
+
+/** 서버가 홈 첫 HTML 에 실어 보낸 배너(functions/[[path]].ts). 첫 화면이 API 를 기다리지 않게 한 번만 쓴다. */
+const takeServerBanners = (): HomeBanners | undefined => {
+    if (typeof window === 'undefined') return undefined;
+    const w = window as unknown as { __HOME_BANNERS__?: HomeBanners };
+    const d = w.__HOME_BANNERS__;
+    if (!d || !Array.isArray(d.banners)) return undefined;
+    return { banners: d.banners, eventBanners: Array.isArray(d.eventBanners) ? d.eventBanners : [] };
+};
+const serverBanners = takeServerBanners();
+const serverBannersAt = Date.now();
+
 export function useHomeBanners() {
-    return useQuery<{ banners: ApiBanner[]; eventBanners: ApiEventBanner[] }>({
+    return useQuery<HomeBanners>({
         queryKey: ['homeBanners'],
+        initialData: serverBanners,
+        initialDataUpdatedAt: serverBanners ? serverBannersAt : undefined,
         queryFn: async () => {
             const data = await api.banners.get();
             return {

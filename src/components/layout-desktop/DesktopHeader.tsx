@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import logoSquare from '../../assets/new_logo_2026.png';
+import logoSquare from '../../assets/new_logo_2026_144.png';
 import searchBanner from '../../assets/common/search-horse.jpg';
 import { api } from '../../lib/api';
 import { useWishlist } from '../../hooks/useWishlist';
