@@ -18,7 +18,7 @@ const BED = 'M3 18V6M3 14h18v4M21 14v-3a3 3 0 0 0-3-3h-7v6M5.4 11a1.6 1.6 0 1 0 
 const MAP = 'M9 4L3.5 6v14L9 18l6 2 5.5-2V4L15 6zM9 4v14M15 6v14';
 const CLAMP2: CSSProperties = { display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' };
 
-/** フルパッケージ (green, with a star) or コスパ重視 (white) label on tour photos, plus 「初日から観光」 for tours that start on day 1. */
+/** フルパッケージ (green, with a star) or コスパ重視 (white) label on tour photos, plus the day-one badge (lib/dayOneTour.ts). */
 export function PlanBadge({ p, big, style }: { p: HomeProduct; big?: boolean; style?: CSSProperties }) {
     const label = packageLabel(p);
     const full = p.packageType === 'full';

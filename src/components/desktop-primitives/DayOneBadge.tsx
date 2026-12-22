@@ -2,7 +2,7 @@ import type { CSSProperties } from 'react';
 import { SEED } from '../../design-system';
 import { DAY_ONE_LABEL, isDayOneTour } from '../../lib/dayOneTour';
 
-/** 「初日から観光」 배지 — 여행 타입 배지와 같은 모양 · 크기(부르는 곳에서 style 로 맞춤), 색만 진한 회색. 해당 상품이 아니면 안 그림 */
+/** 1일차 아침 출발 배지 — 여행 타입 배지와 같은 모양 · 크기(부르는 곳에서 style 로 맞춤), 색만 진한 회색. 해당 상품이 아니면 안 그림 */
 export function DayOneBadge({ tags, style }: { tags: unknown; style?: CSSProperties }) {
     if (!isDayOneTour(tags)) return null;
     return (

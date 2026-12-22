@@ -110,12 +110,12 @@ const KHUVSGUL_PRODUCT_PHOTOS: Record<string, Record<string, string>> = {
     'prod-1797916000003': { img_fe1bbe2f: '/img/khuvsgul/cover-forest.webp', img_10bb7083: '/img/khuvsgul/cover2-reindeer.webp' },
     // フブスグル湖＆テレルジツアー コスパ重視
     'prod-1797916000004': { img_fe1bbe2f: '/img/khuvsgul/cover-shore.webp', img_10bb7083: '/img/khuvsgul/cover2-woods.webp' },
-    // 初日から観光 — ミニゴビ砂漠 6日間
+    // 1일차 아침 출발 — ミニゴビ砂漠 6日間
     'prod-1797916000005': { img_fe1bbe2f: '/img/khuvsgul/cover-riders.webp', img_10bb7083: '/img/khuvsgul/cover2-milkyway.webp' },
-    // 初日から観光 — 温泉・火山湖 7日間 · 8日間
+    // 1일차 아침 출발 — 温泉・火山湖 7日間 · 8日間
     'prod-1797916000006': { img_fe1bbe2f: '/img/khuvsgul/cover-volcano-lake.webp', img_10bb7083: '/img/khuvsgul/cover2-horses.webp' },
     'prod-1797916000007': { img_fe1bbe2f: '/img/khuvsgul/cover-chuluut.webp', img_10bb7083: '/img/khuvsgul/cover2-woods.webp' },
-    // 初日から観光 — 秘境トレッキング 7日間 · 8日間
+    // 1일차 아침 출발 — 秘境トレッキング 7日間 · 8日間
     'prod-1797916000008': { img_fe1bbe2f: '/img/khuvsgul/cover-saridag.webp', img_10bb7083: '/img/khuvsgul/cover2-reindeer.webp' },
     'prod-1797916000009': { img_fe1bbe2f: '/img/khuvsgul/cover-crater.webp', img_10bb7083: '/img/khuvsgul/cover2-milkyway.webp' },
 };
