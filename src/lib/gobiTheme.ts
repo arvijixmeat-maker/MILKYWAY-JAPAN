@@ -89,12 +89,12 @@ export const GOBI_DAY: GobiGalleryBlock = {
         [
             { img: 'khongor', alt: '黄金色に染まるホンゴル砂丘', pos: '30% center', h: [430, 228] },
             { img: 'redcliff', alt: 'どこまでも続くバヤンザグの赤い断崖', h: [300, 159] },
-            { img: 'layers', alt: '薄紅と赤が混ざり合う地層', pos: '30% center', h: [340, 180] },
+            { img: 'pinkstrata', alt: '薄紅と赤が混ざり合う地層', pos: '30% center', h: [340, 180] },
             { img: 'gercamp', alt: '砂丘のふもとのゲルとラクダ', pos: '35% 78%', h: [300, 159] },
         ],
         [
             { img: 'suvarga', alt: '青空の下のツァガーン・スヴァルガ', pos: '60% center', h: [228, 121] },
-            { img: 'cheer', alt: '断崖の先で両手を広げる旅人', pos: 'center 30%', h: [445, 236] },
+            { img: 'clifftop', alt: '断崖の先で両手を広げる旅人', pos: 'center 30%', h: [445, 236] },
             { img: 'whitedune', alt: '白く輝く砂丘', pos: 'center 80%', h: [228, 121] },
             { img: 'sandplay', alt: '砂丘で遊ぶ旅人たち', pos: '55% 60%', h: [247, 131] },
             { img: 'rocks', alt: 'イフ・ガズリーン・チョローの岩山', pos: '70% center', h: [208, 109] },
