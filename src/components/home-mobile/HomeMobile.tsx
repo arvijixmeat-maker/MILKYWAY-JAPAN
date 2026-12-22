@@ -36,7 +36,8 @@ export function HomeMobile({ data, isLoading, loadFailed = false }: Props) {
             <ShortcutMenuMobile />
 
             {isLoading ? (
-                <MLoading />
+                // 투어 목록을 받는 동안 한 화면 높이를 잡아 둔다 — 아래 매거진 · 푸터가 밀려나지 않게(CLS)
+                <div style={{ minHeight: '100vh' }}><MLoading /></div>
             ) : loadFailed ? (
                 <HomeLoadError pc={false} />
             ) : (

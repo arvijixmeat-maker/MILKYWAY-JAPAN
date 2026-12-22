@@ -4,7 +4,7 @@ import {
     ActionSheet, AlertDialog, BoxButton, Callout, ChipRadioGroup, ChipToggleButton, MultilineTextField, SEED, TextField,
 } from '../../design-system';
 import { MW_FONT_EN } from '../desktop-primitives/mwTokens';
-import logoSquare from '../../assets/new_logo_2026.png';
+import logoSquare from '../../assets/new_logo_2026_144.png';
 import { SIcon } from '../common-shell/ShellIcons';
 import { JLPT_LABEL_JA, JLPT_LEVELS, MAX_VEHICLE_PHOTOS, type GuideRole, type JlptLevel } from '../../lib/guideProfile';
 import './guideRegister.css';
