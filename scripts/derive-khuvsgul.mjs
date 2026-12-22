@@ -9,6 +9,8 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
+/** 1일차 아침 출발 상품의 배지 글(src/lib/dayOneTour.ts) — 표지에도 같은 글 */
+const DAY_ONE_LABEL = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'src/lib/dayOneTour.ts'), 'utf8').match(/DAY_ONE_LABEL = '([^']+)'/)[1];
 const boards = join(dirname(fileURLToPath(import.meta.url)), '..', 'src/components/product/designTemplates/boards');
 const read = (f) => JSON.parse(readFileSync(join(boards, 'centralcommon', f), 'utf8'));
 const out = join(boards, 'khuvsgul');
@@ -172,6 +174,15 @@ function arrival(b) {
         const re = /ホテル (<span[^>]*>)2名1室<\/span>/;
         if (!re.test(h.slice(at, cut))) throw new Error(`${w}: 방 배정 글`);
         h = h.slice(0, at) + h.slice(at, cut).replace(re, '夜行列車 $14名1室</span>') + h.slice(cut);
+        // 1일차는 공항이 아니라 숙소로 마중 — 공항은 마지막 날 샌딩만
+        for (const [re2, to] of [
+            [/ご利用便の到着・出発時刻に合わせて、日程を調整いたします。/, '前日までにウランバートルへご到着ください。1日目の朝、ガイドがご宿泊先へお迎えにあがります。'],
+            [/空港送迎は(\s*(?:<[^>]+>\s*)*)到着時・出発時ともに各1回無料/, '空港へのお送りは$1最終日に1回無料'],
+            [/往復1回無料/, '最終日のお送り1回無料'],
+        ]) {
+            if (!re2.test(h)) throw new Error(`${w}: ${re2}`);
+            h = h.replace(re2, to);
+        }
         return { ...b, html: h };
     }
     // 두 번째 칸(1일차 4성 호텔)과 그쪽으로 넘기라는 안내를 뺌
@@ -181,10 +192,10 @@ function arrival(b) {
     h = `${h.slice(0, hotel)}${h.slice(end + '</div>\n'.length)}`;
     h = swap(h, 'スワイプで1日目の4つ星ホテルをご覧いただけます →', '湖畔や草原のゲルで過ごす夜', w);
     h = swap(h, '※エルデネトは市街地のため、市内のホテルでのご宿泊となります。', '※コースにより、丸太ロッジやテントに泊まる日があります。最終日の前夜は夜行列車で移動します。', w);
-    h = swap(h, 'シグネチャーコース', '初日から観光', w);
+    h = swap(h, 'シグネチャーコース', DAY_ONE_LABEL, w);
     h = swap(h, 'ウランバートル ＋ エルデネト ＋', 'フブスグル湖 ＋ エルデネト ＋', w);
     h = swap(h, 'フブスグル湖 ＋ テレルジ国立公園', '夜行列車 ＋ テレルジ国立公園', w);
-    h = swap(h, '湖と森と草原をめぐる、モンゴル北部の大自然コース', '空港に着いたその日から、草原へ走り出すコース', w);
+    h = swap(h, '湖と森と草原をめぐる、モンゴル北部の大自然コース', '朝、ご宿泊先を出発して、草原へ向かうコース', w);
     // 카약은 없는 상품도 있음 → 모든 상품이 들르는 거북바위로
     h = h.replace(/(data-wimg="ph_e07b46cb"[^>]*? alt=")[^"]*"/, '$1テレルジの亀岩"');
     h = swap(h, '>澄んだ湖でカヤック<', '>テレルジの亀岩<', w);
