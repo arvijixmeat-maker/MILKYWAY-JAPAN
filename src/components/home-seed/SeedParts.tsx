@@ -4,7 +4,7 @@ import { SIcon } from '../common-shell/ShellIcons';
 import type { HomeProduct } from '../home-desktop/homeDesktopData';
 import { linkTo, useGo } from '../home-mobile/homeMobileData';
 import { MPhoto } from '../mobile/mobileUi';
-import { HI, PRICE_ON_REQUEST, firstImage, hasPrice, packageLabel, yenPrice } from './seedHome';
+import { HI, firstImage, packageLabel } from './seedHome';
 import { SEED } from '../../design-system';
 import { TourCardInfo } from '../tour-card/TourCardInfo';
 import { productPath } from '../../lib/tourPath';
@@ -13,17 +13,6 @@ import { productPath } from '../../lib/tourPath';
  * Building blocks of the Claude Design 「홈·공통」 home body, shared by the PC and phone layouts.
  * `pc` switches to the PC sizes of the same piece.
  */
-
-/** Price with the design's small 「 ~」. */
-export function SeedPrice({ n, size, tilde, style }: { n: number; size: number; tilde: number; style?: CSSProperties }) {
-    if (!hasPrice(n)) return <span style={{ fontSize: tilde, fontWeight: 700, lineHeight: `${Math.round(size * 1.5)}px`, color: SEED.color.gray700, ...style }}>{PRICE_ON_REQUEST}</span>;
-    return (
-        <span style={{ fontSize: size, fontWeight: 700, color: SEED.color.gray900, ...style }}>
-            {yenPrice(n)}
-            <span style={{ fontSize: tilde, fontWeight: 400, color: SEED.color.gray600 }}> ~</span>
-        </span>
-    );
-}
 
 /** White circle heart on tour photos; filled once the tour is in お気に入り. */
 export function SeedHeart({ on, onToggle, pc = false }: { on: boolean; onToggle: () => void; pc?: boolean }) {

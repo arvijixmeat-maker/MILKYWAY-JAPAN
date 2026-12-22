@@ -1,3 +1,4 @@
+import { tourFare, type TourFare } from '../../lib/tourFare';
 import { useEffect, useMemo, useState, type AriaRole } from 'react';
 import { useHomeData } from '../../hooks/useHomeData';
 import { useWishlist } from '../../hooks/useWishlist';
@@ -21,7 +22,7 @@ export interface RowTour {
     id: string;
     name: string;
     img?: string;
-    price?: number;
+    fare?: TourFare;
     packageType?: 'full' | 'value' | null;
     sub?: string;
     /** Present for full product rows: enables the heart. */
@@ -174,7 +175,7 @@ export function useTourDetailView(product: TourProduct, reviews: RawReview[], pr
     const others = useRelatedTours(product.id, '', 8);
     const recent = useRecentlyViewedTours(product.id);
     const commonNotices = useCommonNotices().notices;
-    const toRow = (p: (typeof same)[number]): RowTour => ({ id: p.id, name: p.name, img: firstImage(p), price: p.price, packageType: p.packageType, sub: p.duration, product: p });
+    const toRow = (p: (typeof same)[number]): RowTour => ({ id: p.id, name: p.name, img: firstImage(p), fare: p.fare, packageType: p.packageType, sub: p.duration, product: p });
 
     return {
         categories: data.categories,
@@ -201,7 +202,7 @@ export function useTourDetailView(product: TourProduct, reviews: RawReview[], pr
             id: r.product_id,
             name: r.title || '',
             img: isUsableImage(r.image) ? r.image : undefined,
-            price: Number(r.price) || undefined,
+            fare: tourFare(r),
         })),
     };
 }

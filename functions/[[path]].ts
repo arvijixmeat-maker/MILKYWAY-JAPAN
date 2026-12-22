@@ -1,3 +1,4 @@
+import { tourFare } from '../src/lib/tourFare';
 import { SEO_CONSTANTS } from '../src/constants/seo';
 import { BLOG_ID_PREFIX, seedBlogPostsOnce } from './lib/blogSeed';
 import { SITE_ARTICLE_IDS, seedSiteArticlesOnce } from './lib/articleSeed';
@@ -230,6 +231,7 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
         if (tourMatch && !productId) notFound = true;
         if (productId) {
             const product = await context.env.DB.prepare('SELECT * FROM products WHERE id = ? LIMIT 1').bind(productId).first<ProductRow>();
+            if (product) product.price = tourFare(product).price; // 화면 카드와 같은 최저가
             if (!product) notFound = true;
             if (product) {
                 pageTitle = `${product.name} | Milkyway Japan`;
@@ -356,7 +358,7 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
 
                 // Same matching as the category page (src/pages/CategoryPage.tsx).
                 const { results } = await context.env.DB.prepare(
-                    "SELECT id, name, category, tags, duration, price, status FROM products WHERE status = 'active' ORDER BY sort_order ASC"
+                    "SELECT id, name, category, tags, duration, price, pricing_options, status FROM products WHERE status = 'active' ORDER BY sort_order ASC"
                 ).all<ProductRow>();
                 const tours = (results || []).filter((p) => matchesCategory(p, slug, name));
                 const catArticles: Array<{ path: string; title: string }> = [];
