@@ -1,5 +1,6 @@
 import { Hono } from 'hono';
 import { requireAdmin } from '../lib/adminAuth';
+import { seedKhuvsgulOnce } from '../lib/khuvsgulSeed';
 
 type Env = {
     DB: any;
@@ -63,6 +64,7 @@ const saveNotices = async (db: Env['DB'], id: string, data: { notices?: unknown 
 app.get('/', async (c) => {
     const db = c.env.DB;
     try {
+        await seedKhuvsgulOnce(db); // フブスグル湖 상품 9개 — 처음 한 번만
         let result;
         try {
             result = await db.prepare('SELECT * FROM products ORDER BY sort_order ASC, created_at DESC').all();
