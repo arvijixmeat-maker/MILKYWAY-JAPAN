@@ -5,12 +5,13 @@ import { SIcon } from '../common-shell/ShellIcons';
 import { isUsableImage } from '../desktop-primitives/mwTokens';
 import type { HomeData } from '../../hooks/useHomeData';
 import type { HomeProduct, HomeReview } from '../home-desktop/homeDesktopData';
-import { SeedChip, SeedCollage, SeedPrice, SeedStars, SeedTourCard } from '../home-seed/SeedParts';
-import { HEAD_IMG, HI, MAG_TINTS, byPick, categoryChips, collage, firstImage, hashtags, pickProducts, themeBlocks, useBenefitBands } from '../home-seed/seedHome';
+import { SeedChip, SeedCollage, SeedStars, SeedTourCard } from '../home-seed/SeedParts';
+import { HEAD_IMG, HI, MAG_TINTS, byPick, categoryChips, collage, firstImage, pickProducts, themeBlocks, useBenefitBands } from '../home-seed/seedHome';
 import { QUICK_MENU } from '../mobile/mobileTheme';
 import { MPhoto } from '../mobile/mobileUi';
 import { linkTo, useGo } from './homeMobileData';
 import { SEED } from '../../design-system';
+import { TourCardInfo } from '../tour-card/TourCardInfo';
 import { productPath } from '../../lib/tourPath';
 
 /* Home body sections of Claude Design 「홈·공통」 HomeMobile (390px artboard). */
@@ -185,9 +186,7 @@ export function PickMobile({ products, categories }: { products: HomeProduct[]; 
                         <span style={{ marginBottom: 8 }}>
                             <SeedCollage imgs={collage(p)} height={170} gap={6} alt={`${p.name}｜モンゴルツアー`} sizes="140px" />
                         </span>
-                        <span style={{ fontSize: 16, fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{p.name}</span>
-                        <span style={{ fontSize: 12, color: SEED.color.gray700 }}>{hashtags(p)}</span>
-                        <SeedPrice n={p.price} size={18} tilde={13} style={{ alignSelf: 'flex-end' }} />
+                        <TourCardInfo p={p} size="m" />
                     </a>
                 ))}
             </div>

@@ -4,12 +4,13 @@ import type { HomeData } from '../../hooks/useHomeData';
 import { useWishlist } from '../../hooks/useWishlist';
 import { SIcon } from '../common-shell/ShellIcons';
 import { isUsableImage } from '../desktop-primitives/mwTokens';
-import { SeedCollage, SeedPrice, SeedRoundButton, SeedStars, SeedTourCard } from '../home-seed/SeedParts';
-import { HEAD_IMG, HI, MAG_TINTS, byPick, categoryChips, collage, firstImage, hashtags, pickProducts, themeBlocks, useBenefitBands } from '../home-seed/seedHome';
+import { SeedCollage, SeedRoundButton, SeedStars, SeedTourCard } from '../home-seed/SeedParts';
+import { HEAD_IMG, HI, MAG_TINTS, byPick, categoryChips, collage, firstImage, pickProducts, themeBlocks, useBenefitBands } from '../home-seed/seedHome';
 import { linkTo, useGo } from '../home-mobile/homeMobileData';
 import { MPhoto } from '../mobile/mobileUi';
 import type { HomeProduct, HomeReview } from './homeDesktopData';
 import { SEED } from '../../design-system';
+import { TourCardInfo } from '../tour-card/TourCardInfo';
 import { productPath } from '../../lib/tourPath';
 
 /* Home body sections of Claude Design 「홈·공통」 Home (PC). Same width as the header row. */
@@ -273,9 +274,7 @@ export function PickDesktop({ products, categories }: { products: HomeProduct[];
                                 <span style={{ marginBottom: 10 }}>
                                     <SeedCollage imgs={collage(p)} height={230} gap={8} alt={`${p.name}｜モンゴルツアー`} sizes="200px" />
                                 </span>
-                                <span style={{ fontSize: 20, fontWeight: 700, lineHeight: 1.4, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{p.name}</span>
-                                <span style={{ fontSize: 14, color: SEED.color.gray700 }}>{hashtags(p)}</span>
-                                <SeedPrice n={p.price} size={22} tilde={15} style={{ alignSelf: 'flex-end' }} />
+                                <TourCardInfo p={p} size="l" />
                             </a>
                         ))}
                     </div>

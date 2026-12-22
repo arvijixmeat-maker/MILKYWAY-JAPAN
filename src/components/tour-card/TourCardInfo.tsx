@@ -44,14 +44,16 @@ interface Props {
     /** 할인율(%) — 보여주던 카드에서만 넘긴다 */
     off?: number;
     stat?: ReviewStat;
+    /** 회색 태그 수 — 폭이 좁은 가로 줄 카드에서 줄인다 */
+    perks?: number;
     style?: CSSProperties;
 }
 
-export function TourCardInfo({ p, size, link, off = 0, stat, style }: Props) {
+export function TourCardInfo({ p, size, link, off = 0, stat, perks, style }: Props) {
     useMontserrat();
     const S = SIZE[size];
     const f = p.facts;
-    const tags = f ? [...(f.stayPerk ? [{ t: f.stayPerk, on: true }] : []), ...f.perks.slice(0, S.perks).map((t) => ({ t, on: false }))] : [];
+    const tags = f ? [...(f.stayPerk ? [{ t: f.stayPerk, on: true }] : []), ...f.perks.slice(0, perks ?? S.perks).map((t) => ({ t, on: false }))] : [];
     return (
         <div style={{ display: 'flex', flexDirection: 'column', gap: S.gap, minWidth: 0, color: SEED.color.gray900, ...style }}>
             {f?.theme && <span style={{ fontSize: S.theme, fontWeight: 700, lineHeight: 1.45, color: SEED.color.mint700 }}>{f.theme}</span>}
