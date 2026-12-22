@@ -53,7 +53,7 @@ export function DesktopFooter() {
         l.href ? (
             <a key={l.label} href={l.href} target="_blank" rel="noopener noreferrer" className="sh-link" style={style}>{l.label}</a>
         ) : (
-            <a key={l.label} href={l.path} onClick={(e) => { e.preventDefault(); if (l.path) navigate(l.path); }} className="sh-link" style={style}>{l.label}</a>
+            <a key={l.label} href={l.path} onClick={(e) => { e.preventDefault(); if (l.path) { navigate(l.path); window.scrollTo(0, 0); } }} className="sh-link" style={style}>{l.label}</a>
         );
 
     return (
@@ -61,7 +61,7 @@ export function DesktopFooter() {
             {isHome && <ConnectSection />}
             <footer lang="ja" style={{ width: '100%', boxSizing: 'border-box', background: SEED.color.gray00, color: SEED.color.gray900, fontFamily: SEED.font, borderTop: isHome ? 'none' : `1px solid ${SEED.color.gray200}` }}>
                 <div style={{ maxWidth: 1120, margin: '0 auto', padding: '0 32px', boxSizing: 'border-box' }}>
-                    <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: 40, padding: '48px 0 36px' }}>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: 32, padding: '48px 0 36px' }}>
                         <div style={{ flex: '1 1 300px', maxWidth: 380, display: 'flex', flexDirection: 'column', gap: 14 }}>
                             <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: SEED.color.gray900 }}>サポートのご案内</h2>
                             <div style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 15, lineHeight: 1.6, color: SEED.color.gray900 }}>
@@ -80,7 +80,7 @@ export function DesktopFooter() {
                                 カスタマーセンター
                             </a>
                         </div>
-                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '32px 24px' }}>
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '32px clamp(18px, calc(4vw - 23px), 40px)' }}>
                             {COLS.map((c) => (
                                 <div key={c.h} style={{ flex: '0 0 136px', display: 'flex', flexDirection: 'column', gap: 14 }}>
                                     <h3 style={{ margin: '0 0 4px', fontSize: 15, fontWeight: 700, color: SEED.color.gray700 }}>{c.h}</h3>
