@@ -8,6 +8,7 @@ import { dbTimeIso, isLiveMagazine, publicMagazineRow } from '../src/lib/magazin
 import { faqPageLd, magazinePath, parseSeoMeta, seoDescriptionOf, seoTitleOf } from '../src/lib/magazineSeo';
 import { productIdFromSlug, productPath, TOUR_SLUGS } from '../src/lib/tourPath';
 import { findTheme, themePath } from '../src/lib/tourThemes';
+import { previewContext } from './lib/khuvsgulPreview';
 import { findCategorySeo } from '../src/lib/categorySeo';
 import { categoryBody, guideBody, themeBody, matchesCategory, notFoundBody, parseCustomSceneTexts, parseRouteTexts, productBody, routeIdsOfRaw, type CustomSceneText, type ProductRow, type RouteText } from './lib/preRender';
 
@@ -97,7 +98,8 @@ const STATIC_PAGE_META: Record<string, { title: string; description: string }> =
     }
 };
 
-export const onRequestGet: PagesFunction<Env> = async (context) => {
+export const onRequestGet: PagesFunction<Env> = async (rawContext) => {
+    const context = previewContext(rawContext); // 미리보기 전용(병합 금지)
     const url = new URL(context.request.url);
     const path = url.pathname;
 

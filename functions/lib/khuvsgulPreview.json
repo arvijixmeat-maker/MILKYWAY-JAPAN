@@ -1,0 +1,4143 @@
+{
+ "scenes": [
+  {
+   "id": "cs-khuvsgul-erdenet",
+   "name": "에르데넷 이동 · 시내 (가는 길)",
+   "group": "홉스굴",
+   "place": "에르데넷",
+   "region": "エルデネト",
+   "subtitle": "草原の道を走り、北の街エルデネトへ",
+   "intro": "専用車で草原の道を北へ走り、エルデネトを目指します。\n途中のスーパーで買い出しをして、夜は市内のホテルでゆっくり休みます。",
+   "photos": [
+    "/img/khuvsgul/erdenet-view-top.webp",
+    "/img/khuvsgul/erdenet-street.webp",
+    "/img/khuvsgul/erdenet-square.webp"
+   ],
+   "label": "ERDENET",
+   "timelineSub": "草原を越えて、北の街へ",
+   "amenities": [
+    "シャワー可",
+    "Wi-Fi可"
+   ],
+   "activities": [
+    {
+     "icon": "car-drive",
+     "label": "ドライブ"
+    },
+    {
+     "icon": "shop-buy",
+     "label": "買い出し"
+    },
+    {
+     "icon": "museum-visit",
+     "label": "市内散策"
+    }
+   ],
+   "cards": [
+    {
+     "image": "/img/khuvsgul/erdenet-palace-wide.webp",
+     "title": "銅山とともに育った街",
+     "body": "エルデネトは、銅鉱山とともに発展してきたモンゴル北部の街です。\n文化宮殿や広場のまわりを歩けば、草原とはまた違う、街の日常が見えてきます。"
+    }
+   ],
+   "tip": "移動の長い一日です。飲み物や軽いおやつを用意して、楽な服装でお乗りください。",
+   "defaults": {
+    "move": "約6時間",
+    "breakfast": "ホテル食",
+    "lunch": "現地食",
+    "dinner": "現地食",
+    "stay": "ホテル",
+    "stay_title": "エルデネト市内のホテル",
+    "stay_desc": "エルデネト市内のホテルです。シャワーと無線インターネットをご利用いただけます。\n2名1室",
+    "stay_note": "シャワー・インターネット利用可",
+    "stay_img": "",
+    "lines": "朝食後、ガイドと合流して出発\n専用車でエルデネトへ移動\nスーパーで飲み物やおやつを買い出し\n昼食（現地食）\nエルデネト到着・市内散策\n夕食後、ホテルで休憩"
+   },
+   "active": true
+  },
+  {
+   "id": "cs-khuvsgul-lake-kayak",
+   "name": "홉스골 도착 · 카약 · 순록",
+   "group": "홉스굴",
+   "place": "홉스굴",
+   "region": "フブスグル湖",
+   "subtitle": "「モンゴルの青い真珠」に会う日",
+   "intro": "「モンゴルの青い真珠」と呼ばれるフブスグル湖に到着します。\n澄んだ湖でカヤックを漕ぎ、トナカイとともに暮らす遊牧民を訪ねます。",
+   "photos": [
+    "/img/khuvsgul/lake-forest-top.webp",
+    "/img/khuvsgul/lake-meadow-small.webp",
+    "/img/khuvsgul/reindeer-camp-small.webp"
+   ],
+   "label": "KHUVSGUL",
+   "timelineSub": "青い湖に着く日",
+   "amenities": [
+    "4名1室",
+    "シャワー可"
+   ],
+   "activities": [
+    {
+     "icon": "kayak-boat",
+     "label": "カヤック"
+    },
+    {
+     "icon": "guide-meet",
+     "label": "トナカイと\n暮らす人々"
+    },
+    {
+     "icon": "star-sky",
+     "label": "星空観賞"
+    }
+   ],
+   "cards": [
+    {
+     "image": "/img/khuvsgul/lake-view-wide.webp",
+     "title": "モンゴル最大の淡水湖",
+     "body": "海のように広く、どこまでも澄んだ湖です。\n針葉樹の森と草原に抱かれた風景は、「モンゴルのスイス」とも呼ばれています。"
+    },
+    {
+     "image": "/img/khuvsgul/clear-water.webp",
+     "title": "透きとおる湖でカヤック",
+     "body": ""
+    },
+    {
+     "image": "/img/khuvsgul/tsaatan.webp",
+     "title": "トナカイと暮らす人々",
+     "body": ""
+    },
+    {
+     "image": "/img/khuvsgul/milkyway-ger-wide.webp",
+     "title": "湖畔の夜に、天の川",
+     "body": "日が沈むと、静かな湖の空にひとつ、またひとつと星が灯ります。\n晴れた夜には、ゲルの上に天の川がくっきりと浮かびます。"
+    }
+   ],
+   "tip": "湖の水は真夏でも冷たく、朝晩は冷え込みます。風を通しにくい上着と長袖をお持ちください。",
+   "defaults": {
+    "move": "約6時間",
+    "breakfast": "ホテル食",
+    "lunch": "現地食",
+    "dinner": "キャンプ食",
+    "stay": "一般ゲル",
+    "stay_title": "フブスグル湖 一般ゲル（旅行者キャンプ）",
+    "stay_desc": "旅行者キャンプの一般的なゲルです。ご一行だけで4名1室をご利用いただき、シャワー・トイレはキャンプの共用施設をご利用いただきます。",
+    "stay_note": "キャンプの共用シャワーを利用",
+    "stay_img": "/api/images/hotels/1785911953632_uv51987wu.webp",
+    "lines": "朝食後、ガイドと合流して出発\nフブスグル湖へ移動\n昼食（現地食）\nフブスグル湖に到着・ゲルにチェックイン\n湖でカヤック体験\nトナカイと暮らす遊牧民を訪問\n夕食後、湖畔で星空観賞"
+   },
+   "active": true
+  },
+  {
+   "id": "cs-khuvsgul-boat-riding",
+   "name": "홉스골 보트 · 승마 · 캠프파이어",
+   "group": "홉스굴",
+   "place": "홉스굴",
+   "region": "フブスグル湖",
+   "subtitle": "湖の上から、馬の背から眺める一日",
+   "intro": "ボートで湖へ出て、水の上からフブスグルの景色を楽しみます。\n馬で湖畔の草原をめぐり、夜はキャンプファイヤーを囲みます。",
+   "photos": [
+    "/img/khuvsgul/boat-top.webp",
+    "/img/khuvsgul/lakeside-riders.webp",
+    "/img/khuvsgul/grazing-horses.webp"
+   ],
+   "label": "KHUVSGUL",
+   "timelineSub": "湖と草原で過ごす一日",
+   "amenities": [
+    "4名1室",
+    "シャワー可"
+   ],
+   "activities": [
+    {
+     "icon": "kayak-boat",
+     "label": "ボート"
+    },
+    {
+     "icon": "horse-ride",
+     "label": "乗馬体験"
+    },
+    {
+     "icon": "camp-fire",
+     "label": "キャンプ\nファイヤー"
+    }
+   ],
+   "cards": [
+    {
+     "image": "/img/khuvsgul/boats-flag-wide.webp",
+     "title": "風を受けて、湖の上へ",
+     "body": "ボートで沖へ出ると、澄んだ水と森、遠くの山並みが一度に目に入ります。\n海のように広い湖を、涼しい風が渡っていきます。"
+    },
+    {
+     "image": "/img/khuvsgul/waiting-horses.webp",
+     "title": "馬に乗って、湖畔の草原へ",
+     "body": ""
+    },
+    {
+     "image": "/api/images/designs/central/0fac048a-b37c8e7c.webp",
+     "title": "湖畔のキャンプファイヤー",
+     "body": ""
+    },
+    {
+     "image": "/api/images/designs/centralcommon/9c719a91-abb138f4.webp",
+     "title": "フブスグルで過ごす、最後の夜",
+     "body": "火を囲んで旅の話をしているうちに、夜が更けていきます。\nふと見上げれば、湖畔のゲルの上に満天の星が広がっています。"
+    }
+   ],
+   "tip": "乗馬のときは、必ず馬方の案内に従ってください。ボートの上は風が強いので、上着があると安心です。",
+   "defaults": {
+    "move": "",
+    "breakfast": "キャンプ食",
+    "lunch": "現地食",
+    "dinner": "キャンプ食",
+    "stay": "一般ゲル",
+    "stay_title": "フブスグル湖 一般ゲル（旅行者キャンプ）",
+    "stay_desc": "旅行者キャンプの一般的なゲルです。ご一行だけで4名1室をご利用いただき、シャワー・トイレはキャンプの共用施設をご利用いただきます。",
+    "stay_note": "キャンプの共用シャワーを利用",
+    "stay_img": "/api/images/hotels/1785911953632_uv51987wu.webp",
+    "lines": "朝食後、ガイドと合流\nボートで湖をめぐる\n昼食（現地食）\n湖畔の草原で乗馬体験\n夕食・キャンプファイヤー\n星空を眺めながらゲル泊"
+   },
+   "active": true
+  },
+  {
+   "id": "cs-khuvsgul-erdenet-return",
+   "name": "에르데넷 (홉스골에서 돌아오는 길)",
+   "group": "홉스굴",
+   "place": "에르데넷",
+   "region": "エルデネト",
+   "subtitle": "湖に別れを告げ、草原の道を南へ",
+   "intro": "フブスグル湖をあとにして、専用車でエルデネトへ戻ります。\n車窓に続く草原の風景を楽しみ、夜は市内のホテルでお休みください。",
+   "photos": [
+    "/img/khuvsgul/steppe-van-top.webp",
+    "/img/khuvsgul/yak-road.webp",
+    "/img/khuvsgul/river-steppe.webp"
+   ],
+   "label": "ERDENET",
+   "timelineSub": "湖から、ふたたび街へ",
+   "amenities": [
+    "シャワー可",
+    "Wi-Fi可"
+   ],
+   "activities": [
+    {
+     "icon": "car-drive",
+     "label": "ドライブ"
+    },
+    {
+     "icon": "folk-costume",
+     "label": "ツァータン体験\n（希望者）"
+    },
+    {
+     "icon": "hotel-rest",
+     "label": "ホテルで休憩"
+    }
+   ],
+   "cards": [
+    {
+     "image": "/img/khuvsgul/reindeer-herd-wide.webp",
+     "title": "トナカイと生きる人々、ツァータン",
+     "body": "ご希望の方は、トナカイを放牧して暮らすツァータンの生活にふれ、\n民族衣装で記念写真を撮ることもできます（別料金）。"
+    },
+    {
+     "image": "/img/khuvsgul/erdenet-roofs.webp",
+     "title": "丘の斜面に連なる、色とりどりの屋根",
+     "body": ""
+    }
+   ],
+   "tip": "約470kmを走る、移動の長い一日です。飲み物や軽いおやつを用意して、楽な服装でお乗りください。",
+   "defaults": {
+    "move": "約6時間",
+    "breakfast": "キャンプ食",
+    "lunch": "現地食",
+    "dinner": "現地食",
+    "stay": "ホテル",
+    "stay_title": "エルデネト市内のホテル",
+    "stay_desc": "エルデネト市内のホテルです。シャワーと無線インターネットをご利用いただけます。\n2名1室",
+    "stay_note": "シャワー・インターネット利用可",
+    "stay_img": "",
+    "lines": "朝食後、ガイドと合流して出発\n専用車でエルデネトへ移動（約470km）\n昼食（現地食）\nツァータンの暮らし体験（希望者のみ・別料金）\nエルデネト到着・ホテルにチェックイン\n夕食後、ホテルで休憩"
+   },
+   "active": true
+  },
+  {
+   "id": "cs-khuvsgul-terelj-arrive",
+   "name": "테를지 (에르데넷에서 이동 · 마지막 밤)",
+   "group": "홉스굴",
+   "place": "테를지 국립공원",
+   "region": "テレルジ国立公園",
+   "subtitle": "騎馬像と亀岩、草原で過ごす最後の夜",
+   "intro": "エルデネトを出発し、テレルジ国立公園へ向かいます。\nチンギス・ハーン騎馬像と亀岩を訪ね、ホルホグの夕食で旅の最後の夜を過ごします。",
+   "photos": [
+    "/api/images/designs/central/b066c6a1-986be599.webp",
+    "/api/images/designs/central/95d3d12e-cc95c139.webp",
+    "/api/images/designs/central/c6fe17f5-855131a6.webp"
+   ],
+   "label": "TERELJ",
+   "timelineSub": "岩山と草原に泊まる日",
+   "amenities": [
+    "4名1室",
+    "シャワー可"
+   ],
+   "activities": [
+    {
+     "icon": "statue-view",
+     "label": "チンギス・\nハーン像"
+    },
+    {
+     "icon": "turtle-rock",
+     "label": "亀岩"
+    },
+    {
+     "icon": "star-sky",
+     "label": "星空観賞"
+    }
+   ],
+   "cards": [
+    {
+     "image": "/api/images/designs/central/d0996c32-e9370b24.webp",
+     "title": "テレルジの名物、亀岩",
+     "body": "ウランバートルから車で約1時間30分の国立公園です。\n長い年月をかけて風雨が削り上げた、巨大な亀の姿の岩が出迎えてくれます。"
+    },
+    {
+     "image": "/api/images/designs/centralcommon/8ea98e28-a063a634.webp",
+     "title": "旅の最後に、もう一度天の川を",
+     "body": "夕食は、羊肉を熱い石で蒸し焼きにする伝統料理ホルホグ。\n食後は草原に出て、旅の締めくくりにゆっくりと星空を眺めましょう。"
+    }
+   ],
+   "tip": "移動時間が長いため、到着時刻により観光の順番が変わることがあります。",
+   "defaults": {
+    "move": "約7時間",
+    "breakfast": "ホテル食",
+    "lunch": "現地食",
+    "dinner": "ホルホグ",
+    "stay": "一般ゲル",
+    "stay_title": "テレルジ 一般ゲル（旅行者キャンプ）",
+    "stay_desc": "旅行者キャンプの一般的なゲルです。ご一行だけで4名1室をご利用いただき、シャワー・トイレはキャンプの共用施設をご利用いただきます。",
+    "stay_note": "キャンプの共用シャワーを利用",
+    "stay_img": "/api/images/hotels/1785911953632_uv51987wu.webp",
+    "lines": "朝食後、ガイドと合流して出発\nテレルジ国立公園へ移動\n昼食（現地食）\nチンギス・ハーン騎馬像を見学\n亀岩を観光\n夕食（ホルホグ）\n星空観賞・ゲル泊"
+   },
+   "active": true
+  },
+  {
+   "id": "cs-khuvsgul-terelj-day",
+   "name": "테를지 (투어 첫날 · 승마)",
+   "group": "홉스굴",
+   "place": "테를지 국립공원",
+   "region": "テレルジ国立公園",
+   "subtitle": "草原の旅は、テレルジから始まる",
+   "intro": "ウランバートルを出発し、テレルジ国立公園へ向かいます。\n騎馬像、アリヤバル寺院、亀岩をめぐり、川沿いの草原を馬で歩きます。",
+   "photos": [
+    "/api/images/designs/central/b066c6a1-986be599.webp",
+    "/api/images/designs/central/95d3d12e-cc95c139.webp",
+    "/api/images/designs/central/c6fe17f5-855131a6.webp"
+   ],
+   "label": "TERELJ",
+   "timelineSub": "岩山と草原をめぐる一日",
+   "amenities": [
+    "4名1室",
+    "シャワー可"
+   ],
+   "activities": [
+    {
+     "icon": "statue-view",
+     "label": "チンギス・\nハーン像"
+    },
+    {
+     "icon": "temple-visit",
+     "label": "アリヤバル\n寺院"
+    },
+    {
+     "icon": "turtle-rock",
+     "label": "亀岩"
+    },
+    {
+     "icon": "horse-ride",
+     "label": "乗馬体験"
+    },
+    {
+     "icon": "star-sky",
+     "label": "星空観賞"
+    }
+   ],
+   "cards": [
+    {
+     "image": "/api/images/designs/central/d0996c32-e9370b24.webp",
+     "title": "テレルジの名物、亀岩",
+     "body": "ウランバートルから車で約1時間30分の国立公園です。\n長い年月をかけて風雨が削り上げた、巨大な亀の姿の岩が出迎えてくれます。"
+    },
+    {
+     "image": "/api/images/designs/centralcommon/8ea98e28-a063a634.webp",
+     "title": "ゲルで迎える、はじめての夜",
+     "body": "夕食は、羊肉を熱い石で蒸し焼きにする伝統料理ホルホグ。\n食後は外に出て、草原の上に広がる天の川を眺めましょう。"
+    }
+   ],
+   "tip": "乗馬のときは、必ず馬方の案内に従ってください。長ズボンと歩きやすい靴がおすすめです。",
+   "defaults": {
+    "move": "約1時間30分",
+    "breakfast": "ホテル食",
+    "lunch": "現地食",
+    "dinner": "ホルホグ",
+    "stay": "一般ゲル",
+    "stay_title": "テレルジ 一般ゲル（旅行者キャンプ）",
+    "stay_desc": "旅行者キャンプの一般的なゲルです。ご一行だけで4名1室をご利用いただき、シャワー・トイレはキャンプの共用施設をご利用いただきます。",
+    "stay_note": "キャンプの共用シャワーを利用",
+    "stay_img": "/api/images/hotels/1785911953632_uv51987wu.webp",
+    "lines": "朝食後、ガイドと合流して出発\nテレルジ国立公園へ移動\nチンギス・ハーン騎馬像を見学\n昼食（現地食）\nアリヤバル寺院・亀岩を観光\n川沿いの草原で乗馬体験\n夕食（ホルホグ）\n星空観賞・ゲル泊"
+   },
+   "active": true
+  },
+  {
+   "id": "cs-khuvsgul-ub-return",
+   "name": "울란바토르 (돌아온 날 · 시내 관광 · 쇼핑)",
+   "group": "홉스굴",
+   "place": "울란바토르",
+   "region": "ウランバートル",
+   "subtitle": "首都へ戻り、街歩きと買い物を楽しむ午後",
+   "intro": "エルデネトを出発し、ウランバートルへ戻ります。\n広場やデパートをめぐり、夕食にはモンゴルで人気のしゃぶしゃぶをいただきます。",
+   "photos": [
+    "/api/images/designs/central/8b7746f6-836d469d.webp"
+   ],
+   "label": "ULAANBAATAR",
+   "timelineSub": "旅の終わりに、街を歩く",
+   "amenities": [
+    "シャワー可",
+    "充電可"
+   ],
+   "activities": [
+    {
+     "icon": "statue-view",
+     "label": "スフバートル\n広場"
+    },
+    {
+     "icon": "shop-buy",
+     "label": "買い物"
+    },
+    {
+     "icon": "hotel-rest",
+     "label": "ホテルで休憩"
+    }
+   ],
+   "cards": [
+    {
+     "image": "/api/images/designs/centralcommon/c78583fb-d0054662.webp",
+     "title": "旅の締めくくりは、しゃぶしゃぶ",
+     "body": "新鮮な羊肉と野菜をスープにくぐらせていただく、モンゴルでも人気の一品です。\n長い旅のあとに、ほっとする温かい夕食をどうぞ。"
+    }
+   ],
+   "tip": "カシミヤやお菓子など、おみやげはこの日にまとめて選ぶのがおすすめです。",
+   "defaults": {
+    "move": "約5時間",
+    "breakfast": "ホテル食",
+    "lunch": "現地食",
+    "dinner": "しゃぶしゃぶ",
+    "stay": "4つ星ホテル",
+    "stay_title": "ウランバートル市内のホテル",
+    "stay_desc": "ウランバートル市内のホテルで、ゆっくりお休みください。\n2名1室",
+    "stay_note": "シャワー・充電可能",
+    "stay_img": "/api/images/designs/central/08e5f2c2-b0e1b691.webp",
+    "lines": "朝食後、ガイドと合流して出発\nウランバートルへ移動\n昼食（現地食）\nスフバートル広場を散策\nノミンデパートで買い物\n夕食（しゃぶしゃぶ）\nホテルにチェックイン"
+   },
+   "active": true
+  },
+  {
+   "id": "cs-khuvsgul-hotel-airport",
+   "name": "공항 샌딩 (호텔에서 출발)",
+   "group": "홉스굴",
+   "place": "칭기스칸공항",
+   "region": "空港",
+   "subtitle": "またいつか、モンゴルの大地で。",
+   "intro": "ホテルで朝食をとったあと、国際空港へお送りします。\n短くも思い出深い、モンゴルの旅を締めくくります。",
+   "photos": [
+    "/api/images/designs/central/dc075f5c-992c5738.webp"
+   ],
+   "label": "AIRPORT",
+   "timelineSub": "旅を締めくくる日",
+   "amenities": [],
+   "activities": [],
+   "cards": [],
+   "tip": "",
+   "defaults": {
+    "move": "約1時間",
+    "breakfast": "ホテル食",
+    "lunch": "",
+    "dinner": "",
+    "stay": "",
+    "stay_title": "",
+    "stay_desc": "",
+    "stay_note": "",
+    "stay_img": "",
+    "lines": "朝食後、ガイドと合流して出発\nチンギス・ハーン国際空港へ移動\nチェックイン・出国審査"
+   },
+   "active": true
+  },
+  {
+   "id": "cs-terelj-airport",
+   "name": "테를지 관광 · 공항 샌딩",
+   "group": "홉스굴",
+   "place": "테를지 국립공원",
+   "region": "テレルジ・空港",
+   "subtitle": "テレルジをめぐり、旅を締めくくる一日",
+   "intro": "朝、ウランバートルを出発し、テレルジ国立公園へ向かいます。\n亀岩や鷲とのふれあい、おみやげ選びを楽しんだあと、空港へお送りします。",
+   "photos": [
+    "/api/images/designs/central/b066c6a1-986be599.webp",
+    "/api/images/designs/central/95d3d12e-cc95c139.webp",
+    "/api/images/designs/central/c6fe17f5-855131a6.webp"
+   ],
+   "label": "TERELJ · AIRPORT",
+   "timelineSub": "旅を締めくくる日",
+   "amenities": [],
+   "activities": [
+    {
+     "icon": "turtle-rock",
+     "label": "亀岩"
+    },
+    {
+     "icon": "shop-buy",
+     "label": "おみやげ選び"
+    },
+    {
+     "icon": "airport-transfer",
+     "label": "空港送迎"
+    }
+   ],
+   "cards": [
+    {
+     "image": "/api/images/designs/central/d0996c32-e9370b24.webp",
+     "title": "テレルジの名物、亀岩",
+     "body": "ウランバートルから車で約1時間30分の国立公園です。\n長い年月をかけて風雨が削り上げた巨大な亀岩の前で、旅の最後の一枚を。"
+    },
+    {
+     "image": "/img/central/eagle-arm.webp",
+     "title": "鷲を腕に乗せて記念撮影",
+     "body": ""
+    }
+   ],
+   "tip": "空港への移動時間に合わせて、日程を調整することがあります。カシミヤ工場直営店への立ち寄りはご希望制です。",
+   "defaults": {
+    "move": "",
+    "breakfast": "ホテル食",
+    "lunch": "現地食",
+    "dinner": "",
+    "stay": "",
+    "stay_title": "",
+    "stay_desc": "",
+    "stay_note": "",
+    "stay_img": "",
+    "lines": "朝食後、ガイドと合流して出発\nテレルジ国立公園へ移動\n亀岩を観光\n鷲（ワシ）体験\n昼食（現地食）\nおみやげ店・カシミヤ店（ご希望の方）\nチンギス・ハーン国際空港へ移動・お見送り"
+   },
+   "active": true
+  },
+  {
+   "id": "cs-khuvsgul-bulgan",
+   "name": "볼강",
+   "group": "홉스굴",
+   "place": "",
+   "region": "ボルガン",
+   "subtitle": "森と草原が出会う、北の町へ",
+   "intro": "ウランバートルを離れ、森と草原が隣り合う北の町ボルガンへ向かいます。\n丸太造りのロッジに荷を下ろし、夜は降るような星空を楽しみます。",
+   "photos": [
+    "/img/khuvsgul/bulgan-top.webp",
+    "/img/khuvsgul/bulgan-rock.webp",
+    "/img/khuvsgul/bulgan-flock.webp"
+   ],
+   "label": "BULGAN",
+   "timelineSub": "森の中の、北の町へ",
+   "amenities": [
+    "丸太ロッジ",
+    "シャワー可"
+   ],
+   "activities": [
+    {
+     "icon": "hotel-rest",
+     "label": "森の散策"
+    },
+    {
+     "icon": "star-sky",
+     "label": "星空観賞"
+    }
+   ],
+   "cards": [
+    {
+     "image": "/img/khuvsgul/bulgan-valley-wide.webp",
+     "title": "森と草原の町、ボルガン",
+     "body": "北へ進むにつれ、草原のあいだに白樺や針葉樹の森が現れます。\n南の砂漠とはまた違う、みずみずしい緑のモンゴルに出会えます。"
+    },
+    {
+     "image": "/img/khuvsgul/bulgan-rider.webp",
+     "title": "馬を駆る遊牧民",
+     "body": ""
+    },
+    {
+     "image": "/img/khuvsgul/bulgan-herder.webp",
+     "title": "ヤギの群れを追う牧民",
+     "body": ""
+    },
+    {
+     "image": "/img/khuvsgul/bulgan-ger.webp",
+     "title": "岩山のふもとのゲル",
+     "body": ""
+    },
+    {
+     "image": "/img/khuvsgul/bulgan-camels.webp",
+     "title": "岩山を目指すラクダの列",
+     "body": ""
+    },
+    {
+     "image": "/img/khuvsgul/bulgan-gers.webp",
+     "title": "広い草原にたたずむゲル",
+     "body": ""
+    },
+    {
+     "image": "/api/images/designs/centralcommon/1035ca0b-96f71158.webp",
+     "title": "ボルガンの夜空と天の川",
+     "body": "夕食を終えたら、外へ出て星を眺めます。\n晴れた夜には、天の川までくっきりと見えます。"
+    }
+   ],
+   "tip": "北部は夏でも朝晩冷え込みます。長袖の上着と虫よけをお持ちください。",
+   "defaults": {
+    "move": "",
+    "breakfast": "キャンプ食",
+    "lunch": "現地食",
+    "dinner": "キャンプ食",
+    "stay": "丸太ロッジ",
+    "stay_title": "ボルガン 丸太ロッジ",
+    "stay_desc": "森の中に建つ丸太造りのロッジです。ご一行だけでお部屋をご利用いただき、シャワー・トイレはロッジの共用施設をご利用いただきます。",
+    "stay_note": "シャワー・充電可能",
+    "stay_img": "",
+    "lines": "朝食後、ガイドと合流して出発\nボルガンへ移動\n昼食（現地食）\nボルガン到着・ロッジにチェックイン\n森の小道を散策\n夕食\n星空観賞・ロッジ泊"
+   },
+   "active": true
+  },
+  {
+   "id": "cs-khuvsgul-bulgan-uran",
+   "name": "볼강 · 오랑터거",
+   "group": "홉스굴",
+   "place": "",
+   "region": "ボルガン・オラン・トゴー",
+   "subtitle": "北の町と、眠りについた火山",
+   "intro": "ボルガンへ向かう途中、眠りについた火山オラン・トゴーに登ります。\n丸太造りのロッジに荷を下ろし、夜は降るような星空を楽しみます。",
+   "photos": [
+    "/img/khuvsgul/uran-top.webp",
+    "/img/khuvsgul/uran-walk.webp",
+    "/img/khuvsgul/uran-valley.webp"
+   ],
+   "label": "BULGAN · URAN TOGOO",
+   "timelineSub": "火山に登り、森の町へ",
+   "amenities": [
+    "丸太ロッジ",
+    "シャワー可"
+   ],
+   "activities": [
+    {
+     "icon": "turtle-rock",
+     "label": "火山\nトレッキング"
+    },
+    {
+     "icon": "star-sky",
+     "label": "星空観賞"
+    }
+   ],
+   "cards": [
+    {
+     "image": "/img/khuvsgul/uran-crater-wide.webp",
+     "title": "眠りについた火山、オラン・トゴー",
+     "body": "はるか昔に活動を終えた火山です。なだらかな道を登りきると、\n丸い火口と、その向こうに広がる草原と森が一望できます。"
+    },
+    {
+     "image": "/img/khuvsgul/uran-slope.webp",
+     "title": "山頂まで軽めのトレッキング",
+     "body": ""
+    },
+    {
+     "image": "/api/images/designs/centralcommon/8ea98e28-a063a634.webp",
+     "title": "森の上に昇る天の川",
+     "body": "夕食を終えたら、外へ出て星を眺めます。\n晴れた夜には、天の川までくっきりと見えます。"
+    }
+   ],
+   "tip": "火山の道は石が多いので、運動靴でお越しください。北部は朝晩冷え込むため、上着もお持ちください。",
+   "defaults": {
+    "move": "",
+    "breakfast": "キャンプ食",
+    "lunch": "現地食",
+    "dinner": "キャンプ食",
+    "stay": "丸太ロッジ",
+    "stay_title": "ボルガン 丸太ロッジ",
+    "stay_desc": "森の中に建つ丸太造りのロッジです。ご一行だけでお部屋をご利用いただき、シャワー・トイレはロッジの共用施設をご利用いただきます。",
+    "stay_note": "シャワー・充電可能",
+    "stay_img": "",
+    "lines": "朝食後、ガイドと合流して出発\nボルガンへ移動\n昼食（現地食）\n火山オラン・トゴーをトレッキング\nボルガン到着・ロッジにチェックイン\n夕食\n星空観賞・ロッジ泊"
+   },
+   "active": true
+  },
+  {
+   "id": "cs-khuvsgul-khoridol-saridag",
+   "name": "허리덜산맥 · 아르버스깅암 (야영)",
+   "group": "홉스굴",
+   "place": "",
+   "region": "ホリドル・サリダグ山脈",
+   "subtitle": "国が守る、手つかずの山と渓谷",
+   "intro": "国の保護区に指定されたホリドル・サリダグ山脈と、アルバスギーン渓谷を歩きます。\n夜はテントを張り、サムギョプサルの夕食と満天の星空を楽しみます。",
+   "photos": [
+    "/img/khuvsgul/saridag-top.webp",
+    "/img/khuvsgul/saridag-reindeer.webp",
+    "/img/khuvsgul/saridag-rider.webp"
+   ],
+   "label": "KHORIDOL SARIDAG",
+   "timelineSub": "手つかずの山の奥へ",
+   "amenities": [
+    "テント泊",
+    "星空観賞"
+   ],
+   "activities": [
+    {
+     "icon": "turtle-rock",
+     "label": "渓谷\nトレッキング"
+    },
+    {
+     "icon": "camp-fire",
+     "label": "テント泊"
+    },
+    {
+     "icon": "star-sky",
+     "label": "天の川"
+    }
+   ],
+   "cards": [
+    {
+     "image": "/img/khuvsgul/saridag-wide.webp",
+     "title": "モンゴルの秘境、ホリドル・サリダグ山脈",
+     "body": "国が保護する、手つかずの自然が残る地域です。訪れる人が少なく、\n切り立つ山と森、草原の静けさをご一行だけで味わえます。"
+    },
+    {
+     "image": "/img/khuvsgul/saridag-valley.webp",
+     "title": "渓谷を歩くトレッキング",
+     "body": ""
+    },
+    {
+     "image": "/img/khuvsgul/saridag-ridge.webp",
+     "title": "湖を見下ろす尾根歩き",
+     "body": ""
+    },
+    {
+     "image": "/api/images/designs/centralcommon/8ea98e28-a063a634.webp",
+     "title": "テントの上に広がる天の川",
+     "body": "明かりひとつない山の夜。\nテントのそばで星を数えていると、天の川が空を横切っていきます。"
+    }
+   ],
+   "tip": "この日はゲルではなくテント泊です。夜は気温が大きく下がりますので、暖かい上着とカイロ、洗面用具、ウェットティッシュをお持ちください。",
+   "defaults": {
+    "move": "",
+    "breakfast": "キャンプ食",
+    "lunch": "現地食",
+    "dinner": "サムギョプサル",
+    "stay": "キャンプ用テント",
+    "stay_title": "ホリドル・サリダグ キャンプ用テント",
+    "stay_desc": "ゲルのない秘境のため、星がいちばんよく見える場所にテントを張って野営します。",
+    "stay_note": "満天の星の下でキャンプ",
+    "stay_img": "",
+    "lines": "朝食後、ガイドと合流して出発\nホリドル・サリダグ山脈へ移動\n昼食（現地食）\nアルバスギーン渓谷をトレッキング\nテントを設営\n夕食（サムギョプサル）\n天の川を眺めながらテント泊"
+   },
+   "active": true
+  },
+  {
+   "id": "cs-khuvsgul-shine-ider",
+   "name": "신이데르",
+   "group": "홉스굴",
+   "place": "",
+   "region": "シネ・イデル",
+   "subtitle": "フブスグルへ続く道の、小さな村",
+   "intro": "草原と川に沿って北へ走り、フブスグルへの道の途中にある小さな村、シネ・イデルに立ち寄ります。\nキャンプで体を休め、翌日の湖に備えます。",
+   "photos": [
+    "/img/khuvsgul/steppe-van-top.webp",
+    "/img/khuvsgul/yak-road.webp",
+    "/img/khuvsgul/shine-village.webp"
+   ],
+   "label": "SHINE-IDER",
+   "timelineSub": "北へ走る道",
+   "amenities": [
+    "4名1室",
+    "シャワー可"
+   ],
+   "activities": [
+    {
+     "icon": "hotel-rest",
+     "label": "川辺の散策"
+    },
+    {
+     "icon": "car-drive",
+     "label": "草原ドライブ"
+    },
+    {
+     "icon": "star-sky",
+     "label": "星空観賞"
+    }
+   ],
+   "cards": [
+    {
+     "image": "/img/khuvsgul/shine-river-wide.webp",
+     "title": "草原と川が続く道",
+     "body": "フブスグルへの道には、果てしない草原と蛇行する川、家畜を追う遊牧民の姿が続きます。\n車窓を眺めているだけで、モンゴル北部の魅力が伝わってきます。"
+    },
+    {
+     "image": "/img/khuvsgul/shine-cart.webp",
+     "title": "ヤクの荷車を引く遊牧民",
+     "body": ""
+    },
+    {
+     "image": "/img/khuvsgul/shine-yak.webp",
+     "title": "草原に暮らす遊牧民の日常",
+     "body": ""
+    },
+    {
+     "image": "/img/khuvsgul/shine-sunset-wide.webp",
+     "title": "草原の向こうに沈む夕日",
+     "body": "長い移動を終えるころ、空が赤く染まって一日を締めくくってくれます。\n日が落ちると、星がひとつずつ現れます。"
+    }
+   ],
+   "tip": "移動の長い一日です。車内用の飲み物やおやつ、ネックピローがあると快適です。",
+   "defaults": {
+    "move": "",
+    "breakfast": "キャンプ食",
+    "lunch": "現地食",
+    "dinner": "キャンプ食",
+    "stay": "一般ゲル",
+    "stay_title": "シネ・イデル 一般ゲル（旅行者キャンプ）",
+    "stay_desc": "旅行者キャンプの一般的なゲルです。ご一行だけで4名1室をご利用いただき、シャワー・トイレはキャンプの共用施設をご利用いただきます。",
+    "stay_note": "キャンプの共用シャワーを利用",
+    "stay_img": "/api/images/hotels/1785911953632_uv51987wu.webp",
+    "lines": "朝食後、ガイドと合流して出発\nシネ・イデルへ移動\n車窓から草原と川の風景を楽しむ\n昼食（現地食）\nシネ・イデル到着・ゲルにチェックイン\n川辺を散策\n夕食・星空観賞"
+   },
+   "active": true
+  },
+  {
+   "id": "cs-khuvsgul-terkhiin",
+   "name": "테르힝차강 · 허르깅터거 · 촐로트",
+   "group": "홉스굴",
+   "place": "테르힝차강",
+   "region": "テルヒーンツァガーン湖",
+   "subtitle": "火山がつくった湖と渓谷",
+   "intro": "溶岩台地を刻むチョロート渓谷を過ぎ、火山ホルゴに登ります。\n噴火で生まれた澄んだ湖、テルヒーンツァガーンのほとりで一夜を過ごします。",
+   "photos": [
+    "/img/khuvsgul/terkh-top.webp",
+    "/img/khuvsgul/terkh-crater.webp",
+    "/img/khuvsgul/terkh-canyon.webp"
+   ],
+   "label": "TERKHIIN TSAGAAN NUUR",
+   "timelineSub": "火山が生んだ湖へ",
+   "amenities": [
+    "4名1室",
+    "シャワー可"
+   ],
+   "activities": [
+    {
+     "icon": "water-fall",
+     "label": "チョロート\n渓谷"
+    },
+    {
+     "icon": "turtle-rock",
+     "label": "火山\nトレッキング"
+    },
+    {
+     "icon": "kayak-boat",
+     "label": "火山の湖"
+    }
+   ],
+   "cards": [
+    {
+     "image": "/img/khuvsgul/terkh-chuluut-wide.webp",
+     "title": "溶岩がつくったチョロート渓谷",
+     "body": "溶岩が固まった大地を、川が長い年月をかけて削ってできた渓谷です。\n断崖の上に立つと、蛇行する川と森が足もとに広がります。"
+    },
+    {
+     "image": "/img/khuvsgul/terkh-river.webp",
+     "title": "断崖の下を流れる川",
+     "body": ""
+    },
+    {
+     "image": "/img/khuvsgul/terkh-lake.webp",
+     "title": "森に囲まれた澄んだ湖",
+     "body": ""
+    },
+    {
+     "image": "/img/khuvsgul/terkh-khorgo-wide.webp",
+     "title": "火山ホルゴの火口",
+     "body": "山頂に立つと、赤い火山岩に囲まれた深い火口が現れます。\nその先には、テルヒーンツァガーン湖まで見渡せます。"
+    },
+    {
+     "image": "/img/khuvsgul/terkh-lava.webp",
+     "title": "溶岩が固まってできた黒い大地",
+     "body": ""
+    },
+    {
+     "image": "/img/khuvsgul/terkh-white-wide.webp",
+     "title": "「白い湖」テルヒーンツァガーン",
+     "body": "噴火で流れ出た溶岩が川をせき止めて生まれた湖です。\n澄んだ水と湖畔の草原、遠くの火山が、穏やかな風景をつくっています。"
+    },
+    {
+     "image": "/img/khuvsgul/terkh-cairn.webp",
+     "title": "湖畔に積まれた火山岩の石塔",
+     "body": ""
+    },
+    {
+     "image": "/img/khuvsgul/terkh-path.webp",
+     "title": "湖へ続く草原の道",
+     "body": ""
+    },
+    {
+     "image": "/api/images/designs/centralcommon/9c719a91-abb138f4.webp",
+     "title": "湖畔から見上げる天の川",
+     "body": "夕食を終えたら、ゲルの外へ出て星を眺めます。\n晴れた夜には、天の川が空を長く横切ります。"
+    }
+   ],
+   "tip": "火山の道は溶岩石が多く、滑りやすい場所があります。運動靴でお越しください。湖畔は風が強いので、上着もお持ちください。",
+   "defaults": {
+    "move": "",
+    "breakfast": "キャンプ食",
+    "lunch": "現地食",
+    "dinner": "キャンプ食",
+    "stay": "一般ゲル",
+    "stay_title": "テルヒーンツァガーン湖 一般ゲル（旅行者キャンプ）",
+    "stay_desc": "旅行者キャンプの一般的なゲルです。ご一行だけで4名1室をご利用いただき、シャワー・トイレはキャンプの共用施設をご利用いただきます。",
+    "stay_note": "キャンプの共用シャワーを利用",
+    "stay_img": "/api/images/hotels/1785911953632_uv51987wu.webp",
+    "lines": "朝食後、ガイドと合流して出発\nテルヒーンツァガーン湖へ移動\nチョロート渓谷を展望\n昼食（現地食）\n火山ホルゴをトレッキング\nテルヒーンツァガーン湖に到着・湖畔を散策\n夕食・湖畔で星空観賞"
+   },
+   "active": true
+  }
+ ],
+ "products": [
+  {
+   "id": "prod-1797916000001",
+   "name": "フブスグル湖と大自然ツアー",
+   "description": "モンゴル北部のフブスグル湖で2泊する6泊7日のツアーです。湖のボートとカヤック、湖畔の乗馬、トナカイと暮らす遊牧民との出会い。帰りはテレルジ国立公園にも立ち寄ります。宿泊は4つ星ホテルとシャワー・トイレ付きの高級ゲル。日本語ガイド同行、全食事・宿泊・空港送迎込み、ウランバートル発着です。",
+   "category": "フブスグル湖",
+   "price": 0,
+   "images": [
+    "/img/khuvsgul/main-lake.webp",
+    "/img/khuvsgul/main-boat.webp",
+    "/img/khuvsgul/main-reindeer.webp",
+    "/img/khuvsgul/main-horses.webp",
+    "/img/khuvsgul/main-milkyway.webp"
+   ],
+   "thumbnail": "/img/khuvsgul/main-lake.webp",
+   "status": "active",
+   "tags": [
+    "フブスグル湖",
+    "テレルジ国立公園"
+   ],
+   "duration": "6泊7日",
+   "original_price": 0,
+   "main_images": [
+    "/img/khuvsgul/main-lake.webp",
+    "/img/khuvsgul/main-boat.webp",
+    "/img/khuvsgul/main-reindeer.webp",
+    "/img/khuvsgul/main-horses.webp",
+    "/img/khuvsgul/main-milkyway.webp"
+   ],
+   "included": [
+    "全日程宿泊",
+    "全日程食事付き",
+    "全日程専用車両（送迎／移動）",
+    "全日程日本語ガイド同行",
+    "韓国料理／ホルホグ／しゃぶしゃぶ提供",
+    "モンゴル靴下 1名様につき1足プレゼント",
+    "キャンプチェア＆テーブルセット",
+    "燃料費",
+    "観光地入場料",
+    "1日1本ミネラルウォーター提供",
+    "ボート・カヤック・乗馬体験",
+    "ポンチョ（6名以下のチーム限定）"
+   ],
+   "excluded": [
+    "海外旅行保険",
+    "国際線航空券",
+    "レンタル用品費用",
+    "個人的費用",
+    "ツァータンの暮らし体験（5日目・希望者のみ）"
+   ],
+   "detail_blocks": [
+    {
+     "id": "block-prod-1797916000001-design",
+     "type": "design",
+     "content": {
+      "templateId": "khuvsgul-signature",
+      "values": {}
+     }
+    }
+   ],
+   "itinerary_blocks": [
+    {
+     "id": "block-prod-1797916000001-d1",
+     "type": "dayInfo",
+     "content": {
+      "id": "dayinfo-prod-1797916000001-1",
+      "dayLabel": "1日目",
+      "dayDate": "",
+      "title": "ウランバートル",
+      "description": "モンゴルの首都 ウランバートル",
+      "sceneId": "central-ulaanbaatar",
+      "moveTime": "",
+      "meals": {
+       "breakfast": "-",
+       "lunch": "-",
+       "dinner": "サンドイッチ・ハンバーガー"
+      },
+      "accommodation": "4つ星ホテル",
+      "accommodationSubtitle": "Grand Hill Mongolia",
+      "accommodationDescription": "ウランバートル市内の4つ星ホテルで、ゆっくりお休みください。\n2名1室",
+      "accommodationAmenities": [
+       "シャワー・充電可能"
+      ],
+      "accommodationImages": [
+       "/api/images/designs/central/08e5f2c2-b0e1b691.webp"
+      ]
+     }
+    },
+    {
+     "id": "block-prod-1797916000001-d1-l0",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000001-1-0",
+      "time": "",
+      "title": "チンギス・ハーン国際空港到着・ガイドと合流",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000001-d1-l1",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000001-1-1",
+      "time": "",
+      "title": "市内観光（午後4〜5時到着の場合）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000001-d1-l2",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000001-1-2",
+      "time": "",
+      "title": "ホテルへ移動",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000001-d1-l3",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000001-1-3",
+      "time": "",
+      "title": "夕食（サンドイッチ・ハンバーガー）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000001-d1-l4",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000001-1-4",
+      "time": "",
+      "title": "4つ星ホテルにチェックイン",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000001-d1-l5",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000001-1-5",
+      "time": "",
+      "title": "ホテルで休憩",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000001-d1-s",
+     "type": "divider",
+     "content": {
+      "style": "space",
+      "height": 40
+     }
+    },
+    {
+     "id": "block-prod-1797916000001-d2",
+     "type": "dayInfo",
+     "content": {
+      "id": "dayinfo-prod-1797916000001-2",
+      "dayLabel": "2日目",
+      "dayDate": "",
+      "title": "エルデネト",
+      "description": "専用車で草原の道を北へ。買い出しをしながら、銅山の街エルデネトを目指します。",
+      "sceneId": "cs-khuvsgul-erdenet",
+      "moveTime": "移動 約6時間",
+      "meals": {
+       "breakfast": "ホテル食",
+       "lunch": "現地食",
+       "dinner": "現地食"
+      },
+      "accommodation": "4つ星ホテル",
+      "accommodationSubtitle": "エルデネト 4つ星ホテル",
+      "accommodationDescription": "エルデネト市内のホテルです。シャワーと無線インターネットをご利用いただけます。\n2名1室",
+      "accommodationAmenities": [
+       "シャワー・インターネット利用可"
+      ],
+      "accommodationImages": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000001-d2-l0",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000001-2-0",
+      "time": "",
+      "title": "朝食後、ガイドと合流して出発",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000001-d2-l1",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000001-2-1",
+      "time": "",
+      "title": "専用車でエルデネトへ移動",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000001-d2-l2",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000001-2-2",
+      "time": "",
+      "title": "スーパーで飲み物やおやつを買い出し",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000001-d2-l3",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000001-2-3",
+      "time": "",
+      "title": "昼食（現地食）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000001-d2-l4",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000001-2-4",
+      "time": "",
+      "title": "エルデネト到着・市内散策",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000001-d2-l5",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000001-2-5",
+      "time": "",
+      "title": "夕食後、ホテルで休憩",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000001-d2-s",
+     "type": "divider",
+     "content": {
+      "style": "space",
+      "height": 40
+     }
+    },
+    {
+     "id": "block-prod-1797916000001-d3",
+     "type": "dayInfo",
+     "content": {
+      "id": "dayinfo-prod-1797916000001-3",
+      "dayLabel": "3日目",
+      "dayDate": "",
+      "title": "フブスグル湖",
+      "description": "「モンゴルの青い真珠」フブスグル湖に到着。カヤックを楽しみ、トナカイと暮らす遊牧民を訪ねます。",
+      "sceneId": "cs-khuvsgul-lake-kayak",
+      "moveTime": "移動 約6時間",
+      "meals": {
+       "breakfast": "ホテル食",
+       "lunch": "現地食",
+       "dinner": "キャンプ食"
+      },
+      "accommodation": "高級ゲル",
+      "accommodationSubtitle": "フブスグル湖 高級ゲル",
+      "accommodationDescription": "ゲル内にシャワーと洋式トイレを備えた高級ゲルです。ご一行だけで、4名1室でゆったりお過ごしいただけます。",
+      "accommodationAmenities": [
+       "シャワー・充電可能"
+      ],
+      "accommodationImages": [
+       "/api/images/designs/central/b0a95fa2-8a57df02.webp"
+      ]
+     }
+    },
+    {
+     "id": "block-prod-1797916000001-d3-l0",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000001-3-0",
+      "time": "",
+      "title": "朝食後、ガイドと合流して出発",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000001-d3-l1",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000001-3-1",
+      "time": "",
+      "title": "フブスグル湖へ移動",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000001-d3-l2",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000001-3-2",
+      "time": "",
+      "title": "昼食（現地食）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000001-d3-l3",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000001-3-3",
+      "time": "",
+      "title": "フブスグル湖に到着・ゲルにチェックイン",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000001-d3-l4",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000001-3-4",
+      "time": "",
+      "title": "湖でカヤック体験",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000001-d3-l5",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000001-3-5",
+      "time": "",
+      "title": "トナカイと暮らす遊牧民を訪問",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000001-d3-l6",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000001-3-6",
+      "time": "",
+      "title": "夕食後、湖畔で星空観賞",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000001-d3-s",
+     "type": "divider",
+     "content": {
+      "style": "space",
+      "height": 40
+     }
+    },
+    {
+     "id": "block-prod-1797916000001-d4",
+     "type": "dayInfo",
+     "content": {
+      "id": "dayinfo-prod-1797916000001-4",
+      "dayLabel": "4日目",
+      "dayDate": "",
+      "title": "フブスグル湖",
+      "description": "ボートで湖をめぐり、馬で湖畔の草原へ。夜はキャンプファイヤーを囲みます。",
+      "sceneId": "cs-khuvsgul-boat-riding",
+      "moveTime": "",
+      "meals": {
+       "breakfast": "キャンプ食",
+       "lunch": "現地食",
+       "dinner": "キャンプ食"
+      },
+      "accommodation": "高級ゲル",
+      "accommodationSubtitle": "フブスグル湖 高級ゲル",
+      "accommodationDescription": "ゲル内にシャワーと洋式トイレを備えた高級ゲルです。ご一行だけで、4名1室でゆったりお過ごしいただけます。",
+      "accommodationAmenities": [
+       "シャワー・充電可能"
+      ],
+      "accommodationImages": [
+       "/api/images/designs/central/b0a95fa2-8a57df02.webp"
+      ]
+     }
+    },
+    {
+     "id": "block-prod-1797916000001-d4-l0",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000001-4-0",
+      "time": "",
+      "title": "朝食後、ガイドと合流",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000001-d4-l1",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000001-4-1",
+      "time": "",
+      "title": "ボートで湖をめぐる",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000001-d4-l2",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000001-4-2",
+      "time": "",
+      "title": "昼食（現地食）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000001-d4-l3",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000001-4-3",
+      "time": "",
+      "title": "湖畔の草原で乗馬体験",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000001-d4-l4",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000001-4-4",
+      "time": "",
+      "title": "夕食・キャンプファイヤー",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000001-d4-l5",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000001-4-5",
+      "time": "",
+      "title": "星空を眺めながらゲル泊",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000001-d4-s",
+     "type": "divider",
+     "content": {
+      "style": "space",
+      "height": 40
+     }
+    },
+    {
+     "id": "block-prod-1797916000001-d5",
+     "type": "dayInfo",
+     "content": {
+      "id": "dayinfo-prod-1797916000001-5",
+      "dayLabel": "5日目",
+      "dayDate": "",
+      "title": "エルデネト",
+      "description": "湖をあとに、草原の風景を眺めながらエルデネトへ戻ります。",
+      "sceneId": "cs-khuvsgul-erdenet-return",
+      "moveTime": "移動 約6時間",
+      "meals": {
+       "breakfast": "キャンプ食",
+       "lunch": "現地食",
+       "dinner": "現地食"
+      },
+      "accommodation": "4つ星ホテル",
+      "accommodationSubtitle": "エルデネト 4つ星ホテル",
+      "accommodationDescription": "エルデネト市内のホテルです。シャワーと無線インターネットをご利用いただけます。\n2名1室",
+      "accommodationAmenities": [
+       "シャワー・インターネット利用可"
+      ],
+      "accommodationImages": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000001-d5-l0",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000001-5-0",
+      "time": "",
+      "title": "朝食後、ガイドと合流して出発",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000001-d5-l1",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000001-5-1",
+      "time": "",
+      "title": "専用車でエルデネトへ移動（約470km）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000001-d5-l2",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000001-5-2",
+      "time": "",
+      "title": "昼食（現地食）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000001-d5-l3",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000001-5-3",
+      "time": "",
+      "title": "ツァータンの暮らし体験（希望者のみ・別料金）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000001-d5-l4",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000001-5-4",
+      "time": "",
+      "title": "エルデネト到着・ホテルにチェックイン",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000001-d5-l5",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000001-5-5",
+      "time": "",
+      "title": "夕食後、ホテルで休憩",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000001-d5-s",
+     "type": "divider",
+     "content": {
+      "style": "space",
+      "height": 40
+     }
+    },
+    {
+     "id": "block-prod-1797916000001-d6",
+     "type": "dayInfo",
+     "content": {
+      "id": "dayinfo-prod-1797916000001-6",
+      "dayLabel": "6日目",
+      "dayDate": "",
+      "title": "テレルジ国立公園",
+      "description": "チンギス・ハーン騎馬像と亀岩を訪ね、ホルホグの夕食と星空で最後の夜を過ごします。",
+      "sceneId": "cs-khuvsgul-terelj-arrive",
+      "moveTime": "移動 約7時間",
+      "meals": {
+       "breakfast": "ホテル食",
+       "lunch": "現地食",
+       "dinner": "ホルホグ"
+      },
+      "accommodation": "高級ゲル",
+      "accommodationSubtitle": "テレルジ 高級ゲル",
+      "accommodationDescription": "ゲル内にシャワーと洋式トイレを備えた高級ゲルです。ご一行だけで、4名1室でゆったりお過ごしいただけます。",
+      "accommodationAmenities": [
+       "シャワー・充電可能"
+      ],
+      "accommodationImages": [
+       "/api/images/designs/central/b0a95fa2-8a57df02.webp"
+      ]
+     }
+    },
+    {
+     "id": "block-prod-1797916000001-d6-l0",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000001-6-0",
+      "time": "",
+      "title": "朝食後、ガイドと合流して出発",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000001-d6-l1",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000001-6-1",
+      "time": "",
+      "title": "テレルジ国立公園へ移動",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000001-d6-l2",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000001-6-2",
+      "time": "",
+      "title": "昼食（現地食）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000001-d6-l3",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000001-6-3",
+      "time": "",
+      "title": "チンギス・ハーン騎馬像を見学",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000001-d6-l4",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000001-6-4",
+      "time": "",
+      "title": "亀岩を観光",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000001-d6-l5",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000001-6-5",
+      "time": "",
+      "title": "夕食（ホルホグ）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000001-d6-l6",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000001-6-6",
+      "time": "",
+      "title": "星空観賞・ゲル泊",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000001-d6-s",
+     "type": "divider",
+     "content": {
+      "style": "space",
+      "height": 40
+     }
+    },
+    {
+     "id": "block-prod-1797916000001-d7",
+     "type": "dayInfo",
+     "content": {
+      "id": "dayinfo-prod-1797916000001-7",
+      "dayLabel": "7日目",
+      "dayDate": "",
+      "title": "空港",
+      "description": "またいつか、モンゴルの大地で。",
+      "sceneId": "central-airport",
+      "moveTime": "移動 約1時間",
+      "meals": {
+       "breakfast": "キャンプ食",
+       "lunch": "",
+       "dinner": ""
+      },
+      "accommodation": "",
+      "accommodationSubtitle": "",
+      "accommodationDescription": "",
+      "accommodationAmenities": [],
+      "accommodationImages": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000001-d7-l0",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000001-7-0",
+      "time": "",
+      "title": "朝食後、ガイドと合流して出発",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000001-d7-l1",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000001-7-1",
+      "time": "",
+      "title": "チンギス・ハーン国際空港へ移動",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000001-d7-l2",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000001-7-2",
+      "time": "",
+      "title": "チェックイン・出国審査",
+      "description": "",
+      "images": []
+     }
+    }
+   ],
+   "pricing_options": [],
+   "sort_order": 8,
+   "package_type": "full"
+  },
+  {
+   "id": "prod-1797916000002",
+   "name": "フブスグル湖と大自然ツアー",
+   "description": "モンゴル北部のフブスグル湖で2泊する6泊7日のツアーです。湖のボートとカヤック、湖畔の乗馬、トナカイと暮らす遊牧民との出会い。帰りはテレルジ国立公園にも立ち寄ります。初日は4つ星ホテル、以降は3つ星ホテルと一般ゲルで費用を抑えました。日本語ガイド同行、全食事・宿泊・空港送迎込み、ウランバートル発着です。",
+   "category": "フブスグル湖",
+   "price": 0,
+   "images": [
+    "/img/khuvsgul/main-meadow.webp",
+    "/img/khuvsgul/main-boats.webp",
+    "/img/khuvsgul/main-tsaatan.webp",
+    "/img/khuvsgul/main-horses.webp",
+    "/img/khuvsgul/main-milkyway.webp"
+   ],
+   "thumbnail": "/img/khuvsgul/main-meadow.webp",
+   "status": "active",
+   "tags": [
+    "フブスグル湖",
+    "テレルジ国立公園"
+   ],
+   "duration": "6泊7日",
+   "original_price": 0,
+   "main_images": [
+    "/img/khuvsgul/main-meadow.webp",
+    "/img/khuvsgul/main-boats.webp",
+    "/img/khuvsgul/main-tsaatan.webp",
+    "/img/khuvsgul/main-horses.webp",
+    "/img/khuvsgul/main-milkyway.webp"
+   ],
+   "included": [
+    "全日程宿泊",
+    "全日程食事付き",
+    "全日程専用車両（送迎／移動）",
+    "全日程日本語ガイド同行",
+    "韓国料理／ホルホグ／しゃぶしゃぶ提供",
+    "モンゴル靴下 1名様につき1足プレゼント",
+    "キャンプチェア＆テーブルセット",
+    "燃料費",
+    "観光地入場料",
+    "1日1本ミネラルウォーター提供",
+    "ボート・カヤック・乗馬体験",
+    "ポンチョ（6名以下のチーム限定）"
+   ],
+   "excluded": [
+    "海外旅行保険",
+    "国際線航空券",
+    "レンタル用品費用",
+    "個人的費用",
+    "ツァータンの暮らし体験（5日目・希望者のみ）"
+   ],
+   "detail_blocks": [
+    {
+     "id": "block-prod-1797916000002-design",
+     "type": "design",
+     "content": {
+      "templateId": "khuvsgul-standard",
+      "values": {}
+     }
+    }
+   ],
+   "itinerary_blocks": [
+    {
+     "id": "block-prod-1797916000002-d1",
+     "type": "dayInfo",
+     "content": {
+      "id": "dayinfo-prod-1797916000002-1",
+      "dayLabel": "1日目",
+      "dayDate": "",
+      "title": "ウランバートル",
+      "description": "モンゴルの首都 ウランバートル",
+      "sceneId": "central-ulaanbaatar",
+      "moveTime": "",
+      "meals": {
+       "breakfast": "-",
+       "lunch": "-",
+       "dinner": "サンドイッチ・ハンバーガー"
+      },
+      "accommodation": "4つ星ホテル",
+      "accommodationSubtitle": "Grand Hill Mongolia",
+      "accommodationDescription": "ウランバートル市内の4つ星ホテルで、ゆっくりお休みください。\n2名1室",
+      "accommodationAmenities": [
+       "シャワー・充電可能"
+      ],
+      "accommodationImages": [
+       "/api/images/designs/central/08e5f2c2-b0e1b691.webp"
+      ]
+     }
+    },
+    {
+     "id": "block-prod-1797916000002-d1-l0",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000002-1-0",
+      "time": "",
+      "title": "チンギス・ハーン国際空港到着・ガイドと合流",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000002-d1-l1",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000002-1-1",
+      "time": "",
+      "title": "市内観光（午後4〜5時到着の場合）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000002-d1-l2",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000002-1-2",
+      "time": "",
+      "title": "ホテルへ移動",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000002-d1-l3",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000002-1-3",
+      "time": "",
+      "title": "夕食（サンドイッチ・ハンバーガー）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000002-d1-l4",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000002-1-4",
+      "time": "",
+      "title": "4つ星ホテルにチェックイン",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000002-d1-l5",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000002-1-5",
+      "time": "",
+      "title": "ホテルで休憩",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000002-d1-s",
+     "type": "divider",
+     "content": {
+      "style": "space",
+      "height": 40
+     }
+    },
+    {
+     "id": "block-prod-1797916000002-d2",
+     "type": "dayInfo",
+     "content": {
+      "id": "dayinfo-prod-1797916000002-2",
+      "dayLabel": "2日目",
+      "dayDate": "",
+      "title": "エルデネト",
+      "description": "専用車で草原の道を北へ。買い出しをしながら、銅山の街エルデネトを目指します。",
+      "sceneId": "cs-khuvsgul-erdenet",
+      "moveTime": "移動 約6時間",
+      "meals": {
+       "breakfast": "ホテル食",
+       "lunch": "現地食",
+       "dinner": "現地食"
+      },
+      "accommodation": "3つ星ホテル",
+      "accommodationSubtitle": "エルデネト 3つ星ホテル",
+      "accommodationDescription": "エルデネト市内のホテルです。シャワーと無線インターネットをご利用いただけます。\n2名1室",
+      "accommodationAmenities": [
+       "シャワー・インターネット利用可"
+      ],
+      "accommodationImages": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000002-d2-l0",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000002-2-0",
+      "time": "",
+      "title": "朝食後、ガイドと合流して出発",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000002-d2-l1",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000002-2-1",
+      "time": "",
+      "title": "専用車でエルデネトへ移動",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000002-d2-l2",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000002-2-2",
+      "time": "",
+      "title": "スーパーで飲み物やおやつを買い出し",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000002-d2-l3",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000002-2-3",
+      "time": "",
+      "title": "昼食（現地食）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000002-d2-l4",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000002-2-4",
+      "time": "",
+      "title": "エルデネト到着・市内散策",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000002-d2-l5",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000002-2-5",
+      "time": "",
+      "title": "夕食後、ホテルで休憩",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000002-d2-s",
+     "type": "divider",
+     "content": {
+      "style": "space",
+      "height": 40
+     }
+    },
+    {
+     "id": "block-prod-1797916000002-d3",
+     "type": "dayInfo",
+     "content": {
+      "id": "dayinfo-prod-1797916000002-3",
+      "dayLabel": "3日目",
+      "dayDate": "",
+      "title": "フブスグル湖",
+      "description": "「モンゴルの青い真珠」フブスグル湖に到着。カヤックを楽しみ、トナカイと暮らす遊牧民を訪ねます。",
+      "sceneId": "cs-khuvsgul-lake-kayak",
+      "moveTime": "移動 約6時間",
+      "meals": {
+       "breakfast": "ホテル食",
+       "lunch": "現地食",
+       "dinner": "キャンプ食"
+      },
+      "accommodation": "一般ゲル",
+      "accommodationSubtitle": "フブスグル湖 一般ゲル（旅行者キャンプ）",
+      "accommodationDescription": "旅行者キャンプの一般的なゲルです。ご一行だけで4名1室をご利用いただき、シャワー・トイレはキャンプの共用施設をご利用いただきます。",
+      "accommodationAmenities": [
+       "キャンプの共用シャワーを利用"
+      ],
+      "accommodationImages": [
+       "/api/images/hotels/1785911953632_uv51987wu.webp"
+      ]
+     }
+    },
+    {
+     "id": "block-prod-1797916000002-d3-l0",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000002-3-0",
+      "time": "",
+      "title": "朝食後、ガイドと合流して出発",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000002-d3-l1",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000002-3-1",
+      "time": "",
+      "title": "フブスグル湖へ移動",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000002-d3-l2",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000002-3-2",
+      "time": "",
+      "title": "昼食（現地食）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000002-d3-l3",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000002-3-3",
+      "time": "",
+      "title": "フブスグル湖に到着・ゲルにチェックイン",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000002-d3-l4",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000002-3-4",
+      "time": "",
+      "title": "湖でカヤック体験",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000002-d3-l5",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000002-3-5",
+      "time": "",
+      "title": "トナカイと暮らす遊牧民を訪問",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000002-d3-l6",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000002-3-6",
+      "time": "",
+      "title": "夕食後、湖畔で星空観賞",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000002-d3-s",
+     "type": "divider",
+     "content": {
+      "style": "space",
+      "height": 40
+     }
+    },
+    {
+     "id": "block-prod-1797916000002-d4",
+     "type": "dayInfo",
+     "content": {
+      "id": "dayinfo-prod-1797916000002-4",
+      "dayLabel": "4日目",
+      "dayDate": "",
+      "title": "フブスグル湖",
+      "description": "ボートで湖をめぐり、馬で湖畔の草原へ。夜はキャンプファイヤーを囲みます。",
+      "sceneId": "cs-khuvsgul-boat-riding",
+      "moveTime": "",
+      "meals": {
+       "breakfast": "キャンプ食",
+       "lunch": "現地食",
+       "dinner": "キャンプ食"
+      },
+      "accommodation": "一般ゲル",
+      "accommodationSubtitle": "フブスグル湖 一般ゲル（旅行者キャンプ）",
+      "accommodationDescription": "旅行者キャンプの一般的なゲルです。ご一行だけで4名1室をご利用いただき、シャワー・トイレはキャンプの共用施設をご利用いただきます。",
+      "accommodationAmenities": [
+       "キャンプの共用シャワーを利用"
+      ],
+      "accommodationImages": [
+       "/api/images/hotels/1785911953632_uv51987wu.webp"
+      ]
+     }
+    },
+    {
+     "id": "block-prod-1797916000002-d4-l0",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000002-4-0",
+      "time": "",
+      "title": "朝食後、ガイドと合流",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000002-d4-l1",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000002-4-1",
+      "time": "",
+      "title": "ボートで湖をめぐる",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000002-d4-l2",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000002-4-2",
+      "time": "",
+      "title": "昼食（現地食）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000002-d4-l3",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000002-4-3",
+      "time": "",
+      "title": "湖畔の草原で乗馬体験",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000002-d4-l4",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000002-4-4",
+      "time": "",
+      "title": "夕食・キャンプファイヤー",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000002-d4-l5",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000002-4-5",
+      "time": "",
+      "title": "星空を眺めながらゲル泊",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000002-d4-s",
+     "type": "divider",
+     "content": {
+      "style": "space",
+      "height": 40
+     }
+    },
+    {
+     "id": "block-prod-1797916000002-d5",
+     "type": "dayInfo",
+     "content": {
+      "id": "dayinfo-prod-1797916000002-5",
+      "dayLabel": "5日目",
+      "dayDate": "",
+      "title": "エルデネト",
+      "description": "湖をあとに、草原の風景を眺めながらエルデネトへ戻ります。",
+      "sceneId": "cs-khuvsgul-erdenet-return",
+      "moveTime": "移動 約6時間",
+      "meals": {
+       "breakfast": "キャンプ食",
+       "lunch": "現地食",
+       "dinner": "現地食"
+      },
+      "accommodation": "3つ星ホテル",
+      "accommodationSubtitle": "エルデネト 3つ星ホテル",
+      "accommodationDescription": "エルデネト市内のホテルです。シャワーと無線インターネットをご利用いただけます。\n2名1室",
+      "accommodationAmenities": [
+       "シャワー・インターネット利用可"
+      ],
+      "accommodationImages": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000002-d5-l0",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000002-5-0",
+      "time": "",
+      "title": "朝食後、ガイドと合流して出発",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000002-d5-l1",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000002-5-1",
+      "time": "",
+      "title": "専用車でエルデネトへ移動（約470km）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000002-d5-l2",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000002-5-2",
+      "time": "",
+      "title": "昼食（現地食）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000002-d5-l3",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000002-5-3",
+      "time": "",
+      "title": "ツァータンの暮らし体験（希望者のみ・別料金）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000002-d5-l4",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000002-5-4",
+      "time": "",
+      "title": "エルデネト到着・ホテルにチェックイン",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000002-d5-l5",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000002-5-5",
+      "time": "",
+      "title": "夕食後、ホテルで休憩",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000002-d5-s",
+     "type": "divider",
+     "content": {
+      "style": "space",
+      "height": 40
+     }
+    },
+    {
+     "id": "block-prod-1797916000002-d6",
+     "type": "dayInfo",
+     "content": {
+      "id": "dayinfo-prod-1797916000002-6",
+      "dayLabel": "6日目",
+      "dayDate": "",
+      "title": "テレルジ国立公園",
+      "description": "チンギス・ハーン騎馬像と亀岩を訪ね、ホルホグの夕食と星空で最後の夜を過ごします。",
+      "sceneId": "cs-khuvsgul-terelj-arrive",
+      "moveTime": "移動 約7時間",
+      "meals": {
+       "breakfast": "ホテル食",
+       "lunch": "現地食",
+       "dinner": "ホルホグ"
+      },
+      "accommodation": "一般ゲル",
+      "accommodationSubtitle": "テレルジ 一般ゲル（旅行者キャンプ）",
+      "accommodationDescription": "旅行者キャンプの一般的なゲルです。ご一行だけで4名1室をご利用いただき、シャワー・トイレはキャンプの共用施設をご利用いただきます。",
+      "accommodationAmenities": [
+       "キャンプの共用シャワーを利用"
+      ],
+      "accommodationImages": [
+       "/api/images/hotels/1785911953632_uv51987wu.webp"
+      ]
+     }
+    },
+    {
+     "id": "block-prod-1797916000002-d6-l0",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000002-6-0",
+      "time": "",
+      "title": "朝食後、ガイドと合流して出発",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000002-d6-l1",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000002-6-1",
+      "time": "",
+      "title": "テレルジ国立公園へ移動",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000002-d6-l2",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000002-6-2",
+      "time": "",
+      "title": "昼食（現地食）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000002-d6-l3",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000002-6-3",
+      "time": "",
+      "title": "チンギス・ハーン騎馬像を見学",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000002-d6-l4",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000002-6-4",
+      "time": "",
+      "title": "亀岩を観光",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000002-d6-l5",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000002-6-5",
+      "time": "",
+      "title": "夕食（ホルホグ）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000002-d6-l6",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000002-6-6",
+      "time": "",
+      "title": "星空観賞・ゲル泊",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000002-d6-s",
+     "type": "divider",
+     "content": {
+      "style": "space",
+      "height": 40
+     }
+    },
+    {
+     "id": "block-prod-1797916000002-d7",
+     "type": "dayInfo",
+     "content": {
+      "id": "dayinfo-prod-1797916000002-7",
+      "dayLabel": "7日目",
+      "dayDate": "",
+      "title": "空港",
+      "description": "またいつか、モンゴルの大地で。",
+      "sceneId": "central-airport",
+      "moveTime": "移動 約1時間",
+      "meals": {
+       "breakfast": "キャンプ食",
+       "lunch": "",
+       "dinner": ""
+      },
+      "accommodation": "",
+      "accommodationSubtitle": "",
+      "accommodationDescription": "",
+      "accommodationAmenities": [],
+      "accommodationImages": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000002-d7-l0",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000002-7-0",
+      "time": "",
+      "title": "朝食後、ガイドと合流して出発",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000002-d7-l1",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000002-7-1",
+      "time": "",
+      "title": "チンギス・ハーン国際空港へ移動",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000002-d7-l2",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000002-7-2",
+      "time": "",
+      "title": "チェックイン・出国審査",
+      "description": "",
+      "images": []
+     }
+    }
+   ],
+   "pricing_options": [],
+   "sort_order": 9,
+   "package_type": "value"
+  },
+  {
+   "id": "prod-1797916000003",
+   "name": "フブスグル湖＆テレルジツアー",
+   "description": "テレルジ国立公園の草原と、モンゴル北部のフブスグル湖をめぐる7泊8日のツアーです。テレルジの乗馬から始まり、湖畔では2泊してボートやカヤック、トナカイと暮らす遊牧民との出会いを。最後はウランバートルで街歩きと買い物も楽しめます。宿泊は4つ星ホテルとシャワー・トイレ付きの高級ゲル。日本語ガイド同行、全食事・宿泊・空港送迎込みです。",
+   "category": "フブスグル湖",
+   "price": 0,
+   "images": [
+    "/img/khuvsgul/main-forest.webp",
+    "/img/khuvsgul/main-reindeer.webp",
+    "/img/khuvsgul/main-boat.webp",
+    "/img/khuvsgul/main-horses.webp",
+    "/img/khuvsgul/main-milkyway.webp"
+   ],
+   "thumbnail": "/img/khuvsgul/main-forest.webp",
+   "status": "active",
+   "tags": [
+    "フブスグル湖",
+    "テレルジ国立公園",
+    "ウランバートル"
+   ],
+   "duration": "7泊8日",
+   "original_price": 0,
+   "main_images": [
+    "/img/khuvsgul/main-forest.webp",
+    "/img/khuvsgul/main-reindeer.webp",
+    "/img/khuvsgul/main-boat.webp",
+    "/img/khuvsgul/main-horses.webp",
+    "/img/khuvsgul/main-milkyway.webp"
+   ],
+   "included": [
+    "全日程宿泊",
+    "全日程食事付き",
+    "全日程専用車両（送迎／移動）",
+    "全日程日本語ガイド同行",
+    "韓国料理／ホルホグ／しゃぶしゃぶ提供",
+    "モンゴル靴下 1名様につき1足プレゼント",
+    "キャンプチェア＆テーブルセット",
+    "燃料費",
+    "観光地入場料",
+    "1日1本ミネラルウォーター提供",
+    "ボート・カヤック・乗馬体験",
+    "ポンチョ（6名以下のチーム限定）"
+   ],
+   "excluded": [
+    "海外旅行保険",
+    "国際線航空券",
+    "レンタル用品費用",
+    "個人的費用",
+    "ツァータンの暮らし体験（6日目・希望者のみ）"
+   ],
+   "detail_blocks": [
+    {
+     "id": "block-prod-1797916000003-design",
+     "type": "design",
+     "content": {
+      "templateId": "khuvsgul-signature",
+      "values": {}
+     }
+    }
+   ],
+   "itinerary_blocks": [
+    {
+     "id": "block-prod-1797916000003-d1",
+     "type": "dayInfo",
+     "content": {
+      "id": "dayinfo-prod-1797916000003-1",
+      "dayLabel": "1日目",
+      "dayDate": "",
+      "title": "ウランバートル",
+      "description": "モンゴルの首都 ウランバートル",
+      "sceneId": "central-ulaanbaatar",
+      "moveTime": "",
+      "meals": {
+       "breakfast": "-",
+       "lunch": "-",
+       "dinner": "サンドイッチ・ハンバーガー"
+      },
+      "accommodation": "4つ星ホテル",
+      "accommodationSubtitle": "Grand Hill Mongolia",
+      "accommodationDescription": "ウランバートル市内の4つ星ホテルで、ゆっくりお休みください。\n2名1室",
+      "accommodationAmenities": [
+       "シャワー・充電可能"
+      ],
+      "accommodationImages": [
+       "/api/images/designs/central/08e5f2c2-b0e1b691.webp"
+      ]
+     }
+    },
+    {
+     "id": "block-prod-1797916000003-d1-l0",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000003-1-0",
+      "time": "",
+      "title": "チンギス・ハーン国際空港到着・ガイドと合流",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000003-d1-l1",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000003-1-1",
+      "time": "",
+      "title": "市内観光（午後4〜5時到着の場合）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000003-d1-l2",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000003-1-2",
+      "time": "",
+      "title": "ホテルへ移動",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000003-d1-l3",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000003-1-3",
+      "time": "",
+      "title": "夕食（サンドイッチ・ハンバーガー）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000003-d1-l4",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000003-1-4",
+      "time": "",
+      "title": "4つ星ホテルにチェックイン",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000003-d1-l5",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000003-1-5",
+      "time": "",
+      "title": "ホテルで休憩",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000003-d1-s",
+     "type": "divider",
+     "content": {
+      "style": "space",
+      "height": 40
+     }
+    },
+    {
+     "id": "block-prod-1797916000003-d2",
+     "type": "dayInfo",
+     "content": {
+      "id": "dayinfo-prod-1797916000003-2",
+      "dayLabel": "2日目",
+      "dayDate": "",
+      "title": "テレルジ国立公園",
+      "description": "騎馬像、アリヤバル寺院、亀岩をめぐり、川沿いの草原で乗馬を楽しみます。",
+      "sceneId": "cs-khuvsgul-terelj-day",
+      "moveTime": "移動 約1時間30分",
+      "meals": {
+       "breakfast": "ホテル食",
+       "lunch": "現地食",
+       "dinner": "ホルホグ"
+      },
+      "accommodation": "高級ゲル",
+      "accommodationSubtitle": "テレルジ 高級ゲル",
+      "accommodationDescription": "ゲル内にシャワーと洋式トイレを備えた高級ゲルです。ご一行だけで、4名1室でゆったりお過ごしいただけます。",
+      "accommodationAmenities": [
+       "シャワー・充電可能"
+      ],
+      "accommodationImages": [
+       "/api/images/designs/central/b0a95fa2-8a57df02.webp"
+      ]
+     }
+    },
+    {
+     "id": "block-prod-1797916000003-d2-l0",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000003-2-0",
+      "time": "",
+      "title": "朝食後、ガイドと合流して出発",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000003-d2-l1",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000003-2-1",
+      "time": "",
+      "title": "テレルジ国立公園へ移動",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000003-d2-l2",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000003-2-2",
+      "time": "",
+      "title": "チンギス・ハーン騎馬像を見学",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000003-d2-l3",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000003-2-3",
+      "time": "",
+      "title": "昼食（現地食）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000003-d2-l4",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000003-2-4",
+      "time": "",
+      "title": "アリヤバル寺院・亀岩を観光",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000003-d2-l5",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000003-2-5",
+      "time": "",
+      "title": "川沿いの草原で乗馬体験",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000003-d2-l6",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000003-2-6",
+      "time": "",
+      "title": "夕食（ホルホグ）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000003-d2-l7",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000003-2-7",
+      "time": "",
+      "title": "星空観賞・ゲル泊",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000003-d2-s",
+     "type": "divider",
+     "content": {
+      "style": "space",
+      "height": 40
+     }
+    },
+    {
+     "id": "block-prod-1797916000003-d3",
+     "type": "dayInfo",
+     "content": {
+      "id": "dayinfo-prod-1797916000003-3",
+      "dayLabel": "3日目",
+      "dayDate": "",
+      "title": "エルデネト",
+      "description": "草原の道を走り、銅山とともに育った北の街エルデネトを目指します。",
+      "sceneId": "cs-khuvsgul-erdenet",
+      "moveTime": "移動 約7時間",
+      "meals": {
+       "breakfast": "キャンプ食",
+       "lunch": "現地食",
+       "dinner": "現地食"
+      },
+      "accommodation": "4つ星ホテル",
+      "accommodationSubtitle": "エルデネト 4つ星ホテル",
+      "accommodationDescription": "エルデネト市内のホテルです。シャワーと無線インターネットをご利用いただけます。\n2名1室",
+      "accommodationAmenities": [
+       "シャワー・インターネット利用可"
+      ],
+      "accommodationImages": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000003-d3-l0",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000003-3-0",
+      "time": "",
+      "title": "朝食後、ガイドと合流して出発",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000003-d3-l1",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000003-3-1",
+      "time": "",
+      "title": "専用車でエルデネトへ移動",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000003-d3-l2",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000003-3-2",
+      "time": "",
+      "title": "スーパーで飲み物やおやつを買い出し",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000003-d3-l3",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000003-3-3",
+      "time": "",
+      "title": "昼食（現地食）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000003-d3-l4",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000003-3-4",
+      "time": "",
+      "title": "エルデネト到着・市内散策",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000003-d3-l5",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000003-3-5",
+      "time": "",
+      "title": "夕食後、ホテルで休憩",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000003-d3-s",
+     "type": "divider",
+     "content": {
+      "style": "space",
+      "height": 40
+     }
+    },
+    {
+     "id": "block-prod-1797916000003-d4",
+     "type": "dayInfo",
+     "content": {
+      "id": "dayinfo-prod-1797916000003-4",
+      "dayLabel": "4日目",
+      "dayDate": "",
+      "title": "フブスグル湖",
+      "description": "「モンゴルの青い真珠」フブスグル湖に到着。カヤックを楽しみ、トナカイと暮らす遊牧民を訪ねます。",
+      "sceneId": "cs-khuvsgul-lake-kayak",
+      "moveTime": "移動 約6時間",
+      "meals": {
+       "breakfast": "ホテル食",
+       "lunch": "現地食",
+       "dinner": "キャンプ食"
+      },
+      "accommodation": "高級ゲル",
+      "accommodationSubtitle": "フブスグル湖 高級ゲル",
+      "accommodationDescription": "ゲル内にシャワーと洋式トイレを備えた高級ゲルです。ご一行だけで、4名1室でゆったりお過ごしいただけます。",
+      "accommodationAmenities": [
+       "シャワー・充電可能"
+      ],
+      "accommodationImages": [
+       "/api/images/designs/central/b0a95fa2-8a57df02.webp"
+      ]
+     }
+    },
+    {
+     "id": "block-prod-1797916000003-d4-l0",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000003-4-0",
+      "time": "",
+      "title": "朝食後、ガイドと合流して出発",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000003-d4-l1",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000003-4-1",
+      "time": "",
+      "title": "フブスグル湖へ移動",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000003-d4-l2",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000003-4-2",
+      "time": "",
+      "title": "昼食（現地食）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000003-d4-l3",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000003-4-3",
+      "time": "",
+      "title": "フブスグル湖に到着・ゲルにチェックイン",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000003-d4-l4",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000003-4-4",
+      "time": "",
+      "title": "湖でカヤック体験",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000003-d4-l5",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000003-4-5",
+      "time": "",
+      "title": "トナカイと暮らす遊牧民を訪問",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000003-d4-l6",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000003-4-6",
+      "time": "",
+      "title": "夕食後、湖畔で星空観賞",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000003-d4-s",
+     "type": "divider",
+     "content": {
+      "style": "space",
+      "height": 40
+     }
+    },
+    {
+     "id": "block-prod-1797916000003-d5",
+     "type": "dayInfo",
+     "content": {
+      "id": "dayinfo-prod-1797916000003-5",
+      "dayLabel": "5日目",
+      "dayDate": "",
+      "title": "フブスグル湖",
+      "description": "ボートで湖をめぐり、馬で湖畔の草原へ。夜はキャンプファイヤーを囲みます。",
+      "sceneId": "cs-khuvsgul-boat-riding",
+      "moveTime": "",
+      "meals": {
+       "breakfast": "キャンプ食",
+       "lunch": "現地食",
+       "dinner": "キャンプ食"
+      },
+      "accommodation": "高級ゲル",
+      "accommodationSubtitle": "フブスグル湖 高級ゲル",
+      "accommodationDescription": "ゲル内にシャワーと洋式トイレを備えた高級ゲルです。ご一行だけで、4名1室でゆったりお過ごしいただけます。",
+      "accommodationAmenities": [
+       "シャワー・充電可能"
+      ],
+      "accommodationImages": [
+       "/api/images/designs/central/b0a95fa2-8a57df02.webp"
+      ]
+     }
+    },
+    {
+     "id": "block-prod-1797916000003-d5-l0",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000003-5-0",
+      "time": "",
+      "title": "朝食後、ガイドと合流",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000003-d5-l1",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000003-5-1",
+      "time": "",
+      "title": "ボートで湖をめぐる",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000003-d5-l2",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000003-5-2",
+      "time": "",
+      "title": "昼食（現地食）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000003-d5-l3",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000003-5-3",
+      "time": "",
+      "title": "湖畔の草原で乗馬体験",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000003-d5-l4",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000003-5-4",
+      "time": "",
+      "title": "夕食・キャンプファイヤー",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000003-d5-l5",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000003-5-5",
+      "time": "",
+      "title": "星空を眺めながらゲル泊",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000003-d5-s",
+     "type": "divider",
+     "content": {
+      "style": "space",
+      "height": 40
+     }
+    },
+    {
+     "id": "block-prod-1797916000003-d6",
+     "type": "dayInfo",
+     "content": {
+      "id": "dayinfo-prod-1797916000003-6",
+      "dayLabel": "6日目",
+      "dayDate": "",
+      "title": "エルデネト",
+      "description": "湖をあとに、草原の風景を眺めながらエルデネトへ戻ります。",
+      "sceneId": "cs-khuvsgul-erdenet-return",
+      "moveTime": "移動 約6時間",
+      "meals": {
+       "breakfast": "キャンプ食",
+       "lunch": "現地食",
+       "dinner": "現地食"
+      },
+      "accommodation": "4つ星ホテル",
+      "accommodationSubtitle": "エルデネト 4つ星ホテル",
+      "accommodationDescription": "エルデネト市内のホテルです。シャワーと無線インターネットをご利用いただけます。\n2名1室",
+      "accommodationAmenities": [
+       "シャワー・インターネット利用可"
+      ],
+      "accommodationImages": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000003-d6-l0",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000003-6-0",
+      "time": "",
+      "title": "朝食後、ガイドと合流して出発",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000003-d6-l1",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000003-6-1",
+      "time": "",
+      "title": "専用車でエルデネトへ移動（約470km）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000003-d6-l2",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000003-6-2",
+      "time": "",
+      "title": "昼食（現地食）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000003-d6-l3",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000003-6-3",
+      "time": "",
+      "title": "ツァータンの暮らし体験（希望者のみ・別料金）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000003-d6-l4",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000003-6-4",
+      "time": "",
+      "title": "エルデネト到着・ホテルにチェックイン",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000003-d6-l5",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000003-6-5",
+      "time": "",
+      "title": "夕食後、ホテルで休憩",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000003-d6-s",
+     "type": "divider",
+     "content": {
+      "style": "space",
+      "height": 40
+     }
+    },
+    {
+     "id": "block-prod-1797916000003-d7",
+     "type": "dayInfo",
+     "content": {
+      "id": "dayinfo-prod-1797916000003-7",
+      "dayLabel": "7日目",
+      "dayDate": "",
+      "title": "ウランバートル",
+      "description": "首都へ戻り、スフバートル広場の散策と買い物へ。夕食はしゃぶしゃぶです。",
+      "sceneId": "cs-khuvsgul-ub-return",
+      "moveTime": "移動 約5時間",
+      "meals": {
+       "breakfast": "ホテル食",
+       "lunch": "現地食",
+       "dinner": "しゃぶしゃぶ"
+      },
+      "accommodation": "4つ星ホテル",
+      "accommodationSubtitle": "ウランバートル市内のホテル",
+      "accommodationDescription": "ウランバートル市内のホテルで、ゆっくりお休みください。\n2名1室",
+      "accommodationAmenities": [
+       "シャワー・充電可能"
+      ],
+      "accommodationImages": [
+       "/api/images/designs/central/08e5f2c2-b0e1b691.webp"
+      ]
+     }
+    },
+    {
+     "id": "block-prod-1797916000003-d7-l0",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000003-7-0",
+      "time": "",
+      "title": "朝食後、ガイドと合流して出発",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000003-d7-l1",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000003-7-1",
+      "time": "",
+      "title": "ウランバートルへ移動",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000003-d7-l2",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000003-7-2",
+      "time": "",
+      "title": "昼食（現地食）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000003-d7-l3",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000003-7-3",
+      "time": "",
+      "title": "スフバートル広場を散策",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000003-d7-l4",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000003-7-4",
+      "time": "",
+      "title": "ノミンデパートで買い物",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000003-d7-l5",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000003-7-5",
+      "time": "",
+      "title": "夕食（しゃぶしゃぶ）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000003-d7-l6",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000003-7-6",
+      "time": "",
+      "title": "ホテルにチェックイン",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000003-d7-s",
+     "type": "divider",
+     "content": {
+      "style": "space",
+      "height": 40
+     }
+    },
+    {
+     "id": "block-prod-1797916000003-d8",
+     "type": "dayInfo",
+     "content": {
+      "id": "dayinfo-prod-1797916000003-8",
+      "dayLabel": "8日目",
+      "dayDate": "",
+      "title": "空港",
+      "description": "ホテルで朝食をとったあと、空港へお送りします。",
+      "sceneId": "cs-khuvsgul-hotel-airport",
+      "moveTime": "移動 約1時間",
+      "meals": {
+       "breakfast": "ホテル食",
+       "lunch": "",
+       "dinner": ""
+      },
+      "accommodation": "",
+      "accommodationSubtitle": "",
+      "accommodationDescription": "",
+      "accommodationAmenities": [],
+      "accommodationImages": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000003-d8-l0",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000003-8-0",
+      "time": "",
+      "title": "朝食後、ガイドと合流して出発",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000003-d8-l1",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000003-8-1",
+      "time": "",
+      "title": "チンギス・ハーン国際空港へ移動",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000003-d8-l2",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000003-8-2",
+      "time": "",
+      "title": "チェックイン・出国審査",
+      "description": "",
+      "images": []
+     }
+    }
+   ],
+   "pricing_options": [],
+   "sort_order": 10,
+   "package_type": "full"
+  },
+  {
+   "id": "prod-1797916000004",
+   "name": "フブスグル湖＆テレルジツアー",
+   "description": "テレルジ国立公園の草原と、モンゴル北部のフブスグル湖をめぐる7泊8日のツアーです。テレルジの乗馬から始まり、湖畔では2泊してボートやカヤック、トナカイと暮らす遊牧民との出会いを。最後はウランバートルで街歩きと買い物も楽しめます。初日は4つ星ホテル、以降は3つ星ホテルと一般ゲルで費用を抑えました。日本語ガイド同行、全食事・宿泊・空港送迎込みです。",
+   "category": "フブスグル湖",
+   "price": 0,
+   "images": [
+    "/img/khuvsgul/main-boats.webp",
+    "/img/khuvsgul/main-tsaatan.webp",
+    "/img/khuvsgul/main-lake.webp",
+    "/img/khuvsgul/main-meadow.webp",
+    "/img/khuvsgul/main-milkyway.webp"
+   ],
+   "thumbnail": "/img/khuvsgul/main-boats.webp",
+   "status": "active",
+   "tags": [
+    "フブスグル湖",
+    "テレルジ国立公園",
+    "ウランバートル"
+   ],
+   "duration": "7泊8日",
+   "original_price": 0,
+   "main_images": [
+    "/img/khuvsgul/main-boats.webp",
+    "/img/khuvsgul/main-tsaatan.webp",
+    "/img/khuvsgul/main-lake.webp",
+    "/img/khuvsgul/main-meadow.webp",
+    "/img/khuvsgul/main-milkyway.webp"
+   ],
+   "included": [
+    "全日程宿泊",
+    "全日程食事付き",
+    "全日程専用車両（送迎／移動）",
+    "全日程日本語ガイド同行",
+    "韓国料理／ホルホグ／しゃぶしゃぶ提供",
+    "モンゴル靴下 1名様につき1足プレゼント",
+    "キャンプチェア＆テーブルセット",
+    "燃料費",
+    "観光地入場料",
+    "1日1本ミネラルウォーター提供",
+    "ボート・カヤック・乗馬体験",
+    "ポンチョ（6名以下のチーム限定）"
+   ],
+   "excluded": [
+    "海外旅行保険",
+    "国際線航空券",
+    "レンタル用品費用",
+    "個人的費用",
+    "ツァータンの暮らし体験（6日目・希望者のみ）"
+   ],
+   "detail_blocks": [
+    {
+     "id": "block-prod-1797916000004-design",
+     "type": "design",
+     "content": {
+      "templateId": "khuvsgul-standard",
+      "values": {}
+     }
+    }
+   ],
+   "itinerary_blocks": [
+    {
+     "id": "block-prod-1797916000004-d1",
+     "type": "dayInfo",
+     "content": {
+      "id": "dayinfo-prod-1797916000004-1",
+      "dayLabel": "1日目",
+      "dayDate": "",
+      "title": "ウランバートル",
+      "description": "モンゴルの首都 ウランバートル",
+      "sceneId": "central-ulaanbaatar",
+      "moveTime": "",
+      "meals": {
+       "breakfast": "-",
+       "lunch": "-",
+       "dinner": "サンドイッチ・ハンバーガー"
+      },
+      "accommodation": "4つ星ホテル",
+      "accommodationSubtitle": "Grand Hill Mongolia",
+      "accommodationDescription": "ウランバートル市内の4つ星ホテルで、ゆっくりお休みください。\n2名1室",
+      "accommodationAmenities": [
+       "シャワー・充電可能"
+      ],
+      "accommodationImages": [
+       "/api/images/designs/central/08e5f2c2-b0e1b691.webp"
+      ]
+     }
+    },
+    {
+     "id": "block-prod-1797916000004-d1-l0",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000004-1-0",
+      "time": "",
+      "title": "チンギス・ハーン国際空港到着・ガイドと合流",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000004-d1-l1",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000004-1-1",
+      "time": "",
+      "title": "市内観光（午後4〜5時到着の場合）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000004-d1-l2",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000004-1-2",
+      "time": "",
+      "title": "ホテルへ移動",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000004-d1-l3",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000004-1-3",
+      "time": "",
+      "title": "夕食（サンドイッチ・ハンバーガー）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000004-d1-l4",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000004-1-4",
+      "time": "",
+      "title": "4つ星ホテルにチェックイン",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000004-d1-l5",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000004-1-5",
+      "time": "",
+      "title": "ホテルで休憩",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000004-d1-s",
+     "type": "divider",
+     "content": {
+      "style": "space",
+      "height": 40
+     }
+    },
+    {
+     "id": "block-prod-1797916000004-d2",
+     "type": "dayInfo",
+     "content": {
+      "id": "dayinfo-prod-1797916000004-2",
+      "dayLabel": "2日目",
+      "dayDate": "",
+      "title": "テレルジ国立公園",
+      "description": "騎馬像、アリヤバル寺院、亀岩をめぐり、川沿いの草原で乗馬を楽しみます。",
+      "sceneId": "cs-khuvsgul-terelj-day",
+      "moveTime": "移動 約1時間30分",
+      "meals": {
+       "breakfast": "ホテル食",
+       "lunch": "現地食",
+       "dinner": "ホルホグ"
+      },
+      "accommodation": "一般ゲル",
+      "accommodationSubtitle": "テレルジ 一般ゲル（旅行者キャンプ）",
+      "accommodationDescription": "旅行者キャンプの一般的なゲルです。ご一行だけで4名1室をご利用いただき、シャワー・トイレはキャンプの共用施設をご利用いただきます。",
+      "accommodationAmenities": [
+       "キャンプの共用シャワーを利用"
+      ],
+      "accommodationImages": [
+       "/api/images/hotels/1785911953632_uv51987wu.webp"
+      ]
+     }
+    },
+    {
+     "id": "block-prod-1797916000004-d2-l0",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000004-2-0",
+      "time": "",
+      "title": "朝食後、ガイドと合流して出発",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000004-d2-l1",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000004-2-1",
+      "time": "",
+      "title": "テレルジ国立公園へ移動",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000004-d2-l2",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000004-2-2",
+      "time": "",
+      "title": "チンギス・ハーン騎馬像を見学",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000004-d2-l3",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000004-2-3",
+      "time": "",
+      "title": "昼食（現地食）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000004-d2-l4",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000004-2-4",
+      "time": "",
+      "title": "アリヤバル寺院・亀岩を観光",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000004-d2-l5",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000004-2-5",
+      "time": "",
+      "title": "川沿いの草原で乗馬体験",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000004-d2-l6",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000004-2-6",
+      "time": "",
+      "title": "夕食（ホルホグ）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000004-d2-l7",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000004-2-7",
+      "time": "",
+      "title": "星空観賞・ゲル泊",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000004-d2-s",
+     "type": "divider",
+     "content": {
+      "style": "space",
+      "height": 40
+     }
+    },
+    {
+     "id": "block-prod-1797916000004-d3",
+     "type": "dayInfo",
+     "content": {
+      "id": "dayinfo-prod-1797916000004-3",
+      "dayLabel": "3日目",
+      "dayDate": "",
+      "title": "エルデネト",
+      "description": "草原の道を走り、銅山とともに育った北の街エルデネトを目指します。",
+      "sceneId": "cs-khuvsgul-erdenet",
+      "moveTime": "移動 約7時間",
+      "meals": {
+       "breakfast": "キャンプ食",
+       "lunch": "現地食",
+       "dinner": "現地食"
+      },
+      "accommodation": "3つ星ホテル",
+      "accommodationSubtitle": "エルデネト 3つ星ホテル",
+      "accommodationDescription": "エルデネト市内のホテルです。シャワーと無線インターネットをご利用いただけます。\n2名1室",
+      "accommodationAmenities": [
+       "シャワー・インターネット利用可"
+      ],
+      "accommodationImages": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000004-d3-l0",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000004-3-0",
+      "time": "",
+      "title": "朝食後、ガイドと合流して出発",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000004-d3-l1",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000004-3-1",
+      "time": "",
+      "title": "専用車でエルデネトへ移動",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000004-d3-l2",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000004-3-2",
+      "time": "",
+      "title": "スーパーで飲み物やおやつを買い出し",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000004-d3-l3",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000004-3-3",
+      "time": "",
+      "title": "昼食（現地食）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000004-d3-l4",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000004-3-4",
+      "time": "",
+      "title": "エルデネト到着・市内散策",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000004-d3-l5",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000004-3-5",
+      "time": "",
+      "title": "夕食後、ホテルで休憩",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000004-d3-s",
+     "type": "divider",
+     "content": {
+      "style": "space",
+      "height": 40
+     }
+    },
+    {
+     "id": "block-prod-1797916000004-d4",
+     "type": "dayInfo",
+     "content": {
+      "id": "dayinfo-prod-1797916000004-4",
+      "dayLabel": "4日目",
+      "dayDate": "",
+      "title": "フブスグル湖",
+      "description": "「モンゴルの青い真珠」フブスグル湖に到着。カヤックを楽しみ、トナカイと暮らす遊牧民を訪ねます。",
+      "sceneId": "cs-khuvsgul-lake-kayak",
+      "moveTime": "移動 約6時間",
+      "meals": {
+       "breakfast": "ホテル食",
+       "lunch": "現地食",
+       "dinner": "キャンプ食"
+      },
+      "accommodation": "一般ゲル",
+      "accommodationSubtitle": "フブスグル湖 一般ゲル（旅行者キャンプ）",
+      "accommodationDescription": "旅行者キャンプの一般的なゲルです。ご一行だけで4名1室をご利用いただき、シャワー・トイレはキャンプの共用施設をご利用いただきます。",
+      "accommodationAmenities": [
+       "キャンプの共用シャワーを利用"
+      ],
+      "accommodationImages": [
+       "/api/images/hotels/1785911953632_uv51987wu.webp"
+      ]
+     }
+    },
+    {
+     "id": "block-prod-1797916000004-d4-l0",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000004-4-0",
+      "time": "",
+      "title": "朝食後、ガイドと合流して出発",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000004-d4-l1",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000004-4-1",
+      "time": "",
+      "title": "フブスグル湖へ移動",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000004-d4-l2",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000004-4-2",
+      "time": "",
+      "title": "昼食（現地食）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000004-d4-l3",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000004-4-3",
+      "time": "",
+      "title": "フブスグル湖に到着・ゲルにチェックイン",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000004-d4-l4",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000004-4-4",
+      "time": "",
+      "title": "湖でカヤック体験",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000004-d4-l5",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000004-4-5",
+      "time": "",
+      "title": "トナカイと暮らす遊牧民を訪問",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000004-d4-l6",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000004-4-6",
+      "time": "",
+      "title": "夕食後、湖畔で星空観賞",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000004-d4-s",
+     "type": "divider",
+     "content": {
+      "style": "space",
+      "height": 40
+     }
+    },
+    {
+     "id": "block-prod-1797916000004-d5",
+     "type": "dayInfo",
+     "content": {
+      "id": "dayinfo-prod-1797916000004-5",
+      "dayLabel": "5日目",
+      "dayDate": "",
+      "title": "フブスグル湖",
+      "description": "ボートで湖をめぐり、馬で湖畔の草原へ。夜はキャンプファイヤーを囲みます。",
+      "sceneId": "cs-khuvsgul-boat-riding",
+      "moveTime": "",
+      "meals": {
+       "breakfast": "キャンプ食",
+       "lunch": "現地食",
+       "dinner": "キャンプ食"
+      },
+      "accommodation": "一般ゲル",
+      "accommodationSubtitle": "フブスグル湖 一般ゲル（旅行者キャンプ）",
+      "accommodationDescription": "旅行者キャンプの一般的なゲルです。ご一行だけで4名1室をご利用いただき、シャワー・トイレはキャンプの共用施設をご利用いただきます。",
+      "accommodationAmenities": [
+       "キャンプの共用シャワーを利用"
+      ],
+      "accommodationImages": [
+       "/api/images/hotels/1785911953632_uv51987wu.webp"
+      ]
+     }
+    },
+    {
+     "id": "block-prod-1797916000004-d5-l0",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000004-5-0",
+      "time": "",
+      "title": "朝食後、ガイドと合流",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000004-d5-l1",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000004-5-1",
+      "time": "",
+      "title": "ボートで湖をめぐる",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000004-d5-l2",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000004-5-2",
+      "time": "",
+      "title": "昼食（現地食）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000004-d5-l3",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000004-5-3",
+      "time": "",
+      "title": "湖畔の草原で乗馬体験",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000004-d5-l4",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000004-5-4",
+      "time": "",
+      "title": "夕食・キャンプファイヤー",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000004-d5-l5",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000004-5-5",
+      "time": "",
+      "title": "星空を眺めながらゲル泊",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000004-d5-s",
+     "type": "divider",
+     "content": {
+      "style": "space",
+      "height": 40
+     }
+    },
+    {
+     "id": "block-prod-1797916000004-d6",
+     "type": "dayInfo",
+     "content": {
+      "id": "dayinfo-prod-1797916000004-6",
+      "dayLabel": "6日目",
+      "dayDate": "",
+      "title": "エルデネト",
+      "description": "湖をあとに、草原の風景を眺めながらエルデネトへ戻ります。",
+      "sceneId": "cs-khuvsgul-erdenet-return",
+      "moveTime": "移動 約6時間",
+      "meals": {
+       "breakfast": "キャンプ食",
+       "lunch": "現地食",
+       "dinner": "現地食"
+      },
+      "accommodation": "3つ星ホテル",
+      "accommodationSubtitle": "エルデネト 3つ星ホテル",
+      "accommodationDescription": "エルデネト市内のホテルです。シャワーと無線インターネットをご利用いただけます。\n2名1室",
+      "accommodationAmenities": [
+       "シャワー・インターネット利用可"
+      ],
+      "accommodationImages": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000004-d6-l0",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000004-6-0",
+      "time": "",
+      "title": "朝食後、ガイドと合流して出発",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000004-d6-l1",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000004-6-1",
+      "time": "",
+      "title": "専用車でエルデネトへ移動（約470km）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000004-d6-l2",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000004-6-2",
+      "time": "",
+      "title": "昼食（現地食）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000004-d6-l3",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000004-6-3",
+      "time": "",
+      "title": "ツァータンの暮らし体験（希望者のみ・別料金）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000004-d6-l4",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000004-6-4",
+      "time": "",
+      "title": "エルデネト到着・ホテルにチェックイン",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000004-d6-l5",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000004-6-5",
+      "time": "",
+      "title": "夕食後、ホテルで休憩",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000004-d6-s",
+     "type": "divider",
+     "content": {
+      "style": "space",
+      "height": 40
+     }
+    },
+    {
+     "id": "block-prod-1797916000004-d7",
+     "type": "dayInfo",
+     "content": {
+      "id": "dayinfo-prod-1797916000004-7",
+      "dayLabel": "7日目",
+      "dayDate": "",
+      "title": "ウランバートル",
+      "description": "首都へ戻り、スフバートル広場の散策と買い物へ。夕食はしゃぶしゃぶです。",
+      "sceneId": "cs-khuvsgul-ub-return",
+      "moveTime": "移動 約5時間",
+      "meals": {
+       "breakfast": "ホテル食",
+       "lunch": "現地食",
+       "dinner": "しゃぶしゃぶ"
+      },
+      "accommodation": "3つ星ホテル",
+      "accommodationSubtitle": "ウランバートル市内の3つ星ホテル",
+      "accommodationDescription": "ウランバートル市内のホテルで、ゆっくりお休みください。\n2名1室",
+      "accommodationAmenities": [
+       "シャワー・充電可能"
+      ],
+      "accommodationImages": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000004-d7-l0",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000004-7-0",
+      "time": "",
+      "title": "朝食後、ガイドと合流して出発",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000004-d7-l1",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000004-7-1",
+      "time": "",
+      "title": "ウランバートルへ移動",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000004-d7-l2",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000004-7-2",
+      "time": "",
+      "title": "昼食（現地食）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000004-d7-l3",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000004-7-3",
+      "time": "",
+      "title": "スフバートル広場を散策",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000004-d7-l4",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000004-7-4",
+      "time": "",
+      "title": "ノミンデパートで買い物",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000004-d7-l5",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000004-7-5",
+      "time": "",
+      "title": "夕食（しゃぶしゃぶ）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000004-d7-l6",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000004-7-6",
+      "time": "",
+      "title": "ホテルにチェックイン",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000004-d7-s",
+     "type": "divider",
+     "content": {
+      "style": "space",
+      "height": 40
+     }
+    },
+    {
+     "id": "block-prod-1797916000004-d8",
+     "type": "dayInfo",
+     "content": {
+      "id": "dayinfo-prod-1797916000004-8",
+      "dayLabel": "8日目",
+      "dayDate": "",
+      "title": "空港",
+      "description": "ホテルで朝食をとったあと、空港へお送りします。",
+      "sceneId": "cs-khuvsgul-hotel-airport",
+      "moveTime": "移動 約1時間",
+      "meals": {
+       "breakfast": "ホテル食",
+       "lunch": "",
+       "dinner": ""
+      },
+      "accommodation": "",
+      "accommodationSubtitle": "",
+      "accommodationDescription": "",
+      "accommodationAmenities": [],
+      "accommodationImages": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000004-d8-l0",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000004-8-0",
+      "time": "",
+      "title": "朝食後、ガイドと合流して出発",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000004-d8-l1",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000004-8-1",
+      "time": "",
+      "title": "チンギス・ハーン国際空港へ移動",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1797916000004-d8-l2",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1797916000004-8-2",
+      "time": "",
+      "title": "チェックイン・出国審査",
+      "description": "",
+      "images": []
+     }
+    }
+   ],
+   "pricing_options": [],
+   "sort_order": 11,
+   "package_type": "value"
+  }
+ ],
+ "category": {
+  "id": "khuvsgul",
+  "name": "フブスグル湖",
+  "description": "モンゴル北部、フブスグル湖をめぐる旅のカテゴリーです。湖上のボートやカヤック、湖畔の乗馬、トナカイと暮らす遊牧民との出会い。湖畔のゲルに泊まるコースをご用意しています。",
+  "icon": "/img/khuvsgul/main-lake.webp",
+  "image": "",
+  "sort_order": 0,
+  "is_active": 1,
+  "type": "product"
+ }
+}

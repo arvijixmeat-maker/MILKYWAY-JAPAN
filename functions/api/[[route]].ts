@@ -1,3 +1,4 @@
+import { previewContext } from '../lib/khuvsgulPreview';
 import { Hono } from 'hono';
 import { handle } from 'hono/cloudflare-pages';
 
@@ -107,4 +108,6 @@ app.route('/margins', margins);
 app.route('/settlements/rates', settleRates); // 단가표 — /settlements/:rid 보다 먼저
 app.route('/settlements', settlements);
 
-export const onRequest = handle(app);
+// 미리보기 전용(병합 금지)
+const handler = handle(app);
+export const onRequest = (ctx: Parameters<typeof handler>[0]) => handler(previewContext(ctx));
