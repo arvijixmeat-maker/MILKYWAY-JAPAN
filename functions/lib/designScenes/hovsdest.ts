@@ -9,7 +9,7 @@ export const HOVSDEST: DesignSceneSet = {
         {
             "id": "hovs-erdenet-move",
             "region": "エルデネト",
-            "subtitle": "はじめましてのモンゴルから、北の街へ",
+            "subtitle": "首都ウランバートルから、北の街へ",
             "desc": "チンギスハーン国際空港で、「MILKYWAY」のボードを持ったガイドがお迎えします。\nウランバートルの街を少し歩いて、エルデネトへ向かいます。",
             "defaults": {
                 "move": "",

@@ -49,7 +49,7 @@ const SUMMER = '※ 写真は夏に撮影したもので、冬の景色とは異
 
 const SCENES = [
     {
-        file: 'ErdenetMove', region: 'エルデネト', label: 'ERDENET', sub: 'はじめましてのモンゴルから、北の街へ',
+        file: 'ErdenetMove', region: 'エルデネト', label: 'ERDENET', sub: '首都ウランバートルから、北の街へ',
         desc: ['チンギスハーン国際空港で、「MILKYWAY」のボードを持ったガイドがお迎えします。', 'ウランバートルの街を少し歩いて、エルデネトへ向かいます。'],
         photos: [['dd74beb9', 'スフバートル広場の政府宮殿', 'center 72%'], ['965d472a', 'ウランバートル市内の通り', 'center 60%'], ['db7e76c3', '色とりどりの屋根が並ぶエルデネトの街']],
         meals: ['-', '現地食', '付き'], stay: HOTEL, place: '首都から、草原の道を北へ',

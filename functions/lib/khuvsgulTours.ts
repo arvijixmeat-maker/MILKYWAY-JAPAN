@@ -144,6 +144,9 @@ const TERELJ = '草原のテレルジ国立公園から、北の湖フブスグ�
 const NATURE_IMAGES = [`${LAKE}/lake-overlook.webp`, `${LAKE}/motorboat.webp`, `${LAKE}/reindeer-tent.webp`, `${LAKE}/lakeside-riding.webp`, `${LAKE}/milky-way-ger.webp`, `${CENTRAL}/b066c6a1-986be599.webp`];
 const TERELJ_IMAGES = [`${LAKE}/lake-forest-shore.webp`, `${LAKE}/clear-water-gers.webp`, `${CENTRAL}/95d3d12e-cc95c139.webp`, `${LAKE}/tsaatan-herders.webp`, `${LAKE}/boats-flags.webp`, `${CENTRAL}/41c78b09-58024137.webp`];
 
+/** 같은 일정의 두 상품이 목록에서 같은 사진으로 보이지 않게 — n 번째 사진을 맨 앞으로 */
+const startAt = (list: string[], n: number) => [list[n], ...list.filter((_, i) => i !== n)];
+
 const TOURS: Tour[] = [
     {
         id: 'prod-khuvsgul-nature-full', name: 'フブスグル湖と大自然をめぐる旅（フルパッケージ）', duration: '5泊6日', packageType: 'full',
@@ -153,7 +156,7 @@ const TOURS: Tour[] = [
     {
         id: 'prod-khuvsgul-nature-value', name: 'フブスグル湖と大自然をめぐる旅（コスパ重視）', duration: '5泊6日', packageType: 'value',
         description: `${NATURE}\n街では3つ星ホテル、草原と湖畔では一般ゲルに泊まる、費用をおさえたプランです。`,
-        tags: ['フブスグル湖', 'トナカイ', '天の川'], images: NATURE_IMAGES, days: natureDays(3, standardGer),
+        tags: ['フブスグル湖', 'トナカイ', '天の川'], images: startAt(NATURE_IMAGES, 1), days: natureDays(3, standardGer),
     },
     {
         id: 'prod-khuvsgul-terelj-full', name: 'フブスグル湖とテレルジをめぐる旅（フルパッケージ）', duration: '6泊7日', packageType: 'full',
@@ -163,7 +166,7 @@ const TOURS: Tour[] = [
     {
         id: 'prod-khuvsgul-terelj-value', name: 'フブスグル湖とテレルジをめぐる旅（コスパ重視）', duration: '6泊7日', packageType: 'value',
         description: `${TERELJ}\n草原と湖畔では一般ゲル、街では3つ星ホテルに泊まる、費用をおさえたプランです。`,
-        tags: ['フブスグル湖', 'テレルジ', '乗馬'], images: TERELJ_IMAGES, days: tereljDays(standardGer('テレルジ'), hotel('ウランバートル', 3)),
+        tags: ['フブスグル湖', 'テレルジ', '乗馬'], images: startAt(TERELJ_IMAGES, 1), days: tereljDays(standardGer('テレルジ'), hotel('ウランバートル', 3)),
     },
     {
         id: 'prod-khuvsgul-winter', name: '氷のフブスグル湖へ 冬のモンゴル旅', duration: '5泊6日', packageType: 'full',
