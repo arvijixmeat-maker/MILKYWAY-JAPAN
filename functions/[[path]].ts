@@ -431,7 +431,7 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
                     extraJsonLd.push(JSON.stringify({
                         '@context': 'https://schema.org',
                         '@type': 'ItemList',
-                        name: theme.h1,
+                        name: `${theme.label}のツアー`,
                         itemListElement: tours.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SEO_CONSTANTS.SITE_URL}${productPath(p.id)}`, name: p.name })),
                     }));
                 }

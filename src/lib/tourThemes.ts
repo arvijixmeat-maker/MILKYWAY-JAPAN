@@ -3,6 +3,8 @@
  * 「星空」「テレルジ」のように目的・地名で探す人の受け皿。ツアーと記事は手で選ぶ(DB は変えない)。
  * 서버(functions/[[path]].ts · sitemap.xml.ts)와 화면(src/pages/ThemePage.tsx)이 같이 쓴다.
  */
+import { KH_HERO, KH_POINTS, KH_TOURS } from './khuvsgulTheme';
+
 export interface TourTheme {
     slug: string;
     /** 短い呼び名(パンくず・他テーマへのリンク) */
@@ -61,16 +63,12 @@ export const TOUR_THEMES: TourTheme[] = [
     {
         slug: 'khuvsgul',
         label: 'フブスグル湖',
-        h1: 'フブスグル湖へのモンゴル旅行',
+        h1: KH_HERO.title,
         title: 'フブスグル湖旅行｜湖畔のゲル・トナカイ・温泉',
-        description: 'モンゴル北部のフブスグル湖への旅。湖畔のゲル泊、トナカイとのふれあい、ボート、途中のツェンヘル温泉やオルホン滝まで。ご希望の日程に合わせて旅程をお作りします。',
-        lead: 'モンゴル北部のフブスグル湖は、森と山に囲まれた透明な湖です。草原や砂漠とはまた違う、北の自然と暮らしに出会えます。',
-        points: [
-            { h: '湖畔のゲルに泊まる', t: '朝夕の静かな湖を眺めながら過ごせます。ボートで湖に出ることもできます。' },
-            { h: '道中の見どころも多い', t: 'ミニ砂漠、オルホン滝、ツェンヘル温泉などに立ち寄りながら北へ向かいます。' },
-            { h: '夏でも朝晩は冷える', t: '北部は気温が低く、5〜6月は日中でも20℃に届かない日があります。上着をお持ちください。' },
-        ],
-        productIds: ['prod-1797916000001', 'prod-1797916000002', 'prod-1797916000003', 'prod-1797916000004'],
+        description: 'モンゴル北部のフブスグル湖への旅。湖畔のゲル泊、トナカイと暮らす遊牧民、ボートとカヤック、天の川まで。日本語ガイドと専用車で巡るツアーを日程別に選べます。',
+        lead: KH_HERO.sub,
+        points: KH_POINTS.items.map((p) => ({ h: p.h.replace('\n', ''), t: p.t.join('') })),
+        productIds: KH_TOURS.items.map((t) => t.id),
         articles: ['khuvsgul-trip-1-mini-gobi-orkhon', 'khuvsgul-trip-2-tsenkher-hot-spring', 'khuvsgul-trip-3-lake-ger-reindeer'],
         noTourNote: 'フブスグル湖への旅は、ご希望の日程・人数に合わせて旅程をお作りします。まずは無料お見積もりからご相談ください。',
     },
