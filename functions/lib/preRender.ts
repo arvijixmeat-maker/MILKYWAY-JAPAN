@@ -10,6 +10,7 @@ import ROUTE_TEXT from '../../src/components/product/designTemplates/routes/rout
 import { paragraphsFromHtml, type MagazineFaq } from '../../src/lib/magazineSeo';
 import { productPath } from '../../src/lib/tourPath';
 import type { TourTheme } from '../../src/lib/tourThemes';
+import { GOBI_DAY, GOBI_HERO, GOBI_NIGHT, GOBI_PLAYS, GOBI_POINTS, GOBI_SPOTS, GOBI_TOURS } from '../../src/lib/gobiTheme';
 import { KH_GALLERY, KH_HERO, KH_PLAYS, KH_POINTS, KH_SPOTS, KH_TOURS } from '../../src/lib/khuvsgulTheme';
 import type { CategorySeo } from '../../src/lib/categorySeo';
 
@@ -330,21 +331,34 @@ export function categoryBody(c: { name: string; title: string; lead: string; gri
     ].join('\n');
 }
 
-/** フブスグル湖のテーマページ: 専用の画面(src/components/theme-khuvsgul)と同じ文 */
-function khuvsgulThemeBody(tourItems: string[]): string {
+interface ScreenTheme {
+    hero: { title: string; sub: string };
+    points: { brand: string; title: string; sub: string; items: Array<{ h: string; t: string[] }> };
+    spots: { title: string; items: Array<{ name: string; lead: string; more: string }> };
+    plays: { title: string; items: Array<{ h: string; t: string }> };
+    tours: { title: string; note: string; cta: string };
+    gallery: Array<{ title: string; text: string }>;
+}
+/** 専用の画面があるテーマページ(src/components/theme-khuvsgul · theme-gobi)と同じ文 */
+const SCREEN_THEMES: Record<string, ScreenTheme> = {
+    khuvsgul: { hero: KH_HERO, points: KH_POINTS, spots: KH_SPOTS, plays: KH_PLAYS, tours: KH_TOURS, gallery: KH_GALLERY },
+    gobi: { hero: GOBI_HERO, points: GOBI_POINTS, spots: GOBI_SPOTS, plays: GOBI_PLAYS, tours: GOBI_TOURS, gallery: [GOBI_DAY, GOBI_NIGHT] },
+};
+
+function screenThemeBody(t: ScreenTheme, tourItems: string[]): string {
     const line = (v: string) => esc(v.replace(/\n/g, ''));
     return [
-        `<h1>${line(KH_HERO.title)}</h1><p>${line(KH_HERO.sub)}</p>`,
-        `<h2>${line(KH_POINTS.brand + KH_POINTS.title)}</h2><p>${line(KH_POINTS.sub)}</p>`,
-        KH_POINTS.items.map((p) => `<h3>${line(p.h)}</h3><p>${line(p.t.join(''))}</p>`).join(''),
-        `<h2>${line(KH_SPOTS.title)}</h2>`,
-        KH_SPOTS.items.map((s) => `<h3>${line(s.name)}</h3><p>${line(s.lead)}</p><p>${line(s.more)}</p>`).join(''),
-        `<h2>${line(KH_PLAYS.title)}</h2>`,
-        KH_PLAYS.items.map((s) => `<h3>${line(s.h)}</h3><p>${line(s.t)}</p>`).join(''),
-        `<h2>${line(KH_TOURS.title)}</h2>`,
+        `<h1>${line(t.hero.title)}</h1><p>${line(t.hero.sub)}</p>`,
+        `<h2>${line(t.points.brand + t.points.title)}</h2><p>${line(t.points.sub)}</p>`,
+        t.points.items.map((p) => `<h3>${line(p.h)}</h3><p>${line(p.t.join(''))}</p>`).join(''),
+        `<h2>${line(t.spots.title)}</h2>`,
+        t.spots.items.map((s) => `<h3>${line(s.name)}</h3><p>${line(s.lead)}</p><p>${line(s.more)}</p>`).join(''),
+        `<h2>${line(t.plays.title)}</h2>`,
+        t.plays.items.map((s) => `<h3>${line(s.h)}</h3><p>${line(s.t)}</p>`).join(''),
+        `<h2>${line(t.tours.title)}</h2>`,
         tourItems.length ? `<ul>${tourItems.join('')}</ul>` : '',
-        `<p>${line(KH_TOURS.note)} <a href="/custom-estimate">${line(KH_TOURS.cta)}</a></p>`,
-        KH_GALLERY.map((g) => `<h2>${line(g.title)}</h2><p>${line(g.text)}</p>`).join(''),
+        `<p>${line(t.tours.note)} <a href="/custom-estimate">${line(t.tours.cta)}</a></p>`,
+        t.gallery.map((g) => `<h2>${line(g.title)}</h2><p>${line(g.text)}</p>`).join(''),
         NAV,
     ].join('\n');
 }
@@ -355,7 +369,8 @@ export function themeBody(t: TourTheme, tours: ProductRow[], articles: Array<{ p
         const meta = [p.duration, yenFrom(p.price)].filter(Boolean).map(esc).join(' ');
         return `<li><a href="${productPath(p.id)}">${esc(p.name)}</a>${meta ? `（${meta}）` : ''}</li>`;
     });
-    if (t.slug === 'khuvsgul') return khuvsgulThemeBody(tourItems);
+    const screen = SCREEN_THEMES[t.slug];
+    if (screen) return screenThemeBody(screen, tourItems);
     return [
         `<h1>${esc(t.h1)}</h1>`,
         `<p>${esc(t.lead)}</p>`,

@@ -3,6 +3,7 @@
  * 「星空」「テレルジ」のように目的・地名で探す人の受け皿。ツアーと記事は手で選ぶ(DB は変えない)。
  * 서버(functions/[[path]].ts · sitemap.xml.ts)와 화면(src/pages/ThemePage.tsx)이 같이 쓴다.
  */
+import { GOBI_HERO, GOBI_POINTS, GOBI_TOURS } from './gobiTheme';
 import { KH_HERO, KH_POINTS, KH_TOURS } from './khuvsgulTheme';
 
 export interface TourTheme {
@@ -71,6 +72,18 @@ export const TOUR_THEMES: TourTheme[] = [
         productIds: KH_TOURS.items.map((t) => t.id),
         articles: ['khuvsgul-trip-1-mini-gobi-orkhon', 'khuvsgul-trip-2-tsenkher-hot-spring', 'khuvsgul-trip-3-lake-ger-reindeer'],
         noTourNote: 'フブスグル湖への旅は、ご希望の日程・人数に合わせて旅程をお作りします。まずは無料お見積もりからご相談ください。',
+    },
+    {
+        // カテゴリーページ(/category/gobi-desert)は「ゴビ砂漠ツアー」を選ぶ人向け、こちらは「見どころ・体験」を知りたい人向け
+        slug: 'gobi',
+        label: 'ゴビ砂漠',
+        h1: GOBI_HERO.title,
+        title: 'ゴビ砂漠の見どころ｜ホンゴル砂丘・バヤンザグ・星空',
+        description: 'モンゴル南部、ゴビ砂漠の見どころと楽しみ方。ホンゴル砂丘、赤い断崖バヤンザグ、氷の残る渓谷ヨーリン・アム、ツァガーン・スヴァルガを地図と写真でご紹介。ラクダ、砂すべり、天の川の夜も。',
+        lead: GOBI_HERO.sub,
+        points: GOBI_POINTS.items.map((p) => ({ h: p.h.replace('\n', ''), t: p.t.join('') })),
+        productIds: GOBI_TOURS.items.map((t) => t.id),
+        articles: ['gobi-desert-tour-guide', 'gobi-desert-tour-day1-2-tsagaan-suvarga'],
     },
     {
         slug: 'naadam',
