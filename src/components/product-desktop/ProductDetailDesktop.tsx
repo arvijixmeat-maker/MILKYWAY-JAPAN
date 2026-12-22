@@ -4,7 +4,7 @@ import { SIcon } from '../common-shell/ShellIcons';
 import { MW_STICKY_TOP, cleanTitle } from '../desktop-primitives/mwTokens';
 import { linkTo, useGo } from '../home-mobile/homeMobileData';
 import { SeedRoundButton } from '../home-seed/SeedParts';
-import { seedPrice } from '../home-seed/seedHome';
+import { PRICE_ON_REQUEST, hasPrice, seedPrice } from '../home-seed/seedHome';
 import { MPhoto } from '../mobile/mobileUi';
 import { PhotoOverlay } from '../product/detail/DetailParts';
 import { TourItinerary } from '../product/detail/TourItinerary';
@@ -311,6 +311,24 @@ function BookingAside({ pricing, plan, rows, onBook }: { pricing: TourPricing; p
             window.removeEventListener('resize', place);
         };
     }, []);
+
+    // 금액을 아직 정하지 않은 상품: 0円 대신 문의 안내와 무료 견적 버튼만
+    if (!hasPrice(plan.per)) {
+        return (
+            <aside ref={asideRef} aria-label="お見積もり" style={{ flex: '0 0 360px', position: 'sticky', top: ASIDE_TOP }}>
+                <div style={{ border: `1px solid ${SEED.color.gray200}`, borderRadius: 8, background: SEED.color.gray00, padding: 24, display: 'flex', flexDirection: 'column', gap: 20 }}>
+                    <span style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                        <span style={{ fontSize: 20, fontWeight: 700, lineHeight: 1.4, color: SEED.color.gray900 }}>{PRICE_ON_REQUEST}</span>
+                        <span style={{ fontSize: 14, lineHeight: '22px', color: SEED.color.gray600 }}>ご希望の日程と人数をうかがい、無料でお見積もりをお作りします。</span>
+                    </span>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                        <BoxButton size="large" fullWidth onClick={onBook}>無料で見積もりを依頼する</BoxButton>
+                        <BoxButton size="large" variant="tertiary" fullWidth onClick={openConsult}>無料で相談する</BoxButton>
+                    </div>
+                </div>
+            </aside>
+        );
+    }
 
     const step = (n: number, on: boolean): CSSProperties => ({
         width: 20, height: 20, borderRadius: 9999, boxSizing: 'border-box', fontSize: 11, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center',

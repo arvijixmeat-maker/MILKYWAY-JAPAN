@@ -3,7 +3,7 @@ import { useWishlist } from '../../hooks/useWishlist';
 import { LINE_URL, SI } from '../common-shell/seed';
 import { SIcon } from '../common-shell/ShellIcons';
 import { cleanTitle } from '../desktop-primitives/mwTokens';
-import { seedPrice } from '../home-seed/seedHome';
+import { PRICE_ON_REQUEST, hasPrice, seedPrice } from '../home-seed/seedHome';
 import { MobileShell } from '../mobile/MobileShell';
 import { useMobileShell } from '../mobile/mobileShellContext';
 import { MPhoto } from '../mobile/mobileUi';
@@ -201,6 +201,8 @@ function BookBar({ pricing, fav, onFav, onBook }: { pricing: TourPricing; fav: b
         return () => window.removeEventListener('scroll', read);
     }, []);
 
+    /** 금액을 아직 정하지 않은 상품 — 인원 · 금액 시트를 빼고 무료 견적 버튼만 */
+    const priced = hasPrice(plan.per);
     const visible = shown || sheet;
     const round48: CSSProperties = { flex: 'none', width: 48, height: 48, boxSizing: 'border-box', borderRadius: 9999, border: `1px solid ${SEED.color.gray200}`, background: SEED.color.gray00, color: SEED.color.gray900, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0, cursor: 'pointer' };
 
@@ -210,7 +212,7 @@ function BookBar({ pricing, fav, onFav, onBook }: { pricing: TourPricing; fav: b
             aria-hidden={!visible}
             style={{ position: 'sticky', bottom: 0, zIndex: 30, transform: visible ? 'none' : 'translateY(100%)', opacity: visible ? 1 : 0, transition: 'transform 0.3s ease, opacity 0.3s ease', marginTop: -1 }}
         >
-            <div style={{ display: 'flex', justifyContent: 'center', marginBottom: -1, position: 'relative', zIndex: 2 }}>
+            {priced && <div style={{ display: 'flex', justifyContent: 'center', marginBottom: -1, position: 'relative', zIndex: 2 }}>
                 <button
                     type="button"
                     onClick={() => setSheet(!sheet)}
@@ -220,9 +222,10 @@ function BookBar({ pricing, fav, onFav, onBook }: { pricing: TourPricing; fav: b
                 >
                     <SIcon d={sheet ? SI.chevronDown : SI.chevronUp} size={16} width={2} />
                 </button>
-            </div>
+            </div>}
             <div data-mw-overlay={sheet ? '' : undefined} style={{ background: SEED.color.gray00, borderTop: `1px solid ${SEED.color.gray200}` }}>
-                {sheet && (
+                {!priced && <p style={{ margin: 0, padding: '10px 16px 0', textAlign: 'center', fontSize: 12, color: SEED.color.gray600 }}>{PRICE_ON_REQUEST}</p>}
+                {sheet && priced && (
                     <div style={{ padding: '18px 20px 4px' }}>
                         <p style={{ margin: '0 0 14px', fontSize: 15, fontWeight: 700, color: SEED.color.gray900 }}>予約人数</p>
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
@@ -314,7 +317,7 @@ function BookBar({ pricing, fav, onFav, onBook }: { pricing: TourPricing; fav: b
                         <HeartIcon on={fav} />
                     </button>
                     <BoxButton size="large" onClick={onBook} style={{ flex: '1 1 auto', minWidth: 0 }}>
-                        予約する
+                        {priced ? '予約する' : '無料で見積もりを依頼'}
                     </BoxButton>
                 </div>
             </div>
