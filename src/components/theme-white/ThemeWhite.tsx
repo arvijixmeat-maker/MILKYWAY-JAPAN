@@ -26,7 +26,7 @@ const NUM = `'Montserrat', ${SEED.font}`;
 interface Part { t: WhiteTheme; art: ThemeArt; pc: boolean; lake: boolean }
 
 /** 원본이 작아 큰 파일 하나만 있는 사진 */
-const ONE_SIZE = new Set(['khuvsgul/stars', 'khuvsgul/pier', 'khuvsgul/lookout', 'khuvsgul/river', 'gobi/gerroom', 'gobi/trek']);
+const ONE_SIZE = new Set(['khuvsgul/stars', 'khuvsgul/pier', 'gobi/gerroom', 'gobi/trek']);
 const photo = (dir: string, img: string, pc: boolean) => {
     const [d, name] = img.includes('/') ? img.split('/') : [dir, img];
     return `/img/${d}/theme/${name}${pc || ONE_SIZE.has(`${d}/${name}`) ? '' : '-m'}.webp`;
@@ -595,10 +595,10 @@ function Tours({ t, pc, lake, prices }: Part & { prices: Record<string, number> 
                             </div>
                         </a>
                     </div>
-                    <div data-m="up" style={{ marginTop: u(pc ? 44 : 32), fontSize: u(pc ? 22 : 18), lineHeight: 1.4, fontWeight: 800 }}>{t.tours.listTitle}</div>
+                    {items.length > 0 && <div data-m="up" style={{ marginTop: u(pc ? 44 : 32), fontSize: u(pc ? 22 : 18), lineHeight: 1.4, fontWeight: 800 }}>{t.tours.listTitle}</div>}
                 </>
             )}
-            {list}
+            {items.length > 0 && list}
             <div style={{ marginTop: u(lake ? (pc ? 38 : 26) : (pc ? 40 : 28)), textAlign: 'center' }}>
                 <div style={{ fontSize: u(pc ? 15 : 13), lineHeight: 1.6, fontWeight: 600, color: SUB }}>{t.tours.note}</div>
                 <a {...linkTo(go, '/custom-estimate')} style={{ marginTop: u(14), display: 'inline-flex', alignItems: 'center', justifyContent: 'center', boxSizing: 'border-box', width: '100%', maxWidth: u(420), height: u(pc ? 56 : 50), borderRadius: 999, background: MINT, color: INK, fontSize: u(pc ? 17 : 15), fontWeight: 800 }}>{t.tours.cta}</a>

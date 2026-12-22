@@ -63,12 +63,8 @@ export const HORSE_TOURS = {
     cta: '無料で見積もりを依頼する',
     /** price 는 시안의 금액. 화면에서는 상품에 저장된 금액이 있으면 그것을 쓴다. */
     feature: { id: 'prod-1775007433482', tags: ['乗馬専門', '4泊5日'], h: 'モンゴル乗馬旅行', text: '馬の扱い方の練習から始めて、翌日は\n森の道と川を越える22kmの乗馬トレッキングへ。', stay: '4つ星ホテル・高級ゲル・コテージ泊', price: 119000, img: '/api/images/products/1775007391168_93egsw98u.webp' } as ThemeTour,
-    listTitle: '乗馬体験付きのツアー',
-    items: [
-        { id: 'prod-1771904050522', tags: ['中央モンゴル', '3泊4日'], h: '銀河の大自然満喫ツアー', ride: '乗馬：テレルジ国立公園', price: 89000, img: '/api/images/products/1771903990247_7jv5c78xv.webp' },
-        { id: 'prod-1772687629599', tags: ['中央モンゴル', '4泊5日'], h: '銀河砂漠＆温泉満喫ツアー', ride: '乗馬：テレルジ国立公園', price: 119000, img: '/api/images/products/1772687562906_q3pqtgnut.webp' },
-        { id: 'prod-1775701491017', tags: ['ゴビ砂漠', '6泊7日'], h: 'ゴビ砂漠ツアー', ride: '乗馬：ヨーリン・アム、テレルジ国立公園', price: 144000, img: '/api/images/products/1796819499669_0sf6zb8ry.webp' },
-    ] as ThemeTour[],
+    /** 乗馬カテゴリー(/category/horse-riding-tour)의 상품만 올린다(강토, 2026-12-22). 지금은 위의 1개뿐. */
+    items: [] as ThemeTour[],
 };
 
 export const HORSE_GALLERY: WhiteTheme['gallery'] = [

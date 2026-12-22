@@ -5,6 +5,7 @@ import type { PlayItem, PointItem, SpotItem, ThemeShot, ThemeTour, WhiteTheme } 
  * 화면(src/components/theme-white/ThemeWhite.tsx)과 서버가 미리 그려 두는 HTML(functions/lib/preRender.ts)이 같이 쓴다.
  * 줄바꿈(\n)은 시안의 줄바꿈이다. 디자인은 시안과 똑같이 두고, 상품 내용과 다른 문구만 상품에 맞췄다
  * (숙소 · 승마 안내 · ホリドル・サリダグ山脈 · 보트 · 트레킹). 모델 코스는 홉스굴 상품 9개 전부(강토, 2026-12-22).
+ * 갤러리의 전망대 · 강 사진은 강토가 보낸 순록 사진 2장으로 바꿨다(2026-12-22).
  */
 export const KH_HERO = {
     /** 제목은 그림 글자라 읽어 주는 이름으로만 쓴다 */
@@ -94,8 +95,8 @@ export const KH_GALLERY: WhiteTheme['gallery'] = [
                 { img: 'pier', alt: '湖にのびる桟橋', h: [230, 122] },
                 { img: 'shore', alt: '青空の下のフブスグル湖畔', pos: 'center 80%', h: [440, 233] },
                 { img: 'grazing', alt: '湖畔の草原で草をはむ馬たち', pos: '60% 100%', h: [210, 111] },
-                { img: 'lookout', alt: 'ジャンハイ展望台', h: [256, 136] },
-                { img: 'river', alt: '森を流れる青い川', h: [250, 118] },
+                { img: 'reindeer-lakeside', alt: '湖畔の森にたたずむ白いトナカイ', pos: '52% 60%', h: [256, 136] },
+                { img: 'reindeer-pair', alt: '草原に立つ2頭のトナカイとツァータン族のテント', pos: '35% center', h: [250, 118] },
             ],
         ],
     },
