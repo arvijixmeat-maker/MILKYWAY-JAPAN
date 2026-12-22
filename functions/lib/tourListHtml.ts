@@ -64,7 +64,7 @@ export async function tourListHtml(db: D1Database, params: URLSearchParams): Pro
         // 화면의 MPhoto 와 같은 srcset · sizes 라야 같은 파일을 두 번 받지 않는다(useIsDesktop 기준 1024px).
         const sizes = pcView
             ? (best ? '240px' : site ? '(max-width: 1120px) 38vw, 383px' : '(max-width: 1120px) 33vw, 340px')
-            : (best ? '128px' : site ? '186px' : '124px');
+            : (best ? '128px' : site ? '182px' : '124px');
         return `<link rel="preload" as="image"${i === 0 ? ' fetchpriority="high"' : ''} imagesrcset="${attr(set)}" imagesizes="${sizes}" media="${pcView ? '(min-width: 1024px)' : '(max-width: 1023px)'}">`;
     };
     return shown.slice(0, 3).map((p, i) => preload(p, i, false)).join('')

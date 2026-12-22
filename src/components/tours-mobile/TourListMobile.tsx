@@ -1,6 +1,7 @@
 import { useWishlist } from '../../hooks/useWishlist';
 import { BenefitBandMobile, MagazineMobile } from '../home-mobile/HomeSections.mobile';
 import { useHomeData } from '../../hooks/useHomeData';
+import { useFirstScreenDone } from '../../hooks/useFirstScreenDone';
 import { useMobileShell } from '../mobile/mobileShellContext';
 import { MLoading, MPhoto } from '../mobile/mobileUi';
 import { BestList, CountPill, Crumbs, PlanRadios, QueryChip, SortSelect, ToursEmpty } from '../tours-seed/ToursParts';
@@ -15,6 +16,7 @@ export function TourListMobile() {
     const { stickyTop } = useMobileShell();
     const wishlist = useWishlist();
     const { data } = useHomeData();
+    const firstScreenDone = useFirstScreenDone();
 
     return (
         <div style={{ fontFamily: SEED.font }}>
@@ -42,7 +44,7 @@ export function TourListMobile() {
                                 }}
                             >
                                 <span style={{ position: 'relative', flex: 'none', width: 40, height: 40, borderRadius: 9999, overflow: 'hidden', background: SEED.color.gray100 }}>
-                                    <MPhoto src={r.img} sizes="48px" siteSizes="96px" />
+                                    <MPhoto src={r.img} sizes="48px" siteSizes="96px" small />
                                 </span>
                                 <span>{r.label}</span>
                             </button>
@@ -70,7 +72,7 @@ export function TourListMobile() {
                         {t.items.length > 0 ? (
                             <div style={TOUR_ROWS}>
                                 {t.items.map((p, i) => (
-                                    <TourCard key={p.id} p={p} row sizes="124px" siteSizes="186px" eager={i < 4} fav={wishlist.has(p.id)} onFav={() => wishlist.toggle(p)} />
+                                    <TourCard key={p.id} p={p} row sizes="124px" siteSizes="182px" eager={i < 4} hold={i >= 4 && !firstScreenDone} fav={wishlist.has(p.id)} onFav={() => wishlist.toggle(p)} />
                                 ))}
                             </div>
                         ) : (
@@ -81,7 +83,7 @@ export function TourListMobile() {
             )}
 
             <BenefitBandMobile />
-            <MagazineMobile magazines={data.magazines} />
+            {firstScreenDone && <MagazineMobile magazines={data.magazines} />}
         </div>
     );
 }
