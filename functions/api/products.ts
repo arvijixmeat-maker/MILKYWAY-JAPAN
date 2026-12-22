@@ -1,6 +1,5 @@
 import { Hono } from 'hono';
 import { requireAdmin } from '../lib/adminAuth';
-import { KHUVSGUL_TOUR_ROWS } from '../lib/khuvsgulTours';
 
 type Env = {
     DB: any;
@@ -60,9 +59,6 @@ const saveNotices = async (db: Env['DB'], id: string, data: { notices?: unknown 
     }
 };
 
-// [미리보기 전용 — 머지 전에 이 커밋을 되돌릴 것] 운영 DB 에 넣기 전 홉스굴 상품을 *.pages.dev 에서만 보여 준다
-const previewRows = (url: string) => (new URL(url).hostname.endsWith('.pages.dev') ? KHUVSGUL_TOUR_ROWS : []);
-
 // GET /api/products
 app.get('/', async (c) => {
     const db = c.env.DB;
@@ -74,9 +70,7 @@ app.get('/', async (c) => {
             // Fallback if sort_order column doesn't exist
             result = await db.prepare('SELECT * FROM products ORDER BY created_at DESC').all();
         }
-        const rows = result.results || [];
-        const extra = previewRows(c.req.url).filter((r) => !rows.some((p: any) => p.id === r.id));
-        const parsed = [...rows, ...extra].map((p: any) => ({
+        const parsed = (result.results || []).map((p: any) => ({
             ...p,
             mainImages: safeParse(p.main_images),
             galleryImages: safeParse(p.gallery_images),
@@ -112,7 +106,7 @@ app.get('/:id', async (c) => {
     const id = c.req.param('id');
     const db = c.env.DB;
     try {
-        const result = (await db.prepare('SELECT * FROM products WHERE id = ?').bind(id).first()) ?? previewRows(c.req.url).find((r) => r.id === id);
+        const result = await db.prepare('SELECT * FROM products WHERE id = ?').bind(id).first();
         if (!result) return c.json({ error: 'Product not found' }, 404);
 
         const parsed = {
