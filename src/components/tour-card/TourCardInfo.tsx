@@ -55,7 +55,7 @@ export function TourCardInfo({ p, size, link, off = 0, stat, style }: Props) {
     return (
         <div style={{ display: 'flex', flexDirection: 'column', gap: S.gap, minWidth: 0, color: SEED.color.gray900, ...style }}>
             {f?.theme && <span style={{ fontSize: S.theme, fontWeight: 700, lineHeight: 1.45, color: SEED.color.mint700 }}>{f.theme}</span>}
-            <h3 style={{ margin: 0, fontSize: S.name, fontWeight: 700, lineHeight: 1.4, ...CLAMP2 }}>
+            <h3 style={{ margin: 0, fontSize: S.name, fontWeight: 700, lineHeight: 1.4, lineBreak: 'strict', ...CLAMP2 }}>
                 {link ? <a {...link} style={{ color: 'inherit', textDecoration: 'none' }}>{p.name.trim()}</a> : p.name.trim()}
             </h3>
             <FactLine items={factItems(p.duration, f)} fontSize={S.fact} />
