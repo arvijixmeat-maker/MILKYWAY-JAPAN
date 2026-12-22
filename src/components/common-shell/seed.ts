@@ -66,10 +66,10 @@ export const SI = {
     mail: 'M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM3.5 6.5l8.5 6 8.5-6',
 } as const;
 
-/** 푸터 「テーマで探す」 — PC(DesktopFooter) · 휴대폰(MobileShell) 공용. 이름과 순서는 오너가 정함(2026-12-22). 테마 페이지가 있으면 그쪽, 없으면 카테고리 랜딩으로. */
+/** 푸터 「テーマで探す」 — PC(DesktopFooter) · 휴대폰(MobileShell) 공용. 이름과 순서는 오너가 정함(2026-12-22). 모두 테마 페이지(lib/tourThemes.ts)로. */
 export const FOOTER_THEMES: { label: string; path: string }[] = [
-    { label: '中央モンゴル', path: '/category/central-mongolia' },
-    { label: '乗馬旅行', path: '/category/horse-riding-tour' },
+    { label: '中央モンゴル', path: '/theme/central-mongolia' },
+    { label: '乗馬旅行', path: '/theme/horse-riding' },
     { label: 'フブスグル湖', path: '/theme/khuvsgul' },
     { label: 'ゴビ砂漠', path: '/theme/gobi' },
 ];
