@@ -10,9 +10,12 @@ import ROUTE_TEXT from '../../src/components/product/designTemplates/routes/rout
 import { paragraphsFromHtml, type MagazineFaq } from '../../src/lib/magazineSeo';
 import { productPath } from '../../src/lib/tourPath';
 import type { TourTheme } from '../../src/lib/tourThemes';
+import { CENTRAL_THEME } from '../../src/lib/centralTheme';
+import { GOBI_THEME } from '../../src/lib/gobiTheme';
+import { HORSE_THEME } from '../../src/lib/horseTheme';
+import { KH_THEME } from '../../src/lib/khuvsgulTheme';
+import type { WhiteTheme } from '../../src/lib/whiteTheme';
 import { farePeople, tourFare, type TourFare } from '../../src/lib/tourFare';
-import { GOBI_DAY, GOBI_HERO, GOBI_NIGHT, GOBI_PLAYS, GOBI_POINTS, GOBI_SPOTS, GOBI_TOURS } from '../../src/lib/gobiTheme';
-import { KH_GALLERY, KH_HERO, KH_PLAYS, KH_POINTS, KH_SPOTS, KH_TOURS } from '../../src/lib/khuvsgulTheme';
 import type { CategorySeo } from '../../src/lib/categorySeo';
 
 /** products row (snake_case, as D1 returns it). Text columns hold JSON. */
@@ -333,21 +336,15 @@ export function categoryBody(c: { name: string; title: string; lead: string; gri
     ].join('\n');
 }
 
-interface ScreenTheme {
-    hero: { title: string; sub: string };
-    points: { brand: string; title: string; sub: string; items: Array<{ h: string; t: string[] }> };
-    spots: { title: string; items: Array<{ name: string; lead: string; more: string }> };
-    plays: { title: string; items: Array<{ h: string; t: string }> };
-    tours: { title: string; note: string; cta: string };
-    gallery: Array<{ title: string; text: string }>;
-}
-/** 専用の画面があるテーマページ(src/components/theme-khuvsgul · theme-gobi)と同じ文 */
-const SCREEN_THEMES: Record<string, ScreenTheme> = {
-    khuvsgul: { hero: KH_HERO, points: KH_POINTS, spots: KH_SPOTS, plays: KH_PLAYS, tours: KH_TOURS, gallery: KH_GALLERY },
-    gobi: { hero: GOBI_HERO, points: GOBI_POINTS, spots: GOBI_SPOTS, plays: GOBI_PLAYS, tours: GOBI_TOURS, gallery: [GOBI_DAY, GOBI_NIGHT] },
+/** 専用の画面があるテーマページ(src/components/theme-white)と同じ文 */
+const SCREEN_THEMES: Record<string, WhiteTheme> = {
+    khuvsgul: KH_THEME,
+    gobi: GOBI_THEME,
+    'central-mongolia': CENTRAL_THEME,
+    'horse-riding': HORSE_THEME,
 };
 
-function screenThemeBody(t: ScreenTheme, tourItems: string[]): string {
+function screenThemeBody(t: WhiteTheme, tourItems: string[], articles: Array<{ path: string; title: string }>): string {
     const line = (v: string) => esc(v.replace(/\n/g, ''));
     return [
         `<h1>${line(t.hero.title)}</h1><p>${line(t.hero.sub)}</p>`,
@@ -361,6 +358,8 @@ function screenThemeBody(t: ScreenTheme, tourItems: string[]): string {
         tourItems.length ? `<ul>${tourItems.join('')}</ul>` : '',
         `<p>${line(t.tours.note)} <a href="/custom-estimate">${line(t.tours.cta)}</a></p>`,
         t.gallery.map((g) => `<h2>${line(g.title)}</h2><p>${line(g.text)}</p>`).join(''),
+        t.guide ? `<h2>${esc(t.guide.heading)}</h2><p>${esc(t.guide.lead)}</p>${t.guide.points.map((p) => `<h3>${esc(p.h)}</h3><p>${esc(p.t)}</p>`).join('')}` : '',
+        t.guide && articles.length ? `<h2>${esc(t.guide.articlesHeading)}</h2><ul>${articles.map((a) => `<li><a href="${esc(a.path)}">${esc(a.title)}</a></li>`).join('')}</ul>` : '',
         NAV,
     ].join('\n');
 }
@@ -372,7 +371,7 @@ export function themeBody(t: TourTheme, tours: ProductRow[], articles: Array<{ p
         return `<li><a href="${productPath(p.id)}">${esc(p.name)}</a>${meta ? `（${meta}）` : ''}</li>`;
     });
     const screen = SCREEN_THEMES[t.slug];
-    if (screen) return screenThemeBody(screen, tourItems);
+    if (screen) return screenThemeBody(screen, tourItems, articles);
     return [
         `<h1>${esc(t.h1)}</h1>`,
         `<p>${esc(t.lead)}</p>`,

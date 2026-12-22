@@ -1,4 +1,5 @@
 import { SEED } from '../../design-system';
+import { CATEGORY_THEMES } from '../../lib/categoryThemes';
 
 export const LINE_URL = 'https://line.me/ti/p/2mQyucsGcT';
 export const PHONE_HQ = '+976 9594 5838';
@@ -11,6 +12,19 @@ export const MAIN_NAV: { label: string; path: string; match: (p: string) => bool
     { label: '旅行ガイド', path: '/travel-guide', match: (p) => p.startsWith('/travel-guide') },
     { label: 'お見積もり', path: '/custom-estimate', match: (p) => p.startsWith('/custom-estimate') || p.startsWith('/estimate') },
 ];
+
+/** 目的地別ツアー (강토, 2026-12-22) — 「ツアー一覧」 바로 뒤. PC 는 펼침 메뉴, 휴대폰은 시트 · 전체 메뉴 목록이 같이 쓴다. */
+export const DESTINATION_NAV = {
+    label: '目的地別ツアー',
+    items: [
+        { label: 'ゴビ砂漠', path: '/theme/gobi' },
+        { label: '中央モンゴル', path: '/theme/central-mongolia' },
+        { label: '乗馬旅行', path: '/theme/horse-riding' },
+        { label: 'フブスグル湖', path: '/theme/khuvsgul' },
+    ],
+    all: { label: 'すべてのツアーを見る', path: '/products' },
+    match: (p: string) => Object.values(CATEGORY_THEMES).some((t) => p === `/theme/${t}`),
+};
 
 export const PROMO_NAV = { label: '特集', path: '/promotions', match: (p: string) => p.startsWith('/promotions') };
 
@@ -66,11 +80,25 @@ export const SI = {
     mail: 'M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM3.5 6.5l8.5 6 8.5-6',
 } as const;
 
+/** 푸터 「テーマで探す」 — PC(DesktopFooter) · 휴대폰(MobileShell) 공용. 이름과 순서는 오너가 정함(2026-12-22). 모두 테마 페이지(lib/tourThemes.ts)로. */
+export const FOOTER_THEMES: { label: string; path: string }[] = [
+    { label: '中央モンゴル', path: '/theme/central-mongolia' },
+    { label: '乗馬旅行', path: '/theme/horse-riding' },
+    { label: 'フブスグル湖', path: '/theme/khuvsgul' },
+    { label: 'ゴビ砂漠', path: '/theme/gobi' },
+];
+
 /** Keyframes and hover rules the inline styles cannot express. Rendered once by each shell. */
 export const SHELL_CSS = `
 .sh-gnb{border-bottom:3px solid transparent}
 .sh-gnb[aria-current="page"]{border-bottom-color:${SEED.color.mint500}}
 @media (hover: hover){.sh-gnb:hover{border-bottom-color:${SEED.color.mint500}}.sh-link:hover{color:${SEED.color.gray900}!important}}
+.sh-nav-row{column-gap:24px}.sh-nav-main{column-gap:28px}.sh-nav-sub{column-gap:24px}
+.sh-dd-link{display:flex;align-items:center;min-height:44px;padding:0 24px;color:${SEED.color.gray900};font-size:15px;text-decoration:none;white-space:nowrap;box-sizing:border-box}
+.sh-dd-link[aria-current="page"]{font-weight:700;color:${SEED.color.mint700}}
+.sh-dd-link:focus-visible{outline:2px solid ${SEED.color.gray900};outline-offset:-2px}
+@media (hover: hover){.sh-dd-link:hover{background:${SEED.color.gray50}}}
+@media (max-width: 1139px){.sh-nav-row,.sh-nav-main,.sh-nav-sub{column-gap:16px}.sh-nav-row .sh-gnb,.sh-nav-row .sh-nav-menu{font-size:15px!important}}
 @keyframes sh-kw-roll{0%,14%{transform:translateY(0)}17%,31%{transform:translateY(-24px)}34%,48%{transform:translateY(-48px)}51%,65%{transform:translateY(-72px)}68%,82%{transform:translateY(-96px)}85%,100%{transform:translateY(-120px)}}
 .sh-kw-track{animation:sh-kw-roll 15s ease-in-out infinite}
 @keyframes sh-partner-move{from{transform:translateX(0)}to{transform:translateX(-50%)}}

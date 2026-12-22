@@ -6,6 +6,7 @@ import { cleanAdminText, toPath, useHomeBanners, useHomeBannersLoading } from '.
 import steppeImg from '../../assets/common/contact-steppe.jpg';
 import desertImg from '../../assets/common/contact-desert.jpg';
 import horseImg from '../../assets/common/search-horse.jpg';
+import { categoryPath } from '../../lib/categoryThemes';
 
 /*
  * Data shaping for the home body sections of Claude Design 「홈·공통」 (Home / HomeMobile),
@@ -82,7 +83,7 @@ export function themeBlocks(products: HomeProduct[], categories: Category[], max
                 title: (c.landing_hero_tagline || c.landing_hero_title || c.name || '').trim(),
                 sub: (c.landing_hero_tagline ? c.landing_hero_title || '' : (c.landing_hero_subtitle || '').replace(/\s*\n\s*/g, ' ')).trim(),
                 img: categoryImage(c) || firstImage(list.find((p) => firstImage(p))),
-                path: `/category/${c.id}`,
+                path: categoryPath(c.id),
                 products: list,
             };
         })

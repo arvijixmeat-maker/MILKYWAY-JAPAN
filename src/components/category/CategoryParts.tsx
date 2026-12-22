@@ -9,6 +9,7 @@ import {
     type CategoryLandingContent, type HighlightCard,
 } from './categoryContent';
 import { useHeroSlider } from './useHeroSlider';
+import { categoryPath } from '../../lib/categoryThemes';
 
 /**
  * Blocks of the category landing page (Claude Design: Category Header / Hero /
@@ -85,7 +86,7 @@ function CategoryTabs({ slug }: { slug: string }) {
                 return (
                     <Go
                         key={c.id}
-                        to={`/category/${c.id}`}
+                        to={categoryPath(c.id)}
                         current={on}
                         style={{
                             flexShrink: 0, display: 'flex', alignItems: 'center', height: 36, padding: '0 14px', borderRadius: 999,

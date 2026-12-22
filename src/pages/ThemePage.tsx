@@ -10,12 +10,29 @@ import { useGuideData } from '../components/guide-seed/guideData';
 import { linkTo, useGo } from '../components/home-mobile/homeMobileData';
 import { BoxButtonLink, SEED, Spinner } from '../design-system';
 import { TOUR_THEMES, findTheme, themePath } from '../lib/tourThemes';
+import { categoryOfTheme, themeProducts } from '../lib/categoryThemes';
+import type { HomeProduct } from '../components/home-desktop/homeDesktopData';
 import { productPath } from '../lib/tourPath';
+import { CENTRAL_THEME } from '../lib/centralTheme';
+import { GOBI_THEME } from '../lib/gobiTheme';
+import { HORSE_THEME } from '../lib/horseTheme';
+import { KH_THEME } from '../lib/khuvsgulTheme';
+import { guidePath } from '../components/guide-seed/guideTheme';
+import type { WhiteTheme } from '../lib/whiteTheme';
+import type { ThemeArticle } from '../components/theme-white/ThemeWhite';
+import type { ThemeArt } from '../components/theme-white/art';
 
-/** フブスグル湖だけは専用の画面(시안 「フブスグル湖 テーマ紹介」) */
-const KhuvsgulTheme = lazy(() => import('../components/theme-khuvsgul/KhuvsgulTheme'));
-/** ゴビ砂漠も専用の画面(시안 「ゴビ砂漠 テーマ紹介」) */
-const GobiTheme = lazy(() => import('../components/theme-gobi/GobiTheme'));
+/** 専用の画面(시안 「몽골 테마 소개 화이트 버전」)があるテーマ — 화면은 하나, 글과 그림만 테마마다 다르다 */
+const screen = (t: WhiteTheme, loadArt: () => Promise<{ default: ThemeArt }>) => lazy(async () => {
+    const [{ ThemeWhite }, { default: art }] = await Promise.all([import('../components/theme-white/ThemeWhite'), loadArt()]);
+    return { default: (props: { pc: boolean; tours: HomeProduct[]; articles: ThemeArticle[] }) => <ThemeWhite t={t} art={art} {...props} /> };
+});
+const SCREENS: Record<string, ReturnType<typeof screen>> = {
+    khuvsgul: screen(KH_THEME, () => import('../components/theme-white/khuvsgulArt')),
+    gobi: screen(GOBI_THEME, () => import('../components/theme-white/gobiArt')),
+    'central-mongolia': screen(CENTRAL_THEME, () => import('../components/theme-white/centralArt')),
+    'horse-riding': screen(HORSE_THEME, () => import('../components/theme-white/horseArt')),
+};
 
 const SITE = 'https://mongolryokou.com';
 /** 数字・英字は Montserrat、文章は Pretendard JP */
@@ -30,7 +47,7 @@ const useMontserrat = () => useEffect(() => {
 }, []);
 
 /**
- * テーマ別ページ(/theme/:slug) — 星空・テレルジ・フブスグル・ゴビ・ナーダム・冬。
+ * テーマ別ページ(/theme/:slug) — 星空・テレルジ・フブスグル・ゴビ・中央モンゴル・乗馬・ナーダム・冬。
  * ツアーと記事の選び方は src/lib/tourThemes.ts。民트는 견적 버튼에만.
  */
 export const ThemePage: React.FC = () => {
@@ -45,9 +62,9 @@ export const ThemePage: React.FC = () => {
 
     const tours = useMemo(() => {
         if (!theme) return [];
-        const byId = new Map(data.products.filter((p) => !p.status || p.status === 'active').map((p) => [p.id, p]));
-        return theme.productIds.map((id) => byId.get(id)).filter((p): p is NonNullable<typeof p> => !!p);
-    }, [theme, data.products]);
+        const categoryId = categoryOfTheme(theme.slug);
+        return themeProducts(theme.productIds, data.products, categoryId, data.categories.find((c) => c.id === categoryId)?.name);
+    }, [theme, data.products, data.categories]);
     const related = useMemo(() => {
         if (!theme) return [];
         return theme.articles.map((key) => articles.find((a) => a.slug === key || a.id === key)).filter((a): a is NonNullable<typeof a> => !!a);
@@ -79,14 +96,13 @@ export const ThemePage: React.FC = () => {
         />
     );
 
-    if (theme.slug === 'khuvsgul' || theme.slug === 'gobi') {
+    const Screen = SCREENS[theme.slug];
+    if (Screen) {
         return (
             <>
                 {seo}
                 <Suspense fallback={<div style={{ display: 'flex', justifyContent: 'center', padding: '160px 0' }}><Spinner /></div>}>
-                    {theme.slug === 'gobi'
-                        ? <GobiTheme key={pc ? 'pc' : 'm'} pc={pc} prices={Object.fromEntries(tours.map((p) => [p.id, Number(p.price) || 0]))} />
-                        : <KhuvsgulTheme key={pc ? 'pc' : 'm'} pc={pc} />}
+                    <Screen key={pc ? 'pc' : 'm'} pc={pc} tours={tours} articles={related.map((a) => ({ path: guidePath(a), title: a.title }))} />
                 </Suspense>
             </>
         );

@@ -8,6 +8,7 @@ import { seedMagazineSeoOnce } from './lib/magazineSeoSeed';
 import { magazinePath } from '../src/lib/magazineSeo';
 import { productPath } from '../src/lib/tourPath';
 import { TOUR_THEMES, themePath } from '../src/lib/tourThemes';
+import { movedCategoryPath } from '../src/lib/categoryThemes';
 import { isLiveMagazine } from '../src/lib/magazineSchedule';
 
 // Define the Cloudflare Env interface
@@ -107,6 +108,7 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
             ).all();
             if (categoriesResult && categoriesResult.results) {
                 categoriesResult.results.forEach((cat: any) => {
+                    if (movedCategoryPath(`/category/${cat.id}`)) return; // 테마 페이지가 대신한다(위에 이미 있음)
                     urls.push({
                         loc: `${baseUrl}/category/${cat.id}`,
                         lastmod: today,

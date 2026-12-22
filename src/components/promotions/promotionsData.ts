@@ -6,6 +6,7 @@ import { yen } from '../desktop-primitives/mwTokens';
 import { SEED } from '../../design-system';
 import { categoryImage, inCategory, isPublished, type HomeProduct } from '../home-desktop/homeDesktopData';
 import { PROMO_THEME_KEYS, type Promotion, type PromoThemeKey } from './promotionTypes';
+import { categoryPath } from '../../lib/categoryThemes';
 
 export interface PromoTheme {
     bg: string;
@@ -140,7 +141,7 @@ export function usePromotions() {
                     badge: prices.length > 0 ? `${yen(Math.min(...prices))}〜` : '',
                     tags: tours.length > 0 ? [`ツアー ${tours.length}件`] : [],
                     image: categoryImage(c),
-                    path: `/category/${c.id}`,
+                    path: categoryPath(c.id),
                     theme: PROMO_THEMES[i % PROMO_THEMES.length],
                 };
             });

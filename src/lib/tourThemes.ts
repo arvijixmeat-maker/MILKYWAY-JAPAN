@@ -3,7 +3,10 @@
  * 「星空」「テレルジ」のように目的・地名で探す人の受け皿。ツアーと記事は手で選ぶ(DB は変えない)。
  * 서버(functions/[[path]].ts · sitemap.xml.ts)와 화면(src/pages/ThemePage.tsx)이 같이 쓴다.
  */
+import { CATEGORY_SEO } from './categorySeo';
+import { CENTRAL_HERO, CENTRAL_POINTS, CENTRAL_TOURS } from './centralTheme';
 import { GOBI_HERO, GOBI_POINTS, GOBI_TOURS } from './gobiTheme';
+import { HORSE_HERO, HORSE_POINTS, HORSE_TOURS } from './horseTheme';
 import { KH_HERO, KH_POINTS, KH_TOURS } from './khuvsgulTheme';
 
 export interface TourTheme {
@@ -65,7 +68,7 @@ export const TOUR_THEMES: TourTheme[] = [
         slug: 'khuvsgul',
         label: 'フブスグル湖',
         h1: KH_HERO.title,
-        title: 'フブスグル湖旅行｜湖畔のゲル・トナカイ・温泉',
+        title: 'フブスグル湖ツアー・旅行｜湖畔のゲル・トナカイ・温泉',
         description: 'モンゴル北部のフブスグル湖への旅。湖畔のゲル泊、トナカイと暮らす遊牧民、ボートとカヤック、天の川まで。日本語ガイドと専用車で巡るツアーを日程別に選べます。',
         lead: KH_HERO.sub,
         points: KH_POINTS.items.map((p) => ({ h: p.h.replace('\n', ''), t: p.t.join('') })),
@@ -74,16 +77,40 @@ export const TOUR_THEMES: TourTheme[] = [
         noTourNote: 'フブスグル湖への旅は、ご希望の日程・人数に合わせて旅程をお作りします。まずは無料お見積もりからご相談ください。',
     },
     {
-        // カテゴリーページ(/category/gobi-desert)は「ゴビ砂漠ツアー」を選ぶ人向け、こちらは「見どころ・体験」を知りたい人向け
+        // カテゴリーページ(/category/gobi-desert)の代わりも務める — 「ゴビ砂漠ツアー」で探す人もここへ来る(categoryThemes.ts)
         slug: 'gobi',
         label: 'ゴビ砂漠',
         h1: GOBI_HERO.title,
-        title: 'ゴビ砂漠の見どころ｜ホンゴル砂丘・バヤンザグ・星空',
-        description: 'モンゴル南部、ゴビ砂漠の見どころと楽しみ方。ホンゴル砂丘、赤い断崖バヤンザグ、氷の残る渓谷ヨーリン・アム、ツァガーン・スヴァルガを地図と写真でご紹介。ラクダ、砂すべり、天の川の夜も。',
+        title: 'ゴビ砂漠ツアー｜ホンゴル砂丘・バヤンザグ・星空の見どころ',
+        description: '日本語ガイドと専用車で巡るゴビ砂漠ツアーと見どころのご案内。ホンゴル砂丘、赤い断崖バヤンザグ、氷の残る渓谷ヨーリン・アム、ツァガーン・スヴァルガを地図と写真でご紹介。ラクダ、砂すべり、天の川の夜も。',
         lead: GOBI_HERO.sub,
         points: GOBI_POINTS.items.map((p) => ({ h: p.h.replace('\n', ''), t: p.t.join('') })),
         productIds: GOBI_TOURS.items.map((t) => t.id),
         articles: ['gobi-desert-tour-guide', 'gobi-desert-tour-day1-2-tsagaan-suvarga'],
+    },
+    {
+        // カテゴリーページ(/category/central-mongolia)の代わりも務める(categoryThemes.ts)
+        slug: 'central-mongolia',
+        label: '中央モンゴル',
+        h1: CENTRAL_HERO.title,
+        title: '中央モンゴルツアー｜ツェンヘル温泉・ハラホリン・テレルジ',
+        description: '日本語ガイドと専用車で巡る中央モンゴルツアーと見どころのご案内。森の露天風呂ツェンヘル温泉、古都ハラホリンのエルデニ・ゾー寺院、ミニゴビのエルセンタサルハイ、テレルジ国立公園を地図と写真でご紹介します。',
+        lead: CENTRAL_HERO.sub,
+        points: CENTRAL_POINTS.items.map((p) => ({ h: p.h.replace('\n', ''), t: p.t.join('') })),
+        productIds: CENTRAL_TOURS.items.map((t) => t.id),
+        articles: ['karakoram-central-mongolia-guide', 'mongolia-hot-springs-tsenkher-guide', 'terelj-national-park-guide'],
+    },
+    {
+        // カテゴリーページ(/category/horse-riding-tour)の代わりも務める。検索で狙う「モンゴル乗馬旅行」の文言はそのまま引き継ぐ
+        slug: 'horse-riding',
+        label: '乗馬',
+        h1: HORSE_HERO.title,
+        title: CATEGORY_SEO['horse-riding-tour'].title,
+        description: CATEGORY_SEO['horse-riding-tour'].description,
+        lead: HORSE_HERO.sub,
+        points: HORSE_POINTS.items.map((p) => ({ h: p.h.replace('\n', ''), t: p.t.join('') })),
+        productIds: [HORSE_TOURS.feature, ...HORSE_TOURS.items].map((t) => t.id),
+        articles: ['mongolia-horse-riding-guide', 'terelj-national-park-guide', 'terelj-mini-gobi-5-days'],
     },
     {
         slug: 'naadam',

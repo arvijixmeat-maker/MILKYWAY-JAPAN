@@ -9,6 +9,7 @@ import { dbTimeIso, isLiveMagazine, publicMagazineRow } from '../src/lib/magazin
 import { faqPageLd, magazinePath, parseSeoMeta, seoDescriptionOf, seoTitleOf } from '../src/lib/magazineSeo';
 import { productIdFromSlug, productPath, TOUR_SLUGS } from '../src/lib/tourPath';
 import { findTheme, themePath } from '../src/lib/tourThemes';
+import { categoryOfTheme, movedCategoryPath, themeProducts } from '../src/lib/categoryThemes';
 import { findCategorySeo } from '../src/lib/categorySeo';
 import { categoryBody, guideBody, themeBody, matchesCategory, notFoundBody, parseCustomSceneTexts, parseRouteTexts, productBody, routeIdsOfRaw, type CustomSceneText, type ProductRow, type RouteText } from './lib/preRender';
 
@@ -28,12 +29,19 @@ const blogSource = (raw: unknown): string | undefined => {
     try { const m = typeof raw === 'string' ? JSON.parse(raw) : null; return typeof m?.source === 'string' ? m.source : undefined; } catch { return undefined; }
 };
 
+/** 카테고리 관리에 올린 대표 사진 — 공유 카드(og:image)에 쓴다 */
+const categoryHero = (category: Record<string, unknown>): string => {
+    const usable = (v: unknown): v is string => typeof v === 'string' && !!v.trim() && !v.startsWith('data:');
+    let list: unknown = category.landing_hero_images;
+    try { if (typeof list === 'string') list = JSON.parse(list); } catch { /* no slider images */ }
+    return [...(Array.isArray(list) ? list : []), category.landing_hero_image, category.image].find(usable)?.trim() ?? '';
+};
+
 // 301 redirects from legacy hand-coded SEO pages.
-// Targets must exist (verify before adding). For `/category/...` targets the admin-managed
-// category row must have a matching id; use the slug editor in the admin panel if not.
+// Targets must exist (verify before adding), and must be the final address (no redirect chains).
 const LEGACY_REDIRECTS: Record<string, string> = {
-    '/gobi-desert': '/category/gobi-desert',
-    '/horse-riding-tour': '/category/horse-riding-tour',
+    '/gobi-desert': '/theme/gobi',
+    '/horse-riding-tour': '/theme/horse-riding',
     '/mongol-travel': '/travel-guide',
     '/mongol-tour': '/products',
 };
@@ -107,7 +115,7 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
     if (url.hostname === `www.${new URL(SEO_CONSTANTS.SITE_URL).hostname}`) {
         // 끝 슬래시도 여기서 같이 떼서 한 번에 보낸다.
         const wwwPath = path.length > 1 ? (path.replace(/\/+$/, '') || '/') : path;
-        return Response.redirect(`${SEO_CONSTANTS.SITE_URL}${wwwPath}${url.search}`, 301);
+        return Response.redirect(`${SEO_CONSTANTS.SITE_URL}${movedCategoryPath(wwwPath) ?? wwwPath}${url.search}`, 301);
     }
 
     // 끝 슬래시 주소(/products/ · /travel-guide/<글>/ 등)는 같은 화면이 200 으로 한 벌 더 열렸다(글은 제목까지 홈 것) —
@@ -115,7 +123,7 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
     // 미리보기(*.pages.dev)에서도 확인할 수 있게 지금 호스트 그대로 보낸다(www 는 바로 위에서 이미 처리).
     if (path.length > 1 && path.endsWith('/')) {
         const bare = path.replace(/\/+$/, '') || '/';
-        return Response.redirect(`${url.origin}${bare}${url.search}`, 301);
+        return Response.redirect(`${url.origin}${movedCategoryPath(bare) ?? bare}${url.search}`, 301);
     }
 
     // 빌드 파일(/assets/*)이 없을 때 _redirects 의 `/* /index.html 200` 이 홈 HTML 을 200 으로 돌려줬다. 배포가 바뀌는
@@ -162,12 +170,19 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
     if (/^\/quote\/?$/i.test(path)) {
         return Response.redirect(`${SEO_CONSTANTS.SITE_URL}/custom-estimate${url.search}`, 301);
     }
+    // 미리보기(*.pages.dev)에서는 그 안에서 확인할 수 있게 같은 호스트로 보낸다
+    const redirectHost = url.hostname.endsWith('.pages.dev') ? url.origin : SEO_CONSTANTS.SITE_URL;
+    // 흰색 테마 페이지가 대신하는 카테고리 4개(2026-12-22)
+    const movedCategory = movedCategoryPath(path);
+    if (movedCategory) {
+        return Response.redirect(`${redirectHost}${movedCategory}${url.search}`, 301);
+    }
     if (LEGACY_REDIRECTS[path]) {
-        return Response.redirect(`${SEO_CONSTANTS.SITE_URL}${LEGACY_REDIRECTS[path]}`, 301);
+        return Response.redirect(`${redirectHost}${LEGACY_REDIRECTS[path]}`, 301);
     }
     const oldPage = oldSiteRedirect(path);
     if (oldPage) {
-        return Response.redirect(`${SEO_CONSTANTS.SITE_URL}${oldPage}`, 301);
+        return Response.redirect(`${redirectHost}${oldPage}`, 301);
     }
     // 상품 예전 주소(/products/<id>) → 읽기 쉬운 주소(/tours/<slug>) (2026-12-17). 표에 없는 상품은 그대로.
     const oldProduct = path.match(/^\/products\/([^/]+)\/?$/);
@@ -175,8 +190,7 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
         let pid = oldProduct[1];
         try { pid = decodeURIComponent(pid); } catch { /* keep raw */ }
         if (TOUR_SLUGS[pid]) {
-            const host = url.hostname.endsWith('.pages.dev') ? url.origin : SEO_CONSTANTS.SITE_URL;
-            return Response.redirect(`${host}${productPath(pid)}${url.search}`, 301);
+            return Response.redirect(`${redirectHost}${productPath(pid)}${url.search}`, 301);
         }
     }
 
@@ -347,14 +361,8 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
                 pageTitle = `${catSeo?.title || name} | Milkyway Japan`;
                 pageDescription = catSeo?.description || str(category.landing_hero_subtitle) || str(category.description) || `${name}のモンゴルツアーをご案内します。`;
 
-                let heroImages: string[] = [];
-                try {
-                    const raw = category.landing_hero_images;
-                    const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
-                    if (Array.isArray(parsed)) heroImages = parsed.filter((s): s is string => typeof s === 'string' && !!s && !s.startsWith('data:'));
-                } catch { /* no slider images */ }
-                const hero = heroImages[0] || str(category.landing_hero_image) || str(category.image);
-                if (hero && !hero.startsWith('data:')) pageImage = getAbsoluteImageUrl(hero);
+                const hero = categoryHero(category);
+                if (hero) pageImage = getAbsoluteImageUrl(hero);
 
                 // Same matching as the category page (src/pages/CategoryPage.tsx).
                 const { results } = await context.env.DB.prepare(
@@ -416,11 +424,18 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
                 pageDescription = theme.description;
                 canonicalUrl = `${SEO_CONSTANTS.SITE_URL}${themePath(theme.slug)}`;
                 const marks = (n: number) => Array.from({ length: n }, () => '?').join(',');
-                const tours: ProductRow[] = [];
-                if (theme.productIds.length) {
+                let tours: ProductRow[] = [];
+                const categoryId = categoryOfTheme(theme.slug);
+                if (categoryId) {
+                    // 카테고리를 대신하는 테마 — 상품은 카테고리를 따라간다(화면 ThemePage 와 같은 규칙)
+                    const category = await context.env.DB.prepare('SELECT * FROM categories WHERE id = ? LIMIT 1').bind(categoryId).first<Record<string, unknown>>();
+                    const { results } = await context.env.DB.prepare("SELECT * FROM products WHERE status = 'active' ORDER BY sort_order ASC").all<ProductRow>();
+                    tours = themeProducts(theme.productIds, results || [], categoryId, String(category?.name || ''));
+                    const hero = category ? categoryHero(category) : '';
+                    if (hero) pageImage = getAbsoluteImageUrl(hero);
+                } else if (theme.productIds.length) {
                     const { results } = await context.env.DB.prepare(`SELECT * FROM products WHERE id IN (${marks(theme.productIds.length)})`).bind(...theme.productIds).all<ProductRow>();
-                    const byId = new Map((results || []).filter((p) => !p.status || p.status === 'active').map((p) => [p.id, p]));
-                    for (const id of theme.productIds) { const p = byId.get(id); if (p) tours.push(p); }
+                    tours = themeProducts(theme.productIds, results || []);
                 }
                 const articles: Array<{ path: string; title: string }> = [];
                 try {

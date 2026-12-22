@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import logoSquare from '../../assets/new_logo_2026.png';
@@ -11,10 +11,12 @@ import { useMe } from '../mypage-desktop/useMyPageData';
 import { MW_FONT_EN, isUsableImage } from '../desktop-primitives/mwTokens';
 import { MAIN_NAV, PROMO_NAV, REC_KEYWORDS, SHELL_CSS, SI, TICKER_WORDS } from '../common-shell/seed';
 import { SIcon } from '../common-shell/ShellIcons';
+import { DestinationDropdown } from './DestinationDropdown';
 import { tourFare, type TourFare } from '../../lib/tourFare';
 import { TourPrice } from '../tour-card/TourPrice';
 import { SEED } from '../../design-system';
 import { productPath } from '../../lib/tourPath';
+import { categoryPath } from '../../lib/categoryThemes';
 
 const RECENT_KEY = 'mw_recent_searches';
 
@@ -180,7 +182,7 @@ export function DesktopHeader() {
         {
             en: 'TOURS',
             title: 'ツアー・旅行商品',
-            items: [{ label: 'ツアー一覧', onClick: () => go('/products') }, ...categories.map((c) => ({ label: c.name, onClick: () => go(`/category/${c.id}`) }))],
+            items: [{ label: 'ツアー一覧', onClick: () => go('/products') }, ...categories.map((c) => ({ label: c.name, onClick: () => go(categoryPath(c.id)) }))],
         },
         {
             en: 'GUIDE',
@@ -317,8 +319,8 @@ export function DesktopHeader() {
                                                 </div>
                                             )}
                                             <a
-                                                href="/category/horse-riding-tour"
-                                                onClick={(e) => { e.preventDefault(); closeSearch(); navigate('/category/horse-riding-tour'); }}
+                                                href="/theme/horse-riding"
+                                                onClick={(e) => { e.preventDefault(); closeSearch(); navigate('/theme/horse-riding'); }}
                                                 style={{ position: 'relative', display: 'block', marginTop: 20, height: 96, borderRadius: SEED.radius.medium, overflow: 'hidden', textDecoration: 'none' }}
                                             >
                                                 <img src={searchBanner} alt="草原を馬で駆ける旅行者たち" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
@@ -411,10 +413,11 @@ export function DesktopHeader() {
 
             {/* Sticky nav row */}
             <header style={{ position: 'sticky', top: 0, zIndex: 50, background: SEED.color.gray00, borderBottom: `1px solid ${SEED.color.gray200}` }}>
-                <div style={{ ...ROW, display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '0 32px' }}>
-                    <nav aria-label="メインメニュー" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0 36px' }}>
+                <div className="sh-nav-row" style={{ ...ROW, display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between' }}>
+                    <nav aria-label="メインメニュー" className="sh-nav-main" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center' }}>
                         <button
                             type="button"
+                            className="sh-nav-menu"
                             onClick={() => setMenuOpen((v) => !v)}
                             aria-expanded={menuOpen}
                             style={{ display: 'inline-flex', alignItems: 'center', gap: 10, height: 56, padding: 0, border: 'none', background: 'transparent', color: SEED.color.mint700, fontFamily: 'inherit', fontSize: 16, fontWeight: 700, cursor: 'pointer' }}
@@ -423,12 +426,15 @@ export function DesktopHeader() {
                             メニュー
                         </button>
                         {MAIN_NAV.map((it) => (
-                            <NavLink key={it.path} href={it.path} on={it.match(path)} onClick={() => go(it.path)}>
-                                {it.label}
-                            </NavLink>
+                            <Fragment key={it.path}>
+                                <NavLink href={it.path} on={it.match(path)} onClick={() => go(it.path)}>
+                                    {it.label}
+                                </NavLink>
+                                {it.path === '/products' && <DestinationDropdown path={path} go={go} />}
+                            </Fragment>
                         ))}
                     </nav>
-                    <nav aria-label="サブメニュー" style={{ display: 'flex', alignItems: 'center', gap: '0 28px' }}>
+                    <nav aria-label="サブメニュー" className="sh-nav-sub" style={{ display: 'flex', alignItems: 'center' }}>
                         <NavLink href={PROMO_NAV.path} on={PROMO_NAV.match(path)} onClick={() => go(PROMO_NAV.path)}>
                             <SIcon d={SI.gift} size={20} width={1.7} style={{ color: SEED.color.mint700 }} />
                             {PROMO_NAV.label}
