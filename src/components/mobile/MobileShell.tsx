@@ -10,7 +10,7 @@ import { useNotification } from '../../contexts/NotificationContext';
 import { MW_FONT_EN, isUsableImage } from '../desktop-primitives/mwTokens';
 import { useMe } from '../mypage-desktop/useMyPageData';
 import { ConnectSection } from '../common-shell/ConnectSection';
-import { LINE_URL, MAIN_NAV, PROMO_NAV, REC_KEYWORDS, SHELL_CSS, SI } from '../common-shell/seed';
+import { FOOTER_THEMES, LINE_URL, MAIN_NAV, PROMO_NAV, REC_KEYWORDS, SHELL_CSS, SI } from '../common-shell/seed';
 import { KoreaFlag, MongoliaFlag, SIcon } from '../common-shell/ShellIcons';
 import { AppInstallBanner } from './AppInstallBanner';
 import { MobileShellContext } from './mobileShellContext';
@@ -513,6 +513,14 @@ export function MobileShell({ children, home = false, title, onBack, barActions,
                             </span>
                         </p>
                         <p style={{ margin: '4px 0 0', fontSize: 12, color: SEED.color.gray600 }}>日本語ガイドと巡る、モンゴル旅行専門の旅行会社</p>
+                        <nav aria-labelledby="mw-foot-themes" style={{ marginTop: 18 }}>
+                            <h2 id="mw-foot-themes" style={{ margin: 0, fontSize: 13, fontWeight: 700, color: SEED.color.gray900 }}>テーマで探す</h2>
+                            <div style={{ display: 'flex', flexWrap: 'wrap', columnGap: 16 }}>
+                                {FOOTER_THEMES.map((l) => (
+                                    <a key={l.path} href={l.path} onClick={(e) => { e.preventDefault(); go(l.path); }} style={footLink}>{l.label}</a>
+                                ))}
+                            </div>
+                        </nav>
                         <nav aria-label="フッターリンク" style={{ marginTop: 14, display: 'flex', flexWrap: 'wrap', columnGap: 16 }}>
                             {FOOT_LINKS.map((l) =>
                                 l.href ? (
