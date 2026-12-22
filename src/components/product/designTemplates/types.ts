@@ -130,7 +130,7 @@ export interface DesignTemplateDef {
      * 루트를 고르지 않은 상품은 「일정」 탭의 일차로 routePanel 자리의 루트(목록 · 지도)를 만든다(routes/autoRoute.ts).
      * text = 머리 글 · 위 사진을 가져올 시안 루트(routes/routeText.json 의 키). 지도에 찍히는 곳이 2곳 미만이면 시안 그대로.
      */
-    autoRoute?: { text: 'gobi' | 'centralcommon' | 'milky3' };
+    autoRoute?: { text: 'gobi' | 'centralcommon' | 'milky3' | 'khuvsgul' };
     /**
      * 상품 편집 「상세 정보」 탭의 「상세페이지 시안」 카드에 쓰는 상품 기본값 — 시안 표지에 적힌 그대로. 있어야 카드에 나온다.
      * coverKey = 상품 대표 사진으로 쓸 사진 입력칸.
