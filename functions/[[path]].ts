@@ -11,6 +11,7 @@ import { productIdFromSlug, productPath, TOUR_SLUGS } from '../src/lib/tourPath'
 import { findTheme, themePath } from '../src/lib/tourThemes';
 import { categoryOfTheme, movedCategoryPath, themeProducts } from '../src/lib/categoryThemes';
 import { findCategorySeo } from '../src/lib/categorySeo';
+import { productImageSet } from '../src/utils/productImage';
 import { categoryBody, guideBody, themeBody, matchesCategory, notFoundBody, parseCustomSceneTexts, parseRouteTexts, productBody, routeIdsOfRaw, type CustomSceneText, type ProductRow, type RouteText } from './lib/preRender';
 
 interface Env {
@@ -222,6 +223,31 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
     // replaces it on mount; crawlers reading the first HTML otherwise saw the same home-page
     // text on every URL (most tour pages were "crawled – currently not indexed").
     let preRenderHtml: string | null = null;
+
+    // 홈 첫 화면 속도(2026-12-22): 배너를 첫 HTML 에 같이 실어 API 를 한 번 덜 기다리게 하고,
+    // 첫 배너 사진을 HTML 을 읽자마자 받기 시작하게 한다(휴대폰 · PC 가 쓰는 크기 그대로).
+    const headFirst: string[] = [];
+    const headLast: string[] = [];
+    if (path === '/') {
+        try {
+            const [banners, eventBanners] = await Promise.all([
+                context.env.DB.prepare('SELECT * FROM banners ORDER BY sort_order ASC').all<Record<string, unknown>>(),
+                context.env.DB.prepare('SELECT * FROM event_banners ORDER BY sort_order ASC').all<Record<string, unknown>>(),
+            ]);
+            const list = banners.results || [];
+            const json = JSON.stringify({ banners: list, eventBanners: eventBanners.results || [] }).replace(/</g, '\\u003c');
+            headLast.push(`<script>window.__HOME_BANNERS__=${json}</script>`);
+            const first = list[0];
+            const img = first ? String(first.pc_image || first.image || '') : '';
+            const set = img && !img.startsWith('data:') ? productImageSet(img) : undefined;
+            if (set) {
+                const attr = (v: string) => v.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+                // 화면의 MPhoto 와 같은 srcset · sizes 라야 같은 파일을 두 번 받지 않는다(useIsDesktop 기준 1024px).
+                headFirst.push(`<link rel="preload" as="image" fetchpriority="high" imagesrcset="${attr(set)}" imagesizes="(max-width: 480px) 90vw, 440px" media="(max-width: 1023px)">`);
+                headFirst.push(`<link rel="preload" as="image" fetchpriority="high" imagesrcset="${attr(set)}" imagesizes="840px" media="(min-width: 1024px)">`);
+            }
+        } catch (e) { console.error('[home] banners', e); }
+    }
 
     // Check static routes first
     const normalizedPath = path.replace(/\/$/, '') || '/';
@@ -629,6 +655,8 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
         // Escape `</script>` inside payloads (JSON.stringify leaves forward slashes raw).
         .on('head', {
             element(el) {
+                for (const h of headFirst) el.prepend(h, { html: true });
+                for (const h of headLast) el.append(h, { html: true });
                 if (notFound) el.append('<meta name="robots" content="noindex">', { html: true });
                 if (articleMeta && !notFound) {
                     if (articleMeta.published) el.append(`<meta property="article:published_time" content="${escape(articleMeta.published)}">`, { html: true });
