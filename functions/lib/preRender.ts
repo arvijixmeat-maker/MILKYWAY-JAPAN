@@ -10,6 +10,7 @@ import ROUTE_TEXT from '../../src/components/product/designTemplates/routes/rout
 import { paragraphsFromHtml, type MagazineFaq } from '../../src/lib/magazineSeo';
 import { productPath } from '../../src/lib/tourPath';
 import type { TourTheme } from '../../src/lib/tourThemes';
+import { KH_GALLERY, KH_HERO, KH_PLAYS, KH_POINTS, KH_SPOTS, KH_TOURS } from '../../src/lib/khuvsgulTheme';
 import type { CategorySeo } from '../../src/lib/categorySeo';
 
 /** products row (snake_case, as D1 returns it). Text columns hold JSON. */
@@ -329,12 +330,32 @@ export function categoryBody(c: { name: string; title: string; lead: string; gri
     ].join('\n');
 }
 
+/** フブスグル湖のテーマページ: 専用の画面(src/components/theme-khuvsgul)と同じ文 */
+function khuvsgulThemeBody(tourItems: string[]): string {
+    const line = (v: string) => esc(v.replace(/\n/g, ''));
+    return [
+        `<h1>${line(KH_HERO.title)}</h1><p>${line(KH_HERO.sub)}</p>`,
+        `<h2>${line(KH_POINTS.brand + KH_POINTS.title)}</h2><p>${line(KH_POINTS.sub)}</p>`,
+        KH_POINTS.items.map((p) => `<h3>${line(p.h)}</h3><p>${line(p.t.join(''))}</p>`).join(''),
+        `<h2>${line(KH_SPOTS.title)}</h2>`,
+        KH_SPOTS.items.map((s) => `<h3>${line(s.name)}</h3><p>${line(s.lead)}</p><p>${line(s.more)}</p>`).join(''),
+        `<h2>${line(KH_PLAYS.title)}</h2>`,
+        KH_PLAYS.items.map((s) => `<h3>${line(s.h)}</h3><p>${line(s.t)}</p>`).join(''),
+        `<h2>${line(KH_TOURS.title)}</h2>`,
+        tourItems.length ? `<ul>${tourItems.join('')}</ul>` : '',
+        `<p>${line(KH_TOURS.note)} <a href="/custom-estimate">${line(KH_TOURS.cta)}</a></p>`,
+        KH_GALLERY.map((g) => `<h2>${line(g.title)}</h2><p>${line(g.text)}</p>`).join(''),
+        NAV,
+    ].join('\n');
+}
+
 /** テーマ別ページ(/theme/:slug): 見出し · 導入 · ポイント · ツアー · 関連記事(画面と同じ文) */
 export function themeBody(t: TourTheme, tours: ProductRow[], articles: Array<{ path: string; title: string }>): string {
     const tourItems = tours.map((p) => {
         const meta = [p.duration, yenFrom(p.price)].filter(Boolean).map(esc).join(' ');
         return `<li><a href="${productPath(p.id)}">${esc(p.name)}</a>${meta ? `（${meta}）` : ''}</li>`;
     });
+    if (t.slug === 'khuvsgul') return khuvsgulThemeBody(tourItems);
     return [
         `<h1>${esc(t.h1)}</h1>`,
         `<p>${esc(t.lead)}</p>`,
