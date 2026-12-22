@@ -1,5 +1,5 @@
 import { useState, type CSSProperties, type ReactNode } from 'react';
-import { productImageSet, productImageUrl } from '../../utils/productImage';
+import { productImageSet, productImageUrl, siteImageSet } from '../../utils/productImage';
 import { BoxButton, ChipToggleButton, SEED, Spinner } from '../../design-system';
 import { useMobileShell } from './mobileShellContext';
 import { D, type QuickMenuItem } from './mobileTheme';
@@ -161,16 +161,17 @@ export function MLoading({ pad = 60 }: { pad?: number }) {
  * sources, and an uploaded photo whose resized variant fails, load as they are.
  */
 export function MPhoto({
-    src, alt = '', eager, priority, sizes = '(max-width: 480px) 50vw, 240px', style,
-}: { src?: string; alt?: string; eager?: boolean; priority?: boolean; sizes?: string; style?: CSSProperties }) {
+    src, alt = '', eager, priority, sizes = '(max-width: 480px) 50vw, 240px', siteSizes, small, style,
+}: { src?: string; alt?: string; eager?: boolean; priority?: boolean; sizes?: string; /** 사이트 사진(/img/…)도 줄여 받을 때의 폭 */ siteSizes?: string; /** 아주 작게 보이는 사진 — 160px 크기도 고를 수 있게 */ small?: boolean; style?: CSSProperties }) {
     const [failedSrc, setFailedSrc] = useState<string | null>(null);
     if (!src) return <span aria-hidden="true" style={{ position: 'absolute', inset: 0, background: SEED.color.gray100, ...style }} />;
-    const srcSet = failedSrc === src ? undefined : productImageSet(src);
+    const siteSet = siteSizes ? siteImageSet(src, small) : undefined;
+    const srcSet = failedSrc === src ? undefined : siteSet ?? productImageSet(src, small);
     return (
         <img
-            src={srcSet ? productImageUrl(src, 640) : src}
+            src={srcSet && !siteSet ? productImageUrl(src, 640) : src}
             srcSet={srcSet}
-            sizes={srcSet ? sizes : undefined}
+            sizes={srcSet ? (siteSet ? siteSizes : sizes) : undefined}
             alt={alt}
             loading={eager || priority ? 'eager' : 'lazy'}
             fetchPriority={priority ? 'high' : undefined}

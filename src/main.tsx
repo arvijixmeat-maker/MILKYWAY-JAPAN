@@ -17,6 +17,7 @@ import { HelmetProvider } from 'react-helmet-async'
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { initAppInstall } from './lib/appInstall'
+import { prepareTourList } from './lib/tourListPage'
 
 // The install signal (add to home screen) can come before the first render — listen first.
 initAppInstall()
@@ -37,7 +38,7 @@ const queryClient = new QueryClient({
 
 import { ToastProvider } from './components/ui/Toast'
 
-createRoot(document.getElementById('root')!).render(
+const start = () => createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
       <HelmetProvider>
@@ -52,3 +53,7 @@ createRoot(document.getElementById('root')!).render(
     </QueryClientProvider>
   </StrictMode>,
 )
+
+const preparing = prepareTourList()
+if (preparing) preparing.then(start)
+else start()

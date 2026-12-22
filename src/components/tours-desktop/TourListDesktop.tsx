@@ -53,7 +53,7 @@ function RegionCircles({ t }: { t: TourList }) {
                                     background: SEED.color.gray200, fontFamily: 'inherit', cursor: 'pointer', outline: on ? `3px solid ${SEED.color.mint400}` : 'none', outlineOffset: 3,
                                 }}
                             >
-                                <MPhoto src={r.img} sizes={`${CIRCLE}px`} />
+                                <MPhoto src={r.img} sizes={`${CIRCLE}px`} siteSizes={`${CIRCLE * 2}px`} />
                                 <span aria-hidden="true" style={{ position: 'absolute', inset: 0, background: `rgba(0,0,0,${on ? 0.28 : 0.4})` }} />
                                 <span style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '0 18px', textAlign: 'center', color: SEED.color.gray00, textShadow: '0 1px 4px rgba(0,0,0,0.35)', fontSize: 20, fontWeight: 700, lineHeight: 1.25, wordBreak: 'keep-all' }}>
                                     {r.label}
@@ -143,7 +143,8 @@ export function TourListDesktop() {
                 </section>
 
                 {t.isLoading ? (
-                    <MLoading />
+                    // 상품을 받는 동안 한 화면 높이를 잡아 둔다 — 아래 매거진 · 푸터가 밀려나지 않게(CLS)
+                    <div style={{ minHeight: '100vh' }}><MLoading /></div>
                 ) : (
                     <>
                         <BestList title={t.bestTitle} list={t.best} pc />
@@ -155,7 +156,7 @@ export function TourListDesktop() {
                             {t.items.length > 0 ? (
                                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: '40px 24px' }}>
                                     {t.items.map((p, i) => (
-                                        <TourCard key={p.id} p={p} pc sizes="(max-width: 1120px) 33vw, 340px" eager={i < 6} fav={wishlist.has(p.id)} onFav={() => wishlist.toggle(p)} />
+                                        <TourCard key={p.id} p={p} pc sizes="(max-width: 1120px) 33vw, 340px" siteSizes="(max-width: 1120px) 38vw, 383px" eager={i < 6} fav={wishlist.has(p.id)} onFav={() => wishlist.toggle(p)} />
                                     ))}
                                 </div>
                             ) : (
