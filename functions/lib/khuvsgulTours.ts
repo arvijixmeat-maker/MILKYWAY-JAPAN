@@ -1,6 +1,6 @@
 /**
- * 홉스굴(フブスグル湖) 투어 5개의 처음 등록값 — 은하수(mongolia-milkyway.com) 홉스굴 상품 일정을 일본어로 옮긴 것.
- * 일차 · 동선 · 식사 · 숙소 · 포함/불포함은 원래 상품 그대로. 일차 화면은 홉스굴 여행지 장면(scripts/designs/hovsdest.mjs)을 쓴다.
+ * 홉스굴(フブスグル湖) 투어 4개(여름)의 처음 등록값 — 은하수(mongolia-milkyway.com) 홉스굴 상품 일정을 일본어로 옮긴 것.
+ * 동선 · 식사 · 숙소 · 포함/불포함은 원래 상품 그대로이고, 1일차(공항 마중 · 울란바토르 숙박)만 앞에 더했다. 일차 화면은 홉스굴 여행지 장면(scripts/designs/hovsdest.mjs)을 쓴다.
  * 금액은 아직 정하지 않음(price 0 · 인원별 요금 없음) — 고객 화면에는 「料金はお問い合わせください」로 보인다.
  * /api/migrate-db 가 한 번만 넣고(settings 의 khuvsgul_tours_seeded), 그 뒤 수정은 관리자 상품 화면에서 한다.
  */
@@ -44,14 +44,19 @@ const standardGer = (place: string): Stay => ({
     name: '一般ゲル', title: `${place} 一般ゲル`, desc: STANDARD_GER, amenities: ['共用シャワー', '充電可能'],
     image: place === 'フブスグル湖' ? `${LAKE}/lakeside-ger-camp.webp` : `${CENTRAL}/ec8ba954-4f9efe68.webp`,
 });
-/** 겨울 상품의 숙소는 원래 상품에 「겨울 운영 확인」이라고 적혀 있다 */
-const WINTER_CHECK = '冬季の営業状況を確認のうえ、ご案内します。';
 
-/* ── A. 대자연 5박 6일 ── */
+/** 모든 상품의 1일차 — 공항 마중 후 울란바토르 숙박만(강토 지시 2026-12-22). 투어는 2일차부터. 저녁은 지금 파는 상품의 1일차와 같다 */
+const arrivalDay = (stars: 3 | 4): Day => ({
+    title: 'ウランバートル', scene: 'hovs-ulaanbaatar-first', meals: ['-', '-', 'サンドイッチ・ハンバーガー'], stay: hotel('ウランバートル', stars),
+    lines: ['チンギスハーン国際空港でガイドがお出迎え', '専用車でウランバートルへ移動', 'ホテルにチェックイン', '夕食（サンドイッチ・ハンバーガー）', 'ホテルで休憩'],
+});
+
+/* ── A. 대자연 6박 7일 ── 원래 상품(5박 6일)의 1일차를 도착일과 투어 첫날로 나눠 하루 늘었다 */
 const natureDays = (stars: 3 | 4, ger: (place: string) => Stay): Day[] => [
+    arrivalDay(stars),
     {
-        title: 'エルデネト', scene: 'hovs-erdenet-move', move: '移動 約6時間', meals: ['-', '付き', '付き'], stay: hotel('エルデネト', stars),
-        lines: ['チンギスハーン国際空港でガイドと合流', 'ウランバートル市内観光', 'SIMカードの購入・両替・買い出し', '昼食', 'エルデネトへ移動', '夕食', 'ホテルにチェックイン'],
+        title: 'エルデネト', scene: 'hovs-erdenet-move', move: '移動 約6時間', meals: ['ホテル食', '付き', '付き'], stay: hotel('エルデネト', stars),
+        lines: ['朝食後、ガイドと合流して出発', 'ウランバートル市内観光', 'SIMカードの購入・両替・買い出し', '昼食', 'エルデネトへ移動', '夕食', 'ホテルにチェックイン'],
     },
     {
         title: 'フブスグル湖', scene: 'hovs-khuvsgul-tsaatan', move: '移動 約6時間', meals: ['ホテル食', '付き', '付き'], stay: ger('フブスグル湖'),
@@ -75,14 +80,15 @@ const natureDays = (stars: 3 | 4, ger: (place: string) => Stay): Day[] => [
     },
 ];
 
-/* ── B. 테를지 6박 7일 ── 원래 상품의 2 · 6 · 7일차 아침 종류는 전날 숙소와 맞지 않아 「付き」로만 둔다 */
-const tereljDays = (first: Stay, lastHotel: Stay): Day[] => {
+/* ── B. 테를지 7박 8일 ── 원래 상품(6박 7일) 앞에 도착일을 더했다. 원래 상품의 2 · 6 · 7일차(여기서는 3 · 7 · 8일차) 아침 종류는 전날 숙소와 맞지 않아 「付き」로만 둔다 */
+const tereljDays = (stars: 3 | 4, first: Stay): Day[] => {
     const lake = standardGer('フブスグル湖');
     const erdenet = hotel('エルデネト', 3);
     return [
+        arrivalDay(stars),
         {
-            title: 'テレルジ国立公園', scene: 'hovs-terelj-first', move: '移動 約1〜2時間', meals: ['-', '現地食', 'ホルホグ'], stay: first,
-            lines: ['ガイドと合流し、テレルジへ移動', 'SIMカードの購入・両替・買い出し', 'チンギス・ハーン騎馬像', 'アリヤバル寺院', '亀岩', 'テレルジ川沿いで乗馬体験', 'ゲルキャンプにチェックイン', '夕食（ホルホグ）', '天の川観賞'],
+            title: 'テレルジ国立公園', scene: 'hovs-terelj-first', move: '移動 約1〜2時間', meals: ['ホテル食', '現地食', 'ホルホグ'], stay: first,
+            lines: ['朝食後、ガイドと合流し、テレルジへ移動', 'SIMカードの購入・両替・買い出し', 'チンギス・ハーン騎馬像', 'アリヤバル寺院', '亀岩', 'テレルジ川沿いで乗馬体験', 'ゲルキャンプにチェックイン', '夕食（ホルホグ）', '天の川観賞'],
         },
         {
             title: 'エルデネト', scene: 'hovs-erdenet', move: '移動 約5〜6時間', meals: ['付き', '現地食', '韓国料理'], stay: erdenet,
@@ -101,7 +107,7 @@ const tereljDays = (first: Stay, lastHotel: Stay): Day[] => {
             lines: ['朝食後、エルデネトへ移動', '移動の途中で昼食', 'エルデネトの街を散策', 'ホテルにチェックイン', '夕食'],
         },
         {
-            title: 'ウランバートル', scene: 'hovs-ulaanbaatar-last', move: '移動 約4〜5時間', meals: ['付き', '現地食', 'しゃぶしゃぶ'], stay: lastHotel,
+            title: 'ウランバートル', scene: 'hovs-ulaanbaatar-last', move: '移動 約4〜5時間', meals: ['付き', '現地食', 'しゃぶしゃぶ'], stay: hotel('ウランバートル', stars),
             lines: ['朝食後、ウランバートルへ移動', '移動の途中で昼食', 'スフバートル広場', 'ノミンデパート（旧国営デパート）でお買い物', '夕食（しゃぶしゃぶ）', 'ホテルにチェックイン'],
         },
         {
@@ -111,36 +117,8 @@ const tereljDays = (first: Stay, lastHotel: Stay): Day[] => {
     ];
 };
 
-/* ── C. 겨울왕국 5박 6일(2027-02-21 출발) ── 이동 시간은 원래 상품에 없음 */
-const winterDays: Day[] = [
-    {
-        title: 'ウランバートル', scene: 'hovs-winter-ulaanbaatar', meals: ['-', '現地食', '現地食'], stay: hotel('ウランバートル', 4),
-        lines: ['ウランバートル市内でガイドと合流', 'スフバートル広場', 'ザイサン・トルゴイ（戦勝記念塔）', 'ホテルにチェックイン'],
-    },
-    {
-        title: 'オギー湖', scene: 'hovs-winter-ugii', meals: ['ホテル食', '現地食', 'キャンプ食'], stay: { ...premiumGer('オギー湖'), desc: WINTER_CHECK, amenities: [] },
-        lines: ['ホテルで朝食後、出発', '移動の途中で昼食', 'オギー湖を散策・休憩', 'キャンプにチェックイン', '夕食'],
-    },
-    {
-        title: 'ムルン', scene: 'hovs-winter-murun', meals: ['キャンプ食', '現地食', '宿の食事'], stay: { name: '旅行者向けの宿', title: 'ムルン 旅行者向けの宿', desc: WINTER_CHECK },
-        lines: ['キャンプで朝食後、出発', '移動の途中で昼食', '宿にチェックイン', '夕食'],
-    },
-    {
-        title: 'フブスグル湖', scene: 'hovs-winter-khuvsgul', meals: ['宿の食事', '現地食', 'キャンプ食'], stay: { name: '高級キャンプ', title: 'フブスグル湖 高級キャンプ', desc: WINTER_CHECK },
-        lines: ['宿で朝食後、フブスグル湖へ移動', '昼食', '湖の見学・自由時間', 'キャンプにチェックイン', '夕食'],
-    },
-    {
-        title: 'エルデネト', scene: 'hovs-winter-erdenet', meals: ['キャンプ食', '現地食', '現地食'], stay: hotel('エルデネト', 4),
-        lines: ['キャンプで朝食後、出発', '移動の途中で昼食', 'ホテルにチェックイン', '夕食'],
-    },
-    {
-        title: 'ウランバートル', scene: 'hovs-winter-return', meals: ['ホテル食', '現地食', '-'],
-        lines: ['ホテルで朝食後、出発', '昼食', 'ウランバートル市内に到着・解散'],
-    },
-];
-
-const NATURE = '北の湖フブスグルで2泊。森と山に囲まれた青い湖で、モーターボートや乗馬、トナカイ遊牧民ツァータンの暮らしにふれる5泊6日です。\n旅のしめくくりは、テレルジ国立公園のゲルで。名物料理ホルホグを味わい、天の川を見上げる夜をお過ごしください。';
-const TERELJ = '草原のテレルジ国立公園から、北の湖フブスグルへ。乗馬やモーターボート、トナカイ遊牧民ツァータンの暮らしにふれる6泊7日です。\n途中の街エルデネトで体を休めながら進み、最後の夜はウランバートルで街歩きとおみやげ探し。はじめてのモンゴルにもおすすめの、ゆったりとした日程です。';
+const NATURE = '北の湖フブスグルで2泊。森と山に囲まれた青い湖で、モーターボートや乗馬、トナカイ遊牧民ツァータンの暮らしにふれる6泊7日です。\n旅のしめくくりは、テレルジ国立公園のゲルで。名物料理ホルホグを味わい、天の川を見上げる夜をお過ごしください。';
+const TERELJ = '草原のテレルジ国立公園から、北の湖フブスグルへ。乗馬やモーターボート、トナカイ遊牧民ツァータンの暮らしにふれる7泊8日です。\n途中の街エルデネトで体を休めながら進み、最後の夜はウランバートルで街歩きとおみやげ探し。はじめてのモンゴルにもおすすめの、ゆったりとした日程です。';
 const NATURE_IMAGES = [`${LAKE}/lake-overlook.webp`, `${LAKE}/motorboat.webp`, `${LAKE}/reindeer-tent.webp`, `${LAKE}/lakeside-riding.webp`, `${LAKE}/milky-way-ger.webp`, `${CENTRAL}/b066c6a1-986be599.webp`];
 const TERELJ_IMAGES = [`${LAKE}/lake-forest-shore.webp`, `${LAKE}/clear-water-gers.webp`, `${CENTRAL}/95d3d12e-cc95c139.webp`, `${LAKE}/tsaatan-herders.webp`, `${LAKE}/boats-flags.webp`, `${CENTRAL}/41c78b09-58024137.webp`];
 
@@ -149,29 +127,24 @@ const startAt = (list: string[], n: number) => [list[n], ...list.filter((_, i) =
 
 const TOURS: Tour[] = [
     {
-        id: 'prod-khuvsgul-nature-full', name: 'フブスグル湖と大自然をめぐる旅（フルパッケージ）', duration: '5泊6日', packageType: 'full',
+        id: 'prod-khuvsgul-nature-full', name: 'フブスグル湖と大自然をめぐる旅（フルパッケージ）', duration: '6泊7日', packageType: 'full',
         description: `${NATURE}\n街では4つ星ホテル、草原と湖畔では高級ゲルに泊まるプランです。`,
         tags: ['フブスグル湖', 'トナカイ', '天の川'], images: NATURE_IMAGES, days: natureDays(4, premiumGer),
     },
     {
-        id: 'prod-khuvsgul-nature-value', name: 'フブスグル湖と大自然をめぐる旅（コスパ重視）', duration: '5泊6日', packageType: 'value',
+        id: 'prod-khuvsgul-nature-value', name: 'フブスグル湖と大自然をめぐる旅（コスパ重視）', duration: '6泊7日', packageType: 'value',
         description: `${NATURE}\n街では3つ星ホテル、草原と湖畔では一般ゲルに泊まる、費用をおさえたプランです。`,
         tags: ['フブスグル湖', 'トナカイ', '天の川'], images: startAt(NATURE_IMAGES, 1), days: natureDays(3, standardGer),
     },
     {
-        id: 'prod-khuvsgul-terelj-full', name: 'フブスグル湖とテレルジをめぐる旅（フルパッケージ）', duration: '6泊7日', packageType: 'full',
+        id: 'prod-khuvsgul-terelj-full', name: 'フブスグル湖とテレルジをめぐる旅（フルパッケージ）', duration: '7泊8日', packageType: 'full',
         description: `${TERELJ}\nテレルジでは高級ゲル、ウランバートルでは4つ星ホテルに泊まるプランです。`,
-        tags: ['フブスグル湖', 'テレルジ', '乗馬'], images: TERELJ_IMAGES, days: tereljDays(premiumGer('テレルジ'), hotel('ウランバートル', 4)),
+        tags: ['フブスグル湖', 'テレルジ', '乗馬'], images: TERELJ_IMAGES, days: tereljDays(4, premiumGer('テレルジ')),
     },
     {
-        id: 'prod-khuvsgul-terelj-value', name: 'フブスグル湖とテレルジをめぐる旅（コスパ重視）', duration: '6泊7日', packageType: 'value',
+        id: 'prod-khuvsgul-terelj-value', name: 'フブスグル湖とテレルジをめぐる旅（コスパ重視）', duration: '7泊8日', packageType: 'value',
         description: `${TERELJ}\n草原と湖畔では一般ゲル、街では3つ星ホテルに泊まる、費用をおさえたプランです。`,
-        tags: ['フブスグル湖', 'テレルジ', '乗馬'], images: startAt(TERELJ_IMAGES, 1), days: tereljDays(standardGer('テレルジ'), hotel('ウランバートル', 3)),
-    },
-    {
-        id: 'prod-khuvsgul-winter', name: '氷のフブスグル湖へ 冬のモンゴル旅', duration: '5泊6日', packageType: 'full',
-        description: '真っ白に凍ったフブスグル湖をめざす、冬だけの5泊6日。2027年2月21日出発です。\nオギー湖、ムルンを経て北の湖へ。静まりかえった氷の湖と澄んだ冬の空が、夏とはまったく違うモンゴルを見せてくれます。',
-        tags: ['フブスグル湖', '冬のモンゴル'], images: [`${LAKE}/lake-ice-shore.webp`, `${LAKE}/lake-spring-ice.webp`, `${CENTRAL}/4a1d77f7-25b4f43b.webp`], days: winterDays,
+        tags: ['フブスグル湖', 'テレルジ', '乗馬'], images: startAt(TERELJ_IMAGES, 1), days: tereljDays(3, standardGer('テレルジ')),
     },
 ];
 

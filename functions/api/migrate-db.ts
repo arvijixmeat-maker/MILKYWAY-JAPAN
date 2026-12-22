@@ -770,7 +770,7 @@ app.get('/', requireAdmin, async (c) => {
         migrationResults.push(`Skipped contact cleanup: ${e.message}`);
     }
 
-    // 홉스굴 투어 5개 등록 — 한 번만(지운 상품이 다시 생기지 않게 settings 에 표시를 남긴다). 이미 있는 id 는 그대로 둔다
+    // 홉스굴 투어 4개(여름) 등록 — 한 번만(지운 상품이 다시 생기지 않게 settings 에 표시를 남긴다). 이미 있는 id 는 그대로 둔다
     try {
         const seeded = await c.env.DB.prepare('SELECT value FROM settings WHERE key = ?').bind(KHUVSGUL_SEEDED_KEY).first();
         if (!seeded) {

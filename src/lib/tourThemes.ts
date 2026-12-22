@@ -70,7 +70,7 @@ export const TOUR_THEMES: TourTheme[] = [
             { h: '道中の見どころも多い', t: 'ミニ砂漠、オルホン滝、ツェンヘル温泉などに立ち寄りながら北へ向かいます。' },
             { h: '夏でも朝晩は冷える', t: '北部は気温が低く、5〜6月は日中でも20℃に届かない日があります。上着をお持ちください。' },
         ],
-        productIds: ['prod-khuvsgul-nature-full', 'prod-khuvsgul-nature-value', 'prod-khuvsgul-terelj-full', 'prod-khuvsgul-terelj-value', 'prod-khuvsgul-winter'],
+        productIds: ['prod-khuvsgul-nature-full', 'prod-khuvsgul-nature-value', 'prod-khuvsgul-terelj-full', 'prod-khuvsgul-terelj-value'],
         articles: ['khuvsgul-trip-1-mini-gobi-orkhon', 'khuvsgul-trip-2-tsenkher-hot-spring', 'khuvsgul-trip-3-lake-ger-reindeer'],
         noTourNote: 'フブスグル湖への旅は、ご希望の日程・人数に合わせて旅程をお作りします。まずは無料お見積もりからご相談ください。',
     },

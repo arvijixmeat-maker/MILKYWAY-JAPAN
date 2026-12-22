@@ -7,13 +7,31 @@ export const HOVSDEST: DesignSceneSet = {
     "defaultScenes": [],
     "scenes": [
         {
-            "id": "hovs-erdenet-move",
-            "region": "エルデネト",
-            "subtitle": "首都ウランバートルから、北の街へ",
-            "desc": "チンギスハーン国際空港で、「MILKYWAY」のボードを持ったガイドがお迎えします。\nウランバートルの街を少し歩いて、エルデネトへ向かいます。",
+            "id": "hovs-ulaanbaatar-first",
+            "region": "ウランバートル",
+            "subtitle": "モンゴルに到着、旅の前夜",
+            "desc": "チンギスハーン国際空港で、「MILKYWAY」のボードを持ったガイドがお迎えします。\nホテルへご案内しますので、明日からの旅に備えてゆっくりお休みください。",
             "defaults": {
                 "move": "",
                 "breakfast": "-",
+                "lunch": "-",
+                "dinner": "サンドイッチ・ハンバーガー",
+                "stay": "ホテル",
+                "stay_title": "ホテル",
+                "stay_desc": "ホテルで、ゆっくりお休みください。",
+                "room": "",
+                "stay_note": "シャワー・充電可能",
+                "lines": "空港でガイドがお出迎え\n専用車でウランバートルへ移動\nホテルにチェックイン\n夕食\nホテルで休憩"
+            }
+        },
+        {
+            "id": "hovs-erdenet-move",
+            "region": "エルデネト",
+            "subtitle": "首都ウランバートルから、北の街へ",
+            "desc": "ホテルで朝食をとったら、いよいよ旅のはじまりです。\nウランバートルの街を少し歩いて、エルデネトへ向かいます。",
+            "defaults": {
+                "move": "",
+                "breakfast": "ホテル食",
                 "lunch": "現地食",
                 "dinner": "付き",
                 "stay": "ホテル",
@@ -21,7 +39,7 @@ export const HOVSDEST: DesignSceneSet = {
                 "stay_desc": "ホテルで、ゆっくりお休みください。",
                 "room": "",
                 "stay_note": "シャワー・充電可能",
-                "lines": "空港でガイドと合流\nウランバートル市内観光\nSIMカードの購入・両替・買い出し\n昼食\nエルデネトへ移動\n夕食\nホテルにチェックイン"
+                "lines": "朝食後、ガイドと合流して出発\nウランバートル市内観光\nSIMカードの購入・両替・買い出し\n昼食\nエルデネトへ移動\n夕食\nホテルにチェックイン"
             }
         },
         {
@@ -153,11 +171,11 @@ export const HOVSDEST: DesignSceneSet = {
         {
             "id": "hovs-terelj-first",
             "region": "テレルジ国立公園",
-            "subtitle": "旅のはじまりは、奇岩と草原の公園から",
-            "desc": "ガイドと合流して、テレルジ国立公園へ向かいます。\n騎馬像や寺院、亀岩をめぐり、川に沿って馬に乗るひとときも。",
+            "subtitle": "最初の目的地は、奇岩と草原の公園",
+            "desc": "ホテルで朝食をとり、テレルジ国立公園へ向かいます。\n騎馬像や寺院、亀岩をめぐり、川に沿って馬に乗るひとときも。",
             "defaults": {
                 "move": "",
-                "breakfast": "-",
+                "breakfast": "ホテル食",
                 "lunch": "現地食",
                 "dinner": "ホルホグ",
                 "stay": "ゲル",
@@ -165,7 +183,7 @@ export const HOVSDEST: DesignSceneSet = {
                 "stay_desc": "テレルジ国立公園の草原に建つ、旅行者向けのゲルです。",
                 "room": "",
                 "stay_note": "シャワー・充電可能",
-                "lines": "ガイドと合流して出発\nSIMカードの購入・両替・買い出し\nチンギス・ハーン騎馬像\nアリヤバル寺院\n亀岩\nテレルジ川沿いで乗馬体験\nゲルキャンプにチェックイン\n夕食（ホルホグ）\n天の川観賞"
+                "lines": "朝食後、ガイドと合流して出発\nSIMカードの購入・両替・買い出し\nチンギス・ハーン騎馬像\nアリヤバル寺院\n亀岩\nテレルジ川沿いで乗馬体験\nゲルキャンプにチェックイン\n夕食（ホルホグ）\n天の川観賞"
             }
         },
         {
@@ -202,114 +220,6 @@ export const HOVSDEST: DesignSceneSet = {
                 "room": "",
                 "stay_note": "",
                 "lines": "朝食後、ガイドと合流して出発\nチンギスハーン国際空港へ移動\n空港でお見送り"
-            }
-        },
-        {
-            "id": "hovs-winter-ulaanbaatar",
-            "region": "ウランバートル",
-            "subtitle": "冬のモンゴルへ、はじめの一歩",
-            "desc": "市内でガイドと合流し、スフバートル広場とザイサン・トルゴイへ。\n街を見渡したあとは、ホテルでゆっくりお休みください。",
-            "defaults": {
-                "move": "",
-                "breakfast": "-",
-                "lunch": "現地食",
-                "dinner": "現地食",
-                "stay": "ホテル",
-                "stay_title": "ホテル",
-                "stay_desc": "ホテルで、ゆっくりお休みください。",
-                "room": "",
-                "stay_note": "シャワー・充電可能",
-                "lines": "ガイドと合流\nスフバートル広場\nザイサン・トルゴイ（戦勝記念塔）\nホテルにチェックイン"
-            }
-        },
-        {
-            "id": "hovs-winter-ugii",
-            "region": "オギー湖",
-            "subtitle": "冬の草原を、西へ",
-            "desc": "ホテルで朝食をとり、オギー湖へ向かいます。\n静かな冬の湖を眺めたら、ゲルキャンプで暖かくお過ごしください。",
-            "defaults": {
-                "move": "",
-                "breakfast": "ホテル食",
-                "lunch": "現地食",
-                "dinner": "キャンプ食",
-                "stay": "ゲル",
-                "stay_title": "オギー湖 ゲルキャンプ",
-                "stay_desc": "オギー湖のほとりに建つ、旅行者向けのゲルです。",
-                "room": "",
-                "stay_note": "シャワー・充電可能",
-                "lines": "ホテルで朝食後、出発\n移動の途中で昼食\nオギー湖を散策・休憩\nキャンプにチェックイン\n夕食"
-            }
-        },
-        {
-            "id": "hovs-winter-murun",
-            "region": "ムルン",
-            "subtitle": "フブスグル県の中心、ムルンの街へ",
-            "desc": "キャンプで朝食をとり、北へ向かいます。\n湖の入口の街ムルンに泊まり、明日のフブスグル湖に備えます。",
-            "defaults": {
-                "move": "",
-                "breakfast": "キャンプ食",
-                "lunch": "現地食",
-                "dinner": "宿の食事",
-                "stay": "ムルンの宿",
-                "stay_title": "ムルンの宿",
-                "stay_desc": "ムルン市内の、旅行者向けの宿です。",
-                "room": "",
-                "stay_note": "",
-                "lines": "キャンプで朝食後、出発\n移動の途中で昼食\n宿にチェックイン\n夕食"
-            }
-        },
-        {
-            "id": "hovs-winter-khuvsgul",
-            "region": "フブスグル湖",
-            "subtitle": "氷に覆われた、冬の湖へ",
-            "desc": "宿で朝食をとり、フブスグル湖へ。\n真っ白に凍った湖を眺めながら、気ままにお過ごしください。",
-            "defaults": {
-                "move": "",
-                "breakfast": "宿の食事",
-                "lunch": "現地食",
-                "dinner": "キャンプ食",
-                "stay": "ゲル",
-                "stay_title": "フブスグル湖 ゲルキャンプ",
-                "stay_desc": "湖のほとりに建つ、旅行者向けのゲルです。",
-                "room": "",
-                "stay_note": "シャワー・充電可能",
-                "lines": "宿で朝食後、フブスグル湖へ移動\n昼食\n湖の見学・自由時間\nキャンプにチェックイン\n夕食"
-            }
-        },
-        {
-            "id": "hovs-winter-erdenet",
-            "region": "エルデネト",
-            "subtitle": "湖をあとに、街のホテルへ",
-            "desc": "キャンプで朝食をとり、エルデネトへ向かいます。\nホテルのお部屋で、ゆっくり暖まってください。",
-            "defaults": {
-                "move": "",
-                "breakfast": "キャンプ食",
-                "lunch": "現地食",
-                "dinner": "現地食",
-                "stay": "ホテル",
-                "stay_title": "ホテル",
-                "stay_desc": "ホテルで、ゆっくりお休みください。",
-                "room": "",
-                "stay_note": "シャワー・充電可能",
-                "lines": "キャンプで朝食後、出発\n移動の途中で昼食\nホテルにチェックイン\n夕食"
-            }
-        },
-        {
-            "id": "hovs-winter-return",
-            "region": "ウランバートル",
-            "subtitle": "冬の旅の、しめくくり",
-            "desc": "ホテルで朝食をとり、ウランバートルへもどります。\n市内に着いたら、ツアーは終了です。",
-            "defaults": {
-                "move": "",
-                "breakfast": "ホテル食",
-                "lunch": "現地食",
-                "dinner": "-",
-                "stay": "",
-                "stay_title": "",
-                "stay_desc": "",
-                "room": "",
-                "stay_note": "",
-                "lines": "ホテルで朝食後、出発\n昼食\nウランバートル市内に到着・解散"
             }
         }
     ]
