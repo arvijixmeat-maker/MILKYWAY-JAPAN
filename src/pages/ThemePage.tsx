@@ -14,6 +14,8 @@ import { productPath } from '../lib/tourPath';
 
 /** フブスグル湖だけは専用の画面(시안 「フブスグル湖 テーマ紹介」) */
 const KhuvsgulTheme = lazy(() => import('../components/theme-khuvsgul/KhuvsgulTheme'));
+/** ゴビ砂漠も専用の画面(시안 「ゴビ砂漠 テーマ紹介」) */
+const GobiTheme = lazy(() => import('../components/theme-gobi/GobiTheme'));
 
 const SITE = 'https://mongolryokou.com';
 /** 数字・英字は Montserrat、文章は Pretendard JP */
@@ -28,7 +30,7 @@ const useMontserrat = () => useEffect(() => {
 }, []);
 
 /**
- * テーマ別ページ(/theme/:slug) — 星空・テレルジ・フブスグル・ナーダム・冬。
+ * テーマ別ページ(/theme/:slug) — 星空・テレルジ・フブスグル・ゴビ・ナーダム・冬。
  * ツアーと記事の選び方は src/lib/tourThemes.ts。民트는 견적 버튼에만.
  */
 export const ThemePage: React.FC = () => {
@@ -77,12 +79,14 @@ export const ThemePage: React.FC = () => {
         />
     );
 
-    if (theme.slug === 'khuvsgul') {
+    if (theme.slug === 'khuvsgul' || theme.slug === 'gobi') {
         return (
             <>
                 {seo}
                 <Suspense fallback={<div style={{ display: 'flex', justifyContent: 'center', padding: '160px 0' }}><Spinner /></div>}>
-                    <KhuvsgulTheme key={pc ? 'pc' : 'm'} pc={pc} />
+                    {theme.slug === 'gobi'
+                        ? <GobiTheme key={pc ? 'pc' : 'm'} pc={pc} prices={Object.fromEntries(tours.map((p) => [p.id, Number(p.price) || 0]))} />
+                        : <KhuvsgulTheme key={pc ? 'pc' : 'm'} pc={pc} />}
                 </Suspense>
             </>
         );
