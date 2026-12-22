@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import logoSquare from '../../assets/new_logo_2026.png';
@@ -15,10 +15,11 @@ import { KoreaFlag, MongoliaFlag, SIcon } from '../common-shell/ShellIcons';
 import { AppInstallBanner } from './AppInstallBanner';
 import { MobileShellContext } from './mobileShellContext';
 import { MobileTabBar, OPEN_SEARCH_EVENT } from './MobileTabBar';
-import { BoxButtonLink, SEED } from '../../design-system';
+import { BottomSheet, BoxButtonLink, SEED } from '../../design-system';
 import { tourFare, type TourFare } from '../../lib/tourFare';
 import { TourPrice } from '../tour-card/TourPrice';
 import { productPath } from '../../lib/tourPath';
+import { DESTINATION_NAV } from '../common-shell/seed';
 
 /**
  * Mobile app shell (Claude Design 「홈·공통」 — HomeMobile / MenuMobile / Footer compact).
@@ -121,6 +122,7 @@ export function MobileShell({ children, home = false, title, onBack, barActions,
     const inputRef = useRef<HTMLInputElement>(null);
     const [hdrH, setHdrH] = useState(56);
     const [menuOpen, setMenuOpen] = useState(false);
+    const [destOpen, setDestOpen] = useState(false);
     const [searchOpen, setSearchOpen] = useState(false);
     const [panelOpen, setPanelOpen] = useState(false);
     const [searchTab, setSearchTab] = useState<'rec' | 'recent'>('rec');
@@ -207,6 +209,7 @@ export function MobileShell({ children, home = false, title, onBack, barActions,
 
     const go = (to: string) => {
         setMenuOpen(false);
+        setDestOpen(false);
         setPanelOpen(false);
         setSearchOpen(false);
         navigate(to);
@@ -449,15 +452,22 @@ export function MobileShell({ children, home = false, title, onBack, barActions,
                             {NAV_ROW.map((n) => {
                                 const on = n.match(path);
                                 return (
-                                    <a
-                                        key={n.path}
-                                        href={n.path}
-                                        aria-current={on ? 'page' : undefined}
-                                        onClick={(e) => { e.preventDefault(); go(n.path); }}
-                                        style={{ flex: 'none', display: 'inline-flex', alignItems: 'center', height: 44, borderBottom: `2px solid ${on ? SEED.color.gray900 : 'transparent'}`, color: on ? SEED.color.gray900 : SEED.color.gray700, fontSize: 15, fontWeight: on ? 700 : 400, textDecoration: 'none', boxSizing: 'border-box', whiteSpace: 'nowrap' }}
-                                    >
-                                        {n.label}
-                                    </a>
+                                    <Fragment key={n.path}>
+                                        <a
+                                            href={n.path}
+                                            aria-current={on ? 'page' : undefined}
+                                            onClick={(e) => { e.preventDefault(); go(n.path); }}
+                                            style={navTab(on)}
+                                        >
+                                            {n.label}
+                                        </a>
+                                        {n.path === '/products' && (
+                                            <button type="button" aria-haspopup="dialog" aria-expanded={destOpen} onClick={() => setDestOpen(true)} style={{ ...navTab(DESTINATION_NAV.match(path)), gap: 2, background: 'transparent', padding: 0, fontFamily: 'inherit', cursor: 'pointer' }}>
+                                                {DESTINATION_NAV.label}
+                                                <SIcon d={SI.chevronDown} size={16} width={1.8} />
+                                            </button>
+                                        )}
+                                    </Fragment>
                                 );
                             })}
                             <a
@@ -555,6 +565,12 @@ export function MobileShell({ children, home = false, title, onBack, barActions,
 
                 {!bottomBar && tabBar && <MobileTabBar />}
 
+                <BottomSheet open={destOpen} onClose={() => setDestOpen(false)} title={DESTINATION_NAV.label}>
+                    <nav aria-label={DESTINATION_NAV.label}>
+                        <DestinationRows path={path} go={go} pad={0} />
+                    </nav>
+                </BottomSheet>
+
                 {menuOpen && (
                     <div lang="ja" role="dialog" aria-modal="true" aria-label="メニュー" data-mw-overlay="" style={{ position: 'fixed', inset: 0, zIndex: 10000, background: SEED.color.gray00, color: SEED.color.gray900, fontFamily: SEED.font, display: 'flex', flexDirection: 'column', overflowY: 'auto' }}>
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', minHeight: 56, padding: '0 8px 0 20px', borderBottom: `1px solid ${SEED.color.gray200}` }}>
@@ -627,6 +643,11 @@ export function MobileShell({ children, home = false, title, onBack, barActions,
                             </div>
                         </section>
 
+                        <section aria-label={DESTINATION_NAV.label} style={{ paddingTop: 28 }}>
+                            <p style={sectionLabel}>{DESTINATION_NAV.label}</p>
+                            <DestinationRows path={path} go={go} />
+                        </section>
+
                         <section aria-label="サポート" style={{ paddingTop: 28 }}>
                             <p style={sectionLabel}>SUPPORT</p>
                             <div style={{ display: 'flex', flexDirection: 'column' }}>
@@ -689,6 +710,24 @@ export function MobileShell({ children, home = false, title, onBack, barActions,
     );
 }
 
+/** 目的地別ツアー の一覧（シートと全体メニューで共用） */
+function DestinationRows({ path, go, pad = 20 }: { path: string; go: (to: string) => void; pad?: number }) {
+    return (
+        <div style={{ display: 'flex', flexDirection: 'column' }}>
+            {[...DESTINATION_NAV.items, DESTINATION_NAV.all].map((d) => {
+                const on = d.path === path && d !== DESTINATION_NAV.all;
+                return (
+                    <a key={d.path} href={d.path} aria-current={on ? 'page' : undefined} onClick={(e) => { e.preventDefault(); go(d.path); }} style={{ display: 'flex', alignItems: 'center', minHeight: 52, padding: `0 ${pad}px`, color: on ? SEED.color.mint700 : SEED.color.gray900, fontSize: 15, fontWeight: on ? 700 : 400, textDecoration: 'none' }}>
+                        <span style={{ flex: '1 1 auto' }}>{d.label}</span>
+                        <span style={{ display: 'flex', color: SEED.color.gray500 }}><SIcon d={SI.chevronRight} size={18} width={1.8} /></span>
+                    </a>
+                );
+            })}
+        </div>
+    );
+}
+
+const navTab = (on: boolean): CSSProperties => ({ flex: 'none', display: 'inline-flex', alignItems: 'center', height: 44, border: 0, borderBottom: `2px solid ${on ? SEED.color.gray900 : 'transparent'}`, color: on ? SEED.color.gray900 : SEED.color.gray700, fontSize: 15, fontWeight: on ? 700 : 400, textDecoration: 'none', boxSizing: 'border-box', whiteSpace: 'nowrap' });
 const footLink = { display: 'inline-flex', alignItems: 'center', minHeight: 36, color: SEED.color.gray700, fontSize: 13, textDecoration: 'none' } as const;
 const infoHead = { margin: '0 0 2px', display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 700, color: SEED.color.gray900 } as const;
 const sectionLabel = { margin: '0 0 10px', padding: '0 20px', fontSize: 12, fontWeight: 700, letterSpacing: '0.04em', color: SEED.color.gray600 } as const;
