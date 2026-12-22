@@ -49,7 +49,7 @@ app.get('/', async (c) => {
         const userId = c.get('user').id;
         const joinQuery = `
             SELECT rv.id, rv.user_id, rv.product_id, rv.viewed_at as created_at,
-                   p.name as title, p.thumbnail, p.main_images, p.images, p.price, p.category
+                   p.name as title, p.thumbnail, p.main_images, p.images, p.price, p.pricing_options, p.category
             FROM recently_viewed rv
             INNER JOIN products p ON rv.product_id = p.id
         `;
@@ -62,6 +62,7 @@ app.get('/', async (c) => {
             title: r.title,
             image: firstImageFromMainImages(r),
             price: r.price,
+            pricing_options: r.pricing_options, // 화면이 여기서 최저가 · 인원을 계산(src/lib/tourFare.ts)
             category: r.category,
             type: 'product',
         }));

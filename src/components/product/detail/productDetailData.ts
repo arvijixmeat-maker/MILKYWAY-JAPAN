@@ -1,3 +1,4 @@
+import { tourFare } from '../../../lib/tourFare';
 import { cardFacts } from '../../../lib/tourFacts';
 import { useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -362,6 +363,8 @@ interface RawProduct {
     itinerary_blocks?: unknown;
     bookingCount?: number;
     booking_count?: number;
+    pricingOptions?: unknown;
+    pricing_options?: unknown;
 }
 
 /** Other published tours of the same category (any category when `category` is empty), popular / most booked first. */
@@ -377,8 +380,9 @@ export function useRelatedTours(productId: string, category: string, limit: numb
                     id: String(p.id),
                     name: String(p.name ?? ''),
                     category: p.category ?? '',
-                    price: Number(p.price ?? 0),
-                    originalPrice: p.originalPrice ?? p.original_price ?? undefined,
+                    price: tourFare(p).price,
+                    originalPrice: tourFare(p).originalPrice,
+                    fare: tourFare(p),
                     isPopular: !!(p.isPopular ?? p.is_popular),
                     isFeatured: !!(p.isFeatured ?? p.is_featured),
                     status: p.status,
@@ -407,6 +411,7 @@ export interface RecentlyViewedTour {
     title?: string;
     image?: string;
     price?: number | string;
+    pricing_options?: unknown;
     type?: string;
 }
 
