@@ -225,7 +225,7 @@
       var running = false;
 
       // TEST ONLY
-      setInterval(function () { document.title = 'STUCK TEST reloads=' + JSON.parse(sessionStorage.getItem(KEY) || '[]').length + ' nav=' + ((performance.getEntriesByType('navigation')[0] || {}).type); }, 300);
+      setInterval(function () { document.title = 'STUCK TEST reloads=' + JSON.parse(sessionStorage.getItem(KEY) || '[]').length; }, 300);
 
       function isAsset(u) { return typeof u === 'string' && u.indexOf(location.origin + '/assets/') === 0; }
 
