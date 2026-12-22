@@ -280,7 +280,7 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
         if (tourMatch && !productId) notFound = true;
         if (productId) {
             const product = await context.env.DB.prepare('SELECT * FROM products WHERE id = ? LIMIT 1').bind(productId).first<ProductRow>();
-            if (product) product.price = tourFare(product).price; // 화면 카드와 같은 최저가
+            if (product) product.price = tourFare(product).price; // 화면 카드와 같은 금액
             if (!product) notFound = true;
             if (product) {
                 pageTitle = `${product.name} | Milkyway Japan`;

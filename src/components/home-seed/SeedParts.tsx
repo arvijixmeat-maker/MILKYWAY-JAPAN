@@ -1,13 +1,8 @@
-import { DayOneBadge } from '../desktop-primitives/DayOneBadge';
 import type { CSSProperties, ReactNode } from 'react';
 import { SIcon } from '../common-shell/ShellIcons';
-import type { HomeProduct } from '../home-desktop/homeDesktopData';
-import { linkTo, useGo } from '../home-mobile/homeMobileData';
 import { MPhoto } from '../mobile/mobileUi';
-import { HI, firstImage, packageLabel } from './seedHome';
+import { HI } from './seedHome';
 import { SEED } from '../../design-system';
-import { TourCardInfo } from '../tour-card/TourCardInfo';
-import { productPath } from '../../lib/tourPath';
 
 /*
  * Building blocks of the Claude Design 「홈·공통」 home body, shared by the PC and phone layouts.
@@ -29,43 +24,6 @@ export function SeedHeart({ on, onToggle, pc = false }: { on: boolean; onToggle:
                 <SIcon d={HI.heart} size={pc ? 18 : 16} width={1.6} style={on ? { fill: 'currentColor' } : undefined} />
             </span>
         </button>
-    );
-}
-
-interface CardProps {
-    p: HomeProduct;
-    fav: boolean;
-    onFav: () => void;
-    pc?: boolean;
-    /** Photo shape: phones use squares, the PC grids 4:3 or 16:10. */
-    ratio?: string;
-    sizes: string;
-    style?: CSSProperties;
-}
-
-/** Tour card: photo with package badge and heart, then the shared info block (tour-card/TourCardInfo). */
-export function SeedTourCard({ p, fav, onFav, pc = false, ratio = '1 / 1', sizes, style }: CardProps) {
-    const go = useGo();
-    const link = linkTo(go, productPath(p.id));
-    const badge = packageLabel(p);
-    return (
-        <div style={{ position: 'relative', display: 'flex', flexDirection: 'column', gap: pc ? 12 : 8, minWidth: 0, color: SEED.color.gray900, ...style }}>
-            <div style={{ position: 'relative', aspectRatio: ratio, borderRadius: SEED.radius.medium, overflow: 'hidden', background: SEED.color.gray100 }}>
-                <a {...link} tabIndex={-1} aria-hidden="true" style={{ position: 'absolute', inset: 0 }}>
-                    <MPhoto src={firstImage(p)} alt={`${p.name}｜モンゴルツアー`} sizes={sizes} />
-                </a>
-                <span style={{ position: 'absolute', left: pc ? 10 : 8, top: pc ? 10 : 8, display: 'flex', flexDirection: pc ? 'row' : 'column', alignItems: 'flex-start', gap: 4, pointerEvents: 'none' }}>
-                    {badge && (
-                        <span style={{ height: pc ? 24 : 22, padding: pc ? '0 8px' : '0 6px', display: 'inline-flex', alignItems: 'center', borderRadius: pc ? 6 : 5, background: SEED.color.gray00, color: SEED.color.gray900, fontSize: pc ? 12 : 11, fontWeight: 700 }}>
-                            {badge}
-                        </span>
-                    )}
-                    <DayOneBadge tags={p.tags} style={pc ? undefined : { height: 22, padding: '0 6px', borderRadius: 5, fontSize: 11 }} />
-                </span>
-                <SeedHeart on={fav} onToggle={onFav} pc={pc} />
-            </div>
-            <TourCardInfo p={p} size={pc ? 'l' : 'm'} link={link} narrow={!pc} />
-        </div>
     );
 }
 

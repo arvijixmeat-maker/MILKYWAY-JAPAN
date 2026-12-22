@@ -3,7 +3,8 @@ import { SIcon } from '../common-shell/ShellIcons';
 import { categoryImage, inCategory, isPublished } from '../home-desktop/homeDesktopData';
 import { firstImage } from '../home-seed/seedHome';
 import { BI } from '../reservation-shared/bookingShared';
-import { TourListCard } from '../tours-seed/ToursParts';
+import { TourCard } from '../tour-card/TourCard';
+import { TOUR_ROWS } from '../tour-card/tourRows';
 import { useHomeData } from '../../hooks/useHomeData';
 import { useWishlist } from '../../hooks/useWishlist';
 import { QCrumbs, QLineLink } from './QuoteParts';
@@ -70,9 +71,9 @@ function ToursWhileWaiting({ pc }: { pc: boolean }) {
                 })}
             </div>
             {items.length > 0 ? (
-                <div style={pc ? { marginTop: 40, display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 24 } : { marginTop: 20, padding: '0 20px', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '24px 12px' }}>
+                <div style={pc ? { marginTop: 40, display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 24 } : { marginTop: 20, padding: '0 20px', ...TOUR_ROWS }}>
                     {items.map((p) => (
-                        <TourListCard key={p.id} p={p} pc={pc} fav={wishlist.has(p.id)} onFav={() => wishlist.toggle(p)} />
+                        <TourCard key={p.id} p={p} pc={pc} row={!pc} sizes={pc ? '280px' : '124px'} fav={wishlist.has(p.id)} onFav={() => wishlist.toggle(p)} />
                     ))}
                 </div>
             ) : (

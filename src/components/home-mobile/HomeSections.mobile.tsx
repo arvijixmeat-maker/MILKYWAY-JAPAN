@@ -5,12 +5,13 @@ import { SIcon } from '../common-shell/ShellIcons';
 import { isUsableImage } from '../desktop-primitives/mwTokens';
 import type { HomeData } from '../../hooks/useHomeData';
 import type { HomeProduct, HomeReview } from '../home-desktop/homeDesktopData';
-import { SeedChip, SeedCollage, SeedStars, SeedTourCard } from '../home-seed/SeedParts';
+import { SeedChip, SeedCollage, SeedStars } from '../home-seed/SeedParts';
 import { HEAD_IMG, HI, MAG_TINTS, byPick, categoryChips, collage, firstImage, pickProducts, themeBlocks, useBenefitBands } from '../home-seed/seedHome';
 import { QUICK_MENU } from '../mobile/mobileTheme';
 import { MPhoto } from '../mobile/mobileUi';
 import { linkTo, useGo } from './homeMobileData';
 import { SEED } from '../../design-system';
+import { TourCard } from '../tour-card/TourCard';
 import { TourCardInfo } from '../tour-card/TourCardInfo';
 import { productPath } from '../../lib/tourPath';
 import { categoryPath } from '../../lib/categoryThemes';
@@ -55,9 +56,9 @@ function Chips({ children }: { children: ReactNode }) {
 function TourRow({ list, width }: { list: HomeProduct[]; width: number }) {
     const wishlist = useWishlist();
     return (
-        <div className="sh-hscroll" style={{ ...ROW, gap: 12 }}>
+        <div className="sh-hscroll" style={{ ...ROW, gap: 12, alignItems: 'flex-start' }}>
             {list.map((p) => (
-                <SeedTourCard key={p.id} p={p} fav={wishlist.has(p.id)} onFav={() => wishlist.toggle(p)} sizes={`${width}px`} style={{ flex: `0 0 ${width}px` }} />
+                <TourCard key={p.id} p={p} fav={wishlist.has(p.id)} onFav={() => wishlist.toggle(p)} sizes={`${width}px`} style={{ flex: `0 0 ${width}px` }} />
             ))}
         </div>
     );
@@ -98,7 +99,7 @@ export function SeasonToursMobile({ products, categories }: { products: HomeProd
                     <SeedChip key={c.id} on={c.id === current?.id} onClick={() => setTab(c.id)}>{c.label} {c.list.length}</SeedChip>
                 ))}
             </Chips>
-            {list.length > 0 ? <TourRow list={list.slice(0, 10)} width={160} /> : <p style={{ margin: 0, padding: '0 20px', fontSize: 14, color: SEED.color.gray600 }}>現在、掲載中のツアーはありません。</p>}
+            {list.length > 0 ? <TourRow list={list.slice(0, 10)} width={232} /> : <p style={{ margin: 0, padding: '0 20px', fontSize: 14, color: SEED.color.gray600 }}>現在、掲載中のツアーはありません。</p>}
         </section>
     );
 }
@@ -120,7 +121,7 @@ export function ThemesMobile({ products, categories }: { products: HomeProduct[]
                             {t.sub && <span style={{ fontSize: 13, color: 'rgba(255,255,255,0.9)' }}>{t.sub}</span>}
                         </span>
                     </a>
-                    <TourRow list={t.products.slice(0, 10)} width={140} />
+                    <TourRow list={t.products.slice(0, 10)} width={208} />
                 </div>
             ))}
         </section>
@@ -181,7 +182,7 @@ export function PickMobile({ products, categories }: { products: HomeProduct[]; 
                     {chips.map((c) => <SeedChip key={c.id} on={c.id === current?.id} onClick={() => setTab(c.id)}>{c.label}</SeedChip>)}
                 </Chips>
             )}
-            <div className="sh-hscroll" style={{ ...ROW, gap: 16 }}>
+            <div className="sh-hscroll" style={{ ...ROW, gap: 16, alignItems: 'flex-start' }}>
                 {list.map((p) => (
                     <a key={p.id} {...linkTo(go, productPath(p.id))} style={{ flex: '0 0 280px', display: 'flex', flexDirection: 'column', gap: 6, color: SEED.color.gray900, textDecoration: 'none' }}>
                         <span style={{ marginBottom: 8 }}>

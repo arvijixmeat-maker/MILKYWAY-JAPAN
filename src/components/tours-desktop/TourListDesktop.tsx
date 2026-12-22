@@ -4,7 +4,8 @@ import { useWishlist } from '../../hooks/useWishlist';
 import { BenefitBandDesktop, MagazineDesktop } from '../home-desktop/HomeSections.desktop';
 import { SeedRoundButton } from '../home-seed/SeedParts';
 import { MLoading, MPhoto } from '../mobile/mobileUi';
-import { BestList, CountPill, Crumbs, PlanRadios, QueryChip, SortSelect, SuggestList, ToursEmpty, TourListCard } from '../tours-seed/ToursParts';
+import { BestList, CountPill, Crumbs, PlanRadios, QueryChip, SortSelect, SuggestList, ToursEmpty } from '../tours-seed/ToursParts';
+import { TourCard } from '../tour-card/TourCard';
 import { useTourList, type TourList } from '../tours-seed/toursSeed';
 import { SEED } from '../../design-system';
 
@@ -154,7 +155,7 @@ export function TourListDesktop() {
                             {t.items.length > 0 ? (
                                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: '40px 24px' }}>
                                     {t.items.map((p, i) => (
-                                        <TourListCard key={p.id} p={p} pc eager={i < 6} fav={wishlist.has(p.id)} onFav={() => wishlist.toggle(p)} />
+                                        <TourCard key={p.id} p={p} pc sizes="(max-width: 1120px) 33vw, 340px" eager={i < 6} fav={wishlist.has(p.id)} onFav={() => wishlist.toggle(p)} />
                                     ))}
                                 </div>
                             ) : (

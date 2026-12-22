@@ -3,7 +3,6 @@ import { DayOneBadge } from '../desktop-primitives/DayOneBadge';
 import type { CSSProperties } from 'react';
 import { SIcon } from '../common-shell/ShellIcons';
 import type { HomeProduct } from '../home-desktop/homeDesktopData';
-import { SeedHeart } from '../home-seed/SeedParts';
 import { firstImage, packageLabel } from '../home-seed/seedHome';
 import { linkTo, useGo } from '../home-mobile/homeMobileData';
 import { MPhoto } from '../mobile/mobileUi';
@@ -21,7 +20,7 @@ const STAR = 'M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9
 const MAP = 'M9 4L3.5 6v14L9 18l6 2 5.5-2V4L15 6zM9 4v14M15 6v14';
 const CLAMP2: CSSProperties = { display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' };
 
-/** フルパッケージ (green, with a star) or コスパ重視 (white) label on tour photos, plus the day-one badge (lib/dayOneTour.ts). */
+/** フルパッケージ (green, with a star) or コスパ重視 (white) label on tour photos, plus the day-one badge (lib/dayOneTour.ts). 지금은 흰 테마 페이지(theme-white)만 쓴다 — 상품 카드는 사진 위에 배지를 얹지 않는다. */
 export function PlanBadge({ p, big, style }: { p: HomeProduct; big?: boolean; style?: CSSProperties }) {
     const label = packageLabel(p);
     const full = p.packageType === 'full';
@@ -47,32 +46,6 @@ export function PlanBadge({ p, big, style }: { p: HomeProduct; big?: boolean; st
     );
 }
 
-interface CardProps {
-    p: HomeProduct;
-    fav: boolean;
-    onFav: () => void;
-    pc?: boolean;
-    eager?: boolean;
-}
-
-/** Grid card: photo with plan badge and heart, then the shared info block (tour-card/TourCardInfo). */
-export function TourListCard({ p, fav, onFav, pc = false, eager }: CardProps) {
-    const go = useGo();
-    const link = linkTo(go, productPath(p.id));
-    return (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: pc ? 10 : 6, minWidth: 0 }}>
-            <div style={{ position: 'relative', aspectRatio: pc ? '4 / 3' : '1 / 1', borderRadius: SEED.radius.medium, overflow: 'hidden', background: SEED.color.gray100 }}>
-                <a {...link} tabIndex={-1} aria-hidden="true" style={{ position: 'absolute', inset: 0 }}>
-                    <MPhoto src={firstImage(p)} alt={`${p.name}｜モンゴルツアー`} eager={eager} sizes={pc ? '(max-width: 1120px) 33vw, 340px' : '(max-width: 480px) 50vw, 240px'} />
-                </a>
-                <PlanBadge p={p} big={pc} style={{ left: pc ? 12 : 8, top: pc ? 12 : 8 }} />
-                <SeedHeart on={fav} onToggle={onFav} pc={pc} />
-            </div>
-            <TourCardInfo p={p} size={pc ? 'l' : 'm'} link={link} style={{ marginTop: pc ? 4 : 2 }} />
-        </div>
-    );
-}
-
 /** Numbered 「人気ツアー BEST」 rows. */
 export function BestList({ title, list, pc = false }: { title: string; list: HomeProduct[]; pc?: boolean }) {
     const go = useGo();
@@ -92,7 +65,6 @@ export function BestList({ title, list, pc = false }: { title: string; list: Hom
                             <span style={{ position: 'relative', flex: 'none', width: box.w, height: box.h, borderRadius: box.r, overflow: 'hidden', background: SEED.color.gray100 }}>
                                 <MPhoto src={firstImage(p)} alt={`${p.name}｜モンゴルツアー`} sizes={`${box.w}px`} />
                                 <span style={{ position: 'absolute', left: 0, top: 0, width: box.rank, height: box.rank, borderRadius: `${box.r}px 0 ${box.r}px 0`, background: SEED.color.gray900, color: SEED.color.gray00, fontSize: pc ? 16 : 13, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{k + 1}</span>
-                                <PlanBadge p={p} big={pc} style={pc ? { left: 10, bottom: 10, height: 30 } : { left: 6, bottom: 6, height: 22, padding: '0 6px', fontSize: 11 }} />
                             </span>
                             <TourCardInfo p={p} size={pc ? 'l' : 'm'} style={{ flex: '1 1 auto' }} />
                         </a>

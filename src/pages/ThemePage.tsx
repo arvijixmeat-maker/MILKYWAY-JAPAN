@@ -4,7 +4,8 @@ import { SEO } from '../components/seo/SEO';
 import { useHomeData } from '../hooks/useHomeData';
 import { useIsDesktop } from '../hooks/useIsDesktop';
 import { useWishlist } from '../hooks/useWishlist';
-import { TourListCard } from '../components/tours-seed/ToursParts';
+import { TourCard } from '../components/tour-card/TourCard';
+import { TOUR_ROWS } from '../components/tour-card/tourRows';
 import { BlogTile } from '../components/guide-seed/GuideParts';
 import { useGuideData } from '../components/guide-seed/guideData';
 import { linkTo, useGo } from '../components/home-mobile/homeMobileData';
@@ -148,9 +149,9 @@ export const ThemePage: React.FC = () => {
                 {isLoading && theme.productIds.length > 0 ? (
                     <div style={{ display: 'flex', justifyContent: 'center', padding: '48px 0' }}><Spinner /></div>
                 ) : tours.length > 0 ? (
-                    <div style={{ display: 'grid', gridTemplateColumns: pc ? 'repeat(3, 1fr)' : 'repeat(2, 1fr)', gap: pc ? '36px 20px' : '24px 12px' }}>
+                    <div style={pc ? { display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '36px 20px' } : TOUR_ROWS}>
                         {tours.map((p, i) => (
-                            <TourListCard key={p.id} p={p} pc={pc} eager={i < 3} fav={wishlist.has(p.id)} onFav={() => wishlist.toggle(p)} />
+                            <TourCard key={p.id} p={p} pc={pc} row={!pc} sizes={pc ? '340px' : '124px'} eager={i < 3} fav={wishlist.has(p.id)} onFav={() => wishlist.toggle(p)} />
                         ))}
                     </div>
                 ) : (

@@ -664,30 +664,19 @@ export function FaqSection({ items, pc = false }: { items: ProductFAQ[]; pc?: bo
 export function TourRow({ title, items, pc = false, isFav, onFav }: { title: string; items: RowTour[]; pc?: boolean; isFav: (id: string) => boolean; onFav: (p: HomeProduct) => void }) {
     const go = useGo();
     if (items.length === 0) return null;
-    const w = pc ? 200 : 148;
+    const w = pc ? 200 : 176;
     return (
         <section aria-label={title} style={{ display: 'flex', flexDirection: 'column', gap: pc ? 16 : 14, padding: pc ? 0 : '40px 0 0' }}>
             <h2 style={{ margin: 0, padding: pc ? 0 : '0 20px', fontSize: pc ? 20 : 18, fontWeight: 700, color: SEED.color.gray900 }}>{title}</h2>
-            <ul className="sh-hscroll" style={{ margin: 0, padding: pc ? '0 0 4px' : '0 20px', listStyle: 'none', display: 'flex', gap: pc ? 14 : 10, overflowX: 'auto' }}>
+            <ul className="sh-hscroll" style={{ margin: 0, padding: pc ? '0 0 4px' : '0 20px', listStyle: 'none', display: 'flex', alignItems: 'flex-start', gap: pc ? 14 : 10, overflowX: 'auto' }}>
                 {items.map((t) => {
                     const link = linkTo(go, productPath(t.id));
-                    const full = t.packageType === 'full';
-                    const label = planLabel({ packageType: t.packageType ?? null });
                     return (
                         <li key={t.id} style={{ flex: `0 0 ${w}px`, width: w, display: 'flex', flexDirection: 'column', gap: pc ? 6 : 4 }}>
-                            <div style={{ position: 'relative', width: w, height: pc ? 180 : 148, borderRadius: 8, overflow: 'hidden', background: SEED.color.gray100 }}>
+                            <div style={{ position: 'relative', width: w, height: pc ? 150 : 132, borderRadius: 8, overflow: 'hidden', background: SEED.color.gray100 }}>
                                 <a {...link} tabIndex={-1} aria-hidden="true" style={{ position: 'absolute', inset: 0 }}>
                                     <MPhoto src={t.img} alt={`${t.name}｜モンゴルツアー`} sizes={`${w}px`} />
                                 </a>
-                                <span style={{ position: 'absolute', left: pc ? 8 : 6, top: pc ? 8 : 6, display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 4, pointerEvents: 'none' }}>
-                                {label && (
-                                    <span style={{ height: pc ? 22 : 20, padding: pc ? '0 7px' : '0 6px', display: 'inline-flex', alignItems: 'center', gap: 3, borderRadius: pc ? 6 : 5, background: full ? SEED.color.primary : SEED.color.gray00, color: full ? SEED.color.onPrimary : SEED.color.gray900, fontSize: pc ? 11 : 10, fontWeight: 700, boxShadow: '0 1px 3px rgba(0,0,0,0.12)', pointerEvents: 'none' }}>
-                                        {full && <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={STAR} /></svg>}
-                                        {label}
-                                    </span>
-                                )}
-                                <DayOneBadge tags={t.product?.tags} style={{ height: pc ? 22 : 20, padding: pc ? '0 7px' : '0 6px', borderRadius: pc ? 6 : 5, fontSize: pc ? 11 : 10 }} />
-                                </span>
                                 {t.product && <SeedHeart on={isFav(t.id)} onToggle={() => onFav(t.product!)} />}
                             </div>
                             {t.product ? <TourCardInfo p={t.product} size="s" link={link} style={{ marginTop: 4 }} /> : (

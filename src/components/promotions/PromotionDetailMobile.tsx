@@ -1,10 +1,11 @@
 import { useWishlist } from '../../hooks/useWishlist';
 import { BoxButton, BoxButtonLink, SEED } from '../../design-system';
-import { useHomeReviews } from '../home-desktop/homeDesktopData';
+import { discountPct, useHomeReviews } from '../home-desktop/homeDesktopData';
 import { useGo } from '../home-mobile/homeMobileData';
 import { MagazineQuoteCta } from '../magazine-mobile/MagazineQuoteCta';
 import { MEmpty, MLoading } from '../mobile/mobileUi';
-import { TourCardMobile } from '../tours-mobile/TourCardMobile';
+import { TourCard } from '../tour-card/TourCard';
+import { TOUR_ROWS } from '../tour-card/tourRows';
 import { PromoHero } from './PromoHero';
 import type { PromotionDetailView } from './promotionsData';
 
@@ -48,9 +49,9 @@ export function PromotionDetailMobile({ view }: { view: PromotionDetailView }) {
             {toursLoading ? (
                 <MLoading />
             ) : tours.length > 0 ? (
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2,minmax(0,1fr))', gap: '24px 12px', padding: '18px 16px 0' }}>
+                <div style={{ ...TOUR_ROWS, padding: '18px 16px 0' }}>
                     {tours.map((p, i) => (
-                        <TourCardMobile key={p.id} p={p} eager={i < 2} stat={stats[p.id]} fav={wishlist.has(p.id)} onFav={() => wishlist.toggle(p)} />
+                        <TourCard key={p.id} p={p} row sizes="124px" off={discountPct(p)} eager={i < 2} stat={stats[p.id]} fav={wishlist.has(p.id)} onFav={() => wishlist.toggle(p)} />
                     ))}
                 </div>
             ) : (

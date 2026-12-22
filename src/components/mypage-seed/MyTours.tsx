@@ -1,5 +1,4 @@
-import { factItems } from '../../lib/tourFacts';
-import { FactLine } from '../tour-card/FactLine';
+import { TourCardInfo } from '../tour-card/TourCardInfo';
 import { TourPrice } from '../tour-card/TourPrice';
 import { useState } from 'react';
 import { MPhoto } from '../mobile/mobileUi';
@@ -58,33 +57,15 @@ export function MyWishlist({ pc }: { pc: boolean }) {
     );
 }
 
-function PlanBadge({ c, pc }: { c: TourCard; pc: boolean }) {
-    if (!c.planLabel) return null;
-    const full = c.plan === 'full';
-    return (
-        <span
-            style={{
-                position: 'absolute', left: pc ? 10 : 8, top: pc ? 10 : 8, height: pc ? 26 : 22, padding: pc ? '0 9px' : '0 7px', borderRadius: 8, display: 'inline-flex', alignItems: 'center', gap: pc ? 4 : 3,
-                background: full ? SEED.color.primary : SEED.color.gray00, color: full ? SEED.color.onPrimary : SEED.color.gray900, fontSize: pc ? 12 : 11, fontWeight: 700, boxShadow: '0 1px 3px rgba(0,0,0,0.12)',
-            }}
-        >
-            {full && <MIcon d={MI.star} size={pc ? 12 : 11} width={2} />}
-            {c.planLabel}
-        </span>
-    );
-}
-
 function WishCard({ c, pc, onRemove }: { c: TourCard; pc: boolean; onRemove: () => void }) {
     const go = useMyGo();
     const path = productPath(c.productId);
-    const sub = [c.region, c.days].filter(Boolean).join(' · ');
     return (
         <div style={{ display: 'flex', flexDirection: 'column', gap: pc ? 8 : 6, minWidth: 0 }}>
             <div style={{ position: 'relative', aspectRatio: pc ? '4 / 3' : '1 / 1', borderRadius: 8, overflow: 'hidden', background: SEED.color.gray100 }}>
                 <a href={path} onClick={(e) => { e.preventDefault(); go(path); }} aria-hidden="true" tabIndex={-1} style={{ position: 'absolute', inset: 0 }}>
                     <MPhoto src={c.image || undefined} alt={c.title} sizes={pc ? '280px' : '45vw'} />
                 </a>
-                <PlanBadge c={c} pc={pc} />
                 <button
                     type="button"
                     aria-label={`${c.title}をお気に入りから外す`}
@@ -96,18 +77,11 @@ function WishCard({ c, pc, onRemove }: { c: TourCard; pc: boolean; onRemove: () 
                     </span>
                 </button>
             </div>
-            {c.facts?.theme
-                ? <span style={{ fontSize: 12, fontWeight: 700, color: SEED.color.mint700 }}>{c.facts.theme}</span>
-                : sub && <span style={{ fontSize: pc ? 12 : 11, color: SEED.color.gray600 }}>{sub}</span>}
-            <a
-                href={path}
-                onClick={(e) => { e.preventDefault(); go(path); }}
-                style={{ fontSize: pc ? 15 : 14, fontWeight: 700, lineHeight: 1.45, color: SEED.color.gray900, textDecoration: 'none', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}
-            >
-                {c.title}
-            </a>
-            <FactLine items={factItems(c.days, c.facts)} fontSize={12} />
-            {c.fare.price > 0 && <TourPrice fare={c.fare} size={pc ? 17 : 15} small={12} />}
+            <TourCardInfo
+                p={{ name: c.title, duration: c.days, packageType: c.plan === 'full' || c.plan === 'value' ? c.plan : null, facts: c.facts, fare: c.fare }}
+                size={pc ? 'l' : 's'}
+                link={{ href: path, onClick: (e) => { e.preventDefault(); go(path); } }}
+            />
         </div>
     );
 }

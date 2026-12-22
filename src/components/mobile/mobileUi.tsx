@@ -1,4 +1,4 @@
-import { useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
+import { useState, type CSSProperties, type ReactNode } from 'react';
 import { productImageSet, productImageUrl } from '../../utils/productImage';
 import { BoxButton, ChipToggleButton, SEED, Spinner } from '../../design-system';
 import { useMobileShell } from './mobileShellContext';
@@ -16,44 +16,6 @@ export function Ico({
         <svg width={size} height={size} viewBox="0 0 24 24" fill={fill} stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={style}>
             <path d={d} />
         </svg>
-    );
-}
-
-/** Round white heart button that sits on tour photos. */
-export function HeartButton({
-    on, onClick, size = 36, icon = 17, activeColor = SEED.color.danger, style,
-}: { on: boolean; onClick: () => void; size?: number; icon?: number; activeColor?: string; style?: CSSProperties }) {
-    const stop = (e: MouseEvent) => {
-        e.preventDefault();
-        e.stopPropagation();
-        onClick();
-    };
-    return (
-        <button
-            type="button"
-            onClick={stop}
-            aria-label="お気に入り"
-            aria-pressed={on}
-            style={{ width: size, height: size, border: 0, borderRadius: '50%', background: 'rgba(255,255,255,0.92)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', padding: 0, ...style }}
-        >
-            <Ico d={D.heart} size={icon} fill={on ? activeColor : 'none'} color={on ? activeColor : SEED.color.gray900} />
-        </button>
-    );
-}
-
-/** PREMIUM (フルパッケージ) / STANDARD (コスパ重視) pill shown bottom-left on tour photos. */
-export function TypeBadge({ type, style }: { type: 'full' | 'value' | null | undefined; style?: CSSProperties }) {
-    if (type !== 'full' && type !== 'value') return null;
-    const full = type === 'full';
-    return (
-        <span
-            style={{
-                fontSize: 10, fontWeight: 700, letterSpacing: '0.04em', padding: '3px 7px', borderRadius: 999,
-                background: full ? SEED.color.primary : 'rgba(255,255,255,0.92)', color: full ? SEED.color.onPrimary : SEED.color.mint700, ...style,
-            }}
-        >
-            {full ? 'PREMIUM' : 'STANDARD'}
-        </span>
     );
 }
 

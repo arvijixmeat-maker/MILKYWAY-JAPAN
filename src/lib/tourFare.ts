@@ -4,13 +4,11 @@
  * 화면(src)과 서버(functions)가 같이 쓴다.
  */
 export interface TourFare {
-    /** 가장 낮은 1인 금액. 0 = 아직 정하지 않음 */
+    /** 6명이 참가할 때의 1인 금액(강토, 2026-12-22). 가격표에 6명이 없으면 가장 낮은 1인 금액. 0 = 아직 정하지 않음 */
     price: number;
     /** 그 금액이 되는 참가 인원. 0 = 가격표가 없어 모름 */
     people: number;
-    /** 2명이 참가할 때의 1인 금액. 가격표에 없거나 최저가와 같으면 0 */
-    two: number;
-    /** 할인 전 금액. 저장된 대표 금액이 가격표의 최저가와 다르면 비교할 기준이 없으므로 비운다 */
+    /** 할인 전 금액. 저장된 대표 금액이 보여 주는 금액과 다르면 비교할 기준이 없으므로 비운다 */
     originalPrice?: number;
 }
 
@@ -46,11 +44,10 @@ export function tourFare(p: FareSource): TourFare {
         .map((o) => ({ people: positive(o.people), per: positive(o.pricePerPerson) }))
         .filter((o) => o.people && o.per)
         .sort((a, b) => a.per - b.per || a.people - b.people);
-    const low = tiers[0];
-    if (!low) return { price: stored, people: 0, two: 0, originalPrice: original };
-    const two = tiers.find((o) => o.people === 2)?.per ?? 0;
-    return { price: low.per, people: low.people, two: two === low.per ? 0 : two, originalPrice: stored === low.per ? original : undefined };
+    const low = tiers.find((o) => o.people === 6) ?? tiers[0];
+    if (!low) return { price: stored, people: 0, originalPrice: original };
+    return { price: low.per, people: low.people, originalPrice: stored === low.per ? original : undefined };
 }
 
-/** 「1名様(6名参加時)」 — 최저가가 몇 명일 때의 금액인지. 가격표가 없으면 「1名様」 */
+/** 「1名様(6名参加時)」 — 몇 명일 때의 금액인지. 가격표가 없으면 「1名様」 */
 export const farePeople = (f: TourFare) => (f.people ? `1名様(${f.people}名参加時)` : '1名様');

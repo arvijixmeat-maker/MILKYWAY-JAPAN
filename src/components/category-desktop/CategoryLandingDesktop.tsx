@@ -2,8 +2,9 @@ import { CATEGORY_LINEUP_ID, type CategoryLandingProps } from '../category/categ
 import { CategoryExperiences, CategoryHeader, CategoryHero, CategoryLineupEmpty, CategoryLineupHead, CategoryQuoteCta } from '../category/CategoryParts';
 import { MW_STICKY_TOP } from '../desktop-primitives/mwTokens';
 import { Spinner } from '../../design-system';
-import { useHomeReviews } from '../home-desktop/homeDesktopData';
-import { TourCardDesktop } from '../tours-desktop/TourCardDesktop';
+import { discountPct, useHomeReviews } from '../home-desktop/homeDesktopData';
+import { useWishlist } from '../../hooks/useWishlist';
+import { TourCard } from '../tour-card/TourCard';
 
 /**
  * PC (≥1024px) category landing (Claude Design: "Milkyway Japan Home" — Category
@@ -11,6 +12,7 @@ import { TourCardDesktop } from '../tours-desktop/TourCardDesktop';
  */
 export function CategoryLandingDesktop({ slug, content, products, isLoadingProducts = false }: CategoryLandingProps) {
     const { stats } = useHomeReviews();
+    const wishlist = useWishlist();
 
     return (
         <div>
@@ -25,7 +27,7 @@ export function CategoryLandingDesktop({ slug, content, products, isLoadingProdu
                 ) : products.length > 0 ? (
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(min(100%,260px),1fr))', gap: '36px 20px' }}>
                         {products.map((p) => (
-                            <TourCardDesktop key={p.id} p={p} stat={stats[p.id]} />
+                            <TourCard key={p.id} p={p} pc sizes="300px" off={discountPct(p)} fav={wishlist.has(p.id)} onFav={() => wishlist.toggle(p)} stat={stats[p.id]} />
                         ))}
                     </div>
                 ) : (

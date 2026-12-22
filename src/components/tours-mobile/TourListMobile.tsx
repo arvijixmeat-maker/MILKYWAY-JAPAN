@@ -3,7 +3,9 @@ import { BenefitBandMobile, MagazineMobile } from '../home-mobile/HomeSections.m
 import { useHomeData } from '../../hooks/useHomeData';
 import { useMobileShell } from '../mobile/mobileShellContext';
 import { MLoading, MPhoto } from '../mobile/mobileUi';
-import { BestList, CountPill, Crumbs, PlanRadios, QueryChip, SortSelect, ToursEmpty, TourListCard } from '../tours-seed/ToursParts';
+import { BestList, CountPill, Crumbs, PlanRadios, QueryChip, SortSelect, ToursEmpty } from '../tours-seed/ToursParts';
+import { TourCard } from '../tour-card/TourCard';
+import { TOUR_ROWS } from '../tour-card/tourRows';
 import { useTourList } from '../tours-seed/toursSeed';
 import { SEED } from '../../design-system';
 
@@ -65,9 +67,9 @@ export function TourListMobile() {
                             {t.listTitle}<CountPill n={t.items.length} />
                         </h2>
                         {t.items.length > 0 ? (
-                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '24px 12px' }}>
+                            <div style={TOUR_ROWS}>
                                 {t.items.map((p, i) => (
-                                    <TourListCard key={p.id} p={p} eager={i < 4} fav={wishlist.has(p.id)} onFav={() => wishlist.toggle(p)} />
+                                    <TourCard key={p.id} p={p} row sizes="124px" eager={i < 4} fav={wishlist.has(p.id)} onFav={() => wishlist.toggle(p)} />
                                 ))}
                             </div>
                         ) : (
