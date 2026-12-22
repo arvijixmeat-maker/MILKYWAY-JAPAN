@@ -13,7 +13,7 @@ import { categoryOfTheme, movedCategoryPath, themeProducts } from '../src/lib/ca
 import { findCategorySeo } from '../src/lib/categorySeo';
 import { reviewsPageBody, type ReviewRow } from './lib/preRender';
 import { productImageSet } from '../src/utils/productImage';
-import { tourListHead } from './lib/tourListHead';
+import { tourListHtml } from './lib/tourListHtml';
 import { categoryBody, guideBody, themeBody, matchesCategory, notFoundBody, parseCustomSceneTexts, parseRouteTexts, productBody, routeIdsOfRaw, type CustomSceneText, type ProductRow, type RouteText } from './lib/preRender';
 
 interface Env {
@@ -250,15 +250,12 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
             }
         } catch (e) { console.error('[home] banners', e); }
     }
-    // 투어 목록 첫 화면 속도(2026-12-23): 상품을 첫 HTML 에 같이 싣고 맨 앞 사진을 미리 받는다.
+    // 투어 목록 첫 화면 속도(2026-12-23): 상품과 맨 앞 사진 미리 받기를 첫 HTML 에 같이 싣는다. DB 를 기다리느라 HTML 이
+    // 늦어지지 않게 앞부분(JS · CSS · 로딩 표시)은 먼저 보내고, 이건 #root 바로 뒤에 붙인다 — 화면 JS 는 HTML 을 다 읽은 뒤에 돈다.
     const isTourList = path === '/products';
-    if (isTourList) {
-        try {
-            const head = await tourListHead(context.env.DB, url.searchParams);
-            headFirst.push(...head.first);
-            headLast.push(...head.last);
-        } catch (e) { console.error('[products] list', e); /* 화면이 예전처럼 API 로 받는다 */ }
-    }
+    const tourList = isTourList
+        ? tourListHtml(context.env.DB, url.searchParams).catch((e) => { console.error('[products] list', e); return ''; /* 화면이 API 로 받는다 */ })
+        : null;
 
     // Check static routes first
     const normalizedPath = path.replace(/\/$/, '') || '/';
@@ -693,6 +690,11 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
         })
         .on('meta[name="twitter:image"]', {
             element(el) { el.setAttribute('content', pageImage); }
+        })
+        .on('div#root', {
+            element(el) {
+                if (tourList) el.onEndTag(async (end) => { end.after(await tourList, { html: true }); });
+            }
         })
         // 투어 목록 화면 파일 이름(빌드 때 vite.config.ts 가 적어 둠) — 목록에서만 미리 받게 바꾸고 다른 화면에서는 뺀다
         .on('meta[name="mw-tour-list-files"]', {
