@@ -1,9 +1,9 @@
-import { useEffect, type AnchorHTMLAttributes, type CSSProperties } from 'react';
+import type { AnchorHTMLAttributes, CSSProperties } from 'react';
 import { SEED } from '../../design-system';
 import { factItems } from '../../lib/tourFacts';
 import type { HomeProduct, ReviewStat } from '../home-desktop/homeDesktopData';
 import { FactLine } from './FactLine';
-import { PRICE_ON_REQUEST, hasPrice, yenPrice } from '../home-seed/seedHome';
+import { TourPrice } from './TourPrice';
 
 /*
  * 모든 상품 카드의 사진 아래 부분: 테마 → 상품명 → 일정 · 호텔 · 게르 등급 → 가격 → 장점 태그.
@@ -11,15 +11,8 @@ import { PRICE_ON_REQUEST, hasPrice, yenPrice } from '../home-seed/seedHome';
  * 강조색은 테마 한 줄과 숙소 장점 태그에만.
  */
 
-/** 숫자는 Montserrat, 글은 Pretendard JP(테마 페이지와 같은 id 로 한 번만 붙임) */
+/** 숫자는 Montserrat(글꼴은 TourPrice 가 불러온다), 글은 Pretendard JP */
 const NUM = `'Montserrat', ${SEED.font}`;
-const useMontserrat = () => useEffect(() => {
-    if (document.getElementById('mw-font-montserrat')) return;
-    const l = document.createElement('link');
-    l.id = 'mw-font-montserrat'; l.rel = 'stylesheet';
-    l.href = 'https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700&display=swap';
-    document.head.appendChild(l);
-}, []);
 
 /** l: PC 그리드, m: 휴대폰 2열 · 가로 줄, s: 상세 아래 작은 카드 */
 export type CardSize = 'l' | 'm' | 's';
@@ -50,7 +43,6 @@ interface Props {
 }
 
 export function TourCardInfo({ p, size, link, off = 0, stat, narrow = size === 's', style }: Props) {
-    useMontserrat();
     const S = SIZE[size];
     const f = p.facts;
     const tags = f ? [...(f.stayPerk ? [{ t: f.stayPerk, on: true }] : []), ...f.perks.slice(0, narrow ? Math.min(2, S.perks) : S.perks).map((t) => ({ t, on: false }))] : [];
@@ -61,14 +53,7 @@ export function TourCardInfo({ p, size, link, off = 0, stat, narrow = size === '
                 {link ? <a {...link} style={{ color: 'inherit', textDecoration: 'none' }}>{p.name.trim()}</a> : p.name.trim()}
             </h3>
             <FactLine items={[narrow ? '' : f?.departure ?? '', ...factItems(p.duration, f)]} fontSize={S.fact} />
-            <span style={{ display: 'flex', alignItems: 'baseline', gap: 6, flexWrap: 'wrap', marginTop: 2 }}>
-                {off > 0 && <span style={{ fontFamily: NUM, fontSize: S.price - 4, fontWeight: 700, color: SEED.color.danger }}>{off}%OFF</span>}
-                {hasPrice(p.price) ? (
-                    <span style={{ fontFamily: NUM, fontSize: S.price, fontWeight: 700, lineHeight: 1.4 }}>
-                        {yenPrice(p.price)}<span style={{ fontFamily: SEED.font, fontSize: S.fact, fontWeight: 400, color: SEED.color.gray600 }}> 〜</span>
-                    </span>
-                ) : <span style={{ fontSize: S.fact + 1, fontWeight: 700, lineHeight: `${Math.round(S.price * 1.4)}px`, color: SEED.color.gray700 }}>{PRICE_ON_REQUEST}</span>}
-            </span>
+            <span style={{ display: 'block', marginTop: 2 }}><TourPrice fare={p.fare} size={S.price} small={S.fact} off={off} /></span>
             {tags.length > 0 && (
                 <span style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginTop: 2 }}>
                     {tags.map(({ t, on }) => <span key={t} style={tagStyle(size, on)}>{t}</span>)}

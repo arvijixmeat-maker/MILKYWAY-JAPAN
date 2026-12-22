@@ -1,3 +1,4 @@
+import { tourFare, type TourFare } from '../lib/tourFare';
 import { cardFacts, type TourFacts } from '../lib/tourFacts';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../lib/api';
@@ -29,6 +30,8 @@ interface Product {
     category: string;
     price: number;
     originalPrice?: number;
+    /** 가격표에서 계산한 최저가 · 그 인원 · 2명 금액 (price 는 이 최저가와 같다) */
+    fare: TourFare;
     isPopular: boolean;
     isFeatured: boolean;
     status?: string;
@@ -76,8 +79,9 @@ export const useHomeData = () => {
                 id: p.id,
                 name: p.name,
                 category: p.category,
-                price: p.price,
-                originalPrice: p.originalPrice ?? p.original_price ?? undefined,
+                price: tourFare(p).price,
+                originalPrice: tourFare(p).originalPrice,
+                fare: tourFare(p),
                 isPopular: !!(p.isPopular ?? p.is_popular),
                 isFeatured: !!(p.isFeatured ?? p.is_featured),
                 status: p.status,

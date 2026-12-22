@@ -1,3 +1,4 @@
+import { tourFare } from '../lib/tourFare';
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { productIdFromSlug, productPath } from '../lib/tourPath';
@@ -53,8 +54,8 @@ export const ProductDetail: React.FC = () => {
                     const mappedProduct: TourProduct = {
                         id: data.id,
                         name: data.name,
-                        price: data.price,
-                        originalPrice: data.originalPrice ?? data.original_price,
+                        price: tourFare(data).price,
+                        originalPrice: tourFare(data).originalPrice,
                         duration: data.duration,
                         category: data.category,
                         mainImages: data.mainImages ?? data.main_images ?? [],

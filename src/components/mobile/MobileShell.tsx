@@ -7,7 +7,7 @@ import desertImg from '../../assets/common/contact-desert.jpg';
 import searchBanner from '../../assets/common/search-horse.jpg';
 import { api } from '../../lib/api';
 import { useNotification } from '../../contexts/NotificationContext';
-import { MW_FONT_EN, isUsableImage, yen } from '../desktop-primitives/mwTokens';
+import { MW_FONT_EN, isUsableImage } from '../desktop-primitives/mwTokens';
 import { useMe } from '../mypage-desktop/useMyPageData';
 import { ConnectSection } from '../common-shell/ConnectSection';
 import { LINE_URL, MAIN_NAV, PROMO_NAV, REC_KEYWORDS, SHELL_CSS, SI } from '../common-shell/seed';
@@ -16,6 +16,8 @@ import { AppInstallBanner } from './AppInstallBanner';
 import { MobileShellContext } from './mobileShellContext';
 import { MobileTabBar, OPEN_SEARCH_EVENT } from './MobileTabBar';
 import { BoxButtonLink, SEED } from '../../design-system';
+import { tourFare, type TourFare } from '../../lib/tourFare';
+import { TourPrice } from '../tour-card/TourPrice';
 import { productPath } from '../../lib/tourPath';
 
 /**
@@ -81,7 +83,7 @@ interface SearchProduct {
     name: string;
     category: string;
     duration: string;
-    price: number;
+    fare: TourFare;
     tags: string[];
     image: string;
 }
@@ -184,12 +186,12 @@ export function MobileShell({ children, home = false, title, onBack, barActions,
             if (!Array.isArray(data)) return [];
             return data
                 .filter((p: { status?: string }) => p.status === 'active' || !p.status)
-                .map((p: { id: string; name: string; category?: string; duration?: string; price?: number; tags?: string[]; mainImages?: string[] }) => ({
+                .map((p: { id: string; name: string; category?: string; duration?: string; price?: number; pricingOptions?: unknown; tags?: string[]; mainImages?: string[] }) => ({
                     id: p.id,
                     name: (p.name || '').trim(),
                     category: p.category || '',
                     duration: p.duration || '',
-                    price: p.price || 0,
+                    fare: tourFare(p),
                     tags: Array.isArray(p.tags) ? p.tags : [],
                     image: p.mainImages?.[0] || '',
                 }));
@@ -422,7 +424,8 @@ export function MobileShell({ children, home = false, title, onBack, barActions,
                                                     </span>
                                                     <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
                                                         <span style={{ fontSize: 14, fontWeight: 700, color: SEED.color.gray900, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{t.name}</span>
-                                                        <span style={{ fontSize: 12, color: SEED.color.gray600 }}>{[t.duration, t.price > 0 ? `${yen(t.price)}〜` : ''].filter(Boolean).join('・')}</span>
+                                                        {t.duration && <span style={{ fontSize: 12, color: SEED.color.gray600 }}>{t.duration}</span>}
+                                                        {t.fare.price > 0 && <TourPrice fare={t.fare} size={14} small={12} />}
                                                     </span>
                                                 </button>
                                             ))}

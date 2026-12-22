@@ -1,3 +1,4 @@
+import { tourFare } from '../../lib/tourFare';
 import { cardFacts } from '../../lib/tourFacts';
 import type { HighlightCardData, HighlightSectionData } from '../../types/category';
 import { SEED } from '../../design-system';
@@ -100,6 +101,8 @@ export interface RawProduct {
     tags?: unknown;
     description?: string;
     included?: unknown;
+    pricingOptions?: unknown;
+    pricing_options?: unknown;
     itineraryBlocks?: unknown;
     itinerary_blocks?: unknown;
 }
@@ -120,8 +123,9 @@ export const toTourProduct = (p: RawProduct): HomeProduct => ({
     id: p.id,
     name: p.name,
     category: p.category || '',
-    price: p.price,
-    originalPrice: p.originalPrice ?? p.original_price ?? undefined,
+    price: tourFare(p).price,
+    originalPrice: tourFare(p).originalPrice,
+    fare: tourFare(p),
     isPopular: !!(p.isPopular ?? p.is_popular),
     isFeatured: !!(p.isFeatured ?? p.is_featured),
     status: p.status,

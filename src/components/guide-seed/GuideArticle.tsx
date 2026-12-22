@@ -8,6 +8,7 @@ import { MobileShell } from '../mobile/MobileShell';
 import { Crumbs, MIcon, MyEmpty, MyLoading } from '../mypage-seed/MyParts';
 import { factItems } from '../../lib/tourFacts';
 import { FactLine } from '../tour-card/FactLine';
+import { TourPrice } from '../tour-card/TourPrice';
 import { useRelatedTourMatches } from '../magazine/relatedTourMatches';
 import { buildArticleBody } from './ArticleBody';
 import { blogCatLabel, mapGuide, matchesQuery, useGuideData, type GuideItem } from './guideData';
@@ -275,7 +276,7 @@ export function GuideArticle({ id, pc }: { id: string; pc: boolean }) {
                             <span style={{ flex: '1 1 auto', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 3 }}>
                                 <span style={{ fontSize: 14, lineHeight: 1.4, fontWeight: 700, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{t.name}</span>
                                 <FactLine items={factItems(t.duration, t.facts)} fontSize={12} />
-                                {t.price > 0 && <span style={{ fontSize: 13, fontWeight: 700, color: SEED.color.gray900 }}>¥{t.price.toLocaleString('ja-JP')}〜</span>}
+                                {t.price > 0 && <TourPrice fare={t.fare} size={14} small={12} />}
                             </span>
                         </GLink>
                     </li>

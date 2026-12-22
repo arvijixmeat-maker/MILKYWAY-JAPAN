@@ -8,9 +8,11 @@ import { useWishlist } from '../../hooks/useWishlist';
 import { useProductCategories } from '../../hooks/useProductCategories';
 import { useNotification } from '../../contexts/NotificationContext';
 import { useMe } from '../mypage-desktop/useMyPageData';
-import { MW_FONT_EN, isUsableImage, yen } from '../desktop-primitives/mwTokens';
+import { MW_FONT_EN, isUsableImage } from '../desktop-primitives/mwTokens';
 import { MAIN_NAV, PROMO_NAV, REC_KEYWORDS, SHELL_CSS, SI, TICKER_WORDS } from '../common-shell/seed';
 import { SIcon } from '../common-shell/ShellIcons';
+import { tourFare, type TourFare } from '../../lib/tourFare';
+import { TourPrice } from '../tour-card/TourPrice';
 import { SEED } from '../../design-system';
 import { productPath } from '../../lib/tourPath';
 
@@ -21,7 +23,7 @@ interface SearchProduct {
     name: string;
     category: string;
     duration: string;
-    price: number;
+    fare: TourFare;
     tags: string[];
     image: string;
 }
@@ -97,12 +99,12 @@ export function DesktopHeader() {
             if (!Array.isArray(data)) return [];
             return data
                 .filter((p: { status?: string }) => p.status === 'active' || !p.status)
-                .map((p: { id: string; name: string; category?: string; duration?: string; price?: number; tags?: string[]; mainImages?: string[] }) => ({
+                .map((p: { id: string; name: string; category?: string; duration?: string; price?: number; pricingOptions?: unknown; tags?: string[]; mainImages?: string[] }) => ({
                     id: p.id,
                     name: (p.name || '').trim(),
                     category: p.category || '',
                     duration: p.duration || '',
-                    price: p.price || 0,
+                    fare: tourFare(p),
                     tags: Array.isArray(p.tags) ? p.tags : [],
                     image: p.mainImages?.[0] || '',
                 }));
@@ -343,7 +345,7 @@ export function DesktopHeader() {
                                                             </span>
                                                             <span style={{ fontSize: 12, color: SEED.color.gray600 }}>{t.category}</span>
                                                         </span>
-                                                        <span style={{ fontSize: 14, fontWeight: 700, color: SEED.color.gray900, flexShrink: 0 }}>{t.price > 0 ? `${yen(t.price)}〜` : ''}</span>
+                                                        {t.fare.price > 0 && <span style={{ flexShrink: 0 }}><TourPrice fare={t.fare} size={14} small={12} end /></span>}
                                                     </HoverButton>
                                                 ))}
                                             </div>
