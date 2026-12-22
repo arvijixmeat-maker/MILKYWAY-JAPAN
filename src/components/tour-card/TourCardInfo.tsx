@@ -17,7 +17,7 @@ import { TourPrice } from './TourPrice';
 export type CardSize = 'l' | 'm' | 's';
 const SIZE = {
     l: { meta: 13, name: 17, sub: 13, price: 20, gap: 6 },
-    m: { meta: 13, name: 16, sub: 13, price: 18, gap: 4 },
+    m: { meta: 12, name: 16, sub: 13, price: 18, gap: 4 },
     s: { meta: 12, name: 14, sub: 12, price: 16, gap: 4 },
 } as const;
 

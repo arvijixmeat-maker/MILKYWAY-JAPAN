@@ -56,7 +56,7 @@ function Chips({ children }: { children: ReactNode }) {
 function TourRow({ list, width }: { list: HomeProduct[]; width: number }) {
     const wishlist = useWishlist();
     return (
-        <div className="sh-hscroll" style={{ ...ROW, gap: 12 }}>
+        <div className="sh-hscroll" style={{ ...ROW, gap: 12, alignItems: 'flex-start' }}>
             {list.map((p) => (
                 <TourCard key={p.id} p={p} fav={wishlist.has(p.id)} onFav={() => wishlist.toggle(p)} sizes={`${width}px`} style={{ flex: `0 0 ${width}px` }} />
             ))}
@@ -182,7 +182,7 @@ export function PickMobile({ products, categories }: { products: HomeProduct[]; 
                     {chips.map((c) => <SeedChip key={c.id} on={c.id === current?.id} onClick={() => setTab(c.id)}>{c.label}</SeedChip>)}
                 </Chips>
             )}
-            <div className="sh-hscroll" style={{ ...ROW, gap: 16 }}>
+            <div className="sh-hscroll" style={{ ...ROW, gap: 16, alignItems: 'flex-start' }}>
                 {list.map((p) => (
                     <a key={p.id} {...linkTo(go, productPath(p.id))} style={{ flex: '0 0 280px', display: 'flex', flexDirection: 'column', gap: 6, color: SEED.color.gray900, textDecoration: 'none' }}>
                         <span style={{ marginBottom: 8 }}>

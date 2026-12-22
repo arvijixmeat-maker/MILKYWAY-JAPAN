@@ -270,7 +270,7 @@ export function PickDesktop({ products, categories }: { products: HomeProduct[];
                     )}
                 </div>
                 <div style={{ flex: '1 1 auto', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 28 }}>
-                    <div ref={trackRef} onScroll={onScroll} className="sh-hscroll" style={{ ...TRACK, gap: 24 }}>
+                    <div ref={trackRef} onScroll={onScroll} className="sh-hscroll" style={{ ...TRACK, gap: 24, alignItems: 'flex-start' }}>
                         {list.map((p) => (
                             <a key={p.id} {...linkTo(go, productPath(p.id))} style={{ flex: '0 0 384px', scrollSnapAlign: 'start', display: 'flex', flexDirection: 'column', gap: 8, color: SEED.color.gray900, textDecoration: 'none' }}>
                                 <span style={{ marginBottom: 10 }}>

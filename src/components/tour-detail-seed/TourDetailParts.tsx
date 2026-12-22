@@ -668,7 +668,7 @@ export function TourRow({ title, items, pc = false, isFav, onFav }: { title: str
     return (
         <section aria-label={title} style={{ display: 'flex', flexDirection: 'column', gap: pc ? 16 : 14, padding: pc ? 0 : '40px 0 0' }}>
             <h2 style={{ margin: 0, padding: pc ? 0 : '0 20px', fontSize: pc ? 20 : 18, fontWeight: 700, color: SEED.color.gray900 }}>{title}</h2>
-            <ul className="sh-hscroll" style={{ margin: 0, padding: pc ? '0 0 4px' : '0 20px', listStyle: 'none', display: 'flex', gap: pc ? 14 : 10, overflowX: 'auto' }}>
+            <ul className="sh-hscroll" style={{ margin: 0, padding: pc ? '0 0 4px' : '0 20px', listStyle: 'none', display: 'flex', alignItems: 'flex-start', gap: pc ? 14 : 10, overflowX: 'auto' }}>
                 {items.map((t) => {
                     const link = linkTo(go, productPath(t.id));
                     return (
