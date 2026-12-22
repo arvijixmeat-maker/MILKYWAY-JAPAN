@@ -1,3 +1,4 @@
+import { isDayOneTour } from '../../lib/dayOneTour';
 import { DayOneBadge } from '../desktop-primitives/DayOneBadge';
 import type { CSSProperties } from 'react';
 import { SIcon } from '../common-shell/ShellIcons';
@@ -23,8 +24,10 @@ const CLAMP2: CSSProperties = { display: '-webkit-box', WebkitLineClamp: 2, Webk
 export function PlanBadge({ p, big, style }: { p: HomeProduct; big?: boolean; style?: CSSProperties }) {
     const label = packageLabel(p);
     const full = p.packageType === 'full';
+    // 배지가 두 개면 하트와 겹치지 않게 작은 크기로
+    const roomy = big && !isDayOneTour(p.tags);
     const { left, top, bottom, ...size } = style ?? {};
-    const shape: CSSProperties = { height: big ? 30 : 24, padding: big ? '0 12px' : '0 8px', borderRadius: big ? 8 : 6, fontSize: big ? 14 : 12, boxShadow: '0 1px 3px rgba(0,0,0,0.12)', ...size };
+    const shape: CSSProperties = { height: roomy ? 30 : 24, padding: roomy ? '0 12px' : '0 8px', borderRadius: roomy ? 8 : 6, fontSize: roomy ? 14 : 12, boxShadow: '0 1px 3px rgba(0,0,0,0.12)', ...size };
     return (
         <span style={{ position: 'absolute', left, top, bottom, display: 'flex', flexDirection: big ? 'row' : 'column', alignItems: 'flex-start', gap: 4, pointerEvents: 'none' }}>
             {label && (
