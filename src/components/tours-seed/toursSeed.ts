@@ -1,4 +1,4 @@
-import { isDayOneTour } from '../../lib/dayOneTour';
+import { DAY_ONE_NOTE, isDayOneTour } from '../../lib/dayOneTour';
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import type { Category } from '../../types/category';
@@ -27,8 +27,8 @@ export const SORT_OPTS: [Sort, string, string][] = [
 
 /** Stays of each 여행 타입 (the same wording the trip-type cards used). */
 const STAY = { full: '4つ星ホテル + デラックスゲル泊', value: '3つ星ホテル + スタンダードゲル泊' } as const;
-/** 1일차부터 관광하는 상품은 호텔에 묵지 않고 돌아오는 길에 밤기차를 탄다 */
-export const stayOf = (p: HomeProduct) => (isDayOneTour(p.tags) ? 'スタンダードゲル泊 + 夜行列車' : p.packageType ? STAY[p.packageType] : '');
+/** 1일차 아침 숙소에서 출발하는 상품은 숙소 등급 대신 마중 안내 */
+export const stayOf = (p: HomeProduct) => (isDayOneTour(p.tags) ? DAY_ONE_NOTE : p.packageType ? STAY[p.packageType] : '');
 
 const planOf = (v: string | null): Plan => (v === 'full' || v === 'value' ? v : 'all');
 

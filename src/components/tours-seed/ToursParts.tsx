@@ -1,4 +1,5 @@
 import { DayOneBadge } from '../desktop-primitives/DayOneBadge';
+import { isDayOneTour } from '../../lib/dayOneTour';
 import type { CSSProperties } from 'react';
 import type { Category } from '../../types/category';
 import { SIcon } from '../common-shell/ShellIcons';
@@ -69,7 +70,7 @@ export function TourListCard({ p, categories, fav, onFav, pc = false, eager }: C
             <p style={{ margin: 0, fontSize: pc ? 17 : 14, fontWeight: 700, lineHeight: 1.4, minHeight: pc ? 48 : 39, ...CLAMP2 }}>
                 <a {...link} style={{ color: SEED.color.gray900, textDecoration: 'none' }}>{p.name}</a>
             </p>
-            {pc && stay && <p style={{ margin: 0, fontSize: 13, color: SEED.color.gray700 }}>{stay}</p>}
+            {(pc || isDayOneTour(p.tags)) && stay && <p style={{ margin: 0, fontSize: pc ? 13 : 12, lineHeight: 1.5, color: SEED.color.gray700 }}>{stay}</p>}
             <SeedPrice n={p.price} size={pc ? 20 : 16} tilde={pc ? 14 : 12} style={pc ? { marginTop: 6 } : undefined} />
         </div>
     );

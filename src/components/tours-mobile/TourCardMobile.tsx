@@ -1,4 +1,5 @@
 import { DayOneBadge } from '../desktop-primitives/DayOneBadge';
+import { DAY_ONE_NOTE, isDayOneTour } from '../../lib/dayOneTour';
 import { useNavigate } from 'react-router-dom';
 import { isUsableImage, yen } from '../desktop-primitives/mwTokens';
 import { PRICE_ON_REQUEST, hasPrice } from '../home-seed/seedHome';
@@ -44,6 +45,7 @@ export function TourCardMobile({ p, eager = false, fav, onFav, stat }: Props) {
                 {duration}
             </span>
             <span style={{ fontSize: 14, fontWeight: 700, lineHeight: 1.45, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{p.name}</span>
+            {isDayOneTour(p.tags) && <span style={{ fontSize: 11, lineHeight: 1.5, color: SEED.color.gray700 }}>{DAY_ONE_NOTE}</span>}
             <span style={{ display: 'flex', alignItems: 'baseline', gap: 6, flexWrap: 'wrap' }}>
                 {off > 0 && <span style={{ fontSize: 13, fontWeight: 700, color: SEED.color.danger }}>{off}%OFF</span>}
                 {hasPrice(p.price)
