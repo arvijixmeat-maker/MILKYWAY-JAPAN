@@ -1,20 +1,10 @@
+import type { PlayItem, PointItem, SpotItem, ThemeShot, ThemeTour, WhiteTheme } from './whiteTheme';
+
 /**
- * ゴビ砂漠テーマページ(/theme/gobi)の文と写真 — 강토가 만든 시안 「ゴビ砂漠 テーマ紹介」 그대로(2026-12-22).
- * 화면(src/components/theme-gobi/GobiTheme.tsx)과 서버가 미리 그려 두는 HTML(functions/lib/preRender.ts)이 같이 쓴다.
+ * ゴビ砂漠テーマページ(/theme/gobi)の文と写真 — 강토의 시안 「몽골 테마 소개 화이트 버전」 그대로(2026-12-22).
+ * 화면(src/components/theme-white/ThemeWhite.tsx)과 서버가 미리 그려 두는 HTML(functions/lib/preRender.ts)이 같이 쓴다.
  * 줄바꿈(\n)은 시안의 줄바꿈이다. 일정 · 숙소 · 가격은 고비 상품 3개와 맞춰 봤고 다른 문구는 없었다.
  */
-export interface GobiShot {
-    /** public/img/gobi/theme/<img>.webp */
-    img: string;
-    alt: string;
-    /** object-position */
-    pos?: string;
-    /** 휴대폰에서 다를 때 */
-    posM?: string;
-}
-/** 갤러리 한 칸 — h 는 [PC, 휴대폰] 높이 */
-export interface GobiTile extends GobiShot { h: [number, number] }
-
 export const GOBI_HERO = {
     /** 제목은 그림 글자라 읽어 주는 이름으로만 쓴다 */
     title: '果てしない砂の海 ゴビ砂漠',
@@ -24,7 +14,7 @@ export const GOBI_HERO = {
         { img: 'caravan', alt: 'バヤンザグの赤い断崖の向こうを行くラクダの列', pos: '60% center', posM: '52% center' },
         { img: 'sunset', alt: 'ゴビ砂漠の夕日を眺めるふたりの旅人', pos: '40% center', posM: '38% center' },
         { img: 'milkyway', alt: '砂丘の上に広がる天の川', pos: '58% center', posM: '56% center' },
-    ] as GobiShot[],
+    ] as ThemeShot[],
 };
 
 export const GOBI_POINTS = {
@@ -36,11 +26,13 @@ export const GOBI_POINTS = {
         { tag: 'お部屋', h: '砂漠の真ん中でも、\nくつろげるゲル', t: ['高級ゲルを中心に、', '初日は4つ星ホテルへ'], img: 'gerroom', alt: '高級ゲルの室内' },
         { tag: '貸切', h: '遠い砂漠の道も、\n仲間だけの専用車で', t: ['全日程、専用車と', '日本語ガイドがご一緒します'], img: 'car', alt: 'ヨーリン・アムの渓谷を走る車', pos: '32% 75%' },
         { tag: '星空', h: '明かりのない砂漠、\n頭上に降りそそぐ星', t: ['10年目の現地スタッフが選ぶ', '天の川スポットへ'], img: 'nightger', alt: 'ゲルの前から見上げる天の川' },
-    ] as Array<GobiShot & { tag: string; h: string; t: [string, string] }>,
+    ] as PointItem[],
 };
 
 export const GOBI_SPOTS = {
+    en: 'Gobi Desert',
     title: 'ゴビ砂漠の見どころ',
+    mapAlt: 'ゴビ砂漠の6つの見どころを描いた立体地図',
     items: [
         { name: 'ホンゴル砂丘', lead: '長さ約100km、高さは最大300m。モンゴル屈指の大砂丘です。', more: '風が吹くと砂が音を奏でることから「歌う砂丘」とも。稜線がいちばん美しいのは夕暮れどきです。', img: 'khongor', alt: 'どこまでも続くホンゴル砂丘', pos: '40% center' },
         { name: 'バヤンザグ', lead: '夕日を浴びて、燃えるように赤く染まる断崖です。', more: '「炎の崖」と呼ばれ、世界で初めて恐竜の卵の化石が見つかった地としても知られています。', img: 'cliff', alt: '青空に映えるバヤンザグの赤い断崖', pos: '60% center' },
@@ -48,12 +40,13 @@ export const GOBI_SPOTS = {
         { name: 'ツァガーン・スヴァルガ', lead: 'はるか昔、海の底だった大地がつくる断崖です。', more: '赤、オレンジ、白の地層が幾重にも重なります。遠くから見ると、まるで古い城壁のよう。', img: 'strata', alt: '色とりどりの地層が重なるツァガーン・スヴァルガ', pos: '80% center' },
         { name: 'バガ・ガズリーン・チョロー', lead: '草原の真ん中にそびえる花崗岩の岩山です。', more: '長い歳月をかけて風が削った岩のあいだを歩きます。洞窟や湧き水もあります。', img: 'baga', alt: '岩の上から草原を見渡す旅人たち', pos: '55% center' },
         { name: 'イフ・ガズリーン・チョロー', lead: 'とがった岩山が連なる、迫力の景勝地です。', more: '岩の上に立つと、ゴビへと続く大草原が一望できます。', img: 'ikh', alt: '草原にそびえるイフ・ガズリーン・チョローの岩山', pos: '40% center' },
-    ] as Array<GobiShot & { name: string; lead: string; more: string }>,
+    ] as SpotItem[],
 };
 
 export const GOBI_PLAYS = {
     eyebrow: '砂の上で、星の下で',
     title: 'ゴビ砂漠で楽しむ体験',
+    label: 'ゴビ砂漠の体験',
     items: [
         { h: '砂すべり', t: '砂丘のてっぺんから\n一気にすべり降りて', img: 'sled', alt: 'そりを抱えて砂丘をのぼる旅人', pos: '50% 62%' },
         { h: 'ラクダトレッキング', t: 'フタコブラクダに乗って\n砂丘のふもとを散歩', img: 'trek', alt: '夕焼けの中を歩くラクダと旅人たち', pos: '50% 85%' },
@@ -61,7 +54,7 @@ export const GOBI_PLAYS = {
         { h: '炎の崖の夕日', t: '日が沈むバヤンザグを\nのんびり歩いて', img: 'stroll', alt: '夕焼けの中を歩く旅人たち', pos: '60% center' },
         { h: '渓谷ハイキング', t: '砂漠にひそむ\n緑の谷を歩きます', img: 'valley', alt: 'ヨーリン・アムの谷を歩く旅人たち', pos: '15% 90%' },
         { h: '砂漠の天の川', t: 'ゲルの前に腰かけて、\n星を見上げる夜', img: 'gers', alt: '天の川の下のゲル' },
-    ] as Array<GobiShot & { h: string; t: string }>,
+    ] as PlayItem[],
 };
 
 const STAY = '高級ゲル中心・4つ星ホテル泊';
@@ -73,15 +66,14 @@ export const GOBI_TOURS = {
     cta: '無料で見積もりを依頼する',
     /** price 는 시안의 금액. 화면에서는 상품에 저장된 금액이 있으면 그것을 쓴다. */
     items: [
-        { id: 'prod-1775701491017', days: '6泊7日', h: 'ゴビ砂漠ツアー', route: ['バガ・ガズリーン・チョロー', 'ヨーリン・アム', 'ホンゴル砂丘', 'バヤンザグ', 'テレルジ国立公園'], stay: STAY, price: 144000, img: '/api/images/products/1796819499669_0sf6zb8ry.webp' },
-        { id: 'prod-1780986540559', days: '6泊7日', h: 'ゴビ砂漠 市内観光付き', route: ['バガ・ガズリーン・チョロー', 'ヨーリン・アム', 'ホンゴル砂丘', 'バヤンザグ', 'ツァガーン・スヴァルガ', 'ウランバートル'], stay: STAY, price: 168000, img: '/api/images/products/1796819148627_aywp6v38r.webp' },
-        { id: 'prod-1779090515350', days: '7泊8日', h: 'モンゴル・ゴビ砂漠', route: ['ツァガーン・スヴァルガ', 'バヤンザグ', 'ホンゴル砂丘', 'ヨーリン・アム', 'バガ・ガズリーン・チョロー', 'テレルジ国立公園'], stay: STAY, price: 168000, img: '/api/images/products/1796819585215_pui97o2si.webp' },
-    ],
+        { id: 'prod-1775701491017', tags: ['ゴビ砂漠', '6泊7日'], h: 'ゴビ砂漠ツアー', route: ['バガ・ガズリーン・チョロー', 'ヨーリン・アム', 'ホンゴル砂丘', 'バヤンザグ', 'テレルジ国立公園'], stay: STAY, price: 144000, img: '/api/images/products/1796819499669_0sf6zb8ry.webp' },
+        { id: 'prod-1780986540559', tags: ['ゴビ砂漠', '6泊7日'], h: 'ゴビ砂漠 市内観光付き', route: ['バガ・ガズリーン・チョロー', 'ヨーリン・アム', 'ホンゴル砂丘', 'バヤンザグ', 'ツァガーン・スヴァルガ', 'ウランバートル'], stay: STAY, price: 168000, img: '/api/images/products/1796819148627_aywp6v38r.webp' },
+        { id: 'prod-1779090515350', tags: ['ゴビ砂漠', '7泊8日'], h: 'モンゴル・ゴビ砂漠', route: ['ツァガーン・スヴァルガ', 'バヤンザグ', 'ホンゴル砂丘', 'ヨーリン・アム', 'バガ・ガズリーン・チョロー', 'テレルジ国立公園'], stay: STAY, price: 168000, img: '/api/images/products/1796819585215_pui97o2si.webp' },
+    ] as ThemeTour[],
 };
 
-export interface GobiGalleryBlock { eyebrow: string; title: string; text: string; cols: [GobiTile[], GobiTile[]] }
-
-export const GOBI_DAY: GobiGalleryBlock = {
+const GOBI_DAY: WhiteTheme['gallery'][number] = {
+    wideFirst: true,
     eyebrow: '砂と岩がつくる絶景',
     title: '刻一刻と\n色を変えるゴビ砂漠',
     text: '朝は黄金色の砂、夕暮れは真っ赤な断崖。\n一日のうちに、大地の色が何度も移ろいます。',
@@ -102,7 +94,8 @@ export const GOBI_DAY: GobiGalleryBlock = {
     ],
 };
 
-export const GOBI_NIGHT: GobiGalleryBlock = {
+const GOBI_NIGHT: WhiteTheme['gallery'][number] = {
+    wideFirst: false,
     eyebrow: '日が沈んでからの楽しみ',
     title: '砂漠の夜は、\n星明かりに包まれて',
     text: '赤い夕焼けが静かに消えると、\n砂丘の上に天の川が現れます。',
@@ -120,3 +113,15 @@ export const GOBI_NIGHT: GobiGalleryBlock = {
 };
 
 export const GOBI_END = { tours: 'ツアーを見る', line: 'LINEで相談する' };
+
+export const GOBI_THEME: WhiteTheme = {
+    dir: 'gobi',
+    anchor: 'gobi-tours',
+    hero: GOBI_HERO,
+    points: GOBI_POINTS,
+    spots: GOBI_SPOTS,
+    plays: GOBI_PLAYS,
+    tours: GOBI_TOURS,
+    gallery: [GOBI_DAY, GOBI_NIGHT],
+    end: GOBI_END,
+};

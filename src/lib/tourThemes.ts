@@ -3,7 +3,9 @@
  * 「星空」「テレルジ」のように目的・地名で探す人の受け皿。ツアーと記事は手で選ぶ(DB は変えない)。
  * 서버(functions/[[path]].ts · sitemap.xml.ts)와 화면(src/pages/ThemePage.tsx)이 같이 쓴다.
  */
+import { CENTRAL_HERO, CENTRAL_POINTS, CENTRAL_TOURS } from './centralTheme';
 import { GOBI_HERO, GOBI_POINTS, GOBI_TOURS } from './gobiTheme';
+import { HORSE_HERO, HORSE_POINTS, HORSE_TOURS } from './horseTheme';
 import { KH_HERO, KH_POINTS, KH_TOURS } from './khuvsgulTheme';
 
 export interface TourTheme {
@@ -84,6 +86,30 @@ export const TOUR_THEMES: TourTheme[] = [
         points: GOBI_POINTS.items.map((p) => ({ h: p.h.replace('\n', ''), t: p.t.join('') })),
         productIds: GOBI_TOURS.items.map((t) => t.id),
         articles: ['gobi-desert-tour-guide', 'gobi-desert-tour-day1-2-tsagaan-suvarga'],
+    },
+    {
+        // カテゴリーページ(/category/central-mongolia)はツアーを選ぶ人向け、こちらは「見どころ・体験」を知りたい人向け
+        slug: 'central-mongolia',
+        label: '中央モンゴル',
+        h1: CENTRAL_HERO.title,
+        title: '中央モンゴルの見どころ｜ツェンヘル温泉・ハラホリン・テレルジ',
+        description: '中央モンゴルの見どころと楽しみ方。森の露天風呂ツェンヘル温泉、古都ハラホリンのエルデニ・ゾー寺院、ミニゴビのエルセンタサルハイ、オルホン滝、オギー湖、テレルジ国立公園を地図と写真でご紹介します。',
+        lead: CENTRAL_HERO.sub,
+        points: CENTRAL_POINTS.items.map((p) => ({ h: p.h.replace('\n', ''), t: p.t.join('') })),
+        productIds: CENTRAL_TOURS.items.map((t) => t.id),
+        articles: ['karakoram-central-mongolia-guide', 'mongolia-hot-springs-tsenkher-guide', 'terelj-national-park-guide'],
+    },
+    {
+        // カテゴリーページ(/category/horse-riding-tour)は「乗馬ツアー」を選ぶ人向け、こちらは「どこで・どう乗るか」を知りたい人向け
+        slug: 'horse-riding',
+        label: '乗馬',
+        h1: HORSE_HERO.title,
+        title: 'モンゴルで馬に乗る｜乗馬ができる場所と一日の流れ',
+        description: 'モンゴルで馬と出会える場所と、乗馬の一日をご紹介。テレルジの草原、フブスグル湖畔、ヨーリン・アムの渓谷、野生馬タヒのいるホスタイ国立公園まで、地図と写真でご案内します。はじめての方も基本からゆっくり。',
+        lead: HORSE_HERO.sub,
+        points: HORSE_POINTS.items.map((p) => ({ h: p.h.replace('\n', ''), t: p.t.join('') })),
+        productIds: [HORSE_TOURS.feature, ...HORSE_TOURS.items].map((t) => t.id),
+        articles: ['mongolia-horse-riding-guide', 'terelj-national-park-guide', 'terelj-mini-gobi-5-days'],
     },
     {
         slug: 'naadam',

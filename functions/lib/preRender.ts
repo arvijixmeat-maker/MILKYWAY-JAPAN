@@ -10,8 +10,11 @@ import ROUTE_TEXT from '../../src/components/product/designTemplates/routes/rout
 import { paragraphsFromHtml, type MagazineFaq } from '../../src/lib/magazineSeo';
 import { productPath } from '../../src/lib/tourPath';
 import type { TourTheme } from '../../src/lib/tourThemes';
-import { GOBI_DAY, GOBI_HERO, GOBI_NIGHT, GOBI_PLAYS, GOBI_POINTS, GOBI_SPOTS, GOBI_TOURS } from '../../src/lib/gobiTheme';
-import { KH_GALLERY, KH_HERO, KH_PLAYS, KH_POINTS, KH_SPOTS, KH_TOURS } from '../../src/lib/khuvsgulTheme';
+import { CENTRAL_THEME } from '../../src/lib/centralTheme';
+import { GOBI_THEME } from '../../src/lib/gobiTheme';
+import { HORSE_THEME } from '../../src/lib/horseTheme';
+import { KH_THEME } from '../../src/lib/khuvsgulTheme';
+import type { WhiteTheme } from '../../src/lib/whiteTheme';
 import type { CategorySeo } from '../../src/lib/categorySeo';
 
 /** products row (snake_case, as D1 returns it). Text columns hold JSON. */
@@ -331,21 +334,15 @@ export function categoryBody(c: { name: string; title: string; lead: string; gri
     ].join('\n');
 }
 
-interface ScreenTheme {
-    hero: { title: string; sub: string };
-    points: { brand: string; title: string; sub: string; items: Array<{ h: string; t: string[] }> };
-    spots: { title: string; items: Array<{ name: string; lead: string; more: string }> };
-    plays: { title: string; items: Array<{ h: string; t: string }> };
-    tours: { title: string; note: string; cta: string };
-    gallery: Array<{ title: string; text: string }>;
-}
-/** 専用の画面があるテーマページ(src/components/theme-khuvsgul · theme-gobi)と同じ文 */
-const SCREEN_THEMES: Record<string, ScreenTheme> = {
-    khuvsgul: { hero: KH_HERO, points: KH_POINTS, spots: KH_SPOTS, plays: KH_PLAYS, tours: KH_TOURS, gallery: KH_GALLERY },
-    gobi: { hero: GOBI_HERO, points: GOBI_POINTS, spots: GOBI_SPOTS, plays: GOBI_PLAYS, tours: GOBI_TOURS, gallery: [GOBI_DAY, GOBI_NIGHT] },
+/** 専用の画面があるテーマページ(src/components/theme-white)と同じ文 */
+const SCREEN_THEMES: Record<string, WhiteTheme> = {
+    khuvsgul: KH_THEME,
+    gobi: GOBI_THEME,
+    'central-mongolia': CENTRAL_THEME,
+    'horse-riding': HORSE_THEME,
 };
 
-function screenThemeBody(t: ScreenTheme, tourItems: string[]): string {
+function screenThemeBody(t: WhiteTheme, tourItems: string[]): string {
     const line = (v: string) => esc(v.replace(/\n/g, ''));
     return [
         `<h1>${line(t.hero.title)}</h1><p>${line(t.hero.sub)}</p>`,
