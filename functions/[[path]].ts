@@ -260,6 +260,9 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
         ? tourListHtml(context.env.DB, url.searchParams).catch((e) => { console.error('[products] list', e); return ''; /* 화면이 API 로 받는다 */ })
         : null;
 
+    // 검색엔진용 숨은 글이 쓰는 글꼴(약 900KB)이 첫 사진 · JS 와 다투지 않게, 목록에서는 기기 글꼴로 둔다(보이지 않는 글).
+    if (isTourList) headLast.push('<style>#root .pre-render-seo, #root .pre-render-seo * { font-family: sans-serif !important; }</style>');
+
     // Check static routes first
     const normalizedPath = path.replace(/\/$/, '') || '/';
     if (STATIC_PAGE_META[normalizedPath]) {
