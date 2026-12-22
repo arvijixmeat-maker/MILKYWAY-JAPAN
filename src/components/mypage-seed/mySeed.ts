@@ -1,3 +1,4 @@
+import type { TourFacts } from '../../lib/tourFacts';
 import { useCallback, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
@@ -259,6 +260,8 @@ export interface TourCard {
     days: string;
     price: number;
     priceText: string;
+    /** 숙소 등급 · 장점 — 지금 판매 중인 상품만 */
+    facts?: TourFacts;
 }
 
 export function tourCard(p: HomeProduct, regionOf: (p: HomeProduct) => string): TourCard {
@@ -272,6 +275,7 @@ export function tourCard(p: HomeProduct, regionOf: (p: HomeProduct) => string): 
         days: p.duration || '',
         price: p.price,
         priceText: p.price > 0 ? yenPrice(p.price) : '',
+        facts: p.facts,
     };
 }
 

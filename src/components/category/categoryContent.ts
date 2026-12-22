@@ -1,3 +1,4 @@
+import { cardFacts } from '../../lib/tourFacts';
 import type { HighlightCardData, HighlightSectionData } from '../../types/category';
 import { SEED } from '../../design-system';
 import type { HomeProduct } from '../home-desktop/homeDesktopData';
@@ -97,6 +98,9 @@ export interface RawProduct {
     main_images?: unknown;
     duration?: string;
     tags?: unknown;
+    included?: unknown;
+    itineraryBlocks?: unknown;
+    itinerary_blocks?: unknown;
 }
 
 const strings = (val: unknown): string[] => {
@@ -124,4 +128,5 @@ export const toTourProduct = (p: RawProduct): HomeProduct => ({
     mainImages: strings(p.mainImages || p.main_images),
     duration: p.duration || '',
     tags: strings(p.tags),
+    facts: cardFacts(p),
 });

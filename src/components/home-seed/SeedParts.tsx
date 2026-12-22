@@ -6,6 +6,7 @@ import { linkTo, useGo } from '../home-mobile/homeMobileData';
 import { MPhoto } from '../mobile/mobileUi';
 import { HI, PRICE_ON_REQUEST, firstImage, hasPrice, packageLabel, yenPrice } from './seedHome';
 import { SEED } from '../../design-system';
+import { TourCardInfo } from '../tour-card/TourCardInfo';
 import { productPath } from '../../lib/tourPath';
 
 /*
@@ -53,7 +54,7 @@ interface CardProps {
     style?: CSSProperties;
 }
 
-/** Tour card: photo with package badge and heart, then length, name and price. */
+/** Tour card: photo with package badge and heart, then the shared info block (tour-card/TourCardInfo). */
 export function SeedTourCard({ p, fav, onFav, pc = false, ratio = '1 / 1', sizes, style }: CardProps) {
     const go = useGo();
     const link = linkTo(go, productPath(p.id));
@@ -74,20 +75,7 @@ export function SeedTourCard({ p, fav, onFav, pc = false, ratio = '1 / 1', sizes
                 </span>
                 <SeedHeart on={fav} onToggle={onFav} pc={pc} />
             </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: pc ? 4 : 8 }}>
-                {p.duration && <p style={{ margin: 0, fontSize: pc ? 13 : 12, color: SEED.color.gray600 }}>{p.duration}</p>}
-                <p
-                    style={{
-                        margin: 0, fontSize: pc ? 16 : 14, fontWeight: 700, lineHeight: 1.35,
-                        ...(pc
-                            ? { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }
-                            : { display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }),
-                    }}
-                >
-                    <a {...link} style={{ color: SEED.color.gray900, textDecoration: 'none' }}>{p.name}</a>
-                </p>
-                <SeedPrice n={p.price} size={pc ? 18 : 16} tilde={pc ? 14 : 13} style={pc ? { marginTop: 4 } : undefined} />
-            </div>
+            <TourCardInfo p={p} size={pc ? 'l' : 'm'} link={link} />
         </div>
     );
 }

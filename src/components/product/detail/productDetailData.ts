@@ -1,3 +1,4 @@
+import { cardFacts } from '../../../lib/tourFacts';
 import { useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../../../lib/api';
@@ -355,6 +356,9 @@ interface RawProduct {
     main_images?: unknown;
     duration?: string;
     tags?: unknown;
+    included?: unknown;
+    itineraryBlocks?: unknown;
+    itinerary_blocks?: unknown;
     bookingCount?: number;
     booking_count?: number;
 }
@@ -381,6 +385,7 @@ export function useRelatedTours(productId: string, category: string, limit: numb
                     mainImages: parseJsonArray<string>(p.mainImages ?? p.main_images).filter((x) => typeof x === 'string' && x.length > 0),
                     duration: p.duration ?? '',
                     tags: parseJsonArray<string>(p.tags),
+                    facts: cardFacts(p),
                 } satisfies HomeProduct,
             }));
         },

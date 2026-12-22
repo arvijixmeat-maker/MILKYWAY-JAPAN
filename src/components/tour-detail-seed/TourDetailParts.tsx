@@ -13,6 +13,7 @@ import { MPhoto } from '../mobile/mobileUi';
 import { DetailBlocks } from '../product/detail/DetailParts';
 import type { DetailSectionId, DetailTab, ReviewSummary } from '../product/detail/productDetailData';
 import { NOTICE_LINES_SHOWN, STAY_TYPES } from './tourDetailContent';
+import { TourCardInfo } from '../tour-card/TourCardInfo';
 import { REVIEW_SORTS, TABLE_ROLE, planLabel, regionName, useStayPhotos, type PriceRow, type ReviewSort, type RowTour, type SeedFact } from './tourDetailSeed';
 import { SEED } from '../../design-system';
 import { productPath } from '../../lib/tourPath';
@@ -688,9 +689,13 @@ export function TourRow({ title, items, pc = false, isFav, onFav }: { title: str
                                 </span>
                                 {t.product && <SeedHeart on={isFav(t.id)} onToggle={() => onFav(t.product!)} />}
                             </div>
-                            <a {...link} style={{ marginTop: 4, fontSize: pc ? 14 : 13, lineHeight: 1.45, color: SEED.color.gray900, textDecoration: 'none', minHeight: pc ? 41 : 38, ...CLAMP(2) }}>{t.name}</a>
-                            {!!t.price && <span style={{ fontSize: pc ? 15 : 14, fontWeight: 700, color: SEED.color.gray900 }}>{yenPrice(t.price)}</span>}
-                            {t.sub && <span style={{ fontSize: pc ? 12 : 11, color: SEED.color.gray500 }}>{t.sub}</span>}
+                            {t.product ? <TourCardInfo p={t.product} size="s" link={link} style={{ marginTop: 4 }} /> : (
+                                <>
+                                    <a {...link} style={{ marginTop: 4, fontSize: pc ? 14 : 13, lineHeight: 1.45, color: SEED.color.gray900, textDecoration: 'none', minHeight: pc ? 41 : 38, ...CLAMP(2) }}>{t.name}</a>
+                                    {!!t.price && <span style={{ fontSize: pc ? 15 : 14, fontWeight: 700, color: SEED.color.gray900 }}>{yenPrice(t.price)}</span>}
+                                    {t.sub && <span style={{ fontSize: pc ? 12 : 11, color: SEED.color.gray500 }}>{t.sub}</span>}
+                                </>
+                            )}
                         </li>
                     );
                 })}
