@@ -10,7 +10,7 @@ import { useNotification } from '../../contexts/NotificationContext';
 import { MW_FONT_EN, isUsableImage } from '../desktop-primitives/mwTokens';
 import { useMe } from '../mypage-desktop/useMyPageData';
 import { ConnectSection } from '../common-shell/ConnectSection';
-import { DESTINATION_NAV, LINE_URL, MAIN_NAV, PROMO_NAV, REC_KEYWORDS, SHELL_CSS, SI } from '../common-shell/seed';
+import { LINE_URL, MAIN_NAV, PROMO_NAV, REC_KEYWORDS, SHELL_CSS, SI } from '../common-shell/seed';
 import { KoreaFlag, MongoliaFlag, SIcon } from '../common-shell/ShellIcons';
 import { AppInstallBanner } from './AppInstallBanner';
 import { MobileShellContext } from './mobileShellContext';
@@ -19,6 +19,7 @@ import { BottomSheet, BoxButtonLink, SEED } from '../../design-system';
 import { tourFare, type TourFare } from '../../lib/tourFare';
 import { TourPrice } from '../tour-card/TourPrice';
 import { productPath } from '../../lib/tourPath';
+import { DESTINATION_NAV } from '../common-shell/seed';
 
 /**
  * Mobile app shell (Claude Design 「홈·공통」 — HomeMobile / MenuMobile / Footer compact).

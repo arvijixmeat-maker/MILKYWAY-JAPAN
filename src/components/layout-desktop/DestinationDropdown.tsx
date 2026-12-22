@@ -39,8 +39,8 @@ export function DestinationDropdown({ path, go }: { path: string; go: (to: strin
         <div
             ref={boxRef}
             style={{ position: 'relative' }}
-            onPointerEnter={(e) => { if (e.pointerType === 'mouse') setOpen((v) => v || 'hover'); }}
-            onPointerLeave={(e) => { if (e.pointerType === 'mouse') setOpen((v) => (v === 'hover' ? false : v)); }}
+            onPointerEnter={(e) => { if (e.pointerType !== 'touch') setOpen((v) => v || 'hover'); }}
+            onPointerLeave={(e) => { if (e.pointerType !== 'touch') setOpen((v) => (v === 'hover' ? false : v)); }}
             onBlur={(e) => { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget as Node)) setOpen(false); }}
         >
             <button
