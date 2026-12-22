@@ -664,7 +664,7 @@ export function FaqSection({ items, pc = false }: { items: ProductFAQ[]; pc?: bo
 export function TourRow({ title, items, pc = false, isFav, onFav }: { title: string; items: RowTour[]; pc?: boolean; isFav: (id: string) => boolean; onFav: (p: HomeProduct) => void }) {
     const go = useGo();
     if (items.length === 0) return null;
-    const w = pc ? 200 : 148;
+    const w = pc ? 200 : 176;
     return (
         <section aria-label={title} style={{ display: 'flex', flexDirection: 'column', gap: pc ? 16 : 14, padding: pc ? 0 : '40px 0 0' }}>
             <h2 style={{ margin: 0, padding: pc ? 0 : '0 20px', fontSize: pc ? 20 : 18, fontWeight: 700, color: SEED.color.gray900 }}>{title}</h2>
@@ -673,7 +673,7 @@ export function TourRow({ title, items, pc = false, isFav, onFav }: { title: str
                     const link = linkTo(go, productPath(t.id));
                     return (
                         <li key={t.id} style={{ flex: `0 0 ${w}px`, width: w, display: 'flex', flexDirection: 'column', gap: pc ? 6 : 4 }}>
-                            <div style={{ position: 'relative', width: w, height: pc ? 180 : 148, borderRadius: 8, overflow: 'hidden', background: SEED.color.gray100 }}>
+                            <div style={{ position: 'relative', width: w, height: pc ? 150 : 132, borderRadius: 8, overflow: 'hidden', background: SEED.color.gray100 }}>
                                 <a {...link} tabIndex={-1} aria-hidden="true" style={{ position: 'absolute', inset: 0 }}>
                                     <MPhoto src={t.img} alt={`${t.name}｜モンゴルツアー`} sizes={`${w}px`} />
                                 </a>
