@@ -7,6 +7,8 @@ import { isDayOneTour } from './dayOneTour';
 export interface TourFacts {
     /** 상품명 위 한 줄 테마 */
     theme: string;
+    /** 「ウランバートル発着」 */
+    departure: string;
     /** 「4つ星ホテル」 「3つ星ホテル（初日は4つ星）」 */
     hotel: string;
     /** 「高級ゲル」 「一般ゲル」 「高級ゲル（1泊は一般）」 */
@@ -41,6 +43,7 @@ const THEMES: Record<string, string> = {
 
 interface RawTour {
     id?: string;
+    description?: unknown;
     tags?: unknown;
     included?: unknown;
     itineraryBlocks?: unknown;
@@ -119,7 +122,10 @@ export function cardFacts(p: RawTour): TourFacts {
         /日本語ガイド/.test(included) && '日本語ガイド同行',
     ].filter((v): v is string => !!v);
 
-    return { theme: THEMES[p.id ?? ''] ?? '', hotel: hotelText(stars), ger: gerText(n), stayPerk: n.luxury ? 'ゲル内にシャワー・トイレ' : '', perks };
+    const ub = /ウランバートル/;
+    const fromUb = ub.test(String(days[0]?.title ?? '')) || (isDayOneTour(p.tags) && ub.test(String(p.description ?? '')));
+
+    return { departure: fromUb ? 'ウランバートル発着' : '', theme: THEMES[p.id ?? ''] ?? '', hotel: hotelText(stars), ger: gerText(n), stayPerk: n.luxury ? 'ゲル内にシャワー・トイレ' : '', perks };
 }
 
 /** 카드의 「일정 | 호텔 | 게르」 한 줄에 들어갈 값 */

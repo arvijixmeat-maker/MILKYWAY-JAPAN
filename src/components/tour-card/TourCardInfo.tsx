@@ -44,23 +44,23 @@ interface Props {
     /** 할인율(%) — 보여주던 카드에서만 넘긴다 */
     off?: number;
     stat?: ReviewStat;
-    /** 회색 태그 수 — 폭이 좁은 가로 줄 카드에서 줄인다 */
-    perks?: number;
+    /** 폭이 좁은 가로 줄 카드: 출발지를 빼고 회색 태그를 둘로 줄인다 */
+    narrow?: boolean;
     style?: CSSProperties;
 }
 
-export function TourCardInfo({ p, size, link, off = 0, stat, perks, style }: Props) {
+export function TourCardInfo({ p, size, link, off = 0, stat, narrow = size === 's', style }: Props) {
     useMontserrat();
     const S = SIZE[size];
     const f = p.facts;
-    const tags = f ? [...(f.stayPerk ? [{ t: f.stayPerk, on: true }] : []), ...f.perks.slice(0, perks ?? S.perks).map((t) => ({ t, on: false }))] : [];
+    const tags = f ? [...(f.stayPerk ? [{ t: f.stayPerk, on: true }] : []), ...f.perks.slice(0, narrow ? Math.min(2, S.perks) : S.perks).map((t) => ({ t, on: false }))] : [];
     return (
         <div style={{ display: 'flex', flexDirection: 'column', gap: S.gap, minWidth: 0, color: SEED.color.gray900, ...style }}>
             {f?.theme && <span style={{ fontSize: S.theme, fontWeight: 700, lineHeight: 1.45, color: SEED.color.mint700 }}>{f.theme}</span>}
             <h3 style={{ margin: 0, fontSize: S.name, fontWeight: 700, lineHeight: 1.4, lineBreak: 'strict', ...CLAMP2 }}>
                 {link ? <a {...link} style={{ color: 'inherit', textDecoration: 'none' }}>{p.name.trim()}</a> : p.name.trim()}
             </h3>
-            <FactLine items={factItems(p.duration, f)} fontSize={S.fact} />
+            <FactLine items={[narrow ? '' : f?.departure ?? '', ...factItems(p.duration, f)]} fontSize={S.fact} />
             <span style={{ display: 'flex', alignItems: 'baseline', gap: 6, flexWrap: 'wrap', marginTop: 2 }}>
                 {off > 0 && <span style={{ fontFamily: NUM, fontSize: S.price - 4, fontWeight: 700, color: SEED.color.danger }}>{off}%OFF</span>}
                 {hasPrice(p.price) ? (
