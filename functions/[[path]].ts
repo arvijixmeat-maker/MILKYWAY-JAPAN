@@ -13,6 +13,7 @@ import { categoryOfTheme, movedCategoryPath, themeProducts } from '../src/lib/ca
 import { findCategorySeo } from '../src/lib/categorySeo';
 import { reviewsPageBody, type ReviewRow } from './lib/preRender';
 import { productImageSet } from '../src/utils/productImage';
+import { tourListHead } from './lib/tourListHead';
 import { categoryBody, guideBody, themeBody, matchesCategory, notFoundBody, parseCustomSceneTexts, parseRouteTexts, productBody, routeIdsOfRaw, type CustomSceneText, type ProductRow, type RouteText } from './lib/preRender';
 
 interface Env {
@@ -248,6 +249,15 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
                 headFirst.push(`<link rel="preload" as="image" fetchpriority="high" imagesrcset="${attr(set)}" imagesizes="840px" media="(min-width: 1024px)">`);
             }
         } catch (e) { console.error('[home] banners', e); }
+    }
+    // 투어 목록 첫 화면 속도(2026-12-23): 상품을 첫 HTML 에 같이 싣고 맨 앞 사진을 미리 받는다.
+    const isTourList = path === '/products';
+    if (isTourList) {
+        try {
+            const head = await tourListHead(context.env.DB, url.searchParams);
+            headFirst.push(...head.first);
+            headLast.push(...head.last);
+        } catch (e) { console.error('[products] list', e); /* 화면이 예전처럼 API 로 받는다 */ }
     }
 
     // Check static routes first
@@ -683,6 +693,13 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
         })
         .on('meta[name="twitter:image"]', {
             element(el) { el.setAttribute('content', pageImage); }
+        })
+        // 투어 목록 화면 파일 이름(빌드 때 vite.config.ts 가 적어 둠) — 목록에서만 미리 받게 바꾸고 다른 화면에서는 뺀다
+        .on('meta[name="mw-tour-list-files"]', {
+            element(el) {
+                const files = isTourList ? (el.getAttribute('content') || '').split(' ').filter(Boolean) : [];
+                el.replace(files.map((f) => `<link rel="modulepreload" crossorigin href="${f}">`).join(''), { html: true });
+            }
         })
         // Append server-rendered JSON-LD blocks inside <head> so crawlers without JS see them.
         // Escape `</script>` inside payloads (JSON.stringify leaves forward slashes raw).
