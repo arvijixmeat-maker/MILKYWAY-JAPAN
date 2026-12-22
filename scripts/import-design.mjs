@@ -415,7 +415,9 @@ for (const f of fs.readdirSync(SRC_DIR)) {
     const m = /^([0-9a-f]{32})\.(jpg|jpeg|png|webp|mp4)$/i.exec(f);
     if (m) blobFiles.set(m[1], path.join(SRC_DIR, f));
 }
-const isPhoto = id => blobFiles.has(id) && !EXCLUDED.has(id.slice(0, 8)) && !blobFiles.get(id).endsWith('.mp4');
+/** 이미 사이트에 있는 사진(설정 photos: 앞 8자리 → 주소) — 변환 · 업로드 없이 그 주소를 그대로 쓴다 */
+const HOSTED = new Map(Object.entries(CFG.photos ?? {}));
+const isPhoto = id => HOSTED.has(id.slice(0, 8)) || blobFiles.has(id) && !EXCLUDED.has(id.slice(0, 8)) && !blobFiles.get(id).endsWith('.mp4');
 
 const hash = s => crypto.createHash('sha1').update(s).digest('hex').slice(0, 6);
 const warnings = [];
@@ -865,6 +867,7 @@ for (const k of pcKeys) if (!mobileHtml.includes(`"${k}"`) && !mobileHtml.includ
 const uploaded = fs.existsSync(MANIFEST) ? JSON.parse(fs.readFileSync(MANIFEST, 'utf8')) : {};
 const toUpload = [];
 for (const [id8, id] of usedImages) {
+    if (HOSTED.has(id8)) continue;
     const file = blobFiles.get(id);
     if (!file) { warnings.push(`사진 파일 없음: ${id}`); continue; }
     const buf = await sharp(file).rotate().resize({ width: 1720, withoutEnlargement: true }).webp({ quality: 80 }).toBuffer();
@@ -878,6 +881,7 @@ for (const [id8, id] of usedImages) {
     }
 }
 const resolveImg = s => s.replace(/@@IMG:([0-9a-f]{8})@@/g, (_, id8) => {
+    if (HOSTED.has(id8)) return HOSTED.get(id8);
     const key = photoKey.get(id8);
     if (!key) { warnings.push(`사진 주소를 만들지 못함: ${id8}`); return ''; }
     return `/api/images/${key}`;

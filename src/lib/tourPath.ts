@@ -13,6 +13,11 @@ export const TOUR_SLUGS: Record<string, string> = {
     'prod-1780986540559': 'gobi-desert-ulaanbaatar-7days',
     'prod-1779090515350': 'gobi-desert-8days',
     'prod-1783405016600': 'nature-trekking-4days',
+    'prod-khuvsgul-nature-full': 'khuvsgul-lake-nature-6days',
+    'prod-khuvsgul-nature-value': 'khuvsgul-lake-nature-value-6days',
+    'prod-khuvsgul-terelj-full': 'khuvsgul-lake-terelj-7days',
+    'prod-khuvsgul-terelj-value': 'khuvsgul-lake-terelj-value-7days',
+    'prod-khuvsgul-winter': 'khuvsgul-lake-winter-6days',
 };
 
 const ID_BY_SLUG: Record<string, string> = Object.fromEntries(Object.entries(TOUR_SLUGS).map(([id, slug]) => [slug, id]));

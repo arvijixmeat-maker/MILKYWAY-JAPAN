@@ -130,13 +130,14 @@ export function usePromotions() {
             ? promos.map((p) => promoItemOf(p, toursOf(p, products).length))
             : data.categories.map((c, i) => {
                 const tours = products.filter((p) => inCategory(p, c));
+                const prices = tours.map((p) => p.price).filter((n) => n > 0);
                 return {
                     key: `category-${c.id}`,
                     group: GROUP_FEATURE,
                     title: c.name,
                     sub: oneLine(c.description),
                     art: artFrom(c.id),
-                    badge: tours.length > 0 ? `${yen(Math.min(...tours.map((p) => p.price)))}〜` : '',
+                    badge: prices.length > 0 ? `${yen(Math.min(...prices))}〜` : '',
                     tags: tours.length > 0 ? [`ツアー ${tours.length}件`] : [],
                     image: categoryImage(c),
                     path: `/category/${c.id}`,

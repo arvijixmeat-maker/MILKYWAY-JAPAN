@@ -8,6 +8,7 @@ import { BALANCE_RECEIPTS_INDEX_SQL, BALANCE_RECEIPTS_TABLE_SQL } from '../lib/b
 import { TOUR_SETTLEMENTS_TABLE_SQL } from '../lib/tourSettlements';
 import { GUIDE_LINKS_ADDED_COLUMNS, GUIDE_LINKS_INDEX_SQL, GUIDE_LINKS_TABLE_SQL } from '../lib/guideLinks';
 import { GUIDE_INVITES_TABLE_SQL } from '../lib/guideInvites';
+import { KHUVSGUL_SEEDED_KEY, KHUVSGUL_TOUR_ROWS } from '../lib/khuvsgulTours';
 
 type Env = {
     DB: any;
@@ -767,6 +768,22 @@ app.get('/', requireAdmin, async (c) => {
         if (n) migrationResults.push(`reservations: cleared "undefined" contact values (phone ${phone?.meta?.changes || 0}, email ${email?.meta?.changes || 0})`);
     } catch (e: any) {
         migrationResults.push(`Skipped contact cleanup: ${e.message}`);
+    }
+
+    // 홉스굴 투어 5개 등록 — 한 번만(지운 상품이 다시 생기지 않게 settings 에 표시를 남긴다). 이미 있는 id 는 그대로 둔다
+    try {
+        const seeded = await c.env.DB.prepare('SELECT value FROM settings WHERE key = ?').bind(KHUVSGUL_SEEDED_KEY).first();
+        if (!seeded) {
+            for (const [i, row] of KHUVSGUL_TOUR_ROWS.entries()) {
+                const cols = Object.keys(row);
+                await c.env.DB.prepare(`INSERT OR IGNORE INTO products (${cols.join(', ')}, sort_order) VALUES (${cols.map(() => '?').join(', ')}, ?)`)
+                    .bind(...Object.values(row), 100 + i).run();
+            }
+            await c.env.DB.prepare("INSERT OR REPLACE INTO settings (key, value, updated_at) VALUES (?, ?, datetime('now'))").bind(KHUVSGUL_SEEDED_KEY, '1').run();
+            migrationResults.push(`products: added ${KHUVSGUL_TOUR_ROWS.length} Khuvsgul tours`);
+        }
+    } catch (e) {
+        migrationResults.push(`Skipped Khuvsgul tours: ${e instanceof Error ? e.message : String(e)}`);
     }
 
     return c.json({

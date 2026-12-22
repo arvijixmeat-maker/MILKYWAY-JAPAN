@@ -343,7 +343,7 @@ export function DesktopHeader() {
                                                             </span>
                                                             <span style={{ fontSize: 12, color: SEED.color.gray600 }}>{t.category}</span>
                                                         </span>
-                                                        <span style={{ fontSize: 14, fontWeight: 700, color: SEED.color.gray900, flexShrink: 0 }}>{yen(t.price)}〜</span>
+                                                        {t.price > 0 && <span style={{ fontSize: 14, fontWeight: 700, color: SEED.color.gray900, flexShrink: 0 }}>{yen(t.price)}〜</span>}
                                                     </HoverButton>
                                                 ))}
                                             </div>

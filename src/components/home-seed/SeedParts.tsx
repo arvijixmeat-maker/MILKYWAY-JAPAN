@@ -3,7 +3,7 @@ import { SIcon } from '../common-shell/ShellIcons';
 import type { HomeProduct } from '../home-desktop/homeDesktopData';
 import { linkTo, useGo } from '../home-mobile/homeMobileData';
 import { MPhoto } from '../mobile/mobileUi';
-import { HI, firstImage, packageLabel, yenPrice } from './seedHome';
+import { HI, PRICE_ON_REQUEST, firstImage, hasPrice, packageLabel, yenPrice } from './seedHome';
 import { SEED } from '../../design-system';
 import { productPath } from '../../lib/tourPath';
 
@@ -14,6 +14,7 @@ import { productPath } from '../../lib/tourPath';
 
 /** Price with the design's small 「 ~」. */
 export function SeedPrice({ n, size, tilde, style }: { n: number; size: number; tilde: number; style?: CSSProperties }) {
+    if (!hasPrice(n)) return <span style={{ fontSize: tilde, fontWeight: 700, lineHeight: `${Math.round(size * 1.5)}px`, color: SEED.color.gray700, ...style }}>{PRICE_ON_REQUEST}</span>;
     return (
         <span style={{ fontSize: size, fontWeight: 700, color: SEED.color.gray900, ...style }}>
             {yenPrice(n)}

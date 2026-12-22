@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { isUsableImage, yen } from '../desktop-primitives/mwTokens';
+import { PRICE_ON_REQUEST, hasPrice } from '../home-seed/seedHome';
 import { SEED } from '../../design-system';
 import { discountPct, type HomeProduct, type ReviewStat } from '../home-desktop/homeDesktopData';
 import { HeartButton, MPhoto, TypeBadge } from '../mobile/mobileUi';
@@ -41,7 +42,9 @@ export function TourCardMobile({ p, eager = false, fav, onFav, stat }: Props) {
             <span style={{ fontSize: 14, fontWeight: 700, lineHeight: 1.45, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{p.name}</span>
             <span style={{ display: 'flex', alignItems: 'baseline', gap: 6, flexWrap: 'wrap' }}>
                 {off > 0 && <span style={{ fontSize: 13, fontWeight: 700, color: SEED.color.danger }}>{off}%OFF</span>}
-                <span style={{ fontSize: 15, fontWeight: 700 }}>{yen(p.price)}〜</span>
+                {hasPrice(p.price)
+                    ? <span style={{ fontSize: 15, fontWeight: 700 }}>{yen(p.price)}〜</span>
+                    : <span style={{ fontSize: 12, fontWeight: 700, color: SEED.color.gray700 }}>{PRICE_ON_REQUEST}</span>}
             </span>
             {stat && stat.count > 0 && (
                 <span style={{ fontSize: 11, color: SEED.color.gray600 }}>

@@ -48,7 +48,8 @@ const rank = (p: HomeProduct) => Number(p.isPopular) * 2 + Number(p.isFeatured);
 function sortTours(list: HomeProduct[], sort: Sort, stats: Record<string, ReviewStat>) {
     const sorters: Record<Sort, (a: HomeProduct, b: HomeProduct) => number> = {
         rec: (a, b) => rank(b) - rank(a),
-        low: (a, b) => a.price - b.price,
+        // 금액을 아직 정하지 않은 상품(0)은 낮은 가격순에서도 맨 뒤로
+        low: (a, b) => (a.price || Infinity) - (b.price || Infinity) || 0,
         high: (a, b) => b.price - a.price,
         rating: (a, b) => (stats[b.id]?.avg ?? 0) - (stats[a.id]?.avg ?? 0) || (stats[b.id]?.count ?? 0) - (stats[a.id]?.count ?? 0),
         reviews: (a, b) => (stats[b.id]?.count ?? 0) - (stats[a.id]?.count ?? 0),
