@@ -1,7 +1,10 @@
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { LINE_URL } from '../common-shell/seed';
 import { linkTo, useGo } from '../home-mobile/homeMobileData';
+import { firstImage } from '../home-seed/seedHome';
+import { PlanBadge } from '../tours-seed/ToursParts';
 import { SEED } from '../../design-system';
+import { useHomeData } from '../../hooks/useHomeData';
 import { KH_END, KH_GALLERY, KH_HERO, KH_PLAYS, KH_POINTS, KH_SPOTS, KH_TOURS, type KhShot, type KhTile } from '../../lib/khuvsgulTheme';
 import { productPath } from '../../lib/tourPath';
 import { SPOT_CLIP, TITLE_ART } from './khuvsgulArt';
@@ -396,6 +399,10 @@ function Plays({ pc }: { pc: boolean }) {
 
 function Tours({ pc }: { pc: boolean }) {
     const go = useGo();
+    const { data, isLoading } = useHomeData();
+    const live = useMemo(() => new Map(data.products.filter((p) => !p.status || p.status === 'active').map((p) => [p.id, p])), [data.products]);
+    // 상품을 내리면 여기서도 빠진다. 불러오는 중이거나 못 불러왔으면 글은 그대로 두고 배지만 비운다
+    const items = isLoading || live.size === 0 ? KH_TOURS.items : KH_TOURS.items.filter((t) => live.has(t.id));
     const tag: CSSProperties = { padding: `${u(3)} ${u(8)}`, borderRadius: u(5), background: '#DDF1EC', color: '#01695A', fontSize: u(12), lineHeight: 1.4, fontWeight: 700, whiteSpace: 'nowrap' };
     return (
         <section id="hovs-tours" style={{ padding: pc ? '64px 48px 64px' : `${u(48)} ${u(18)} ${u(44)}`, background: '#F3F7F8', color: NAVY, scrollMarginTop: 96 }}>
@@ -403,20 +410,25 @@ function Tours({ pc }: { pc: boolean }) {
                 <div style={{ fontSize: u(pc ? 16 : 14), fontWeight: 700, color: TEAL_TEXT }}>{KH_TOURS.eyebrow}</div>
                 <h2 style={{ margin: `${u(6)} 0 0`, fontSize: u(pc ? 38 : 27), lineHeight: 1.35, fontWeight: 800 }}>{KH_TOURS.title}</h2>
             </div>
-            <div data-m="stack" style={pc ? { marginTop: 36, display: 'grid', gridTemplateColumns: 'repeat(3,minmax(0,1fr))', gap: 18 } : { marginTop: u(24), display: 'flex', flexDirection: 'column', gap: u(20) }}>
-                {KH_TOURS.items.map((t) => (
+            <div data-m="stack" style={pc ? { marginTop: 36, display: 'grid', gridTemplateColumns: 'repeat(3,minmax(0,1fr))', gap: '36px 18px' } : { marginTop: u(24), display: 'flex', flexDirection: 'column', gap: u(20) }}>
+                {items.map((t) => {
+                    const p = live.get(t.id);
+                    const img = t.img ?? (p && firstImage(p));
+                    return (
                     <a key={t.id} className="khz" {...linkTo(go, productPath(t.id))} style={{ minWidth: 0, color: 'inherit', ...(pc ? { display: 'block' } : { display: 'flex', gap: u(14), alignItems: 'flex-start' }) }}>
                         <div style={{ position: 'relative', overflow: 'hidden', background: '#CFE3EC', borderRadius: u(14), height: u(pc ? 172 : 134), ...(pc ? {} : { flex: `0 0 ${u(118)}` }) }}>
-                            <img src={t.img} alt={t.h.replace('\n', '')} loading="lazy" decoding="async" style={{ ...fill, objectFit: 'cover' }} />
+                            {img && <img src={img} alt={t.h.replace('\n', '')} loading="lazy" decoding="async" style={{ ...fill, objectFit: 'cover' }} />}
+                            {p && <PlanBadge p={p} big={pc} style={{ left: pc ? 12 : 8, top: pc ? 12 : 8 }} />}
                         </div>
                         <div style={pc ? { padding: '14px 2px 0' } : { flex: '1 1 0', minWidth: 0 }}>
-                            <div style={{ display: 'flex', gap: u(4) }}>{t.tags.map((v) => <span key={v} style={tag}>{v}</span>)}</div>
+                            <div style={{ display: 'flex' }}><span style={tag}>{t.days}</span></div>
                             <h3 style={{ margin: `${u(8)} 0 0`, fontSize: u(pc ? 19 : 17), lineHeight: 1.4, fontWeight: 800 }}>{pc ? lines(t.h) : t.h.replace('\n', '')}</h3>
                             <div style={{ marginTop: u(5), fontSize: u(pc ? 13.5 : 13), lineHeight: 1.6, fontWeight: 500, color: '#4A6170' }}>{t.route}</div>
                             <div style={{ marginTop: u(4), fontSize: u(13), lineHeight: 1.5, fontWeight: 700, color: '#01695A' }}>{t.stay}</div>
                         </div>
                     </a>
-                ))}
+                    );
+                })}
             </div>
             <div style={{ marginTop: u(pc ? 38 : 26), textAlign: 'center' }}>
                 <div style={{ fontSize: u(pc ? 15 : 13), lineHeight: 1.6, fontWeight: 600, color: '#4A6170' }}>{KH_TOURS.note}</div>
