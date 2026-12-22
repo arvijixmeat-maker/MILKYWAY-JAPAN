@@ -1,5 +1,5 @@
 import { DayOneBadge } from '../desktop-primitives/DayOneBadge';
-import { isDayOneTour } from '../../lib/dayOneTour';
+import { DAY_ONE_NOTE, isDayOneTour } from '../../lib/dayOneTour';
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import type { Category } from '../../types/category';
 import type { ProductFAQ, TourNoticeSection, TourNotices, TourProduct } from '../../types/product';
@@ -32,7 +32,7 @@ export function TitleBadges({ product, categories, pc = false }: { product: Tour
     const plan = planLabel(product);
     const chips = [plan, regionName(product, categories), product.duration].filter(Boolean);
     if (chips.length === 0 && !isDayOneTour(product.tags)) return null;
-    return (
+    const list = (
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
             <DayOneBadge tags={product.tags} style={pc ? { height: 26, padding: '0 10px', fontSize: 13 } : undefined} />
             {chips.map((t, i) => {
@@ -50,6 +50,13 @@ export function TitleBadges({ product, categories, pc = false }: { product: Tour
                     </span>
                 );
             })}
+        </div>
+    );
+    if (!isDayOneTour(product.tags)) return list;
+    return (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            {list}
+            <p style={{ margin: 0, fontSize: pc ? 15 : 13, lineHeight: 1.5, color: SEED.color.gray700 }}>{DAY_ONE_NOTE}</p>
         </div>
     );
 }

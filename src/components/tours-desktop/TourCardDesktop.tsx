@@ -1,5 +1,5 @@
 import { DayOneBadge } from '../desktop-primitives/DayOneBadge';
-import { isDayOneTour } from '../../lib/dayOneTour';
+import { DAY_ONE_NOTE, isDayOneTour } from '../../lib/dayOneTour';
 import { useNavigate } from 'react-router-dom';
 import { useWishlist } from '../../hooks/useWishlist';
 import { isUsableImage, yen } from '../desktop-primitives/mwTokens';
@@ -44,6 +44,7 @@ export function TourCardDesktop({ p, stat }: Props) {
             </div>
             <span style={{ fontSize: 12, color: SEED.color.gray600, marginTop: 4 }}>{[p.category, p.duration].filter(Boolean).join(' ｜ ')}</span>
             <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700, lineHeight: 1.5, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{p.name}</h3>
+            {isDayOneTour(p.tags) && <span style={{ fontSize: 12, lineHeight: 1.5, color: SEED.color.gray700 }}>{DAY_ONE_NOTE}</span>}
             <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' }}>
                 {off > 0 && <span style={{ fontSize: 15, fontWeight: 700, color: SEED.color.danger }}>{off}%OFF</span>}
                 {hasPrice(p.price) ? (

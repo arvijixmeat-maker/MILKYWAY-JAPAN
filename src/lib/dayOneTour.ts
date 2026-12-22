@@ -3,5 +3,7 @@
  * 문구는 여기 한 곳에서만 바꾼다. 상품에는 이 글을 태그로 넣어 두면 배지가 보인다(관리자 → 상품 → 태그).
  */
 export const DAY_ONE_LABEL = '現地発着ツアー';
+/** 배지 아래에 붙는 한 줄 */
+export const DAY_ONE_NOTE = '1日目の朝9時〜10時、ガイドがご滞在先までお迎え';
 
 export const isDayOneTour = (tags: unknown): boolean => Array.isArray(tags) && tags.some((t) => String(t).replace(/^#+/, '').trim() === DAY_ONE_LABEL);
