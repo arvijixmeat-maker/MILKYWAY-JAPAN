@@ -224,6 +224,9 @@
       var KEY = 'mw-asset-recover', LIMIT = 2, WINDOW_MS = 600000, TRIES = 5, WAIT_MS = 3000;
       var running = false;
 
+      // TEST ONLY
+      setInterval(function () { document.title = 'TEST reloads=' + JSON.parse(sessionStorage.getItem(KEY) || '[]').length + ' nav=' + ((performance.getEntriesByType('navigation')[0] || {}).type); }, 300);
+
       function isAsset(u) { return typeof u === 'string' && u.indexOf(location.origin + '/assets/') === 0; }
 
       function reloadOnce() {

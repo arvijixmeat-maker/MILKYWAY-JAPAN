@@ -120,6 +120,16 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
     // 빌드 파일(/assets/*)이 없을 때 _redirects 의 `/* /index.html 200` 이 홈 HTML 을 200 으로 돌려줬다. 배포가 바뀌는
     // 몇 분 사이에 그 응답이 .js 주소로 브라우저에 저장되면 사이트가 로딩 화면에서 멈춘다(2026-12-22). 없으면 404, 저장 금지.
     if (path.startsWith('/assets/')) {
+        // TEST ONLY — never merge: 멈춤 상황 재현
+        const isMain = /^\/assets\/index-[^/]+\.js$/.test(path);
+        if (isMain) {
+            const fresh = /no-cache/.test(context.request.headers.get('cache-control') || '');
+            const always = /\/faq/.test(context.request.headers.get('referer') || '');
+            if (!fresh || always) return new Response('<!DOCTYPE html><title>bad copy</title>', { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': always ? 'no-store' : 'public, max-age=14400' } });
+            const good = await context.next();
+            const h = new Headers(good.headers); h.set('Cache-Control', 'public, max-age=14400');
+            return new Response(good.body, { status: good.status, headers: h });
+        }
         const asset = await context.next();
         if (!(asset.headers.get('content-type') || '').includes('text/html')) return asset;
         return new Response('Not found', {
