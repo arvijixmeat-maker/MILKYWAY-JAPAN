@@ -58,7 +58,7 @@ const list = (v: unknown): unknown[] => {
     }
 };
 
-type Stay = 'hotel' | 'luxury' | 'ger' | 'cottage' | 'lodge' | 'tent' | 'train';
+type Stay = 'hotel' | 'luxury' | 'ger' | 'cottage' | 'lodge' | 'tent' | 'nightTrain';
 
 const kindOf = (s: string): Stay | null => {
     if (/高級ゲル|モダンゲル|デラックスゲル/.test(s)) return 'luxury';
@@ -67,7 +67,7 @@ const kindOf = (s: string): Stay | null => {
     if (/コテージ/.test(s)) return 'cottage';
     if (/ロッジ/.test(s)) return 'lodge';
     if (/テント/.test(s)) return 'tent';
-    if (/夜行列車/.test(s)) return 'train';
+    if (/夜行列車/.test(s)) return 'nightTrain';
     return null;
 };
 
@@ -91,7 +91,7 @@ function gerText(n: Record<Stay, number>) {
 export function cardFacts(p: RawTour): TourFacts {
     const blocks = list(p.itineraryBlocks ?? p.itinerary_blocks) as { type?: string; content?: Record<string, unknown> }[];
     const days = blocks.filter((b) => b?.type === 'dayInfo').map((b) => b.content ?? {});
-    const n: Record<Stay, number> = { hotel: 0, luxury: 0, ger: 0, cottage: 0, lodge: 0, tent: 0, train: 0 };
+    const n: Record<Stay, number> = { hotel: 0, luxury: 0, ger: 0, cottage: 0, lodge: 0, tent: 0, nightTrain: 0 };
     const stars: number[] = [];
     for (const d of days) {
         const text = `${d.accommodation ?? ''} ${d.accommodationSubtitle ?? ''}`;
@@ -115,7 +115,7 @@ export function cardFacts(p: RawTour): TourFacts {
         both(/乗馬/) && '乗馬体験付き',
         both(/ラクダ/) && 'ラクダ乗り付き',
         both(/ボート/) && 'ボート体験付き',
-        n.train > 0 && '帰りは夜行列車',
+        n.nightTrain > 0 && '帰りは夜行列車',
         /日本語ガイド/.test(included) && '日本語ガイド同行',
     ].filter((v): v is string => !!v);
 
