@@ -75,7 +75,7 @@ export function SeedTourCard({ p, fav, onFav, pc = false, ratio = '1 / 1', sizes
                 </span>
                 <SeedHeart on={fav} onToggle={onFav} pc={pc} />
             </div>
-            <TourCardInfo p={p} size={pc ? 'l' : 'm'} link={link} />
+            <TourCardInfo p={p} size={pc ? 'l' : 'm'} link={link} perks={pc ? undefined : 2} />
         </div>
     );
 }

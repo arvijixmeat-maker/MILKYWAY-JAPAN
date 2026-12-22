@@ -47,14 +47,6 @@ export const hasPrice = (n: number | null | undefined): n is number => Number(n)
 /** Package badge on tour photos; tours without a package type show none. */
 export const packageLabel = (p: HomeProduct) => (p.packageType === 'full' ? 'フルパッケージ' : p.packageType === 'value' ? 'コスパ重視' : '');
 
-/** Up to three 「#…」 tags from the tour's length, package and admin tags. */
-export function hashtags(p: HomeProduct, max = 3) {
-    const raw = [p.duration, packageLabel(p), ...(p.tags || [])]
-        .map((t) => (t || '').replace(/^#+/, '').trim())
-        .filter(Boolean);
-    return [...new Set(raw)].slice(0, max).map((t) => `#${t}`).join(' ');
-}
-
 export const firstImage = (p?: HomeProduct) => p?.mainImages.find(isUsableImage) || '';
 
 /** Product categories that actually have tours, with their counts (for the filter chips). */
