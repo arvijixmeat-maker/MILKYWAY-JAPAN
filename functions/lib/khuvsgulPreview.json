@@ -4138,6 +4138,15 @@
   "image": "",
   "sort_order": 0,
   "is_active": 1,
-  "type": "product"
+  "type": "product",
+  "landing_hero_image": "/img/khuvsgul/hero-lake.webp",
+  "landing_hero_tagline": "モンゴル北部、青い湖に出会う",
+  "landing_hero_title": "フブスグル湖の旅",
+  "landing_hero_subtitle": "森と草原に抱かれた\nモンゴルの青い真珠へ",
+  "landing_hero_images": [
+   "/img/khuvsgul/hero-lake.webp",
+   "/img/khuvsgul/hero-boats.webp",
+   "/img/khuvsgul/hero-milkyway.webp"
+  ]
  }
 }
