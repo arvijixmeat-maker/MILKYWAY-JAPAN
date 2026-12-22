@@ -52,17 +52,21 @@ export async function tourListHtml(db: D1Database, params: URLSearchParams): Pro
     // 지역 · 여행 타입 · 검색어가 붙은 주소는 맨 앞 상품이 달라질 수 있어 사진을 미리 받지 않는다.
     if (['category', 'type', 'q'].some((k) => params.get(k))) return list;
 
-    // 화면(toursSeed 의 おすすめ順 · 人気ツアー)과 같은 규칙으로 맨 앞에 오는 상품
+    // 화면(toursSeed 의 おすすめ順 · 人気ツアー)과 같은 규칙으로 첫 화면에 보이는 상품들
     const rank = (p: (typeof data.products)[number]) => Number(p.isPopular) * 2 + Number(p.isFeatured);
-    const top = data.products.filter((p) => !p.status || p.status === 'active').sort((a, b) => rank(b) - rank(a))[0];
-    const img = top?.mainImages.find((src) => src !== '/og-image.jpg' && (src.startsWith('http') || src.startsWith('/'))) ?? '';
-    const best = !!top && rank(top) > 0; // 人気ツアー BEST 가 목록보다 위에 나온다(사진 폭이 다름)
-    const site = best ? undefined : siteImageSet(img);
-    const set = site ?? productImageSet(img);
-    if (!set) return list;
-    // 화면의 MPhoto 와 같은 srcset · sizes 라야 같은 파일을 두 번 받지 않는다(useIsDesktop 기준 1024px).
-    const phone = best ? '128px' : site ? '186px' : '124px';
-    const pc = best ? '240px' : site ? '(max-width: 1120px) 38vw, 383px' : '(max-width: 1120px) 33vw, 340px';
-    const preload = (sizes: string, media: string) => `<link rel="preload" as="image" fetchpriority="high" imagesrcset="${attr(set)}" imagesizes="${sizes}" media="${media}">`;
-    return preload(phone, '(max-width: 1023px)') + preload(pc, '(min-width: 1024px)') + list;
+    const shown = data.products.filter((p) => !p.status || p.status === 'active').sort((a, b) => rank(b) - rank(a));
+    const best = shown.length > 0 && rank(shown[0]) > 0; // 人気ツアー BEST 가 목록보다 위에 나온다(사진 폭이 다름)
+    const preload = (p: (typeof shown)[number], i: number, pcView: boolean): string => {
+        const img = p.mainImages.find((src) => src !== '/og-image.jpg' && (src.startsWith('http') || src.startsWith('/'))) ?? '';
+        const site = best ? undefined : siteImageSet(img);
+        const set = site ?? productImageSet(img);
+        if (!set) return '';
+        // 화면의 MPhoto 와 같은 srcset · sizes 라야 같은 파일을 두 번 받지 않는다(useIsDesktop 기준 1024px).
+        const sizes = pcView
+            ? (best ? '240px' : site ? '(max-width: 1120px) 38vw, 383px' : '(max-width: 1120px) 33vw, 340px')
+            : (best ? '128px' : site ? '186px' : '124px');
+        return `<link rel="preload" as="image"${i === 0 ? ' fetchpriority="high"' : ''} imagesrcset="${attr(set)}" imagesizes="${sizes}" media="${pcView ? '(min-width: 1024px)' : '(max-width: 1023px)'}">`;
+    };
+    return shown.slice(0, 3).map((p, i) => preload(p, i, false)).join('')
+        + shown.slice(0, 4).map((p, i) => preload(p, i, true)).join('') + list;
 }

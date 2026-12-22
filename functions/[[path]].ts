@@ -109,6 +109,9 @@ const STATIC_PAGE_META: Record<string, { title: string; description: string }> =
     }
 };
 
+/** 투어 목록 상품이 들어갈 자리 표시(#root 바로 뒤) */
+const TOUR_LIST_SLOT = '<!--mw-tour-list-->';
+
 export const onRequestGet: PagesFunction<Env> = async (context) => {
     const url = new URL(context.request.url);
     const path = url.pathname;
@@ -693,7 +696,7 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
         })
         .on('div#root', {
             element(el) {
-                if (tourList) el.onEndTag(async (end) => { end.after(await tourList, { html: true }); });
+                if (tourList) el.after(TOUR_LIST_SLOT, { html: true });
             }
         })
         // 투어 목록 화면 파일 이름(빌드 때 vite.config.ts 가 적어 둠) — 목록에서만 미리 받게 바꾸고 다른 화면에서는 뺀다
@@ -722,6 +725,22 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
         })
         .transform(response);
 
+    if (tourList && !notFound) {
+        // HTMLRewriter 는 기다리는 동안 앞부분을 내보내지 않으므로 직접 나눠 보낸다
+        const [before, after = ''] = (await rewritten.text()).split(TOUR_LIST_SLOT);
+        const enc = new TextEncoder();
+        const { readable, writable } = new TransformStream<Uint8Array, Uint8Array>();
+        const send = async () => {
+            const writer = writable.getWriter();
+            await writer.write(enc.encode(before));
+            await writer.write(enc.encode((await tourList) + after));
+            await writer.close();
+        };
+        context.waitUntil(send().catch(() => { /* 손님이 화면을 닫음 */ }));
+        const streamed = new Headers(rewritten.headers);
+        streamed.delete('Content-Length');
+        return new Response(readable, { status: rewritten.status, headers: streamed });
+    }
     if (!notFound) return rewritten;
     const headers = new Headers(rewritten.headers);
     headers.set('Cache-Control', 'no-cache');
