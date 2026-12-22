@@ -98,6 +98,7 @@ export interface RawProduct {
     main_images?: unknown;
     duration?: string;
     tags?: unknown;
+    description?: string;
     included?: unknown;
     itineraryBlocks?: unknown;
     itinerary_blocks?: unknown;
