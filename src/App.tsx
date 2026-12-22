@@ -3,7 +3,7 @@ import { useEffect, Suspense, lazy } from 'react'
 import { Layout } from './components/layout/Layout'
 import { Home } from './pages/Home'
 import { Login } from './pages/Login'
-const TourProducts = lazy(() => import('./pages/TourProducts').then(module => ({ default: module.TourProducts })))
+import { TourListPage } from './lib/tourListPage'
 const ProductDetail = lazy(() => import('./pages/ProductDetail').then(module => ({ default: module.ProductDetail })))
 const DocumentItinerary = lazy(() => import('./pages/DocumentItinerary').then(module => ({ default: module.DocumentItinerary })))
 const GuideTour = lazy(() => import('./pages/GuideTour').then(module => ({ default: module.GuideTour })))
@@ -143,7 +143,7 @@ function App() {
             } />
             <Route path="/category/:slug" element={<Layout><CategoryPage /></Layout>} />
             <Route path="/about" element={<Layout><About /></Layout>} />
-            <Route path="/products" element={<TourProducts />} />
+            <Route path="/products" element={<TourListPage />} />
             <Route path="/products/:id" element={<ProductDetail />} />
             <Route path="/tours/:slug" element={<ProductDetail />} />
             <Route path="/theme/:slug" element={<Layout><ThemePage /></Layout>} />
