@@ -5,9 +5,11 @@
  */
 import { GOBI_HERO, GOBI_POINTS, GOBI_TOURS } from './gobiTheme';
 import { KH_HERO, KH_POINTS, KH_TOURS } from './khuvsgulTheme';
+import { themeLabel, type ThemeSlug } from './themeLinks';
 
 export interface TourTheme {
-    slug: string;
+    /** themeLinks.ts に登録したもの(フッターにも出る) */
+    slug: ThemeSlug;
     /** 短い呼び名(パンくず・他テーマへのリンク) */
     label: string;
     h1: string;
@@ -27,7 +29,7 @@ export interface TourTheme {
 export const TOUR_THEMES: TourTheme[] = [
     {
         slug: 'milky-way',
-        label: '星空・天の川',
+        label: themeLabel('milky-way'),
         h1: 'モンゴルで星空・天の川を見るツアー',
         title: 'モンゴル星空・天の川ツアー｜ゲルの外に広がる満天の星',
         description: 'モンゴルの草原や砂漠で、天の川がくっきり見える星空ツアー。6〜9月の新月前後が見頃です。日本語ガイド同行、全食事・ゲル宿泊込み。見頃カレンダーと撮影のコツもご紹介します。',
@@ -45,7 +47,7 @@ export const TOUR_THEMES: TourTheme[] = [
     },
     {
         slug: 'terelj',
-        label: 'テレルジ',
+        label: themeLabel('terelj'),
         h1: 'テレルジ国立公園に行くモンゴルツアー',
         title: 'テレルジ国立公園ツアー｜亀岩・乗馬・ゲル泊',
         description: 'ウランバートルから近いテレルジ国立公園を訪れるモンゴルツアー。亀岩、アリヤバル寺院、草原での乗馬、ゲル泊を日本語ガイドと楽しめます。日程の違うツアーから選べます。',
@@ -63,7 +65,7 @@ export const TOUR_THEMES: TourTheme[] = [
     },
     {
         slug: 'khuvsgul',
-        label: 'フブスグル湖',
+        label: themeLabel('khuvsgul'),
         h1: KH_HERO.title,
         title: 'フブスグル湖旅行｜湖畔のゲル・トナカイ・温泉',
         description: 'モンゴル北部のフブスグル湖への旅。湖畔のゲル泊、トナカイと暮らす遊牧民、ボートとカヤック、天の川まで。日本語ガイドと専用車で巡るツアーを日程別に選べます。',
@@ -76,7 +78,7 @@ export const TOUR_THEMES: TourTheme[] = [
     {
         // カテゴリーページ(/category/gobi-desert)は「ゴビ砂漠ツアー」を選ぶ人向け、こちらは「見どころ・体験」を知りたい人向け
         slug: 'gobi',
-        label: 'ゴビ砂漠',
+        label: themeLabel('gobi'),
         h1: GOBI_HERO.title,
         title: 'ゴビ砂漠の見どころ｜ホンゴル砂丘・バヤンザグ・星空',
         description: 'モンゴル南部、ゴビ砂漠の見どころと楽しみ方。ホンゴル砂丘、赤い断崖バヤンザグ、氷の残る渓谷ヨーリン・アム、ツァガーン・スヴァルガを地図と写真でご紹介。ラクダ、砂すべり、天の川の夜も。',
@@ -87,7 +89,7 @@ export const TOUR_THEMES: TourTheme[] = [
     },
     {
         slug: 'naadam',
-        label: 'ナーダム祭',
+        label: themeLabel('naadam'),
         h1: 'ナーダム祭に合わせたモンゴル旅行',
         title: 'ナーダム祭ツアー｜競馬・相撲・弓射を見るモンゴル旅行',
         description: '毎年7月11日〜13日に開かれるモンゴル最大の祭り、ナーダム。競馬・相撲・弓射の見どころと、祭りに合わせた旅の組み方をご紹介します。ナーダム期間のツアーは通常2か月前に締め切ります。',
@@ -103,7 +105,7 @@ export const TOUR_THEMES: TourTheme[] = [
     },
     {
         slug: 'winter',
-        label: '冬のモンゴル',
+        label: themeLabel('winter'),
         h1: '冬のモンゴル旅行',
         title: '冬のモンゴル旅行｜氷の祭り・雪原・旧正月',
         description: '10〜4月の冬のモンゴル旅行。雪に覆われた草原、凍った湖の氷の祭り、旧正月ツァガーン・サル。−20℃を下回る日もある冬の服装と過ごし方もご紹介します。',
@@ -119,5 +121,5 @@ export const TOUR_THEMES: TourTheme[] = [
     },
 ];
 
-export const themePath = (slug: string) => `/theme/${slug}`;
+export { themePath } from './themeLinks';
 export const findTheme = (slug: string | undefined) => TOUR_THEMES.find((t) => t.slug === slug);

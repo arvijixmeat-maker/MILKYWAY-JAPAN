@@ -4,6 +4,7 @@ import { ConnectSection, SNS_LINKS } from '../common-shell/ConnectSection';
 import { LINE_URL, PHONE_HQ } from '../common-shell/seed';
 import { KoreaFlag, MongoliaFlag, SIcon } from '../common-shell/ShellIcons';
 import { SEED } from '../../design-system';
+import { FOOTER_THEMES } from '../../lib/themeLinks';
 
 interface FooterLink {
     label: string;
@@ -21,6 +22,7 @@ const COLS: { h: string; items: FooterLink[] }[] = [
             { label: 'ゴビ砂漠ツアー', path: '/category/gobi-desert' },
         ],
     },
+    { h: 'テーマで探す', items: FOOTER_THEMES },
     {
         h: 'ご予約・ご利用',
         items: [
@@ -81,9 +83,9 @@ export function DesktopFooter() {
                                 カスタマーセンター
                             </a>
                         </div>
-                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '32px 40px' }}>
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '32px 24px' }}>
                             {COLS.map((c) => (
-                                <div key={c.h} style={{ flex: '0 0 160px', display: 'flex', flexDirection: 'column', gap: 14 }}>
+                                <div key={c.h} style={{ flex: '0 0 136px', display: 'flex', flexDirection: 'column', gap: 14 }}>
                                     <h3 style={{ margin: '0 0 4px', fontSize: 15, fontWeight: 700, color: SEED.color.gray700 }}>{c.h}</h3>
                                     {c.items.map((l) => link(l, { color: SEED.color.gray700, fontSize: 14, textDecoration: 'none' }))}
                                 </div>

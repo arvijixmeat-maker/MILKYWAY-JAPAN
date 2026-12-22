@@ -17,6 +17,7 @@ import { MobileShellContext } from './mobileShellContext';
 import { MobileTabBar, OPEN_SEARCH_EVENT } from './MobileTabBar';
 import { BoxButtonLink, SEED } from '../../design-system';
 import { productPath } from '../../lib/tourPath';
+import { FOOTER_THEMES } from '../../lib/themeLinks';
 
 /**
  * Mobile app shell (Claude Design 「홈·공통」 — HomeMobile / MenuMobile / Footer compact).
@@ -500,6 +501,14 @@ export function MobileShell({ children, home = false, title, onBack, barActions,
                             </span>
                         </p>
                         <p style={{ margin: '4px 0 0', fontSize: 12, color: SEED.color.gray600 }}>日本語ガイドと巡る、モンゴル旅行専門の旅行会社</p>
+                        <nav aria-labelledby="mw-foot-themes" style={{ marginTop: 18 }}>
+                            <h2 id="mw-foot-themes" style={{ margin: 0, fontSize: 13, fontWeight: 700, color: SEED.color.gray900 }}>テーマで探す</h2>
+                            <div style={{ display: 'flex', flexWrap: 'wrap', columnGap: 16 }}>
+                                {FOOTER_THEMES.map((l) => (
+                                    <a key={l.path} href={l.path} onClick={(e) => { e.preventDefault(); go(l.path); }} style={footLink}>{l.label}</a>
+                                ))}
+                            </div>
+                        </nav>
                         <nav aria-label="フッターリンク" style={{ marginTop: 14, display: 'flex', flexWrap: 'wrap', columnGap: 16 }}>
                             {FOOT_LINKS.map((l) =>
                                 l.href ? (
