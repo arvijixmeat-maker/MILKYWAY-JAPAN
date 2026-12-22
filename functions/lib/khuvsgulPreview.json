@@ -38,6 +38,11 @@
      "image": "/img/khuvsgul/erdenet-palace-wide.webp",
      "title": "銅山とともに育った街",
      "body": "エルデネトは、銅鉱山とともに発展してきたモンゴル北部の街です。\n文化宮殿や広場のまわりを歩けば、草原とはまた違う、街の日常が見えてきます。"
+    },
+    {
+     "image": "/img/khuvsgul/erdenet-roofs.webp",
+     "title": "丘の斜面に連なる、色とりどりの屋根",
+     "body": ""
     }
    ],
    "tip": "移動の長い一日です。飲み物や軽いおやつを用意して、楽な服装でお乗りください。",
@@ -201,15 +206,15 @@
    "group": "홉스굴",
    "place": "에르데넷",
    "region": "エルデネト",
-   "subtitle": "湖に別れを告げ、草原の道を南へ",
-   "intro": "フブスグル湖をあとにして、専用車でエルデネトへ戻ります。\n車窓に続く草原の風景を楽しみ、夜は市内のホテルでお休みください。",
+   "subtitle": "湖に別れを告げ、ふたたび街へ",
+   "intro": "専用車で、フブスグル湖からエルデネトへ向かいます。\n途中でトナカイ遊牧民ツァータンの暮らしにふれ、夜は市内のホテルでゆっくりお休みください。",
    "photos": [
-    "/img/khuvsgul/steppe-van-top.webp",
-    "/img/khuvsgul/yak-road.webp",
-    "/img/khuvsgul/river-steppe.webp"
+    "/img/khuvsgul/erdenet-roofs-top.webp",
+    "/img/khuvsgul/erdenet-square.webp",
+    "/img/khuvsgul/erdenet-view-small.webp"
    ],
    "label": "ERDENET",
-   "timelineSub": "湖から、ふたたび街へ",
+   "timelineSub": "フブスグル湖から南へ",
    "amenities": [
     "シャワー可",
     "Wi-Fi可"
@@ -217,30 +222,35 @@
    "activities": [
     {
      "icon": "car-drive",
-     "label": "ドライブ"
+     "label": "専用車で移動"
     },
     {
-     "icon": "folk-costume",
+     "icon": "guide-meet",
      "label": "ツァータン体験\n（希望者）"
     },
     {
-     "icon": "hotel-rest",
-     "label": "ホテルで休憩"
+     "icon": "museum-visit",
+     "label": "エルデネト"
     }
    ],
    "cards": [
     {
      "image": "/img/khuvsgul/reindeer-herd-wide.webp",
-     "title": "トナカイと生きる人々、ツァータン",
-     "body": "ご希望の方は、トナカイを放牧して暮らすツァータンの生活にふれ、\n民族衣装で記念写真を撮ることもできます（別料金）。"
+     "title": "道中で出会う、トナカイ遊牧民ツァータン",
+     "body": "トナカイとともに暮らす遊牧民を訪ねます。\n民族衣装を着て、記念写真を撮ることもできます（希望者のみ・別料金）。"
     },
     {
-     "image": "/img/khuvsgul/erdenet-roofs.webp",
-     "title": "丘の斜面に連なる、色とりどりの屋根",
+     "image": "/img/khuvsgul/erdenet-palace.webp",
+     "title": "鉱山の街の文化宮殿",
+     "body": ""
+    },
+    {
+     "image": "/img/khuvsgul/erdenet-street-card.webp",
+     "title": "エルデネトの街角",
      "body": ""
     }
    ],
-   "tip": "約470kmを走る、移動の長い一日です。飲み物や軽いおやつを用意して、楽な服装でお乗りください。",
+   "tip": "移動の長い一日です。飲み物や軽いおやつを用意して、楽な服装でお乗りください。",
    "defaults": {
     "move": "約6時間",
     "breakfast": "キャンプ食",
@@ -1384,7 +1394,7 @@
       "dayLabel": "5日目",
       "dayDate": "",
       "title": "エルデネト",
-      "description": "湖をあとに、草原の風景を眺めながらエルデネトへ戻ります。",
+      "description": "湖をあとに、専用車でエルデネトへ。夜は市内のホテルでゆっくり休みます。",
       "sceneId": "cs-khuvsgul-erdenet-return",
       "moveTime": "移動 約6時間",
       "meals": {
@@ -2129,7 +2139,7 @@
       "dayLabel": "5日目",
       "dayDate": "",
       "title": "エルデネト",
-      "description": "湖をあとに、草原の風景を眺めながらエルデネトへ戻ります。",
+      "description": "湖をあとに、専用車でエルデネトへ。夜は市内のホテルでゆっくり休みます。",
       "sceneId": "cs-khuvsgul-erdenet-return",
       "moveTime": "移動 約6時間",
       "meals": {
@@ -2998,7 +3008,7 @@
       "dayLabel": "6日目",
       "dayDate": "",
       "title": "エルデネト",
-      "description": "湖をあとに、草原の風景を眺めながらエルデネトへ戻ります。",
+      "description": "湖をあとに、専用車でエルデネトへ。夜は市内のホテルでゆっくり休みます。",
       "sceneId": "cs-khuvsgul-erdenet-return",
       "moveTime": "移動 約6時間",
       "meals": {
@@ -3867,7 +3877,7 @@
       "dayLabel": "6日目",
       "dayDate": "",
       "title": "エルデネト",
-      "description": "湖をあとに、草原の風景を眺めながらエルデネトへ戻ります。",
+      "description": "湖をあとに、専用車でエルデネトへ。夜は市内のホテルでゆっくり休みます。",
       "sceneId": "cs-khuvsgul-erdenet-return",
       "moveTime": "移動 約6時間",
       "meals": {
