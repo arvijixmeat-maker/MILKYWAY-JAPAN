@@ -26,9 +26,9 @@ export function TourPrice({ fare, size, small, off = 0, end = false }: { fare: T
     return (
         <span style={{ display: 'flex', flexDirection: 'column', gap: 1, minWidth: 0, overflow: 'hidden', textAlign: end ? 'right' : undefined }}>
             <span style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: end ? 'flex-end' : undefined, marginLeft: -13 }}>
-                <span style={{ paddingLeft: 13, whiteSpace: 'nowrap', fontFamily: NUM, fontSize: size, fontWeight: 700, lineHeight: 1.4, color: SEED.color.gray900 }}>
-                    {off > 0 && <span style={{ marginRight: 6, fontSize: size - 4, color: SEED.color.danger }}>{off}%OFF</span>}
-                    {yenPrice(fare.price)}<span style={{ fontFamily: SEED.font, fontSize: small, fontWeight: 400, color: SEED.color.gray600 }}>〜</span>
+                <span style={{ paddingLeft: 13, fontFamily: NUM, fontSize: size, fontWeight: 700, lineHeight: 1.4, color: SEED.color.gray900 }}>
+                    {off > 0 && <span style={{ display: 'inline-block', marginRight: 6, fontSize: size - 4, color: SEED.color.danger }}>{off}%OFF</span>}
+                    <span style={{ whiteSpace: 'nowrap' }}>{yenPrice(fare.price)}<span style={{ fontFamily: SEED.font, fontSize: small, fontWeight: 400, color: SEED.color.gray600 }}>〜</span></span>
                 </span>
                 <span style={{ ...note, position: 'relative', paddingLeft: 13 }}>
                     <span aria-hidden="true" style={{ position: 'absolute', left: 4 }}>/</span>
