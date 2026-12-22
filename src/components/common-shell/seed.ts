@@ -85,7 +85,7 @@ export const SHELL_CSS = `
 .sh-gnb{border-bottom:3px solid transparent}
 .sh-gnb[aria-current="page"]{border-bottom-color:${SEED.color.mint500}}
 @media (hover: hover){.sh-gnb:hover{border-bottom-color:${SEED.color.mint500}}.sh-link:hover{color:${SEED.color.gray900}!important}}
-.sh-nav-row{column-gap:24px}.sh-nav-main{column-gap:24px}.sh-nav-sub{column-gap:24px}
+.sh-nav-row{column-gap:24px}.sh-nav-main{column-gap:28px}.sh-nav-sub{column-gap:24px}
 .sh-dd-link{display:flex;align-items:center;min-height:44px;padding:0 24px;color:${SEED.color.gray900};font-size:15px;text-decoration:none;white-space:nowrap;box-sizing:border-box}
 .sh-dd-link[aria-current="page"]{font-weight:700;color:${SEED.color.mint700}}
 .sh-dd-link:focus-visible{outline:2px solid ${SEED.color.gray900};outline-offset:-2px}

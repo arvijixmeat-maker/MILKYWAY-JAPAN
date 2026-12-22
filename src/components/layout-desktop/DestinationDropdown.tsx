@@ -57,19 +57,21 @@ export function DestinationDropdown({ path, go }: { path: string; go: (to: strin
                 <SIcon d={open ? SI.chevronUp : SI.chevronDown} size={16} width={2} />
             </button>
             {open && (
-                <div id={panelId} style={{ position: 'absolute', left: '50%', top: '100%', transform: 'translateX(-50%)', zIndex: 60, width: 232, padding: '12px 0', boxSizing: 'border-box', background: SEED.color.gray00, border: `1px solid ${SEED.color.gray200}`, borderRadius: SEED.radius.medium, boxShadow: '0 8px 24px rgba(0,0,0,0.12)' }}>
-                    <span aria-hidden="true" style={{ position: 'absolute', left: '50%', top: -7, width: 12, height: 12, marginLeft: -6, transform: 'rotate(45deg)', background: SEED.color.gray00, borderLeft: `1px solid ${SEED.color.gray200}`, borderTop: `1px solid ${SEED.color.gray200}` }} />
-                    {[...DESTINATION_NAV.items, DESTINATION_NAV.all].map((d) => (
-                        <a
-                            key={d.path}
-                            href={d.path}
-                            className="sh-dd-link"
-                            aria-current={d.path === path && d !== DESTINATION_NAV.all ? 'page' : undefined}
-                            onClick={(e) => { e.preventDefault(); pick(d.path); }}
-                        >
-                            {d.label}
-                        </a>
-                    ))}
+                <div id={panelId} style={{ position: 'absolute', left: '50%', top: '100%', transform: 'translateX(-50%)', zIndex: 60, paddingTop: 8 }}>
+                    <div style={{ position: 'relative', width: 232, padding: '12px 0', boxSizing: 'border-box', background: SEED.color.gray00, border: `1px solid ${SEED.color.gray200}`, borderRadius: SEED.radius.medium, boxShadow: '0 8px 24px rgba(0,0,0,0.12)' }}>
+                        <span aria-hidden="true" style={{ position: 'absolute', left: '50%', top: -7, width: 12, height: 12, marginLeft: -6, transform: 'rotate(45deg)', background: SEED.color.gray00, borderLeft: `1px solid ${SEED.color.gray200}`, borderTop: `1px solid ${SEED.color.gray200}` }} />
+                        {[...DESTINATION_NAV.items, DESTINATION_NAV.all].map((d) => (
+                            <a
+                                key={d.path}
+                                href={d.path}
+                                className="sh-dd-link"
+                                aria-current={d.path === path && d !== DESTINATION_NAV.all ? 'page' : undefined}
+                                onClick={(e) => { e.preventDefault(); pick(d.path); }}
+                            >
+                                {d.label}
+                            </a>
+                        ))}
+                    </div>
                 </div>
             )}
         </div>
