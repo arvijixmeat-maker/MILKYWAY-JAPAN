@@ -13,6 +13,15 @@ export const TOUR_SLUGS: Record<string, string> = {
     'prod-1780986540559': 'gobi-desert-ulaanbaatar-7days',
     'prod-1779090515350': 'gobi-desert-8days',
     'prod-1783405016600': 'nature-trekking-4days',
+    'prod-1797916000001': 'khuvsgul-lake-7days',
+    'prod-1797916000002': 'khuvsgul-lake-value-7days',
+    'prod-1797916000003': 'khuvsgul-terelj-8days',
+    'prod-1797916000004': 'khuvsgul-terelj-value-8days',
+    'prod-1797916000005': 'khuvsgul-mini-gobi-6days',
+    'prod-1797916000006': 'khuvsgul-hot-spring-volcano-7days',
+    'prod-1797916000007': 'khuvsgul-hot-spring-volcano-8days',
+    'prod-1797916000008': 'khuvsgul-wild-trekking-7days',
+    'prod-1797916000009': 'khuvsgul-wild-trekking-8days',
 };
 
 const ID_BY_SLUG: Record<string, string> = Object.fromEntries(Object.entries(TOUR_SLUGS).map(([id, slug]) => [slug, id]));

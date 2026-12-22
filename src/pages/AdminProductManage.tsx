@@ -675,9 +675,9 @@ export const ProductModal: React.FC<ProductModalProps> = ({ product, categories,
             alert('기간을 입력해주세요.');
             return;
         }
+        // 금액을 아직 정하지 않은 상품은 0 으로 저장할 수 있다(고객 화면에는 「料金はお問い合わせください」)
         if (!formData.price || formData.price <= 0) {
-            alert('판매가를 입력해주세요.');
-            return;
+            if (!confirm('판매가가 비어 있습니다. 고객 화면에는 금액 대신 「料金はお問い合わせください」로 보입니다. 이대로 저장할까요?')) return;
         }
 
         console.log('Calling onSave');

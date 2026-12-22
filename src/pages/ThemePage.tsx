@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo } from 'react';
+import React, { Suspense, lazy, useEffect, useMemo } from 'react';
 import { Navigate, useParams } from 'react-router-dom';
 import { SEO } from '../components/seo/SEO';
 import { useHomeData } from '../hooks/useHomeData';
@@ -12,6 +12,9 @@ import { BoxButtonLink, SEED, Spinner } from '../design-system';
 import { TOUR_THEMES, findTheme, themePath } from '../lib/tourThemes';
 import { productPath } from '../lib/tourPath';
 
+/** フブスグル湖だけは専用の画面(시안 「フブスグル湖 テーマ紹介」) */
+const KhuvsgulTheme = lazy(() => import('../components/theme-khuvsgul/KhuvsgulTheme'));
+
 const SITE = 'https://mongolryokou.com';
 /** 数字・英字は Montserrat、文章は Pretendard JP */
 const NUM = `'Montserrat', ${SEED.font}`;
@@ -20,7 +23,7 @@ const useMontserrat = () => useEffect(() => {
     if (document.getElementById('mw-font-montserrat')) return;
     const l = document.createElement('link');
     l.id = 'mw-font-montserrat'; l.rel = 'stylesheet';
-    l.href = 'https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700&display=swap';
+    l.href = 'https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800&display=swap';
     document.head.appendChild(l);
 }, []);
 
@@ -61,9 +64,29 @@ export const ThemePage: React.FC = () => {
     const itemListLd = tours.length ? {
         '@context': 'https://schema.org',
         '@type': 'ItemList',
-        name: theme.h1,
+        name: `${theme.label}のツアー`,
         itemListElement: tours.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE}${productPath(p.id)}`, name: p.name })),
     } : null;
+
+    const seo = (
+        <SEO
+            title={theme.title}
+            description={theme.description}
+            canonical={themePath(theme.slug)}
+            structuredData={itemListLd ? [breadcrumbLd, itemListLd] : [breadcrumbLd]}
+        />
+    );
+
+    if (theme.slug === 'khuvsgul') {
+        return (
+            <>
+                {seo}
+                <Suspense fallback={<div style={{ display: 'flex', justifyContent: 'center', padding: '160px 0' }}><Spinner /></div>}>
+                    <KhuvsgulTheme key={pc ? 'pc' : 'm'} pc={pc} />
+                </Suspense>
+            </>
+        );
+    }
 
     const wrap: React.CSSProperties = pc
         ? { maxWidth: 1120, margin: '0 auto', padding: '0 32px', boxSizing: 'border-box' }
@@ -76,12 +99,7 @@ export const ThemePage: React.FC = () => {
 
     return (
         <main style={{ fontFamily: SEED.font, background: SEED.color.gray00, color: SEED.color.gray900, paddingBottom: pc ? 104 : 56 }}>
-            <SEO
-                title={theme.title}
-                description={theme.description}
-                canonical={themePath(theme.slug)}
-                structuredData={itemListLd ? [breadcrumbLd, itemListLd] : [breadcrumbLd]}
-            />
+            {seo}
 
             <header style={{ ...wrap, paddingTop: pc ? 32 : 16, display: 'flex', flexDirection: 'column', gap: pc ? 16 : 12 }}>
                 <nav aria-label="現在地" style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: pc ? 13 : 12, color: SEED.color.gray600 }}>
@@ -112,7 +130,7 @@ export const ThemePage: React.FC = () => {
                 ) : tours.length > 0 ? (
                     <div style={{ display: 'grid', gridTemplateColumns: pc ? 'repeat(3, 1fr)' : 'repeat(2, 1fr)', gap: pc ? '36px 20px' : '24px 12px' }}>
                         {tours.map((p, i) => (
-                            <TourListCard key={p.id} p={p} pc={pc} categories={data.categories} eager={i < 3} fav={wishlist.has(p.id)} onFav={() => wishlist.toggle(p)} />
+                            <TourListCard key={p.id} p={p} pc={pc} eager={i < 3} fav={wishlist.has(p.id)} onFav={() => wishlist.toggle(p)} />
                         ))}
                     </div>
                 ) : (

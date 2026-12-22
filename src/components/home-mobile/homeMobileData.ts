@@ -151,7 +151,7 @@ export function useHeroSlides(products: HomeProduct[], pc = false) {
                 img: b.pc_image || b.pcImage || b.image || b.image_url || '',
                 eyebrow: tag || (product ? [product.category, product.duration].filter(Boolean).join('・') : ''),
                 title: pick(b.title, b.pc_title || b.pcTitle) || product?.name || 'モンゴル旅行',
-                sub: sub || (product ? `${yenPrice(product.price)}〜` : ''),
+                sub: sub || (product && product.price > 0 ? `${yenPrice(product.price)}〜` : ''),
                 label: product?.category || 'モンゴル旅行',
                 path,
             };

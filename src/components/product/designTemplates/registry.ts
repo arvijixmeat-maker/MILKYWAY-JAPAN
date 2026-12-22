@@ -5,6 +5,8 @@ import HorseTrekMobileTemplate from './HorseTrekMobileTemplate';
 import { makeBoardTemplate, type Board, type BoardFieldsFile } from './boards/BoardTemplate';
 import gobiData from './boards/gobi/fields.json';
 import centralData from './boards/centralcommon/fields.json';
+import khuvsgulData from './boards/khuvsgul/fields.json';
+import { KHUVSGUL_ARRIVAL_PHOTOS, KHUVSGUL_STANDARD_PHOTOS } from './boards/khuvsgul/standardPhotos';
 
 /*
  * 아티팩트 시안에서 옮긴 디자인(node scripts/import-design.mjs <이름> …). 보드 HTML 은 그 상품을 열 때만 따로 받는다.
@@ -62,6 +64,62 @@ const centralTpl = makeBoardTemplate({
     },
 });
 
+/*
+ * 홉스굴 공통 상세(scripts/derive-khuvsgul.mjs) — 중앙몽골 공통과 같은 배치, 글 · 사진만 홉스굴.
+ * 풀패키지(고급 게르)와 실속형(일반 게르)은 02 보드(숙소 · 걱정 줄)와 게르 사진만 다르다(boards/khuvsgul/standard.json).
+ */
+const khuvsgul = khuvsgulData as BoardFieldsFile;
+const KHUVSGUL_ROUTE = '03 루트';
+const loadKhuvsgul = {
+    pc: () => import('./boards/khuvsgul/pc.json').then((m) => m.default as Board[]),
+    mobile: () => import('./boards/khuvsgul/mobile.json').then((m) => m.default as Board[]),
+};
+const standardBoards = async (variant: 'pc' | 'mobile') => {
+    const [boards, std] = await Promise.all([loadKhuvsgul[variant](), import('./boards/khuvsgul/standard.json').then((m) => m.default[variant] as Board)]);
+    return boards.map((b) => (b.id === std.id ? std : b));
+};
+const khuvsgulStandardFields = khuvsgul.fields.map((f) => (KHUVSGUL_STANDARD_PHOTOS[f.key] ? { ...f, default: KHUVSGUL_STANDARD_PHOTOS[f.key] } : f));
+const khuvsgulTpl = makeBoardTemplate({ sectionDefs: khuvsgul.sectionDefs, fields: khuvsgul.fields, routePanel: KHUVSGUL_ROUTE, load: loadKhuvsgul });
+const khuvsgulStandardTpl = makeBoardTemplate({
+    sectionDefs: khuvsgul.sectionDefs,
+    fields: khuvsgulStandardFields,
+    routePanel: KHUVSGUL_ROUTE,
+    load: { pc: () => standardBoards('pc'), mobile: () => standardBoards('mobile') },
+});
+
+/* 1일차부터 관광하는 홉스굴 상품(호텔 없음 · 돌아오는 밤은 밤기차) — 01 · 02 보드와 게르 · 음식 사진만 다르다(boards/khuvsgul/arrival.json) */
+const arrivalBoards = async (variant: 'pc' | 'mobile') => {
+    const [boards, own] = await Promise.all([loadKhuvsgul[variant](), import('./boards/khuvsgul/arrival.json').then((m) => m.default[variant] as Board[])]);
+    return boards.map((b) => own.find((o) => o.id === b.id) ?? b);
+};
+const khuvsgulArrivalFields = khuvsgul.fields.map((f) => (KHUVSGUL_ARRIVAL_PHOTOS[f.key] ? { ...f, default: KHUVSGUL_ARRIVAL_PHOTOS[f.key] } : f));
+const khuvsgulArrivalTpl = makeBoardTemplate({
+    sectionDefs: khuvsgul.sectionDefs,
+    fields: khuvsgulArrivalFields,
+    routePanel: KHUVSGUL_ROUTE,
+    load: { pc: () => arrivalBoards('pc'), mobile: () => arrivalBoards('mobile') },
+});
+
+/* 홉스굴 상품별 표지 사진 — 상품마다 다르게(중앙몽골과 같은 방식). img_fe1bbe2f = 맨 위 표지, img_10bb7083 = 「07 ツアー表紙」 */
+const KHUVSGUL_PRODUCT_PHOTOS: Record<string, Record<string, string>> = {
+    // フブスグル湖と大自然ツアー フルパッケージ
+    'prod-1797916000001': { img_fe1bbe2f: '/img/khuvsgul/cover-lake.webp', img_10bb7083: '/img/khuvsgul/cover2-milkyway.webp' },
+    // フブスグル湖と大自然ツアー コスパ重視
+    'prod-1797916000002': { img_fe1bbe2f: '/img/khuvsgul/cover-meadow.webp', img_10bb7083: '/img/khuvsgul/cover2-horses.webp' },
+    // フブスグル湖＆テレルジツアー フルパッケージ
+    'prod-1797916000003': { img_fe1bbe2f: '/img/khuvsgul/cover-forest.webp', img_10bb7083: '/img/khuvsgul/cover2-reindeer.webp' },
+    // フブスグル湖＆テレルジツアー コスパ重視
+    'prod-1797916000004': { img_fe1bbe2f: '/img/khuvsgul/cover-shore.webp', img_10bb7083: '/img/khuvsgul/cover2-woods.webp' },
+    // 1일차 아침 출발 — ミニゴビ砂漠 6日間
+    'prod-1797916000005': { img_fe1bbe2f: '/img/khuvsgul/cover-riders.webp', img_10bb7083: '/img/khuvsgul/cover2-milkyway.webp' },
+    // 1일차 아침 출발 — 温泉・火山湖 7日間 · 8日間
+    'prod-1797916000006': { img_fe1bbe2f: '/img/khuvsgul/cover-volcano-lake.webp', img_10bb7083: '/img/khuvsgul/cover2-horses.webp' },
+    'prod-1797916000007': { img_fe1bbe2f: '/img/khuvsgul/cover-chuluut.webp', img_10bb7083: '/img/khuvsgul/cover2-woods.webp' },
+    // 1일차 아침 출발 — 秘境トレッキング 7日間 · 8日間
+    'prod-1797916000008': { img_fe1bbe2f: '/img/khuvsgul/cover-saridag.webp', img_10bb7083: '/img/khuvsgul/cover2-reindeer.webp' },
+    'prod-1797916000009': { img_fe1bbe2f: '/img/khuvsgul/cover-crater.webp', img_10bb7083: '/img/khuvsgul/cover2-milkyway.webp' },
+};
+
 /**
  * 사용 가능한 디자인 템플릿 목록.
  * 새 디자인을 추가할 때: 템플릿 컴포넌트 + 필드 매니페스트를 만들고 여기에 등록한다.
@@ -115,6 +173,51 @@ export const designTemplates: DesignTemplateDef[] = [
         productDefaults: CENTRAL_PRODUCT_PHOTOS,
         Component: centralTpl.pc,
         mobile: { canvasWidth: 430, Component: centralTpl.mobile },
+    },
+    {
+        id: 'khuvsgul-signature',
+        name: '홉스굴 공통 상세페이지 · 풀패키지 (일차는 일정 탭)',
+        canvasWidth: 860,
+        fields: khuvsgul.fields,
+        sectionDefs: khuvsgul.sectionDefs,
+        itineraryAfter: KHUVSGUL_ROUTE,
+        dayByDay: true,
+        routePanel: KHUVSGUL_ROUTE,
+        autoRoute: { text: 'khuvsgul' },
+        product: { name: 'フブスグル湖と大自然ツアー', duration: '', category: 'フブスグル湖', coverKey: 'img_fe1bbe2f' },
+        productDefaults: KHUVSGUL_PRODUCT_PHOTOS,
+        Component: khuvsgulTpl.pc,
+        mobile: { canvasWidth: 430, Component: khuvsgulTpl.mobile },
+    },
+    {
+        id: 'khuvsgul-standard',
+        name: '홉스굴 공통 상세페이지 · 실속형 일반 게르 (일차는 일정 탭)',
+        canvasWidth: 860,
+        fields: khuvsgulStandardFields,
+        sectionDefs: khuvsgul.sectionDefs,
+        itineraryAfter: KHUVSGUL_ROUTE,
+        dayByDay: true,
+        routePanel: KHUVSGUL_ROUTE,
+        autoRoute: { text: 'khuvsgul' },
+        product: { name: 'フブスグル湖と大自然ツアー', duration: '', category: 'フブスグル湖', coverKey: 'img_fe1bbe2f' },
+        productDefaults: KHUVSGUL_PRODUCT_PHOTOS,
+        Component: khuvsgulStandardTpl.pc,
+        mobile: { canvasWidth: 430, Component: khuvsgulStandardTpl.mobile },
+    },
+    {
+        id: 'khuvsgul-arrival',
+        name: '홉스굴 공통 상세페이지 · 1일차부터 관광 (일차는 일정 탭)',
+        canvasWidth: 860,
+        fields: khuvsgulArrivalFields,
+        sectionDefs: khuvsgul.sectionDefs,
+        itineraryAfter: KHUVSGUL_ROUTE,
+        dayByDay: true,
+        routePanel: KHUVSGUL_ROUTE,
+        autoRoute: { text: 'khuvsgul' },
+        product: { name: 'フブスグル湖ツアー', duration: '', category: 'フブスグル湖', coverKey: 'img_fe1bbe2f' },
+        productDefaults: KHUVSGUL_PRODUCT_PHOTOS,
+        Component: khuvsgulArrivalTpl.pc,
+        mobile: { canvasWidth: 430, Component: khuvsgulArrivalTpl.mobile },
     },
 ];
 

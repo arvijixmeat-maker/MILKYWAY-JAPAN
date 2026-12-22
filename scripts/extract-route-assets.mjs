@@ -17,6 +17,8 @@ const SOURCES = [
     { key: 'gobi', dir: 'gobi', pc: 'g03', mobile: 'gm3' },
     // 중앙몽골 공통 — 글만(일정 탭으로 만드는 자동 루트의 장면별 기본 설명 · 머리 글). 지도는 쓰지 않음
     { key: 'centralcommon', dir: 'centralcommon', pc: 'c03', mobile: 'cm3', textOnly: true },
+    // 홉스굴 공통(derive-khuvsgul.mjs 로 만든 보드) — 머리 글만
+    { key: 'khuvsgul', dir: 'khuvsgul', pc: 'c03', mobile: 'cm3', textOnly: true },
 ];
 const MAX_STOPS = 12;
 

@@ -1,3 +1,5 @@
+import { DayOneBadge } from '../desktop-primitives/DayOneBadge';
+import { DAY_ONE_NOTE, isDayOneTour } from '../../lib/dayOneTour';
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import type { Category } from '../../types/category';
 import type { ProductFAQ, TourNoticeSection, TourNotices, TourProduct } from '../../types/product';
@@ -11,6 +13,7 @@ import { MPhoto } from '../mobile/mobileUi';
 import { DetailBlocks } from '../product/detail/DetailParts';
 import type { DetailSectionId, DetailTab, ReviewSummary } from '../product/detail/productDetailData';
 import { NOTICE_LINES_SHOWN, STAY_TYPES } from './tourDetailContent';
+import { TourCardInfo } from '../tour-card/TourCardInfo';
 import { REVIEW_SORTS, TABLE_ROLE, planLabel, regionName, useStayPhotos, type PriceRow, type ReviewSort, type RowTour, type SeedFact } from './tourDetailSeed';
 import { SEED } from '../../design-system';
 import { productPath } from '../../lib/tourPath';
@@ -29,9 +32,10 @@ const CLAMP = (n: number): CSSProperties => ({ display: '-webkit-box', WebkitLin
 export function TitleBadges({ product, categories, pc = false }: { product: TourProduct; categories: Category[]; pc?: boolean }) {
     const plan = planLabel(product);
     const chips = [plan, regionName(product, categories), product.duration].filter(Boolean);
-    if (chips.length === 0) return null;
-    return (
+    if (chips.length === 0 && !isDayOneTour(product.tags)) return null;
+    const list = (
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+            <DayOneBadge tags={product.tags} style={pc ? { height: 26, padding: '0 10px', fontSize: 13 } : undefined} />
             {chips.map((t, i) => {
                 const lead = !pc && i === 0 && !!plan;
                 return (
@@ -47,6 +51,13 @@ export function TitleBadges({ product, categories, pc = false }: { product: Tour
                     </span>
                 );
             })}
+        </div>
+    );
+    if (!isDayOneTour(product.tags)) return list;
+    return (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            {list}
+            <p style={{ margin: 0, fontSize: pc ? 15 : 13, lineHeight: 1.5, color: SEED.color.gray700 }}>{DAY_ONE_NOTE}</p>
         </div>
     );
 }
@@ -667,17 +678,24 @@ export function TourRow({ title, items, pc = false, isFav, onFav }: { title: str
                                 <a {...link} tabIndex={-1} aria-hidden="true" style={{ position: 'absolute', inset: 0 }}>
                                     <MPhoto src={t.img} alt={`${t.name}｜モンゴルツアー`} sizes={`${w}px`} />
                                 </a>
+                                <span style={{ position: 'absolute', left: pc ? 8 : 6, top: pc ? 8 : 6, display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 4, pointerEvents: 'none' }}>
                                 {label && (
-                                    <span style={{ position: 'absolute', left: pc ? 8 : 6, top: pc ? 8 : 6, height: pc ? 22 : 20, padding: pc ? '0 7px' : '0 6px', display: 'inline-flex', alignItems: 'center', gap: 3, borderRadius: pc ? 6 : 5, background: full ? SEED.color.primary : SEED.color.gray00, color: full ? SEED.color.onPrimary : SEED.color.gray900, fontSize: pc ? 11 : 10, fontWeight: 700, boxShadow: '0 1px 3px rgba(0,0,0,0.12)', pointerEvents: 'none' }}>
+                                    <span style={{ height: pc ? 22 : 20, padding: pc ? '0 7px' : '0 6px', display: 'inline-flex', alignItems: 'center', gap: 3, borderRadius: pc ? 6 : 5, background: full ? SEED.color.primary : SEED.color.gray00, color: full ? SEED.color.onPrimary : SEED.color.gray900, fontSize: pc ? 11 : 10, fontWeight: 700, boxShadow: '0 1px 3px rgba(0,0,0,0.12)', pointerEvents: 'none' }}>
                                         {full && <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={STAR} /></svg>}
                                         {label}
                                     </span>
                                 )}
+                                <DayOneBadge tags={t.product?.tags} style={{ height: pc ? 22 : 20, padding: pc ? '0 7px' : '0 6px', borderRadius: pc ? 6 : 5, fontSize: pc ? 11 : 10 }} />
+                                </span>
                                 {t.product && <SeedHeart on={isFav(t.id)} onToggle={() => onFav(t.product!)} />}
                             </div>
-                            <a {...link} style={{ marginTop: 4, fontSize: pc ? 14 : 13, lineHeight: 1.45, color: SEED.color.gray900, textDecoration: 'none', minHeight: pc ? 41 : 38, ...CLAMP(2) }}>{t.name}</a>
-                            {!!t.price && <span style={{ fontSize: pc ? 15 : 14, fontWeight: 700, color: SEED.color.gray900 }}>{yenPrice(t.price)}</span>}
-                            {t.sub && <span style={{ fontSize: pc ? 12 : 11, color: SEED.color.gray500 }}>{t.sub}</span>}
+                            {t.product ? <TourCardInfo p={t.product} size="s" link={link} style={{ marginTop: 4 }} /> : (
+                                <>
+                                    <a {...link} style={{ marginTop: 4, fontSize: pc ? 14 : 13, lineHeight: 1.45, color: SEED.color.gray900, textDecoration: 'none', minHeight: pc ? 41 : 38, ...CLAMP(2) }}>{t.name}</a>
+                                    {!!t.price && <span style={{ fontSize: pc ? 15 : 14, fontWeight: 700, color: SEED.color.gray900 }}>{yenPrice(t.price)}</span>}
+                                    {t.sub && <span style={{ fontSize: pc ? 12 : 11, color: SEED.color.gray500 }}>{t.sub}</span>}
+                                </>
+                            )}
                         </li>
                     );
                 })}

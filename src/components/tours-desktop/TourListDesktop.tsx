@@ -145,7 +145,7 @@ export function TourListDesktop() {
                     <MLoading />
                 ) : (
                     <>
-                        <BestList title={t.bestTitle} list={t.best} categories={t.categories} pc />
+                        <BestList title={t.bestTitle} list={t.best} pc />
 
                         <section aria-label="ツアー一覧" style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
                             <h2 style={{ margin: 0, display: 'flex', alignItems: 'center', gap: 10, fontSize: 24, fontWeight: 700, lineHeight: 1.35, color: SEED.color.gray900 }}>
@@ -154,7 +154,7 @@ export function TourListDesktop() {
                             {t.items.length > 0 ? (
                                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: '40px 24px' }}>
                                     {t.items.map((p, i) => (
-                                        <TourListCard key={p.id} p={p} pc categories={t.categories} eager={i < 6} fav={wishlist.has(p.id)} onFav={() => wishlist.toggle(p)} />
+                                        <TourListCard key={p.id} p={p} pc eager={i < 6} fav={wishlist.has(p.id)} onFav={() => wishlist.toggle(p)} />
                                     ))}
                                 </div>
                             ) : (

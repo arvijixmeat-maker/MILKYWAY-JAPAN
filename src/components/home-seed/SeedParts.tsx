@@ -1,10 +1,12 @@
+import { DayOneBadge } from '../desktop-primitives/DayOneBadge';
 import type { CSSProperties, ReactNode } from 'react';
 import { SIcon } from '../common-shell/ShellIcons';
 import type { HomeProduct } from '../home-desktop/homeDesktopData';
 import { linkTo, useGo } from '../home-mobile/homeMobileData';
 import { MPhoto } from '../mobile/mobileUi';
-import { HI, firstImage, packageLabel, yenPrice } from './seedHome';
+import { HI, PRICE_ON_REQUEST, firstImage, hasPrice, packageLabel, yenPrice } from './seedHome';
 import { SEED } from '../../design-system';
+import { TourCardInfo } from '../tour-card/TourCardInfo';
 import { productPath } from '../../lib/tourPath';
 
 /*
@@ -14,6 +16,7 @@ import { productPath } from '../../lib/tourPath';
 
 /** Price with the design's small 「 ~」. */
 export function SeedPrice({ n, size, tilde, style }: { n: number; size: number; tilde: number; style?: CSSProperties }) {
+    if (!hasPrice(n)) return <span style={{ fontSize: tilde, fontWeight: 700, lineHeight: `${Math.round(size * 1.5)}px`, color: SEED.color.gray700, ...style }}>{PRICE_ON_REQUEST}</span>;
     return (
         <span style={{ fontSize: size, fontWeight: 700, color: SEED.color.gray900, ...style }}>
             {yenPrice(n)}
@@ -51,7 +54,7 @@ interface CardProps {
     style?: CSSProperties;
 }
 
-/** Tour card: photo with package badge and heart, then length, name and price. */
+/** Tour card: photo with package badge and heart, then the shared info block (tour-card/TourCardInfo). */
 export function SeedTourCard({ p, fav, onFav, pc = false, ratio = '1 / 1', sizes, style }: CardProps) {
     const go = useGo();
     const link = linkTo(go, productPath(p.id));
@@ -62,27 +65,17 @@ export function SeedTourCard({ p, fav, onFav, pc = false, ratio = '1 / 1', sizes
                 <a {...link} tabIndex={-1} aria-hidden="true" style={{ position: 'absolute', inset: 0 }}>
                     <MPhoto src={firstImage(p)} alt={`${p.name}｜モンゴルツアー`} sizes={sizes} />
                 </a>
-                {badge && (
-                    <span style={{ position: 'absolute', left: pc ? 10 : 8, top: pc ? 10 : 8, height: pc ? 24 : 22, padding: pc ? '0 8px' : '0 6px', display: 'inline-flex', alignItems: 'center', borderRadius: pc ? 6 : 5, background: SEED.color.gray00, color: SEED.color.gray900, fontSize: pc ? 12 : 11, fontWeight: 700, pointerEvents: 'none' }}>
-                        {badge}
-                    </span>
-                )}
+                <span style={{ position: 'absolute', left: pc ? 10 : 8, top: pc ? 10 : 8, display: 'flex', flexDirection: pc ? 'row' : 'column', alignItems: 'flex-start', gap: 4, pointerEvents: 'none' }}>
+                    {badge && (
+                        <span style={{ height: pc ? 24 : 22, padding: pc ? '0 8px' : '0 6px', display: 'inline-flex', alignItems: 'center', borderRadius: pc ? 6 : 5, background: SEED.color.gray00, color: SEED.color.gray900, fontSize: pc ? 12 : 11, fontWeight: 700 }}>
+                            {badge}
+                        </span>
+                    )}
+                    <DayOneBadge tags={p.tags} style={pc ? undefined : { height: 22, padding: '0 6px', borderRadius: 5, fontSize: 11 }} />
+                </span>
                 <SeedHeart on={fav} onToggle={onFav} pc={pc} />
             </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: pc ? 4 : 8 }}>
-                {p.duration && <p style={{ margin: 0, fontSize: pc ? 13 : 12, color: SEED.color.gray600 }}>{p.duration}</p>}
-                <p
-                    style={{
-                        margin: 0, fontSize: pc ? 16 : 14, fontWeight: 700, lineHeight: 1.35,
-                        ...(pc
-                            ? { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }
-                            : { display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }),
-                    }}
-                >
-                    <a {...link} style={{ color: SEED.color.gray900, textDecoration: 'none' }}>{p.name}</a>
-                </p>
-                <SeedPrice n={p.price} size={pc ? 18 : 16} tilde={pc ? 14 : 13} style={pc ? { marginTop: 4 } : undefined} />
-            </div>
+            <TourCardInfo p={p} size={pc ? 'l' : 'm'} link={link} narrow={!pc} />
         </div>
     );
 }

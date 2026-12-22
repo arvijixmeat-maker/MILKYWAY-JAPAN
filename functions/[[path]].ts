@@ -273,7 +273,8 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
                             { '@type': 'PropertyValue', name: '所要時間', value: product.duration }
                         ]
                     } : {}),
-                    offers: {
+                    // 금액을 아직 정하지 않은 상품(0)은 ¥0 상품으로 읽히지 않게 offers 를 넣지 않는다
+                    offers: Number(product.price) > 0 ? {
                         '@type': 'Offer',
                         url: pageUrl,
                         priceCurrency: 'JPY',
@@ -304,7 +305,7 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
                             applicableCountry: 'JP',
                             returnPolicyCategory: 'https://schema.org/MerchantReturnNotPermitted',
                         },
-                    },
+                    } : undefined,
                 };
                 extraJsonLd.push(JSON.stringify(productLd));
 
@@ -430,7 +431,7 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
                     extraJsonLd.push(JSON.stringify({
                         '@context': 'https://schema.org',
                         '@type': 'ItemList',
-                        name: theme.h1,
+                        name: `${theme.label}のツアー`,
                         itemListElement: tours.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SEO_CONSTANTS.SITE_URL}${productPath(p.id)}`, name: p.name })),
                     }));
                 }

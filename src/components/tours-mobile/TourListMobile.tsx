@@ -58,7 +58,7 @@ export function TourListMobile() {
                 <MLoading />
             ) : (
                 <>
-                    <BestList title={t.bestTitle} list={t.best} categories={t.categories} />
+                    <BestList title={t.bestTitle} list={t.best} />
 
                     <section aria-label="ツアー一覧" style={{ padding: '32px 20px 0', display: 'flex', flexDirection: 'column', gap: 16 }}>
                         <h2 style={{ margin: 0, display: 'flex', alignItems: 'center', gap: 8, fontSize: 18, fontWeight: 700, color: SEED.color.gray900 }}>
@@ -67,7 +67,7 @@ export function TourListMobile() {
                         {t.items.length > 0 ? (
                             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '24px 12px' }}>
                                 {t.items.map((p, i) => (
-                                    <TourListCard key={p.id} p={p} categories={t.categories} eager={i < 4} fav={wishlist.has(p.id)} onFav={() => wishlist.toggle(p)} />
+                                    <TourListCard key={p.id} p={p} eager={i < 4} fav={wishlist.has(p.id)} onFav={() => wishlist.toggle(p)} />
                                 ))}
                             </div>
                         ) : (

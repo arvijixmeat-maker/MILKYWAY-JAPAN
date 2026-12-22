@@ -1,3 +1,5 @@
+import { factItems } from '../../lib/tourFacts';
+import { FactLine } from '../tour-card/FactLine';
 import { useState } from 'react';
 import { MPhoto } from '../mobile/mobileUi';
 import { useRecentActions } from '../mypage-desktop/useMyPageData';
@@ -93,7 +95,9 @@ function WishCard({ c, pc, onRemove }: { c: TourCard; pc: boolean; onRemove: () 
                     </span>
                 </button>
             </div>
-            {sub && <span style={{ fontSize: pc ? 12 : 11, color: SEED.color.gray600 }}>{sub}</span>}
+            {c.facts?.theme
+                ? <span style={{ fontSize: 12, fontWeight: 700, color: SEED.color.mint700 }}>{c.facts.theme}</span>
+                : sub && <span style={{ fontSize: pc ? 12 : 11, color: SEED.color.gray600 }}>{sub}</span>}
             <a
                 href={path}
                 onClick={(e) => { e.preventDefault(); go(path); }}
@@ -101,6 +105,7 @@ function WishCard({ c, pc, onRemove }: { c: TourCard; pc: boolean; onRemove: () 
             >
                 {c.title}
             </a>
+            <FactLine items={factItems(c.days, c.facts)} fontSize={12} />
             {c.priceText && (
                 <span style={{ fontSize: pc ? 17 : 15, fontWeight: 700, color: SEED.color.gray900 }}>
                     {c.priceText}

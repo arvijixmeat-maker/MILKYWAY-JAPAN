@@ -72,7 +72,7 @@ function ToursWhileWaiting({ pc }: { pc: boolean }) {
             {items.length > 0 ? (
                 <div style={pc ? { marginTop: 40, display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 24 } : { marginTop: 20, padding: '0 20px', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '24px 12px' }}>
                     {items.map((p) => (
-                        <TourListCard key={p.id} p={p} pc={pc} categories={data.categories} fav={wishlist.has(p.id)} onFav={() => wishlist.toggle(p)} />
+                        <TourListCard key={p.id} p={p} pc={pc} fav={wishlist.has(p.id)} onFav={() => wishlist.toggle(p)} />
                     ))}
                 </div>
             ) : (

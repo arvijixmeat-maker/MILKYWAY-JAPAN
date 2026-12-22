@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import type { Category } from '../../types/category';
 import { useHomeData } from '../../hooks/useHomeData';
 import { categoryImage, inCategory, isPublished, useHomeReviews, type HomeProduct, type ReviewStat } from '../home-desktop/homeDesktopData';
 import { firstImage } from '../home-seed/seedHome';
@@ -24,16 +23,7 @@ export const SORT_OPTS: [Sort, string, string][] = [
     ['reviews', '口コミの多い順', '口コミ順'],
 ];
 
-/** Stays of each 여행 타입 (the same wording the trip-type cards used). */
-const STAY = { full: '4つ星ホテル + デラックスゲル泊', value: '3つ星ホテル + スタンダードゲル泊' } as const;
-export const stayOf = (p: HomeProduct) => (p.packageType ? STAY[p.packageType] : '');
-
 const planOf = (v: string | null): Plan => (v === 'full' || v === 'value' ? v : 'all');
-
-export const regionOf = (p: HomeProduct, categories: Category[]) => categories.find((c) => inCategory(p, c))?.name || '';
-
-/** 「中央モンゴル · 3泊4日」 */
-export const metaLine = (p: HomeProduct, categories: Category[]) => [regionOf(p, categories), p.duration].filter(Boolean).join(' · ');
 
 /** Header search word match; \s also covers the full-width space Japanese keyboards insert. */
 function matchQuery(p: HomeProduct, query: string) {
@@ -48,7 +38,8 @@ const rank = (p: HomeProduct) => Number(p.isPopular) * 2 + Number(p.isFeatured);
 function sortTours(list: HomeProduct[], sort: Sort, stats: Record<string, ReviewStat>) {
     const sorters: Record<Sort, (a: HomeProduct, b: HomeProduct) => number> = {
         rec: (a, b) => rank(b) - rank(a),
-        low: (a, b) => a.price - b.price,
+        // 금액을 아직 정하지 않은 상품(0)은 낮은 가격순에서도 맨 뒤로
+        low: (a, b) => (a.price || Infinity) - (b.price || Infinity) || 0,
         high: (a, b) => b.price - a.price,
         rating: (a, b) => (stats[b.id]?.avg ?? 0) - (stats[a.id]?.avg ?? 0) || (stats[b.id]?.count ?? 0) - (stats[a.id]?.count ?? 0),
         reviews: (a, b) => (stats[b.id]?.count ?? 0) - (stats[a.id]?.count ?? 0),

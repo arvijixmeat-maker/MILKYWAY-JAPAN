@@ -1,55 +1,63 @@
+import { isDayOneTour } from '../../lib/dayOneTour';
+import { DayOneBadge } from '../desktop-primitives/DayOneBadge';
 import type { CSSProperties } from 'react';
-import type { Category } from '../../types/category';
 import { SIcon } from '../common-shell/ShellIcons';
 import type { HomeProduct } from '../home-desktop/homeDesktopData';
 import { SeedHeart, SeedPrice } from '../home-seed/SeedParts';
-import { firstImage, hashtags, packageLabel } from '../home-seed/seedHome';
+import { firstImage, packageLabel } from '../home-seed/seedHome';
 import { linkTo, useGo } from '../home-mobile/homeMobileData';
 import { MPhoto } from '../mobile/mobileUi';
-import { PLAN_OPTS, SORT_OPTS, metaLine, stayOf, type Plan, type Sort } from './toursSeed';
+import { PLAN_OPTS, SORT_OPTS, type Plan, type Sort } from './toursSeed';
 import { SEED } from '../../design-system';
+import { factItems } from '../../lib/tourFacts';
+import { FactLine } from '../tour-card/FactLine';
+import { TourCardInfo } from '../tour-card/TourCardInfo';
 import { productPath } from '../../lib/tourPath';
 
 /* Pieces of the Claude Design 「홈·공통」 tour list (Tours / ToursMobile); `pc` picks the PC sizes. */
 
 const STAR = 'M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z';
-const BED = 'M3 18V6M3 14h18v4M21 14v-3a3 3 0 0 0-3-3h-7v6M5.4 11a1.6 1.6 0 1 0 3.2 0 1.6 1.6 0 1 0-3.2 0';
 const MAP = 'M9 4L3.5 6v14L9 18l6 2 5.5-2V4L15 6zM9 4v14M15 6v14';
 const CLAMP2: CSSProperties = { display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' };
 
-/** フルパッケージ (green, with a star) or コスパ重視 (white) label on tour photos. */
+/** フルパッケージ (green, with a star) or コスパ重視 (white) label on tour photos, plus the day-one badge (lib/dayOneTour.ts). */
 export function PlanBadge({ p, big, style }: { p: HomeProduct; big?: boolean; style?: CSSProperties }) {
     const label = packageLabel(p);
-    if (!label) return null;
     const full = p.packageType === 'full';
+    // 배지가 두 개면 하트와 겹치지 않게 작은 크기로
+    const roomy = big && !isDayOneTour(p.tags);
+    const { left, top, bottom, ...size } = style ?? {};
+    const shape: CSSProperties = { height: roomy ? 30 : 24, padding: roomy ? '0 12px' : '0 8px', borderRadius: roomy ? 8 : 6, fontSize: roomy ? 14 : 12, boxShadow: '0 1px 3px rgba(0,0,0,0.12)', ...size };
     return (
-        <span
-            style={{
-                position: 'absolute', height: big ? 30 : 24, padding: big ? '0 12px' : '0 8px', display: 'inline-flex', alignItems: 'center', gap: 4,
-                borderRadius: big ? 8 : 6, background: full ? SEED.color.primary : SEED.color.gray00, color: full ? SEED.color.onPrimary : SEED.color.gray900,
-                fontSize: big ? 14 : 12, fontWeight: 700, boxShadow: '0 1px 3px rgba(0,0,0,0.12)', pointerEvents: 'none', whiteSpace: 'nowrap', ...style,
-            }}
-        >
-            {full && <svg width={big ? 14 : 12} height={big ? 14 : 12} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style={{ flex: 'none' }}><path d={STAR} /></svg>}
-            {label}
+        <span style={{ position: 'absolute', left, top, bottom, display: 'flex', flexDirection: big ? 'row' : 'column', alignItems: 'flex-start', gap: 4, pointerEvents: 'none' }}>
+            {label && (
+                <span
+                    style={{
+                        display: 'inline-flex', alignItems: 'center', gap: 4, background: full ? SEED.color.primary : SEED.color.gray00, color: full ? SEED.color.onPrimary : SEED.color.gray900,
+                        fontWeight: 700, whiteSpace: 'nowrap', ...shape,
+                    }}
+                >
+                    {full && <svg width={big ? 14 : 12} height={big ? 14 : 12} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style={{ flex: 'none' }}><path d={STAR} /></svg>}
+                    {label}
+                </span>
+            )}
+            <DayOneBadge tags={p.tags} style={shape} />
         </span>
     );
 }
 
 interface CardProps {
     p: HomeProduct;
-    categories: Category[];
     fav: boolean;
     onFav: () => void;
     pc?: boolean;
     eager?: boolean;
 }
 
-/** Grid card: photo with plan badge and heart, then area · length, name, (PC) stay and price. */
-export function TourListCard({ p, categories, fav, onFav, pc = false, eager }: CardProps) {
+/** Grid card: photo with plan badge and heart, then the shared info block (tour-card/TourCardInfo). */
+export function TourListCard({ p, fav, onFav, pc = false, eager }: CardProps) {
     const go = useGo();
     const link = linkTo(go, productPath(p.id));
-    const stay = stayOf(p);
     return (
         <div style={{ display: 'flex', flexDirection: 'column', gap: pc ? 10 : 6, minWidth: 0 }}>
             <div style={{ position: 'relative', aspectRatio: pc ? '4 / 3' : '1 / 1', borderRadius: SEED.radius.medium, overflow: 'hidden', background: SEED.color.gray100 }}>
@@ -59,18 +67,13 @@ export function TourListCard({ p, categories, fav, onFav, pc = false, eager }: C
                 <PlanBadge p={p} big={pc} style={{ left: pc ? 12 : 8, top: pc ? 12 : 8 }} />
                 <SeedHeart on={fav} onToggle={onFav} pc={pc} />
             </div>
-            <p style={{ margin: pc ? '4px 0 0' : '2px 0 0', fontSize: pc ? 13 : 12, color: SEED.color.gray600 }}>{metaLine(p, categories)}</p>
-            <p style={{ margin: 0, fontSize: pc ? 17 : 14, fontWeight: 700, lineHeight: 1.4, minHeight: pc ? 48 : 39, ...CLAMP2 }}>
-                <a {...link} style={{ color: SEED.color.gray900, textDecoration: 'none' }}>{p.name}</a>
-            </p>
-            {pc && stay && <p style={{ margin: 0, fontSize: 13, color: SEED.color.gray700 }}>{stay}</p>}
-            <SeedPrice n={p.price} size={pc ? 20 : 16} tilde={pc ? 14 : 12} style={pc ? { marginTop: 6 } : undefined} />
+            <TourCardInfo p={p} size={pc ? 'l' : 'm'} link={link} style={{ marginTop: pc ? 4 : 2 }} />
         </div>
     );
 }
 
 /** Numbered 「人気ツアー BEST」 rows. */
-export function BestList({ title, list, categories, pc = false }: { title: string; list: HomeProduct[]; categories: Category[]; pc?: boolean }) {
+export function BestList({ title, list, pc = false }: { title: string; list: HomeProduct[]; pc?: boolean }) {
     const go = useGo();
     if (list.length === 0) return null;
     const box = pc ? { w: 240, h: 170, r: 8, rank: 34 } : { w: 128, h: 128, r: 8, rank: 26 };
@@ -90,20 +93,7 @@ export function BestList({ title, list, categories, pc = false }: { title: strin
                                 <span style={{ position: 'absolute', left: 0, top: 0, width: box.rank, height: box.rank, borderRadius: `${box.r}px 0 ${box.r}px 0`, background: SEED.color.gray900, color: SEED.color.gray00, fontSize: pc ? 16 : 13, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{k + 1}</span>
                                 <PlanBadge p={p} big={pc} style={pc ? { left: 10, bottom: 10, height: 30 } : { left: 6, bottom: 6, height: 22, padding: '0 6px', fontSize: 11 }} />
                             </span>
-                            <span style={{ flex: '1 1 auto', minWidth: 0, display: 'flex', flexDirection: 'column', gap: pc ? 10 : 6, paddingTop: pc ? 4 : 0 }}>
-                                {!pc && <span style={{ fontSize: 12, color: SEED.color.gray600 }}>{[packageLabel(p), p.duration].filter(Boolean).join(' · ')}</span>}
-                                <span style={{ fontSize: pc ? 16 : 15, fontWeight: 700, lineHeight: 1.45, ...CLAMP2 }}>{p.name}</span>
-                                {pc ? (
-                                    <span style={{ fontSize: 13, lineHeight: 1.5, color: SEED.color.gray600, ...CLAMP2 }}>{[metaLine(p, categories), hashtags(p, 2)].filter(Boolean).join('  ')}</span>
-                                ) : (
-                                    stayOf(p) && (
-                                        <span style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 12, color: SEED.color.gray700 }}>
-                                            <SIcon d={BED} size={14} width={1.8} />{stayOf(p)}
-                                        </span>
-                                    )
-                                )}
-                                <SeedPrice n={p.price} size={pc ? 20 : 17} tilde={pc ? 14 : 12} style={{ marginTop: 2 }} />
-                            </span>
+                            <TourCardInfo p={p} size={pc ? 'l' : 'm'} style={{ flex: '1 1 auto' }} />
                         </a>
                     </li>
                 ))}
@@ -214,6 +204,7 @@ export function SuggestList({ list }: { list: HomeProduct[] }) {
                         <span style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
                             {packageLabel(p) && <span style={{ fontSize: 12, color: SEED.color.gray600 }}>{packageLabel(p)}</span>}
                             <span style={{ fontSize: 14, fontWeight: 700, lineHeight: 1.4, ...CLAMP2 }}>{p.name}</span>
+                            <FactLine items={factItems(p.duration, p.facts)} fontSize={12} />
                             <SeedPrice n={p.price} size={15} tilde={12} />
                         </span>
                     </a>
