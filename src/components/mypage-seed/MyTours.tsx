@@ -1,5 +1,6 @@
 import { factItems } from '../../lib/tourFacts';
 import { FactLine } from '../tour-card/FactLine';
+import { TourPrice } from '../tour-card/TourPrice';
 import { useState } from 'react';
 import { MPhoto } from '../mobile/mobileUi';
 import { useRecentActions } from '../mypage-desktop/useMyPageData';
@@ -106,12 +107,7 @@ function WishCard({ c, pc, onRemove }: { c: TourCard; pc: boolean; onRemove: () 
                 {c.title}
             </a>
             <FactLine items={factItems(c.days, c.facts)} fontSize={12} />
-            {c.priceText && (
-                <span style={{ fontSize: pc ? 17 : 15, fontWeight: 700, color: SEED.color.gray900 }}>
-                    {c.priceText}
-                    <span style={{ fontSize: pc ? 13 : 12, fontWeight: 400, color: SEED.color.gray600 }}> 〜</span>
-                </span>
-            )}
+            {c.fare.price > 0 && <TourPrice fare={c.fare} size={pc ? 17 : 15} small={12} />}
         </div>
     );
 }
@@ -187,12 +183,7 @@ function RecentRow({ c, pc, liked, onLike, onRemove }: { c: TourCard; pc: boolea
                 <a href={path} onClick={(e) => { e.preventDefault(); go(path); }} style={{ fontSize: pc ? 15 : 14, fontWeight: 700, lineHeight: 1.4, color: SEED.color.gray900, textDecoration: 'none', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: pc ? 'nowrap' : 'normal' }}>
                     {c.title}
                 </a>
-                {c.priceText && (
-                    <span style={{ fontSize: pc ? 15 : 14, fontWeight: 700, color: SEED.color.gray900 }}>
-                        {c.priceText}
-                        <span style={{ fontSize: pc ? 12 : 11, fontWeight: 400, color: SEED.color.gray600 }}> 〜</span>
-                    </span>
-                )}
+                {c.fare.price > 0 && <TourPrice fare={c.fare} size={pc ? 15 : 14} small={12} />}
             </div>
             <div style={{ display: 'flex', gap: pc ? 8 : 2 }}>
                 <button type="button" aria-label={liked ? `${c.title}をお気に入りから外す` : `${c.title}をお気に入りに追加`} aria-pressed={liked} onClick={onLike} style={round(liked)}>

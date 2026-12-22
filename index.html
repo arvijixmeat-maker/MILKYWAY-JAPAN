@@ -216,6 +216,75 @@
     @keyframes prl-spin { to { transform: rotate(360deg); } }
   </style>
 
+  <!-- 로딩 멈춤 복구 (2026-12-22): 배포가 바뀌는 사이에 잘못 저장된 빌드 파일(/assets/*) 때문에 앱이 시작하지 못하면,
+       그 파일들을 저장본 없이 새로 받은 뒤 한 번 새로고침한다. 10분에 최대 2번 — 계속 새로고침되지 않게.
+       ⚠ Vite 가 넣는 <script type="module"> 보다 앞에 있어야 한다. -->
+  <script>
+    (function () {
+      var KEY = 'mw-asset-recover', LIMIT = 2, WINDOW_MS = 600000, TRIES = 5, WAIT_MS = 3000;
+      var running = false;
+
+      function isAsset(u) { return typeof u === 'string' && u.indexOf(location.origin + '/assets/') === 0; }
+
+      function reloadOnce() {
+        try {
+          var now = Date.now();
+          var past = JSON.parse(sessionStorage.getItem(KEY) || '[]').filter(function (t) { return now - t < WINDOW_MS; });
+          if (past.length >= LIMIT) return;
+          past.push(now);
+          sessionStorage.setItem(KEY, JSON.stringify(past));
+        } catch (e) { return; /* 횟수를 셀 수 없으면 새로고침하지 않는다 */ }
+        location.reload();
+      }
+
+      function assetUrls(extra) {
+        var list = extra ? [extra] : [];
+        document.querySelectorAll('script[type="module"][src], link[rel="modulepreload"][href], link[rel="stylesheet"][href]')
+          .forEach(function (el) { list.push(el.src || el.href); });
+        return list.filter(function (u, i) { return isAsset(u) && list.indexOf(u) === i; });
+      }
+
+      // cache: 'reload' 는 서버에서 새로 받아 브라우저 저장본까지 바꿔 놓는다.
+      function refetch(u) {
+        return fetch(u, { cache: 'reload', credentials: 'same-origin' }).then(function (r) {
+          return r.text().then(function () {
+            return r.ok && /javascript|css/.test(r.headers.get('content-type') || '') ? 'good' : 'bad';
+          });
+        }).catch(function () { return 'offline'; });
+      }
+
+      function recover(extra, tries) {
+        if (running || !window.fetch) return;
+        running = true;
+        (function attempt(n) {
+          Promise.all(assetUrls(extra).map(refetch)).then(function (res) {
+            if (res.every(function (x) { return x === 'good'; })) return reloadOnce();
+            if (n < tries) return setTimeout(function () { attempt(n + 1); }, WAIT_MS);
+            if (res.indexOf('offline') === -1) return reloadOnce();
+            running = false;
+          });
+        })(1);
+      }
+
+      // 첫 화면: 메인 스크립트(또는 메인 CSS)를 쓰지 못한 경우
+      window.addEventListener('error', function (e) {
+        var el = e.target;
+        if (!el || !el.tagName) return;
+        if (el.tagName === 'SCRIPT' && el.type === 'module' && isAsset(el.src)) recover(null, TRIES);
+        else if (el.tagName === 'LINK' && el.rel === 'stylesheet' && isAsset(el.href) && document.readyState !== 'complete') recover(null, TRIES);
+      }, true);
+
+      // 화면별 파일: 받지 못해 화면이 통째로 비었을 때만(입력 중인 화면은 건드리지 않는다)
+      window.addEventListener('vite:preloadError', function (e) {
+        var m = String((e.payload && e.payload.message) || '').match(/https?:\/\/[^\s"')]+/);
+        setTimeout(function () {
+          var root = document.getElementById('root');
+          if (root && !root.children.length) recover(m && m[0], 1);
+        }, 500);
+      });
+    })();
+  </script>
+
   <!-- Tag <html> once the Material Symbols font is fully loaded so the
        CSS above can un-hide icons. Pairs with the .mso-ready CSS rules
        — without this script, icons stay invisible. -->

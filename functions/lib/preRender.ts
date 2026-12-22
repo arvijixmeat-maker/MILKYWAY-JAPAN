@@ -10,8 +10,12 @@ import ROUTE_TEXT from '../../src/components/product/designTemplates/routes/rout
 import { paragraphsFromHtml, type MagazineFaq } from '../../src/lib/magazineSeo';
 import { productPath } from '../../src/lib/tourPath';
 import type { TourTheme } from '../../src/lib/tourThemes';
-import { GOBI_DAY, GOBI_HERO, GOBI_NIGHT, GOBI_PLAYS, GOBI_POINTS, GOBI_SPOTS, GOBI_TOURS } from '../../src/lib/gobiTheme';
-import { KH_GALLERY, KH_HERO, KH_PLAYS, KH_POINTS, KH_SPOTS, KH_TOURS } from '../../src/lib/khuvsgulTheme';
+import { CENTRAL_THEME } from '../../src/lib/centralTheme';
+import { GOBI_THEME } from '../../src/lib/gobiTheme';
+import { HORSE_THEME } from '../../src/lib/horseTheme';
+import { KH_THEME } from '../../src/lib/khuvsgulTheme';
+import type { WhiteTheme } from '../../src/lib/whiteTheme';
+import { farePeople, tourFare, type TourFare } from '../../src/lib/tourFare';
 import type { CategorySeo } from '../../src/lib/categorySeo';
 
 /** products row (snake_case, as D1 returns it). Text columns hold JSON. */
@@ -22,6 +26,7 @@ export interface ProductRow {
     category?: string | null;
     duration?: string | null;
     price?: number | null;
+    pricing_options?: string | null;
     status?: string | null;
     tags?: string | null;
     main_images?: string | null;
@@ -55,7 +60,7 @@ function json<T>(raw: unknown): T[] {
 
 const strings = (raw: unknown) => json<unknown>(raw).filter((s): s is string => typeof s === 'string' && !!s.trim());
 
-const yenFrom = (n: unknown) => (typeof n === 'number' && n > 0 ? `¥${n.toLocaleString('ja-JP')}〜` : '');
+const yenFrom = (f: TourFare) => (f.price > 0 ? `¥${f.price.toLocaleString('ja-JP')}〜 / ${farePeople(f)}` : '');
 
 const NAV = `<nav><ul>
 <li><a href="/products">モンゴルツアー商品一覧</a></li>
@@ -290,7 +295,7 @@ const list = (title: string, items: string[]) =>
 export function productBody(p: ProductRow, customScenes: Map<string, CustomSceneText> = new Map(), routes: Map<string, RouteText> = new Map()): string {
     const facts = [
         p.duration ? `<li>日程：${esc(p.duration)}</li>` : '',
-        yenFrom(p.price) ? `<li>旅行代金：${yenFrom(p.price)}</li>` : '',
+        yenFrom(tourFare(p)) ? `<li>旅行代金：${yenFrom(tourFare(p))}</li>` : '',
         p.category ? `<li>ツアーの種類：${esc(p.category)}</li>` : '',
     ].join('');
     const faqs = json<{ q?: string; a?: string }>(p.faqs).filter((f) => f && f.q?.trim() && f.a?.trim());
@@ -318,7 +323,7 @@ export function matchesCategory(p: ProductRow, slug: string, categoryName: strin
 
 export function categoryBody(c: { name: string; title: string; lead: string; gridTitle: string; tours: ProductRow[]; guide?: CategorySeo; articles?: Array<{ path: string; title: string }> }): string {
     const tours = c.tours.map((p) => {
-        const meta = [p.duration, yenFrom(p.price)].filter(Boolean).map(esc).join(' ');
+        const meta = [p.duration, yenFrom(tourFare(p))].filter(Boolean).map(esc).join(' ');
         return `<li><a href="${productPath(p.id)}">${esc(p.name)}</a>${meta ? `（${meta}）` : ''}</li>`;
     });
     return [
@@ -331,21 +336,15 @@ export function categoryBody(c: { name: string; title: string; lead: string; gri
     ].join('\n');
 }
 
-interface ScreenTheme {
-    hero: { title: string; sub: string };
-    points: { brand: string; title: string; sub: string; items: Array<{ h: string; t: string[] }> };
-    spots: { title: string; items: Array<{ name: string; lead: string; more: string }> };
-    plays: { title: string; items: Array<{ h: string; t: string }> };
-    tours: { title: string; note: string; cta: string };
-    gallery: Array<{ title: string; text: string }>;
-}
-/** 専用の画面があるテーマページ(src/components/theme-khuvsgul · theme-gobi)と同じ文 */
-const SCREEN_THEMES: Record<string, ScreenTheme> = {
-    khuvsgul: { hero: KH_HERO, points: KH_POINTS, spots: KH_SPOTS, plays: KH_PLAYS, tours: KH_TOURS, gallery: KH_GALLERY },
-    gobi: { hero: GOBI_HERO, points: GOBI_POINTS, spots: GOBI_SPOTS, plays: GOBI_PLAYS, tours: GOBI_TOURS, gallery: [GOBI_DAY, GOBI_NIGHT] },
+/** 専用の画面があるテーマページ(src/components/theme-white)と同じ文 */
+const SCREEN_THEMES: Record<string, WhiteTheme> = {
+    khuvsgul: KH_THEME,
+    gobi: GOBI_THEME,
+    'central-mongolia': CENTRAL_THEME,
+    'horse-riding': HORSE_THEME,
 };
 
-function screenThemeBody(t: ScreenTheme, tourItems: string[]): string {
+function screenThemeBody(t: WhiteTheme, tourItems: string[]): string {
     const line = (v: string) => esc(v.replace(/\n/g, ''));
     return [
         `<h1>${line(t.hero.title)}</h1><p>${line(t.hero.sub)}</p>`,
@@ -366,7 +365,7 @@ function screenThemeBody(t: ScreenTheme, tourItems: string[]): string {
 /** テーマ別ページ(/theme/:slug): 見出し · 導入 · ポイント · ツアー · 関連記事(画面と同じ文) */
 export function themeBody(t: TourTheme, tours: ProductRow[], articles: Array<{ path: string; title: string }>): string {
     const tourItems = tours.map((p) => {
-        const meta = [p.duration, yenFrom(p.price)].filter(Boolean).map(esc).join(' ');
+        const meta = [p.duration, yenFrom(tourFare(p))].filter(Boolean).map(esc).join(' ');
         return `<li><a href="${productPath(p.id)}">${esc(p.name)}</a>${meta ? `（${meta}）` : ''}</li>`;
     });
     const screen = SCREEN_THEMES[t.slug];

@@ -1,3 +1,4 @@
+import { tourFare } from '../src/lib/tourFare';
 import { SEO_CONSTANTS } from '../src/constants/seo';
 import { BLOG_ID_PREFIX, seedBlogPostsOnce } from './lib/blogSeed';
 import { SITE_ARTICLE_IDS, seedSiteArticlesOnce } from './lib/articleSeed';
@@ -117,6 +118,17 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
         return Response.redirect(`${url.origin}${bare}${url.search}`, 301);
     }
 
+    // 빌드 파일(/assets/*)이 없을 때 _redirects 의 `/* /index.html 200` 이 홈 HTML 을 200 으로 돌려줬다. 배포가 바뀌는
+    // 몇 분 사이에 그 응답이 .js 주소로 브라우저에 저장되면 사이트가 로딩 화면에서 멈춘다(2026-12-22). 없으면 404, 저장 금지.
+    if (path.startsWith('/assets/')) {
+        const asset = await context.next();
+        if (!(asset.headers.get('content-type') || '').includes('text/html')) return asset;
+        return new Response('Not found', {
+            status: 404,
+            headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' },
+        });
+    }
+
     // 가이드 전용 링크(/guide/:token) — 검색 · 캐시 · 리퍼러로 토큰이 새지 않게 첫 HTML 에 헤더만 붙여 그대로 돌려준다.
     if (/^\/guide\/[^/]+\/?$/.test(path)) {
         const res = await context.next();
@@ -219,6 +231,7 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
         if (tourMatch && !productId) notFound = true;
         if (productId) {
             const product = await context.env.DB.prepare('SELECT * FROM products WHERE id = ? LIMIT 1').bind(productId).first<ProductRow>();
+            if (product) product.price = tourFare(product).price; // 화면 카드와 같은 최저가
             if (!product) notFound = true;
             if (product) {
                 pageTitle = `${product.name} | Milkyway Japan`;
@@ -345,7 +358,7 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
 
                 // Same matching as the category page (src/pages/CategoryPage.tsx).
                 const { results } = await context.env.DB.prepare(
-                    "SELECT id, name, category, tags, duration, price, status FROM products WHERE status = 'active' ORDER BY sort_order ASC"
+                    "SELECT id, name, category, tags, duration, price, pricing_options, status FROM products WHERE status = 'active' ORDER BY sort_order ASC"
                 ).all<ProductRow>();
                 const tours = (results || []).filter((p) => matchesCategory(p, slug, name));
                 const catArticles: Array<{ path: string; title: string }> = [];

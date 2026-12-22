@@ -1,3 +1,4 @@
+import { tourFare, type TourFare } from '../../lib/tourFare';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../lib/api';
 import { useToast } from '../ui/Toast';
@@ -73,6 +74,7 @@ export interface RecentItem {
     title: string;
     image: string;
     price: number;
+    fare: TourFare;
     category: string;
     viewedAt: string;
 }
@@ -210,7 +212,8 @@ export function useMyPageData(me: MeUser | null | undefined) {
                 productId: str(r, 'product_id'),
                 title: str(r, 'title'),
                 image: str(r, 'image'),
-                price: num(r, 'price'),
+                price: tourFare(r).price,
+                fare: tourFare(r),
                 category: str(r, 'category'),
                 viewedAt: str(r, 'created_at'),
             }))

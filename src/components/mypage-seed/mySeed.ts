@@ -1,3 +1,4 @@
+import { type TourFare } from '../../lib/tourFare';
 import type { TourFacts } from '../../lib/tourFacts';
 import { useCallback, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -10,7 +11,7 @@ import { useWishlist } from '../../hooks/useWishlist';
 import { toTourDateKey } from '../../utils/formatDate';
 import type { HomeProduct } from '../home-desktop/homeDesktopData';
 import { cleanTitle, isUsableImage } from '../desktop-primitives/mwTokens';
-import { packageLabel, yenPrice } from '../home-seed/seedHome';
+import { packageLabel } from '../home-seed/seedHome';
 import { Q_PHOTOS, Q_REGIONS, type RegionKey } from '../estimate-seed/quoteSeed';
 import { daysUntil, parseDbTime, useMe, useMyPageData, type MyQuote, type MyReservation, type RecentItem } from '../mypage-desktop/useMyPageData';
 import { SEED } from '../../design-system';
@@ -259,7 +260,7 @@ export interface TourCard {
     region: string;
     days: string;
     price: number;
-    priceText: string;
+    fare: TourFare;
     /** 숙소 등급 · 장점 — 지금 판매 중인 상품만 */
     facts?: TourFacts;
 }
@@ -274,7 +275,7 @@ export function tourCard(p: HomeProduct, regionOf: (p: HomeProduct) => string): 
         region: regionOf(p),
         days: p.duration || '',
         price: p.price,
-        priceText: p.price > 0 ? yenPrice(p.price) : '',
+        fare: p.fare,
         facts: p.facts,
     };
 }
@@ -289,7 +290,7 @@ export const recentCard = (r: RecentItem): TourCard => ({
     region: r.category,
     days: '',
     price: r.price,
-    priceText: r.price > 0 ? yenPrice(r.price) : '',
+    fare: r.fare,
 });
 
 /* ------------------------------------------------------------------ the shared model */

@@ -3,7 +3,7 @@ import { DayOneBadge } from '../desktop-primitives/DayOneBadge';
 import type { CSSProperties } from 'react';
 import { SIcon } from '../common-shell/ShellIcons';
 import type { HomeProduct } from '../home-desktop/homeDesktopData';
-import { SeedHeart, SeedPrice } from '../home-seed/SeedParts';
+import { SeedHeart } from '../home-seed/SeedParts';
 import { firstImage, packageLabel } from '../home-seed/seedHome';
 import { linkTo, useGo } from '../home-mobile/homeMobileData';
 import { MPhoto } from '../mobile/mobileUi';
@@ -12,6 +12,7 @@ import { SEED } from '../../design-system';
 import { factItems } from '../../lib/tourFacts';
 import { FactLine } from '../tour-card/FactLine';
 import { TourCardInfo } from '../tour-card/TourCardInfo';
+import { TourPrice } from '../tour-card/TourPrice';
 import { productPath } from '../../lib/tourPath';
 
 /* Pieces of the Claude Design 「홈·공통」 tour list (Tours / ToursMobile); `pc` picks the PC sizes. */
@@ -205,7 +206,7 @@ export function SuggestList({ list }: { list: HomeProduct[] }) {
                             {packageLabel(p) && <span style={{ fontSize: 12, color: SEED.color.gray600 }}>{packageLabel(p)}</span>}
                             <span style={{ fontSize: 14, fontWeight: 700, lineHeight: 1.4, ...CLAMP2 }}>{p.name}</span>
                             <FactLine items={factItems(p.duration, p.facts)} fontSize={12} />
-                            <SeedPrice n={p.price} size={15} tilde={12} />
+                            <TourPrice fare={p.fare} size={15} small={12} />
                         </span>
                     </a>
                 ))}
