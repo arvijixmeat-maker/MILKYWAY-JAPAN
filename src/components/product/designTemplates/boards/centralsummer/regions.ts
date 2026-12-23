@@ -63,12 +63,12 @@ const KHUVSGUL: Record<string, string> = {
     ph_8087c2: `${IMG}khuvsgul-herd-1400.webp`,
     ph_2ea288_brand: `${IMG}khuvsgul-woodland-1400.webp`,
     ph_542bc9: `${IMG}khuvsgul-main-milkyway-1200.webp`,
-    route_bg: `${IMG}khuvsgul-hill-1400.webp`,
+    route_bg: `${IMG}khuvsgul-taiga-1354.webp`,
     closing: `${IMG}khuvsgul-flowers-1200.webp`,
     r_khushuur: '/api/images/designs/centralcommon/512594b3-16bdc714.webp',
     r_erdenet: `${IMG}khuvsgul-erdenet-palace-wide-1290.webp`,
     r_lake: `${IMG}khuvsgul-clearwater-1400.webp`,
-    r_lake2: `${IMG}khuvsgul-taiga-1354.webp`,
+    r_lake2: `${IMG}khuvsgul-hill-1400.webp`,
     r_terkhiin: `${IMG}khuvsgul-terkh-white-wide-1290.webp`,
     r_khorgo: `${IMG}khuvsgul-terkh-khorgo-wide-1290.webp`,
     r_shine: `${IMG}khuvsgul-shine-river-wide-1290.webp`,
@@ -79,7 +79,7 @@ const KHUVSGUL: Record<string, string> = {
     r_saridag: `${IMG}khuvsgul-saridag-wide-1290.webp`,
     r_ridge: `${IMG}khuvsgul-ridge-1400.webp`,
     r_boat: `${IMG}khuvsgul-boat-1400.webp`,
-    r_kayak: `${IMG}khuvsgul-kayak-1400.webp`,
+    r_kayak: `${IMG}khuvsgul-kayak-560.webp`,
     r_riding: `${IMG}khuvsgul-horses-1350.webp`,
     r_reindeer: `${IMG}khuvsgul-reindeer-1349.webp`,
     r_fire: `${IMG}khuvsgul-fire-1400.webp`,
@@ -91,7 +91,7 @@ const KHUVSGUL: Record<string, string> = {
     moment6: `${IMG}khuvsgul-saddle-1350.webp`,
     moment7: `${IMG}khuvsgul-horses-1350.webp`,
     moment8: `${IMG}khuvsgul-rock-1253.webp`,
-    moment10: `${IMG}khuvsgul-hill-1400.webp`,
+    moment10: `${IMG}khuvsgul-taiga-1354.webp`,
 };
 const RIDING: Record<string, string> = {
     ph_9884aa: `${IMG}riding-waving-900.webp`,
@@ -149,8 +149,8 @@ const STOPS: Record<string, Stop> = {
     suvarga: { label: ['ツァガーン・', 'スヴァルガ'], at: [420.1, 299.2], side: 'right' },
     erdenet: { label: ['エルデネト'], at: [380.5, 154], side: 'top' },
     lake: { label: ['フブスグル湖'], at: [299, 87], side: 'right' },
-    elsen: { label: ['ミニゴビ砂漠'], at: [370, 210.9], side: 'bottom' },
-    tsenkher: { label: ['ツェンヘル', '温泉'], at: [327.3, 215.3], side: 'bottom' },
+    elsen: { label: ['ミニゴビ砂漠'], at: [370, 210.9], side: 'top' },
+    tsenkher: { label: ['ツェンヘル温泉'], at: [327.3, 215.3], side: 'bottom' },
     terkhiin: { label: ['テルヒーン', 'ツァガーン湖'], at: [284.1, 182.1], side: 'bottom' },
     shine: { label: ['シネ・イデル'], at: [281, 156.5], side: 'right' },
     bulgan: { label: ['ボルガン'], at: [366, 168], side: 'bottom' },
@@ -280,7 +280,7 @@ const KH_IMG: Record<string, [string, string]> = {
     'cs-khuvsgul-uran-buusiilei': ['r_uran', '50% 60%'], 'cs-khuvsgul-buusiilei-trek': ['r_meadow', '50% 60%'], 'cs-khuvsgul-khoridol-saridag': ['r_saridag', '50% 50%'],
 };
 const KH_CARD: Record<string, PlaceCard> = {
-    lake: { title: 'フブスグル湖', text: '「モンゴルの青い真珠」と呼ばれる澄んだ湖', img: 'r_lake2', pos: '50% 50%' },
+    lake: { title: 'フブスグル湖', text: '「モンゴルの青い真珠」と呼ばれる澄んだ湖', img: 'r_lake2', pos: '50% 60%' },
     reindeer: { title: 'トナカイの遊牧民', text: '森でトナカイと暮らす人々', img: 'r_reindeer', pos: '78% 50%' },
     terelj: TERELJ_CARD,
     erdenet: { title: 'エルデネト', text: '銅山とともに育った北の街', img: 'r_erdenet', pos: '50% 60%' },
@@ -307,7 +307,7 @@ interface Kind { opening: string; does: string; via: string; title: string; card
 const KH_KIND: Record<'lake' | 'mini' | 'hotspring' | 'trek', Kind> = {
     lake: { opening: '青い湖から草原まで、', does: '湖のカヤックとボート、湖畔の乗馬、トナカイの遊牧民まで。', via: 'エルデネト・フブスグル湖・テレルジ', title: '湖、森、そして草原', cards: ['lake', 'reindeer', 'terelj', 'erdenet'], act: ['kayak', 'boat', 'riding', 'reindeer', 'fire'], view: '262 52 246 161.6' },
     mini: { opening: '砂漠から青い湖まで、', does: '砂丘のラクダから、火山トレッキング、湖のカヤックと乗馬まで。', via: 'ミニゴビ・オラン・トゴー・フブスグル湖・テレルジ', title: '砂丘、火山、そして青い湖', cards: ['lake', 'elsen', 'uran', 'terelj'], act: ['camel', 'uran', 'kayak', 'riding', 'reindeer'], view: '252 58 258 169.5' },
-    hotspring: { opening: '温泉から青い湖まで、', does: '森の天然温泉から、火山トレッキング、湖のボートと乗馬まで。', via: 'ツェンヘル温泉・テルヒーンツァガーン湖・フブスグル湖・テレルジ', title: '温泉、火山、そして青い湖', cards: ['lake', 'terkhiin', 'tsenkher', 'elsen', 'shine', 'terelj'], act: ['camel', 'hotspring', 'khorgo', 'boat', 'riding'], view: '243 60 268 176' },
+    hotspring: { opening: '温泉から青い湖まで、', does: '森の天然温泉から、火山トレッキング、湖のボートと乗馬まで。', via: 'ツェンヘル温泉・テルヒーンツァガーン湖・フブスグル湖・テレルジ', title: '温泉、火山、そして青い湖', cards: ['lake', 'terkhiin', 'tsenkher', 'elsen', 'shine', 'terelj'], act: ['camel', 'hotspring', 'khorgo', 'boat', 'riding'], view: '243 63 268 176' },
     trek: { opening: '火山から青い湖まで、', does: '火山と山脈のトレッキングから、湖のカヤックと乗馬まで。', via: 'オラン・トゴー・ホリドル・サリダグ・フブスグル湖・テレルジ', title: '火山、山脈、そして青い湖', cards: ['lake', 'uran', 'saridag', 'terelj'], act: ['uran', 'trek', 'kayak', 'riding', 'reindeer'], view: '252 52 258 169.5' },
 };
 const KH_SAMPLE = scenes([
@@ -334,7 +334,7 @@ function khuvsgul(scene: SceneDay[] | null | undefined): RegionView {
         return { ...base, title: d.title, text: d.desc, img, pos };
     });
     const note = local
-        ? `※ 1日目の朝9時〜10時に、ガイドがご滞在先へお迎えにあがります。<br>前日までにウランバートルへご到着ください。<br>${stays.length ? `${stays.join('や')}に泊まる日があり、` : ''}${src.find((d) => /夜行列車/.test(d.stay))?.n ?? ''}日目の夜は<br>エルデネトから夜行列車でウランバートルへ戻ります。`
+        ? `※ 1日目の朝9時〜10時に、ガイドがご滞在先へお迎えにあがります。<br>前日までにウランバートルへご到着ください。<br>${stays.length ? `${stays.join('や')}に泊まる日があり、` : ''}${src.find((d) => /夜行列車/.test(d.stay))?.n ?? ''}日目の夜は${stays.length ? '<br>' : ''}エルデネトから夜行列車でウランバートルへ戻ります。`
         : hotels.length ? `※ エルデネトは市街地のため、${hotels.map((d) => d.n).join('・')}日目は<br>市内の${hotels[0].stay}でのご宿泊です。` : '';
     const swaps: [string, string][] = [
         COVER_TINT, REVIEW,
@@ -361,7 +361,7 @@ function khuvsgul(scene: SceneDay[] | null | undefined): RegionView {
             ph_2ea288_brand: { alt: '森に囲まれたフブスグル湖', pos: '50% 60%' }, ph_542bc9: { alt: 'ゲルの上に広がる天の川' }, route_bg: { pos: '50% 60%' }, closing: { alt: '花の咲く北の山なみ', pos: '50% 60%' },
             moment1: { alt: 'トナカイの親子', pos: '40% 60%' }, moment2: { alt: 'フブスグル湖の岸辺' }, moment3: { alt: 'トナカイと暮らす家族' }, moment4: { alt: '湖畔で草をはむ馬', pos: '70% 60%' },
             moment5: { alt: '山のふもとの天幕と馬', pos: '50% 80%' }, moment6: { alt: 'トナカイの世話をする人', pos: '40% 50%' }, moment7: { alt: '湖畔で待つ馬', pos: '50% 60%' },
-            moment8: { alt: '湖をわたる船', pos: '20% 60%' }, moment10: { alt: '草原から見下ろすフブスグル湖' },
+            moment8: { alt: '湖をわたる船', pos: '20% 60%' }, moment10: { alt: '針葉樹の森とフブスグル湖' },
             ph_61fab9: { pos: '50% 50%' },
             ...(luxury ? {} : { ph_0c9e2b: { key: 'ph_0a25a4', alt: '草原の一般ゲル', pos: '60% 100%' }, ph_96ac93: { key: 'ph_c0d412', alt: '夜のゲルキャンプ' } }),
             ...(khorkhog ? {} : { ph_f0787b: { key: 'ph_61fab9', alt: 'モンゴルの蒸し餃子ボーズ' } }),

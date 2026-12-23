@@ -180,15 +180,6 @@
 1400
 ]
 ],
-"/img/region/khuvsgul-kayak-1400.webp": [
-1400,
-325,
-[
-480,
-860,
-1400
-]
-],
 "/img/region/khuvsgul-horses-1350.webp": [
 1350,
 900,
@@ -704,6 +695,13 @@
 480,
 860,
 1294
+]
+],
+"/img/region/khuvsgul-kayak-560.webp": [
+560,
+412,
+[
+560
 ]
 ]
 },
