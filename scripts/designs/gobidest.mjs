@@ -18,6 +18,8 @@ export default {
         { file: 'Bayanzag', id: 'gobi-bayanzag', name: '바양작 · 붉은 절벽 · 노을', place: '바양작' },
         { file: 'BayanzagTsagaanSuvarga', id: 'gobi-bayanzag-tsagaan', name: '바양작 → 차강 소브라가 (하루에 두 곳)', place: '바양작' },
     ],
+    // 휴대폰 아이콘 칸 54px 는 「岩山トレッキング」 같은 긴 이름이 옆 글씨와 겹친다 — PC 와 같은 92px 로 넓힌다
+    mobileReplace: [['gap:6px;width:54px', 'gap:6px;width:92px']],
     excluded: [],
     video: null,
 };
