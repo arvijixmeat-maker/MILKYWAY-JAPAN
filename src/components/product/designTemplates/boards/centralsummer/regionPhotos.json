@@ -456,24 +456,6 @@
 1400
 ]
 ],
-"/img/region/riding-lookover-1400.webp": [
-1400,
-929,
-[
-480,
-860,
-1400
-]
-],
-"/img/region/riding-mountain-1400.webp": [
-1400,
-1050,
-[
-480,
-860,
-1400
-]
-],
 "/img/region/riding-leading-1400.webp": [
 1400,
 1050,
@@ -578,46 +560,6 @@
 1474
 ]
 ],
-"/img/region/cover-urantogoo-1720.webp": [
-1720,
-2520,
-[
-480,
-860,
-1290,
-1720
-]
-],
-"/img/region/cover-terkhiin-1720.webp": [
-1720,
-2520,
-[
-480,
-860,
-1290,
-1720
-]
-],
-"/img/region/cover-khorgo-1720.webp": [
-1720,
-2520,
-[
-480,
-860,
-1290,
-1720
-]
-],
-"/img/region/cover-urantogoo-crater-1720.webp": [
-1720,
-2520,
-[
-480,
-860,
-1290,
-1720
-]
-],
 "/img/region/cover-khuvsgul-cape-1474.webp": [
 1474,
 2160,
@@ -648,16 +590,6 @@
 1720
 ]
 ],
-"/img/region/cover-erdenezuu-1720.webp": [
-1720,
-2520,
-[
-480,
-860,
-1290,
-1720
-]
-],
 "/img/region/cover-terelj-1720.webp": [
 1720,
 2520,
@@ -678,16 +610,6 @@
 1720
 ]
 ],
-"/img/region/cover-riding-lake-1530.webp": [
-1530,
-2243,
-[
-480,
-860,
-1290,
-1530
-]
-],
 "/img/region/khuvsgul-kayak-560.webp": [
 560,
 412,
@@ -695,19 +617,90 @@
 560
 ]
 ],
-"/img/region/cover-khuvsgul-larch-1522.webp": [
-1522,
-2230,
+"/img/region/gobi-duneroad-1400.webp": [
+1400,
+1400,
+[
+480,
+860,
+1400
+]
+],
+"/img/region/cover-khuvsgul-speedboat-786.webp": [
+786,
+1152,
+[
+480,
+786
+]
+],
+"/img/region/cover-khuvsgul-view-933.webp": [
+933,
+1367,
+[
+480,
+860,
+933
+]
+],
+"/img/region/cover-terkhiin-camp-932.webp": [
+932,
+1365,
+[
+480,
+860,
+932
+]
+],
+"/img/region/cover-reindeer-932.webp": [
+932,
+1366,
+[
+480,
+860,
+932
+]
+],
+"/img/region/cover-khuvsgul-yak-786.webp": [
+786,
+1152,
+[
+480,
+786
+]
+],
+"/img/region/cover-riding-valley-1720.webp": [
+1720,
+2520,
 [
 480,
 860,
 1290,
-1522
+1720
 ]
 ],
-"/img/region/gobi-duneroad-1400.webp": [
+"/img/region/cover-erdenezuu-gate-1720.webp": [
+1720,
+2520,
+[
+480,
+860,
+1290,
+1720
+]
+],
+"/img/region/steppe-gers-1400.webp": [
 1400,
+457,
+[
+480,
+860,
+1400
+]
+],
+"/img/region/sunset-trees-1400.webp": [
 1400,
+935,
 [
 480,
 860,
@@ -722,16 +715,16 @@
 "prod-1797916000001": "/img/region/cover-khuvsgul-1720.webp",
 "prod-1797916000002": "/img/region/cover-khuvsgul-boats-1474.webp",
 "prod-1797916000003": "/img/region/cover-khuvsgul-sandspit-1474.webp",
-"prod-1797916000004": "/img/region/cover-khuvsgul-larch-1522.webp",
-"prod-1797916000005": "/img/region/cover-urantogoo-1720.webp",
-"prod-1797916000006": "/img/region/cover-terkhiin-1720.webp",
-"prod-1797916000007": "/img/region/cover-khorgo-1720.webp",
-"prod-1797916000008": "/img/region/cover-urantogoo-crater-1720.webp",
+"prod-1797916000004": "/img/region/cover-khuvsgul-speedboat-786.webp",
+"prod-1797916000005": "/img/region/cover-khuvsgul-view-933.webp",
+"prod-1797916000006": "/img/region/cover-terkhiin-camp-932.webp",
+"prod-1797916000007": "/img/region/cover-reindeer-932.webp",
+"prod-1797916000008": "/img/region/cover-khuvsgul-yak-786.webp",
 "prod-1797916000009": "/img/region/cover-khuvsgul-cape-1474.webp",
-"prod-1775007433482": "/img/region/cover-riding-lake-1530.webp",
+"prod-1775007433482": "/img/region/cover-riding-valley-1720.webp",
 "prod-1772687629599": "/img/region/cover-ger-yak-1474.webp",
 "prod-1771904050522": "/img/region/cover-ger-sunset-1720.webp",
-"prod-1773292439567": "/img/region/cover-erdenezuu-1720.webp",
+"prod-1773292439567": "/img/region/cover-erdenezuu-gate-1720.webp",
 "prod-1774837755080": "/img/region/cover-terelj-1720.webp"
 }
 }

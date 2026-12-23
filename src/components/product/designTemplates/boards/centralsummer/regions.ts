@@ -98,7 +98,7 @@ const KHUVSGUL: Record<string, string> = {
 const RIDING: Record<string, string> = {
     ph_9884aa: `${IMG}riding-waving-900.webp`,
     ph_8087c2: `${IMG}riding-trail-1100.webp`,
-    ph_2ea288_brand: `${IMG}riding-lookover-1400.webp`,
+    ph_2ea288_brand: `${IMG}steppe-gers-1400.webp`,
     ph_542bc9: `${IMG}khuvsgul-main-milkyway-1200.webp`,
     route_bg: `${IMG}riding-grazing-1400.webp`,
     closing: `${IMG}riding-family-1400.webp`,
@@ -106,7 +106,7 @@ const RIDING: Record<string, string> = {
     r_steppe: `${IMG}riding-orkhon-1400.webp`,
     r_leading: `${IMG}riding-leading-1400.webp`,
     moment3: `${IMG}riding-deel-rider-1400.webp`,
-    moment5: `${IMG}riding-mountain-1400.webp`,
+    moment5: `${IMG}sunset-trees-1400.webp`,
     moment6: `${IMG}riding-foal-1400.webp`,
 };
 export const REGION_PHOTOS: Record<RegionId, Record<string, string>> = { gobi: GOBI, khuvsgul: KHUVSGUL, riding: RIDING };
@@ -151,7 +151,7 @@ const STOPS: Record<string, Stop> = {
     suvarga: { label: ['ツァガーン・', 'スヴァルガ'], at: [420.1, 299.2], side: 'right' },
     erdenet: { label: ['エルデネト'], at: [380.5, 154], side: 'top' },
     lake: { label: ['フブスグル湖'], at: [299, 87], side: 'right' },
-    elsen: { label: ['ミニゴビ砂漠'], at: [370, 210.9], side: 'top' },
+    elsen: { label: ['ミニゴビ砂漠'], at: [370, 210.9], side: 'bottom' },
     tsenkher: { label: ['ツェンヘル温泉'], at: [327.3, 215.3], side: 'bottom' },
     terkhiin: { label: ['テルヒーン', 'ツァガーン湖'], at: [284.1, 182.1], side: 'bottom' },
     shine: { label: ['シネ・イデル'], at: [281, 156.5], side: 'right' },
@@ -174,8 +174,8 @@ const AT: Record<string, string[]> = {
     'cs-khuvsgul-bulgan-arrive': ['bulgan'], 'cs-khuvsgul-bulgan-uran': ['uran'], 'cs-khuvsgul-uran-buusiilei': ['uran'], 'cs-khuvsgul-khoridol-saridag': ['saridag'],
 };
 function mapOf(days: Day[], view: string, startUb: boolean): RegionView['map'] {
-    // 온천이 없는 코스는 울란바토르 이름과 겹치지 않게 미니고비 이름을 아래로
-    const stopOf = (p: string): Stop => (p === 'elsen' && !days.some((d) => AT[d.id]?.includes('tsenkher')) ? { ...STOPS[p], side: 'bottom' } : STOPS[p]);
+    // 온천 코스는 아래에 첸헤르 온천 이름이 있어 미니고비 이름을 오른쪽에
+    const stopOf = (p: string): Stop => (p === 'elsen' && days.some((d) => AT[d.id]?.includes('tsenkher')) ? { ...STOPS[p], side: 'right' } : STOPS[p]);
     const seq = days.flatMap((d) => {
         const ps = AT[d.id] ?? (/ウランバートル/.test(d.title) ? ['ub'] : []);
         return ps.map((p) => ({ p: p.replace('~', ''), n: p.endsWith('~') ? 0 : d.n }));
@@ -413,8 +413,8 @@ function riding(): RegionView {
         ],
         slots: {
             ph_9884aa: { alt: '草原で馬に乗り手を振るグループ', pos: '50% 74%' }, ph_8087c2: { alt: 'ガイドと草原を進む乗馬グループ', pos: '50% 60%' },
-            ph_2ea288_brand: { alt: '谷を見渡す丘の馬', pos: '50% 80%' }, ph_542bc9: { alt: 'ゲルの上に広がる天の川' }, route_bg: { pos: '50% 60%' }, closing: { alt: '草原を馬で行く二人', pos: '50% 70%' },
-            moment3: { alt: '民族衣装で馬に乗る人', pos: '40% 60%' }, moment5: { alt: '湖のそばを行く乗馬の旅人', pos: '60% 60%' }, moment6: { alt: '花の草原で草をはむ馬の親子' },
+            ph_2ea288_brand: { alt: '草原に並ぶゲル', pos: '80% 50%' }, ph_542bc9: { alt: 'ゲルの上に広がる天の川' }, route_bg: { pos: '50% 60%' }, closing: { alt: '草原を馬で行く二人', pos: '50% 70%' },
+            moment3: { alt: '民族衣装で馬に乗る人', pos: '40% 60%' }, moment5: { alt: '夕焼けに染まる空', pos: '50% 45%' }, moment6: { alt: '花の草原で草をはむ馬の親子' },
         },
         plainNumber: false,
     };
