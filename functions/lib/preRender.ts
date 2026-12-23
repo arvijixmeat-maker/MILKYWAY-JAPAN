@@ -189,6 +189,7 @@ const DEPARTS: Record<string, [string, string]> = {
     'cs-khuvsgul-elsen-arrive>central-tsenkher': ['ウランバートルを出発', 'エルセンタサルハイを出発'],
     // 전날 밤이 게르가 아니라 시내 호텔인 상품
     '>central-airport': ['ゲルキャンプで朝食後', 'ホテルで朝食後'],
+    'cs-gobi-ub-return>central-airport': ['ゲルキャンプで朝食後', 'ホテルで朝食後'],
 };
 
 /**
