@@ -92,7 +92,7 @@ const CARDS: Partial<Record<PlaceId, PlaceCard>> = {
     kharkhorin: { title: 'ハラホリン', text: '13世紀モンゴル帝国の都', img: 'ph_3d70d0', pos: '50% 50%' },
 };
 /** 여행지가 둘뿐인 코스는 테를지로 가는 길에 들르는 기마상을 한 칸 더 — 시안의 「큰 사진 1 + 작은 사진 2」 배치를 지키려고 */
-const STATUE: PlaceCard = { title: 'チンギス・ハーン騎馬像', text: '草原にそびえる高さ約40mの騎馬像', img: 'ph_statue', pos: '50% 40%' };
+const STATUE: PlaceCard = { title: 'チンギスハーン像', text: '高さ約40mの巨大騎馬像', img: 'ph_statue', pos: '50% 40%' };
 
 export function placeCards({ places }: CentralFacts): PlaceCard[] {
     const list = (['tsenkher', 'elsen', 'terelj', 'kharkhorin'] as PlaceId[]).filter((p) => places.includes(p)).map((p) => CARDS[p]!);
