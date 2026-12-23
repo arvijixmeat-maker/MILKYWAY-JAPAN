@@ -1,0 +1,1020 @@
+{
+ "sectionDefs": [
+  {
+   "id": "표지",
+   "fieldSections": [
+    "표지"
+   ],
+   "repeatable": false
+  },
+  {
+   "id": "선택하는 이유",
+   "fieldSections": [
+    "선택하는 이유"
+   ],
+   "repeatable": false
+  },
+  {
+   "id": "브랜드",
+   "fieldSections": [
+    "브랜드"
+   ],
+   "repeatable": false
+  },
+  {
+   "id": "걱정과 답",
+   "fieldSections": [
+    "걱정과 답"
+   ],
+   "repeatable": false
+  },
+  {
+   "id": "핵심 4가지",
+   "fieldSections": [
+    "핵심 4가지"
+   ],
+   "repeatable": false
+  },
+  {
+   "id": "Point 01 숙소",
+   "fieldSections": [
+    "Point 01 숙소"
+   ],
+   "repeatable": false
+  },
+  {
+   "id": "Point 02 차량",
+   "fieldSections": [
+    "Point 02 차량"
+   ],
+   "repeatable": false
+  },
+  {
+   "id": "Point 03 식사",
+   "fieldSections": [
+    "Point 03 식사"
+   ],
+   "repeatable": false
+  },
+  {
+   "id": "대표 코스",
+   "fieldSections": [
+    "대표 코스"
+   ],
+   "repeatable": false
+  },
+  {
+   "id": "여행지",
+   "fieldSections": [
+    "여행지"
+   ],
+   "repeatable": false
+  },
+  {
+   "id": "체험",
+   "fieldSections": [
+    "체험"
+   ],
+   "repeatable": false
+  },
+  {
+   "id": "그리고",
+   "fieldSections": [
+    "그리고"
+   ],
+   "repeatable": false
+  },
+  {
+   "id": "밤하늘",
+   "fieldSections": [
+    "밤하늘"
+   ],
+   "repeatable": false
+  },
+  {
+   "id": "정리",
+   "fieldSections": [
+    "정리"
+   ],
+   "repeatable": false
+  },
+  {
+   "id": "후기",
+   "fieldSections": [
+    "후기"
+   ],
+   "repeatable": false
+  },
+  {
+   "id": "특전",
+   "fieldSections": [
+    "특전"
+   ],
+   "repeatable": false
+  },
+  {
+   "id": "특별한 순간",
+   "fieldSections": [
+    "특별한 순간"
+   ],
+   "repeatable": false
+  }
+ ],
+ "fields": [
+  {
+   "key": "cover",
+   "label": "사진 — 草原に立つフタコブラクダ",
+   "type": "image",
+   "section": "표지",
+   "default": "/img/central/common/7178c8-958.webp"
+  },
+  {
+   "key": "ph_9884aa",
+   "label": "사진 — 草原で馬に乗り手を振るグループ",
+   "type": "image",
+   "section": "선택하는 이유",
+   "default": "/img/central/common/9884aa-860.webp"
+  },
+  {
+   "key": "ph_0c9e2b",
+   "label": "사진 — ウッドデッキのある高級ゲル",
+   "type": "image",
+   "section": "선택하는 이유",
+   "default": "/img/central/common/0c9e2b-1000.webp"
+  },
+  {
+   "key": "ph_8087c2",
+   "label": "사진 — 砂漠でラクダに乗り手を振る旅行者",
+   "type": "image",
+   "section": "선택하는 이유",
+   "default": "/img/central/common/8087c2-1080.webp"
+  },
+  {
+   "key": "ph_2ea288",
+   "label": "사진 — 岩山のふもとで馬が草をはむゲル",
+   "type": "image",
+   "section": "브랜드",
+   "default": "/img/central/common/2ea288-1400.webp"
+  },
+  {
+   "key": "ph_c8bb0b",
+   "label": "사진 — 空港でスーツケースを引く旅行者",
+   "type": "image",
+   "section": "걱정과 답",
+   "default": "/img/central/common/c8bb0b-860.webp"
+  },
+  {
+   "key": "ph_f0787b",
+   "label": "사진 — みんなで囲むホルホグ",
+   "type": "image",
+   "section": "걱정과 답",
+   "default": "/img/central/common/f0787b-1000.webp"
+  },
+  {
+   "key": "ph_d19f63",
+   "label": "사진 — 遊牧民のゲル訪問",
+   "type": "image",
+   "section": "걱정과 답",
+   "default": "/img/central/common/d19f63-860.webp"
+  },
+  {
+   "key": "ph_96ac93",
+   "label": "사진 — シャワー・トイレ付き高級ゲルの室内",
+   "type": "image",
+   "section": "걱정과 답",
+   "default": "/img/central/common/96ac93-1000.webp"
+  },
+  {
+   "key": "ph_2a349a",
+   "label": "사진 — 草原に続く一本道",
+   "type": "image",
+   "section": "핵심 4가지",
+   "default": "/img/central/common/2a349a-1400.webp"
+  },
+  {
+   "key": "ph_0a25a4",
+   "label": "사진 — 亀岩のふもとの一般ゲル",
+   "type": "image",
+   "section": "Point 01 숙소",
+   "default": "/img/central/common/0a25a4-1400.webp"
+  },
+  {
+   "key": "ph_c0d412",
+   "label": "사진 — 星空を照らす旅行者とゲルキャンプ",
+   "type": "image",
+   "section": "Point 01 숙소",
+   "default": "/img/central/common/c0d412-800.webp"
+  },
+  {
+   "key": "ph_cf3b55",
+   "label": "사진 — 天窓から光が入る高級ゲル",
+   "type": "image",
+   "section": "Point 01 숙소",
+   "default": "/img/central/common/cf3b55-563.webp"
+  },
+  {
+   "key": "ph_81dfa2",
+   "label": "사진 — 草原に建つ高級ゲル",
+   "type": "image",
+   "section": "Point 01 숙소",
+   "default": "/img/central/common/81dfa2-749.webp"
+  },
+  {
+   "key": "ph_7db729",
+   "label": "사진 — 夕暮れのホテル外観",
+   "type": "image",
+   "section": "Point 01 숙소",
+   "default": "/img/central/common/7db729-860.webp"
+  },
+  {
+   "key": "ph_9a34d4",
+   "label": "사진 — ツインルーム",
+   "type": "image",
+   "section": "Point 01 숙소",
+   "default": "/img/central/common/9a34d4-860.webp"
+  },
+  {
+   "key": "ph_5d0732",
+   "label": "사진 — ダブルルーム",
+   "type": "image",
+   "section": "Point 01 숙소",
+   "default": "/img/central/common/5d0732-860.webp"
+  },
+  {
+   "key": "ph_3e95dc",
+   "label": "사진 — 車窓から見える草原の道とヤクの群れ",
+   "type": "image",
+   "section": "Point 02 차량",
+   "default": "/img/central/common/3e95dc-1400.webp"
+  },
+  {
+   "key": "ph_dec10b",
+   "label": "사진 — Vellfire",
+   "type": "image",
+   "section": "Point 02 차량",
+   "default": "/img/central/common/dec10b-700.webp"
+  },
+  {
+   "key": "ph_e36235",
+   "label": "사진 — Alphard",
+   "type": "image",
+   "section": "Point 02 차량",
+   "default": "/img/central/common/e36235-700.webp"
+  },
+  {
+   "key": "ph_323919",
+   "label": "사진 — Starex",
+   "type": "image",
+   "section": "Point 02 차량",
+   "default": "/img/central/common/323919-700.webp"
+  },
+  {
+   "key": "ph_e64a5c",
+   "label": "사진 — Landcruiser",
+   "type": "image",
+   "section": "Point 02 차량",
+   "default": "/img/central/common/e64a5c-700.webp"
+  },
+  {
+   "key": "ph_416c22",
+   "label": "사진 — Hiace",
+   "type": "image",
+   "section": "Point 02 차량",
+   "default": "/img/central/common/416c22-700.webp"
+  },
+  {
+   "key": "ph_c1fa23",
+   "label": "사진 — County",
+   "type": "image",
+   "section": "Point 02 차량",
+   "default": "/img/central/common/c1fa23-700.webp"
+  },
+  {
+   "key": "ph_00b891",
+   "label": "사진 — Bus",
+   "type": "image",
+   "section": "Point 02 차량",
+   "default": "/img/central/common/00b891-700.webp"
+  },
+  {
+   "key": "ph_63e48a",
+   "label": "사진 — 現地食",
+   "type": "image",
+   "section": "Point 03 식사",
+   "default": "/img/central/common/63e48a-603.webp"
+  },
+  {
+   "key": "ph_01bf34",
+   "label": "사진 — キャンプ食",
+   "type": "image",
+   "section": "Point 03 식사",
+   "default": "/img/central/common/01bf34-640.webp"
+  },
+  {
+   "key": "ph_48b669",
+   "label": "사진 — しゃぶしゃぶ",
+   "type": "image",
+   "section": "Point 03 식사",
+   "default": "/api/images/designs/centralcommon/c78583fb-d0054662.webp"
+  },
+  {
+   "key": "ph_61fab9",
+   "label": "사진 — ボーズ",
+   "type": "image",
+   "section": "Point 03 식사",
+   "default": "/img/central/common/61fab9-602.webp"
+  },
+  {
+   "key": "route_bg",
+   "label": "사진 — ",
+   "type": "image",
+   "section": "대표 코스",
+   "default": "/img/central/common/8087c2-1080.webp"
+  },
+  {
+   "key": "ph_f22cfc",
+   "label": "사진 — ",
+   "type": "image",
+   "section": "대표 코스",
+   "default": "/img/central/common/f22cfc-860.webp"
+  },
+  {
+   "key": "ph_1024ad",
+   "label": "사진 — ",
+   "type": "image",
+   "section": "대표 코스",
+   "default": "/img/central/common/1024ad-860.webp"
+  },
+  {
+   "key": "ph_601ef6",
+   "label": "사진 — テレルジ国立公園",
+   "type": "image",
+   "section": "여행지",
+   "default": "/img/central/common/601ef6-860.webp"
+  },
+  {
+   "key": "ph_4dad1f",
+   "label": "사진 — ツェンヘル温泉",
+   "type": "image",
+   "section": "여행지",
+   "default": "/img/central/common/4dad1f-1400.webp"
+  },
+  {
+   "key": "ph_320f32",
+   "label": "사진 — ミニゴビ砂漠",
+   "type": "image",
+   "section": "여행지",
+   "default": "/img/central/common/320f32-860.webp"
+  },
+  {
+   "key": "ph_3d70d0",
+   "label": "사진 — ハラホリン",
+   "type": "image",
+   "section": "여행지",
+   "default": "/img/central/common/3d70d0-1400.webp"
+  },
+  {
+   "key": "ph_statue",
+   "label": "사진 — チンギス・ハーン騎馬像",
+   "type": "image",
+   "section": "여행지",
+   "default": "/api/images/designs/central/41c78b09-58024137.webp"
+  },
+  {
+   "key": "ph_43e510",
+   "label": "사진 — 砂滑り",
+   "type": "image",
+   "section": "체험",
+   "default": "/img/central/common/43e510-860.webp"
+  },
+  {
+   "key": "ph_1c2e0b",
+   "label": "사진 — ラクダ乗り",
+   "type": "image",
+   "section": "체험",
+   "default": "/img/central/common/1c2e0b-860.webp"
+  },
+  {
+   "key": "ph_379453",
+   "label": "사진 — キャンプファイヤー",
+   "type": "image",
+   "section": "체험",
+   "default": "/img/central/common/379453-860.webp"
+  },
+  {
+   "key": "ph_5ecb8e",
+   "label": "사진 — 天の川の下に並ぶゲル",
+   "type": "image",
+   "section": "밤하늘",
+   "default": "/img/central/common/5ecb8e-1400.webp"
+  },
+  {
+   "key": "ph_542bc9",
+   "label": "사진 — 砂丘の上の天の川",
+   "type": "image",
+   "section": "밤하늘",
+   "default": "/img/central/common/542bc9-860.webp"
+  },
+  {
+   "key": "ph_9a7ecc",
+   "label": "사진 — ゲルの前で天の川を眺める旅行者",
+   "type": "image",
+   "section": "밤하늘",
+   "default": "/img/central/common/9a7ecc-860.webp"
+  },
+  {
+   "key": "closing",
+   "label": "사진 — 草原を歩く遊牧民",
+   "type": "image",
+   "section": "정리",
+   "default": "/img/central/common/steppe-walk-1400.webp"
+  },
+  {
+   "key": "ph_1fb5a3",
+   "label": "사진 — コーヒーモカポット",
+   "type": "image",
+   "section": "특전",
+   "default": "/img/central/common/1fb5a3-860.webp"
+  },
+  {
+   "key": "ph_97dc52",
+   "label": "사진 — チェア＆テーブル",
+   "type": "image",
+   "section": "특전",
+   "default": "/img/central/common/97dc52-860.webp"
+  },
+  {
+   "key": "ph_117914",
+   "label": "사진 — ラクダ毛の靴下",
+   "type": "image",
+   "section": "특전",
+   "default": "/img/central/common/117914-860.webp"
+  },
+  {
+   "key": "ph_7899f5",
+   "label": "사진 — ミネラルウォーター",
+   "type": "image",
+   "section": "특전",
+   "default": "/img/central/common/7899f5-860.webp"
+  },
+  {
+   "key": "ph_77171a",
+   "label": "사진 — 早朝の天の川観賞",
+   "type": "image",
+   "section": "특전",
+   "default": "/img/central/common/77171a-860.webp"
+  },
+  {
+   "key": "moment1",
+   "label": "사진 — 森の道を行く騎馬の旅人",
+   "type": "image",
+   "section": "특별한 순간",
+   "default": "/img/central/common/forest-trail-rider-860.webp"
+  },
+  {
+   "key": "moment2",
+   "label": "사진 — 草原での乗馬",
+   "type": "image",
+   "section": "특별한 순간",
+   "default": "/img/central/common/83da32-400.webp"
+  },
+  {
+   "key": "moment3",
+   "label": "사진 — 夕日の中のラクダの列",
+   "type": "image",
+   "section": "특별한 순간",
+   "default": "/img/central/common/d92b13-400.webp"
+  },
+  {
+   "key": "moment4",
+   "label": "사진 — 川辺で草をはむ羊の群れ",
+   "type": "image",
+   "section": "특별한 순간",
+   "default": "/img/central/common/flock-860.webp"
+  },
+  {
+   "key": "moment5",
+   "label": "사진 — 果てしない砂丘",
+   "type": "image",
+   "section": "특별한 순간",
+   "default": "/img/central/common/8d5945-400.webp"
+  },
+  {
+   "key": "moment6",
+   "label": "사진 — ラクダと一緒に",
+   "type": "image",
+   "section": "특별한 순간",
+   "default": "/img/central/common/f1795f-400.webp"
+  },
+  {
+   "key": "moment7",
+   "label": "사진 — 森のそばの草原でくつろぐ馬",
+   "type": "image",
+   "section": "특별한 순간",
+   "default": "/img/central/common/resting-860.webp"
+  },
+  {
+   "key": "moment8",
+   "label": "사진 — 亀岩",
+   "type": "image",
+   "section": "특별한 순간",
+   "default": "/img/central/common/2004f7-400.webp"
+  },
+  {
+   "key": "moment9",
+   "label": "사진 — 天の川の下のゲル",
+   "type": "image",
+   "section": "특별한 순간",
+   "default": "/img/central/common/d05c23-400.webp"
+  },
+  {
+   "key": "moment10",
+   "label": "사진 — 岩山のふもとに広がる草原とゲル",
+   "type": "image",
+   "section": "특별한 순간",
+   "default": "/img/central/common/steppe-860.webp"
+  }
+ ],
+ "photos": {
+  "/img/central/common/7178c8-958.webp": [
+   958,
+   1400,
+   [
+    480,
+    860,
+    958
+   ]
+  ],
+  "/img/central/common/9884aa-860.webp": [
+   900,
+   675,
+   [
+    480,
+    860
+   ]
+  ],
+  "/img/central/common/0c9e2b-1000.webp": [
+   1000,
+   750,
+   [
+    480,
+    860,
+    1000
+   ]
+  ],
+  "/img/central/common/8087c2-1080.webp": [
+   1080,
+   1080,
+   [
+    480,
+    860,
+    1080
+   ]
+  ],
+  "/img/central/common/2ea288-1400.webp": [
+   1400,
+   1400,
+   [
+    480,
+    860,
+    1400
+   ]
+  ],
+  "/img/central/common/c8bb0b-860.webp": [
+   900,
+   601,
+   [
+    480,
+    860
+   ]
+  ],
+  "/img/central/common/f0787b-1000.webp": [
+   1000,
+   668,
+   [
+    480,
+    860,
+    1000
+   ]
+  ],
+  "/img/central/common/d19f63-860.webp": [
+   900,
+   599,
+   [
+    480,
+    860
+   ]
+  ],
+  "/img/central/common/96ac93-1000.webp": [
+   1000,
+   750,
+   [
+    480,
+    860,
+    1000
+   ]
+  ],
+  "/img/central/common/2a349a-1400.webp": [
+   2000,
+   1333,
+   [
+    480,
+    860,
+    1400
+   ]
+  ],
+  "/img/central/common/0a25a4-1400.webp": [
+   1400,
+   1400,
+   [
+    480,
+    860,
+    1400
+   ]
+  ],
+  "/img/central/common/c0d412-800.webp": [
+   800,
+   1067,
+   [
+    480,
+    800
+   ]
+  ],
+  "/img/central/common/cf3b55-563.webp": [
+   563,
+   1000,
+   [
+    480,
+    563
+   ]
+  ],
+  "/img/central/common/81dfa2-749.webp": [
+   749,
+   1000,
+   [
+    480,
+    749
+   ]
+  ],
+  "/img/central/common/7db729-860.webp": [
+   1167,
+   1400,
+   [
+    480,
+    860
+   ]
+  ],
+  "/img/central/common/9a34d4-860.webp": [
+   1400,
+   932,
+   [
+    480,
+    860
+   ]
+  ],
+  "/img/central/common/5d0732-860.webp": [
+   1400,
+   934,
+   [
+    480,
+    860
+   ]
+  ],
+  "/img/central/common/3e95dc-1400.webp": [
+   2000,
+   1500,
+   [
+    480,
+    860,
+    1400
+   ]
+  ],
+  "/img/central/common/dec10b-700.webp": [
+   700,
+   700,
+   [
+    480,
+    700
+   ]
+  ],
+  "/img/central/common/e36235-700.webp": [
+   700,
+   700,
+   [
+    480,
+    700
+   ]
+  ],
+  "/img/central/common/323919-700.webp": [
+   700,
+   700,
+   [
+    480,
+    700
+   ]
+  ],
+  "/img/central/common/e64a5c-700.webp": [
+   700,
+   700,
+   [
+    480,
+    700
+   ]
+  ],
+  "/img/central/common/416c22-700.webp": [
+   700,
+   700,
+   [
+    480,
+    700
+   ]
+  ],
+  "/img/central/common/c1fa23-700.webp": [
+   700,
+   700,
+   [
+    480,
+    700
+   ]
+  ],
+  "/img/central/common/00b891-700.webp": [
+   700,
+   700,
+   [
+    480,
+    700
+   ]
+  ],
+  "/img/central/common/63e48a-603.webp": [
+   603,
+   331,
+   [
+    480,
+    603
+   ]
+  ],
+  "/img/central/common/01bf34-640.webp": [
+   640,
+   480,
+   [
+    480,
+    640
+   ]
+  ],
+  "/img/central/common/61fab9-602.webp": [
+   602,
+   332,
+   [
+    480,
+    602
+   ]
+  ],
+  "/img/central/common/f22cfc-860.webp": [
+   2000,
+   1500,
+   [
+    480,
+    860
+   ]
+  ],
+  "/img/central/common/43e510-860.webp": [
+   1080,
+   1080,
+   [
+    480,
+    860
+   ]
+  ],
+  "/img/central/common/601ef6-860.webp": [
+   1400,
+   1400,
+   [
+    480,
+    860
+   ]
+  ],
+  "/img/central/common/1024ad-860.webp": [
+   1800,
+   955,
+   [
+    480,
+    860
+   ]
+  ],
+  "/img/central/common/4dad1f-1400.webp": [
+   2000,
+   1500,
+   [
+    480,
+    860,
+    1400
+   ]
+  ],
+  "/img/central/common/320f32-860.webp": [
+   1400,
+   1400,
+   [
+    480,
+    860
+   ]
+  ],
+  "/img/central/common/3d70d0-1400.webp": [
+   2000,
+   1335,
+   [
+    480,
+    860,
+    1400
+   ]
+  ],
+  "/img/central/common/1c2e0b-860.webp": [
+   1361,
+   1361,
+   [
+    480,
+    860
+   ]
+  ],
+  "/img/central/common/379453-860.webp": [
+   1600,
+   1065,
+   [
+    480,
+    860
+   ]
+  ],
+  "/img/central/common/5ecb8e-1400.webp": [
+   1800,
+   1201,
+   [
+    480,
+    860,
+    1400
+   ]
+  ],
+  "/img/central/common/542bc9-860.webp": [
+   1800,
+   1201,
+   [
+    480,
+    860
+   ]
+  ],
+  "/img/central/common/9a7ecc-860.webp": [
+   1800,
+   1201,
+   [
+    480,
+    860
+   ]
+  ],
+  "/img/central/common/steppe-walk-1400.webp": [
+   1600,
+   1067,
+   [
+    480,
+    860,
+    1400
+   ]
+  ],
+  "/img/central/common/1fb5a3-860.webp": [
+   900,
+   607,
+   [
+    480,
+    860
+   ]
+  ],
+  "/img/central/common/97dc52-860.webp": [
+   900,
+   600,
+   [
+    480,
+    860
+   ]
+  ],
+  "/img/central/common/117914-860.webp": [
+   900,
+   600,
+   [
+    480,
+    860
+   ]
+  ],
+  "/img/central/common/7899f5-860.webp": [
+   900,
+   675,
+   [
+    480,
+    860
+   ]
+  ],
+  "/img/central/common/77171a-860.webp": [
+   900,
+   597,
+   [
+    480,
+    860
+   ]
+  ],
+  "/img/central/common/forest-trail-rider-860.webp": [
+   1091,
+   1600,
+   [
+    480,
+    860
+   ]
+  ],
+  "/img/central/common/83da32-400.webp": [
+   400,
+   400,
+   [
+    400
+   ]
+  ],
+  "/img/central/common/d92b13-400.webp": [
+   400,
+   400,
+   [
+    400
+   ]
+  ],
+  "/img/central/common/flock-860.webp": [
+   1100,
+   1100,
+   [
+    480,
+    860
+   ]
+  ],
+  "/img/central/common/8d5945-400.webp": [
+   400,
+   400,
+   [
+    400
+   ]
+  ],
+  "/img/central/common/f1795f-400.webp": [
+   400,
+   400,
+   [
+    400
+   ]
+  ],
+  "/img/central/common/resting-860.webp": [
+   2000,
+   1000,
+   [
+    480,
+    860
+   ]
+  ],
+  "/img/central/common/2004f7-400.webp": [
+   400,
+   400,
+   [
+    400
+   ]
+  ],
+  "/img/central/common/d05c23-400.webp": [
+   400,
+   267,
+   [
+    400
+   ]
+  ],
+  "/img/central/common/steppe-860.webp": [
+   1100,
+   1100,
+   [
+    480,
+    860
+   ]
+  ],
+  "/img/central/common/ger-camp-steppe-916.webp": [
+   916,
+   1600,
+   [
+    480,
+    916
+   ]
+  ],
+  "/img/central/common/cover-temple-934.webp": [
+   934,
+   1335,
+   [
+    480,
+    934
+   ]
+  ],
+  "/img/central/common/cover-hotspring-1050.webp": [
+   1050,
+   1500,
+   [
+    480,
+    860,
+    1050
+   ]
+  ]
+ }
+}
