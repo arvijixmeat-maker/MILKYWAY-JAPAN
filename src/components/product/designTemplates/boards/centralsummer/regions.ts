@@ -298,16 +298,16 @@ const KH_DO: Record<string, Activity> = {
     reindeer: { img: 'ph_8087c2', title: 'トナカイの遊牧民訪問', text: 'トナカイと暮らす家族を訪ねて' },
     fire: { img: 'r_fire', title: 'キャンプファイヤー', text: '湖畔の夜は火を囲んで' },
     camel: { img: 'ph_1c2e0b', title: 'ラクダ乗り', text: '砂漠のそばをのんびり' },
-    onsen: { img: 'ph_4dad1f', title: '森の温泉', text: '天然温泉で温まる夜' },
+    hotspring: { img: 'ph_4dad1f', title: '森の温泉', text: '天然温泉で温まる夜' },
     khorgo: { img: 'r_khorgo', title: '火山トレッキング', text: '火山ホルゴの頂へ' },
     uran: { img: 'r_uran_in', title: '火山トレッキング', text: 'オラン・トゴーの火口へ' },
     trek: { img: 'r_ridge', title: '秘境トレッキング', text: 'ホリドル・サリダグの山脈へ' },
 };
 interface Kind { opening: string; does: string; via: string; title: string; cards: string[]; act: string[]; view: string }
-const KH_KIND: Record<'lake' | 'mini' | 'onsen' | 'trek', Kind> = {
+const KH_KIND: Record<'lake' | 'mini' | 'hotspring' | 'trek', Kind> = {
     lake: { opening: '青い湖から草原まで、', does: '湖のカヤックとボート、湖畔の乗馬、トナカイの遊牧民まで。', via: 'エルデネト・フブスグル湖・テレルジ', title: '湖、森、そして草原', cards: ['lake', 'reindeer', 'terelj', 'erdenet'], act: ['kayak', 'boat', 'riding', 'reindeer', 'fire'], view: '262 52 246 161.6' },
     mini: { opening: '砂漠から青い湖まで、', does: '砂丘のラクダから、火山トレッキング、湖のカヤックと乗馬まで。', via: 'ミニゴビ・オラン・トゴー・フブスグル湖・テレルジ', title: '砂丘、火山、そして青い湖', cards: ['lake', 'elsen', 'uran', 'terelj'], act: ['camel', 'uran', 'kayak', 'riding', 'reindeer'], view: '252 58 258 169.5' },
-    onsen: { opening: '温泉から青い湖まで、', does: '森の天然温泉から、火山トレッキング、湖のボートと乗馬まで。', via: 'ツェンヘル温泉・テルヒーンツァガーン湖・フブスグル湖・テレルジ', title: '温泉、火山、そして青い湖', cards: ['lake', 'terkhiin', 'tsenkher', 'elsen', 'shine', 'terelj'], act: ['camel', 'onsen', 'khorgo', 'boat', 'riding'], view: '243 60 268 176' },
+    hotspring: { opening: '温泉から青い湖まで、', does: '森の天然温泉から、火山トレッキング、湖のボートと乗馬まで。', via: 'ツェンヘル温泉・テルヒーンツァガーン湖・フブスグル湖・テレルジ', title: '温泉、火山、そして青い湖', cards: ['lake', 'terkhiin', 'tsenkher', 'elsen', 'shine', 'terelj'], act: ['camel', 'hotspring', 'khorgo', 'boat', 'riding'], view: '243 60 268 176' },
     trek: { opening: '火山から青い湖まで、', does: '火山と山脈のトレッキングから、湖のカヤックと乗馬まで。', via: 'オラン・トゴー・ホリドル・サリダグ・フブスグル湖・テレルジ', title: '火山、山脈、そして青い湖', cards: ['lake', 'uran', 'saridag', 'terelj'], act: ['uran', 'trek', 'kayak', 'riding', 'reindeer'], view: '252 52 258 169.5' },
 };
 const KH_SAMPLE = scenes([
@@ -318,7 +318,7 @@ function khuvsgul(scene: SceneDay[] | null | undefined): RegionView {
     const src = daysOf(scene, KH_SAMPLE);
     const has = (id: string) => src.some((d) => d.id === id);
     const visits = new Set(src.flatMap((d) => AT[d.id] ?? []));
-    const kind = KH_KIND[visits.has('tsenkher') ? 'onsen' : visits.has('saridag') ? 'trek' : visits.has('elsen') ? 'mini' : 'lake'];
+    const kind = KH_KIND[visits.has('tsenkher') ? 'hotspring' : visits.has('saridag') ? 'trek' : visits.has('elsen') ? 'mini' : 'lake'];
     // 1일차 아침에 출발하는 상품(공항 픽업 · 첫날 호텔 없음, 돌아오는 밤은 밤기차)
     const local = !has('central-ulaanbaatar');
     const khorkhog = has('cs-khuvsgul-terelj-arrive') || has('cs-khuvsgul-terelj-day') || has('cs-khuvsgul-riding-khorkhog');
