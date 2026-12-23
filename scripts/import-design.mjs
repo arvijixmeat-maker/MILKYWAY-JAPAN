@@ -1028,7 +1028,8 @@ const identOf = n => n.replace(/[^A-Za-z0-9]/g, '_').toUpperCase();
 const OUT_SCENES_FN = path.join(ROOT, 'functions/lib/designScenes');
 const BOARDS_ROOT = path.dirname(OUT_TPL);
 if (scenes.length) {
-    // 시안에서 고쳐 쓰는 휴대폰 스타일(설정 파일의 mobileReplace) — 다시 만들어도 남게
+    // 시안에서 고쳐 쓰는 스타일(설정 파일의 pcReplace · mobileReplace) — 다시 만들어도 남게
+    for (const [from, to] of CFG.pcReplace ?? []) for (const s of scenes) s.pc.html = s.pc.html.replaceAll(from, to);
     for (const [from, to] of CFG.mobileReplace ?? []) for (const s of scenes) s.mobile.html = s.mobile.html.replaceAll(from, to);
     const thumbOf = (sc) => {
         const key = /data-wimg="(img_[\w]+)"/.exec(sc.pc.html)?.[1];
