@@ -161,11 +161,8 @@ function CentralSummer({ variant, v, instances, days }: DesignTemplateProps & { 
     }, [html]);
     useEffect(() => (html && ref.current ? startMotion(ref.current) : undefined), [html]);
 
-    // 보드를 받는 동안 자리 — 앞(일정 전) · 뒤(일정 후) 묶음의 대략 높이
-    if (!file) {
-        const head = !shown || shown.includes('표지');
-        return <div style={{ minHeight: variant === 'pc' ? (head ? 17600 : 10700) : (head ? 9800 : 5800), background: '#EFEFED' }} />;
-    }
+    // 보드를 받는 동안 자리(대략 높이)
+    if (!file) return <div style={{ minHeight: variant === 'pc' ? 28300 : 15600, background: '#EFEFED' }} />;
     return (
         <>
             <style>{BASE_CSS + file.css}</style>
