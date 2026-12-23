@@ -2,12 +2,10 @@ import type { DesignTemplateDef } from './types';
 import { horseTrekFields, horseTrekSectionDefs } from './horseTrekFields';
 import HorseTrekTemplate from './HorseTrekTemplate';
 import HorseTrekMobileTemplate from './HorseTrekMobileTemplate';
-import { makeBoardTemplate, type Board, type BoardFieldsFile } from './boards/BoardTemplate';
-import gobiData from './boards/gobi/fields.json';
+import type { BoardFieldsFile } from './boards/BoardTemplate';
 import centralData from './boards/centralsummer/fields.json';
-import { CentralSummerMobile, CentralSummerPc } from './boards/centralsummer/CentralSummerTemplate';
-import khuvsgulData from './boards/khuvsgul/fields.json';
-import { KHUVSGUL_ARRIVAL_PHOTOS, KHUVSGUL_STANDARD_PHOTOS } from './boards/khuvsgul/standardPhotos';
+import { CentralSummerMobile, CentralSummerPc, regionTemplate } from './boards/centralsummer/CentralSummerTemplate';
+import { COVERS, coversOf, regionFields, type RegionId } from './boards/centralsummer/regions';
 
 /*
  * 아티팩트 시안에서 옮긴 디자인(node scripts/import-design.mjs <이름> …). 보드 HTML 은 그 상품을 열 때만 따로 받는다.
@@ -17,95 +15,37 @@ import { KHUVSGUL_ARRIVAL_PHOTOS, KHUVSGUL_STANDARD_PHOTOS } from './boards/khuv
  * 모든 루트가 쓰는 CSS · 자동 루트 지도 바탕(extract-route-assets.mjs) · 내장 루트 route-milky3-central · 장면 글이 거기서 나옴.
  */
 /*
- * 고비사막 공통 상세(scripts/designs/gobi.mjs) — 고비 상품이 같이 쓰는 안내 · 숙소 · 차량 · 식사 · 루트 · 특별한 순간.
- * 일차 보드가 없어, 상품 일정 탭의 일정을 「03 루트」 바로 뒤에 끼운다(itineraryAfter — 승마 트레킹 템플릿과 같은 길).
- * 그 자리는 늘 새 일차 화면(dayByDay — TourItinerary: 장면을 고른 일차는 장면, 장면 없는 일차는 DAY 상자).
- */
-const gobi = gobiData as BoardFieldsFile;
-const GOBI_ROUTE = '03 루트';
-const gobiTpl = makeBoardTemplate({
-    sectionDefs: gobi.sectionDefs,
-    fields: gobi.fields,
-    routePanel: GOBI_ROUTE,
-    load: {
-        pc: () => import('./boards/gobi/pc.json').then((m) => m.default as Board[]),
-        mobile: () => import('./boards/gobi/mobile.json').then((m) => m.default as Board[]),
-    },
-});
-
-/*
  * 중앙몽골 공통 상세(boards/centralsummer) — 2026-12-23 오너 요청으로 새 시안(아티팩트 「중앙몽골 공통 상세페이지」 일본어)으로 바꿈.
  * 숙소 날짜 · 코스 지도와 목록 · 여행지는 상품 일정 탭의 일차에서 채우고, 일차 화면은 「특전」 뒤, 마지막 사진 모음(「특별한 순간」)은 일정이 끝난 뒤에 둔다(2026-12-23 오너 요청).
  * 예전 시안(boards/centralcommon)은 홉스굴 공통 · 자동 루트 글(routeText.json)이 거기서 나와 남겨 둔다.
  */
 const central = centralData as unknown as BoardFieldsFile;
 
-/* 상품별 표지 사진 — 상품마다 다른 사진, 겹치지 않게(2026-12-14 오너 요청). 銀河砂漠＆温泉満喫 4泊5日 은 시안의 낙타 사진 그대로 */
-const CENTRAL_PRODUCT_PHOTOS: Record<string, Record<string, string>> = {
-    // 銀河の大自然満喫ツアー 3泊4日
-    'prod-1771904050522': { cover: '/img/central/common/ger-camp-steppe-916.webp' },
-    // 銀河の大自然満喫ツアー 4泊5日 (ハラホリン)
-    'prod-1773292439567': { cover: '/img/central/common/cover-temple-934.webp' },
-    // 銀河砂漠＆温泉満喫ツアー 5泊6日
-    'prod-1774837755080': { cover: '/img/central/common/cover-hotspring-1050.webp' },
-};
 const CENTRAL_PERKS = '특전';
+/* 상품별 표지 사진 — 중앙몽골 · 고비 · 홉스굴 · 승마 17개 상품이 모두 다른 사진(2026-12-23 오너 요청, regionPhotos.json 의 covers) */
+const CENTRAL_COVERS = coversOf(['prod-1771904050522', 'prod-1773292439567', 'prod-1772687629599', 'prod-1774837755080']);
 
 /*
- * 홉스굴 공통 상세(scripts/derive-khuvsgul.mjs) — 중앙몽골 공통과 같은 배치, 글 · 사진만 홉스굴.
- * 풀패키지(고급 게르)와 실속형(일반 게르)은 02 보드(숙소 · 걱정 줄)와 게르 사진만 다르다(boards/khuvsgul/standard.json).
+ * 고비사막 · 홉스굴 · 승마 공통 상세 — 중앙몽골 공통과 같은 배치 · 같은 순서(디자인 → 일정 → 마지막 사진 모음), 글 · 사진 · 지도만 지역에 맞게
+ * (boards/centralsummer/regions.ts, 2026-12-23 오너 요청). 숙소(고급 · 일반 게르), 현지 출발, 식사, 체험은 상품 일정에서 가려내므로
+ * 홉스굴 세 템플릿은 같은 화면을 쓴다(상품에 저장된 id 때문에 셋 다 남김).
+ * 예전 보드(boards/gobi · boards/khuvsgul)는 내장 루트 블록 · 장면이 쓰고 있어 파일은 남겨 둔다.
  */
-const khuvsgul = khuvsgulData as BoardFieldsFile;
-const KHUVSGUL_ROUTE = '03 루트';
-const loadKhuvsgul = {
-    pc: () => import('./boards/khuvsgul/pc.json').then((m) => m.default as Board[]),
-    mobile: () => import('./boards/khuvsgul/mobile.json').then((m) => m.default as Board[]),
+const regionDef = (region: RegionId, id: string, name: string, product: DesignTemplateDef['product'], products: string[]): DesignTemplateDef => {
+    const tpl = regionTemplate(region);
+    return {
+        id, name, canvasWidth: 860, product,
+        fields: regionFields(region, central.fields, COVERS[products[0]]),
+        sectionDefs: central.sectionDefs,
+        itineraryAfter: CENTRAL_PERKS,
+        dayByDay: true,
+        productDefaults: coversOf(products),
+        Component: tpl.pc,
+        mobile: { canvasWidth: 430, Component: tpl.mobile },
+    };
 };
-const standardBoards = async (variant: 'pc' | 'mobile') => {
-    const [boards, std] = await Promise.all([loadKhuvsgul[variant](), import('./boards/khuvsgul/standard.json').then((m) => m.default[variant] as Board)]);
-    return boards.map((b) => (b.id === std.id ? std : b));
-};
-const khuvsgulStandardFields = khuvsgul.fields.map((f) => (KHUVSGUL_STANDARD_PHOTOS[f.key] ? { ...f, default: KHUVSGUL_STANDARD_PHOTOS[f.key] } : f));
-const khuvsgulTpl = makeBoardTemplate({ sectionDefs: khuvsgul.sectionDefs, fields: khuvsgul.fields, routePanel: KHUVSGUL_ROUTE, load: loadKhuvsgul });
-const khuvsgulStandardTpl = makeBoardTemplate({
-    sectionDefs: khuvsgul.sectionDefs,
-    fields: khuvsgulStandardFields,
-    routePanel: KHUVSGUL_ROUTE,
-    load: { pc: () => standardBoards('pc'), mobile: () => standardBoards('mobile') },
-});
-
-/* 1일차부터 관광하는 홉스굴 상품(호텔 없음 · 돌아오는 밤은 밤기차) — 01 · 02 보드와 게르 · 음식 사진만 다르다(boards/khuvsgul/arrival.json) */
-const arrivalBoards = async (variant: 'pc' | 'mobile') => {
-    const [boards, own] = await Promise.all([loadKhuvsgul[variant](), import('./boards/khuvsgul/arrival.json').then((m) => m.default[variant] as Board[])]);
-    return boards.map((b) => own.find((o) => o.id === b.id) ?? b);
-};
-const khuvsgulArrivalFields = khuvsgul.fields.map((f) => (KHUVSGUL_ARRIVAL_PHOTOS[f.key] ? { ...f, default: KHUVSGUL_ARRIVAL_PHOTOS[f.key] } : f));
-const khuvsgulArrivalTpl = makeBoardTemplate({
-    sectionDefs: khuvsgul.sectionDefs,
-    fields: khuvsgulArrivalFields,
-    routePanel: KHUVSGUL_ROUTE,
-    load: { pc: () => arrivalBoards('pc'), mobile: () => arrivalBoards('mobile') },
-});
-
-/* 홉스굴 상품별 표지 사진 — 상품마다 다르게(중앙몽골과 같은 방식). img_fe1bbe2f = 맨 위 표지, img_10bb7083 = 「07 ツアー表紙」 */
-const KHUVSGUL_PRODUCT_PHOTOS: Record<string, Record<string, string>> = {
-    // フブスグル湖と大自然ツアー フルパッケージ
-    'prod-1797916000001': { img_fe1bbe2f: '/img/khuvsgul/cover-lake.webp', img_10bb7083: '/img/khuvsgul/cover2-milkyway.webp' },
-    // フブスグル湖と大自然ツアー コスパ重視
-    'prod-1797916000002': { img_fe1bbe2f: '/img/khuvsgul/cover-meadow.webp', img_10bb7083: '/img/khuvsgul/cover2-horses.webp' },
-    // フブスグル湖＆テレルジツアー フルパッケージ
-    'prod-1797916000003': { img_fe1bbe2f: '/img/khuvsgul/cover-forest.webp', img_10bb7083: '/img/khuvsgul/cover2-reindeer.webp' },
-    // フブスグル湖＆テレルジツアー コスパ重視
-    'prod-1797916000004': { img_fe1bbe2f: '/img/khuvsgul/cover-shore.webp', img_10bb7083: '/img/khuvsgul/cover2-woods.webp' },
-    // 1일차 아침 출발 — ミニゴビ砂漠 6日間
-    'prod-1797916000005': { img_fe1bbe2f: '/img/khuvsgul/cover-riders.webp', img_10bb7083: '/img/khuvsgul/cover2-milkyway.webp' },
-    // 1일차 아침 출발 — 温泉・火山湖 7日間 · 8日間
-    'prod-1797916000006': { img_fe1bbe2f: '/img/khuvsgul/cover-volcano-lake.webp', img_10bb7083: '/img/khuvsgul/cover2-horses.webp' },
-    'prod-1797916000007': { img_fe1bbe2f: '/img/khuvsgul/cover-chuluut.webp', img_10bb7083: '/img/khuvsgul/cover2-woods.webp' },
-    // 1일차 아침 출발 — 秘境トレッキング 7日間 · 8日間
-    'prod-1797916000008': { img_fe1bbe2f: '/img/khuvsgul/cover-saridag.webp', img_10bb7083: '/img/khuvsgul/cover2-reindeer.webp' },
-    'prod-1797916000009': { img_fe1bbe2f: '/img/khuvsgul/cover-crater.webp', img_10bb7083: '/img/khuvsgul/cover2-milkyway.webp' },
-};
+const khuvsgulProduct = { name: 'フブスグル湖と大自然ツアー', duration: '', category: 'フブスグル湖', coverKey: 'cover' };
+const kh = (...n: number[]) => n.map((i) => `prod-179791600000${i}`);
 
 /**
  * 사용 가능한 디자인 템플릿 목록.
@@ -127,23 +67,7 @@ export const designTemplates: DesignTemplateDef[] = [
             Component: HorseTrekMobileTemplate,
         },
     },
-    {
-        // id 는 scripts/designs/gobi.mjs 의 templateId 와 같아야 함
-        id: 'gobi-signature',
-        name: '고비사막 대자연 투어 공통 상세페이지 (일차는 일정 탭)',
-        canvasWidth: 860,
-        fields: gobi.fields,
-        sectionDefs: gobi.sectionDefs,
-        itineraryAfter: GOBI_ROUTE,
-        dayByDay: true,
-        routePanel: GOBI_ROUTE,
-        // 루트를 고르지 않은 상품은 일정 탭 일차로 「03 루트」(머리 글 · 위 사진은 시안 고비 루트)
-        autoRoute: { text: 'gobi' },
-        // 기간은 상품마다 달라 비움. 카테고리 이름이 없으면(로컬 DB 등) 건너뜀
-        product: { name: 'ゴビ砂漠 大自然ツアー', duration: '', category: 'ゴビ砂漠', coverKey: 'img_fe1bbe2f' },
-        Component: gobiTpl.pc,
-        mobile: { canvasWidth: 430, Component: gobiTpl.mobile },
-    },
+    regionDef('gobi', 'gobi-signature', '고비사막 공통 상세페이지 (일차는 일정 탭)', { name: 'ゴビ砂漠 大自然ツアー', duration: '', category: 'ゴビ砂漠', coverKey: 'cover' }, ['prod-1775701491017', 'prod-1779090515350', 'prod-1780986540559']),
     {
         id: 'central-signature',
         name: '중앙몽골 공통 상세페이지 (일차는 일정 탭)',
@@ -154,55 +78,14 @@ export const designTemplates: DesignTemplateDef[] = [
         dayByDay: true,
         // 기간은 상품마다 달라 비움. 카테고리 이름이 없으면(로컬 DB 등) 건너뜀
         product: { name: '銀河砂漠＆温泉満喫ツアー', duration: '', category: '中央モンゴル', coverKey: 'cover' },
-        productDefaults: CENTRAL_PRODUCT_PHOTOS,
+        productDefaults: CENTRAL_COVERS,
         Component: CentralSummerPc,
         mobile: { canvasWidth: 430, Component: CentralSummerMobile },
     },
-    {
-        id: 'khuvsgul-signature',
-        name: '홉스굴 공통 상세페이지 · 풀패키지 (일차는 일정 탭)',
-        canvasWidth: 860,
-        fields: khuvsgul.fields,
-        sectionDefs: khuvsgul.sectionDefs,
-        itineraryAfter: KHUVSGUL_ROUTE,
-        dayByDay: true,
-        routePanel: KHUVSGUL_ROUTE,
-        autoRoute: { text: 'khuvsgul' },
-        product: { name: 'フブスグル湖と大自然ツアー', duration: '', category: 'フブスグル湖', coverKey: 'img_fe1bbe2f' },
-        productDefaults: KHUVSGUL_PRODUCT_PHOTOS,
-        Component: khuvsgulTpl.pc,
-        mobile: { canvasWidth: 430, Component: khuvsgulTpl.mobile },
-    },
-    {
-        id: 'khuvsgul-standard',
-        name: '홉스굴 공통 상세페이지 · 실속형 일반 게르 (일차는 일정 탭)',
-        canvasWidth: 860,
-        fields: khuvsgulStandardFields,
-        sectionDefs: khuvsgul.sectionDefs,
-        itineraryAfter: KHUVSGUL_ROUTE,
-        dayByDay: true,
-        routePanel: KHUVSGUL_ROUTE,
-        autoRoute: { text: 'khuvsgul' },
-        product: { name: 'フブスグル湖と大自然ツアー', duration: '', category: 'フブスグル湖', coverKey: 'img_fe1bbe2f' },
-        productDefaults: KHUVSGUL_PRODUCT_PHOTOS,
-        Component: khuvsgulStandardTpl.pc,
-        mobile: { canvasWidth: 430, Component: khuvsgulStandardTpl.mobile },
-    },
-    {
-        id: 'khuvsgul-arrival',
-        name: '홉스굴 공통 상세페이지 · 1일차부터 관광 (일차는 일정 탭)',
-        canvasWidth: 860,
-        fields: khuvsgulArrivalFields,
-        sectionDefs: khuvsgul.sectionDefs,
-        itineraryAfter: KHUVSGUL_ROUTE,
-        dayByDay: true,
-        routePanel: KHUVSGUL_ROUTE,
-        autoRoute: { text: 'khuvsgul' },
-        product: { name: 'フブスグル湖ツアー', duration: '', category: 'フブスグル湖', coverKey: 'img_fe1bbe2f' },
-        productDefaults: KHUVSGUL_PRODUCT_PHOTOS,
-        Component: khuvsgulArrivalTpl.pc,
-        mobile: { canvasWidth: 430, Component: khuvsgulArrivalTpl.mobile },
-    },
+    regionDef('khuvsgul', 'khuvsgul-signature', '홉스굴 공통 상세페이지 · 풀패키지 (일차는 일정 탭)', khuvsgulProduct, kh(1, 3)),
+    regionDef('khuvsgul', 'khuvsgul-standard', '홉스굴 공통 상세페이지 · 실속형 일반 게르 (일차는 일정 탭)', khuvsgulProduct, kh(2, 4)),
+    regionDef('khuvsgul', 'khuvsgul-arrival', '홉스굴 공통 상세페이지 · 1일차부터 관광 (일차는 일정 탭)', khuvsgulProduct, kh(5, 6, 7, 8, 9)),
+    regionDef('riding', 'riding-signature', '승마 공통 상세페이지 (일차는 일정 탭)', { name: 'モンゴル乗馬旅行', duration: '4泊5日', category: 'モンゴル乗馬旅行', coverKey: 'cover' }, ['prod-1775007433482']),
 ];
 
 export function getDesignTemplate(id: string): DesignTemplateDef | undefined {

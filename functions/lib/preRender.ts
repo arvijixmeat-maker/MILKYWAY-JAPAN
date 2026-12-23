@@ -186,6 +186,9 @@ function blocksOf(raw: unknown): Block[] {
 /** 장면 소개글의 출발지를 앞 일차에 맞게 — 화면의 designTemplates/scenes/index.ts DEPARTS 와 같게 둘 것 */
 const DEPARTS: Record<string, [string, string]> = {
     'central-kharkhorin>central-tsenkher': ['ウランバートルを出発', 'ハラホリンを出発'],
+    'cs-khuvsgul-elsen-arrive>central-tsenkher': ['ウランバートルを出発', 'エルセンタサルハイを出発'],
+    // 전날 밤이 게르가 아니라 시내 호텔인 상품
+    '>central-airport': ['ゲルキャンプで朝食後', 'ホテルで朝食後'],
 };
 
 /**
