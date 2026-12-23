@@ -58,6 +58,7 @@ const str = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
  */
 const DEPARTS: Record<string, [string, string]> = {
     'central-kharkhorin>central-tsenkher': ['ウランバートルを出発', 'ハラホリンを出発'],
+    'cs-khuvsgul-elsen-arrive>central-tsenkher': ['ウランバートルを出発', 'エルセンタサルハイを出発'],
 };
 
 /** 일정 탭의 일차 하나(일차 정보 + 일정 항목 제목) → 장면 입력칸 값. 장면 안의 칸은 이 값으로만 채운다. prevSceneId = 앞 일차의 장면 */
