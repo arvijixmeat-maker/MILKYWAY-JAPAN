@@ -17,6 +17,7 @@ import type { ShareResult } from '../components/product/detail/productDetailData
 import type { RawReview } from '../components/reviews-desktop/reviewsData';
 
 import type { TourProduct } from '../types/product';
+import { rtPreview } from './rtPreview';
 
 const MOBILE_TITLE = 'ツアー詳細';
 
@@ -86,7 +87,7 @@ export const ProductDetail: React.FC = () => {
                         createdAt: data.createdAt ?? data.created_at,
                         updatedAt: data.updatedAt ?? data.updated_at
                     };
-                    setProduct(mappedProduct);
+                    setProduct(await rtPreview(mappedProduct));
                     addToRecentlyViewed(mappedProduct);
                 }
             } catch (error) {

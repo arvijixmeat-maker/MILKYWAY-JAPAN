@@ -1,0 +1,724 @@
+{
+ "scenes": [
+  {
+   "id": "cs-ub-arrive-evening",
+   "name": "울란바토르 (저녁 도착 · 호텔)",
+   "group": "승마 · 트레킹",
+   "place": "울란바토르",
+   "region": "ウランバートル",
+   "subtitle": "モンゴルの首都 ウランバートル",
+   "intro": "チンギス・ハーン国際空港で「MILKYWAY」のボードを持ったガイドと合流します。\nホテルへ移動し、4つ星ホテルで初日の夜をゆっくりお過ごしください。",
+   "photos": [
+    "/api/images/product-details/1775010412077_v4o0oawpq.webp",
+    "/api/images/product-details/1775010412012_fz9dqip05.webp",
+    "/api/images/product-details/1775010465449_hoky64u36.webp"
+   ],
+   "label": "ULAANBAATAR",
+   "timelineSub": "モンゴルの首都から始まる旅",
+   "amenities": [
+    "シャワー可",
+    "充電可"
+   ],
+   "activities": [
+    {
+     "icon": "guide-meet",
+     "label": "ガイドと合流"
+    },
+    {
+     "icon": "hotel-rest",
+     "label": "ホテルで休憩"
+    }
+   ],
+   "cards": [
+    {
+     "image": "/api/images/designs/milky3/4a1d77f7-25b4f43b.webp",
+     "title": "モンゴルの首都、ウランバートル",
+     "body": "歴史と現代が共存する魅力的な都市です。偉大なチンギス・ハーンの時代から続く\n深い文化と伝統が、今も息づいています。"
+    },
+    {
+     "image": "/api/images/product-details/1775010465457_v2orb7w2m.webp",
+     "title": "2名1室のお部屋",
+     "body": ""
+    },
+    {
+     "image": "/api/images/product-details/1775010465455_xxmnoeqbp.webp",
+     "title": "4つ星ホテルでゆっくりと",
+     "body": ""
+    }
+   ],
+   "tip": "日本からのフライトは約5時間40分です。ご希望の方は、空港でSIMカード（USIM）の購入や両替も可能です。",
+   "defaults": {
+    "move": "",
+    "breakfast": "-",
+    "lunch": "-",
+    "dinner": "サンドイッチ・ハンバーガー",
+    "stay": "4つ星ホテル",
+    "stay_title": "Grand Hill Hotel",
+    "stay_desc": "ウランバートル市内の4つ星ホテルです。\n2名1室",
+    "stay_note": "",
+    "stay_img": "/api/images/product-details/1775010465449_hoky64u36.webp",
+    "lines": "チンギス・ハーン国際空港でガイドと合流\nホテルへ移動\nホテル到着・チェックイン・休憩"
+   },
+   "active": true
+  },
+  {
+   "id": "cs-riding-terelj",
+   "name": "테를지 (승마 연습 · 강 건너기 · 거북바위)",
+   "group": "승마 · 트레킹",
+   "place": "테를지 국립공원",
+   "region": "テレルジ国立公園",
+   "subtitle": "川を渡り、大草原へ馬を進める日",
+   "intro": "乗馬場で馬の扱い方と乗り方を練習してから、川沿いの道を通って大草原へ向かいます。\n午後は亀石とアリヤバル寺院を訪ね、夜は満天の星空を眺めます。",
+   "photos": [
+    "/api/images/product-details/1775012641065_i0yn6ksxk.webp",
+    "/api/images/product-details/1775011263528_5aviecm2t.webp",
+    "/api/images/product-details/1775012097934_qk5khx729.webp"
+   ],
+   "label": "TERELJ",
+   "timelineSub": "乗馬の練習から、大草原へ",
+   "amenities": [
+    "4名1室",
+    "トイレ・シャワー完備"
+   ],
+   "activities": [
+    {
+     "icon": "horse-ride",
+     "label": "乗馬"
+    },
+    {
+     "icon": "turtle-rock",
+     "label": "亀石"
+    },
+    {
+     "icon": "temple-visit",
+     "label": "アリヤバル\n寺院"
+    },
+    {
+     "icon": "star-sky",
+     "label": "星空観賞"
+    }
+   ],
+   "cards": [
+    {
+     "image": "/api/images/product-details/1775012245157_l56hhnk02.webp",
+     "title": "川沿いの道から、大草原へ",
+     "body": "何度も川を渡る「渡河（とか）」に挑戦します。\n草原のコーヒータイムでひと休みしたら、再び馬で乗馬場へ戻ります。"
+    },
+    {
+     "image": "/api/images/product-details/1775012239980_kjtiy0rzl.webp",
+     "title": "川沿いのルートで乗馬",
+     "body": ""
+    },
+    {
+     "image": "/api/images/product-details/1775012248543_5nuwmjupe.webp",
+     "title": "草原を駆ける騎手たち",
+     "body": ""
+    },
+    {
+     "image": "/api/images/product-details/1775012579768_3yftbzbpi.webp",
+     "title": "守護神と崇められる亀石",
+     "body": "数千年もの風化が生み出した、自然の芸術作品です。\n頭がテレルジ国立公園の方角を向き、この地を災いから守ると信じられています。"
+    },
+    {
+     "image": "/api/images/product-details/1775012579779_2ig5vugvw.webp",
+     "title": "岩山のふもとの亀石",
+     "body": ""
+    },
+    {
+     "image": "/api/images/product-details/1775012579777_jquiwbuuj.webp",
+     "title": "間近で見上げる亀石",
+     "body": ""
+    },
+    {
+     "image": "/api/images/product-details/1775012641088_q5c8st72n.webp",
+     "title": "象をかたどったアリヤバル寺院",
+     "body": "108段の階段は象の「鼻」、寺院本体は象の「頭」を表します。\n「暁の寺」とも呼ばれ、1988年に復元された、モンゴルでも貴重な寺院です。"
+    },
+    {
+     "image": "/api/images/product-details/1775012641063_ou0wm2j8n.webp",
+     "title": "寺院の入口",
+     "body": ""
+    },
+    {
+     "image": "/api/images/product-details/1775012840191_qx8bndxdy.webp",
+     "title": "世界三大星空観測地の夜",
+     "body": "夕食のあとは、キャンプ場で星空観賞。\n北極星を中心に、星々が同心円を描く夜空が広がります。"
+    },
+    {
+     "image": "/api/images/product-details/1775012839970_lf8us0c1u.webp",
+     "title": "天の川を見上げて",
+     "body": ""
+    },
+    {
+     "image": "/api/images/product-details/1775012840134_uwvniwkg9.webp",
+     "title": "ゲルの上に広がる天の川",
+     "body": ""
+    }
+   ],
+   "tip": "夏は夜10時過ぎから暗くなり、深夜1時〜2時頃が最も美しく星が見える時間帯です。雲の多い日や雨の日、満月（旧暦15日）の時期は見えにくく、新月の前後1週間がおすすめです。",
+   "defaults": {
+    "move": "",
+    "breakfast": "ホテル食",
+    "lunch": "ローカルフード",
+    "dinner": "ゲルキャンプでの食事",
+    "stay": "高級ゲル",
+    "stay_title": "トイレ・シャワー完備の高級ゲル",
+    "stay_desc": "ご一行だけで4名1室",
+    "stay_note": "",
+    "stay_img": "/api/images/product-details/1775013043673_aekogzn2u.webp",
+    "lines": "朝食（ホテル食）後、出発\n乗馬場で馬の扱い方・乗り方を練習\n川沿いのルートで大草原へ\n亀石・アリヤバル寺院を見学\n夕食後、星空観賞"
+   },
+   "active": true
+  },
+  {
+   "id": "cs-riding-tuv",
+   "name": "투브 아이막 (22km 승마 트레킹 · 허르헉)",
+   "group": "승마 · 트레킹",
+   "place": "",
+   "region": "トゥブ・アイマク",
+   "subtitle": "野花の草原と林道を行く、22kmの乗馬",
+   "intro": "野花の咲く草原や林道、川を渡りながら、22kmの乗馬トレッキングを楽しみます。\n夕食は、伝統的なバーベキュー「ホルホグ」です。",
+   "photos": [
+    "/api/images/product-details/1775014403147_n1shrxjbm.webp",
+    "/api/images/product-details/1775014403128_8r5u5vfmu.webp"
+   ],
+   "label": "TUV AIMAG",
+   "timelineSub": "大草原を思いのままに",
+   "amenities": [
+    "4名1室"
+   ],
+   "activities": [
+    {
+     "icon": "horse-ride",
+     "label": "22kmの\n乗馬"
+    },
+    {
+     "icon": "sunset-view",
+     "label": "自由時間"
+    },
+    {
+     "icon": "camp-fire",
+     "label": "ホルホグ"
+    },
+    {
+     "icon": "star-sky",
+     "label": "星空観賞"
+    }
+   ],
+   "cards": [
+    {
+     "image": "/api/images/product-details/1775014314664_j7vmwhx43.webp",
+     "title": "大草原を駆ける、22kmの乗馬",
+     "body": "見渡す限りの野花が咲く草原や林道を進み、川を渡ります。\n大草原を思いのままに疾走できる、最高の体験となる一日です。"
+    },
+    {
+     "image": "/api/images/product-details/1775014114667_fn9mvrq9m.webp",
+     "title": "馬に乗って、草原へ",
+     "body": ""
+    },
+    {
+     "image": "/api/images/product-details/1775014116998_3jpzo7rzh.webp",
+     "title": "風を切って進む",
+     "body": ""
+    },
+    {
+     "image": "/api/images/designs/gobidest/d65490cd-4c6e89f3.webp",
+     "title": "伝統的なバーベキュー「ホルホグ」",
+     "body": "羊肉やヤギ肉を、熱々に焼けた草原の石「チョト」と一緒に蒸し焼きにします。\n石がホルホグに豊かな風味を加えます。"
+    },
+    {
+     "image": "/api/images/product-details/1775014522881_12pmwtycd.webp",
+     "title": "塩味でいただく羊肉",
+     "body": ""
+    },
+    {
+     "image": "/api/images/product-details/1775014522898_oyuxy7zcf.webp",
+     "title": "やわらかく蒸し上げた肉",
+     "body": ""
+    }
+   ],
+   "tip": "安全を最優先としておりますので、乗馬中はガイドの案内に従ってお楽しみください。昼食は草原で、お弁当（ランチボックス）をいただきます。",
+   "defaults": {
+    "move": "",
+    "breakfast": "ゲルキャンプでの食事",
+    "lunch": "ローカルフード",
+    "dinner": "ホルホグ",
+    "stay": "木造コテージ",
+    "stay_title": "木造コテージ風リゾート",
+    "stay_desc": "4名1室",
+    "stay_note": "",
+    "stay_img": "",
+    "lines": "朝食（キャンプ食）後に出発\n乗馬で林道や川を渡るトレッキング（22km）\n大草原でのコーヒータイムと昼食\nキャンプ場へ戻り、フリータイム\n夕食（ホルホグ）\n夕食後、星空観賞"
+   },
+   "active": true
+  },
+  {
+   "id": "cs-riding-statue-ub",
+   "name": "칭기스칸 기마상 → 울란바토르 시내",
+   "group": "승마 · 트레킹",
+   "place": "울란바토르",
+   "region": "ウランバートル",
+   "subtitle": "世界最大の騎馬像と、首都の名所めぐり",
+   "intro": "世界最大のチンギス・ハーン騎馬像と博物館を見学し、ウランバートルへ戻ります。\nザイサン・トルゴイとスフバートル広場を訪ね、夕食はしゃぶしゃぶです。",
+   "photos": [
+    "/api/images/product-details/1775015311039_adgw38h4s.webp",
+    "/api/images/product-details/1775015262893_u8spfv7fr.webp"
+   ],
+   "label": "ULAANBAATAR",
+   "timelineSub": "草原から、首都へ",
+   "amenities": [
+    "シャワー可",
+    "充電可"
+   ],
+   "activities": [
+    {
+     "icon": "statue-view",
+     "label": "騎馬像"
+    },
+    {
+     "icon": "museum-visit",
+     "label": "博物館"
+    },
+    {
+     "icon": "sunset-view",
+     "label": "ザイサン"
+    },
+    {
+     "icon": "hotel-rest",
+     "label": "ホテルで休憩"
+    }
+   ],
+   "cards": [
+    {
+     "image": "/api/images/product-details/1775014912672_lg0kcdvun.webp",
+     "title": "世界最大の騎馬像",
+     "body": "草原にそびえる高さ50m（台座10m・像40m）の像で、250トンもの鋼鉄が使われました。\n馬の頭部の展望台からは、広大な草原を一望できます。"
+    },
+    {
+     "image": "/api/images/product-details/1775014897109_jn2uiu9kg.webp",
+     "title": "ワシと騎馬像",
+     "body": ""
+    },
+    {
+     "image": "/api/images/designs/central/41c78b09-58024137.webp",
+     "title": "空から見た騎馬像",
+     "body": ""
+    },
+    {
+     "image": "/api/images/product-details/1775015071851_4pl1wxrw6.webp",
+     "title": "牛革250頭分の巨大ブーツ",
+     "body": ""
+    },
+    {
+     "image": "/api/images/product-details/1775015071811_gemkkciz7.webp",
+     "title": "巨大な馬の鞭",
+     "body": ""
+    },
+    {
+     "image": "/api/images/product-details/1775015266355_ov67i3hpg.webp",
+     "title": "街を見渡すザイサン・トルゴイ",
+     "body": "第二次世界大戦の戦勝を記念して、1971年に建てられた記念碑です。\n内側の壁には、モンゴルの歴史を描いた色鮮やかなモザイク画が続きます。"
+    },
+    {
+     "image": "/api/images/product-details/1775015311045_i02vfvyag.webp",
+     "title": "首都の中心、スフバートル広場",
+     "body": "革命の英雄スフバートルを記念した広場で、中央に騎馬の銅像が立ちます。\n周辺には国会議事堂やオペラ劇場が並び、市民の憩いの場にもなっています。"
+    },
+    {
+     "image": "/img/region/shabushabu-988.webp",
+     "title": "夕食は、モンゴリアン・しゃぶしゃぶ",
+     "body": "薄切りの肉と野菜を、スープに軽くくぐらせていただく鍋料理です。\n元の時代に、手軽な食事として始まったと言われています。"
+    }
+   ],
+   "tip": "",
+   "defaults": {
+    "move": "約2時間",
+    "breakfast": "ゲルキャンプでの食事",
+    "lunch": "日本食",
+    "dinner": "しゃぶしゃぶ",
+    "stay": "4つ星ホテル",
+    "stay_title": "Grand Hill Hotel",
+    "stay_desc": "ウランバートル市内の4つ星ホテルです。\n2名1室",
+    "stay_note": "",
+    "stay_img": "/api/images/product-details/1775010465449_hoky64u36.webp",
+    "lines": "朝食（キャンプ食）後、出発\n専用車にてチンギス・ハーン騎馬像へ移動\n騎馬像の展望台および博物館\nウランバートル市内へ移動\nザイサン・トルゴイ\nスフバートル広場\n夕食（しゃぶしゃぶ）"
+   },
+   "active": true
+  },
+  {
+   "id": "cs-trek-tsetsegun",
+   "name": "체체궁산 트레킹 → 테를지",
+   "group": "승마 · 트레킹",
+   "place": "테를지 국립공원",
+   "region": "ツェツェグン山・テレルジ国立公園",
+   "subtitle": "針葉樹の森を抜けて、標高2,256mの山頂へ",
+   "intro": "ボグド・ハーン国立公園のツェツェグン山を、約7時間かけて縦走します。\n下山後はテレルジ国立公園へ移動し、ホルホグの夕食と星空を楽しみます。",
+   "photos": [
+    "/api/images/product-details/1783408066960_37j242vle.webp",
+    "/api/images/product-details/1783408066957_uj5751asv.webp",
+    "/api/images/product-details/1783408099023_k0w7jwscb.webp"
+   ],
+   "label": "TSETSEGUN",
+   "timelineSub": "森を歩き、山頂をこえて",
+   "amenities": [
+    "4名1室",
+    "トイレ・シャワー完備"
+   ],
+   "activities": [
+    {
+     "icon": "sunset-view",
+     "label": "山頂を縦走"
+    },
+    {
+     "icon": "statue-view",
+     "label": "オボー"
+    },
+    {
+     "icon": "camp-fire",
+     "label": "ホルホグ"
+    },
+    {
+     "icon": "star-sky",
+     "label": "星空観賞"
+    }
+   ],
+   "cards": [
+    {
+     "image": "/api/images/product-details/1783408201810_8liizovr7.webp",
+     "title": "ツェツェグン山トレッキング",
+     "body": "距離 約17km・所要 約7時間（休憩・昼食含む）\n最高標高 2,256m・標高差 620m\n難易度 ★★★☆☆（中級・基本的な登山経験のある方向け）"
+    },
+    {
+     "image": "/api/images/product-details/1783408099042_5foifjcl7.webp",
+     "title": "原生の針葉樹林で森林浴",
+     "body": ""
+    },
+    {
+     "image": "/api/images/product-details/1783408139601_ioiwevj28.webp",
+     "title": "緩やかな道が続く山頂付近",
+     "body": ""
+    },
+    {
+     "image": "/api/images/product-details/1783408340640_79ooan58o.webp",
+     "title": "マンズシル寺院から山頂、トゥルホル湖へ",
+     "body": "マンズシル寺院（1,630m）から登り、山頂（2,256m）で昼食をとって下ります。\n出発地と到着地が異なる縦走で、番号付きの標識に沿って歩きます。"
+    },
+    {
+     "image": "/api/images/designs/central/c6fe17f5-855131a6.webp",
+     "title": "テレルジ国立公園",
+     "body": "ウランバートル市内から約70km、車で約1時間30分。\n岩山と広大な草原、清らかな川が織りなす、モンゴルを代表する人気の景勝地です。"
+    },
+    {
+     "image": "/api/images/product-details/1783408420241_9awl6ibic.webp",
+     "title": "願いを込める石積み「オボー」",
+     "body": ""
+    },
+    {
+     "image": "/api/images/product-details/1783408420239_n4q1d8tjc.webp",
+     "title": "災いを防ぐと信じられるオボー",
+     "body": ""
+    },
+    {
+     "image": "/api/images/designs/gobidest/d65490cd-4c6e89f3.webp",
+     "title": "伝統料理ホルホグ",
+     "body": "遊牧民が大切なお客様や特別な日にふるまう、羊肉またはヤギ肉の料理です。\n熱した草原の石と一緒に蒸し焼きにし、香ばしさと旨みを引き出します。"
+    },
+    {
+     "image": "/api/images/product-details/1783408461286_pc2wfq212.webp",
+     "title": "熱した石と蒸し焼きに",
+     "body": ""
+    },
+    {
+     "image": "/api/images/product-details/1783408461281_156ehy4yv.webp",
+     "title": "野菜もたっぷりと",
+     "body": ""
+    },
+    {
+     "image": "/api/images/designs/central/4ee2d0b2-4a45d5c3.webp",
+     "title": "キャンプで見上げる、満天の星",
+     "body": "「世界三大星空観測地」のひとつとも言われるモンゴル。\n北極星を中心に、星々がゆっくりと円を描く夜空をお楽しみください。"
+    }
+   ],
+   "tip": "緩やかな登りのほか、渓谷やガレ場も通ります。山頂付近は雨のあとぬかるみやすいため、長ズボンと足首まで覆う防水トレッキングシューズの着用をおすすめします。\n星空は深夜1時〜2時頃が最もきれいです。曇りや雨の日、満月（旧暦15日前後）の時期は見えにくく、新月前後の約1週間が観測に適しています。",
+   "defaults": {
+    "move": "約1時間30分",
+    "breakfast": "ホテル食",
+    "lunch": "現地食",
+    "dinner": "キャンプ食",
+    "stay": "モダンゲル",
+    "stay_title": "モダンゲル（Modern Ger）",
+    "stay_desc": "ゲル内にトイレ・シャワー付きの専用バスルームを備えた新型ゲルです。\nご一行だけで4名1室",
+    "stay_note": "",
+    "stay_img": "/api/images/hotels/1779082650719_0529lukjb.webp",
+    "lines": "ホテルで朝食後、ボグド・ハーン国立公園へ移動\nツェツェグン山トレッキング（約17km・約7時間）\n山頂で昼食後、下山\n専用車でテレルジ国立公園へ移動\nオボーを見学\n夕食（ホルホグ）\n星空観賞"
+   },
+   "active": true
+  },
+  {
+   "id": "cs-trek-terelj-ub",
+   "name": "테를지 트레킹 · 승마 → 울란바토르",
+   "group": "승마 · 트레킹",
+   "place": "테를지 국립공원",
+   "region": "テレルジ・ウランバートル",
+   "subtitle": "奇岩の尾根を歩き、馬で草原へ",
+   "intro": "ヨンゲツ山（標高2,020m）をトレッキングし、アリヤバル寺院と亀岩を巡ります。\n乗馬体験とチンギス・ハーン騎馬像のあとは、ウランバートルでしゃぶしゃぶの夕食です。",
+   "photos": [
+    "/api/images/product-details/1783408637941_jg6lk1hzb.webp",
+    "/api/images/designs/central/95d3d12e-cc95c139.webp",
+    "/api/images/product-details/1783408713171_dm61f4x2t.webp"
+   ],
+   "label": "TERELJ",
+   "timelineSub": "岩山と草原を楽しむ一日",
+   "amenities": [
+    "シャワー可",
+    "充電可"
+   ],
+   "activities": [
+    {
+     "icon": "sunset-view",
+     "label": "ヨンゲツ山"
+    },
+    {
+     "icon": "temple-visit",
+     "label": "アリヤバル\n寺院"
+    },
+    {
+     "icon": "turtle-rock",
+     "label": "亀岩"
+    },
+    {
+     "icon": "horse-ride",
+     "label": "乗馬体験"
+    },
+    {
+     "icon": "statue-view",
+     "label": "騎馬像"
+    }
+   ],
+   "cards": [
+    {
+     "image": "/api/images/product-details/1783408641875_84izycy9d.webp",
+     "title": "ヨンゲツ山（標高2,020m）トレッキング",
+     "body": "奇岩が連なる尾根道を歩くと、眼下に広大な草原が広がります。\n岩峰と緑の丘陵、テレルジの山々を見渡せる人気のコースです。"
+    },
+    {
+     "image": "/api/images/designs/central/384c5da0-594a4c7e.webp",
+     "title": "象をかたどったアリヤバル寺院",
+     "body": "108段の階段は象の「鼻」、寺院本体は象の「頭」を表すと言われています。\n「夜明けの寺院」とも呼ばれ、1988年に復元されました。"
+    },
+    {
+     "image": "/api/images/product-details/1783408713173_6xfpr8ptf.webp",
+     "title": "寺院の入口",
+     "body": ""
+    },
+    {
+     "image": "/api/images/product-details/1783408713249_srn21bdej.webp",
+     "title": "寺院へ続く道",
+     "body": ""
+    },
+    {
+     "image": "/api/images/designs/central/d0996c32-e9370b24.webp",
+     "title": "公園を見守る亀岩",
+     "body": "長い年月の風化が作り出した、亀の形の巨大な岩です。\nモンゴルで守護神のような存在とされる亀が、公園を守っていると伝えられています。"
+    },
+    {
+     "image": "/api/images/designs/central/6daa0a35-b04bce89.webp",
+     "title": "はじめてでも安心の乗馬体験",
+     "body": "安全講習と馬の扱い方の説明のあと、近距離をゆっくり歩くところから始めます。\n2名につき1名の馬方が同行し、お一人ずつヘルメットと手袋をご用意します。"
+    },
+    {
+     "image": "/api/images/product-details/1783408814576_j58oih0be.webp",
+     "title": "馬方と一緒に、ゆっくりと",
+     "body": ""
+    },
+    {
+     "image": "/api/images/product-details/1783408814607_z3dcdfdlz.webp",
+     "title": "草原をのんびり乗馬",
+     "body": ""
+    },
+    {
+     "image": "/api/images/product-details/1783408893131_t0t2mnhsq.webp",
+     "title": "世界最大級のチンギス・ハーン騎馬像",
+     "body": "台座は約10m、像の高さは約40m。\n約250トンのステンレス鋼で造られています。"
+    },
+    {
+     "image": "/api/images/product-details/1783408893293_tluydpz0i.webp",
+     "title": "騎馬像を間近に",
+     "body": ""
+    },
+    {
+     "image": "/api/images/product-details/1783408893128_9wu22953q.webp",
+     "title": "草原にそびえる騎馬像",
+     "body": ""
+    },
+    {
+     "image": "/img/region/shabushabu-988.webp",
+     "title": "夕食は、しゃぶしゃぶ",
+     "body": "ウランバートルに戻り、薄切りの肉と野菜の温かい鍋をいただきます。\nトレッキングのあとに、ほっとする夕食をどうぞ。"
+    }
+   ],
+   "tip": "寺院ではマニ車を時計回りに回して願い事を。本堂からは、遠くに亀岩も見えます。\n\n【乗馬体験のご注意】\n一定の危険を伴うため、ご自身の意思でご参加いただき、事前に〈免責同意書〉へご署名をお願いしています。\n乗馬中の携帯電話の使用は禁止です。スタッフの案内と注意事項を必ずお守りください。\nお子様・ご高齢の方・妊娠中の方は、ご参加いただけない場合があります。希望されない方は、周辺散策にご案内します。\n馬方へのマナーチップは別途となります。",
+   "defaults": {
+    "move": "",
+    "breakfast": "キャンプ",
+    "lunch": "キャンプ",
+    "dinner": "しゃぶしゃぶ",
+    "stay": "4つ星ホテル",
+    "stay_title": "Grand Hill Mongolia",
+    "stay_desc": "ウランバートル市内の4つ星ホテルです。\n2名1室",
+    "stay_note": "",
+    "stay_img": "/api/images/hotels/1780565082290_pcghik8i4.webp",
+    "lines": "キャンプで朝食後、出発\nヨンゲツ山（標高2,020m）トレッキング\nキャンプへ戻り、昼食\nアリヤバル寺院・亀岩を観光\n乗馬体験\nチンギス・ハーン騎馬像を見学\n夕食（しゃぶしゃぶ）\nホテルにチェックイン"
+   },
+   "active": true
+  }
+ ],
+ "patch": {
+  "prod-1775007433482": {
+   "0": {
+    "sceneId": "cs-ub-arrive-evening",
+    "title": "ウランバートル",
+    "dayLabel": "1日目",
+    "accommodation": "4つ星ホテル",
+    "accommodationSubtitle": "Grand Hill Hotel",
+    "accommodationDescription": "ウランバートル市内の4つ星ホテルです。\n2名1室",
+    "accommodationImages": [
+     "/api/images/product-details/1775010465449_hoky64u36.webp",
+     "/api/images/product-details/1775010465457_v2orb7w2m.webp",
+     "/api/images/product-details/1775010465455_xxmnoeqbp.webp"
+    ]
+   },
+   "4": {
+    "sceneId": "cs-riding-terelj",
+    "dayLabel": "2日目",
+    "accommodation": "高級ゲル",
+    "accommodationSubtitle": "トイレ・シャワー完備の高級ゲル",
+    "accommodationDescription": "今回ご利用いただく現代式ゲルは、外観は伝統的な形を保ちつつ、内部にトイレとシャワーを備えた専用バスルームを完備しています。\n・ご一行だけで4名1室\n・暖房：ラジエーター使用（夏季は稼働しません）\n※ゲルの内部はキャンプ地によって多少異なる場合があります。",
+    "accommodationImages": [
+     "/api/images/product-details/1775013043673_aekogzn2u.webp",
+     "/api/images/product-details/1775013043667_5c9p3b0pq.webp",
+     "/api/images/product-details/1775013043688_nt4vefxn3.webp"
+    ]
+   },
+   "8": {
+    "title": "川沿いのルートで大草原へ（渡河に挑戦）"
+   },
+   "14": {
+    "sceneId": "cs-riding-tuv",
+    "dayLabel": "3日目",
+    "accommodation": "木造コテージ",
+    "accommodationSubtitle": "木造コテージ風リゾート",
+    "accommodationDescription": "4名1室"
+   },
+   "22": {
+    "sceneId": "cs-riding-statue-ub",
+    "dayLabel": "4日目",
+    "description": "",
+    "moveTime": "移動 約2時間",
+    "accommodation": "4つ星ホテル",
+    "accommodationSubtitle": "Grand Hill Hotel",
+    "accommodationDescription": "ウランバートル市内の4つ星ホテルです。\n2名1室",
+    "accommodationImages": [
+     "/api/images/product-details/1775010465449_hoky64u36.webp",
+     "/api/images/product-details/1775010465457_v2orb7w2m.webp",
+     "/api/images/product-details/1775010465455_xxmnoeqbp.webp"
+    ]
+   },
+   "33": {
+    "sceneId": "cs-khuvsgul-hotel-airport",
+    "dayLabel": "5日目",
+    "title": "空港",
+    "moveTime": "移動 約1時間"
+   }
+  },
+  "prod-1783405016600": {
+   "0": {
+    "sceneId": "cs-ub-arrive-evening",
+    "title": "ウランバートル",
+    "accommodation": "4つ星ホテル",
+    "accommodationSubtitle": "Grand Hill Mongolia",
+    "accommodationDescription": "ウランバートル市内の4つ星ホテルです。"
+   },
+   "4": {
+    "sceneId": "cs-trek-tsetsegun",
+    "moveTime": "移動 約1時間30分",
+    "accommodation": "モダンゲル",
+    "accommodationSubtitle": "モダンゲル（Modern Ger）"
+   },
+   "5": {
+    "title": "ホテルで朝食後、ボグド・ハーン国立公園へ移動"
+   },
+   "6": {
+    "title": "ツェツェグン山トレッキング開始（約17km・約7時間）"
+   },
+   "9": {
+    "title": "ツェツェグン山頂（2,256m）で昼食後、下山"
+   },
+   "11": {
+    "title": "オボーを見学"
+   },
+   "12": {
+    "title": ""
+   },
+   "13": {
+    "title": "夕食（ホルホグ）"
+   },
+   "14": {
+    "title": ""
+   },
+   "16": {
+    "title": "ゲルキャンプ到着・チェックイン"
+   },
+   "17": {
+    "title": ""
+   },
+   "19": {
+    "sceneId": "cs-trek-terelj-ub",
+    "accommodation": "4つ星ホテル",
+    "accommodationSubtitle": "Grand Hill Mongolia",
+    "accommodationDescription": "ウランバートル市内の4つ星ホテルです。"
+   },
+   "24": {
+    "title": ""
+   },
+   "25": {
+    "title": "アリヤバル寺院を観光"
+   },
+   "26": {
+    "title": ""
+   },
+   "27": {
+    "title": "亀岩を観光"
+   },
+   "28": {
+    "title": "乗馬体験"
+   },
+   "30": {
+    "title": "夕食（しゃぶしゃぶ）"
+   },
+   "34": {
+    "sceneId": "cs-khuvsgul-hotel-airport",
+    "title": "空港",
+    "moveTime": "移動 約1時間"
+   }
+  }
+ },
+ "order": {
+  "prod-1783405016600": {
+   "12": 16,
+   "13": 12,
+   "14": 13,
+   "15": 14,
+   "16": 15
+  }
+ },
+ "meals": {
+  "prod-1783405016600": {
+   "34": {
+    "breakfast": "ホテル食",
+    "lunch": "",
+    "dinner": ""
+   }
+  }
+ }
+}
