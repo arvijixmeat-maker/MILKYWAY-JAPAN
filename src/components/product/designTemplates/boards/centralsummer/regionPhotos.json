@@ -688,20 +688,30 @@
 1530
 ]
 ],
-"/img/region/cover-khuvsgul-boat-1294.webp": [
-1294,
-1897,
-[
-480,
-860,
-1294
-]
-],
 "/img/region/khuvsgul-kayak-560.webp": [
 560,
 412,
 [
 560
+]
+],
+"/img/region/cover-khuvsgul-larch-1522.webp": [
+1522,
+2230,
+[
+480,
+860,
+1290,
+1522
+]
+],
+"/img/region/gobi-duneroad-1400.webp": [
+1400,
+1400,
+[
+480,
+860,
+1400
 ]
 ]
 },
@@ -712,7 +722,7 @@
 "prod-1797916000001": "/img/region/cover-khuvsgul-1720.webp",
 "prod-1797916000002": "/img/region/cover-khuvsgul-boats-1474.webp",
 "prod-1797916000003": "/img/region/cover-khuvsgul-sandspit-1474.webp",
-"prod-1797916000004": "/img/region/cover-khuvsgul-boat-1294.webp",
+"prod-1797916000004": "/img/region/cover-khuvsgul-larch-1522.webp",
 "prod-1797916000005": "/img/region/cover-urantogoo-1720.webp",
 "prod-1797916000006": "/img/region/cover-terkhiin-1720.webp",
 "prod-1797916000007": "/img/region/cover-khorgo-1720.webp",

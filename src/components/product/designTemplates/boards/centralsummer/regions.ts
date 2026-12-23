@@ -51,6 +51,7 @@ const GOBI: Record<string, string> = {
     r_sled: `${IMG}gobi-sled-1080.webp`,
     r_horses: `${IMG}gobi-horses-1400.webp`,
     r_stroll: `${IMG}gobi-stroll-1400.webp`,
+    r_duneroad: `${IMG}gobi-duneroad-1400.webp`,
     moment1: `${IMG}gobi-lookout-1400.webp`,
     moment2: `${IMG}gobi-valley-1400.webp`,
     moment4: `${IMG}gobi-bayanzag-1400.webp`,
@@ -67,6 +68,7 @@ const KHUVSGUL: Record<string, string> = {
     closing: `${IMG}khuvsgul-flowers-1200.webp`,
     r_khushuur: '/api/images/designs/centralcommon/512594b3-16bdc714.webp',
     r_erdenet: `${IMG}khuvsgul-erdenet-palace-wide-1290.webp`,
+    r_ub: '/api/images/designs/central/dd74beb9-bf21e900.webp',
     r_lake: `${IMG}khuvsgul-clearwater-1400.webp`,
     r_lake2: `${IMG}khuvsgul-hill-1400.webp`,
     r_terkhiin: `${IMG}khuvsgul-terkh-white-wide-1290.webp`,
@@ -172,6 +174,8 @@ const AT: Record<string, string[]> = {
     'cs-khuvsgul-bulgan-arrive': ['bulgan'], 'cs-khuvsgul-bulgan-uran': ['uran'], 'cs-khuvsgul-uran-buusiilei': ['uran'], 'cs-khuvsgul-khoridol-saridag': ['saridag'],
 };
 function mapOf(days: Day[], view: string, startUb: boolean): RegionView['map'] {
+    // 온천이 없는 코스는 울란바토르 이름과 겹치지 않게 미니고비 이름을 아래로
+    const stopOf = (p: string): Stop => (p === 'elsen' && !days.some((d) => AT[d.id]?.includes('tsenkher')) ? { ...STOPS[p], side: 'bottom' } : STOPS[p]);
     const seq = days.flatMap((d) => {
         const ps = AT[d.id] ?? (/ウランバートル/.test(d.title) ? ['ub'] : []);
         return ps.map((p) => ({ p: p.replace('~', ''), n: p.endsWith('~') ? 0 : d.n }));
@@ -179,7 +183,7 @@ function mapOf(days: Day[], view: string, startUb: boolean): RegionView['map'] {
     if (startUb) seq.unshift({ p: 'ub', n: 0 });
     const ids = [...new Set(seq.map((s) => s.p))];
     const stops = ids.map((p) => ({
-        stop: STOPS[p],
+        stop: stopOf(p),
         num: [...new Set(seq.filter((s) => s.p === p && s.n).map((s) => s.n))].join('・') || '発',
     }));
     return { view, stops, path: seq.filter((s, i) => i === 0 || s.p !== seq[i - 1].p).map((s) => STOPS[s.p].at) };
@@ -264,7 +268,8 @@ function gobi(scene: SceneDay[] | null | undefined): RegionView {
             ph_9884aa: { alt: '砂丘でラクダに乗り手を振るグループ', pos: '50% 74%' }, ph_8087c2: { alt: 'ヨーリン・アム渓谷へ歩く旅行者', pos: '50% 82%' },
             ph_2ea288_brand: { alt: '砂丘のふもとのゲル', pos: '70% 88%' }, route_bg: { pos: '50% 60%' }, closing: { alt: '雲の下に広がるホンゴリン・エルス', pos: '50% 50%' },
             moment1: { alt: 'バヤンザグの断崖に立つ旅行者', pos: '24% 60%' }, moment2: { alt: '緑の谷を歩く旅行者' }, moment4: { alt: '青空の下のバヤンザグ', pos: '40% 60%' },
-            moment7: { alt: 'ヨーリン・アム渓谷の氷', pos: '78% 50%' }, moment8: { alt: '断崖の先で両手を上げる旅行者', pos: '50% 34%' }, moment10: { alt: '夕焼けの前に立つ二人', pos: '40% 60%' },
+            moment7: { alt: 'ヨーリン・アム渓谷の氷', pos: '78% 50%' }, // 절벽 사진은 차강 소브라가 — 그곳에 가지 않는 상품은 모래언덕 길
+            moment8: visits.has('suvarga') ? { alt: '断崖の先で両手を上げる旅行者', pos: '50% 34%' } : { key: 'r_duneroad', alt: '砂丘へ続く草の道', pos: '50% 60%' }, moment10: { alt: '夕焼けの前に立つ二人', pos: '40% 60%' },
         },
         plainNumber: true,
     };
@@ -275,7 +280,7 @@ const KH_IMG: Record<string, [string, string]> = {
     'cs-khuvsgul-erdenet': ['r_erdenet', '50% 60%'], 'cs-khuvsgul-erdenet-return': ['r_meadow', '50% 60%'], 'cs-khuvsgul-erdenet-train': ['r_erdenet', '50% 60%'], 'cs-khuvsgul-reindeer-train': ['r_reindeer', '70% 60%'],
     'cs-khuvsgul-lake-kayak': ['r_lake', '50% 50%'], 'cs-khuvsgul-boat-riding': ['r_boat', '50% 60%'], 'cs-khuvsgul-lake-boat': ['r_boat', '50% 60%'], 'cs-khuvsgul-riding-khorkhog': ['r_riding', '50% 60%'],
     'cs-khuvsgul-terelj-arrive': ['ph_601ef6', '50% 50%'], 'cs-khuvsgul-terelj-day': ['ph_601ef6', '50% 50%'], 'cs-khuvsgul-train-terelj-airport': ['ph_601ef6', '50% 50%'],
-    'cs-khuvsgul-ub-return': ['ph_7db729', '50% 40%'], 'cs-khuvsgul-elsen-arrive': ['ph_43e510', '60% 60%'], 'cs-khuvsgul-elsen-tsenkher': ['ph_1c2e0b', '50% 60%'], 'central-tsenkher': ['ph_f22cfc', '50% 70%'],
+    'cs-khuvsgul-ub-return': ['r_ub', '50% 60%'], 'cs-khuvsgul-elsen-arrive': ['ph_43e510', '60% 60%'], 'cs-khuvsgul-elsen-tsenkher': ['ph_1c2e0b', '50% 60%'], 'central-tsenkher': ['ph_f22cfc', '50% 70%'],
     'cs-khuvsgul-terkhiin': ['r_terkhiin', '50% 60%'], 'cs-khuvsgul-shine-ider': ['r_shine', '50% 60%'], 'cs-khuvsgul-bulgan-arrive': ['r_bulgan', '50% 60%'], 'cs-khuvsgul-bulgan-uran': ['r_uran', '50% 60%'],
     'cs-khuvsgul-uran-buusiilei': ['r_uran', '50% 60%'], 'cs-khuvsgul-buusiilei-trek': ['r_meadow', '50% 60%'], 'cs-khuvsgul-khoridol-saridag': ['r_saridag', '50% 50%'],
 };
@@ -306,7 +311,7 @@ const KH_DO: Record<string, Activity> = {
 interface Kind { opening: string; does: string; via: string; title: string; cards: string[]; act: string[]; view: string }
 const KH_KIND: Record<'lake' | 'mini' | 'hotspring' | 'trek', Kind> = {
     lake: { opening: '青い湖から草原まで、', does: '湖のカヤックとボート、湖畔の乗馬、トナカイの遊牧民まで。', via: 'エルデネト・フブスグル湖・テレルジ', title: '湖、森、そして草原', cards: ['lake', 'reindeer', 'terelj', 'erdenet'], act: ['kayak', 'boat', 'riding', 'reindeer', 'fire'], view: '262 52 246 161.6' },
-    mini: { opening: '砂漠から青い湖まで、', does: '砂丘のラクダから、火山トレッキング、湖のカヤックと乗馬まで。', via: 'ミニゴビ・オラン・トゴー・フブスグル湖・テレルジ', title: '砂丘、火山、そして青い湖', cards: ['lake', 'elsen', 'uran', 'terelj'], act: ['camel', 'uran', 'kayak', 'riding', 'reindeer'], view: '252 58 258 169.5' },
+    mini: { opening: '砂漠から青い湖まで、', does: '砂丘のラクダから、火山トレッキング、湖のカヤックと乗馬まで。', via: 'ミニゴビ・オラン・トゴー・フブスグル湖・テレルジ', title: '砂丘、火山、そして青い湖', cards: ['lake', 'elsen', 'uran', 'terelj'], act: ['camel', 'uran', 'kayak', 'riding', 'reindeer'], view: '252 66 258 169.5' },
     hotspring: { opening: '温泉から青い湖まで、', does: '森の天然温泉から、火山トレッキング、湖のボートと乗馬まで。', via: 'ツェンヘル温泉・テルヒーンツァガーン湖・フブスグル湖・テレルジ', title: '温泉、火山、そして青い湖', cards: ['lake', 'terkhiin', 'tsenkher', 'elsen', 'shine', 'terelj'], act: ['camel', 'hotspring', 'khorgo', 'boat', 'riding'], view: '243 63 268 176' },
     trek: { opening: '火山から青い湖まで、', does: '火山と山脈のトレッキングから、湖のカヤックと乗馬まで。', via: 'オラン・トゴー・ホリドル・サリダグ・フブスグル湖・テレルジ', title: '火山、山脈、そして青い湖', cards: ['lake', 'uran', 'saridag', 'terelj'], act: ['uran', 'trek', 'kayak', 'riding', 'reindeer'], view: '252 52 258 169.5' },
 };
@@ -325,6 +330,7 @@ function khuvsgul(scene: SceneDay[] | null | undefined): RegionView {
     const shabu = has('cs-khuvsgul-ub-return');
     const luxury = nights(src, /高級ゲル/);
     const hotels = src.filter((d) => /エルデネト/.test(d.title) && /ホテル/.test(d.stay));
+    const ubBack = src.find((d) => d.id === 'cs-khuvsgul-ub-return' && /ホテル/.test(d.stay));
     const stays = [src.some((d) => /ロッジ/.test(d.stay)) && '丸太ロッジ', src.some((d) => /テント/.test(d.stay)) && 'テント'].filter(Boolean) as string[];
     const days = src.map((d): CourseDay => {
         const base = { n: d.n, place: null, stay: d.stay };
@@ -335,7 +341,7 @@ function khuvsgul(scene: SceneDay[] | null | undefined): RegionView {
     });
     const note = local
         ? `※ 1日目の朝9時〜10時、ガイドがお迎えにあがります。<br>前日までにウランバートルへご到着ください。<br>${stays.length ? `${stays.join('や')}に泊まる日があり、` : ''}${src.find((d) => /夜行列車/.test(d.stay))?.n ?? ''}日目の夜は${stays.length ? '<br>' : ''}エルデネトから夜行列車でウランバートルへ戻ります。`
-        : hotels.length ? `※ エルデネトは市街地のため、${hotels.map((d) => d.n).join('・')}日目は<br>市内の${hotels[0].stay}でのご宿泊です。` : '';
+        : hotels.length ? `※ エルデネトは市街地のため、${hotels.map((d) => d.n).join('・')}日目は<br>市内の${hotels[0].stay}でのご宿泊です。${ubBack ? `<br>${ubBack.n}日目はウランバートルの${ubBack.stay}に泊まります。` : ''}` : '';
     const swaps: [string, string][] = [
         COVER_TINT, REVIEW,
         ['MILKY WAY SUMMER ADVENTURE', 'MILKY WAY KHUVSGUL ADVENTURE'], ['モンゴリア銀河の夏旅', 'モンゴリア銀河の湖の旅'],
