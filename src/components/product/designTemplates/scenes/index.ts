@@ -61,6 +61,7 @@ const DEPARTS: Record<string, [string, string]> = {
     'cs-khuvsgul-elsen-arrive>central-tsenkher': ['ウランバートルを出発', 'エルセンタサルハイを出発'],
     // 전날 밤이 게르가 아니라 시내 호텔인 상품
     '>central-airport': ['ゲルキャンプで朝食後', 'ホテルで朝食後'],
+    'cs-gobi-ub-return>central-airport': ['ゲルキャンプで朝食後', 'ホテルで朝食後'],
 };
 
 /** 일정 탭의 일차 하나(일차 정보 + 일정 항목 제목) → 장면 입력칸 값. 장면 안의 칸은 이 값으로만 채운다. prevSceneId = 앞 일차의 장면 */
