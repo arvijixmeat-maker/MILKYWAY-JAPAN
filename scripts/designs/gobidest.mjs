@@ -18,6 +18,9 @@ export default {
         { file: 'Bayanzag', id: 'gobi-bayanzag', name: '바양작 · 붉은 절벽 · 노을', place: '바양작' },
         { file: 'BayanzagTsagaanSuvarga', id: 'gobi-bayanzag-tsagaan', name: '바양작 → 차강 소브라가 (하루에 두 곳)', place: '바양작' },
     ],
+    // 시안의 아이콘 칸(휴대폰 54px · PC 92px)은 「岩山トレッキング」 같은 긴 이름이 옆 글씨와 겹친다 — 넓힌다
+    pcReplace: [['gap:10px;width:92px', 'gap:10px;width:140px']],
+    mobileReplace: [['gap:6px;width:54px', 'gap:6px;width:92px']],
     excluded: [],
     video: null,
 };
