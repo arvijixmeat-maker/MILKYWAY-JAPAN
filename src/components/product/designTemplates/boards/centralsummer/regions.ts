@@ -334,7 +334,7 @@ function khuvsgul(scene: SceneDay[] | null | undefined): RegionView {
         return { ...base, title: d.title, text: d.desc, img, pos };
     });
     const note = local
-        ? `※ 1日目の朝9時〜10時に、ガイドがご滞在先へお迎えにあがります。<br>前日までにウランバートルへご到着ください。<br>${stays.length ? `${stays.join('や')}に泊まる日があり、` : ''}${src.find((d) => /夜行列車/.test(d.stay))?.n ?? ''}日目の夜は${stays.length ? '<br>' : ''}エルデネトから夜行列車でウランバートルへ戻ります。`
+        ? `※ 1日目の朝9時〜10時、ガイドがお迎えにあがります。<br>前日までにウランバートルへご到着ください。<br>${stays.length ? `${stays.join('や')}に泊まる日があり、` : ''}${src.find((d) => /夜行列車/.test(d.stay))?.n ?? ''}日目の夜は${stays.length ? '<br>' : ''}エルデネトから夜行列車でウランバートルへ戻ります。`
         : hotels.length ? `※ エルデネトは市街地のため、${hotels.map((d) => d.n).join('・')}日目は<br>市内の${hotels[0].stay}でのご宿泊です。` : '';
     const swaps: [string, string][] = [
         COVER_TINT, REVIEW,
