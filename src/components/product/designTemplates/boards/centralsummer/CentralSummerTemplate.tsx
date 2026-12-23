@@ -84,6 +84,8 @@ function photos(html: string, v: (k: string) => string): string {
 const BASE_CSS = `
 .csn{line-height:normal;text-align:left;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
 .csn div,.csn section,.csn p,.csn h2,.csn h3,.csn span,.csn b,.csn img,.csn svg{box-sizing:content-box}
+.csn svg{display:inline;vertical-align:baseline}
+.csn img{display:inline;vertical-align:baseline;max-width:none}
 .csn button{line-height:normal}
 .csn b{font-weight:bold}
 .csn img[hidden]{display:none!important}
@@ -130,6 +132,7 @@ function CentralSummer({ variant, v, instances, days }: DesignTemplateProps & { 
             tab_cols: facts.general ? '1fr 1fr' : '1fr',
             course_title: [courseOpening(facts), name].filter(Boolean).map(esc).join('<br>'),
             course_lead: courseLead(facts).filter(Boolean).map((s) => `<span class="csn-lead" style="display:block">${esc(s)}</span>`).join(''),
+            cover_alt: esc(name),
             map_label: esc(`${name}${duration}のルートマップ`),
             map: courseMap(facts, variant),
             days: courseRows(facts, file.parts),
