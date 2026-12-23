@@ -35,7 +35,7 @@ const gobiTpl = makeBoardTemplate({
 
 /*
  * 중앙몽골 공통 상세(boards/centralsummer) — 2026-12-23 오너 요청으로 새 시안(아티팩트 「중앙몽골 공통 상세페이지」 일본어)으로 바꿈.
- * 숙소 날짜 · 코스 지도와 목록 · 여행지는 상품 일정 탭의 일차에서 채우고, 일차 화면은 시안을 끝까지 보여 준 뒤(「특별한 순간」 뒤)에 둔다 — 중간에 끼우지 않는다(2026-12-23 오너 요청).
+ * 숙소 날짜 · 코스 지도와 목록 · 여행지는 상품 일정 탭의 일차에서 채우고, 일차 화면은 「특전」 뒤, 마지막 사진 모음(「특별한 순간」)은 일정이 끝난 뒤에 둔다(2026-12-23 오너 요청).
  * 예전 시안(boards/centralcommon)은 홉스굴 공통 · 자동 루트 글(routeText.json)이 거기서 나와 남겨 둔다.
  */
 const central = centralData as unknown as BoardFieldsFile;
@@ -49,7 +49,7 @@ const CENTRAL_PRODUCT_PHOTOS: Record<string, Record<string, string>> = {
     // 銀河砂漠＆温泉満喫ツアー 5泊6日
     'prod-1774837755080': { cover: '/img/central/common/cover-hotspring-1050.webp' },
 };
-const CENTRAL_LAST = '특별한 순간';
+const CENTRAL_PERKS = '특전';
 
 /*
  * 홉스굴 공통 상세(scripts/derive-khuvsgul.mjs) — 중앙몽골 공통과 같은 배치, 글 · 사진만 홉스굴.
@@ -150,7 +150,7 @@ export const designTemplates: DesignTemplateDef[] = [
         canvasWidth: 860,
         fields: central.fields,
         sectionDefs: central.sectionDefs,
-        itineraryAfter: CENTRAL_LAST,
+        itineraryAfter: CENTRAL_PERKS,
         dayByDay: true,
         // 기간은 상품마다 달라 비움. 카테고리 이름이 없으면(로컬 DB 등) 건너뜀
         product: { name: '銀河砂漠＆温泉満喫ツアー', duration: '', category: '中央モンゴル', coverKey: 'cover' },
