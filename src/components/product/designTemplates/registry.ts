@@ -4,7 +4,8 @@ import HorseTrekTemplate from './HorseTrekTemplate';
 import HorseTrekMobileTemplate from './HorseTrekMobileTemplate';
 import { makeBoardTemplate, type Board, type BoardFieldsFile } from './boards/BoardTemplate';
 import gobiData from './boards/gobi/fields.json';
-import centralData from './boards/centralcommon/fields.json';
+import centralData from './boards/centralsummer/fields.json';
+import { CentralSummerMobile, CentralSummerPc } from './boards/centralsummer/CentralSummerTemplate';
 import khuvsgulData from './boards/khuvsgul/fields.json';
 import { KHUVSGUL_ARRIVAL_PHOTOS, KHUVSGUL_STANDARD_PHOTOS } from './boards/khuvsgul/standardPhotos';
 
@@ -33,36 +34,22 @@ const gobiTpl = makeBoardTemplate({
 });
 
 /*
- * 중앙몽골 공통 상세(scripts/designs/centralcommon.mjs) — 고비 공통과 같은 모양(아티팩트 「공통 디자인 (日本語)」).
- * 일차는 상품 일정 탭의 일차를 「03 루트」 바로 뒤에 새 일차 화면으로 그린다(중앙몽골 여행지 장면 등).
+ * 중앙몽골 공통 상세(boards/centralsummer) — 2026-12-23 오너 요청으로 새 시안(아티팩트 「중앙몽골 공통 상세페이지」 일본어)으로 바꿈.
+ * 숙소 날짜 · 코스 지도와 목록 · 여행지는 상품 일정 탭의 일차에서 채우고, 일차 화면은 「특전」 뒤, 마지막 사진 모음(「특별한 순간」)은 일정이 끝난 뒤에 둔다(2026-12-23 오너 요청).
+ * 예전 시안(boards/centralcommon)은 홉스굴 공통 · 자동 루트 글(routeText.json)이 거기서 나와 남겨 둔다.
  */
-const central = centralData as BoardFieldsFile;
+const central = centralData as unknown as BoardFieldsFile;
 
-/*
- * 중앙몽골 상품별 표지 사진(2026-12-14 오너 요청) — 상품마다 다른 사진, 겹치지 않게.
- * img_fe1bbe2f = 맨 위 표지(MILKY WAY SUMMER ADVENTURE), img_10bb7083 = 「07 ツアー表紙」(シグネチャーコース).
- * 사진은 public/img/central/. 관리자에서 그 상품에 사진을 올리면 그게 먼저다.
- */
+/* 상품별 표지 사진 — 상품마다 다른 사진, 겹치지 않게(2026-12-14 오너 요청). 銀河砂漠＆温泉満喫 4泊5日 은 시안의 낙타 사진 그대로 */
 const CENTRAL_PRODUCT_PHOTOS: Record<string, Record<string, string>> = {
     // 銀河の大自然満喫ツアー 3泊4日
-    'prod-1771904050522': { img_fe1bbe2f: '/img/central/lake-road.webp', img_10bb7083: '/img/central/horse-caravan-forest.webp' },
-    // 銀河の大自然満喫ツアー 4泊5日
-    'prod-1773292439567': { img_fe1bbe2f: '/img/central/steppe-herder.webp', img_10bb7083: '/img/central/river-canyon.webp' },
-    // 銀河砂漠＆温泉満喫ツアー 4泊5日
-    'prod-1772687629599': { img_fe1bbe2f: '/img/central/ger-family.webp', img_10bb7083: '/img/central/mother-child-horse.webp' },
+    'prod-1771904050522': { cover: '/img/central/common/ger-camp-steppe-916.webp' },
+    // 銀河の大自然満喫ツアー 4泊5日 (ハラホリン)
+    'prod-1773292439567': { cover: '/img/central/common/cover-temple-934.webp' },
     // 銀河砂漠＆温泉満喫ツアー 5泊6日
-    'prod-1774837755080': { img_fe1bbe2f: '/img/central/ger-camp-steppe.webp', img_10bb7083: '/img/central/forest-trail-rider.webp' },
+    'prod-1774837755080': { cover: '/img/central/common/cover-hotspring-1050.webp' },
 };
-const CENTRAL_ROUTE = '03 루트';
-const centralTpl = makeBoardTemplate({
-    sectionDefs: central.sectionDefs,
-    fields: central.fields,
-    routePanel: CENTRAL_ROUTE,
-    load: {
-        pc: () => import('./boards/centralcommon/pc.json').then((m) => m.default as Board[]),
-        mobile: () => import('./boards/centralcommon/mobile.json').then((m) => m.default as Board[]),
-    },
-});
+const CENTRAL_PERKS = '특전';
 
 /*
  * 홉스굴 공통 상세(scripts/derive-khuvsgul.mjs) — 중앙몽골 공통과 같은 배치, 글 · 사진만 홉스굴.
@@ -158,21 +145,18 @@ export const designTemplates: DesignTemplateDef[] = [
         mobile: { canvasWidth: 430, Component: gobiTpl.mobile },
     },
     {
-        // id 는 scripts/designs/centralcommon.mjs 의 templateId 와 같아야 함
         id: 'central-signature',
         name: '중앙몽골 공통 상세페이지 (일차는 일정 탭)',
         canvasWidth: 860,
         fields: central.fields,
         sectionDefs: central.sectionDefs,
-        itineraryAfter: CENTRAL_ROUTE,
+        itineraryAfter: CENTRAL_PERKS,
         dayByDay: true,
-        routePanel: CENTRAL_ROUTE,
-        autoRoute: { text: 'centralcommon' },
         // 기간은 상품마다 달라 비움. 카테고리 이름이 없으면(로컬 DB 등) 건너뜀
-        product: { name: '銀河砂漠＆温泉満喫ツアー', duration: '', category: '中央モンゴル', coverKey: 'img_fe1bbe2f' },
+        product: { name: '銀河砂漠＆温泉満喫ツアー', duration: '', category: '中央モンゴル', coverKey: 'cover' },
         productDefaults: CENTRAL_PRODUCT_PHOTOS,
-        Component: centralTpl.pc,
-        mobile: { canvasWidth: 430, Component: centralTpl.mobile },
+        Component: CentralSummerPc,
+        mobile: { canvasWidth: 430, Component: CentralSummerMobile },
     },
     {
         id: 'khuvsgul-signature',
