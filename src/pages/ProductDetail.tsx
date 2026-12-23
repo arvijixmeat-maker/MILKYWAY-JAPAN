@@ -17,7 +17,6 @@ import type { ShareResult } from '../components/product/detail/productDetailData
 import type { RawReview } from '../components/reviews-desktop/reviewsData';
 
 import type { TourProduct } from '../types/product';
-import { gobiDay6Preview } from './gobiDay6Preview';
 
 const MOBILE_TITLE = 'ツアー詳細';
 
@@ -87,7 +86,7 @@ export const ProductDetail: React.FC = () => {
                         createdAt: data.createdAt ?? data.created_at,
                         updatedAt: data.updatedAt ?? data.updated_at
                     };
-                    setProduct(await gobiDay6Preview(mappedProduct));
+                    setProduct(mappedProduct);
                     addToRecentlyViewed(mappedProduct);
                 }
             } catch (error) {
