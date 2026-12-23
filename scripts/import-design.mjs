@@ -1029,6 +1029,8 @@ const OUT_SCENES_FN = path.join(ROOT, 'functions/lib/designScenes');
 const BOARDS_ROOT = path.dirname(OUT_TPL);
 if (scenes.length) {
     // 시안에서 고쳐 쓰는 스타일(설정 파일의 pcReplace · mobileReplace) — 다시 만들어도 남게
+    // 시안의 숙소 설명 기본값 중 고쳐 쓰는 문장(설정 파일의 stayDescReplace)
+    for (const [from, to] of CFG.stayDescReplace ?? []) for (const s of scenes) s.defaults.stay_desc = s.defaults.stay_desc.replaceAll(from, to);
     for (const [from, to] of CFG.pcReplace ?? []) for (const s of scenes) s.pc.html = s.pc.html.replaceAll(from, to);
     for (const [from, to] of CFG.mobileReplace ?? []) for (const s of scenes) s.mobile.html = s.mobile.html.replaceAll(from, to);
     const thumbOf = (sc) => {
