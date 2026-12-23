@@ -24,7 +24,7 @@ export function ridingPreview<T extends { id: string; detailBlocks?: DetailConte
         }
         if (b.type !== 'timeline') return b;
         const c = b.content as TimelineContent;
-        const title = (c.title ?? '').replace('トゥブ・アイマクへ移動 [乗馬場', 'トゥブ・アイマクの乗馬場へ移動').replace('朝食（ゲルキャンプでの食事）後、国際空港へ移動', '朝食（ホテル食）後、国際空港へ移動');
+        const title = (c.title ?? '').replace('完비', '完備').replace('トゥブ・アイマクへ移動 [乗馬場', 'トゥブ・アイマクの乗馬場へ移動').replace('朝食（ゲルキャンプでの食事）後、国際空港へ移動', '朝食（ホテル食）後、国際空港へ移動');
         return { ...b, content: { ...c, title, description: (c.description ?? '').replace('堪능', '堪能') } };
     });
     return { ...p, itineraryBlocks, detailBlocks: [{ id: 'block-riding-design', type: 'design', content: { templateId: 'riding-signature', values: {} } }] };

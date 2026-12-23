@@ -389,7 +389,7 @@ function riding(): RegionView {
         opening: '草原から川辺まで、',
         lead: ['はじめての方は練習から、2日間たっぷり馬の背へ。', 'テレルジ・トゥブ・アイマク・ウランバートルを5日間で。'],
         placesTitle: '草原、川、そして亀岩',
-        places: [TERELJ_CARD, { title: 'トゥブ・アイマク', text: '林道と川をたどる乗馬コース', img: 'r_steppe', pos: '50% 60%' }, { title: 'チンギスハーン像', text: '高さ約40mの巨大騎馬像', img: 'ph_statue', pos: '50% 40%' }],
+        places: [TERELJ_CARD, { title: 'トゥブ・アイマク', text: '林道と川をたどる乗馬コース', img: 'ph_8087c2', pos: '50% 60%' }, { title: 'チンギスハーン像', text: '高さ約40mの巨大騎馬像', img: 'ph_statue', pos: '50% 40%' }],
         activities: [
             { img: 'r_steppe', title: '草原の乗馬', text: '果てしない草原を馬と' },
             { img: 'r_river', title: '川渡りの乗馬', text: '林道と川を渡る22km' },
@@ -397,7 +397,7 @@ function riding(): RegionView {
             { img: 'ph_f0787b', title: 'ホルホグの夕食', text: '熱した石で蒸す遊牧民の味' },
             { img: 'ph_c0d412', title: '星空観賞', text: 'キャンプの夜は満天の星' },
         ],
-        map: mapOf(src, '375 132 150 98.5', false),
+        map: mapOf(src, '387 152 120 78.8', false),
         swaps: [
             COVER_TINT, REVIEW,
             ['MILKY WAY SUMMER ADVENTURE', 'MILKY WAY HORSE RIDING'], ['モンゴリア銀河の夏旅', 'モンゴリア銀河の乗馬旅'],
