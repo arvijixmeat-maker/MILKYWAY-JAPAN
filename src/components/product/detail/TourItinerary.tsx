@@ -40,7 +40,7 @@ export function TourItinerary({ product, compact = false, dayNoOffset = 0, bleed
                 out.push({ kind: 'plainDay', day, no });
                 return;
             }
-            const sd = sceneDayOf(day.info, lines(), no);
+            const sd = sceneDayOf(day.info, lines(), no, grouped.days[i - 1]?.info.sceneId);
             const last = out[out.length - 1];
             if (last?.kind === 'sceneDays') last.days.push(sd);
             else out.push({ kind: 'sceneDays', days: [sd] });

@@ -183,6 +183,11 @@ function blocksOf(raw: unknown): Block[] {
     return Array.isArray(parsed) ? (parsed as Block[]) : [];
 }
 
+/** 장면 소개글의 출발지를 앞 일차에 맞게 — 화면의 designTemplates/scenes/index.ts DEPARTS 와 같게 둘 것 */
+const DEPARTS: Record<string, [string, string]> = {
+    'central-kharkhorin>central-tsenkher': ['ウランバートルを出発', 'ハラホリンを出発'],
+};
+
 /**
  * 일차를 「장면」으로 그리는 디자인 템플릿(milky3 …): 화면과 같은 글 — 일정 탭에서 장면을 고른 일차는
  * 장면의 지역 · 소개 + 그 일차의 일정 탭 값(식사 · 숙소 · 일정 줄), 하나도 고르지 않았으면 시안의 기본 일차.
@@ -197,17 +202,20 @@ function sceneItinerary(detailRaw: unknown, itineraryRaw: unknown, customScenes:
     const itin = json<Block>(itineraryRaw);
     const s = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
     if (itin.some((b) => b?.type === 'dayInfo' && s((b.content as DayInfo)?.sceneId))) {
+        let prevScene = '';
         for (const b of itin) {
             if (!b || typeof b.content !== 'object' || !b.content) continue;
             if (b.type === 'dayInfo') {
                 const d = b.content as DayInfo;
                 const scene = SCENES.get(s(d.sceneId));
+                const depart = DEPARTS[`${prevScene}>${s(d.sceneId)}`];
+                prevScene = s(d.sceneId);
                 const custom = customScenes.get(s(d.sceneId));
                 days.push({
                     custom,
                     region: s(d.title) || scene?.region || custom?.region || '',
                     subtitle: scene?.subtitle ?? '',
-                    desc: scene ? scene.desc : s(d.description),
+                    desc: scene ? (depart ? scene.desc.replace(depart[0], depart[1]) : scene.desc) : s(d.description),
                     lines: [],
                     meals: [['朝食', s(d.meals?.breakfast)], ['昼食', s(d.meals?.lunch)], ['夕食', s(d.meals?.dinner)]],
                     stay: s(d.accommodation),
