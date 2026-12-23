@@ -79,6 +79,14 @@ export function sceneDayOf(d: DayInfoContent, lines: string[], day: number): Sce
 }
 
 /**
+ * 시안 장면 소개글에 적힌 출발지가 앞 일차와 다를 때 바꿀 글 — 「앞 일차 장면>이 일차 장면」.
+ * 검색엔진용 숨은 글(functions/lib/preRender.ts 의 DEPARTS)도 같이 고칠 것.
+ */
+const DEPARTS: Record<string, [string, string]> = {
+    'central-kharkhorin>central-tsenkher': ['ウランバートルを出発', 'ハラホリンを出発'],
+};
+
+/**
  * 상품 일정 탭(itineraryBlocks)을 일차 목록으로. 장면을 고른 일차가 하나도 없으면 null —
  * 그때 템플릿은 시안의 기본 일차를 그대로 그린다.
  * 장면 안의 칸은 그 일차의 일정 탭 값으로만 채운다(장면 기본값으로 메우지 않음 — 지운 칸은 지운 대로).
@@ -91,7 +99,11 @@ export function sceneDaysFromItinerary(blocks: DetailContentBlock[] | undefined)
     let lines: string[] = [];
     let events: DetailContentBlock[] = [];
     const flush = () => {
-        if (info) days.push({ ...sceneDayOf(info, lines, days.length + 1), info, events });
+        if (info) {
+            const d = sceneDayOf(info, lines, days.length + 1);
+            const depart = DEPARTS[`${days[days.length - 1]?.sceneId}>${d.sceneId}`];
+            days.push({ ...d, ...(depart && { depart }), info, events });
+        }
         lines = [];
         events = [];
     };

@@ -50,6 +50,8 @@ export interface SceneDay {
     sceneId?: string;
     /** day · move · breakfast · lunch · dinner · stay · stay_title · stay_desc · room · stay_note · stay_img · lines · title · desc */
     values: Record<string, string>;
+    /** 장면 소개글의 출발지를 앞 일차에 맞게 바꿀 때 — [시안 글, 바꿀 글] (scenes/index.ts 의 DEPARTS) */
+    depart?: [string, string];
     /** 일정 탭의 원래 일차 정보 · 그 뒤 블록 — 장면 없는 일차를 React(DayScreens)로 모두 펼쳐 그릴 때 */
     info?: DayInfoContent;
     events?: DetailContentBlock[];
