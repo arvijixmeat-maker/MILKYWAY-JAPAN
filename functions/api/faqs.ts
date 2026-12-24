@@ -1,5 +1,6 @@
 import { Hono } from 'hono';
-import { requireAdmin } from '../lib/adminAuth';
+import { previewFaq } from '../lib/lodgingPreview';
+import { isAdminRequest, requireAdmin } from '../lib/adminAuth';
 
 const app = new Hono<{ Bindings: Env }>();
 
@@ -10,7 +11,8 @@ app.get('/', async (c) => {
     const db = c.env.DB;
     try {
         const result = await db.prepare('SELECT * FROM faqs ORDER BY sort_order ASC').all();
-        return c.json((result.results as any[]).map((r) => ({ ...r, order: r.sort_order })));
+        const admin = await isAdminRequest(c);
+        return c.json((result.results as any[]).map((r) => (admin ? r : previewFaq(r))).map((r) => ({ ...r, order: r.sort_order })));
     } catch (e: any) {
         return c.json({ error: e.message }, 500);
     }

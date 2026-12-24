@@ -5,7 +5,7 @@
  */
 const FULL = ['prod-1797916000001', 'prod-1797916000003'];
 const LOCAL = [5, 6, 7, 8, 9].map((n) => `prod-179791600000${n}`);
-/** 오랑터거에 오르는 날 밤이 통나무집으로 적힌 상품 — 강토: 볼간만 통나무집, 오랑터거는 일반 게르 */
+/** 오랑터거 · 부시레이산 밤이 통나무집으로 적힌 상품 — 강토: 볼간만 통나무집, 오랑터거는 일반 게르 */
 const URAN = LOCAL.slice(3);
 const LAKE = '高級ゲルまたは木造ロッジ';
 
@@ -33,7 +33,7 @@ function lodging(blocks: Block[], local: boolean, uran: boolean): Block[] {
         if (b.type === 'dayInfo') {
             const sub = String(c.accommodationSubtitle ?? '');
             lake = local && sub.startsWith('フブスグル湖');
-            ger = uran && String(c.title ?? '').startsWith('オラン・トゴー');
+            ger = uran && /^(オラン・トゴー|ブーシーレイ)/.test(String(c.title ?? ''));
             saridag = uran && String(c.title ?? '').startsWith('ホリドル・サリダグ');
             if (saridag) {
                 return { ...b, content: { ...c,
@@ -72,8 +72,8 @@ function lodging(blocks: Block[], local: boolean, uran: boolean): Block[] {
             const title = c.title.replace('夕食（サムギョプサル）・', '夕食・').replace('天の川を眺めながらテント泊', '天の川を眺める');
             return title === c.title ? b : { ...b, content: { ...c, title } };
         }
-        if (ger && b.type === 'timeline' && typeof c.title === 'string' && c.title.includes('ロッジ泊')) {
-            return { ...b, content: { ...c, title: c.title.replace('ロッジ泊', 'ゲル泊') } };
+        if (ger && b.type === 'timeline' && typeof c.title === 'string' && c.title.includes('ロッジ')) {
+            return { ...b, content: { ...c, title: c.title.replace('ロッジ', 'ゲル') } };
         }
         if (lake && b.type === 'timeline' && typeof c.title === 'string') {
             const title = c.title.replace('ゲルにチェックイン', '宿にチェックイン').replace(/星空を眺めながらゲル泊|星空観賞・ゲル泊/, '星空観賞・宿泊');
@@ -83,9 +83,41 @@ function lodging(blocks: Block[], local: boolean, uran: boolean): Block[] {
     });
 }
 
+/** 일정표 안에서 서로 어긋난 칸(2026-12-24) — 상품 → 일차 → 고칠 값 */
+const DAY_FIX: Record<string, Record<string, { moveTime?: string; meals?: Record<string, string> }>> = {
+    // 미니고비 → 테를지에 울란바토르에서 가는 시간(約1時間30分)이 적혀 있었다. 맞는 시간을 모르니 비운다
+    'prod-1772687629599': { '4日目': { moveTime: '' } },
+    // 타임라인(저녁 ホルホグ · 마지막 날 아침 ホテル食)과 같게
+    'prod-1783405016600': { '2日目': { meals: { dinner: 'ホルホグ' } }, '4日目': { meals: { breakfast: 'ホテル食' } } },
+};
+
+function dayFixes(id: string, r: Record<string, unknown>): Record<string, unknown> {
+    const out = { ...r };
+    // 소개 글 맨 앞에 남은 「# 」
+    if (id === 'prod-1780986540559' && typeof r.description === 'string') out.description = r.description.replace(/^# /, '');
+    const fix = DAY_FIX[id];
+    if (fix && typeof r.itinerary_blocks === 'string') {
+        try {
+            out.itinerary_blocks = JSON.stringify((JSON.parse(r.itinerary_blocks) as Block[]).map((b) => {
+                const f = b.type === 'dayInfo' ? fix[String(b.content?.dayLabel ?? '')] : undefined;
+                return f ? { ...b, content: { ...b.content, ...f, meals: { ...(b.content?.meals as object), ...f.meals } } } : b;
+            }));
+        } catch { /* 일정표가 깨져 있으면 그대로 */ }
+    }
+    return out;
+}
+
+/** 가이드 요리는 하지 않는다 — 공통 질문의 식사 답에서 그 줄만 뺀다 */
+export const previewFaq = <T extends object>(row: T): T => {
+    const answer = (row as { answer?: unknown }).answer;
+    return typeof answer === 'string' && answer.includes('ガイドが調理する')
+        ? { ...row, answer: answer.split('\n').filter((l) => !l.includes('ガイドが調理する')).join('\n') } : row;
+};
+
 export function previewLodging<T extends object>(row: T): T {
     const r = row as Record<string, unknown>;
     const id = String(r.id ?? '');
+    if (id in DAY_FIX || id === 'prod-1780986540559') return dayFixes(id, r) as T;
     const local = LOCAL.includes(id);
     if (!local && !FULL.includes(id)) return row;
     const out: Record<string, unknown> = { ...r };
@@ -112,6 +144,7 @@ export function previewScenes(value: string): string {
                     intro: String(s.intro).replace('この日も、森の丸太ロッジで', '夜は一般ゲルで'),
                     amenities: (s.amenities as string[]).map((a) => (a === '丸太ロッジ' ? '一般ゲル' : a)) };
             }
+            if (s.id === 'cs-khuvsgul-buusiilei-trek') return { ...s, amenities: (s.amenities as string[]).map((a) => (a === '丸太ロッジ' ? '一般ゲル' : a)) };
             if (s.id !== SCENE) return s;
             const cards = (s.cards as { image: string; title: string; body: string }[]).map((c) => (c.title === 'テントの上に広がる天の川'
                 ? { ...c, title: '山の上に広がる天の川', body: '明かりひとつない山の夜。\n星を数えていると、天の川が空を横切っていきます。' } : c));
