@@ -333,7 +333,7 @@ function khuvsgul(scene: SceneDay[] | null | undefined): RegionView {
     // 1일차 아침에 출발하는 상품(공항 픽업 · 첫날 호텔 없음, 돌아오는 밤은 밤기차)
     const local = !has('central-ulaanbaatar');
     const khorkhog = has('cs-khuvsgul-terelj-arrive') || has('cs-khuvsgul-terelj-day') || has('cs-khuvsgul-riding-khorkhog');
-    const shabu = has('cs-khuvsgul-ub-return');
+    const shabu = !local || has('cs-khuvsgul-ub-return'); // 공항 픽업 상품은 도착일 저녁이 샤브샤브(19시까지 도착)
     const luxury = nights(src, /高級ゲル/);
     const hotels = src.filter((d) => /エルデネト/.test(d.title) && /ホテル/.test(d.stay));
     const ubBack = src.find((d) => d.id === 'cs-khuvsgul-ub-return' && /ホテル/.test(d.stay));

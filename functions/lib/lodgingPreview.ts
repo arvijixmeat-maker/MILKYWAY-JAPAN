@@ -146,7 +146,59 @@ export const previewFaq = <T extends object>(row: T): T => {
         ? { ...row, answer: answer.split('\n').filter((l) => !l.includes('ガイドが調理する')).join('\n') } : row;
 };
 
+/** 식사(강토, 2026-12-24) — 샤브샤브는 울란바토르 도착일 저녁(19시까지 도착한 팀, 그 뒤는 햄버거 간단식), 한국 음식은 테를지 날 점심 */
+const ARRIVAL = 'しゃぶしゃぶ（19時を過ぎるご到着は軽食）';
+const KOREAN = '韓国料理';
+const PICKUP = ['prod-1771904050522', 'prod-1772687629599', 'prod-1773292439567', 'prod-1774837755080', 'prod-1779090515350', 'prod-1780986540559',
+    'prod-1783405016600', 'prod-1775007433482', ...FULL, ...VALUE];
+/** 테를지 날이 장면(central-terelj)이 아닌 상품의 그 일차 */
+const TERELJ_DAY: Record<string, string> = { 'prod-1775007433482': '2日目', 'prod-1783405016600': '3日目' };
+const MEAL_INCLUDED: Record<string, [string, string]> = {
+    'prod-1780986540559': ['韓国料理／ホルホグ／しゃぶしゃぶ提供', 'ホルホグ／しゃぶしゃぶ提供'], // 테를지 날이 없다
+    'prod-1797916000001': ['ホルホグ提供', 'ホルホグ／しゃぶしゃぶ提供'],
+    'prod-1797916000002': ['ホルホグ提供', 'ホルホグ／しゃぶしゃぶ提供'],
+};
+
+function meals(id: string, blocks: Block[]): Block[] {
+    let first = false;
+    let terelj = false;
+    return blocks.map((b) => {
+        const c = b.content;
+        if (!c) return b;
+        if (b.type === 'dayInfo') {
+            const label = String(c.dayLabel ?? '');
+            first = label.startsWith('1日目');
+            terelj = c.sceneId === 'central-terelj' || (id in TERELJ_DAY && label.startsWith(TERELJ_DAY[id]));
+            if (!c.meals || (!first && !terelj)) return b;
+            return { ...b, content: { ...c, meals: { ...(c.meals as object), ...(first ? { dinner: ARRIVAL } : { lunch: KOREAN }) } } };
+        }
+        if (b.type !== 'timeline' || (!first && !terelj)) return b;
+        const title = String(c.title ?? '');
+        const text = String(c.description ?? '');
+        const next = first
+            ? [title.replace('夕食（サンドイッチ・ハンバーガー）', '夕食（しゃぶしゃぶ）※19時を過ぎるご到着はハンバーガーなどの軽食'),
+                text.replace('夕方到着のため、簡単にお召し上がりいただけるハンバーガーおよびサンドイッチをご用意しております。',
+                    '19時までにご到着の場合、夕食はしゃぶしゃぶです。19時を過ぎるご到着の場合は、簡単にお召し上がりいただけるハンバーガーやサンドイッチをご用意いたします。')]
+            : [title.replace('昼食（現地食）', `昼食（${KOREAN}）`).replace(/^キャンプへ戻り、昼食$/, `キャンプへ戻り、昼食（${KOREAN}）`),
+                text.replace('到着後は昼食となります。', `到着後は昼食（${KOREAN}）となります。`)];
+        return next[0] === title && next[1] === text ? b : { ...b, content: { ...c, title: next[0], description: next[1] } };
+    });
+}
+
 export function previewLodging<T extends object>(row: T): T {
+    const out = lodgingOf(row) as Record<string, unknown>;
+    const id = String(out.id ?? '');
+    if (!PICKUP.includes(id)) return out as T;
+    const next = { ...out };
+    const line = MEAL_INCLUDED[id];
+    if (line && typeof next.included === 'string') next.included = next.included.replace(line[0], line[1]);
+    if (typeof next.itinerary_blocks === 'string') {
+        try { next.itinerary_blocks = JSON.stringify(meals(id, JSON.parse(next.itinerary_blocks))); } catch { /* 일정표가 깨져 있으면 그대로 */ }
+    }
+    return next as T;
+}
+
+function lodgingOf<T extends object>(row: T): T {
     const r = row as Record<string, unknown>;
     const id = String(r.id ?? '');
     if (id in DAY_FIX || id === 'prod-1780986540559') return dayFixes(id, r) as T;
