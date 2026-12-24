@@ -23,6 +23,7 @@ const attr = (v: string) => v.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
 const PRODUCTS = `SELECT id, name, category, price, original_price, pricing_options, is_popular, popular, is_featured, featured, status, package_type, main_images, duration, tags,
     CASE WHEN json_valid(itinerary_blocks) THEN (
         SELECT json_group_array(json_object('type', 'dayInfo', 'content', json_object(
+            'title', json_extract(b.value, '$.content.title'), -- 미리보기 전용(lodgingPreview)
             'accommodation', json_extract(b.value, '$.content.accommodation'),
             'accommodationSubtitle', json_extract(b.value, '$.content.accommodationSubtitle'))))
         FROM json_each(products.itinerary_blocks) b WHERE json_extract(b.value, '$.type') = 'dayInfo'
