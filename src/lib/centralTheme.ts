@@ -63,10 +63,10 @@ export const CENTRAL_TOURS = {
     cta: '無料で見積もりを依頼する',
     /** price 는 시안의 금액. 화면에서는 상품에 저장된 금액이 있으면 그것을 쓴다. */
     items: [
-        { id: 'prod-1771904050522', tags: ['中央モンゴル', '3泊4日'], h: '銀河の大自然満喫ツアー', route: ['ウランバートル', 'エルセンタサルハイ', 'テレルジ国立公園'], stay: STAY, price: 89000, img: '/api/images/products/1771903990247_7jv5c78xv.webp' },
-        { id: 'prod-1772687629599', tags: ['中央モンゴル', '4泊5日'], h: '銀河砂漠＆温泉満喫ツアー', route: ['ウランバートル', 'ツェンヘル温泉', 'エルセンタサルハイ', 'テレルジ国立公園'], stay: `${STAY}（1泊は一般ゲル）`, price: 119000, img: '/api/images/products/1772687562906_q3pqtgnut.webp' },
-        { id: 'prod-1773292439567', tags: ['中央モンゴル', '4泊5日'], h: '銀河の大自然満喫ツアー', route: ['ウランバートル', 'エルセンタサルハイ', 'ハラホリン', 'テレルジ国立公園'], stay: STAY, price: 130000, img: '/api/images/products/1773809991078_tq3pdgpp8.webp' },
-        { id: 'prod-1774837755080', tags: ['中央モンゴル', '5泊6日'], h: '銀河砂漠＆温泉満喫ツアー', route: ['ウランバートル', 'ハラホリン', 'ツェンヘル温泉', 'エルセンタサルハイ', 'テレルジ国立公園'], stay: `${STAY}（1泊は一般ゲル）`, price: 126000, img: '/api/images/products/1774836616305_fylqnyc49.webp' },
+        { id: 'prod-1771904050522', tags: ['中央モンゴル', '3泊4日'], h: '銀河の大自然満喫ツアー', route: ['ウランバートル', 'エルセンタサルハイ', 'テレルジ国立公園'], stay: STAY, price: 89000, img: '/img/covers-pv/milkyway-ger.webp' },
+        { id: 'prod-1772687629599', tags: ['中央モンゴル', '4泊5日'], h: '銀河砂漠＆温泉満喫ツアー', route: ['ウランバートル', 'ツェンヘル温泉', 'エルセンタサルハイ', 'テレルジ国立公園'], stay: `${STAY}（1泊は一般ゲル）`, price: 119000, img: '/img/covers-pv/camel-dunes.webp' },
+        { id: 'prod-1773292439567', tags: ['中央モンゴル', '4泊5日'], h: '銀河の大自然満喫ツアー', route: ['ウランバートル', 'エルセンタサルハイ', 'ハラホリン', 'テレルジ国立公園'], stay: STAY, price: 130000, img: '/img/covers-pv/yak-camp.webp' },
+        { id: 'prod-1774837755080', tags: ['中央モンゴル', '5泊6日'], h: '銀河砂漠＆温泉満喫ツアー', route: ['ウランバートル', 'ハラホリン', 'ツェンヘル温泉', 'エルセンタサルハイ', 'テレルジ国立公園'], stay: `${STAY}（1泊は一般ゲル）`, price: 126000, img: '/img/covers-pv/ger-valley.webp' },
     ] as ThemeTour[],
 };
 

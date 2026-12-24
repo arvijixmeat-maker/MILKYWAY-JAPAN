@@ -1,4 +1,5 @@
 const ORIGIN = 'https://mongolryokou.com';
+const COVERS = '/img/covers-pv/'; // 상품 대표 사진(2026-12-24, public/img) — 올린 사진처럼 보이는 크기로 줄여 받는다
 const WIDTHS = [320, 480, 640, 960, 1280, 1720];
 
 /** Only our public uploaded images use the zone's working transformation service. */
@@ -6,8 +7,20 @@ export function uploadedImagePath(src: string): string | null {
     try {
         const url = new URL(src, ORIGIN);
         if (url.origin !== ORIGIN && !url.hostname.endsWith('.milkyway-japan-axy.pages.dev')) return null;
-        return url.pathname.startsWith('/api/images/') ? url.pathname : null;
+        return url.pathname.startsWith('/api/images/') || url.pathname.startsWith(COVERS) ? url.pathname : null;
     } catch { return null; }
+}
+
+/** 상품 대표 사진에서 잘릴 때 남길 자리(object-position). 주인공이 가운데에 없는 사진만 적는다. */
+const FOCUS: Record<string, string> = {
+    'milkyway-ger.webp': '50% 95%', // 게르와 사람이 아래쪽
+    'ger-valley.webp': '50% 85%', // 게르 줄이 아래쪽
+    'yak-camp.webp': '0% 60%', // 정사각형에서 오른쪽 야크가 반만 걸리지 않게
+    'camel-dunes.webp': '50% 60%',
+};
+
+export function coverFocus(src?: string): string | undefined {
+    return src?.includes(COVERS) ? FOCUS[src.slice(src.lastIndexOf('/') + 1)] : undefined;
 }
 
 export function productImageUrl(src: string, width = 1280): string {

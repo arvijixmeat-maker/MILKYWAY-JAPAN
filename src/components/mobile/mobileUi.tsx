@@ -1,5 +1,5 @@
 import { useState, type CSSProperties, type ReactNode } from 'react';
-import { productImageSet, productImageUrl, siteImageSet } from '../../utils/productImage';
+import { coverFocus, productImageSet, productImageUrl, siteImageSet } from '../../utils/productImage';
 import { BoxButton, ChipToggleButton, SEED, Spinner } from '../../design-system';
 import { useMobileShell } from './mobileShellContext';
 import { D, type QuickMenuItem } from './mobileTheme';
@@ -177,7 +177,7 @@ export function MPhoto({
             fetchPriority={priority ? 'high' : undefined}
             decoding="async"
             onError={() => { if (srcSet) setFailedSrc(src); }}
-            style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', display: 'block', ...style }}
+            style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: coverFocus(src), display: 'block', ...style }}
         />
     );
 }

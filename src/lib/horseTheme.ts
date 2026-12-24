@@ -62,7 +62,7 @@ export const HORSE_TOURS = {
     note: '人数や日程に合わせてご提案します。お見積もりは無料です。',
     cta: '無料で見積もりを依頼する',
     /** price 는 시안의 금액. 화면에서는 상품에 저장된 금액이 있으면 그것을 쓴다. */
-    feature: { id: 'prod-1775007433482', tags: ['乗馬専門', '4泊5日'], h: 'モンゴル乗馬旅行', text: '馬の扱い方の練習から始めて、翌日は\n森の道と川を越える22kmの乗馬トレッキングへ。', stay: '4つ星ホテル・高級ゲル・コテージ泊', price: 119000, img: '/api/images/products/1775007391168_93egsw98u.webp' } as ThemeTour,
+    feature: { id: 'prod-1775007433482', tags: ['乗馬専門', '4泊5日'], h: 'モンゴル乗馬旅行', text: '馬の扱い方の練習から始めて、翌日は\n森の道と川を越える22kmの乗馬トレッキングへ。', stay: '4つ星ホテル・高級ゲル・コテージ泊', price: 119000, img: '/img/covers-pv/horse-fence.webp' } as ThemeTour,
     /** 乗馬カテゴリー(horse-riding-tour)의 상품만 올린다(강토, 2026-12-22). 새로 올린 상품은 이 제목 아래에 저절로 나온다. */
     listTitle: 'ほかの乗馬ツアー',
     items: [] as ThemeTour[],

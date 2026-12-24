@@ -1,3 +1,4 @@
+import { previewCover } from '../lib/coverPreview';
 import { Hono } from 'hono';
 import { requireAdmin } from '../lib/adminAuth';
 import { seedKhuvsgulOnce } from '../lib/khuvsgulSeed';
@@ -72,7 +73,7 @@ app.get('/', async (c) => {
             // Fallback if sort_order column doesn't exist
             result = await db.prepare('SELECT * FROM products ORDER BY created_at DESC').all();
         }
-        const parsed = (result.results || []).map((p: any) => ({
+        const parsed = (result.results || []).map(previewCover).map((p: any) => ({
             ...p,
             mainImages: safeParse(p.main_images),
             galleryImages: safeParse(p.gallery_images),
@@ -108,7 +109,7 @@ app.get('/:id', async (c) => {
     const id = c.req.param('id');
     const db = c.env.DB;
     try {
-        const result = await db.prepare('SELECT * FROM products WHERE id = ?').bind(id).first();
+        const result: any = previewCover(await db.prepare('SELECT * FROM products WHERE id = ?').bind(id).first());
         if (!result) return c.json({ error: 'Product not found' }, 404);
 
         const parsed = {
