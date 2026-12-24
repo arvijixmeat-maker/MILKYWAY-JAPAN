@@ -39,7 +39,7 @@ function lodging(blocks: Block[], local: boolean, uran: boolean): Block[] {
                 return { ...b, content: { ...c,
                     description: SARIDAG,
                     meals: { ...(c.meals as object), dinner: OPEN },
-                    accommodation: `宿泊先 ${OPEN}`,
+                    accommodation: OPEN,
                     accommodationSubtitle: `宿泊先 ${OPEN}`,
                     accommodationDescription: '', accommodationAmenities: [], accommodationImages: [],
                 } };
@@ -102,11 +102,16 @@ export function previewLodging<T extends object>(row: T): T {
     return out as T;
 }
 
-/** 일차 장면(settings day_scenes)의 ホリドル・サリダグ — 텐트 · 삼겹살 글을 뺀 것 */
+/** 일차 장면(settings day_scenes)에서 오랑터거 밤을 일반 게르로, ホリドル・サリダグ 의 텐트 · 삼겹살 글을 뺀 것 */
 export function previewScenes(value: string): string {
     try {
         const scenes = JSON.parse(value) as Record<string, unknown>[];
         return JSON.stringify(scenes.map((s) => {
+            if (s.id === 'cs-khuvsgul-uran-buusiilei') {
+                return { ...s,
+                    intro: String(s.intro).replace('この日も、森の丸太ロッジで', '夜は一般ゲルで'),
+                    amenities: (s.amenities as string[]).map((a) => (a === '丸太ロッジ' ? '一般ゲル' : a)) };
+            }
             if (s.id !== SCENE) return s;
             const cards = (s.cards as { image: string; title: string; body: string }[]).map((c) => (c.title === 'テントの上に広がる天の川'
                 ? { ...c, title: '山の上に広がる天の川', body: '明かりひとつない山の夜。\n星を数えていると、天の川が空を横切っていきます。' } : c));
@@ -118,7 +123,7 @@ export function previewScenes(value: string): string {
                 activities: (s.activities as { label: string }[]).filter((a) => a.label !== 'テント泊'),
                 cards,
                 tip: '山の夜は気温が大きく下がりますので、暖かい上着とカイロをお持ちください。',
-                defaults: { ...(s.defaults as object), dinner: OPEN, stay: `宿泊先 ${OPEN}`, stay_title: `宿泊先 ${OPEN}`, stay_desc: '', stay_note: '',
+                defaults: { ...(s.defaults as object), dinner: OPEN, stay: OPEN, stay_title: `宿泊先 ${OPEN}`, stay_desc: '', stay_note: '',
                     lines: '朝食後、ガイドと合流して出発\nホリドル・サリダグ山脈へ移動\n昼食（現地食）\nアルバスギーン渓谷をトレッキング\n夕食\n天の川を眺める' },
             };
         }));
