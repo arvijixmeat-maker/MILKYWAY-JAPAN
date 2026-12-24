@@ -36,6 +36,8 @@ function dayFixes(id: string, r: Record<string, unknown>): Record<string, unknow
     const out = { ...r };
     // 소개 글 맨 앞에 남은 「# 」
     if (id === 'prod-1780986540559' && typeof r.description === 'string') out.description = r.description.replace(/^# /, '');
+    // 일정에 없는 삼겹살
+    if (id === 'prod-1779090515350' && typeof r.description === 'string') out.description = r.description.replace(' #サムギョプサル', '');
     const fix = DAY_FIX[id];
     if (fix && typeof r.itinerary_blocks === 'string') {
         try {
@@ -112,7 +114,7 @@ export function previewLodging<T extends object>(row: T): T {
 function lodgingOf<T extends object>(row: T): T {
     const r = row as Record<string, unknown>;
     const id = String(r.id ?? '');
-    if (id in DAY_FIX || id === 'prod-1780986540559') return dayFixes(id, r) as T;
+    if (id in DAY_FIX || id === 'prod-1780986540559' || id === 'prod-1779090515350') return dayFixes(id, r) as T;
     const full = FULL.includes(id);
     if (!full && !VALUE.includes(id)) return row;
     const out: Record<string, unknown> = { ...r };
