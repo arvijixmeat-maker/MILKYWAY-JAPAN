@@ -12,7 +12,6 @@ import { findTheme, themePath } from '../src/lib/tourThemes';
 import { categoryOfTheme, movedCategoryPath, themeProducts } from '../src/lib/categoryThemes';
 import { findCategorySeo } from '../src/lib/categorySeo';
 import { reviewsPageBody, type ReviewRow } from './lib/preRender';
-import { previewCover } from './lib/coverPreview';
 import { productImageSet } from '../src/utils/productImage';
 import { tourListHtml } from './lib/tourListHtml';
 import { categoryBody, guideBody, themeBody, matchesCategory, notFoundBody, parseCustomSceneTexts, parseRouteTexts, productBody, routeIdsOfRaw, type CustomSceneText, type ProductRow, type RouteText } from './lib/preRender';
@@ -290,7 +289,7 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
         const productId = tourMatch ? productIdFromSlug(decodeURIComponent(tourMatch[1])) : productMatch ? decodeURIComponent(productMatch[1]) : null;
         if (tourMatch && !productId) notFound = true;
         if (productId) {
-            const product = previewCover(await context.env.DB.prepare('SELECT * FROM products WHERE id = ? LIMIT 1').bind(productId).first<ProductRow>());
+            const product = await context.env.DB.prepare('SELECT * FROM products WHERE id = ? LIMIT 1').bind(productId).first<ProductRow>();
             if (product) product.price = tourFare(product).price; // 화면 카드와 같은 금액
             if (!product) notFound = true;
             if (product) {

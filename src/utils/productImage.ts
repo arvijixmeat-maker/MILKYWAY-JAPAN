@@ -1,5 +1,5 @@
 const ORIGIN = 'https://mongolryokou.com';
-const COVERS = '/img/covers-pv/'; // 상품 대표 사진(2026-12-24, public/img) — 올린 사진처럼 보이는 크기로 줄여 받는다
+const COVERS = '/img/covers/'; // 상품 대표 사진(2026-12-24, public/img) — 올린 사진처럼 보이는 크기로 줄여 받는다
 const WIDTHS = [320, 480, 640, 960, 1280, 1720];
 
 /** Only our public uploaded images use the zone's working transformation service. */

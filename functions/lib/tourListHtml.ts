@@ -1,7 +1,6 @@
 import type { D1Database } from '@cloudflare/workers-types';
 import { buildHomeData, type ServerHomeData } from '../../src/lib/homeData';
 import { isLiveMagazine, magazineDateMs, publicMagazineRow } from '../../src/lib/magazineSchedule';
-import { previewCover } from './coverPreview';
 import { productImageSet, siteImageSet } from '../../src/utils/productImage';
 
 /*
@@ -35,7 +34,7 @@ export async function tourListHtml(db: D1Database, params: URLSearchParams): Pro
     // 정렬은 GET /api/products · /api/magazines · /api/categories 와 같게. 한 번에 묶어 왕복을 줄인다.
     const [products, magazines, categories] = await db.batch<Row>([db.prepare(PRODUCTS), db.prepare(MAGAZINES), db.prepare(CATEGORIES)]);
     const data = buildHomeData(
-        (products.results || []).map(previewCover).map((p) => ({
+        (products.results || []).map((p) => ({
             ...p,
             tags: parse(p.tags),
             isFeatured: p.is_featured === 1 || p.featured === 1,
