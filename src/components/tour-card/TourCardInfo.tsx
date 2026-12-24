@@ -1,24 +1,22 @@
 import type { AnchorHTMLAttributes, CSSProperties } from 'react';
 import { SEED } from '../../design-system';
-import { DAY_ONE_LABEL } from '../../lib/dayOneTour';
 import type { TourFacts } from '../../lib/tourFacts';
 import type { TourFare } from '../../lib/tourFare';
 import type { ReviewStat } from '../home-desktop/homeDesktopData';
-import { packageLabel } from '../home-seed/seedHome';
+import { TourLines } from './TourLines';
 import { TourPrice } from './TourPrice';
 
 /*
- * 모든 상품 카드의 글 부분: 일수 · 여행 타입 → 상품명 → 숙소 → 1인 금액. 이 네 가지만 보여 준다(강토, 2026-12-22 「너무 많아서 지저분하다」).
- * 이름이 같은 상품은 맨 윗줄(일수 · 여행 타입 · 現地発着ツアー)로 구별된다. 식사 · 체험 · 샤워 같은 나머지는 상세 화면에서.
- * 강조색은 フルパッケージ 한 곳에만.
+ * 모든 상품 카드의 글 부분: 일수 → 상품명 → 숙소 → 픽업 → 1인 금액(강토 시안 「상품 3종 구분」, 2026-12-24).
+ * 여행 타입은 사진 위 배지(TourBadge)로만 보여 준다. 식사 · 체험 · 샤워 같은 나머지는 상세 화면에서.
  */
 
 /** l: PC, m: 휴대폰, s: 상세 아래 작은 카드 */
 export type CardSize = 'l' | 'm' | 's';
 const SIZE = {
-    l: { meta: 13, name: 17, sub: 13, price: 20, gap: 6 },
-    m: { meta: 12, name: 16, sub: 13, price: 18, gap: 4 },
-    s: { meta: 12, name: 14, sub: 12, price: 16, gap: 4 },
+    l: { meta: 13, name: 16, line: 1.5, sub: 13, price: 20, above: 5, below: 8, foot: 14 },
+    m: { meta: 12, name: 15, line: 1.35, sub: 12, price: 18, above: 3, below: 6, foot: 6 },
+    s: { meta: 12, name: 14, line: 1.4, sub: 12, price: 16, above: 3, below: 6, foot: 6 },
 } as const;
 
 const CLAMP2: CSSProperties = { display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' };
@@ -27,7 +25,6 @@ const CLAMP2: CSSProperties = { display: '-webkit-box', WebkitLineClamp: 2, Webk
 export interface CardTour {
     name: string;
     duration?: string;
-    packageType?: 'full' | 'value' | null;
     facts?: TourFacts;
     fare: TourFare;
 }
@@ -45,23 +42,17 @@ interface Props {
 
 export function TourCardInfo({ p, size, link, off = 0, stat, style }: Props) {
     const S = SIZE[size];
-    const plan = packageLabel(p);
-    const label: CSSProperties = { fontWeight: 700, whiteSpace: 'nowrap', color: SEED.color.gray600 };
     return (
-        <div style={{ flex: '1 1 auto', display: 'flex', flexDirection: 'column', gap: S.gap, minWidth: 0, color: SEED.color.gray900, ...style }}>
-            <span style={{ display: 'flex', flexWrap: 'wrap', columnGap: 8, fontSize: S.meta, lineHeight: 1.45 }}>
-                {p.duration?.trim() && <span style={{ ...label, color: SEED.color.gray900 }}>{p.duration.trim()}</span>}
-                {plan && <span style={p.packageType === 'full' ? { ...label, color: SEED.color.mint700 } : label}>{plan}</span>}
-                {p.facts?.dayOne && <span style={label}>{DAY_ONE_LABEL}</span>}
-            </span>
-            <h3 style={{ margin: 0, fontSize: S.name, fontWeight: 700, lineHeight: 1.4, lineBreak: 'strict', ...CLAMP2 }}>
+        <div style={{ flex: '1 1 auto', display: 'flex', flexDirection: 'column', minWidth: 0, color: SEED.color.gray900, ...style }}>
+            {p.duration?.trim() && <span style={{ fontSize: S.meta, lineHeight: '16px', fontWeight: 700 }}>{p.duration.trim()}</span>}
+            <h3 style={{ margin: `${S.above}px 0 ${S.below}px`, fontSize: S.name, fontWeight: 700, lineHeight: S.line, letterSpacing: '-0.04em', lineBreak: 'strict', wordBreak: 'auto-phrase', ...CLAMP2 }}>
                 {link ? <a {...link} style={{ color: 'inherit', textDecoration: 'none' }}>{p.name.trim()}</a> : p.name.trim()}
             </h3>
-            {p.facts?.stay && <span style={{ fontSize: S.sub, lineHeight: 1.45, color: SEED.color.gray600 }}>{p.facts.stay}</span>}
+            <TourLines facts={p.facts} fontSize={S.sub} />
             {/* 같은 줄 카드들의 금액 높이를 맞춘다 */}
-            <span style={{ display: 'block', marginTop: 'auto', paddingTop: 2 }}><TourPrice fare={p.fare} size={S.price} small={12} off={off} /></span>
+            <span style={{ display: 'block', marginTop: 'auto', paddingTop: S.foot }}><TourPrice fare={p.fare} size={S.price} small={12} off={off} /></span>
             {stat && stat.count > 0 && (
-                <span style={{ fontSize: S.sub, color: SEED.color.gray600 }}>
+                <span style={{ marginTop: 4, fontSize: S.sub, color: SEED.color.gray600 }}>
                     ★ <strong style={{ fontFamily: `'Montserrat', ${SEED.font}`, color: SEED.color.gray900 }}>{stat.avg.toFixed(1)}</strong> ({stat.count})
                 </span>
             )}

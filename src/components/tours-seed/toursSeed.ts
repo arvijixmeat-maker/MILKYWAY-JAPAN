@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { useHomeData } from '../../hooks/useHomeData';
 import { categoryImage, inCategory, isPublished, useHomeReviews, type HomeProduct, type ReviewStat } from '../home-desktop/homeDesktopData';
 import { firstImage } from '../home-seed/seedHome';
+import { KIND_LABEL, tourKind, type TourKind } from '../../lib/tourKind';
 
 /*
  * Data side of the tour list (Claude Design 「홈·공통」 Tours / ToursMobile), shared by the PC and
@@ -10,9 +11,13 @@ import { firstImage } from '../home-seed/seedHome';
  */
 
 export type Sort = 'rec' | 'low' | 'high' | 'rating' | 'reviews';
-export type Plan = 'all' | 'value' | 'full';
+export type Plan = 'all' | TourKind;
 
-export const PLAN_OPTS: [Plan, string][] = [['all', 'すべて'], ['value', 'コスパ重視'], ['full', 'フルパッケージ']];
+/** 사진 위 배지와 같은 구분 · 같은 이름(lib/tourKind.ts) */
+export const PLAN_OPTS: [Plan, string][] = [['all', 'すべて'], ['full', KIND_LABEL.full], ['value', KIND_LABEL.value], ['local', KIND_LABEL.local]];
+
+/** 상품이 하나도 없는 구분은 고르는 버튼에서 뺀다(주소로 들어와 이미 고른 것은 남긴다) */
+export const planOptsFor = (kinds: (TourKind | null)[], plan: Plan) => PLAN_OPTS.filter(([v]) => v === 'all' || v === plan || kinds.includes(v));
 
 /** Value, label, and the shorter label of the phone's narrow sort box. */
 export const SORT_OPTS: [Sort, string, string][] = [
@@ -23,7 +28,7 @@ export const SORT_OPTS: [Sort, string, string][] = [
     ['reviews', '口コミの多い順', '口コミ順'],
 ];
 
-const planOf = (v: string | null): Plan => (v === 'full' || v === 'value' ? v : 'all');
+const planOf = (v: string | null): Plan => (v === 'full' || v === 'value' || v === 'local' ? v : 'all');
 
 /** Header search word match; \s also covers the full-width space Japanese keyboards insert. */
 function matchQuery(p: HomeProduct, query: string) {
@@ -74,7 +79,7 @@ export function useTourList() {
     };
 
     const matching = useMemo(
-        () => products.filter((p) => (!area || inCategory(p, area)) && (plan === 'all' || p.packageType === plan) && matchQuery(p, query)),
+        () => products.filter((p) => (!area || inCategory(p, area)) && (plan === 'all' || tourKind(p) === plan) && matchQuery(p, query)),
         [products, area, plan, query],
     );
     const items = useMemo(() => sortTours(matching, sort, stats), [matching, sort, stats]);
@@ -97,6 +102,7 @@ export function useTourList() {
         area,
         areaId: area?.id ?? 'all',
         plan,
+        planOpts: planOptsFor(products.map(tourKind), plan),
         query,
         sort,
         setSort,

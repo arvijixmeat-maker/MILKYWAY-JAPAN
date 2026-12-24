@@ -12,6 +12,7 @@ import { MPhoto } from '../mobile/mobileUi';
 import { linkTo, useGo } from './homeMobileData';
 import { SEED } from '../../design-system';
 import { TourCard } from '../tour-card/TourCard';
+import { TourBadge } from '../tour-card/TourBadge';
 import { TourCardInfo } from '../tour-card/TourCardInfo';
 import { productPath } from '../../lib/tourPath';
 import { categoryPath } from '../../lib/categoryThemes';
@@ -185,8 +186,9 @@ export function PickMobile({ products, categories }: { products: HomeProduct[]; 
             <div className="sh-hscroll" style={{ ...ROW, gap: 16, alignItems: 'flex-start' }}>
                 {list.map((p) => (
                     <a key={p.id} {...linkTo(go, productPath(p.id))} style={{ flex: '0 0 280px', display: 'flex', flexDirection: 'column', gap: 6, color: SEED.color.gray900, textDecoration: 'none' }}>
-                        <span style={{ marginBottom: 8 }}>
+                        <span style={{ position: 'relative', display: 'block', marginBottom: 8, borderRadius: SEED.radius.medium, overflow: 'hidden' }}>
                             <SeedCollage imgs={collage(p)} height={170} gap={6} alt={`${p.name}｜モンゴルツアー`} sizes="140px" />
+                            <TourBadge p={p} />
                         </span>
                         <TourCardInfo p={p} size="m" />
                     </a>

@@ -3,7 +3,7 @@ import type { PlayItem, PointItem, SpotItem, ThemeShot, ThemeTour, WhiteTheme } 
 /**
  * ゴビ砂漠テーマページ(/theme/gobi)の文と写真 — 강토의 시안 「몽골 테마 소개 화이트 버전」 그대로(2026-12-22).
  * 화면(src/components/theme-white/ThemeWhite.tsx)과 서버가 미리 그려 두는 HTML(functions/lib/preRender.ts)이 같이 쓴다.
- * 줄바꿈(\n)은 시안의 줄바꿈이다. 일정 · 숙소 · 가격은 고비 상품 3개와 맞춰 봤고 다른 문구는 없었다.
+ * 줄바꿈(\n)은 시안의 줄바꿈이다. 일정 · 숙소 · 가격은 고비 상품과 맞춘다 — 가는 상품이 없는 イフ・ガズリーン・チョロー 는 뺐다(2026-12-24).
  */
 export const GOBI_HERO = {
     /** 제목은 그림 글자라 읽어 주는 이름으로만 쓴다 */
@@ -32,14 +32,13 @@ export const GOBI_POINTS = {
 export const GOBI_SPOTS = {
     en: 'Gobi Desert',
     title: 'ゴビ砂漠の見どころ',
-    mapAlt: 'ゴビ砂漠の6つの見どころを描いた立体地図',
+    mapAlt: 'ゴビ砂漠の5つの見どころを描いた立体地図',
     items: [
         { name: 'ホンゴル砂丘', lead: '長さ約100km、高さは最大300m。モンゴル屈指の大砂丘です。', more: '風が吹くと砂が音を奏でることから「歌う砂丘」とも。稜線がいちばん美しいのは夕暮れどきです。', img: 'khongor', alt: 'どこまでも続くホンゴル砂丘', pos: '40% center' },
         { name: 'バヤンザグ', lead: '夕日を浴びて、燃えるように赤く染まる断崖です。', more: '「炎の崖」と呼ばれ、世界で初めて恐竜の卵の化石が見つかった地としても知られています。', img: 'cliff', alt: '青空に映えるバヤンザグの赤い断崖', pos: '60% center' },
         { name: 'ヨーリン・アム', lead: '夏でも氷が残ることで知られる渓谷です。', more: '切り立つ岩壁のあいだを、冷たい小川が流れます。砂漠の旅で出会う、思いがけない涼しさです。', img: 'ice', alt: '氷が残るヨーリン・アムの渓谷', pos: '50% 60%' },
         { name: 'ツァガーン・スヴァルガ', lead: 'はるか昔、海の底だった大地がつくる断崖です。', more: '赤、オレンジ、白の地層が幾重にも重なります。遠くから見ると、まるで古い城壁のよう。', img: 'strata', alt: '色とりどりの地層が重なるツァガーン・スヴァルガ', pos: '80% center' },
         { name: 'バガ・ガズリーン・チョロー', lead: '草原の真ん中にそびえる花崗岩の岩山です。', more: '長い歳月をかけて風が削った岩のあいだを歩きます。洞窟や湧き水もあります。', img: 'baga', alt: '岩の上から草原を見渡す旅人たち', pos: '55% center' },
-        { name: 'イフ・ガズリーン・チョロー', lead: 'とがった岩山が連なる、迫力の景勝地です。', more: '岩の上に立つと、ゴビへと続く大草原が一望できます。', img: 'ikh', alt: '草原にそびえるイフ・ガズリーン・チョローの岩山', pos: '40% center' },
     ] as SpotItem[],
 };
 
@@ -66,7 +65,6 @@ export const GOBI_TOURS = {
     cta: '無料で見積もりを依頼する',
     /** price 는 시안의 금액. 화면에서는 상품에 저장된 금액이 있으면 그것을 쓴다. */
     items: [
-        { id: 'prod-1775701491017', tags: ['ゴビ砂漠', '6泊7日'], h: 'ゴビ砂漠ツアー', route: ['バガ・ガズリーン・チョロー', 'ヨーリン・アム', 'ホンゴル砂丘', 'バヤンザグ', 'テレルジ国立公園'], stay: STAY, price: 144000, img: '/api/images/products/1796819499669_0sf6zb8ry.webp' },
         { id: 'prod-1780986540559', tags: ['ゴビ砂漠', '6泊7日'], h: 'ゴビ砂漠 市内観光付き', route: ['バガ・ガズリーン・チョロー', 'ヨーリン・アム', 'ホンゴル砂丘', 'バヤンザグ', 'ツァガーン・スヴァルガ', 'ウランバートル'], stay: STAY, price: 109000, img: '/api/images/products/1796819148627_aywp6v38r.webp' },
         { id: 'prod-1779090515350', tags: ['ゴビ砂漠', '7泊8日'], h: 'モンゴル・ゴビ砂漠', route: ['ツァガーン・スヴァルガ', 'バヤンザグ', 'ホンゴル砂丘', 'ヨーリン・アム', 'バガ・ガズリーン・チョロー', 'テレルジ国立公園'], stay: STAY, price: 168000, img: '/api/images/products/1796819585215_pui97o2si.webp' },
     ] as ThemeTour[],
@@ -89,7 +87,7 @@ const GOBI_DAY: WhiteTheme['gallery'][number] = {
             { img: 'clifftop', alt: '断崖の先で両手を広げる旅人', pos: 'center 30%', h: [445, 236] },
             { img: 'whitedune', alt: '白く輝く砂丘', pos: 'center 80%', h: [228, 121] },
             { img: 'sandplay', alt: '砂丘で遊ぶ旅人たち', pos: '55% 60%', h: [247, 131] },
-            { img: 'rocks', alt: 'イフ・ガズリーン・チョローの岩山', pos: '70% center', h: [208, 109] },
+            { img: 'rocks', alt: '風が削った花崗岩の岩山', pos: '70% center', h: [208, 109] },
         ],
     ],
 };

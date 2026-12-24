@@ -11,6 +11,7 @@ import { MPhoto } from '../mobile/mobileUi';
 import type { HomeProduct, HomeReview } from './homeDesktopData';
 import { SEED } from '../../design-system';
 import { TourCard } from '../tour-card/TourCard';
+import { TourBadge } from '../tour-card/TourBadge';
 import { TourCardInfo } from '../tour-card/TourCardInfo';
 import { productPath } from '../../lib/tourPath';
 import { categoryPath } from '../../lib/categoryThemes';
@@ -273,8 +274,9 @@ export function PickDesktop({ products, categories }: { products: HomeProduct[];
                     <div ref={trackRef} onScroll={onScroll} className="sh-hscroll" style={{ ...TRACK, gap: 24, alignItems: 'flex-start' }}>
                         {list.map((p) => (
                             <a key={p.id} {...linkTo(go, productPath(p.id))} style={{ flex: '0 0 384px', scrollSnapAlign: 'start', display: 'flex', flexDirection: 'column', gap: 8, color: SEED.color.gray900, textDecoration: 'none' }}>
-                                <span style={{ marginBottom: 10 }}>
+                                <span style={{ position: 'relative', display: 'block', marginBottom: 10, borderRadius: SEED.radius.medium, overflow: 'hidden' }}>
                                     <SeedCollage imgs={collage(p)} height={230} gap={8} alt={`${p.name}｜モンゴルツアー`} sizes="200px" />
+                                    <TourBadge p={p} />
                                 </span>
                                 <TourCardInfo p={p} size="l" />
                             </a>

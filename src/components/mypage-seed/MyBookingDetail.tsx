@@ -9,7 +9,7 @@ import { computeDays, paymentSummary, parseImage, type Accommodation, type Reser
 import { isInternalHistoryEntry, localizeHistoryDescription } from '../../utils/reservationHistory';
 import { isUsableImage } from '../desktop-primitives/mwTokens';
 import { LINE_URL } from '../common-shell/seed';
-import { packageLabel } from '../home-seed/seedHome';
+import { kindLabel } from '../../lib/tourKind';
 import { Chip, MIcon, MyButton, MyLoading, MyMobileFrame, MyPcFrame, Thumb } from './MyParts';
 import { BOOKING_LABEL, MI, bookingState, ddayText, stampText, tripDates, useMyGo, useMyModel, yenText, type BookingState, type MyModel } from './mySeed';
 import { BoxButtonLink, SEED, TextButton } from '../../design-system';
@@ -75,7 +75,7 @@ function DetailBody({ r, m, pc }: { r: Detail; m: MyModel; pc: boolean }) {
     const span = computeDays(start, end);
     const product = r.productId ? m.productById.get(r.productId) : undefined;
     const photo = m.photoOf(r.productId || '');
-    const tags = [product ? packageLabel(product) : '', product ? m.regionOf(product) : ''].filter(Boolean);
+    const tags = [product ? kindLabel(product) : '', product ? m.regionOf(product) : ''].filter(Boolean);
     const pay = paymentSummary(r as unknown as Record<string, unknown>);
     const itineraryUrl = r.itineraryUrl || r.itineraryTemplateId ? `/documents/itinerary/${r.id}` : '';
     const contractUrl = r.contractUrl ? `/documents/contract/${r.id}` : '';

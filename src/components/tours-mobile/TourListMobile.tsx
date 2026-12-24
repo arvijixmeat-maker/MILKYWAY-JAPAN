@@ -52,7 +52,7 @@ export function TourListMobile() {
             </div>
 
             <div style={{ position: 'sticky', top: stickyTop, zIndex: 8, background: SEED.color.gray00, borderBottom: `1px solid ${SEED.color.gray200}`, padding: '10px 20px 12px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-                <PlanRadios plan={t.plan} onPlan={t.setPlan} height={34} style={{ flex: '1 1 auto', minWidth: 0, overflowX: 'auto' }} />
+                <PlanRadios opts={t.planOpts} plan={t.plan} onPlan={t.setPlan} height={34} style={{ flex: '1 1 auto', minWidth: 0, overflowX: 'auto' }} />
                 <SortSelect sort={t.sort} onSort={t.setSort} height={34} short />
             </div>
 

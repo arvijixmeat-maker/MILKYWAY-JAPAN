@@ -67,7 +67,7 @@ export const designTemplates: DesignTemplateDef[] = [
             Component: HorseTrekMobileTemplate,
         },
     },
-    regionDef('gobi', 'gobi-signature', '고비사막 공통 상세페이지 (일차는 일정 탭)', { name: 'ゴビ砂漠 大自然ツアー', duration: '', category: 'ゴビ砂漠', coverKey: 'cover' }, ['prod-1775701491017', 'prod-1779090515350', 'prod-1780986540559']),
+    regionDef('gobi', 'gobi-signature', '고비사막 공통 상세페이지 (일차는 일정 탭)', { name: 'ゴビ砂漠 大自然ツアー', duration: '', category: 'ゴビ砂漠', coverKey: 'cover' }, ['prod-1779090515350', 'prod-1780986540559']),
     {
         id: 'central-signature',
         name: '중앙몽골 공통 상세페이지 (일차는 일정 탭)',

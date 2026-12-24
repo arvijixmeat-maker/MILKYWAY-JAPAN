@@ -44,8 +44,8 @@ export const PC_TOC_H = 53;
 export type ReviewSort = 'new' | 'rate' | 'photo';
 export const REVIEW_SORTS: [ReviewSort, string][] = [['new', '新着順'], ['rate', '評価順'], ['photo', '写真付き口コミ']];
 
-/** 「フルパッケージ」 / 「コスパ重視」; tours without a package type show none. */
-export const planLabel = (p: Pick<TourProduct, 'packageType'>) => (p.packageType === 'full' ? 'フルパッケージ' : p.packageType === 'value' ? 'コスパ重視' : '');
+/** 「フルパッケージ」 / 「お得パッケージ」 / 「現地発着ツアー」; tours without a type show none. */
+export { kindLabel as planLabel } from '../../lib/tourKind';
 
 /** Name of the tour's category (the tour stores either its id or its name). */
 export const regionName = (p: Pick<TourProduct, 'category'>, categories: Category[]) =>
