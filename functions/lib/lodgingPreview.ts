@@ -4,6 +4,7 @@
  * 공개할 때는 이 함수가 만든 값을 그대로 DB(products.description · itinerary_blocks)에 저장한다.
  */
 const FULL = ['prod-1797916000001', 'prod-1797916000003'];
+const VALUE = ['prod-1797916000002', 'prod-1797916000004'];
 const LOCAL = [5, 6, 7, 8, 9].map((n) => `prod-179791600000${n}`);
 /** 오랑터거 · 부시레이산 밤이 통나무집으로 적힌 상품 — 강토: 볼간만 통나무집, 오랑터거는 일반 게르 */
 const URAN = LOCAL.slice(3);
@@ -21,7 +22,38 @@ const OPEN = '確認中';
 const SCENE = 'cs-khuvsgul-khoridol-saridag';
 const SARIDAG = '国が守るホリドル・サリダグ山脈とアルバスギーン渓谷へ。手つかずの自然の中を歩きます。';
 
-interface Block { type?: string; content?: Record<string, unknown> }
+/** 차탕족(순록 유목민) 방문은 홉스굴 일정에만, 포함(강토, 2026-12-24) */
+const TSAATAN = 'ツァータンの暮らし体験';
+const VISIT = 'トナカイと暮らす遊牧民を訪問';
+const REINDEER = LOCAL.slice(1, 3); // 돌아오는 날에 있던 방문을 홉스굴 둘째 날로 옮기는 상품
+
+function reindeer(blocks: Block[], move: boolean): Block[] {
+    let scene = '';
+    return blocks.flatMap((b): Block | Block[] => {
+        const c = b.content;
+        if (!c) return b;
+        if (b.type === 'dayInfo') {
+            scene = String(c.sceneId ?? '');
+            if (move && scene === 'cs-khuvsgul-riding-khorkhog') {
+                return { ...b, content: { ...c, description: '馬で湖畔の草原へ。午後はトナカイと暮らす遊牧民を訪ねます。夕食はホルホグ、夜はキャンプファイヤーを囲みます。' } };
+            }
+            if (move && scene === 'cs-khuvsgul-reindeer-train') {
+                return { ...b, content: { ...c, sceneId: 'cs-khuvsgul-erdenet-train', description: '湖をあとに、エルデネトへ。夕食のあと、夜行列車でウランバートルを目指します。' } };
+            }
+            return b;
+        }
+        if (b.type !== 'timeline') return b;
+        const title = String(c.title ?? '');
+        if (title.startsWith(TSAATAN)) return [];
+        if (move && scene === 'cs-khuvsgul-reindeer-train' && title === VISIT) return [];
+        if (move && scene === 'cs-khuvsgul-riding-khorkhog' && title === '湖畔で自由時間') {
+            return [{ ...b, id: `${b.id}-visit`, content: { ...c, id: `${c.id}-visit`, title: VISIT } }, b];
+        }
+        return b;
+    });
+}
+
+interface Block { id?: string; type?: string; content?: Record<string, unknown> }
 
 function lodging(blocks: Block[], local: boolean, uran: boolean): Block[] {
     let lake = false;
@@ -119,17 +151,24 @@ export function previewLodging<T extends object>(row: T): T {
     const id = String(r.id ?? '');
     if (id in DAY_FIX || id === 'prod-1780986540559') return dayFixes(id, r) as T;
     const local = LOCAL.includes(id);
-    if (!local && !FULL.includes(id)) return row;
+    const full = FULL.includes(id);
+    if (!local && !full && !VALUE.includes(id)) return row;
     const out: Record<string, unknown> = { ...r };
-    if (typeof r.description === 'string') {
+    if (!VALUE.includes(id) && typeof r.description === 'string') {
         const hit = DESCRIPTION.find(([from]) => (r.description as string).includes(from));
         if (hit) out.description = r.description.replace(hit[0], hit[1]);
     }
     if (typeof r.included === 'string' && r.included.includes('テント泊')) {
         try { out.included = JSON.stringify((JSON.parse(r.included) as string[]).filter((x) => !x.includes('テント泊'))); } catch { /* 그대로 */ }
     }
+    if (typeof r.excluded === 'string' && r.excluded.includes(TSAATAN)) {
+        try { out.excluded = JSON.stringify((JSON.parse(r.excluded) as string[]).filter((x) => !x.startsWith(TSAATAN))); } catch { /* 그대로 */ }
+    }
     if (typeof r.itinerary_blocks === 'string') {
-        try { out.itinerary_blocks = JSON.stringify(lodging(JSON.parse(r.itinerary_blocks), local, URAN.includes(id))); } catch { /* 일정표가 깨져 있으면 그대로 */ }
+        try {
+            const blocks = reindeer(JSON.parse(r.itinerary_blocks), REINDEER.includes(id));
+            out.itinerary_blocks = JSON.stringify(VALUE.includes(id) ? blocks : lodging(blocks, local, URAN.includes(id)));
+        } catch { /* 일정표가 깨져 있으면 그대로 */ }
     }
     return out as T;
 }
@@ -145,6 +184,24 @@ export function previewScenes(value: string): string {
                     amenities: (s.amenities as string[]).map((a) => (a === '丸太ロッジ' ? '一般ゲル' : a)) };
             }
             if (s.id === 'cs-khuvsgul-buusiilei-trek') return { ...s, amenities: (s.amenities as string[]).map((a) => (a === '丸太ロッジ' ? '一般ゲル' : a)) };
+            if (s.id === 'cs-khuvsgul-erdenet-return') {
+                const d = s.defaults as { lines: string };
+                return { ...s,
+                    intro: String(s.intro).replace('途中でトナカイ遊牧民ツァータンの暮らしにふれ、夜は', '夜は'),
+                    activities: (s.activities as { label: string }[]).filter((a) => !a.label.startsWith('ツァータン')),
+                    cards: (s.cards as { title: string }[]).filter((c) => !c.title.includes('ツァータン')),
+                    defaults: { ...d, lines: d.lines.split('\n').filter((l) => !l.startsWith(TSAATAN)).join('\n') } };
+            }
+            if (s.id === 'cs-khuvsgul-riding-khorkhog') {
+                const d = s.defaults as { lines: string };
+                const [ride, ...rest] = s.activities as object[];
+                return { ...s,
+                    name: '홉스골 승마 · 순록 · 허르헉 · 캠프파이어',
+                    intro: '馬に乗って湖畔の草原と森をめぐり、午後はトナカイと暮らす遊牧民を訪ねます。\n夕食は羊肉を熱い石で蒸し焼きにするホルホグ。夜はキャンプファイヤーを囲みます。',
+                    activities: [ride, { icon: 'guide-meet', label: 'トナカイと\n暮らす人々' }, ...rest],
+                    cards: [{ image: '/img/khuvsgul/reindeer-herd-wide.webp', title: 'トナカイと暮らす遊牧民を訪ねて', body: '森でトナカイを育てて暮らす人々を訪ねます。\n草原を歩くトナカイを、間近で眺められます。' }, ...(s.cards as object[])],
+                    defaults: { ...d, lines: d.lines.replace('湖畔で自由時間', `${VISIT}\n湖畔で自由時間`) } };
+            }
             if (s.id !== SCENE) return s;
             const cards = (s.cards as { image: string; title: string; body: string }[]).map((c) => (c.title === 'テントの上に広がる天の川'
                 ? { ...c, title: '山の上に広がる天の川', body: '明かりひとつない山の夜。\n星を数えていると、天の川が空を横切っていきます。' } : c));
