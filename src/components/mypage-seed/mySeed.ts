@@ -11,7 +11,7 @@ import { useWishlist } from '../../hooks/useWishlist';
 import { toTourDateKey } from '../../utils/formatDate';
 import type { HomeProduct } from '../home-desktop/homeDesktopData';
 import { cleanTitle, isUsableImage } from '../desktop-primitives/mwTokens';
-import { packageLabel } from '../home-seed/seedHome';
+import { KIND_LABEL, tourKind, type TourKind } from '../../lib/tourKind';
 import { Q_PHOTOS, Q_REGIONS, type RegionKey } from '../estimate-seed/quoteSeed';
 import { daysUntil, parseDbTime, useMe, useMyPageData, type MyQuote, type MyReservation, type RecentItem } from '../mypage-desktop/useMyPageData';
 import { SEED } from '../../design-system';
@@ -254,8 +254,7 @@ export interface TourCard {
     productId: string;
     title: string;
     image: string;
-    /** 'full' | 'value' | '' */
-    plan: string;
+    plan: TourKind | null;
     planLabel: string;
     region: string;
     days: string;
@@ -266,12 +265,13 @@ export interface TourCard {
 }
 
 export function tourCard(p: HomeProduct, regionOf: (p: HomeProduct) => string): TourCard {
+    const kind = tourKind(p);
     return {
         productId: p.id,
         title: cleanTitle(p.name),
         image: p.mainImages.find(isUsableImage) || '',
-        plan: p.packageType || '',
-        planLabel: packageLabel(p),
+        plan: kind,
+        planLabel: kind ? KIND_LABEL[kind] : '',
         region: regionOf(p),
         days: p.duration || '',
         price: p.price,
@@ -285,7 +285,7 @@ export const recentCard = (r: RecentItem): TourCard => ({
     productId: r.productId,
     title: cleanTitle(r.title),
     image: isUsableImage(r.image) ? r.image : '',
-    plan: '',
+    plan: null,
     planLabel: '',
     region: r.category,
     days: '',

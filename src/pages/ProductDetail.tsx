@@ -1,7 +1,7 @@
 import { tourFare } from '../lib/tourFare';
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { productIdFromSlug, productPath } from '../lib/tourPath';
+import { productIdFromSlug, productPath, removedTourTo } from '../lib/tourPath';
 import { api } from '../lib/api';
 import { SEO } from '../components/seo/SEO';
 import { useToast } from '../components/ui/Toast';
@@ -47,6 +47,8 @@ export const ProductDetail: React.FC = () => {
     useEffect(() => {
         const fetchProduct = async () => {
             if (!id) return;
+            const moved = removedTourTo(id);
+            if (moved) { navigate(moved, { replace: true }); return; }
             setIsLoading(true);
 
             try {
@@ -124,7 +126,7 @@ export const ProductDetail: React.FC = () => {
 
         fetchProduct();
         fetchReviews();
-    }, [id]);
+    }, [id, navigate]);
 
     const handleShare = async (): Promise<ShareResult> => {
         const shareUrl = window.location.href;

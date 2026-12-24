@@ -201,6 +201,12 @@ const NO_LUX: [string, string][] = [
     ['シャワー付きのゲル、ご一行だけの専用車、', '伝統のゲル、ご一行だけの専用車、'],
     ['data-on="b"', 'data-on="a"'],
 ];
+/** 홉스굴만 고급 게르인 現地発着ツアー — 모든 밤에 샤워가 있다고 읽히지 않게 */
+const LAKE_LUX: [string, string][] = [
+    ['シャワー・トイレ付きの<br>高級ゲルに宿泊', 'フブスグル湖では<br>高級ゲルか木造ロッジに宿泊'],
+    ['草原の真ん中でも温かいシャワー。<br>トイレの心配もなく眠れます。', '湖畔の高級ゲルは、シャワーとトイレ付き。<br>移動の疲れをゆっくり癒やせます。'],
+    ...NO_LUX.slice(2, 7),
+];
 const NO_SHABU: [string, string][] = [['しゃぶしゃぶ', 'ホーショール'], ['羊肉と野菜をあっさりと', 'モンゴルの揚げ餃子']];
 const GEN_NOTE = '※ ツェンヘル温泉など高級ゲルのない地域では、<br>一般ゲルまたは木造ハウスでのご宿泊です。';
 const UB_DAY = { text: '空港でガイドと合流し、市内のホテルでゆっくり休みます。', img: 'ph_7db729', pos: '50% 40%' };
@@ -327,11 +333,13 @@ function khuvsgul(scene: SceneDay[] | null | undefined): RegionView {
     // 1일차 아침에 출발하는 상품(공항 픽업 · 첫날 호텔 없음, 돌아오는 밤은 밤기차)
     const local = !has('central-ulaanbaatar');
     const khorkhog = has('cs-khuvsgul-terelj-arrive') || has('cs-khuvsgul-terelj-day') || has('cs-khuvsgul-riding-khorkhog');
-    const shabu = has('cs-khuvsgul-ub-return');
+    const shabu = !local || has('cs-khuvsgul-ub-return'); // 공항 픽업 상품은 도착일 저녁이 샤브샤브(19시까지 도착)
     const luxury = nights(src, /高級ゲル/);
     const hotels = src.filter((d) => /エルデネト/.test(d.title) && /ホテル/.test(d.stay));
     const ubBack = src.find((d) => d.id === 'cs-khuvsgul-ub-return' && /ホテル/.test(d.stay));
-    const stays = [src.some((d) => /ロッジ/.test(d.stay)) && '丸太ロッジ', src.some((d) => /テント/.test(d.stay)) && 'テント'].filter(Boolean) as string[];
+    const stays = [src.some((d) => /丸太ロッジ/.test(d.stay)) && '丸太ロッジ', src.some((d) => /テント/.test(d.stay)) && 'テント'].filter(Boolean) as string[];
+    // 現地発着ツアー — 홉스굴은 고급 게르 또는 목조 로지, 다른 지역은 일반 게르 · 통나무집
+    const mixed = local && !!luxury;
     const days = src.map((d): CourseDay => {
         const base = { n: d.n, place: null, stay: d.stay };
         if (d.id === 'central-airport' || d.id === 'cs-khuvsgul-hotel-airport') return { ...base, ...AIRPORT_DAY };
@@ -340,7 +348,7 @@ function khuvsgul(scene: SceneDay[] | null | undefined): RegionView {
         return { ...base, title: d.title, text: d.desc, img, pos };
     });
     const note = local
-        ? `※ 1日目の朝9時〜10時、ガイドがお迎えにあがります。<br>前日までにウランバートルへご到着ください。<br>${stays.length ? `${stays.join('や')}に泊まる日があり、` : ''}${src.find((d) => /夜行列車/.test(d.stay))?.n ?? ''}日目の夜は${stays.length ? '<br>' : ''}エルデネトから夜行列車でウランバートルへ戻ります。`
+        ? `※ 1日目の朝9時〜10時、ガイドがお迎えにあがります。<br>前日までにウランバートルへご到着ください。<br>${mixed ? `${luxury}のフブスグル湖は、高級ゲルまたは木造ロッジです。<br>` : ''}${stays.length ? `${stays.join('や')}に泊まる日があり、` : ''}${src.find((d) => /夜行列車/.test(d.stay))?.n ?? ''}日目の夜は${stays.length ? '<br>' : ''}エルデネトから夜行列車でウランバートルへ戻ります。`
         : hotels.length ? `※ エルデネトは市街地のため、${hotels.map((d) => d.n).join('・')}日目は<br>市内の${hotels[0].stay}でのご宿泊です。${ubBack ? `<br>${ubBack.n}日目はウランバートルの${ubBack.stay}に泊まります。` : ''}` : '';
     const swaps: [string, string][] = [
         COVER_TINT, REVIEW,
@@ -350,6 +358,7 @@ function khuvsgul(scene: SceneDay[] | null | undefined): RegionView {
     ];
     swaps.push([GEN_NOTE, note]);
     if (!luxury) swaps.push(...NO_LUX);
+    if (mixed) swaps.push(...LAKE_LUX);
     if (!shabu) swaps.push(...NO_SHABU);
     if (!khorkhog) {
         swaps.push(['大切なお客様をもてなす遊牧民の料理。<br>羊肉とじゃがいもを熱した石で蒸し上げます。', '刻んだ羊肉や牛肉を小麦粉の皮で包み、<br>蒸し上げたモンゴルの定番料理です。'],

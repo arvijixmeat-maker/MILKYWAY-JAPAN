@@ -7,7 +7,7 @@ import { isAppRoute, oldSiteRedirect } from './lib/siteRoutes';
 import { findMagazine } from './lib/magazineLookup';
 import { dbTimeIso, isLiveMagazine, publicMagazineRow } from '../src/lib/magazineSchedule';
 import { faqPageLd, magazinePath, parseSeoMeta, seoDescriptionOf, seoTitleOf } from '../src/lib/magazineSeo';
-import { productIdFromSlug, productPath, TOUR_SLUGS } from '../src/lib/tourPath';
+import { productIdFromSlug, productPath, removedTourTo, TOUR_SLUGS } from '../src/lib/tourPath';
 import { findTheme, themePath } from '../src/lib/tourThemes';
 import { categoryOfTheme, movedCategoryPath, themeProducts } from '../src/lib/categoryThemes';
 import { findCategorySeo } from '../src/lib/categorySeo';
@@ -189,6 +189,10 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
     const oldPage = oldSiteRedirect(path);
     if (oldPage) {
         return Response.redirect(`${redirectHost}${oldPage}`, 301);
+    }
+    const removedTour = removedTourTo(path.match(/^\/(?:products|tours)\/([^/]+)\/?$/)?.[1]);
+    if (removedTour) {
+        return Response.redirect(`${redirectHost}${removedTour}`, 301);
     }
     // 상품 예전 주소(/products/<id>) → 읽기 쉬운 주소(/tours/<slug>) (2026-12-17). 표에 없는 상품은 그대로.
     const oldProduct = path.match(/^\/products\/([^/]+)\/?$/);

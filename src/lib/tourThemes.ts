@@ -42,7 +42,7 @@ export const TOUR_THEMES: TourTheme[] = [
         ],
         productIds: [
             'prod-1771904050522', 'prod-1773292439567', 'prod-1772687629599', 'prod-1774837755080',
-            'prod-1775701491017', 'prod-1780986540559', 'prod-1779090515350',
+            'prod-1780986540559', 'prod-1779090515350',
         ],
         articles: ['how-to-see-milky-way-mongolia', 'milky-way-calendar-2026-summer', 'mongolia-photography-drone-guide'],
     },
@@ -60,7 +60,7 @@ export const TOUR_THEMES: TourTheme[] = [
         ],
         productIds: [
             'prod-1771904050522', 'prod-1773292439567', 'prod-1772687629599', 'prod-1774837755080',
-            'prod-1775007433482', 'prod-1783405016600', 'prod-1775701491017', 'prod-1779090515350',
+            'prod-1775007433482', 'prod-1783405016600', 'prod-1779090515350',
         ],
         articles: ['terelj-national-park-guide', 'terelj-mini-gobi-5-days', 'mongolia-trekking-hiking-guide'],
     },
@@ -68,7 +68,7 @@ export const TOUR_THEMES: TourTheme[] = [
         slug: 'khuvsgul',
         label: 'フブスグル湖',
         h1: KH_HERO.title,
-        title: 'フブスグル湖ツアー・旅行｜湖畔のゲル・トナカイ・温泉',
+        title: 'フブスグル湖ツアー・旅行｜湖畔のゲル・トナカイ・乗馬',
         description: 'モンゴル北部のフブスグル湖への旅。湖畔のゲル泊、トナカイと暮らす遊牧民、ボートとカヤック、天の川まで。日本語ガイドと専用車で巡るツアーを日程別に選べます。',
         lead: KH_HERO.sub,
         points: KH_POINTS.items.map((p) => ({ h: p.h.replace('\n', ''), t: p.t.join('') })),
