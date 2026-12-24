@@ -1,4 +1,5 @@
 import { previewType } from '../lib/typePreview';
+import { previewLodging } from '../lib/lodgingPreview';
 import { Hono } from 'hono';
 import { requireAdmin } from '../lib/adminAuth';
 import { seedKhuvsgulOnce } from '../lib/khuvsgulSeed';
@@ -73,7 +74,7 @@ app.get('/', async (c) => {
             // Fallback if sort_order column doesn't exist
             result = await db.prepare('SELECT * FROM products ORDER BY created_at DESC').all();
         }
-        const parsed = (result.results || []).map((p: any) => ({
+        const parsed = (result.results || []).map(previewLodging).map((p: any) => ({
             ...p,
             mainImages: safeParse(p.main_images),
             galleryImages: safeParse(p.gallery_images),
@@ -109,8 +110,9 @@ app.get('/:id', async (c) => {
     const id = c.req.param('id');
     const db = c.env.DB;
     try {
-        const result = await db.prepare('SELECT * FROM products WHERE id = ?').bind(id).first();
-        if (!result) return c.json({ error: 'Product not found' }, 404);
+        const row = await db.prepare('SELECT * FROM products WHERE id = ?').bind(id).first();
+        if (!row) return c.json({ error: 'Product not found' }, 404);
+        const result = previewLodging(row);
 
         const parsed = {
             ...result,

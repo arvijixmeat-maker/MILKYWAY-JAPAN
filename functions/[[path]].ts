@@ -1,3 +1,4 @@
+import { previewLodging } from './lib/lodgingPreview';
 import { tourFare } from '../src/lib/tourFare';
 import { SEO_CONSTANTS } from '../src/constants/seo';
 import { BLOG_ID_PREFIX, seedBlogPostsOnce } from './lib/blogSeed';
@@ -289,7 +290,8 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
         const productId = tourMatch ? productIdFromSlug(decodeURIComponent(tourMatch[1])) : productMatch ? decodeURIComponent(productMatch[1]) : null;
         if (tourMatch && !productId) notFound = true;
         if (productId) {
-            const product = await context.env.DB.prepare('SELECT * FROM products WHERE id = ? LIMIT 1').bind(productId).first<ProductRow>();
+            const saved = await context.env.DB.prepare('SELECT * FROM products WHERE id = ? LIMIT 1').bind(productId).first<ProductRow>();
+            const product = saved && previewLodging(saved);
             if (product) product.price = tourFare(product).price; // 화면 카드와 같은 금액
             if (!product) notFound = true;
             if (product) {
