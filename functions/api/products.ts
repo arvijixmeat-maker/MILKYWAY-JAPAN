@@ -1,7 +1,7 @@
 import { previewType } from '../lib/typePreview';
 import { previewLodging } from '../lib/lodgingPreview';
 import { Hono } from 'hono';
-import { requireAdmin } from '../lib/adminAuth';
+import { isAdminRequest, requireAdmin } from '../lib/adminAuth';
 import { seedKhuvsgulOnce } from '../lib/khuvsgulSeed';
 
 type Env = {
@@ -74,7 +74,9 @@ app.get('/', async (c) => {
             // Fallback if sort_order column doesn't exist
             result = await db.prepare('SELECT * FROM products ORDER BY created_at DESC').all();
         }
-        const parsed = (result.results || []).map(previewLodging).map((p: any) => ({
+        // 관리자에게는 원본 — 미리보기에서 저장해도 실제 DB 에 덮어쓰지 않게
+        const admin = await isAdminRequest(c);
+        const parsed = (result.results || []).map((p: any) => (admin ? p : previewLodging(p))).map((p: any) => ({
             ...p,
             mainImages: safeParse(p.main_images),
             galleryImages: safeParse(p.gallery_images),
@@ -112,7 +114,7 @@ app.get('/:id', async (c) => {
     try {
         const row = await db.prepare('SELECT * FROM products WHERE id = ?').bind(id).first();
         if (!row) return c.json({ error: 'Product not found' }, 404);
-        const result = previewLodging(row);
+        const result = (await isAdminRequest(c)) ? row : previewLodging(row);
 
         const parsed = {
             ...result,

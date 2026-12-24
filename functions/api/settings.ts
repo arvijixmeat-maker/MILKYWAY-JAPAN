@@ -1,4 +1,5 @@
 import { Hono } from 'hono';
+import { previewScenes } from '../lib/lodgingPreview';
 import { isAdminRequest, requireAdmin } from '../lib/adminAuth';
 
 /** 「private_」 로 시작하는 설정(예: 관리자 알림 실패 기록)은 관리자에게만 */
@@ -15,7 +16,9 @@ app.get('/', async (c) => {
         if (key) {
             if (isPrivateKey(key) && !(await isAdminRequest(c))) return c.json({ key, value: null });
             const row = await db.prepare('SELECT key, value FROM settings WHERE key = ?').bind(key).first();
-            return c.json({ key, value: (row as any)?.value ?? null });
+            const value = (row as any)?.value ?? null;
+            // 관리자에게는 원본 — 미리보기에서 저장해도 실제 DB 에 덮어쓰지 않게
+            return c.json({ key, value: key === 'day_scenes' && value && !(await isAdminRequest(c)) ? previewScenes(value) : value });
         }
         const result = await db.prepare('SELECT * FROM settings').all();
         const settings: Record<string, string> = {};

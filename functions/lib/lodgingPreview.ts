@@ -11,23 +11,39 @@ const LAKE = '高級ゲルまたは木造ロッジ';
 
 const DESCRIPTION: [string, string][] = [
     ['宿泊は4つ星ホテルと', '宿泊は3〜4つ星ホテルと'],
-    ['宿泊は一般ゲルと丸太ロッジ、テント泊、最後', `宿泊はフブスグル湖が${LAKE}、ほかの地域は一般ゲルと丸太ロッジ、テント、最後`],
+    ['宿泊は一般ゲルと丸太ロッジ、テント泊、最後', `宿泊はフブスグル湖が${LAKE}、ほかの地域は一般ゲルと丸太ロッジ、最後`],
     ['宿泊は一般ゲルと丸太ロッジ、最後', `宿泊はフブスグル湖が${LAKE}、ほかの地域は一般ゲルと丸太ロッジ、最後`],
     ['宿泊は一般ゲル、最後', `宿泊はフブスグル湖が${LAKE}、ほかの地域は一般ゲル、最後`],
 ];
+
+/** 야영과 가이드 요리는 하지 않는다(강토, 2026-12-24). 그날 밤 숙소와 저녁은 강토가 정할 때까지 비워 둔다 */
+const OPEN = '確認中';
+const SCENE = 'cs-khuvsgul-khoridol-saridag';
+const SARIDAG = '国が守るホリドル・サリダグ山脈とアルバスギーン渓谷へ。手つかずの自然の中を歩きます。';
 
 interface Block { type?: string; content?: Record<string, unknown> }
 
 function lodging(blocks: Block[], local: boolean, uran: boolean): Block[] {
     let lake = false;
     let ger = false;
-    return blocks.map((b) => {
+    let saridag = false;
+    return blocks.flatMap((b): Block | Block[] => {
         const c = b.content;
         if (!c) return b;
         if (b.type === 'dayInfo') {
             const sub = String(c.accommodationSubtitle ?? '');
             lake = local && sub.startsWith('フブスグル湖');
             ger = uran && String(c.title ?? '').startsWith('オラン・トゴー');
+            saridag = uran && String(c.title ?? '').startsWith('ホリドル・サリダグ');
+            if (saridag) {
+                return { ...b, content: { ...c,
+                    description: SARIDAG,
+                    meals: { ...(c.meals as object), dinner: OPEN },
+                    accommodation: `宿泊先 ${OPEN}`,
+                    accommodationSubtitle: `宿泊先 ${OPEN}`,
+                    accommodationDescription: '', accommodationAmenities: [], accommodationImages: [],
+                } };
+            }
             if (ger) {
                 return { ...b, content: { ...c,
                     accommodation: '一般ゲル',
@@ -51,6 +67,11 @@ function lodging(blocks: Block[], local: boolean, uran: boolean): Block[] {
             }
             return b;
         }
+        if (saridag && b.type === 'timeline' && typeof c.title === 'string') {
+            if (c.title === 'テントを設営') return [];
+            const title = c.title.replace('夕食（サムギョプサル）・', '夕食・').replace('天の川を眺めながらテント泊', '天の川を眺める');
+            return title === c.title ? b : { ...b, content: { ...c, title } };
+        }
         if (ger && b.type === 'timeline' && typeof c.title === 'string' && c.title.includes('ロッジ泊')) {
             return { ...b, content: { ...c, title: c.title.replace('ロッジ泊', 'ゲル泊') } };
         }
@@ -72,8 +93,34 @@ export function previewLodging<T extends object>(row: T): T {
         const hit = DESCRIPTION.find(([from]) => (r.description as string).includes(from));
         if (hit) out.description = r.description.replace(hit[0], hit[1]);
     }
+    if (typeof r.included === 'string' && r.included.includes('テント泊')) {
+        try { out.included = JSON.stringify((JSON.parse(r.included) as string[]).filter((x) => !x.includes('テント泊'))); } catch { /* 그대로 */ }
+    }
     if (typeof r.itinerary_blocks === 'string') {
         try { out.itinerary_blocks = JSON.stringify(lodging(JSON.parse(r.itinerary_blocks), local, URAN.includes(id))); } catch { /* 일정표가 깨져 있으면 그대로 */ }
     }
     return out as T;
+}
+
+/** 일차 장면(settings day_scenes)의 ホリドル・サリダグ — 텐트 · 삼겹살 글을 뺀 것 */
+export function previewScenes(value: string): string {
+    try {
+        const scenes = JSON.parse(value) as Record<string, unknown>[];
+        return JSON.stringify(scenes.map((s) => {
+            if (s.id !== SCENE) return s;
+            const cards = (s.cards as { image: string; title: string; body: string }[]).map((c) => (c.title === 'テントの上に広がる天の川'
+                ? { ...c, title: '山の上に広がる天の川', body: '明かりひとつない山の夜。\n星を数えていると、天の川が空を横切っていきます。' } : c));
+            return {
+                ...s,
+                name: '허리덜산맥 · 아르버스깅암',
+                intro: '国の保護区に指定されたホリドル・サリダグ山脈と、アルバスギーン渓谷を歩きます。\n夜は満天の星空を楽しみます。',
+                amenities: ['渓谷トレッキング', '星空観賞'],
+                activities: (s.activities as { label: string }[]).filter((a) => a.label !== 'テント泊'),
+                cards,
+                tip: '山の夜は気温が大きく下がりますので、暖かい上着とカイロをお持ちください。',
+                defaults: { ...(s.defaults as object), dinner: OPEN, stay: `宿泊先 ${OPEN}`, stay_title: `宿泊先 ${OPEN}`, stay_desc: '', stay_note: '',
+                    lines: '朝食後、ガイドと合流して出発\nホリドル・サリダグ山脈へ移動\n昼食（現地食）\nアルバスギーン渓谷をトレッキング\n夕食\n天の川を眺める' },
+            };
+        }));
+    } catch { return value; }
 }

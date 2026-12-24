@@ -338,7 +338,7 @@ function khuvsgul(scene: SceneDay[] | null | undefined): RegionView {
     const hotels = src.filter((d) => /エルデネト/.test(d.title) && /ホテル/.test(d.stay));
     const ubBack = src.find((d) => d.id === 'cs-khuvsgul-ub-return' && /ホテル/.test(d.stay));
     const stays = [src.some((d) => /丸太ロッジ/.test(d.stay)) && '丸太ロッジ', src.some((d) => /テント/.test(d.stay)) && 'テント'].filter(Boolean) as string[];
-    // 現地発着ツアー — 홉스굴은 고급 게르 또는 목조 로지, 다른 지역은 일반 게르 · 통나무집 · 텐트
+    // 現地発着ツアー — 홉스굴은 고급 게르 또는 목조 로지, 다른 지역은 일반 게르 · 통나무집
     const mixed = local && !!luxury;
     const days = src.map((d): CourseDay => {
         const base = { n: d.n, place: null, stay: d.stay };

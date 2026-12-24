@@ -1,4 +1,4 @@
-import { previewLodging } from './lib/lodgingPreview';
+import { previewLodging, previewScenes } from './lib/lodgingPreview';
 import { tourFare } from '../src/lib/tourFare';
 import { SEO_CONSTANTS } from '../src/constants/seo';
 import { BLOG_ID_PREFIX, seedBlogPostsOnce } from './lib/blogSeed';
@@ -302,7 +302,7 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
                 if (String(product.itinerary_blocks ?? '').includes('"sceneId":"cs-')) {
                     try {
                         const row = await context.env.DB.prepare('SELECT value FROM settings WHERE key = ?').bind('day_scenes').first<{ value: string }>();
-                        customScenes = parseCustomSceneTexts(row?.value);
+                        customScenes = parseCustomSceneTexts(row?.value && previewScenes(row.value));
                     } catch { /* 설정을 못 읽어도 일정 글은 그대로 */ }
                 }
                 // 「지역 루트」에서 만든 루트(rt-…)를 고른 상품이면 그 루트의 일본어 글도
