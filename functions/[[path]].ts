@@ -1,4 +1,3 @@
-import { previewLodging, previewScenes } from './lib/lodgingPreview';
 import { tourFare } from '../src/lib/tourFare';
 import { SEO_CONSTANTS } from '../src/constants/seo';
 import { BLOG_ID_PREFIX, seedBlogPostsOnce } from './lib/blogSeed';
@@ -8,7 +7,7 @@ import { isAppRoute, oldSiteRedirect } from './lib/siteRoutes';
 import { findMagazine } from './lib/magazineLookup';
 import { dbTimeIso, isLiveMagazine, publicMagazineRow } from '../src/lib/magazineSchedule';
 import { faqPageLd, magazinePath, parseSeoMeta, seoDescriptionOf, seoTitleOf } from '../src/lib/magazineSeo';
-import { isRemovedTour, productIdFromSlug, productPath, removedTourTo, TOUR_SLUGS } from '../src/lib/tourPath';
+import { productIdFromSlug, productPath, removedTourTo, TOUR_SLUGS } from '../src/lib/tourPath';
 import { findTheme, themePath } from '../src/lib/tourThemes';
 import { categoryOfTheme, movedCategoryPath, themeProducts } from '../src/lib/categoryThemes';
 import { findCategorySeo } from '../src/lib/categorySeo';
@@ -294,8 +293,7 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
         const productId = tourMatch ? productIdFromSlug(decodeURIComponent(tourMatch[1])) : productMatch ? decodeURIComponent(productMatch[1]) : null;
         if (tourMatch && !productId) notFound = true;
         if (productId) {
-            const saved = await context.env.DB.prepare('SELECT * FROM products WHERE id = ? LIMIT 1').bind(productId).first<ProductRow>();
-            const product = saved && previewLodging(saved);
+            const product = await context.env.DB.prepare('SELECT * FROM products WHERE id = ? LIMIT 1').bind(productId).first<ProductRow>();
             if (product) product.price = tourFare(product).price; // 화면 카드와 같은 금액
             if (!product) notFound = true;
             if (product) {
@@ -306,7 +304,7 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
                 if (String(product.itinerary_blocks ?? '').includes('"sceneId":"cs-')) {
                     try {
                         const row = await context.env.DB.prepare('SELECT value FROM settings WHERE key = ?').bind('day_scenes').first<{ value: string }>();
-                        customScenes = parseCustomSceneTexts(row?.value && previewScenes(row.value));
+                        customScenes = parseCustomSceneTexts(row?.value);
                     } catch { /* 설정을 못 읽어도 일정 글은 그대로 */ }
                 }
                 // 「지역 루트」에서 만든 루트(rt-…)를 고른 상품이면 그 루트의 일본어 글도
@@ -443,7 +441,7 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
                 const { results } = await context.env.DB.prepare(
                     "SELECT id, name, category, tags, duration, price, pricing_options, status FROM products WHERE status = 'active' ORDER BY sort_order ASC"
                 ).all<ProductRow>();
-                const tours = (results || []).filter((p) => !isRemovedTour(p.id) && matchesCategory(p, slug, name));
+                const tours = (results || []).filter((p) => matchesCategory(p, slug, name));
                 const catArticles: Array<{ path: string; title: string }> = [];
                 if (catSeo?.articles.length) {
                     try {
@@ -505,7 +503,7 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
                     // 카테고리를 대신하는 테마 — 상품은 카테고리를 따라간다(화면 ThemePage 와 같은 규칙)
                     const category = await context.env.DB.prepare('SELECT * FROM categories WHERE id = ? LIMIT 1').bind(categoryId).first<Record<string, unknown>>();
                     const { results } = await context.env.DB.prepare("SELECT * FROM products WHERE status = 'active' ORDER BY sort_order ASC").all<ProductRow>();
-                    tours = themeProducts(theme.productIds, (results || []).filter((p) => !isRemovedTour(p.id)), categoryId, String(category?.name || ''));
+                    tours = themeProducts(theme.productIds, results || [], categoryId, String(category?.name || ''));
                     const hero = category ? categoryHero(category) : '';
                     if (hero) pageImage = getAbsoluteImageUrl(hero);
                 } else if (theme.productIds.length) {

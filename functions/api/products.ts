@@ -1,8 +1,5 @@
-import { previewType } from '../lib/typePreview';
-import { isRemovedTour } from '../../src/lib/tourPath';
-import { previewLodging } from '../lib/lodgingPreview';
 import { Hono } from 'hono';
-import { isAdminRequest, requireAdmin } from '../lib/adminAuth';
+import { requireAdmin } from '../lib/adminAuth';
 import { seedKhuvsgulOnce } from '../lib/khuvsgulSeed';
 
 type Env = {
@@ -75,9 +72,7 @@ app.get('/', async (c) => {
             // Fallback if sort_order column doesn't exist
             result = await db.prepare('SELECT * FROM products ORDER BY created_at DESC').all();
         }
-        // 관리자에게는 원본 — 미리보기에서 저장해도 실제 DB 에 덮어쓰지 않게
-        const admin = await isAdminRequest(c);
-        const parsed = (result.results || []).filter((p: any) => admin || !isRemovedTour(p.id)).map((p: any) => (admin ? p : previewLodging(p))).map((p: any) => ({
+        const parsed = (result.results || []).map((p: any) => ({
             ...p,
             mainImages: safeParse(p.main_images),
             galleryImages: safeParse(p.gallery_images),
@@ -99,7 +94,7 @@ app.get('/', async (c) => {
             isFeatured: p.is_featured === 1 || p.featured === 1,
             isPopular: p.is_popular === 1 || p.popular === 1,
             sortOrder: p.sort_order || 0,
-            packageType: previewType(p.id, toPackageType(p.package_type)),
+            packageType: toPackageType(p.package_type),
             notices: toNotices(p.notices),
         }));
         return c.json(parsed);
@@ -113,9 +108,8 @@ app.get('/:id', async (c) => {
     const id = c.req.param('id');
     const db = c.env.DB;
     try {
-        const row = await db.prepare('SELECT * FROM products WHERE id = ?').bind(id).first();
-        if (!row) return c.json({ error: 'Product not found' }, 404);
-        const result = (await isAdminRequest(c)) ? row : previewLodging(row);
+        const result = await db.prepare('SELECT * FROM products WHERE id = ?').bind(id).first();
+        if (!result) return c.json({ error: 'Product not found' }, 404);
 
         const parsed = {
             ...result,
@@ -139,7 +133,7 @@ app.get('/:id', async (c) => {
             isFeatured: result.is_featured === 1 || result.featured === 1,
             isPopular: result.is_popular === 1 || result.popular === 1,
             sortOrder: result.sort_order || 0,
-            packageType: previewType(result.id, toPackageType(result.package_type)),
+            packageType: toPackageType(result.package_type),
             notices: toNotices(result.notices),
         };
         return c.json(parsed);

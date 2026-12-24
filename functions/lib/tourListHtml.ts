@@ -1,9 +1,6 @@
 import type { D1Database } from '@cloudflare/workers-types';
 import { buildHomeData, type ServerHomeData } from '../../src/lib/homeData';
 import { isLiveMagazine, magazineDateMs, publicMagazineRow } from '../../src/lib/magazineSchedule';
-import { isRemovedTour } from '../../src/lib/tourPath';
-import { previewLodging } from './lodgingPreview';
-import { previewType } from './typePreview';
 import { productImageSet, siteImageSet } from '../../src/utils/productImage';
 
 /*
@@ -24,7 +21,6 @@ const attr = (v: string) => v.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
 const PRODUCTS = `SELECT id, name, category, price, original_price, pricing_options, is_popular, popular, is_featured, featured, status, package_type, main_images, duration, tags,
     CASE WHEN json_valid(itinerary_blocks) THEN (
         SELECT json_group_array(json_object('type', 'dayInfo', 'content', json_object(
-            'title', json_extract(b.value, '$.content.title'), -- 미리보기 전용(lodgingPreview)
             'accommodation', json_extract(b.value, '$.content.accommodation'),
             'accommodationSubtitle', json_extract(b.value, '$.content.accommodationSubtitle'))))
         FROM json_each(products.itinerary_blocks) b WHERE json_extract(b.value, '$.type') = 'dayInfo'
@@ -38,12 +34,12 @@ export async function tourListHtml(db: D1Database, params: URLSearchParams): Pro
     // 정렬은 GET /api/products · /api/magazines · /api/categories 와 같게. 한 번에 묶어 왕복을 줄인다.
     const [products, magazines, categories] = await db.batch<Row>([db.prepare(PRODUCTS), db.prepare(MAGAZINES), db.prepare(CATEGORIES)]);
     const data = buildHomeData(
-        (products.results || []).filter((p) => !isRemovedTour(p.id)).map(previewLodging).map((p) => ({
+        (products.results || []).map((p) => ({
             ...p,
             tags: parse(p.tags),
             isFeatured: p.is_featured === 1 || p.featured === 1,
             isPopular: p.is_popular === 1 || p.popular === 1,
-            packageType: previewType(String(p.id), p.package_type),
+            packageType: p.package_type,
         })),
         (magazines.results || []).filter((m) => isLiveMagazine(m, at)).sort((a, b) => magazineDateMs(b) - magazineDateMs(a)).map(publicMagazineRow),
         categories.results || [],

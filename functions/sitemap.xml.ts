@@ -6,7 +6,7 @@ import { seedBlogPostsOnce } from './lib/blogSeed';
 import { seedSiteArticlesOnce } from './lib/articleSeed';
 import { seedMagazineSeoOnce } from './lib/magazineSeoSeed';
 import { magazinePath } from '../src/lib/magazineSeo';
-import { isRemovedTour, productPath } from '../src/lib/tourPath';
+import { productPath } from '../src/lib/tourPath';
 import { TOUR_THEMES, themePath } from '../src/lib/tourThemes';
 import { movedCategoryPath } from '../src/lib/categoryThemes';
 import { isLiveMagazine } from '../src/lib/magazineSchedule';
@@ -76,7 +76,7 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
         ];
 
         // Add dynamic product URLs (with up to 5 images each for Google Image Search)
-        activeProducts.filter((p) => !isRemovedTour(p.id)).forEach(product => {
+        activeProducts.forEach(product => {
             const lastModFormat = product.updatedAt ? product.updatedAt.split(' ')[0] : today;
             const images: string[] = [];
             try {
