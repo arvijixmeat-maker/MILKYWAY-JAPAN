@@ -561,9 +561,11 @@ function Tours({ t, pc, lake, tours }: Part & { tours: HomeProduct[] }) {
         const img = x.img ?? (p && firstImage(p));
         return img ? <img src={img} alt={`${flat(x.h)} ${x.tags[x.tags.length - 1]}`} loading="lazy" decoding="async" style={{ ...fill, objectFit: 'cover', objectPosition: coverFocus(img) }} /> : null;
     };
+    /** 카드가 2개나 4개면 3칸 줄이 비므로 중앙몽골처럼 2칸씩 */
+    const two = t.dir === 'central' || (!feature && (items.length === 2 || items.length === 4));
     /** 카드 사진 높이 [PC, 휴대폰] · 카드 사이 [PC, 휴대폰] */
-    const s = lake ? { h: [172, 134], gap: ['36px 18px', 20] as const } : t.tours.feature ? { h: [180, 118], gap: ['18px', 20] as const } : t.dir === 'central' ? { h: [200, 150], gap: ['34px 20px', 24] as const } : { h: [180, 150], gap: ['18px', 24] as const };
-    const cols = t.dir === 'central' ? 2 : 3;
+    const s = lake ? { h: [two ? 200 : 172, 134], gap: ['36px 18px', 20] as const } : t.tours.feature ? { h: [180, 118], gap: ['18px', 20] as const } : t.dir === 'central' ? { h: [200, 150], gap: ['34px 20px', 24] as const } : { h: [two ? 200 : 180, 150], gap: [two ? '34px 20px' : '18px', 24] as const };
+    const cols = two ? 2 : 3;
     const list = (
         <div data-m="stack" style={pc ? { marginTop: feature ? 18 : 36, display: 'grid', gridTemplateColumns: `repeat(${cols},minmax(0,1fr))`, gap: s.gap[0] } : { marginTop: u(feature ? 14 : 24), display: 'flex', flexDirection: 'column', gap: u(s.gap[1]) }}>
             {items.map((x) => {

@@ -68,7 +68,7 @@ export const TOUR_THEMES: TourTheme[] = [
         slug: 'khuvsgul',
         label: 'フブスグル湖',
         h1: KH_HERO.title,
-        title: 'フブスグル湖ツアー・旅行｜湖畔のゲル・トナカイ・温泉',
+        title: 'フブスグル湖ツアー・旅行｜湖畔のゲル・トナカイ・乗馬',
         description: 'モンゴル北部のフブスグル湖への旅。湖畔のゲル泊、トナカイと暮らす遊牧民、ボートとカヤック、天の川まで。日本語ガイドと専用車で巡るツアーを日程別に選べます。',
         lead: KH_HERO.sub,
         points: KH_POINTS.items.map((p) => ({ h: p.h.replace('\n', ''), t: p.t.join('') })),

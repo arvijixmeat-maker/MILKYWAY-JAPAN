@@ -6,7 +6,7 @@ import { useRecentActions } from '../mypage-desktop/useMyPageData';
 import { MIcon, MyButton, MyCard, MyCardHead, MyEmpty, MyLoading, MyMobileFrame, MyPcFrame, PillTabs, Thumb } from './MyParts';
 import { MI, groupByDay, recentCard, tourCard, useMyGo, useMyModel, type MyModel, type TourCard } from './mySeed';
 import { SEED } from '../../design-system';
-import { PLAN_OPTS, type Plan } from '../tours-seed/toursSeed';
+import { planOptsFor, type Plan } from '../tours-seed/toursSeed';
 import { PhotoEdge, TourBadgeByKind } from '../tour-card/TourBadge';
 import { productPath } from '../../lib/tourPath';
 
@@ -25,7 +25,7 @@ export function MyWishlist({ pc }: { pc: boolean }) {
     const [plan, setPlan] = useState<Plan>('all');
     const items = m.wishItems;
     const shown = items.filter((c) => plan === 'all' || c.plan === plan);
-    const tabs = PLAN_OPTS.map(([key, label]) => ({ key, label, count: key === 'all' ? items.length : items.filter((c) => c.plan === key).length }));
+    const tabs = planOptsFor(items.map((c) => c.plan), plan).map(([key, label]) => ({ key, label, count: key === 'all' ? items.length : items.filter((c) => c.plan === key).length }));
     const empty = (
         <MyEmpty pc={pc} d={MI.heart} title="まだお気に入りのツアーはありません" text="ツアー詳細で♡を押すと、ここに保存できます。" action={{ label: 'ツアーを見る', onClick: () => go('/products') }} />
     );

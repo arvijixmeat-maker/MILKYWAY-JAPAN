@@ -16,6 +16,9 @@ export type Plan = 'all' | TourKind;
 /** 사진 위 배지와 같은 구분 · 같은 이름(lib/tourKind.ts) */
 export const PLAN_OPTS: [Plan, string][] = [['all', 'すべて'], ['full', KIND_LABEL.full], ['value', KIND_LABEL.value], ['local', KIND_LABEL.local]];
 
+/** 상품이 하나도 없는 구분은 고르는 버튼에서 뺀다(주소로 들어와 이미 고른 것은 남긴다) */
+export const planOptsFor = (kinds: (TourKind | null)[], plan: Plan) => PLAN_OPTS.filter(([v]) => v === 'all' || v === plan || kinds.includes(v));
+
 /** Value, label, and the shorter label of the phone's narrow sort box. */
 export const SORT_OPTS: [Sort, string, string][] = [
     ['rec', 'おすすめ順', 'おすすめ'],
@@ -99,6 +102,7 @@ export function useTourList() {
         area,
         areaId: area?.id ?? 'all',
         plan,
+        planOpts: planOptsFor(products.map(tourKind), plan),
         query,
         sort,
         setSort,

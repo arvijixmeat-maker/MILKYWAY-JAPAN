@@ -4,7 +4,7 @@ import type { HomeProduct } from '../home-desktop/homeDesktopData';
 import { firstImage } from '../home-seed/seedHome';
 import { linkTo, useGo } from '../home-mobile/homeMobileData';
 import { MPhoto } from '../mobile/mobileUi';
-import { PLAN_OPTS, SORT_OPTS, type Plan, type Sort } from './toursSeed';
+import { SORT_OPTS, type Plan, type Sort } from './toursSeed';
 import { SEED } from '../../design-system';
 import { factItems } from '../../lib/tourFacts';
 import { kindLabel } from '../../lib/tourKind';
@@ -51,11 +51,11 @@ export function BestList({ title, list, pc = false }: { title: string; list: Hom
 }
 
 /** Pill radio buttons for the plan filter. */
-export function PlanRadios({ plan, onPlan, height, style }: { plan: Plan; onPlan: (p: Plan) => void; height: number; style?: CSSProperties }) {
+export function PlanRadios({ opts, plan, onPlan, height, style }: { opts: [Plan, string][]; plan: Plan; onPlan: (p: Plan) => void; height: number; style?: CSSProperties }) {
     const big = height >= 40;
     return (
         <div role="radiogroup" aria-label="プラン" className="sh-hscroll" style={{ display: 'flex', gap: big ? 8 : 6, ...style }}>
-            {PLAN_OPTS.map(([v, label]) => {
+            {opts.map(([v, label]) => {
                 const on = plan === v;
                 return (
                     <button

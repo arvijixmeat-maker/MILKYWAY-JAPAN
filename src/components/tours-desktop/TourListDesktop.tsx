@@ -104,7 +104,7 @@ function StuckBar({ t }: { t: TourList }) {
                     })}
                 </div>
                 <div style={{ flex: 'none', display: 'flex', alignItems: 'center', gap: 12 }}>
-                    <PlanRadios plan={t.plan} onPlan={t.setPlan} height={36} />
+                    <PlanRadios opts={t.planOpts} plan={t.plan} onPlan={t.setPlan} height={36} />
                     <SortSelect sort={t.sort} onSort={t.setSort} height={36} />
                 </div>
             </div>
@@ -133,7 +133,7 @@ export function TourListDesktop() {
                     <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '12px 16px', padding: '14px 0' }}>
                         <span style={{ flex: 'none', width: 72, fontSize: 14, fontWeight: 700, color: SEED.color.gray900 }}>プラン</span>
                         <div style={{ flex: '1 1 auto' }}>
-                            <PlanRadios plan={t.plan} onPlan={t.setPlan} height={40} />
+                            <PlanRadios opts={t.planOpts} plan={t.plan} onPlan={t.setPlan} height={40} />
                         </div>
                         <label style={{ display: 'inline-flex', alignItems: 'center', gap: 10, fontSize: 14, fontWeight: 700, color: SEED.color.gray900 }}>
                             並び替え

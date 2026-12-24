@@ -16,14 +16,14 @@ export const TOUR_SLUGS: Record<string, string> = {
     'prod-1797916000002': 'khuvsgul-lake-value-7days',
     'prod-1797916000003': 'khuvsgul-terelj-8days',
     'prod-1797916000004': 'khuvsgul-terelj-value-8days',
-    'prod-1797916000005': 'khuvsgul-mini-gobi-6days',
-    'prod-1797916000006': 'khuvsgul-hot-spring-volcano-7days',
-    'prod-1797916000007': 'khuvsgul-hot-spring-volcano-8days',
 };
 
-/** 그만둔 상품(강토, 2026-12-24) — 예전 주소는 같은 지역의 테마 화면으로 보낸다 */
+/** 그만둔 상품(강토, 2026-12-24) — 예전 주소는 같은 지역의 테마 화면이나 가장 비슷한 상품으로 보낸다 */
 const REMOVED_TOURS: Array<{ id: string; slug: string; to: string }> = [
-    { id: 'prod-1775701491017', slug: 'gobi-desert-7days', to: '/theme/gobi' },
+    { id: 'prod-1775701491017', slug: 'gobi-desert-7days', to: '/tours/gobi-desert-ulaanbaatar-7days' },
+    { id: 'prod-1797916000005', slug: 'khuvsgul-mini-gobi-6days', to: '/theme/khuvsgul' },
+    { id: 'prod-1797916000006', slug: 'khuvsgul-hot-spring-volcano-7days', to: '/theme/khuvsgul' },
+    { id: 'prod-1797916000007', slug: 'khuvsgul-hot-spring-volcano-8days', to: '/theme/khuvsgul' },
     { id: 'prod-1797916000008', slug: 'khuvsgul-wild-trekking-7days', to: '/theme/khuvsgul' },
     { id: 'prod-1797916000009', slug: 'khuvsgul-wild-trekking-8days', to: '/theme/khuvsgul' },
 ];
