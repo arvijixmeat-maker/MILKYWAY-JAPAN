@@ -1,4 +1,5 @@
 import { previewType } from '../lib/typePreview';
+import { isRemovedTour } from '../../src/lib/tourPath';
 import { previewLodging } from '../lib/lodgingPreview';
 import { Hono } from 'hono';
 import { isAdminRequest, requireAdmin } from '../lib/adminAuth';
@@ -76,7 +77,7 @@ app.get('/', async (c) => {
         }
         // 관리자에게는 원본 — 미리보기에서 저장해도 실제 DB 에 덮어쓰지 않게
         const admin = await isAdminRequest(c);
-        const parsed = (result.results || []).map((p: any) => (admin ? p : previewLodging(p))).map((p: any) => ({
+        const parsed = (result.results || []).filter((p: any) => admin || !isRemovedTour(p.id)).map((p: any) => (admin ? p : previewLodging(p))).map((p: any) => ({
             ...p,
             mainImages: safeParse(p.main_images),
             galleryImages: safeParse(p.gallery_images),

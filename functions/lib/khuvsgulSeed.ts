@@ -7,6 +7,7 @@
  * - 등록 뒤 수정은 관리자 화면에서(여기를 고쳐도 이미 등록된 운영 상품은 바뀌지 않음).
  */
 import data from './khuvsgulSeed.json';
+import { isRemovedTour } from '../../src/lib/tourPath';
 
 type Row = Record<string, unknown>;
 const MARK = 'seeded_products:khuvsgul-v1';
@@ -28,7 +29,7 @@ export async function seedKhuvsgulOnce(db: any): Promise<number> {
             const keys = Object.keys(row);
             return db.prepare(`INSERT OR IGNORE INTO ${table} (${keys.join(', ')}) VALUES (${keys.map(() => '?').join(', ')})`).bind(...keys.map((k) => cell(row[k])));
         };
-        const products = data.products as unknown as Row[];
+        const products = (data.products as unknown as Row[]).filter((p) => !isRemovedTour(p.id));
         await db.batch([
             insert('settings', { key: 'day_scenes', value: data.scenes }),
             insert('categories', data.category as unknown as Row),

@@ -8,7 +8,7 @@ import { isAppRoute, oldSiteRedirect } from './lib/siteRoutes';
 import { findMagazine } from './lib/magazineLookup';
 import { dbTimeIso, isLiveMagazine, publicMagazineRow } from '../src/lib/magazineSchedule';
 import { faqPageLd, magazinePath, parseSeoMeta, seoDescriptionOf, seoTitleOf } from '../src/lib/magazineSeo';
-import { productIdFromSlug, productPath, TOUR_SLUGS } from '../src/lib/tourPath';
+import { isRemovedTour, productIdFromSlug, productPath, removedTourTo, TOUR_SLUGS } from '../src/lib/tourPath';
 import { findTheme, themePath } from '../src/lib/tourThemes';
 import { categoryOfTheme, movedCategoryPath, themeProducts } from '../src/lib/categoryThemes';
 import { findCategorySeo } from '../src/lib/categorySeo';
@@ -190,6 +190,10 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
     const oldPage = oldSiteRedirect(path);
     if (oldPage) {
         return Response.redirect(`${redirectHost}${oldPage}`, 301);
+    }
+    const removedTour = removedTourTo(path.match(/^\/(?:products|tours)\/([^/]+)\/?$/)?.[1]);
+    if (removedTour) {
+        return Response.redirect(`${redirectHost}${removedTour}`, 301);
     }
     // 상품 예전 주소(/products/<id>) → 읽기 쉬운 주소(/tours/<slug>) (2026-12-17). 표에 없는 상품은 그대로.
     const oldProduct = path.match(/^\/products\/([^/]+)\/?$/);
@@ -439,7 +443,7 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
                 const { results } = await context.env.DB.prepare(
                     "SELECT id, name, category, tags, duration, price, pricing_options, status FROM products WHERE status = 'active' ORDER BY sort_order ASC"
                 ).all<ProductRow>();
-                const tours = (results || []).filter((p) => matchesCategory(p, slug, name));
+                const tours = (results || []).filter((p) => !isRemovedTour(p.id) && matchesCategory(p, slug, name));
                 const catArticles: Array<{ path: string; title: string }> = [];
                 if (catSeo?.articles.length) {
                     try {
@@ -501,7 +505,7 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
                     // 카테고리를 대신하는 테마 — 상품은 카테고리를 따라간다(화면 ThemePage 와 같은 규칙)
                     const category = await context.env.DB.prepare('SELECT * FROM categories WHERE id = ? LIMIT 1').bind(categoryId).first<Record<string, unknown>>();
                     const { results } = await context.env.DB.prepare("SELECT * FROM products WHERE status = 'active' ORDER BY sort_order ASC").all<ProductRow>();
-                    tours = themeProducts(theme.productIds, results || [], categoryId, String(category?.name || ''));
+                    tours = themeProducts(theme.productIds, (results || []).filter((p) => !isRemovedTour(p.id)), categoryId, String(category?.name || ''));
                     const hero = category ? categoryHero(category) : '';
                     if (hero) pageImage = getAbsoluteImageUrl(hero);
                 } else if (theme.productIds.length) {

@@ -42,7 +42,7 @@ export const TOUR_THEMES: TourTheme[] = [
         ],
         productIds: [
             'prod-1771904050522', 'prod-1773292439567', 'prod-1772687629599', 'prod-1774837755080',
-            'prod-1775701491017', 'prod-1780986540559', 'prod-1779090515350',
+            'prod-1780986540559', 'prod-1779090515350',
         ],
         articles: ['how-to-see-milky-way-mongolia', 'milky-way-calendar-2026-summer', 'mongolia-photography-drone-guide'],
     },
@@ -60,7 +60,7 @@ export const TOUR_THEMES: TourTheme[] = [
         ],
         productIds: [
             'prod-1771904050522', 'prod-1773292439567', 'prod-1772687629599', 'prod-1774837755080',
-            'prod-1775007433482', 'prod-1783405016600', 'prod-1775701491017', 'prod-1779090515350',
+            'prod-1775007433482', 'prod-1783405016600', 'prod-1779090515350',
         ],
         articles: ['terelj-national-park-guide', 'terelj-mini-gobi-5-days', 'mongolia-trekking-hiking-guide'],
     },
