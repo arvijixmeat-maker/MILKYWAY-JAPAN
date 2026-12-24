@@ -20,7 +20,7 @@ export function TourPrice({ fare, size, small, off = 0, end = false }: { fare: T
         return <span style={{ fontSize: small + 1, fontWeight: 700, lineHeight: `${Math.round(size * 1.4)}px`, color: SEED.color.gray700 }}>{PRICE_ON_REQUEST}</span>;
     }
     return (
-        <span style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: end ? 'flex-end' : undefined, columnGap: 6, minWidth: 0 }}>
+        <span style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: end ? 'flex-end' : undefined, columnGap: 3, minWidth: 0 }}>
             <span style={{ fontFamily: NUM, fontSize: size, fontWeight: 700, lineHeight: 1.4, color: SEED.color.gray900 }}>
                 {off > 0 && <span style={{ display: 'inline-block', marginRight: 6, fontSize: size - 4, color: SEED.color.danger }}>{off}%OFF</span>}
                 <span style={{ whiteSpace: 'nowrap' }}>{yenPrice(fare.price)}<span style={{ fontFamily: SEED.font, fontSize: small, fontWeight: 400, color: SEED.color.gray600 }}>〜</span></span>

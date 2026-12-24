@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNod
 import { LINE_URL } from '../common-shell/seed';
 import { linkTo, useGo } from '../home-mobile/homeMobileData';
 import { firstImage } from '../home-seed/seedHome';
-import { PlanBadge } from '../tours-seed/ToursParts';
+import { TourBadge } from '../tour-card/TourBadge';
+import { TourLines } from '../tour-card/TourLines';
 import { SEED } from '../../design-system';
 import type { HomeProduct } from '../home-desktop/homeDesktopData';
 import { productPath } from '../../lib/tourPath';
@@ -530,7 +531,7 @@ const newTour = (p: HomeProduct): ThemeTour => ({
     id: p.id,
     tags: [p.duration].filter(Boolean),
     h: p.name.trim(),
-    stay: [p.facts?.hotel, p.facts?.ger].filter(Boolean).join('・') || undefined,
+    stay: p.facts?.stay || undefined,
 });
 
 function Tours({ t, pc, lake, tours }: Part & { tours: HomeProduct[] }) {
@@ -549,6 +550,12 @@ function Tours({ t, pc, lake, tours }: Part & { tours: HomeProduct[] }) {
         const yen = live.get(x.id)?.price || x.price;
         return yen ? <div style={{ marginTop: u(top), fontFamily: NUM, fontSize: u(size), lineHeight: 1.3, fontWeight: 800 }}>¥{yen.toLocaleString('ja-JP')}<span style={{ fontSize: '.75em' }}>〜</span></div> : null;
     };
+    /** 숙소 · 픽업은 다른 상품 카드와 같은 두 줄(강토, 2026-12-24). 상품을 못 불러왔을 때만 손으로 쓴 숙소 글 */
+    const stay = (x: ThemeTour, top: number) => {
+        const facts = live.get(x.id)?.facts;
+        if (facts) return <TourLines facts={facts} fontSize={u(13)} style={{ marginTop: u(top + 2) }} />;
+        return x.stay ? <div style={{ marginTop: u(top), fontSize: u(13), lineHeight: 1.5, fontWeight: 700, color: SUB }}>{x.stay}</div> : null;
+    };
     const cover = (x: ThemeTour) => {
         const p = live.get(x.id);
         const img = x.img ?? (p && firstImage(p));
@@ -565,7 +572,7 @@ function Tours({ t, pc, lake, tours }: Part & { tours: HomeProduct[] }) {
                     <a key={x.id} className="hvz" {...linkTo(go, productPath(x.id))} style={{ minWidth: 0, color: 'inherit', ...(pc ? { display: 'block' } : { display: 'flex', gap: u(14), alignItems: 'flex-start' }) }}>
                         <div style={{ position: 'relative', height: u(s.h[pc ? 0 : 1]), borderRadius: u(14), overflow: 'hidden', background: HOLD, ...(pc ? {} : { flex: `0 0 ${u(118)}` }) }}>
                             {cover(x)}
-                            {lake && p && <PlanBadge p={p} big={pc} style={{ left: pc ? 12 : 8, top: pc ? 12 : 8 }} />}
+                            {p && <TourBadge p={p} small={!pc} />}
                         </div>
                         <div style={pc ? { padding: '14px 2px 0' } : { flex: '1 1 0', minWidth: 0 }}>
                             <div style={{ display: 'flex', gap: u(4) }}>{tags(x, false)}</div>
@@ -575,7 +582,7 @@ function Tours({ t, pc, lake, tours }: Part & { tours: HomeProduct[] }) {
                                     {lake ? x.route.join(' → ') : x.route.map((r, i) => <span key={r} style={{ display: 'inline-block' }}>{i ? '→ ' : ''}{r}</span>)}
                                 </div>
                             )}
-                            {x.stay && <div style={{ marginTop: u(lake ? 4 : 5), fontSize: u(13), lineHeight: 1.5, fontWeight: 700, color: SUB }}>{x.stay}</div>}
+                            {stay(x, lake ? 4 : 5)}
                             {x.ride && <div style={{ marginTop: u(4), fontSize: u(13), lineHeight: 1.55, fontWeight: 700, color: SUB }}>{x.ride}</div>}
                             {price(x, pc ? 21 : 19, x.ride ? 6 : 5)}
                         </div>
@@ -595,12 +602,12 @@ function Tours({ t, pc, lake, tours }: Part & { tours: HomeProduct[] }) {
                 <>
                     <div data-m="stack" style={{ marginTop: u(pc ? 36 : 24) }}>
                         <a className="hvz" {...linkTo(go, productPath(feature.id))} style={{ color: 'inherit', display: 'flex', flexDirection: pc ? undefined : 'column', borderRadius: u(20), overflow: 'hidden', background: '#fff', boxShadow: '0 12px 30px rgba(22,28,36,.1)' }}>
-                            <div style={{ position: 'relative', height: u(pc ? 280 : 230), overflow: 'hidden', background: HOLD, ...(pc ? { flex: '0 0 330px' } : {}) }}>{cover(feature)}</div>
+                            <div style={{ position: 'relative', height: u(pc ? 280 : 230), overflow: 'hidden', background: HOLD, ...(pc ? { flex: '0 0 330px' } : {}) }}>{cover(feature)}{live.get(feature.id) && <TourBadge p={live.get(feature.id)!} />}</div>
                             <div style={pc ? { flex: '1 1 0', minWidth: 0, padding: '30px 28px' } : { padding: [18, 18, 20].map(u).join(' ') }}>
                                 <div style={{ display: 'flex', gap: u(5) }}>{tags(feature, true)}</div>
                                 <h3 style={{ margin: `${u(10)} 0 0`, fontSize: u(pc ? 28 : 24), lineHeight: 1.35, fontWeight: 800 }}>{feature.h}</h3>
                                 {feature.text && <div style={{ marginTop: u(6), fontSize: u(pc ? 15 : 14), lineHeight: 1.65, fontWeight: 500, color: SUB }}>{lines(feature.text)}</div>}
-                                <div style={{ marginTop: u(6), fontSize: u(13), lineHeight: 1.5, fontWeight: 700, color: SUB }}>{feature.stay}</div>
+                                {stay(feature, 6)}
                                 {price(feature, pc ? 28 : 24, 6)}
                             </div>
                         </a>

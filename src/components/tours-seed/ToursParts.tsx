@@ -1,14 +1,14 @@
-import { isDayOneTour } from '../../lib/dayOneTour';
-import { DayOneBadge } from '../desktop-primitives/DayOneBadge';
 import type { CSSProperties } from 'react';
 import { SIcon } from '../common-shell/ShellIcons';
 import type { HomeProduct } from '../home-desktop/homeDesktopData';
-import { firstImage, packageLabel } from '../home-seed/seedHome';
+import { firstImage } from '../home-seed/seedHome';
 import { linkTo, useGo } from '../home-mobile/homeMobileData';
 import { MPhoto } from '../mobile/mobileUi';
 import { PLAN_OPTS, SORT_OPTS, type Plan, type Sort } from './toursSeed';
 import { SEED } from '../../design-system';
 import { factItems } from '../../lib/tourFacts';
+import { kindLabel } from '../../lib/tourKind';
+import { PhotoEdge, TourBadge } from '../tour-card/TourBadge';
 import { FactLine } from '../tour-card/FactLine';
 import { TourCardInfo } from '../tour-card/TourCardInfo';
 import { TourPrice } from '../tour-card/TourPrice';
@@ -16,35 +16,8 @@ import { productPath } from '../../lib/tourPath';
 
 /* Pieces of the Claude Design 「홈·공통」 tour list (Tours / ToursMobile); `pc` picks the PC sizes. */
 
-const STAR = 'M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z';
 const MAP = 'M9 4L3.5 6v14L9 18l6 2 5.5-2V4L15 6zM9 4v14M15 6v14';
 const CLAMP2: CSSProperties = { display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' };
-
-/** フルパッケージ (green, with a star) or コスパ重視 (white) label on tour photos, plus the day-one badge (lib/dayOneTour.ts). 지금은 흰 테마 페이지(theme-white)만 쓴다 — 상품 카드는 사진 위에 배지를 얹지 않는다. */
-export function PlanBadge({ p, big, style }: { p: HomeProduct; big?: boolean; style?: CSSProperties }) {
-    const label = packageLabel(p);
-    const full = p.packageType === 'full';
-    // 배지가 두 개면 하트와 겹치지 않게 작은 크기로
-    const roomy = big && !isDayOneTour(p.tags);
-    const { left, top, bottom, ...size } = style ?? {};
-    const shape: CSSProperties = { height: roomy ? 30 : 24, padding: roomy ? '0 12px' : '0 8px', borderRadius: roomy ? 8 : 6, fontSize: roomy ? 14 : 12, boxShadow: '0 1px 3px rgba(0,0,0,0.12)', ...size };
-    return (
-        <span style={{ position: 'absolute', left, top, bottom, display: 'flex', flexDirection: big ? 'row' : 'column', alignItems: 'flex-start', gap: 4, pointerEvents: 'none' }}>
-            {label && (
-                <span
-                    style={{
-                        display: 'inline-flex', alignItems: 'center', gap: 4, background: full ? SEED.color.primary : SEED.color.gray00, color: full ? SEED.color.onPrimary : SEED.color.gray900,
-                        fontWeight: 700, whiteSpace: 'nowrap', ...shape,
-                    }}
-                >
-                    {full && <svg width={big ? 14 : 12} height={big ? 14 : 12} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style={{ flex: 'none' }}><path d={STAR} /></svg>}
-                    {label}
-                </span>
-            )}
-            <DayOneBadge tags={p.tags} style={shape} />
-        </span>
-    );
-}
 
 /** Numbered 「人気ツアー BEST」 rows. */
 export function BestList({ title, list, pc = false }: { title: string; list: HomeProduct[]; pc?: boolean }) {
@@ -65,6 +38,8 @@ export function BestList({ title, list, pc = false }: { title: string; list: Hom
                             <span style={{ position: 'relative', flex: 'none', width: box.w, height: box.h, borderRadius: box.r, overflow: 'hidden', background: SEED.color.gray100 }}>
                                 <MPhoto src={firstImage(p)} alt={`${p.name}｜モンゴルツアー`} sizes={`${box.w}px`} />
                                 <span style={{ position: 'absolute', left: 0, top: 0, width: box.rank, height: box.rank, borderRadius: `${box.r}px 0 ${box.r}px 0`, background: SEED.color.gray900, color: SEED.color.gray00, fontSize: pc ? 16 : 13, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{k + 1}</span>
+                                <TourBadge p={p} small={!pc} bottom />
+                                <PhotoEdge />
                             </span>
                             <TourCardInfo p={p} size={pc ? 'l' : 'm'} style={{ flex: '1 1 auto' }} />
                         </a>
@@ -175,7 +150,7 @@ export function SuggestList({ list }: { list: HomeProduct[] }) {
                             <MPhoto src={firstImage(p)} alt="" sizes="72px" />
                         </span>
                         <span style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
-                            {packageLabel(p) && <span style={{ fontSize: 12, color: SEED.color.gray600 }}>{packageLabel(p)}</span>}
+                            {kindLabel(p) && <span style={{ fontSize: 12, color: SEED.color.gray600 }}>{kindLabel(p)}</span>}
                             <span style={{ fontSize: 14, fontWeight: 700, lineHeight: 1.4, ...CLAMP2 }}>{p.name}</span>
                             <FactLine items={factItems(p.duration, p.facts)} fontSize={12} />
                             <TourPrice fare={p.fare} size={15} small={12} />

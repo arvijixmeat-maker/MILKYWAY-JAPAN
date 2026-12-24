@@ -1,6 +1,7 @@
 import type { AccommodationOption, PackageType, TourPricingOption, VehicleOption } from '../../types/product';
 import { useHomeData } from '../../hooks/useHomeData';
 import { SEED } from '../../design-system';
+import { kindLabel } from '../../lib/tourKind';
 
 /**
  * Types, copy and pure helpers shared by the PC and mobile booking screens
@@ -41,6 +42,7 @@ export interface BookingProduct {
     duration?: string;
     category?: string;
     packageType?: PackageType | null;
+    tags?: string[];
     mainImages?: string[];
     pricingOptions?: TourPricingOption[];
     accommodationOptions?: AccommodationOption[];
@@ -239,8 +241,7 @@ export const signedYen = (n: number): string => (n < 0 ? `−${yenJa(Math.abs(n)
 export const optionPriceLabel = (modifier: number, isDefault?: boolean): string =>
     modifier === 0 ? (isDefault ? '基本料金に含む' : '追加料金なし') : signedYen(modifier);
 
-export const packageLabelOf = (p: BookingProduct): string =>
-    p.packageType === 'full' ? 'フルパッケージ' : p.packageType === 'value' ? 'コスパ重視' : '';
+export const packageLabelOf = (p: BookingProduct): string => kindLabel(p);
 
 export const sortTiers = (options?: TourPricingOption[]): TourPricingOption[] =>
     (options ?? []).filter((o) => o.people > 0 && o.pricePerPerson > 0).sort((a, b) => a.people - b.people);

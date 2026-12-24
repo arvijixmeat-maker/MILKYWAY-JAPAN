@@ -1926,7 +1926,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({ product, categories,
                                             <option value="value">실속형 (3성급 호텔 + 스탠다드 게르)</option>
                                         </select>
                                         <div className="cell-muted" style={{ fontSize: 12, marginTop: 6 }}>
-                                            PC 투어 상품 목록의 「フルパッケージ旅行 / コスパ重視の旅行」 필터에 사용됩니다.
+                                            상품 사진 위 배지(フルパッケージ / お得パッケージ)와 투어 목록 필터에 쓰입니다. 태그에 「現地発着ツアー」가 있는 상품은 그 배지가 대신 나옵니다.
                                         </div>
                                     </div>
                                 </div>

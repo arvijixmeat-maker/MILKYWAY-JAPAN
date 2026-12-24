@@ -1,4 +1,3 @@
-import { DayOneBadge } from '../desktop-primitives/DayOneBadge';
 import { DAY_ONE_NOTE, isDayOneTour } from '../../lib/dayOneTour';
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import type { Category } from '../../types/category';
@@ -13,6 +12,7 @@ import { MPhoto } from '../mobile/mobileUi';
 import { DetailBlocks } from '../product/detail/DetailParts';
 import type { DetailSectionId, DetailTab, ReviewSummary } from '../product/detail/productDetailData';
 import { NOTICE_LINES_SHOWN, STAY_TYPES } from './tourDetailContent';
+import { PhotoEdge, TourBadge } from '../tour-card/TourBadge';
 import { TourCardInfo } from '../tour-card/TourCardInfo';
 import { TourPrice } from '../tour-card/TourPrice';
 import { REVIEW_SORTS, TABLE_ROLE, planLabel, regionName, useStayPhotos, type PriceRow, type ReviewSort, type RowTour, type SeedFact } from './tourDetailSeed';
@@ -33,10 +33,9 @@ const CLAMP = (n: number): CSSProperties => ({ display: '-webkit-box', WebkitLin
 export function TitleBadges({ product, categories, pc = false }: { product: TourProduct; categories: Category[]; pc?: boolean }) {
     const plan = planLabel(product);
     const chips = [plan, regionName(product, categories), product.duration].filter(Boolean);
-    if (chips.length === 0 && !isDayOneTour(product.tags)) return null;
+    if (chips.length === 0) return null;
     const list = (
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-            <DayOneBadge tags={product.tags} style={pc ? { height: 26, padding: '0 10px', fontSize: 13 } : undefined} />
             {chips.map((t, i) => {
                 const lead = !pc && i === 0 && !!plan;
                 return (
@@ -677,6 +676,8 @@ export function TourRow({ title, items, pc = false, isFav, onFav }: { title: str
                                 <a {...link} tabIndex={-1} aria-hidden="true" style={{ position: 'absolute', inset: 0 }}>
                                     <MPhoto src={t.img} alt={`${t.name}｜モンゴルツアー`} sizes={`${w}px`} />
                                 </a>
+                                <PhotoEdge />
+                                {t.product && <TourBadge p={t.product} />}
                                 {t.product && <SeedHeart on={isFav(t.id)} onToggle={() => onFav(t.product!)} />}
                             </div>
                             {t.product ? <TourCardInfo p={t.product} size="s" link={link} style={{ marginTop: 4 }} /> : (

@@ -1,6 +1,7 @@
 import type { D1Database } from '@cloudflare/workers-types';
 import { buildHomeData, type ServerHomeData } from '../../src/lib/homeData';
 import { isLiveMagazine, magazineDateMs, publicMagazineRow } from '../../src/lib/magazineSchedule';
+import { previewType } from './typePreview';
 import { productImageSet, siteImageSet } from '../../src/utils/productImage';
 
 /*
@@ -39,7 +40,7 @@ export async function tourListHtml(db: D1Database, params: URLSearchParams): Pro
             tags: parse(p.tags),
             isFeatured: p.is_featured === 1 || p.featured === 1,
             isPopular: p.is_popular === 1 || p.popular === 1,
-            packageType: p.package_type,
+            packageType: previewType(String(p.id), p.package_type),
         })),
         (magazines.results || []).filter((m) => isLiveMagazine(m, at)).sort((a, b) => magazineDateMs(b) - magazineDateMs(a)).map(publicMagazineRow),
         categories.results || [],

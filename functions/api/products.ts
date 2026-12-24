@@ -1,3 +1,4 @@
+import { previewType } from '../lib/typePreview';
 import { Hono } from 'hono';
 import { requireAdmin } from '../lib/adminAuth';
 import { seedKhuvsgulOnce } from '../lib/khuvsgulSeed';
@@ -94,7 +95,7 @@ app.get('/', async (c) => {
             isFeatured: p.is_featured === 1 || p.featured === 1,
             isPopular: p.is_popular === 1 || p.popular === 1,
             sortOrder: p.sort_order || 0,
-            packageType: toPackageType(p.package_type),
+            packageType: previewType(p.id, toPackageType(p.package_type)),
             notices: toNotices(p.notices),
         }));
         return c.json(parsed);
@@ -133,7 +134,7 @@ app.get('/:id', async (c) => {
             isFeatured: result.is_featured === 1 || result.featured === 1,
             isPopular: result.is_popular === 1 || result.popular === 1,
             sortOrder: result.sort_order || 0,
-            packageType: toPackageType(result.package_type),
+            packageType: previewType(result.id, toPackageType(result.package_type)),
             notices: toNotices(result.notices),
         };
         return c.json(parsed);

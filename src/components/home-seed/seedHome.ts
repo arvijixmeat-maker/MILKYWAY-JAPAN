@@ -45,9 +45,6 @@ export const yenPrice = (n: number) => `¥${Math.round(n).toLocaleString('ja-JP'
 export const PRICE_ON_REQUEST = '料金はお問い合わせください';
 export const hasPrice = (n: number | null | undefined): n is number => Number(n) > 0;
 
-/** Package badge on tour photos; tours without a package type show none. */
-export const packageLabel = (p: { packageType?: 'full' | 'value' | null }) => (p.packageType === 'full' ? 'フルパッケージ' : p.packageType === 'value' ? 'コスパ重視' : '');
-
 export const firstImage = (p?: HomeProduct) => p?.mainImages.find(isUsableImage) || '';
 
 /** Product categories that actually have tours, with their counts (for the filter chips). */

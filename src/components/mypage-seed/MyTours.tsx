@@ -6,11 +6,10 @@ import { useRecentActions } from '../mypage-desktop/useMyPageData';
 import { MIcon, MyButton, MyCard, MyCardHead, MyEmpty, MyLoading, MyMobileFrame, MyPcFrame, PillTabs, Thumb } from './MyParts';
 import { MI, groupByDay, recentCard, tourCard, useMyGo, useMyModel, type MyModel, type TourCard } from './mySeed';
 import { SEED } from '../../design-system';
+import { PLAN_OPTS, type Plan } from '../tours-seed/toursSeed';
+import { PhotoEdge, TourBadgeByKind } from '../tour-card/TourBadge';
 import { productPath } from '../../lib/tourPath';
 
-type Plan = 'all' | 'full' | 'value';
-
-const PLAN_TABS: Array<[Plan, string]> = [['all', 'すべて'], ['full', 'フルパッケージ'], ['value', 'コスパ重視']];
 
 /** Adds or removes a tour from the wishlist, also when it is no longer in the published list. */
 function useWishToggle(m: MyModel) {
@@ -26,7 +25,7 @@ export function MyWishlist({ pc }: { pc: boolean }) {
     const [plan, setPlan] = useState<Plan>('all');
     const items = m.wishItems;
     const shown = items.filter((c) => plan === 'all' || c.plan === plan);
-    const tabs = PLAN_TABS.map(([key, label]) => ({ key, label, count: key === 'all' ? items.length : items.filter((c) => c.plan === key).length }));
+    const tabs = PLAN_OPTS.map(([key, label]) => ({ key, label, count: key === 'all' ? items.length : items.filter((c) => c.plan === key).length }));
     const empty = (
         <MyEmpty pc={pc} d={MI.heart} title="まだお気に入りのツアーはありません" text="ツアー詳細で♡を押すと、ここに保存できます。" action={{ label: 'ツアーを見る', onClick: () => go('/products') }} />
     );
@@ -66,6 +65,8 @@ function WishCard({ c, pc, onRemove }: { c: TourCard; pc: boolean; onRemove: () 
                 <a href={path} onClick={(e) => { e.preventDefault(); go(path); }} aria-hidden="true" tabIndex={-1} style={{ position: 'absolute', inset: 0 }}>
                     <MPhoto src={c.image || undefined} alt={c.title} sizes={pc ? '280px' : '45vw'} />
                 </a>
+                <PhotoEdge />
+                <TourBadgeByKind kind={c.plan} small={!pc} />
                 <button
                     type="button"
                     aria-label={`${c.title}をお気に入りから外す`}
@@ -78,7 +79,7 @@ function WishCard({ c, pc, onRemove }: { c: TourCard; pc: boolean; onRemove: () 
                 </button>
             </div>
             <TourCardInfo
-                p={{ name: c.title, duration: c.days, packageType: c.plan === 'full' || c.plan === 'value' ? c.plan : null, facts: c.facts, fare: c.fare }}
+                p={{ name: c.title, duration: c.days, facts: c.facts, fare: c.fare }}
                 size={pc ? 'l' : 's'}
                 link={{ href: path, onClick: (e) => { e.preventDefault(); go(path); } }}
             />
