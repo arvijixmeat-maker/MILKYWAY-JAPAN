@@ -6,6 +6,7 @@ import { PlanBadge } from '../tours-seed/ToursParts';
 import { SEED } from '../../design-system';
 import type { HomeProduct } from '../home-desktop/homeDesktopData';
 import { productPath } from '../../lib/tourPath';
+import { coverFocus } from '../../utils/productImage';
 import type { ThemeShot, ThemeTile, ThemeTour, WhiteTheme } from '../../lib/whiteTheme';
 import { CAMEL, HORSE, SHEEP_LEGS, type ThemeArt } from './art';
 import { WHITE_CSS, useReveal } from './motion';
@@ -551,7 +552,7 @@ function Tours({ t, pc, lake, tours }: Part & { tours: HomeProduct[] }) {
     const cover = (x: ThemeTour) => {
         const p = live.get(x.id);
         const img = x.img ?? (p && firstImage(p));
-        return img ? <img src={img} alt={`${flat(x.h)} ${x.tags[x.tags.length - 1]}`} loading="lazy" decoding="async" style={{ ...fill, objectFit: 'cover' }} /> : null;
+        return img ? <img src={img} alt={`${flat(x.h)} ${x.tags[x.tags.length - 1]}`} loading="lazy" decoding="async" style={{ ...fill, objectFit: 'cover', objectPosition: coverFocus(img) }} /> : null;
     };
     /** 카드 사진 높이 [PC, 휴대폰] · 카드 사이 [PC, 휴대폰] */
     const s = lake ? { h: [172, 134], gap: ['36px 18px', 20] as const } : t.tours.feature ? { h: [180, 118], gap: ['18px', 20] as const } : t.dir === 'central' ? { h: [200, 150], gap: ['34px 20px', 24] as const } : { h: [180, 150], gap: ['18px', 24] as const };
