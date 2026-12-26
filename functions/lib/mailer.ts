@@ -1,5 +1,7 @@
-const FROM = 'Milkyway Japan <noreply@mongolryokou.com>';
+const BREVO_ENDPOINT = 'https://api.brevo.com/v3/smtp/email';
+const SENDER = { name: 'Milkyway Japan', email: 'noreply@mongolryokou.com' };
 
+/** Brevo 로 메일 한 통을 보낸다. 받아 주지 않으면 Brevo 의 응답을 담아 던진다. */
 export async function sendEmail(
     apiKey: string,
     to: string | string[],
@@ -7,21 +9,22 @@ export async function sendEmail(
     html: string,
     options: { replyTo?: string } = {},
 ) {
-    const res = await fetch('https://api.resend.com/emails', {
+    const res = await fetch(BREVO_ENDPOINT, {
         method: 'POST',
         headers: {
-            Authorization: `Bearer ${apiKey}`,
+            'api-key': apiKey,
+            Accept: 'application/json',
             'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-            from: FROM,
-            to: Array.isArray(to) ? to : [to],
+            sender: SENDER,
+            to: (Array.isArray(to) ? to : [to]).map((email) => ({ email })),
             subject,
-            html,
-            ...(options.replyTo ? { reply_to: options.replyTo } : {}),
+            htmlContent: html,
+            ...(options.replyTo ? { replyTo: { email: options.replyTo } } : {}),
         }),
     });
-    if (!res.ok) throw new Error(`Resend error: ${await res.text()}`);
+    if (!res.ok) throw new Error(`Brevo error: ${res.status} ${await res.text()}`);
     return res.json();
 }
 

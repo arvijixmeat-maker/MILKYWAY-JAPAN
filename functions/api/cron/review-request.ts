@@ -3,7 +3,7 @@ import { sendEmail, baseLayout } from '../../lib/mailer';
 
 interface Env {
     DB: D1Database;
-    RESEND_API_KEY: string;
+    BREVO_API_KEY: string;
     CRON_SECRET: string;
 }
 
@@ -160,7 +160,7 @@ app.post('/', async (c) => {
         const reviewUrl = `${SITE_URL}/reviews/write?reservationId=${encodeURIComponent(reservation.id)}`;
         try {
             await sendEmail(
-                c.env.RESEND_API_KEY,
+                c.env.BREVO_API_KEY,
                 reservation.customer_email!,
                 `【ご旅行はいかがでしたか？】${reservation.product_name || 'モンゴルツアー'} | Milkyway Japan`,
                 reviewRequestTemplate({

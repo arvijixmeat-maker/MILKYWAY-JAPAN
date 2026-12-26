@@ -5,7 +5,7 @@ import { requireAdmin } from '../../lib/adminAuth';
 
 interface Env {
     DB: any;
-    RESEND_API_KEY: string;
+    BREVO_API_KEY: string;
     ADMIN_EMAIL: string;
 }
 

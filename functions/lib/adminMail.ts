@@ -52,18 +52,18 @@ const errorText = (e: unknown) => (e instanceof Error ? e.message : String(e));
  * 메일 키가 없을 때도 「보내지 못함」으로 기록한다.
  */
 export async function sendAdminEmail(
-    env: { ADMIN_EMAIL?: string; RESEND_API_KEY?: string; DB?: D1Database },
+    env: { ADMIN_EMAIL?: string; BREVO_API_KEY?: string; DB?: D1Database },
     kind: string,
     subject: string,
     html: string,
     options: { replyTo?: string } = {},
 ): Promise<boolean> {
-    if (!env.RESEND_API_KEY) {
-        await recordMailFailure(env.DB, { kind, subject, error: 'RESEND_API_KEY 가 설정되어 있지 않음' });
+    if (!env.BREVO_API_KEY) {
+        await recordMailFailure(env.DB, { kind, subject, error: 'BREVO_API_KEY 가 설정되어 있지 않음' });
         return false;
     }
     try {
-        await sendEmail(env.RESEND_API_KEY, adminEmailOf(env), subject, html, options);
+        await sendEmail(env.BREVO_API_KEY, adminEmailOf(env), subject, html, options);
         return true;
     } catch (e) {
         console.error(`[adminMail] ${kind} failed`, e);

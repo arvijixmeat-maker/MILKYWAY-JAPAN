@@ -21,7 +21,7 @@ import { ensureQuoteNumber } from '../lib/recordNumbers';
 interface Env {
     DB: D1Database;
     BUCKET: R2Bucket;
-    RESEND_API_KEY?: string;
+    BREVO_API_KEY?: string;
     ANTHROPIC_API_KEY?: string;
     ADMIN_EMAIL?: string;
     GOOGLE_CLIENT_ID: string;
@@ -164,7 +164,7 @@ app.post('/:id/request-booking', async (c) => {
         .bind(new Date().toISOString(), id).run();
 
     // 관리자 알림 메일 (키가 없으면 건너뛴다 — 상태 변경은 이미 저장됨)
-    const apiKey = c.env.RESEND_API_KEY;
+    const apiKey = c.env.BREVO_API_KEY;
     if (apiKey) {
         try {
             const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch] as string));

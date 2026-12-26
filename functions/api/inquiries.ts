@@ -7,7 +7,7 @@ import { getSessionUser } from '../lib/userAuth';
 
 // お問い合わせ (/contact form) intake. Guests may post; reading and managing is admin only.
 
-type Bindings = Env & { RESEND_API_KEY?: string; ADMIN_EMAIL?: string };
+type Bindings = Env & { BREVO_API_KEY?: string; ADMIN_EMAIL?: string };
 type Ctx = Context<{ Bindings: Bindings }>;
 
 const app = new Hono<{ Bindings: Bindings }>();
@@ -205,7 +205,7 @@ app.post('/', async (c) => {
 
     // Company notification only. No auto-reply goes to the visitor's address,
     // so the form cannot be used to send mail to third parties.
-    if (c.env.RESEND_API_KEY && mailsToday < DAILY_MAIL_LIMIT) {
+    if (c.env.BREVO_API_KEY && mailsToday < DAILY_MAIL_LIMIT) {
         const sending = sendAdminEmail(
             c.env,
             '문의',

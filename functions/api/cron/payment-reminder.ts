@@ -6,7 +6,7 @@ import { sendEmail, baseLayout } from '../../lib/mailer';
 
 interface Env {
     DB: D1Database;
-    RESEND_API_KEY: string;
+    BREVO_API_KEY: string;
     ADMIN_EMAIL: string;
     CRON_SECRET: string;
 }
@@ -72,7 +72,7 @@ app.post('/', async (c) => {
 
         try {
             await sendEmail(
-                c.env.RESEND_API_KEY,
+                c.env.BREVO_API_KEY,
                 r.customerEmail,
                 `【お支払いリマインダー】${r.productName || 'ツアー'} 予約金のご確認 | Milkyway Japan`,
                 tplPaymentReminder({

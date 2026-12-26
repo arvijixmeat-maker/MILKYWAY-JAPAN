@@ -7,7 +7,7 @@ import { adminEmailOf } from '../../lib/adminMail';
 
 interface Env {
     DB: D1Database;
-    RESEND_API_KEY: string;
+    BREVO_API_KEY: string;
     ADMIN_EMAIL: string;
     CRON_SECRET: string;
 }
@@ -105,7 +105,7 @@ app.post('/', async (c) => {
     });
 
     await sendEmail(
-        c.env.RESEND_API_KEY,
+        c.env.BREVO_API_KEY,
         adminEmail,
         `【日次レポート】${today} の予約状況 | Milkyway Japan`,
         tplDailyDigest({ date: dateLabel, departures, unpaid, newToday }),

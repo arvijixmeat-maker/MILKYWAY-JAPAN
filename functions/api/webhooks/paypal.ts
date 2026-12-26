@@ -12,7 +12,7 @@ interface Env {
     PAYPAL_SECRET_KEY: string;
     PAYPAL_WEBHOOK_ID: string;
     PAYPAL_ENVIRONMENT?: string;
-    RESEND_API_KEY: string;
+    BREVO_API_KEY: string;
 }
 
 const PAYPAL_LIVE_API = 'https://api-m.paypal.com';
@@ -230,15 +230,15 @@ app.post('/', async (c) => {
             const paymentAmount = readPaymentAmount(resource) ?? (reservation.depositAmount || 0);
 
             try {
-                if (!c.env.RESEND_API_KEY) {
-                    throw new Error('RESEND_API_KEY not set');
+                if (!c.env.BREVO_API_KEY) {
+                    throw new Error('BREVO_API_KEY not set');
                 }
                 if (!reservation.customerEmail) {
                     throw new Error('Customer email is missing');
                 }
 
                 await sendEmail(
-                    c.env.RESEND_API_KEY,
+                    c.env.BREVO_API_KEY,
                     reservation.customerEmail,
                     `【ご入金確認】${reservation.productName || 'モンゴル旅行'}の予約金を確認しました | Milkyway Japan`,
                     tplPaymentConfirmed({

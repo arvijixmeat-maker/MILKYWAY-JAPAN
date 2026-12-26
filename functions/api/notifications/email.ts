@@ -2,41 +2,18 @@ import { Hono } from 'hono';
 import { createNotification } from './index';
 import { getSessionUser } from '../../lib/userAuth';
 import { sendAdminEmail } from '../../lib/adminMail';
+import { sendEmail } from '../../lib/mailer';
 
 interface Env {
     DB: any;
-    RESEND_API_KEY: string;
+    BREVO_API_KEY: string;
     ADMIN_EMAIL: string;
 }
 
 const app = new Hono<{ Bindings: Env }>();
 
-const FROM = 'Milkyway Japan <noreply@mongolryokou.com>';
 const SITE_URL = 'https://mongolryokou.com';
 const CONTACT_EMAIL = 'info@mongolryokou.com';
-
-async function sendEmail(apiKey: string, to: string | string[], subject: string, html: string) {
-    const res = await fetch('https://api.resend.com/emails', {
-        method: 'POST',
-        headers: {
-            Authorization: `Bearer ${apiKey}`,
-            'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-            from: FROM,
-            to: Array.isArray(to) ? to : [to],
-            subject,
-            html,
-        }),
-    });
-
-    if (!res.ok) {
-        const err = await res.text();
-        throw new Error(`Resend error: ${err}`);
-    }
-
-    return res.json();
-}
 
 function escapeHtml(value: unknown) {
     return String(value ?? '')
@@ -429,11 +406,11 @@ app.post('/', async (c) => {
             data = recipient.data;
         }
 
-        const apiKey = c.env.RESEND_API_KEY;
+        const apiKey = c.env.BREVO_API_KEY;
 
         // 이메일 키가 없어도 인앱 알림은 계속 생성해야 하므로 여기서 중단하지 않음
         if (!apiKey) {
-            console.error('RESEND_API_KEY not set — skipping email, in-app notification만 생성');
+            console.error('BREVO_API_KEY not set — skipping email, in-app notification만 생성');
         }
 
         let subject = '';
@@ -497,7 +474,7 @@ app.post('/', async (c) => {
                 console.error('Email send failed (continuing to create in-app notification):', mailErr);
             }
         } else {
-            emailError = 'RESEND_API_KEY not set';
+            emailError = 'BREVO_API_KEY not set';
         }
 
         const targetUserId = data.userId || data.user_id;

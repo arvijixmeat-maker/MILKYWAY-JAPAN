@@ -8,7 +8,7 @@ import { MAX_VEHICLE_PHOTOS, guideProfileLineJa, isMissingColumn, readGuideProfi
 interface Env {
     DB: any;
     BUCKET?: { put(key: string, value: ArrayBuffer, options?: { httpMetadata?: { contentType?: string } }): Promise<unknown> };
-    RESEND_API_KEY: string;
+    BREVO_API_KEY: string;
     ADMIN_EMAIL: string;
 }
 
