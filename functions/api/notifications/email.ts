@@ -2,6 +2,7 @@ import { Hono } from 'hono';
 import { createNotification } from './index';
 import { getSessionUser } from '../../lib/userAuth';
 import { sendAdminEmail } from '../../lib/adminMail';
+import { recordQuoteMailResult } from '../../lib/quoteTracking';
 
 interface Env {
     DB: any;
@@ -500,8 +501,19 @@ app.post('/', async (c) => {
             emailError = 'RESEND_API_KEY not set';
         }
 
+        // 견적 메일 — 실제로 나갔을 때만 견적을 「발송됨」으로 바꾼다 (이 종류는 관리자만 보낼 수 있다)
+        let quoteStatus: string | null = null;
+        if (type === 'ESTIMATE_COMPLETED' && data.quoteId) {
+            try {
+                quoteStatus = await recordQuoteMailResult(c.env.DB, String(data.quoteId), emailed, emailError);
+            } catch (recordErr) {
+                console.error('Quote send result was not recorded:', recordErr);
+            }
+        }
+
         const targetUserId = data.userId || data.user_id;
-        if (targetUserId && c.env.DB) {
+        // 견적은 메일이 나가지 않았으면 아직 보내지 않은 상태라 「お見積りが完成しました」 알림도 만들지 않는다
+        if (targetUserId && c.env.DB && (type !== 'ESTIMATE_COMPLETED' || emailed)) {
             const inAppTitle = subject.replace(/\s*\|\s*Milkyway Japan\s*$/, '');
             const inAppMessage =
                 type === 'ITINERARY_READY' ? '確定日程表をご用意しました。内容をご確認ください。' :
@@ -532,7 +544,7 @@ app.post('/', async (c) => {
             await sendAdminEmail(c.env, type === 'QUOTE_RECEIVED' ? '새 견적 요청' : '새 예약', adminSubject, adminHtml);
         }
 
-        return c.json({ success: true, emailed, emailError: emailError || undefined });
+        return c.json({ success: true, emailed, emailError: emailError || undefined, quoteStatus: quoteStatus || undefined });
     } catch (e: any) {
         console.error('Email send error:', e);
         return c.json({ error: e.message || 'Failed to send email' }, 500);

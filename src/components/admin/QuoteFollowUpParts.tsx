@@ -6,13 +6,17 @@ import { normEmail, reminderDraft, type FollowUp, type QuoteLike } from './quote
 /* ── 열람 · 만료 배지 (견적 목록 상태 칸 아래) ───────── */
 
 export const FollowUpBadges: React.FC<{ follow: FollowUp }> = ({ follow }) => {
-    if (!follow.active) return null;
+    if (!follow.active && !follow.sendFailed) return null;
     const expiryTone = follow.daysLeft === null ? 'new' : follow.daysLeft < 0 ? 'cancel' : follow.daysLeft <= 2 ? 'wait' : 'new';
     return (
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginTop: 6 }}>
-            <Badge small tone={follow.viewed ? 'sent' : 'new'} title={follow.viewed ? '고객이 견적 페이지를 연 횟수 · 마지막으로 연 시각' : '고객이 아직 견적 페이지를 열지 않았습니다'}>
-                {follow.viewedLabel}
-            </Badge>
+            {follow.sendFailed && <Badge small tone="cancel" title="고객에게 메일이 나가지 않았습니다">{follow.failedLabel}</Badge>}
+            {follow.byHand && <Badge small title="사이트 메일이 아니라 견적 링크를 직접 전달한 견적">직접 전달</Badge>}
+            {follow.active && (
+                <Badge small tone={follow.viewed ? 'sent' : 'new'} title={follow.viewed ? '고객이 견적 페이지를 연 횟수 · 마지막으로 연 시각' : '고객이 아직 견적 페이지를 열지 않았습니다'}>
+                    {follow.viewedLabel}
+                </Badge>
+            )}
             {follow.expiryLabel && (
                 <Badge small tone={expiryTone} title="고객 견적서에 적힌 유효기한">{follow.expiryLabel}</Badge>
             )}

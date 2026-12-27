@@ -1,3 +1,4 @@
+import { COMPANY_INFO, resolveEmergencyPhone } from '../../constants/company';
 import React from 'react';
 import mongoliaHero from '../../assets/login_bg_3.jpg';
 
@@ -506,7 +507,7 @@ export const GuideTips: React.FC<{
                 <DocSecTitle icon="call">緊急連絡先</DocSecTitle>
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                     {[
-                        { icon: 'support_agent', t: '弊社（現地・日本語）', v: emergencyPhone || '+976-80-1234-5678', s: '24時間対応' },
+                        { icon: 'support_agent', t: '弊社（現地・日本語）', v: resolveEmergencyPhone(emergencyPhone) || COMPANY_INFO.phoneSecondary, s: '24時間対応' },
                         { icon: 'mail', t: 'メール', v: emergencyEmail || 'info@mongolryokou.com', s: '随時受付' },
                         { icon: 'emergency', t: '救急', v: '103', s: '（現地）' },
                         { icon: 'local_police', t: '警察', v: '102', s: '（現地）' },

@@ -29,6 +29,9 @@ export const fmtJa = (d: Date) => `${d.getFullYear()}年${d.getMonth() + 1}月${
 
 export interface QuoteTrackingInfo {
     sentAt: string | null;
+    sentVia?: string | null;
+    sendFailedAt?: string | null;
+    sendError?: string | null;
     firstViewedAt: string | null;
     lastViewedAt: string | null;
     viewCount: number;
@@ -74,12 +77,26 @@ export interface FollowUp {
     expiryLabel: string;
     /** 열람 기록이 있는지 — 이 기능 전에 보낸 견적은 기록이 없다(미열람으로 보이지 않게) */
     tracked: boolean;
+    /** 마지막 메일이 나가지 않은 견적 — 「다시 보내기」 */
+    sendFailed: boolean;
+    failedLabel: string;
+    /** 메일이 아니라 관리자가 링크를 직접 전달했다고 표시한 견적 */
+    byHand: boolean;
     /** 미열람 3일 이상 · 만료 2일 전 ~ 만료 후 14일 — 리마인드를 권함 */
     needsReminder: boolean;
 }
 
 /** 만료 후 이 날수가 지나면 리마인드 목록에서 뺀다 (오래된 견적이 계속 쌓이지 않게) */
 const EXPIRED_REMINDER_DAYS = 14;
+
+/** 견적을 아직 보내고 있는 상태 — 예약으로 넘어간 뒤에는 실패 표시를 보이지 않는다 */
+const SENDABLE = new Set(['new', 'pending', 'processing', 'answered']);
+
+/** 메일이 왜 안 나갔는지 — 사이트 메일 연결 문제면 고객 주소를 고쳐도 소용없으므로 나눠서 알린다 */
+export const sendErrorReason = (error?: string | null): string =>
+    /api key|RESEND_API_KEY|unauthorized|\b40[13]\b/i.test(error || '')
+        ? '사이트 메일 연결에 문제가 있어요. 고객 메일 주소와는 상관없어요.'
+        : '고객 메일 주소를 확인해 주세요.';
 
 export const quoteFollowUp = (q: QuoteLike, now = new Date()): FollowUp => {
     const t = (q.tracking || null) as QuoteTrackingInfo | null;
@@ -99,8 +116,12 @@ export const quoteFollowUp = (q: QuoteLike, now = new Date()): FollowUp => {
         : daysLeft < 0 ? `만료 ${fmtMD(validUntil!)}`
             : daysLeft === 0 ? '오늘 만료'
                 : `만료 D-${daysLeft}`;
+    const failedAt = SENDABLE.has(String(q.status || 'new')) ? parseServerTime(t?.sendFailedAt) : null;
     return {
         active,
+        sendFailed: !!failedAt,
+        failedLabel: failedAt ? `${active ? '재발송' : '메일 발송'} 실패 · ${fmtMDHM(failedAt)}` : '',
+        byHand: active && t?.sentVia === 'manual',
         viewed,
         viewCount,
         tracked,
