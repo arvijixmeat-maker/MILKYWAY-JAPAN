@@ -121,6 +121,10 @@ export const AdminQuoteManage: React.FC = () => {
             if (Array.isArray(data)) {
                 const mappedQuotes = data.map((q: any) => ({
                     ...keysToCamel(q),
+                    // 상세 창(QuoteDetailModal)은 이 칸들을 snake_case 로 읽는다 — 없으면 저장한 금액 · 날짜가 빈 칸으로 열린다
+                    confirmed_price: q.confirmed_price ?? q.confirmedPrice,
+                    confirmed_start_date: q.confirmed_start_date ?? q.confirmedStartDate,
+                    confirmed_end_date: q.confirmed_end_date ?? q.confirmedEndDate,
                     tracking: q.tracking ?? null,
                     quoteNumber: q.quoteNumber ?? null,
                     date: fmtAdminDate(q.created_at ?? q.createdAt)
