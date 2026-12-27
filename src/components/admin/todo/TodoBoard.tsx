@@ -9,6 +9,7 @@ export type TodoAct = 'contacted' | 'later' | 'closed';
 const GROUPS: { key: TodoGroup; title: string; rule: string }[] = [
     { key: 'fix', title: '먼저 해결할 일', rule: '' },
     { key: 'waiting', title: '고객이 기다려요', rule: '오래 기다린 순' },
+    { key: 'prep', title: '출발 준비', rule: '출발이 가까운 순' },
     { key: 'follow', title: '다시 연락해요', rule: '여행이 가까운 순' },
 ];
 /** 처음에 보여 줄 줄 수 (맨 위 큰 카드 빼고) */
@@ -38,7 +39,7 @@ const RowMenu: React.FC<{ t: TodoItem; busy: boolean; onAct: (t: TodoItem, act: 
             <Button variant="link" iconOnly aria-label={`${t.name} 님 다른 처리`} aria-haspopup="menu" aria-expanded={open} disabled={busy} icon={<Ellipsis />} onClick={() => setOpen((v) => !v)} />
             {open && (
                 <div className="statusdd-menu td-menu" role="menu">
-                    <button type="button" role="menuitem" className="statusdd-item" onClick={() => pick('contacted')}>{doneLabel(t)}</button>
+                    {doneLabel(t) && <button type="button" role="menuitem" className="statusdd-item" onClick={() => pick('contacted')}>{doneLabel(t)}</button>}
                     <button type="button" role="menuitem" className="statusdd-item" onClick={() => pick('later')}>내일 다시 보기</button>
                     {canClose(t) && <button type="button" role="menuitem" className="statusdd-item" onClick={() => pick('closed')}>견적 종료</button>}
                 </div>
@@ -109,7 +110,7 @@ export const TodoBoard: React.FC<{
                         {first.note && <blockquote>{first.note}</blockquote>}
                         <div className="td-first-acts">
                             <Button variant="primary" size="lg" href={first.href}>{first.button}</Button>
-                            <Button size="lg" disabled={busy} onClick={() => onAct(first, 'contacted')}>{doneLabel(first)}</Button>
+                            {doneLabel(first) && <Button size="lg" disabled={busy} onClick={() => onAct(first, 'contacted')}>{doneLabel(first)}</Button>}
                             <Button variant="link" size="lg" className="td-later" disabled={busy} onClick={() => onAct(first, 'later')}>내일 다시 보기</Button>
                             {canClose(first) && <Button variant="link" size="lg" className="td-later td-end" disabled={busy} onClick={() => onAct(first, 'closed')}>견적 종료</Button>}
                         </div>
