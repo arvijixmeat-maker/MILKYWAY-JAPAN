@@ -216,6 +216,15 @@ export const AdminInquiryManage: React.FC = () => {
         void load();
     }, [load]);
 
+    // ?open=<문의 ID> — 대시보드 「오늘 할 일」에서 그 문의를 바로 연다
+    const openedFromUrl = useRef(false);
+    useEffect(() => {
+        if (openedFromUrl.current || rows.length === 0) return;
+        const id = new URLSearchParams(window.location.search).get('open');
+        openedFromUrl.current = true;
+        if (id && rows.some((row) => row.id === id)) setSelectedId(id);
+    }, [rows]);
+
     useEffect(() => () => window.clearTimeout(toastTimer.current), []);
 
     const showToast = (message: string) => {

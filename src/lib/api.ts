@@ -1,4 +1,5 @@
 import type { Promotion } from '../components/promotions/promotionTypes';
+import type { TodoMarkInput, TodoMarks } from '../components/admin/todo/todoModel';
 import { INQUIRY_REQUEST_FAILED, type InquiryInput, type InquiryRecord, type InquiryStatus } from '../types/inquiry';
 
 const API_BASE = '/api';
@@ -286,6 +287,14 @@ export const api = {
         }),
     },
     /** 예약별 현장 배정 · 잔금 수금 기록 (관리자) — functions/lib/tourOps.ts */
+    /** 대시보드 「오늘 할 일」 처리 표시 (관리자) — functions/lib/adminTodo.ts */
+    adminTodo: {
+        list: async (): Promise<{ marks: TodoMarks }> => request(`${API_BASE}/admin-todo`),
+        /** 보낸 것만 바뀐다 — null 은 표시 지움 */
+        patch: async (marks: Record<string, TodoMarkInput | null>): Promise<{ marks: TodoMarks }> => request(`${API_BASE}/admin-todo`, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ marks }),
+        }),
+    },
     tourOps: {
         list: async () => request(`${API_BASE}/tour-ops`),
         save: async (reservationId: string, patch: Record<string, string>) => request(`${API_BASE}/tour-ops/${reservationId}`, {
