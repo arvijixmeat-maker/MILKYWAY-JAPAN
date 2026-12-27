@@ -16,6 +16,7 @@ import { generateQuoteDraft, summarizeProducts } from '../lib/aiQuoteDraft';
 import { summarizeRequest } from '../lib/requestSummary';
 import { inferActivityType, periodDates } from '../../src/constants/quoteOptions';
 import { ensureQuoteNumber } from '../lib/recordNumbers';
+import { loadTodoMarks } from '../lib/adminTodo';
 
 // Define Env locally if global scope is not picked up
 interface Env {
@@ -78,11 +79,14 @@ app.get('/', async (c) => {
         result = await db.select().from(quotes).orderBy(desc(quotes.createdAt)).all();
         // 발송 · 열람 기록과 병합 이력(관리자만) — 표가 없으면 trackingReady: false
         const tracking = await loadQuoteTracking(c.env.DB);
+        // 대시보드에서 「종료」한 견적(고객 화면과는 상관없는 관리자 표시)
+        const marks = await loadTodoMarks(c.env.DB).catch(() => ({} as Awaited<ReturnType<typeof loadTodoMarks>>));
         return c.json(result.map((q) => ({
             ...parseQuoteRow(q),
             trackingReady: tracking.ready,
             tracking: tracking.byId.get(String(q.id)) || null,
             quoteNumber: tracking.byId.get(String(q.id))?.quoteNumber || null,
+            closedAt: marks[`q:${q.id}`]?.kind === 'closed' ? marks[`q:${q.id}`].at : null,
         })));
     } else {
         // 본인 계정 견적 + 같은 이메일로 받은 견적(관리자가 인스타·메일 문의로 만든 견적은 계정 없이 이메일만 있다)
