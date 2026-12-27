@@ -1,6 +1,6 @@
 import { Hono } from 'hono';
 import { requireAdmin } from '../lib/adminAuth';
-import { QUOTE_TRACKING_TABLE_SQL } from '../lib/quoteTracking';
+import { QUOTE_TRACKING_ADDED_COLUMNS, QUOTE_TRACKING_TABLE_SQL } from '../lib/quoteTracking';
 import { backfillRecordNumbers } from '../lib/recordNumbers';
 import { MARGIN_SHEETS_TABLE_SQL } from '../lib/marginSheets';
 import { TOUR_OPS_ADDED_COLUMNS, TOUR_OPS_TABLE_SQL } from '../lib/tourOps';
@@ -620,6 +620,9 @@ app.get('/', requireAdmin, async (c) => {
     // Quote tracking — 견적 발송 · 열람 기록과 병합 이력 (functions/lib/quoteTracking.ts)
     try {
         await c.env.DB.prepare(QUOTE_TRACKING_TABLE_SQL).run();
+        for (const colDef of QUOTE_TRACKING_ADDED_COLUMNS) {
+            try { await c.env.DB.prepare(`ALTER TABLE quote_tracking ADD COLUMN ${colDef}`).run(); migrationResults.push(`Added quote_tracking.${colDef.split(' ')[0]}`); } catch { /* 이미 있음 */ }
+        }
         migrationResults.push('Created quote_tracking table');
     } catch (e) {
         migrationResults.push(`Skipped quote_tracking table: ${e instanceof Error ? e.message : String(e)}`);

@@ -5,6 +5,7 @@ import { keysToCamel, keysToSnake } from '../utils/mapKeys';
 import { AdminLayout } from '../components/admin/AdminLayout';
 import { Icon } from '../components/admin/console/Icon';
 import { sendNotificationEmail } from '../lib/email';
+import { HAND_OVER_CONFIRM, saveAndSendQuote, sendQuoteMail, type QuoteSendResult } from '../components/admin/quoteSend';
 import type { QuoteRequest } from '../components/admin/QuoteModals';
 import { QuoteDetailModal, ConvertSelectionModal } from '../components/admin/QuoteModals';
 import { buildReservationFromQuote } from '../components/admin/quoteConvert';
@@ -120,6 +121,10 @@ export const AdminQuoteManage: React.FC = () => {
             if (Array.isArray(data)) {
                 const mappedQuotes = data.map((q: any) => ({
                     ...keysToCamel(q),
+                    // 상세 창(QuoteDetailModal)은 이 칸들을 snake_case 로 읽는다 — 없으면 저장한 금액 · 날짜가 빈 칸으로 열린다
+                    confirmed_price: q.confirmed_price ?? q.confirmedPrice,
+                    confirmed_start_date: q.confirmed_start_date ?? q.confirmedStartDate,
+                    confirmed_end_date: q.confirmed_end_date ?? q.confirmedEndDate,
                     tracking: q.tracking ?? null,
                     quoteNumber: q.quoteNumber ?? null,
                     date: fmtAdminDate(q.created_at ?? q.createdAt)
@@ -138,6 +143,7 @@ export const AdminQuoteManage: React.FC = () => {
 
     // Handle Status Change
     const handleStatusChange = async (id: string, newStatus: string) => {
+        if (newStatus === 'answered' && !confirm(HAND_OVER_CONFIRM)) return;
         try {
             await api.quotes.update(id, { status: newStatus, updated_at: new Date().toISOString() });
 
@@ -145,6 +151,7 @@ export const AdminQuoteManage: React.FC = () => {
             setRequests(prev => prev.map(req =>
                 req.id === id ? { ...req, status: newStatus } : req
             ));
+            if (newStatus === 'answered') void fetchQuotes();
 
         } catch (error) {
             console.error("Failed to update status:", error);
@@ -170,6 +177,7 @@ export const AdminQuoteManage: React.FC = () => {
             const matchesSearch = String(req.name || '').includes(searchTerm) || String(req.destination || '').includes(searchTerm) || matchesQuoteNumber(req, searchTerm);
             const matchesStatus = filterStatus === '전체 상태' ||
                 (filterStatus === '중복 의심' && dup.groupOf.has(req.id)) ||
+                (filterStatus === '발송 실패' && !!followUps.get(req.id)?.sendFailed) ||
                 (filterStatus === '리마인드' && !!followUps.get(req.id)?.needsReminder) ||
                 (filterStatus === '답변 대기' && req.status === 'new') ||
                 (filterStatus === '상담 중' && req.status === 'processing') ||
@@ -234,8 +242,9 @@ export const AdminQuoteManage: React.FC = () => {
             });
 
             // 4. 고객에게 예약 확인 이메일 자동 발송
-            try {
-                await sendNotificationEmail(
+            let mailed = false;
+            if (selectedRequest.email) {
+                mailed = (await sendNotificationEmail(
                     selectedRequest.email,
                     'RESERVATION_REQUESTED',
                     {
@@ -246,9 +255,7 @@ export const AdminQuoteManage: React.FC = () => {
                         customerPhone: selectedRequest.phone,
                         customerEmail: selectedRequest.email,
                     }
-                );
-            } catch (emailErr) {
-                console.error('이메일 발송 실패:', emailErr);
+                )).success;
             }
 
             setRequests(prev => prev.map(req =>
@@ -257,7 +264,7 @@ export const AdminQuoteManage: React.FC = () => {
             setIsConvertModalOpen(false);
             setSelectedRequest(null);
 
-            if (confirm(`예약 ${reservationNumber} 생성 완료!\n고객에게 예약 접수 메일을 보냈습니다.\n\n견적서 일정·사진이 확정일정표로 그대로 옮겨졌습니다.\n지금 예약을 열어 확정일정표를 확인·발송할까요?`)) {
+            if (confirm(`예약 ${reservationNumber} 생성 완료!\n${mailed ? '고객에게 예약 접수 메일을 보냈습니다.' : '고객에게 예약 접수 메일은 나가지 않았습니다. 직접 알려 주세요.'}\n\n견적서 일정·사진이 확정일정표로 그대로 옮겨졌습니다.\n지금 예약을 열어 확정일정표를 확인·발송할까요?`)) {
                 navigate(newReservation?.id ? `/admin/reservations?open=${encodeURIComponent(newReservation.id)}` : '/admin/reservations');
             }
 
@@ -267,66 +274,45 @@ export const AdminQuoteManage: React.FC = () => {
         }
     };
 
-    const handleSendEstimate = async (url: string, note: string, priceDetail: any, confirmedStartDate: string, confirmedEndDate: string, itineraryTemplateId?: string) => {
-        if (!selectedRequest) return;
-        const requestId = selectedRequest.id;
-
-        try {
-            // Update via API with confirmed values
-            await api.quotes.update(requestId, {
-                status: 'answered',
-                admin_note: note,
-                estimate_url: url,
-                confirmed_price: priceDetail.totalAmount || null,
-                deposit: priceDetail.deposit || null,
-                confirmed_start_date: confirmedStartDate || null,
-                confirmed_end_date: confirmedEndDate || null,
-                itinerary_template_id: itineraryTemplateId || null,
-                updated_at: new Date().toISOString()
-            });
-
-            // 2. Send email notification via Gmail SMTP
-            try {
-                const mail = await sendNotificationEmail(
-                    selectedRequest.email,
-                    'ESTIMATE_COMPLETED',
-                    {
-                        customerName: selectedRequest.name,
-                        destination: selectedRequest.destination,
-                        estimateUrl: url,
-                        adminNote: note,
-                        quoteId: requestId,
-                        totalAmount: priceDetail.totalAmount,
-                        userId: selectedRequest.userId,
-                    }
-                );
-                if (!mail.success) alert('견적은 저장했지만 메일은 발송되지 않았습니다. 고객 이메일 주소를 확인하거나 견적 링크를 직접 보내 주세요.');
-            } catch (emailError) {
-                console.error('Failed to send notification email:', emailError);
-            }
-
-            void fetchQuotes();
-            alert(`견적 발송 완료!\n확정 금액: ${priceDetail.totalAmount ? priceDetail.totalAmount.toLocaleString() + '엔' : '미입력'}${url ? `\n견적서 링크: ${url}` : ''}\n고객에게 시스템 견적 페이지와 알림 메일이 발송되었습니다.`);
-
-            // Reflect in local state
-            setRequests(prev => prev.map(req =>
-                req.id === requestId ? {
-                    ...req,
-                    status: 'answered',
-                    adminNote: note,
-                    estimateUrl: url,
-                    confirmed_price: priceDetail.totalAmount || undefined,
-                    deposit: priceDetail.deposit || undefined,
-                    confirmed_start_date: confirmedStartDate || undefined,
-                    confirmed_end_date: confirmedEndDate || undefined
-                } : req
-            ));
-
+    /** 발송 결과를 목록 · 열린 상세에 반영 — 실패하면 상세를 닫지 않고 「다시 보내기」를 보여 준다 */
+    const applySendResult = (id: string, result: QuoteSendResult) => {
+        if (result.outcome === 'failed' && result.error) {
+            setSelectedRequest((prev: any) => (prev?.id === id ? {
+                ...prev,
+                status: result.status || prev.status,
+                tracking: { ...prev.tracking, sendFailedAt: new Date().toISOString(), sendError: result.error },
+            } : prev));
+        } else if (result.outcome !== 'failed') {
             setSelectedRequest(null);
+        }
+        void fetchQuotes();
+        alert(result.message);
+    };
+
+    const handleSendEstimate = async (url: string, note: string, priceDetail: any, confirmedStartDate: string, confirmedEndDate: string, itineraryTemplateId?: string, byHand?: boolean) => {
+        if (!selectedRequest) return;
+        try {
+            const result = await saveAndSendQuote(selectedRequest, {
+                url, note, totalAmount: priceDetail.totalAmount, deposit: priceDetail.deposit,
+                startDate: confirmedStartDate, endDate: confirmedEndDate, itineraryTemplateId,
+            }, byHand);
+            applySendResult(selectedRequest.id, result);
         } catch (error) {
             console.error("Failed to send estimate:", error);
-            alert("견적서 발송 처리 중 오류가 발생했습니다.");
+            alert("견적을 저장하지 못해 보내지 않았습니다. 잠시 후 다시 시도해 주세요.");
         }
+    };
+
+    // 목록의 「다시 보내기」 — 저장된 내용 그대로
+    const [resendingId, setResendingId] = useState<string | null>(null);
+    const handleResend = async (q: any) => {
+        if (resendingId || !confirm(`${q.name} 님(${q.email})에게 견적 메일을 다시 보낼까요?`)) return;
+        setResendingId(q.id);
+        applySendResult(q.id, await sendQuoteMail({
+            id: q.id, name: q.name, email: q.email, destination: q.destination, userId: q.userId,
+            estimateUrl: q.estimateUrl || '', note: q.adminNote || '', totalAmount: Number(q.confirmedPrice ?? q.confirmed_price) || 0,
+        }));
+        setResendingId(null);
     };
 
     const handleUpdateQuote = async (id: string, updates: Partial<QuoteRequest>) => {
@@ -377,6 +363,7 @@ export const AdminQuoteManage: React.FC = () => {
         { id: '답변 완료', label: '답변 완료', count: requests.filter(r => r.status === 'answered').length },
         { id: '예약 요청', label: '예약 요청', count: requests.filter(r => r.status === 'reservation_requested').length },
         { id: '예약 전환', label: '예약 전환', count: requests.filter(r => r.status === 'converted').length },
+        { id: '발송 실패', label: '발송 실패', count: requests.filter(r => followUps.get(r.id)?.sendFailed).length },
         { id: '리마인드', label: '리마인드 필요', count: requests.filter(r => followUps.get(r.id)?.needsReminder).length },
         { id: '중복 의심', label: '중복 의심', count: dup.groupOf.size },
     ]), [requests, followUps, dup]);
@@ -572,6 +559,11 @@ export const AdminQuoteManage: React.FC = () => {
                                         <td className="r cell-price">{price ? `¥${Number(price).toLocaleString()}` : '–'}</td>
                                         <td className="r" onClick={(e) => e.stopPropagation()}>
                                             <span className="row-actions">
+                                                {followUps.get(request.id)?.sendFailed && (
+                                                    <button type="button" className="btn btn-sm btn-soft" disabled={resendingId !== null} onClick={() => void handleResend(request)}>
+                                                        {resendingId === request.id ? '보내는 중…' : '다시 보내기'}
+                                                    </button>
+                                                )}
                                                 {followUps.get(request.id)?.active && (
                                                     <button
                                                         type="button"

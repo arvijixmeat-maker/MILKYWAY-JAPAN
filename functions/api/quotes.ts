@@ -293,8 +293,9 @@ app.put('/:id', async (c) => {
         updatedAt: new Date().toISOString(),
     }).where(eq(quotes.id, id)).run();
 
-    // 「발송됨」으로 바뀌면(다시 보내도) 발송 시각을 찍는다 — 열람 · 만료 배지의 기준
-    if (updates.status === 'answered') await markQuoteSent(c.env.DB, id);
+    // 관리자가 직접 「발송됨」으로 바꿈 = 링크를 LINE · Gmail 등으로 직접 전달함.
+    // 사이트 메일로 보낸 것은 /api/notifications/email 이 메일이 나간 뒤에 기록한다.
+    if (updates.status === 'answered') await markQuoteSent(c.env.DB, id, 'manual');
 
     return c.json({ success: true });
 });

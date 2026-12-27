@@ -16,6 +16,7 @@ import { groupDuplicates, quoteFollowUp, type FollowUp } from '../components/adm
 import { FollowUpBadges } from '../components/admin/QuoteFollowUpParts';
 import { numberKey } from '../components/admin/recordNo';
 import { sendNotificationEmail, sendNotificationEmailOrThrow } from '../lib/email';
+import { saveAndSendQuote, sendQuoteMail, type QuoteMail, type QuoteSendResult } from '../components/admin/quoteSend';
 import { sendNotification } from '../utils/notification';
 import { statusLabelJa } from '../utils/reservationHistory';
 import { ReservationDocumentEditor, type ReservationDocContent, type DocPricing } from '../components/admin/ReservationDocumentEditor';
@@ -2885,6 +2886,49 @@ export const AdminReservationManage: React.FC = () => {
         }
     };
 
+    /** 견적 행 → 메일에 넣을 내용 (저장된 값) */
+    const quoteMailOf = (res: Reservation): QuoteMail => ({
+        id: res.id,
+        name: res.customerName,
+        email: res.email || '',
+        destination: res.productName.replace(' 맞춤 견적', ''),
+        userId: res.userId,
+        estimateUrl: res.quoteDetail?.estimateUrl || '',
+        note: res.quoteDetail?.adminNote || '',
+        totalAmount: Number(res.quoteDetail?.confirmed_price) || 0,
+    });
+
+    /** 발송 결과 반영 — 실패하면 상세를 닫지 않고 「다시 보내기」를 보여 준다 */
+    const applySendResult = (id: string, result: QuoteSendResult) => {
+        if (result.outcome === 'failed' && result.error) {
+            setSelectedReservation(prev => (prev?.id === id && prev.quoteDetail ? {
+                ...prev,
+                status: (result.status || prev.status) as Reservation['status'],
+                quoteDetail: {
+                    ...prev.quoteDetail,
+                    status: (result.status || prev.quoteDetail.status) as QuoteRequest['status'],
+                    tracking: {
+                        sentAt: null, firstViewedAt: null, lastViewedAt: null, viewCount: 0,
+                        ...prev.quoteDetail.tracking,
+                        sendFailedAt: new Date().toISOString(), sendError: result.error,
+                    },
+                },
+            } : prev));
+        } else if (result.outcome !== 'failed') {
+            setSelectedReservation(null);
+        }
+        fetchReservations();
+        alert(result.message);
+    };
+
+    const [resendingId, setResendingId] = useState<string | null>(null);
+    const handleResend = async (res: Reservation) => {
+        if (resendingId || !confirm(`${res.customerName} 님(${res.email})에게 견적 메일을 다시 보낼까요?`)) return;
+        setResendingId(res.id);
+        applySendResult(res.id, await sendQuoteMail(quoteMailOf(res)));
+        setResendingId(null);
+    };
+
     // 견적 행의 열람 · 만료 · 중복 (맞춤견적 화면과 같은 규칙 — components/admin/quoteFollowUp.ts)
     const quoteFollowUps = useMemo(() => {
         const now = new Date();
@@ -2904,7 +2948,7 @@ export const AdminReservationManage: React.FC = () => {
         const follow = quoteFollowUps.get(res.id);
         const group = quoteDup.groupOf.get(res.id);
         const groupSize = group ? quoteDup.groups.get(group)?.length || 0 : 0;
-        if (!follow?.active && !groupSize) return null;
+        if (!follow?.active && !follow?.sendFailed && !groupSize) return null;
         return (
             <>
                 {follow && <FollowUpBadges follow={follow} />}
@@ -3408,6 +3452,7 @@ export const AdminReservationManage: React.FC = () => {
                                     {displayedReservations.map((res) => {
                                         const workflow = getWorkflowMeta(res);
                                         const nextAction = getQuoteAction(res);
+                                        const sendFailed = !!quoteFollowUps.get(res.id)?.sendFailed;
                                         const runAction = () => {
                                             if (nextAction.nextStatus) handleStatusChange(res.id, nextAction.nextStatus, res.type);
                                             else openReservation(res);
@@ -3433,9 +3478,14 @@ export const AdminReservationManage: React.FC = () => {
                                                 <td className="r cell-price tnum">{amountOf(res)}</td>
                                                 <td className="r" onClick={(e) => e.stopPropagation()}>
                                                     <div className="row-actions">
+                                                        {sendFailed && (
+                                                            <button type="button" className="btn btn-sm btn-soft" disabled={resendingId !== null} onClick={() => void handleResend(res)}>
+                                                                {resendingId === res.id ? '보내는 중…' : '다시 보내기'}
+                                                            </button>
+                                                        )}
                                                         <button
                                                             type="button"
-                                                            className={`btn btn-sm ${nextAction.primary ? 'btn-soft' : 'btn-outline'}`}
+                                                            className={`btn btn-sm ${nextAction.primary && !sendFailed ? 'btn-soft' : 'btn-outline'}`}
                                                             onClick={runAction}
                                                             title={nextAction.description}
                                                         >
@@ -3474,6 +3524,13 @@ export const AdminReservationManage: React.FC = () => {
                                             </div>
                                         </a>
                                         {/* 카드를 누르면 상세가 열리므로 「상세」 버튼은 두지 않고, 다음 단계 버튼만 남긴다 */}
+                                        {quoteFollowUps.get(res.id)?.sendFailed && (
+                                            <div className="rcard-actions">
+                                                <button type="button" className="btn btn-soft" disabled={resendingId !== null} onClick={() => void handleResend(res)}>
+                                                    {resendingId === res.id ? '보내는 중…' : '다시 보내기'}
+                                                </button>
+                                            </div>
+                                        )}
                                         {nextAction.nextStatus && (
                                             <div className="rcard-actions">
                                                 <button
@@ -3621,55 +3678,16 @@ export const AdminReservationManage: React.FC = () => {
                             return false;
                         }
                     }}
-                    onSendEstimate={async (url, note, priceDetail, confirmedStartDate, confirmedEndDate, itineraryTemplateId) => {
-                        // Handle Send Estimate
+                    onSendEstimate={async (url, note, priceDetail, confirmedStartDate, confirmedEndDate, itineraryTemplateId, byHand) => {
                         try {
-                            // 1. Update Database
-                            await api.quotes.update(selectedReservation.id, {
-                                status: 'answered',
-                                admin_note: note,
-                                estimate_url: url,
-                                confirmed_price: priceDetail.totalAmount || null,
-                                deposit: priceDetail.deposit || null,
-                                confirmed_start_date: confirmedStartDate || null,
-                                confirmed_end_date: confirmedEndDate || null,
-                                itinerary_template_id: itineraryTemplateId || null,
-                                updated_at: new Date().toISOString()
-                            });
-
-                            // 2. Send Email (Separate try-catch to not block UI success if email fails)
-                            try {
-                                const emailResult = await sendNotificationEmail(
-                                    selectedReservation.email,
-                                    'ESTIMATE_COMPLETED',
-                                    {
-                                        customerName: selectedReservation.customerName,
-                                        destination: selectedReservation.productName.replace(' 맞춤 견적', ''),
-                                        estimateUrl: url,
-                                        adminNote: note,
-                                        quoteId: selectedReservation.id,
-                                        totalAmount: priceDetail.totalAmount,
-                                        userId: selectedReservation.userId,
-                                    }
-                                );
-
-                                if (!emailResult.success) {
-                                    console.error('Email Send Error:', emailResult.error);
-                                    alert('견적은 저장되어 고객 마이페이지·견적 링크에서 볼 수 있지만, 메일은 발송되지 않았습니다.\n고객 이메일 주소를 확인하거나 견적 링크를 직접 보내 주세요.');
-                                } else {
-                                    alert(`견적서를 발송했습니다. 고객 메일로 견적서 링크가 나갔습니다.\n확정 금액: ${priceDetail.totalAmount ? '¥' + priceDetail.totalAmount.toLocaleString() : '미입력'}`);
-                                }
-                            } catch (emailError) {
-                                console.error('Email Unexpected Error:', emailError);
-                                alert('견적 정보는 저장되었으나, 이메일 발송 중 오류가 발생했습니다.');
-                            }
-
-                            fetchReservations();
-                            setSelectedReservation(null);
-
-                        } catch (e: any) {
+                            const result = await saveAndSendQuote(quoteMailOf(selectedReservation), {
+                                url, note, totalAmount: priceDetail.totalAmount, deposit: priceDetail.deposit,
+                                startDate: confirmedStartDate, endDate: confirmedEndDate, itineraryTemplateId,
+                            }, byHand);
+                            applySendResult(selectedReservation.id, result);
+                        } catch (e) {
                             console.error(e);
-                            alert(`견적서 발송 실패: ${e.message}`);
+                            alert('견적을 저장하지 못해 보내지 않았습니다. 잠시 후 다시 시도해 주세요.');
                         }
                     }}
                     onOpenConvert={() => {

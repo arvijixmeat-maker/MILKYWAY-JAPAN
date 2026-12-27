@@ -35,6 +35,15 @@ export const LOCAL_EMERGENCY: Array<{ label: string; number: string }> = [
     { label: '災害・緊急', number: '105' },
 ];
 
+/** 예전 템플릿 기본값이던 예시 번호 — 실제로 연결되지 않는다. 저장된 문서에 남아 있다. */
+const SAMPLE_EMERGENCY_PHONE = '+976-80-1234-5678';
+
+/** 저장된 현지 비상 연락처. 예시 번호가 저장돼 있으면 회사 번호로 바꿔 보여 준다(저장된 문서는 고치지 않음). */
+export const resolveEmergencyPhone = (saved: unknown): string => {
+    const value = typeof saved === 'string' ? saved.trim() : '';
+    return value === SAMPLE_EMERGENCY_PHONE ? COMPANY_INFO.phoneSecondary : value;
+};
+
 /** 予約金は宿泊施設の前払金に充てるため、キャンセル時も返金しない（オーナー方針）。 */
 export const DEPOSIT_POLICY = '予約金はホテルおよび宿泊施設の前払金として使用されるため、日程キャンセルの場合は全額返金不可となりますので、予めご了承ください。';
 

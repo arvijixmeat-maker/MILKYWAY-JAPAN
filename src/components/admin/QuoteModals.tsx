@@ -16,7 +16,8 @@ import { groupDeposit } from '../../constants/company';
  */
 const followDeposit = (prevDeposit: number | undefined, prevTotal: number | undefined, nextTotal: number): number =>
     !prevDeposit || prevDeposit === groupDeposit(prevTotal || 0) ? groupDeposit(nextTotal) : prevDeposit;
-import type { QuoteTrackingInfo } from './quoteFollowUp';
+import { quoteFollowUp, sendErrorReason, type QuoteLike, type QuoteTrackingInfo } from './quoteFollowUp';
+import { HAND_OVER_CONFIRM } from './quoteSend';
 import { quoteNoOf } from './recordNo';
 
 export interface QuoteRequest {
@@ -302,7 +303,7 @@ export const ConvertSelectionModal: React.FC<{
 export const QuoteDetailModal: React.FC<{
     request: QuoteRequest | null;
     onClose: () => void;
-    onSendEstimate: (url: string, note: string, priceDetail: any, startDate: string, endDate: string, itineraryTemplateId?: string) => void;
+    onSendEstimate: (url: string, note: string, priceDetail: any, startDate: string, endDate: string, itineraryTemplateId?: string, byHand?: boolean) => Promise<void>;
     onOpenConvert: () => void;
     onUpdateQuote: (id: string, updates: Partial<QuoteRequest>) => Promise<boolean | void>;
     initialEditorOpen?: boolean;
@@ -311,6 +312,7 @@ export const QuoteDetailModal: React.FC<{
     const [adminNote, setAdminNote] = useState(request?.adminNote || '');
     const [copiedEstimateUrl, setCopiedEstimateUrl] = useState(false);
     const [previewSaving, setPreviewSaving] = useState(false);
+    const [sending, setSending] = useState(false);
 
     // 맞춤 일정표 — 고객 견적 페이지에 함께 보낼 일정표 템플릿
     const [templatesList, setTemplatesList] = useState<any[]>([]);
@@ -625,12 +627,14 @@ export const QuoteDetailModal: React.FC<{
         },
     ];
 
-    const handleSend = async () => {
+    const handleSend = async (byHand = false) => {
+        if (sending) return;
         if (!canSendEstimate) {
             alert(`견적 발송 전에 아래 항목을 확인해 주세요.\n\n- ${missingSendItems.join('\n- ')}`);
             scrollToSec('quote');
             return;
         }
+        if (byHand && !window.confirm(HAND_OVER_CONFIRM)) return;
         const normalizedPriceDetail = {
             ...priceDetail,
             pricePerPerson: effectivePricePerPerson,
@@ -639,20 +643,27 @@ export const QuoteDetailModal: React.FC<{
         };
         const syncedContent = syncDocumentPrice(quoteDocumentContent, normalizedPriceDetail.pricePerPerson);
         if (syncedContent) setQuoteDocumentContent(syncedContent);
-        const saved = await onUpdateQuote(request.id, {
-            headcount: quoteHeadcount,
-            confirmed_price: normalizedPriceDetail.totalAmount,
-            deposit: normalizedPriceDetail.deposit,
-            confirmed_start_date: confirmedStartDate,
-            confirmed_end_date: confirmedEndDate,
-            itineraryTemplateId,
-            documentContent: syncedContent,
-        } as any);
-        if (saved === false) return;
-        onSendEstimate(estimateUrl, adminNote, normalizedPriceDetail, confirmedStartDate, confirmedEndDate, itineraryTemplateId);
+        setSending(true);
+        try {
+            const saved = await onUpdateQuote(request.id, {
+                headcount: quoteHeadcount,
+                confirmed_price: normalizedPriceDetail.totalAmount,
+                deposit: normalizedPriceDetail.deposit,
+                confirmed_start_date: confirmedStartDate,
+                confirmed_end_date: confirmedEndDate,
+                itineraryTemplateId,
+                documentContent: syncedContent,
+            } as any);
+            if (saved === false) return;
+            await onSendEstimate(estimateUrl, adminNote, normalizedPriceDetail, confirmedStartDate, confirmedEndDate, itineraryTemplateId, byHand);
+        } finally {
+            setSending(false);
+        }
     };
     const estimatePageUrl = `${window.location.origin}/estimate/${request.id}`;
     const quoteSent = request.status === 'answered';
+    const { sendFailed } = quoteFollowUp(request as unknown as QuoteLike);
+    const failedReason = sendErrorReason(request.tracking?.sendError);
     const handlePreview = async () => {
         if (previewSaving) return;
         if (!quoteSent && !hasQuoteItinerary) {
@@ -687,7 +698,9 @@ export const QuoteDetailModal: React.FC<{
             setPreviewSaving(false);
         }
     };
-    const quoteDocStatusText = quoteSent
+    const quoteDocStatusText = sendFailed
+        ? '메일 발송 실패 · 다시 보내 주세요'
+        : quoteSent
         ? '발송 완료 · 재발송 가능'
         : hasQuoteItinerary && !canSendEstimate
             ? `일정 작성됨 · ${missingSendItems[0] || '확인 필요'}`
@@ -718,8 +731,10 @@ export const QuoteDetailModal: React.FC<{
         if (request.status === 'converted' || request.status === 'completed') return null;
         if (request.status === 'reservation_requested') return { label: '예약으로 전환', desc: '고객이 예약을 요청했습니다 — 확정 내용으로 전환하세요.', icon: 'sync_alt', onClick: onOpenConvert };
         if (!canSendEstimate) return { label: '견적 작성 · 누락 항목 확인', desc: `${missingSendItems[0] || '필수 항목'} 확인이 필요합니다.`, icon: 'edit_note', onClick: () => scrollToSec('quote') };
-        if (request.status !== 'answered') return { label: '견적서 발송 처리', desc: '입력 완료 — 고객에게 견적을 발송하세요.', icon: 'send', onClick: handleSend };
-        return { label: '재발송 · 고객 응답 대기', desc: '발송 완료 — 예약 요청을 기다리는 중입니다.', icon: 'mark_email_read', onClick: handleSend };
+        if (!request.email && request.status !== 'answered') return { label: '직접 전달 완료', desc: '메일 주소가 없는 고객 — 견적 링크를 복사해 보낸 뒤 눌러 주세요.', icon: 'task_alt', onClick: () => void handleSend(true) };
+        if (sendFailed) return { label: sending ? '보내는 중…' : '다시 보내기', desc: `메일이 나가지 않았습니다. ${failedReason}`, icon: 'send', onClick: () => void handleSend() };
+        if (request.status !== 'answered') return { label: sending ? '보내는 중…' : '견적서 발송 처리', desc: '입력 완료 — 고객에게 견적을 발송하세요.', icon: 'send', onClick: () => void handleSend() };
+        return { label: '재발송 · 고객 응답 대기', desc: '발송 완료 — 예약 요청을 기다리는 중입니다.', icon: 'mark_email_read', onClick: () => void handleSend() };
     })();
 
     return (<>
@@ -735,7 +750,7 @@ export const QuoteDetailModal: React.FC<{
                         </div>
                         <div className="page-title" style={{ fontSize: 17, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{request.destination || '맞춤 견적'} · {request.name}</div>
                     </div>
-                    <span className={`badge ${statusTone[request.status] || 'b-gray'}`}>{statusMeta.label}</span>
+                    <span className={`badge ${sendFailed ? 'b-cancel' : statusTone[request.status] || 'b-gray'}`}>{sendFailed ? '발송 실패' : statusMeta.label}</span>
                     <button className="icon-btn" style={{ width: 36, height: 36 }} onClick={onClose}><Icon name="close" /></button>
                 </div>
 
@@ -744,7 +759,7 @@ export const QuoteDetailModal: React.FC<{
                     <span className="nb-label">{nextAction ? '다음 할 일' : '처리 완료'}</span>
                     {nextAction ? (
                         <>
-                            <button className="btn btn-sm btn-ink" onClick={nextAction.onClick}>
+                            <button className="btn btn-sm btn-ink" onClick={nextAction.onClick} disabled={sending}>
                                 <Icon name={nextAction.icon} style={{ fontSize: 16 }} />{nextAction.label}
                             </button>
                             <span className="nb-desc">{nextAction.desc}</span>
@@ -929,8 +944,8 @@ export const QuoteDetailModal: React.FC<{
                             <div className="action-doc-buttons">
                                 {!quoteSent ? (
                                     <>
-                                        <button className="btn btn-sm btn-blue" onClick={handleSend} title={!canSendEstimate ? `확인 필요: ${missingSendItems.join(', ')}` : undefined}>
-                                            <Icon name="send" style={{ fontSize: 16 }} />고객에게 발송
+                                        <button className="btn btn-sm btn-blue" onClick={() => void handleSend()} disabled={sending || !request.email} title={!canSendEstimate ? `확인 필요: ${missingSendItems.join(', ')}` : undefined}>
+                                            <Icon name="send" style={{ fontSize: 16 }} />{sendFailed ? '다시 보내기' : '고객에게 발송'}
                                         </button>
                                         <button className="btn btn-sm btn-ghost" onClick={() => setDocEditorOpen(true)}>
                                             <Icon name="edit_document" style={{ fontSize: 16 }} />{request.documentContent || request.document_content ? '편집' : '견적서 만들기'}
@@ -953,7 +968,7 @@ export const QuoteDetailModal: React.FC<{
                                         <button className="btn btn-sm btn-ghost" onClick={copyEstimatePageUrl}>
                                             <Icon name={copiedEstimateUrl ? 'check' : 'content_copy'} style={{ fontSize: 16 }} />{copiedEstimateUrl ? '복사됨' : '링크'}
                                         </button>
-                                        <button className="btn btn-sm btn-ghost" onClick={handleSend}>
+                                        <button className="btn btn-sm btn-ghost" onClick={() => void handleSend()} disabled={sending || !request.email}>
                                             <Icon name="forward_to_inbox" style={{ fontSize: 16 }} />재발송
                                         </button>
                                     </>
@@ -981,6 +996,13 @@ export const QuoteDetailModal: React.FC<{
                             <span><b>고객 페이지 링크</b><small>고객이 견적 내용과 일정을 확인하는 페이지입니다.</small></span>
                             <Icon name="chevron_right" />
                         </button>
+                        {(!quoteSent || sendFailed) && !['reservation_requested', 'converted', 'completed'].includes(request.status) && (
+                            <button className="action-link" onClick={() => void handleSend(true)} disabled={sending}>
+                                <Icon name="task_alt" />
+                                <span><b>직접 전달 완료</b><small>LINE · Gmail 등으로 링크를 보냈으면 눌러 주세요. 메일은 나가지 않습니다.</small></span>
+                                <Icon name="chevron_right" />
+                            </button>
+                        )}
                     </div>
 
                     <div className="action-rail-group">

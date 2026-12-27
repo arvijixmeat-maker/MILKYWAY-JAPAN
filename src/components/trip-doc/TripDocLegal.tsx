@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { C, IC } from './tripDocContent';
 import { SectionHead, BigLine, Svg } from './tripDocUi';
 import { inter } from './tripDocStyle';
-import { COMPANY_INFO, EMBASSY_INFO, LOCAL_EMERGENCY } from '../../constants/company';
+import { COMPANY_INFO, EMBASSY_INFO, LOCAL_EMERGENCY, resolveEmergencyPhone } from '../../constants/company';
 import {
     ACTIVITY_NOTICE, SAFETY_INTRO, MEDICAL_NOTES, CONFIRM_PURPOSE, HEALTH_RISKS, MEDICAL_CONSULT, SENIOR_NOTES,
     PRECONTRACT, ADDITIONAL_COST_TAGS, ADDITIONAL_COST_EXAMPLE, COOPERATION, CANCELLATION_CLAUSE, AGREEMENT_TEXT,
@@ -44,7 +44,7 @@ const Fold: React.FC<{ title: string; children: React.ReactNode; warn?: boolean 
 };
 
 export const TripDocLegal: React.FC<{ emergencyPhone?: string; note?: string }> = ({ emergencyPhone, note }) => {
-    const phone2 = emergencyPhone || COMPANY_INFO.phoneSecondary;
+    const phone2 = resolveEmergencyPhone(emergencyPhone) || COMPANY_INFO.phoneSecondary;
     const prose: React.CSSProperties = { margin: 0, fontSize: 13, lineHeight: 1.8, color: C.body };
     return (
         <div style={{ padding: '28px 16px 32px', display: 'flex', flexDirection: 'column', gap: 20 }}>
