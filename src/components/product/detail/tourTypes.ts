@@ -31,8 +31,8 @@ export const TYPES_TABLE: { label: string; cells: [string, string, string]; mark
 export const TYPES_SAME = { text: '食事・日本語ガイド・専用車は ', bold: '3タイプすべてに込み' };
 export const TYPES_NOTES = [
     '※ 高級ゲルのない地域では、一般ゲルなどその地域の宿にご宿泊いただきます。',
-    // 시안에 없던 줄 — 실투어의 공항 미팅은 오전 8〜10시만 가능(강토, 2026-12-28)
-    '※ 現地発着ツアーの空港での合流は、午前8時〜10時の間に限ります。',
+    // 시안에 없던 줄 — 실투어는 오전 8〜10시면 공항에서 만나 바로 출발(강토, 2026-12-28)
+    '※ 現地発着ツアーは、朝8時〜10時に着く便なら空港で合流してすぐ出発できます。',
 ];
 export const TYPES_NOW = '現在ご覧の商品です';
 export const typesGo = (label: string) => `このコースの${label}を見る`;
