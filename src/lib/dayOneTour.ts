@@ -5,7 +5,7 @@
 export const DAY_ONE_LABEL = '現地発着ツアー';
 /** 배지 아래에 붙는 한 줄 */
 export const DAY_ONE_NOTE = '1日目の朝、ご滞在先（9〜10時）または空港（8〜10時着の便）で合流';
-/** 테마 페이지에서 이 상품들 위에 붙는 설명 */
-export const DAY_ONE_INTRO = ['初日のホテル泊がなく、朝に合流してそのまま出発するツアーです。', 'ご滞在先へは朝9〜10時にお迎え、朝8〜10時着の便なら空港で合流します。'];
+/** 테마 페이지에서 이 상품들의 제목 위에 붙는 한 줄 */
+export const DAY_ONE_INTRO = '初日の朝に合流して、そのまま出発';
 
 export const isDayOneTour = (tags: unknown): boolean => Array.isArray(tags) && tags.some((t) => String(t).replace(/^#+/, '').trim() === DAY_ONE_LABEL);

@@ -601,13 +601,16 @@ function Tours({ t, pc, lake, tours }: Part & { tours: HomeProduct[] }) {
             </div>
         );
     };
+    const head = (eyebrow: string, title: string, top = 0) => (
+        <div data-m="up" style={{ marginTop: u(top), textAlign: 'center' }}>
+            <div style={{ fontSize: u(pc ? 16 : 14), fontWeight: 700, color: SUB }}>{eyebrow}</div>
+            <h2 style={{ margin: `${u(6)} 0 0`, fontSize: u(pc ? 38 : lake ? 27 : 28), lineHeight: 1.35, fontWeight: 800 }}>{title}</h2>
+        </div>
+    );
     const pad = lake ? (pc ? [64, 48, 64] : [48, 18, 44]) : (pc ? [64, 48, 68] : [44, 18]);
     return (
         <section id={t.anchor} style={{ padding: pad.map(u).join(' '), background: '#fff', scrollMarginTop: 96 }}>
-            <div data-m="up" style={{ textAlign: 'center' }}>
-                <div style={{ fontSize: u(pc ? 16 : 14), fontWeight: 700, color: SUB }}>{t.tours.eyebrow}</div>
-                <h2 style={{ margin: `${u(6)} 0 0`, fontSize: u(pc ? 38 : lake ? 27 : 28), lineHeight: 1.35, fontWeight: 800 }}>{t.tours.title}</h2>
-            </div>
+            {head(t.tours.eyebrow, t.tours.title)}
             {feature && (
                 <>
                     <div data-m="stack" style={{ marginTop: u(pc ? 36 : 24) }}>
@@ -628,12 +631,7 @@ function Tours({ t, pc, lake, tours }: Part & { tours: HomeProduct[] }) {
             {main.length > 0 && grid(main)}
             {split && (
                 <>
-                    <div data-m="up" style={{ marginTop: u(pc ? 72 : 52), textAlign: 'center' }}>
-                        <h3 style={{ margin: 0, fontSize: u(pc ? 30 : 23), lineHeight: 1.35, fontWeight: 800 }}>{DAY_ONE_LABEL}</h3>
-                        <div style={{ marginTop: u(8), fontSize: u(pc ? 15 : 13), lineHeight: 1.7, fontWeight: 600, color: SUB }}>
-                            {DAY_ONE_INTRO.map((s) => <div key={s}>{s}</div>)}
-                        </div>
-                    </div>
+                    {head(DAY_ONE_INTRO, DAY_ONE_LABEL, pc ? 72 : 52)}
                     {grid(locals)}
                 </>
             )}
