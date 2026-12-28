@@ -69,7 +69,7 @@ const T = {
         auto: '자동', pick: '골라 넣기', more: '자세히', addTo: (c: string) => `${c} 추가`, newName: '이름', addBtn: '추가', enterHint: '이름과 단가를 적고 Enter',
         unitCat: { meal: '1명', entry: '1명', activity: '1명', fuel: '하루', stay: '방 1박', staff: '하루', other: '' } as Record<Cat, string>,
         how: {
-            staff: '하루 일당 × 투어 일수. 배정된 가이드가 「가이드 겸 기사」면 그 한 줄, 아니면 가이드 + 기사 두 줄이 들어갑니다.',
+            staff: '하루 일당만 적으면 됩니다. 배정된 가이드가 「가이드 겸 기사」면 그 한 줄, 아니면 가이드 + 기사가 정산에 들어갑니다.',
             meal: '1명 값 × 인원, 점심이 있는 날마다.',
             entry: '1명 값 × 인원. 정산 때 날짜를 골라 넣거나, 찾을 말을 적어 자동으로.',
             activity: '1명 값 × 인원. 정산 때 날짜를 골라 넣거나, 찾을 말을 적어 자동으로.',
@@ -84,6 +84,8 @@ const T = {
         missingTop: (n: number) => `단가가 비어 있는 줄 ${n}개`, missingFuel: '휘발유 1리터 값이 비어 있어 연료가 0으로 계산됩니다.',
         litersDay: 'L/하루', fixedDay: '정액', calcOpen: '투어 경비 미리 계산', staffOnce: '역할마다 첫 줄',
         combo: '가이드 겸 기사', roleShort: { guide_driver: '겸 기사', guide: '가이드', driver: '기사' } as Record<Role, string>,
+        roleTitle: { guide_driver: '가이드 겸 기사', guide: '가이드', driver: '기사' } as Record<Role, string>,
+        extraStaff: '남는 줄 — 정산에는 역할마다 위의 한 줄만 씁니다. 필요 없으면 「⋯」에서 지워 주세요.',
         setupL: '인건비 구성', setupOpt: { combo: '가이드 겸 기사 1명', split: '가이드 + 기사 2명' } as Record<Setup, string>,
     },
     mn: {
@@ -123,7 +125,7 @@ const T = {
         auto: 'Автомат', pick: 'Сонгох', more: 'Дэлгэрэнгүй', addTo: (c: string) => `${c} нэмэх`, newName: 'Нэр', addBtn: 'Нэмэх', enterHint: 'Нэр, үнээ бичээд Enter',
         unitCat: { meal: '1 хүн', entry: '1 хүн', activity: '1 хүн', fuel: 'өдөр', stay: '1 өрөө 1 шөнө', staff: 'өдөр', other: '' } as Record<Cat, string>,
         how: {
-            staff: 'Өдрийн цалин × аяллын өдөр. Томилсон хөтөч «Хөтөч-жолооч» бол тэр нэг мөр, үгүй бол хөтөч + жолооч хоёр мөр орно.',
+            staff: 'Өдрийн цалингаа л бичнэ. Томилсон хөтөч «Хөтөч-жолооч» бол тэр нэг мөр, үгүй бол хөтөч + жолооч тооцоонд орно.',
             meal: '1 хүний үнэ × хүний тоо, өдрийн хоолтой өдөр бүр.',
             entry: '1 хүний үнэ × хүний тоо. Тооцоо хийхдээ өдрөө сонгож нэмнэ, эсвэл түлхүүр үгээр автоматаар.',
             activity: '1 хүний үнэ × хүний тоо. Тооцоо хийхдээ өдрөө сонгож нэмнэ, эсвэл түлхүүр үгээр автоматаар.',
@@ -138,6 +140,8 @@ const T = {
         missingTop: (n: number) => `Үнэгүй ${n} мөр`, missingFuel: 'Бензин 1 литрийн үнэ хоосон тул шатахуун 0 гэж тооцогдоно.',
         litersDay: 'л/өдөр', fixedDay: 'Тогтмол', calcOpen: 'Аяллын зардлыг урьдчилан тооцох', staffOnce: 'Үүрэг бүрээс эхний мөр',
         combo: 'Хөтөч-жолооч', roleShort: { guide_driver: 'Гажо', guide: 'Хөтөч', driver: 'Жолооч' } as Record<Role, string>,
+        roleTitle: { guide_driver: 'Хөтөч-жолооч', guide: 'Хөтөч', driver: 'Жолооч' } as Record<Role, string>,
+        extraStaff: 'Илүү мөр — тооцоонд үүрэг бүрээс дээрх нэг мөрийг л ашиглана. Хэрэггүй бол 「⋯」-ээс устгана уу.',
         setupL: 'Ажилтан', setupOpt: { combo: 'Хөтөч-жолооч 1', split: 'Хөтөч + жолооч 2' } as Record<Setup, string>,
     },
 };
@@ -277,8 +281,6 @@ const ItemEditor: React.FC<{ item: RateItem; isNew: boolean; t: TT; hotels: { id
                             onChange={(e) => { const b = e.target.value as Basis; set({ basis: b, ...(b === 'day' || b === 'personDay' || b === 'night' ? {} : { split: undefined }) }); }} />
                     )}
                     {d.cat === 'fuel' && <Input label={t.liters} inputMode="decimal" value={d.liters || ''} placeholder="L" onChange={(e) => set({ liters: num(e.target.value) || undefined })} />}
-                    {d.cat === 'staff' && (
-                        <Select label={t.role} value={d.role || 'guide'} options={ROLES.map((x) => ({ value: x, label: x === 'guide_driver' ? t.combo : x === 'driver' ? t.driver : t.guide }))}
                             onChange={(e) => set({ role: e.target.value as Role })} />
                     )}
                     {d.cat === 'stay' && (
@@ -359,16 +361,7 @@ const RateRow: React.FC<{ i: RateItem; t: TT; note?: string; fuelPerLiter: numbe
                 )}
             </div>
             <div className="sr-mode">
-                {i.cat === 'staff' ? (
-                    <div className="sr-seg sr-seg3" role="radiogroup" aria-label={t.role}>
-                        {ROLES.map((r) => (
-                            <button key={r} type="button" role="radio" aria-checked={(i.role || 'guide') === r} className={(i.role || 'guide') === r ? 'on' : ''}
-                                title={r === 'guide_driver' ? t.combo : undefined} onClick={() => onChange({ role: r })}>
-                                {t.roleShort[r]}
-                            </button>
-                        ))}
-                    </div>
-                ) : HAS_MODE(i.cat) ? (
+                {HAS_MODE(i.cat) ? (
                     <div className="sr-seg" role="radiogroup" aria-label={t.mode}>
                         {(['auto', 'pick'] as Mode[]).map((m) => (
                             <button key={m} type="button" role="radio" aria-checked={mode === m} className={mode === m ? 'on' : ''} title={m === 'auto' ? t.modeAutoHint : t.modePickHint} onClick={() => onChange({ mode: m })}>
@@ -382,6 +375,43 @@ const RateRow: React.FC<{ i: RateItem; t: TT; note?: string; fuelPerLiter: numbe
                 <MoreHorizontal size={18} strokeWidth={1.5} />
             </button>
         </div>
+    );
+};
+
+/** 인건비 = 역할마다 고정 한 줄(2026-12-28 오너 「이름이 Гажо/Жолооч/Хөтөч 인데 역할 상자가 왜 또」) — 단가만 적는다 */
+const STAFF_NAME: Record<Role, string> = { guide_driver: 'Гажо', guide: 'Хөтөч', driver: 'Жолооч' };
+const StaffSlots: React.FC<{ items: RateItem[]; t: TT; lang: string; onPatch: (id: string, p: Partial<RateItem>) => void; onAdd: (i: RateItem) => void; onMore: (i: RateItem) => void }> = ({ items, t, lang, onPatch, onAdd, onMore }) => {
+    const staff = items.filter((i) => i.cat === 'staff');
+    const slotOf = (r: Role) => staff.find((i) => i.active && (i.role || 'guide') === r) || staff.find((i) => (i.role || 'guide') === r);
+    const slots = ROLES.map((r) => ({ r, item: slotOf(r) }));
+    const used = new Set(slots.map((x) => x.item?.id).filter(Boolean));
+    const extras = staff.filter((i) => !used.has(i.id));
+    const row = (r: Role, i: RateItem | undefined, extra = false) => (
+        <div key={i?.id || r} className={`sr-row sr-staff${i && !i.active ? ' off' : ''}`}>
+            <div className="sr-name">
+                <span className="sr-title">{extra ? (i?.name || '—') : t.roleTitle[r]}{!extra && lang === 'ko' && <span className="sr-sub"> · {STAFF_NAME[r]}</span>}</span>
+                {extra ? <span className="sr-note">{t.roleTitle[r]}</span> : i && i.name !== STAFF_NAME[r] && <span className="sr-note">{i.name}</span>}
+            </div>
+            <div className="sr-price">
+                <label className={`inp-mini sr-mini${!i?.price ? ' empty' : ''}`}>
+                    <span className="pre">₮</span>
+                    <input inputMode="numeric" className="st-num" value={money(i?.price || 0)} placeholder="0" aria-label={`${t.roleTitle[r]} ${t.price}`}
+                        onChange={(e) => (i ? onPatch(i.id, { price: num(e.target.value) }) : onAdd({ ...blank('staff'), role: r, name: STAFF_NAME[r], label: STAFF_NAME[r], price: num(e.target.value) }))} />
+                    <span>/ {t.unitCat.staff}</span>
+                </label>
+            </div>
+            <div className="sr-mode" />
+            {i ? (
+                <button type="button" className="sr-more" onClick={() => onMore(i)} aria-label={`${t.more} · ${i.name}`} title={t.more}><MoreHorizontal size={18} strokeWidth={1.5} /></button>
+            ) : <span />}
+        </div>
+    );
+    return (
+        <>
+            {slots.map(({ r, item }) => row(r, item))}
+            {extras.length > 0 && <p className="sr-extra">{t.extraStaff}</p>}
+            {extras.map((i) => row((i.role || 'guide') as Role, i, true))}
+        </>
     );
 };
 
@@ -493,13 +523,8 @@ const AdminSettleRates: React.FC = () => {
             const first = items.find((x) => x.active && x.cat === 'meal' && modeOf(x) === 'auto' && !x.keywords.length);
             if (first && first.id !== i.id) return t.lunchFirst;
         }
-        if (i.cat === 'staff') {
-            const first = items.find((x) => x.active && x.cat === 'staff' && (x.role || 'guide') === (i.role || 'guide'));
-            if (first && first.id !== i.id) return t.staffOnce;
-        }
         const bits: string[] = [];
         if (i.keywords.length && m === 'auto') bits.push(`${t.kwShort}: ${i.keywords.join(', ')}`);
-        if (i.label && i.label !== i.name) bits.push(`${t.guideSees}: ${i.label}`);
         return bits.join(' · ') || undefined;
     };
 
@@ -507,8 +532,6 @@ const AdminSettleRates: React.FC = () => {
     const fuelNeedsLiter = items.some((i) => i.active && i.cat === 'fuel' && !i.price && i.liters) && !fuelPerLiter;
     const staffOn = items.filter((i) => i.active && i.cat === 'staff');
     const hasCombo = staffOn.some((i) => i.role === 'guide_driver');
-    const noDriver = staffOn.length > 0 && !staffOn.some((i) => i.role === 'driver');
-    const noCombo = staffOn.length > 0 && !hasCombo;
 
     /* 계산기 */
     const days = nights + 1;
@@ -609,14 +632,18 @@ const AdminSettleRates: React.FC = () => {
                                 )}
                             </div>
                             <p style={{ margin: '4px 0 0', fontSize: 12, color: 'var(--mw-muted)', lineHeight: 1.5 }}>{t.how[c]}</p>
-                            {c === 'staff' && noCombo && <p className="sr-warn">{t.noCombo}</p>}
-                            {c === 'staff' && noDriver && <p className="sr-warn">{t.noDriver}</p>}
                             {c === 'fuel' && fuelNeedsLiter && <p className="sr-warn">{t.missingFuel}</p>}
                         </header>
-                        {list.map((i) => (
-                            <RateRow key={i.id} i={i} t={t} note={noteOf(i)} fuelPerLiter={fuelPerLiter} onChange={(p) => patch(i.id, p)} onMore={() => setEditing({ item: i, isNew: false })} />
-                        ))}
-                        <QuickAdd cat={c} t={t} onAdd={addItem} />
+                        {c === 'staff' ? (
+                            <StaffSlots items={items} t={t} lang={lang} onPatch={patch} onAdd={addItem} onMore={(i) => setEditing({ item: i, isNew: false })} />
+                        ) : (
+                            <>
+                                {list.map((i) => (
+                                    <RateRow key={i.id} i={i} t={t} note={noteOf(i)} fuelPerLiter={fuelPerLiter} onChange={(p) => patch(i.id, p)} onMore={() => setEditing({ item: i, isNew: false })} />
+                                ))}
+                                <QuickAdd cat={c} t={t} onAdd={addItem} />
+                            </>
+                        )}
                     </section>
                 );
             })}

@@ -93,6 +93,17 @@ export const rate = (v: unknown): number => {
 };
 export const HANGUL = /[ᄀ-ᇿ㄰-㆏가-힯]/;
 
+/**
+ * 역할이 「가이드」(옛 기본값)로만 저장된 인건비 줄을 이름으로 맞춤(2026-12-28 — 단가표의 Гажо · Жолооч 가 둘 다 guide 로 저장돼 있었음).
+ * 읽을 때만 맞추고, 단가표를 저장하면 맞춘 역할이 그대로 저장된다.
+ */
+const roleByName = (name: string): StaffRole | '' => {
+    const n = name.toLowerCase();
+    if (/гажо|겸|guide.?driver/.test(n)) return 'guide_driver';
+    if (/жолооч|기사|driver/.test(n)) return 'driver';
+    return '';
+};
+
 export const emptyRates = (): SettleRates => ({ items: [], fuelPerLiter: 0, yenRate: 0, updatedAt: '', updatedBy: '', history: [] });
 
 export const cleanRateItem = (v: any): RateItem | null => {
@@ -114,7 +125,7 @@ export const cleanRateItem = (v: any): RateItem | null => {
         if (v.split && ['day', 'personDay', 'night'].includes(item.basis)) item.split = true;
     }
     if (['meal', 'entry', 'activity', 'other'].includes(cat) && v.staff) item.staff = true;
-    if (cat === 'staff') item.role = v.role === 'driver' || v.role === 'guide_driver' ? v.role : 'guide';
+    if (cat === 'staff') item.role = v.role === 'driver' || v.role === 'guide_driver' ? v.role : (roleByName(name) || 'guide');
     if (cat === 'stay' && v.hotelId) item.hotelId = str(v.hotelId, 80);
     if (cat === 'fuel') { const l = Number(v.liters); if (Number.isFinite(l) && l > 0) item.liters = Math.min(Math.round(l * 10) / 10, 9999); }
     return item;
