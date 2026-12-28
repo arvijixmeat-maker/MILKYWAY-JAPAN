@@ -58,6 +58,19 @@ const GOBI: Record<string, string> = {
     moment7: `${IMG}gobi-ice-1400.webp`,
     moment8: `${IMG}gobi-clifftop-1333.webp`,
     moment10: `${IMG}gobi-sunset-1400.webp`,
+    // 아래는 모래언덕에 가지 않는 짧은 코스(現地発着 3泊4日 · 4泊5日)에만 쓰는 칸
+    r_rocks: '/img/gobi/theme/rocks.webp',
+    r_rocktop: '/img/gobi/theme/baga.webp',
+    r_strata: '/img/gobi/theme/strata.webp',
+    r_pink: '/img/gobi/theme/pinkstrata.webp',
+    r_nightger: '/img/gobi/theme/nightger.webp',
+    r_gers: `${IMG}steppe-gers-1400.webp`,
+    r_ride: '/img/central/common/9884aa-860.webp',
+    r_forest: '/img/central/common/forest-trail-rider-860.webp',
+    r_flock: '/img/central/common/flock-860.webp',
+    r_meadow: '/img/central/common/steppe-860.webp',
+    r_resting: '/img/central/common/resting-860.webp',
+    r_walk: '/img/central/common/steppe-walk-1400.webp',
 };
 const KHUVSGUL: Record<string, string> = {
     ph_9884aa: `${IMG}khuvsgul-flags-1400.webp`,
@@ -165,6 +178,7 @@ const AT: Record<string, string[]> = {
     'central-ulaanbaatar': ['ub'], 'central-terelj': ['terelj'],
     'gobi-baga-gazriin': ['baga'], 'gobi-yolyn-am': ['yolyn'], 'gobi-khongoryn-els': ['khongor'], 'gobi-bayanzag': ['bayanzag'],
     'gobi-bayanzag-tsagaan': ['bayanzag', 'suvarga'], 'gobi-tsagaan-suvarga': ['suvarga'],
+    'cs-gobi-khongor-stay': ['khongor'], 'cs-gobi-ub-goal': ['ub'],
     'cs-khuvsgul-erdenet': ['erdenet'], 'cs-khuvsgul-erdenet-return': ['erdenet'], 'cs-khuvsgul-erdenet-train': ['erdenet'], 'cs-khuvsgul-reindeer-train': ['erdenet'],
     'cs-khuvsgul-lake-kayak': ['lake'], 'cs-khuvsgul-boat-riding': ['lake'], 'cs-khuvsgul-lake-boat': ['lake'], 'cs-khuvsgul-riding-khorkhog': ['lake'],
     'cs-khuvsgul-terelj-arrive': ['terelj'], 'cs-khuvsgul-terelj-day': ['terelj'], 'cs-khuvsgul-ub-return': ['ub'],
@@ -207,6 +221,8 @@ const LAKE_LUX: [string, string][] = [
     ['草原の真ん中でも温かいシャワー。<br>トイレの心配もなく眠れます。', '湖畔の高級ゲルは、シャワーとトイレ付き。<br>移動の疲れをゆっくり癒やせます。'],
     ...NO_LUX.slice(2, 7),
 ];
+/** 現地発着ツアー — 공항 픽업이 없으므로 */
+const LOCAL_SWAPS: [string, string][] = [['宿・食事・空港送迎まで<br>', '宿・食事・専用車まで<br>'], ['往復1回無料', '最終日のお送り1回無料']];
 const NO_SHABU: [string, string][] = [['しゃぶしゃぶ', 'ホーショール'], ['羊肉と野菜をあっさりと', 'モンゴルの揚げ餃子']];
 const GEN_NOTE = '※ ツェンヘル温泉など高級ゲルのない地域では、<br>一般ゲルまたは木造ハウスでのご宿泊です。';
 const UB_DAY = { text: '空港でガイドと合流し、市内のホテルでゆっくり休みます。', img: 'ph_7db729', pos: '50% 40%' };
@@ -224,6 +240,8 @@ const GOBI_AT: Record<string, { text: string; img: string; pos: string }> = {
     'gobi-bayanzag-tsagaan': { text: '赤い断崖を歩き、グランドキャニオンのような白い断崖の谷へ。', img: 'r_suvarga', pos: '50% 60%' },
     'gobi-tsagaan-suvarga': { text: 'グランドキャニオンのような白い断崖の谷を歩きます。', img: 'r_suvarga', pos: '50% 60%' },
     'central-terelj': { text: '亀岩とアリヤバル寺院を巡り、草原で乗馬を。', img: 'ph_601ef6', pos: '50% 50%' },
+    'cs-gobi-khongor-stay': { text: '移動のない一日。大砂丘に登り、砂滑りと夕日を。', img: 'r_duneroad', pos: '50% 60%' },
+    'cs-gobi-ub-goal': { text: 'しゃぶしゃぶの昼食と市内観光のあと、お送りします。', img: 'ph_7db729', pos: '50% 40%' },
 };
 const GOBI_CARDS: [string, PlaceCard][] = [
     ['khongor', { title: 'ホンゴリン・エルス', text: '長さ約100km、高さ最大300mの砂丘', img: 'r_khongor', pos: '50% 60%' }],
@@ -238,37 +256,71 @@ const GOBI_SAMPLE = scenes([
     ['central-ulaanbaatar', 'ウランバートル', '4つ星ホテル'], ['gobi-baga-gazriin', 'バガ・ガズリーン・チョロー', '一般ゲル'], ['gobi-yolyn-am', 'ヨーリン・アム', '高級ゲル'],
     ['gobi-khongoryn-els', 'ホンゴリン・エルス', '高級ゲル'], ['gobi-bayanzag', 'バヤンザグ', '高級ゲル'], ['central-terelj', 'テレルジ国立公園', '高級ゲル'], ['central-airport', '空港', ''],
 ]);
+/** 코스 소개 글 — 짧은 코스(모래언덕 없음)는 가는 곳만 적는다 */
+function gobiCourse(visits: Set<string>, local: boolean): Pick<RegionView, 'opening' | 'lead' | 'placesTitle'> {
+    if (visits.has('khongor')) {
+        return {
+            opening: '渓谷から砂漠まで、',
+            lead: ['渓谷の乗馬から、砂丘のラクダ・トレッキングまで。', local ? '白い断崖・渓谷・砂丘・赤い断崖・岩山を順にめぐります。' : '岩山・渓谷・砂漠・赤い断崖を順にめぐります。'],
+            placesTitle: '砂丘、渓谷、そして赤い断崖',
+        };
+    }
+    return visits.has('yolyn')
+        ? { opening: '断崖から渓谷まで、', lead: ['白い断崖の谷歩きから、「鷲の谷」の乗馬まで。', '断崖・渓谷・岩山・草原を順にめぐります。'], placesTitle: '渓谷、断崖、そして草原' }
+        : { opening: '断崖から草原まで、', lead: ['白い断崖の谷歩きから、草原の乗馬まで。', '断崖・岩山・草原を順にめぐります。'], placesTitle: '断崖、岩山、そして草原' };
+}
+/** 모래언덕 · 바양작에 가지 않는 코스는 그곳 사진을 쓰지 않는다 */
+const noDuneSlots = (yolyn: boolean): Record<string, Slot> => ({
+    ph_9884aa: { key: 'r_ride', alt: '草原で馬に乗り手を振るグループ', pos: '50% 74%' },
+    ph_2ea288_brand: { key: 'r_gers', alt: '草原に並ぶゲル', pos: '80% 50%' },
+    route_bg: { key: 'r_strata', pos: '50% 60%' }, closing: { key: 'r_walk', alt: '草原を歩く遊牧民', pos: '50% 60%' },
+    ph_542bc9: { key: 'r_nightger', alt: 'ゲルの前から見上げる天の川' },
+    moment1: { key: 'r_pink', alt: '薄紅と赤が混ざり合う地層', pos: '50% 60%' }, moment3: { key: 'r_forest', alt: '森の道を行く騎馬の旅人' },
+    moment4: { key: 'r_flock', alt: '川辺で草をはむ羊の群れ' }, moment5: { key: 'r_meadow', alt: '岩山のふもとに広がる草原とゲル' },
+    moment6: { key: 'r_resting', alt: '森のそばの草原でくつろぐ馬' }, moment8: { key: 'r_strata', alt: '地層が重なるツァガーン・スヴァルガ', pos: '80% 50%' },
+    ...(yolyn ? {} : {
+        ph_8087c2: { key: 'r_rocktop', alt: '岩の上から草原を見渡す旅人たち', pos: '55% 50%' },
+        moment2: { key: 'r_rocks', alt: '風が削った花崗岩の岩山' }, moment7: { key: 'r_baga', alt: '青空の下の花崗岩の岩山', pos: '50% 50%' },
+    }),
+});
 function gobi(scene: SceneDay[] | null | undefined): RegionView {
     const src = daysOf(scene, GOBI_SAMPLE);
     const visits = new Set(src.flatMap((d) => AT[d.id] ?? []));
+    // 現地発着ツアー — 1일차 아침에 숙소에서 출발(첫날 호텔 · 공항 픽업 없음)
+    const local = !src.some((d) => d.id === 'central-ulaanbaatar');
+    const dunes = visits.has('khongor');
     const days = src.map((d): CourseDay => {
         const base = { n: d.n, place: null, stay: d.stay };
         if (d.id === 'central-airport') return { ...base, ...AIRPORT_DAY };
-        if (d.n === 1) return { ...base, title: d.title, ...UB_DAY };
+        if (d.n === 1 && !local) return { ...base, title: d.title, ...UB_DAY };
         const at = GOBI_AT[d.id];
         return { ...base, title: d.title, text: at?.text ?? '市内観光とショッピング。夕食はしゃぶしゃぶです。', img: at?.img ?? 'ph_7db729', pos: at?.pos ?? '50% 40%' };
     });
     return {
-        days, general: 'バガ・ガズリーン・チョロー', luxury: 'ゴビの旅行者キャンプ', hotel: true,
-        opening: '渓谷から砂漠まで、',
-        lead: ['渓谷の乗馬から、砂丘のラクダ・トレッキングまで。', '岩山・渓谷・砂漠・赤い断崖を順にめぐります。'],
-        placesTitle: '砂丘、渓谷、そして赤い断崖',
+        days, general: local ? nights(src, /一般ゲル/) : 'バガ・ガズリーン・チョロー', luxury: local ? nights(src, /高級ゲル/) : 'ゴビの旅行者キャンプ', hotel: !local,
+        ...gobiCourse(visits, local),
         places: GOBI_CARDS.filter(([p]) => visits.has(p)).map(([, c]) => c),
         activities: [
-            { img: 'r_camel', title: 'ラクダ・トレッキング', text: 'フタコブラクダとのんびり' },
-            { img: 'r_sled', title: '砂滑り', text: '大砂丘を一気に' },
-            { img: 'r_horses', title: '渓谷の乗馬', text: '「鷲の谷」を馬と' },
+            ...(dunes ? [
+                { img: 'r_camel', title: 'ラクダ・トレッキング', text: 'フタコブラクダとのんびり' },
+                { img: 'r_sled', title: '砂滑り', text: '大砂丘を一気に' },
+            ] : [
+                { img: 'r_suvarga', title: '断崖の谷歩き', text: '白い地層のあいだへ' },
+                { img: 'r_rocks', title: '岩山歩き', text: '花崗岩の丘をのんびり' },
+            ]),
+            !visits.has('yolyn') ? { img: 'r_ride', title: '草原の乗馬', text: '果てしない草原を馬と' } : { img: 'r_horses', title: '渓谷の乗馬', text: '「鷲の谷」を馬と' },
             { img: 'r_stroll', title: '夕焼け散歩', text: 'オレンジ色に染まる時間' },
             { img: 'ph_379453', title: 'キャンプファイヤー', text: '星空の下で火を囲んで' },
         ],
-        map: mapOf(src, '235 146 338 222', false),
+        map: mapOf(src, '235 146 338 222', local),
         swaps: [
             COVER_TINT, REVIEW,
             ['MILKY WAY SUMMER ADVENTURE', 'MILKY WAY GOBI ADVENTURE'], ['モンゴリア銀河の夏旅', 'モンゴリア銀河のゴビ旅'],
             ['中央モンゴルを<br>', 'ゴビ砂漠を<br>'], ['NEW SUMMER ROUTE', 'GOBI ROUTE'], ['夏のルートを一目で', 'ゴビのルートを一目で'],
             ['中央モンゴルで出会う景色', 'ゴビ砂漠で出会う景色'],
             ['rgba(0,40,36,.7),rgba(0,40,36,.58) 55%,rgba(0,40,36,.7)', 'rgba(0,40,36,.74),rgba(0,40,36,.56) 55%,rgba(0,40,36,.5)'],
-            [GEN_NOTE, '※ バガ・ガズリーン・チョローは一般ゲルでのご宿泊です。'],
+            [GEN_NOTE, `${local ? '※ 1日目の朝9時〜10時、ガイドがお迎えにあがります。<br>前日までにウランバートルへご到着ください。<br>' : ''}※ バガ・ガズリーン・チョローは一般ゲルでのご宿泊です。`],
+            ...(local ? LOCAL_SWAPS : []),
         ],
         slots: {
             ph_9884aa: { alt: '砂丘でラクダに乗り手を振るグループ', pos: '50% 74%' }, ph_8087c2: { alt: 'ヨーリン・アム渓谷へ歩く旅行者', pos: '50% 82%' },
@@ -276,6 +328,7 @@ function gobi(scene: SceneDay[] | null | undefined): RegionView {
             moment1: { alt: 'バヤンザグの断崖に立つ旅行者', pos: '24% 60%' }, moment2: { alt: '緑の谷を歩く旅行者' }, moment4: { alt: '青空の下のバヤンザグ', pos: '40% 60%' },
             moment7: { alt: 'ヨーリン・アム渓谷の氷', pos: '78% 50%' }, // 절벽 사진은 차강 소브라가 — 그곳에 가지 않는 상품은 모래언덕 길
             moment8: visits.has('suvarga') ? { alt: '断崖の先で両手を上げる旅行者', pos: '50% 34%' } : { key: 'r_duneroad', alt: '砂丘へ続く草の道', pos: '50% 60%' }, moment10: { alt: '夕焼けの前に立つ二人', pos: '40% 60%' },
+            ...(dunes ? {} : noDuneSlots(visits.has('yolyn'))),
         },
         plainNumber: true,
     };
@@ -364,7 +417,7 @@ function khuvsgul(scene: SceneDay[] | null | undefined): RegionView {
         swaps.push(['大切なお客様をもてなす遊牧民の料理。<br>羊肉とじゃがいもを熱した石で蒸し上げます。', '刻んだ羊肉や牛肉を小麦粉の皮で包み、<br>蒸し上げたモンゴルの定番料理です。'],
             ['ツアー特別食', 'モンゴルの定番'], ['ホルホグ', 'ボーズ']);
     }
-    if (local) swaps.push(['宿・食事・空港送迎まで<br>', '宿・食事・専用車まで<br>'], ['往復1回無料', '最終日のお送り1回無料']);
+    if (local) swaps.push(...LOCAL_SWAPS);
     return {
         days, general: nights(src, /一般ゲル/), luxury, hotel: !local,
         opening: kind.opening, lead: [kind.does, `${kind.via}を${src.length}日間で。`],

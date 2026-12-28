@@ -103,7 +103,8 @@ function regionSection(id: string, source: string, r: RegionView, variant: Varia
     h = h.replace(/<img data-wimg="([^"]+)"[^>]*>/g, (tag, key: string) => {
         const slot = r.slots[key];
         if (!slot) return tag;
-        let t = slot.key ? tag.replace(`"${key}"`, `"${slot.key}"`) : tag;
+        // 체험 칸은 아래에서 칸 이름으로 자리를 찾아 바꾸므로 여기서는 이름을 그대로 둔다
+        let t = slot.key && id !== '체험' ? tag.replace(`"${key}"`, `"${slot.key}"`) : tag;
         if (slot.alt && !/ alt=""/.test(t)) t = t.replace(/ alt="[^"]*"/, ` alt="${esc(slot.alt)}"`);
         return slot.pos ? t.replace(/object-position:[^;"]+/, `object-position:${slot.pos}`) : t;
     });

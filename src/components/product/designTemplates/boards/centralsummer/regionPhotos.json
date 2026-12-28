@@ -706,6 +706,32 @@
 860,
 1400
 ]
+],
+"/img/region/cover-gobi-duneroad-956.webp": [
+956,
+1400,
+[
+480,
+860,
+956
+]
+],
+"/img/region/cover-gobi-camel-day-958.webp": [
+958,
+1400,
+[
+480,
+860,
+958
+]
+],
+"/img/region/cover-gobi-milkyway-768.webp": [
+768,
+1125,
+[
+480,
+768
+]
 ]
 },
 "covers": {
@@ -719,6 +745,11 @@
 "prod-1772687629599": "/img/region/cover-ger-yak-1474.webp",
 "prod-1771904050522": "/img/region/cover-ger-sunset-1720.webp",
 "prod-1773292439567": "/img/region/cover-erdenezuu-gate-1720.webp",
-"prod-1774837755080": "/img/region/cover-terelj-1720.webp"
+"prod-1774837755080": "/img/region/cover-terelj-1720.webp",
+"prod-1798430000001": "/img/region/gobi-clifftop-1333.webp",
+"prod-1798430000002": "/img/region/cover-yolyn-1720.webp",
+"prod-1798430000003": "/img/region/cover-gobi-duneroad-956.webp",
+"prod-1798430000004": "/img/region/cover-gobi-camel-day-958.webp",
+"prod-1798430000005": "/img/region/cover-gobi-milkyway-768.webp"
 }
 }

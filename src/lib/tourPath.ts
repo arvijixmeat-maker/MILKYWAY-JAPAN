@@ -11,6 +11,12 @@ export const TOUR_SLUGS: Record<string, string> = {
     'prod-1775007433482': 'horse-riding-5days',
     'prod-1780986540559': 'gobi-desert-ulaanbaatar-7days',
     'prod-1779090515350': 'gobi-desert-8days',
+    // 고비사막 現地発着ツアー(2026-12-28)
+    'prod-1798430000001': 'gobi-cliffs-terelj-4days',
+    'prod-1798430000002': 'gobi-valley-cliffs-5days',
+    'prod-1798430000003': 'gobi-grand-tour-6days',
+    'prod-1798430000004': 'gobi-grand-tour-terelj-7days',
+    'prod-1798430000005': 'gobi-dunes-2nights-8days',
     'prod-1783405016600': 'nature-trekking-4days',
     'prod-1797916000001': 'khuvsgul-lake-7days',
     'prod-1797916000002': 'khuvsgul-lake-value-7days',
