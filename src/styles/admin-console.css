@@ -818,7 +818,8 @@
 .admin-app-wrapper .tl-line { position: absolute; left: 13.5px; top: 34px; bottom: -4px; width: 2px; background: var(--mrt-gray-100); }
 
 /* ============ Progress ring ============ */
-.admin-app-wrapper .ring { position: relative; width: 62px; height: 62px; flex: none; }
+/* Tailwind 의 ring 클래스와 이름이 겹쳐 파란 네모 테두리(box-shadow)가 붙으므로 여기서만 지운다 */
+.admin-app-wrapper .ring { position: relative; width: 62px; height: 62px; flex: none; box-shadow: none; }
 .admin-app-wrapper .ring-n { position: absolute; inset: 0; display: grid; place-items: center; font-size: 16px; font-weight: 700; color: var(--text-strong); }
 .admin-app-wrapper .ring-n small { font-size: 10px; font-weight: 700; }
 
