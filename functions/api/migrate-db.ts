@@ -74,9 +74,9 @@ app.get('/', requireAdmin, async (c) => {
                 user_id TEXT NOT NULL,
                 type TEXT NOT NULL,
                 title TEXT NOT NULL,
-                body TEXT,
+                message TEXT,
                 link TEXT,
-                read INTEGER DEFAULT 0,
+                is_read INTEGER DEFAULT 0,
                 created_at TEXT DEFAULT CURRENT_TIMESTAMP
             )
         `).run();

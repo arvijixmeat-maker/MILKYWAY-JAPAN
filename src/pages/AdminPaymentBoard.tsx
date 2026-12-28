@@ -3,6 +3,8 @@ import { AlertTriangle, Banknote, CalendarClock, ExternalLink, FileSignature, Re
 import { AdminLayout } from '../components/admin/AdminLayout';
 import { Badge, Button, ChipFilter, DataTable, EmptyState, KpiCard, Notice, SearchInput, type Column } from '../components/admin/ui';
 import { api } from '../lib/api';
+import { requestCustomerMail, useConfirmMailAsk } from '../components/admin/ConfirmMailAsk';
+import { shouldAskConfirmMail, type HistoryEntry } from '../lib/customerMail';
 import { daysUntil, dayKey, saveTourOps, todayDayKey, type TourOps } from '../components/admin/ops/opsData';
 import { BalanceReceiptModal, type BalanceReceipt, type ReceiptsResponse } from '../components/admin/BalanceReceiptPanel';
 
@@ -27,6 +29,8 @@ interface Row {
     startDate?: string;
     endDate?: string;
     travelers?: number;
+    customerEmail?: string | null;
+    history?: HistoryEntry[];
     totalPrice?: number;
     depositAmount?: number;
     balanceAmount?: number;
@@ -76,6 +80,7 @@ export default function AdminPaymentBoard() {
     const [busy, setBusy] = useState<string | null>(null);
     const [receipts, setReceipts] = useState<Record<string, BalanceReceipt>>({});
     const [openReceipt, setOpenReceipt] = useState<string | null>(null);
+    const { askConfirmMail, confirmMailModal } = useConfirmMailAsk();
 
     const load = useCallback(async () => {
         setLoading(true);
@@ -171,8 +176,22 @@ export default function AdminPaymentBoard() {
     const toggleDeposit = (r: Row) => run(r.id, async () => {
         const next = depositPaid(r) ? 'unpaid' : 'paid';
         if (next === 'unpaid' && !window.confirm(`${r.customerName || '이 팀'}의 예약금을 「미납」으로 되돌릴까요?`)) return;
+        // 입금 확인도 직접 확정의 하나 — 고객에게 메일을 보낼지 먼저 묻는다 (이미 나갔으면 묻지 않음)
+        let send = false;
+        if (next === 'paid') {
+            const fresh = await api.reservations.get(r.id) as Row;
+            if (fresh?.depositStatus !== 'paid' && shouldAskConfirmMail({
+                before: { status: fresh?.status, depositStatus: fresh?.depositStatus }, after: { status: fresh?.status, depositStatus: 'paid' },
+                email: fresh?.customerEmail, history: fresh?.history, lastDay: dayKey(r.endDate) || dayKey(r.startDate), today,
+            })) {
+                const answer = await askConfirmMail({ customerName: r.customerName, email: String(fresh.customerEmail) });
+                if (answer === 'cancel') return;
+                send = answer === 'send';
+            }
+        }
         await api.reservations.update(r.id, { depositStatus: next });
         patchRow(r.id, { depositStatus: next });
+        if (send) alert((await requestCustomerMail(r.id, 'confirm')).message);
     });
 
     const setDue = (r: Row, value: string) => run(r.id, async () => {
@@ -363,6 +382,7 @@ export default function AdminPaymentBoard() {
                     );
                 })()}
 
+                {confirmMailModal}
                                 <DataTable<Row>
                     columns={columns}
                     rows={filtered}

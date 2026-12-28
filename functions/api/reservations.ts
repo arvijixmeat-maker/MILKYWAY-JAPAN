@@ -13,6 +13,7 @@ import { reservationNumberFor } from '../lib/recordNumbers';
 import { filterHistoryForViewer } from '../../src/utils/reservationHistory';
 import { syncGuideLinkOnAssign } from '../lib/guideLinks';
 import { ensureSettlementDraft } from '../lib/settlementDraft';
+import { ADMIN_MAIL_KINDS, sendCustomerMail, type AdminMailKind } from '../lib/customerMail';
 import { toAmount, decideBalance, type BalanceOutcome } from '../../src/lib/reservationBalance';
 
 // Define Env locally if global scope is not picked up
@@ -26,6 +27,7 @@ interface Env {
     PAYPAL_SECRET_KEY: string;
     PAYPAL_BUSINESS_EMAIL: string;
     PAYPAL_ENVIRONMENT?: string;
+    RESEND_API_KEY?: string;
 }
 
 
@@ -486,6 +488,15 @@ app.post('/:id/paypal-invoice', requireAdmin, async (c) => {
         console.error('[PayPal Invoice] admin issue failed', e);
         return c.json({ error: e?.message || 'PayPal 청구서 생성 실패' }, 500);
     }
+});
+
+// POST /api/reservations/:id/customer-mail (관리자) — 확정 안내 · 계약서 작성 요청 · 접수 메일을 관리자가 눌렀을 때만 보낸다.
+// 받는 주소와 내용은 저장된 예약에서 가져오고, 결과는 예약의 처리 이력에 남는다.
+app.post('/:id/customer-mail', requireAdmin, async (c) => {
+    const body = await c.req.json().catch(() => ({})) as { kind?: string };
+    if (!body.kind || !ADMIN_MAIL_KINDS.includes(body.kind)) return c.json({ error: 'Unknown mail kind' }, 400);
+    const result = await sendCustomerMail(c.env, c.req.param('id'), body.kind as AdminMailKind);
+    return c.json(result, result.skipped === 'not_found' ? 404 : 200);
 });
 
 // GET /api/reservations/:id/paypal-invoice (관리자) — 저장된 청구서 정보만 조회 (만들지 않음)

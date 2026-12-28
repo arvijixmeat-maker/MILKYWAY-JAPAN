@@ -1,4 +1,5 @@
 import { api } from './api';
+import { mailErrorKo, type HistoryEntry } from './customerMail';
 
 type NotificationType = 'ESTIMATE_COMPLETED' | 'GUIDE_ASSIGNED' | 'RESERVATION_REQUESTED' | 'QUOTE_RECEIVED' | 'ITINERARY_READY' | 'CONTRACT_READY';
 
@@ -24,7 +25,10 @@ export const sendNotificationEmailOrThrow = async (to: string, type: Notificatio
     const r = await sendNotificationEmail(to, type, data);
     if (!r.success) {
         const why = typeof r.error === 'string' ? r.error : r.error instanceof Error ? r.error.message : '';
-        throw new Error(`메일이 발송되지 않았습니다${why ? ` (${why})` : ''}. 고객 이메일 주소를 확인해 주세요.`);
+        const err = new Error(`메일이 발송되지 않았습니다 (${mailErrorKo(why)}).`) as Error & { history?: HistoryEntry[] };
+        // 서버가 남긴 실패 기록 — 화면의 처리 이력에 바로 보여 준다
+        err.history = (r.data as { history?: HistoryEntry[] } | undefined)?.history;
+        throw err;
     }
     return r;
 };

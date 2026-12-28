@@ -30,7 +30,7 @@ const notifyPartner = async (db: D1Database, room: { user1_id: string; user2_id:
     const partnerId = room.user1_id === senderId ? room.user2_id : room.user1_id;
     const link = `/chats/${roomId}`;
     try {
-        const pending = await db.prepare('SELECT id FROM notifications WHERE user_id = ? AND link = ? AND read = 0 LIMIT 1').bind(partnerId, link).first();
+        const pending = await db.prepare('SELECT id FROM notifications WHERE user_id = ? AND link = ? AND is_read = 0 LIMIT 1').bind(partnerId, link).first();
         if (pending) return;
     } catch {
         return; // notifications table not created yet

@@ -5,6 +5,7 @@ import { eq } from 'drizzle-orm';
 import { sendEmail, CUSTOMER_REPLY_TO } from '../../lib/mailer';
 import { createNotification } from '../notifications/index';
 import { tplPaymentConfirmed } from '../notifications/email';
+import { depositMailSent } from '../../../src/lib/customerMail';
 
 interface Env {
     DB: D1Database;
@@ -229,7 +230,8 @@ app.post('/', async (c) => {
 
             const paymentAmount = readPaymentAmount(resource) ?? (reservation.depositAmount || 0);
 
-            try {
+            // 관리자가 직접 확정하면서 입금 확인 메일을 이미 보냈으면 같은 메일을 또 보내지 않는다
+            if (!depositMailSent(history)) try {
                 if (!c.env.RESEND_API_KEY) {
                     throw new Error('RESEND_API_KEY not set');
                 }

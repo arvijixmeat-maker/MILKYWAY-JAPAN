@@ -11,14 +11,15 @@ interface Env {
 
 const app = new Hono<{ Bindings: Env }>();
 
+// 운영 표의 칸 이름은 message · is_read 다 (예전 코드는 body · read 로 써서 한 건도 저장되지 않았음, 2026-12-28).
 // Shape returned to frontend (matches NotificationContext.Notification)
 const rowToNotification = (r: any) => ({
     id: r.id,
     type: r.type,
     title: r.title,
-    message: r.body || '',
+    message: r.message || '',
     link: r.link || undefined,
-    is_read: !!r.read,
+    is_read: !!r.is_read,
     created_at: r.created_at,
 });
 
@@ -50,7 +51,7 @@ app.post('/', requireAdmin, async (c) => {
     try {
         const id = crypto.randomUUID();
         await c.env.DB.prepare(
-            'INSERT INTO notifications (id, user_id, type, title, body, link, read, created_at) VALUES (?, ?, ?, ?, ?, ?, 0, datetime("now"))'
+            "INSERT INTO notifications (id, user_id, type, title, message, link, is_read, created_at) VALUES (?, ?, ?, ?, ?, ?, 0, datetime('now'))"
         ).bind(id, userId, type || 'system', title, message || bodyText || '', link || null).run();
         return c.json({ success: true, id });
     } catch (e: any) {
@@ -69,7 +70,7 @@ app.put('/mark-all-read', async (c) => {
 
     try {
         await c.env.DB.prepare(
-            'UPDATE notifications SET read = 1 WHERE user_id = ? AND read = 0'
+            'UPDATE notifications SET is_read = 1 WHERE user_id = ? AND is_read = 0'
         ).bind(user.id).run();
         return c.json({ success: true });
     } catch (e: any) {
@@ -92,7 +93,7 @@ app.put('/:id', async (c) => {
 
     try {
         await c.env.DB.prepare(
-            'UPDATE notifications SET read = ? WHERE id = ? AND user_id = ?'
+            'UPDATE notifications SET is_read = ? WHERE id = ? AND user_id = ?'
         ).bind(readFlag, id, user.id).run();
         return c.json({ success: true });
     } catch (e: any) {
@@ -132,7 +133,7 @@ export async function createNotification(
     try {
         const id = crypto.randomUUID();
         await DB.prepare(
-            'INSERT INTO notifications (id, user_id, type, title, body, link, read, created_at) VALUES (?, ?, ?, ?, ?, ?, 0, datetime("now"))'
+            "INSERT INTO notifications (id, user_id, type, title, message, link, is_read, created_at) VALUES (?, ?, ?, ?, ?, ?, 0, datetime('now'))"
         ).bind(id, params.userId, params.type, params.title, params.message || '', params.link || null).run();
     } catch (e) {
         console.error('[createNotification] error', e);
