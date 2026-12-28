@@ -25,7 +25,8 @@ import { SettlementCard } from '../components/admin/SettlementPanel';
 import { BalanceReceiptPanel } from '../components/admin/BalanceReceiptPanel';
 import { decodeTemplateDescription, mergeDocumentSettings } from './AdminTemplateManage';
 import { toTourDateKey } from '../utils/formatDate';
-import { fmtAdminDate, fmtAdminDateTime, fmtAdminShortDateTime, parseAdminDate } from '../components/admin/ui/date';
+import { addDaysKey, fmtAdminDate, fmtAdminDateTime, fmtAdminShortDateTime, parseAdminDate, toDateKey } from '../components/admin/ui/date';
+import { toAmount, expectedBalance } from '../lib/reservationBalance';
 
 // Reservation Interface
 interface Reservation {
@@ -53,6 +54,8 @@ interface Reservation {
     deposit: number;
     depositStatus: 'unpaid' | 'paid';
     balance: number;
+    /** DB 에 저장된 잔금 — 가이드 화면 · 영수증 · 계약서가 보여 주는 값. balance(합계 − 예약금)와 다를 수 있다 */
+    storedBalance?: number;
     balanceStatus: 'unpaid' | 'paid';
 
     // Document URLs
@@ -142,6 +145,15 @@ interface ProductSummary {
     mainImages?: any; // API가 mainImages/main_images 두 표기를 모두 내려줌 (배열 또는 JSON 문자열)
 }
 
+/** 금액을 저장한 뒤 잔금을 어떻게 했는지 알림창에 덧붙이는 말 */
+const balanceNoteOf = (outcome: string | undefined, balance: number | undefined): string => {
+    const yen = `¥${toAmount(balance).toLocaleString()}`;
+    if (outcome === 'updated') return `\n잔금도 ${yen}으로 맞췄습니다.`;
+    if (outcome === 'kept_paid') return `\n\n잔금은 이미 입금 처리되어 있어 ${yen} 그대로 두었습니다. 차액이 있으면 따로 확인해 주세요.`;
+    if (outcome === 'kept_guide') return `\n\n잔금은 가이드가 이미 받은 것으로 적혀 있어 ${yen} 그대로 두었습니다. 차액이 있으면 따로 확인해 주세요.`;
+    if (outcome === 'kept_custom') return `\n\n잔금은 따로 적어 둔 ${yen} 그대로 두었습니다.`;
+    return '';
+};
 /** 귀국일이 지났는지(귀국 다음 날부터 true) — 「YYYY-MM-DD」 끼리 로컬 날짜로 비교 */
 const localTodayKey = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const tripEndedOf = (r: { endDate?: string; startDate?: string }) => {
@@ -1018,13 +1030,6 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate, products = [] 
     const downloadBookingSheetExcel = () => {
         const d = bookingSheet();
         const startDate = String((reservation as any).startDate || '').slice(0, 10);
-        const addDays = (date: string, offset: number) => {
-            if (!date) return '';
-            const base = new Date(`${date}T00:00:00`);
-            if (Number.isNaN(base.getTime())) return '';
-            base.setDate(base.getDate() + offset);
-            return base.toISOString().slice(0, 10);
-        };
         const esc = (s: any) => String(s ?? '').replace(/[&<>"]/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m] as string));
         const safeFile = (s: string) => s.replace(/[\\/:*?"<>|]+/g, '_').replace(/\s+/g, '_').slice(0, 80);
         const endDate = String((reservation as any).endDate || '').slice(0, 10);
@@ -1075,7 +1080,7 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate, products = [] 
                 travelStartPeriod: startDate && endDate ? `${startDate} ~ ${endDate}` : (startDate || d.period),
                 day,
                 dayDestination,
-                stayDate: addDays(startDate, i),
+                stayDate: addDaysKey(startDate, i),
                 hotelGrade: accommodation.type || '',
                 roomCount: roomCountDefault,
                 hotelName: accommodation.name || '',
@@ -2462,6 +2467,7 @@ export const AdminReservationManage: React.FC = () => {
                     deposit: depositAmt,
                     depositStatus: r.depositStatus || r.deposit_status || (r.status === 'pending_payment' ? 'unpaid' : 'paid'),
                     balance: totalAmount - depositAmt,
+                    storedBalance: toAmount(r.balanceAmount ?? r.balance_amount),
                     balanceStatus: r.balanceStatus || r.balance_status || 'unpaid',
                     contractUrl: r.contractUrl || r.contract_url,
                     itineraryUrl: r.itineraryUrl || r.itinerary_url,
@@ -2669,19 +2675,16 @@ export const AdminReservationManage: React.FC = () => {
                 updated_at: new Date().toISOString()
             };
 
-            // Update price_breakdown if amounts changed
-            // Note: We need to access old price breakdown from oldReservation (which is camelCase mapped)
-            // But we stored raw? No, we mapped it to flat fields.
-            // We should reconstruct price_breakdown if we want to update it.
-            // But simpler: just send the fields we know.
-            // If backend handles partial updates, good.
-            // If we want to update price_breakdown, we need to construct it.
-            if (updated.totalAmount !== oldReservation.totalAmount || updated.deposit !== oldReservation.deposit) {
-                updatePayload.price_breakdown = {
-                    total: updated.totalAmount,
-                    deposit: updated.deposit,
-                    local: updated.totalAmount - updated.deposit
-                };
+            // 잔금은 서버가 합계 · 예약금에 맞춰 다시 계산한다(src/lib/reservationBalance.ts).
+            // 저장된 잔금이 「합계 − 예약금」과 다르게 적혀 있던 예약만 여기서 먼저 물어보고, 동의할 때만 바꾼다.
+            const amountsChanged = updated.totalAmount !== oldReservation.totalAmount || updated.deposit !== oldReservation.deposit;
+            const stored = toAmount(oldReservation.storedBalance);
+            const nextBalance = expectedBalance(updated.totalAmount, updated.deposit);
+            if (updated.type !== 'quote' && updated.balanceStatus !== 'paid' && stored > 0 && stored !== nextBalance
+                && (amountsChanged || oldReservation.balanceStatus === 'paid')
+                && stored !== expectedBalance(oldReservation.totalAmount, oldReservation.deposit)
+                && window.confirm(`저장된 잔금 ¥${stored.toLocaleString()}이 합계 − 예약금 ¥${nextBalance.toLocaleString()}과 다릅니다.\n¥${nextBalance.toLocaleString()}으로 바꿀까요?\n\n「취소」를 누르면 잔금은 그대로 두고 나머지만 저장합니다.`)) {
+                updatePayload.balance_amount = nextBalance;
             }
 
             // Also update flat amount fields if DB has them
@@ -2690,6 +2693,8 @@ export const AdminReservationManage: React.FC = () => {
 
 
             // Call API
+            let storedBalance = oldReservation.storedBalance;
+            let balanceNote = '';
             if (updated.type === 'quote') {
                 // Quotes might have different update logic or endpoint?
                 // For now assuming we treat them as reservations if they are in this list?
@@ -2699,12 +2704,14 @@ export const AdminReservationManage: React.FC = () => {
                 // However, the ID will be found in 'quotes' table.
                 await api.quotes.update(updated.id, updatePayload);
             } else {
-                await api.reservations.update(updated.id, updatePayload);
+                const saved: any = await api.reservations.update(updated.id, updatePayload);
+                if (saved?.balanceAmount !== undefined) storedBalance = toAmount(saved.balanceAmount);
+                balanceNote = balanceNoteOf(saved?.balanceSync, storedBalance);
             }
 
             // Optimistic update locally
-            setReservations(prev => prev.map(r => r.id === updated.id ? { ...updated, history } : r));
-            setSelectedReservation({ ...updated, history });
+            setReservations(prev => prev.map(r => r.id === updated.id ? { ...updated, history, storedBalance } : r));
+            setSelectedReservation({ ...updated, history, storedBalance });
 
             // Notification Logic
             if (oldReservation.status !== updated.status && updated.userId) {
@@ -2734,7 +2741,7 @@ export const AdminReservationManage: React.FC = () => {
                 });
             }
 
-            alert('예약 정보가 업데이트되었습니다.');
+            alert(`예약 정보가 업데이트되었습니다.${balanceNote}`);
             // Only fetch if strictly necessary, otherwise optimistic is fine.
             // fetchReservations(); 
         } catch (error) {
@@ -3131,13 +3138,6 @@ export const AdminReservationManage: React.FC = () => {
             for (const [from, to] of replacements) text = text.replace(from, to);
             return text;
         };
-        const addDays = (date: string, offset: number) => {
-            if (!date) return '';
-            const base = new Date(`${date}T00:00:00`);
-            if (Number.isNaN(base.getTime())) return '';
-            base.setDate(base.getDate() + offset);
-            return base.toISOString().slice(0, 10);
-        };
         const tripDaysOf = (reservation: Reservation) => {
             const sd = String((reservation as any).startDate || '').slice(0, 10);
             const ed = String((reservation as any).endDate || '').slice(0, 10);
@@ -3226,7 +3226,7 @@ export const AdminReservationManage: React.FC = () => {
                     travelStartPeriod: travelPeriod,
                     day,
                     dayDestination: translateDestinationKo(uniqueText([dayContent.region, dayContent.title]) || `${day}일차`),
-                    stayDate: addDays(startDate, i),
+                    stayDate: addDaysKey(startDate, i),
                     hotelGrade: accommodation.type || '',
                     roomCount: roomCountDefault,
                     hotelName: accommodation.name || '',
@@ -3258,7 +3258,7 @@ export const AdminReservationManage: React.FC = () => {
           td{border:1px solid #D1D3D8;padding:6px 8px;white-space:pre-wrap;vertical-align:top}
           .meta td{background:#F7F8FA;font-weight:700}
         </style></head><body>
-          <table class="meta"><tr><td>예약 확정 숙소 수배 통합 시트</td><td>${confirmedReservations.length}건</td><td>${new Date().toISOString().slice(0, 10)}</td></tr></table>
+          <table class="meta"><tr><td>예약 확정 숙소 수배 통합 시트</td><td>${confirmedReservations.length}건</td><td>${toDateKey(new Date())}</td></tr></table>
           <br>
           <table><thead><tr>${headers.map(([, label]) => `<th>${esc(label)}</th>`).join('')}</tr></thead><tbody>${tableRows}</tbody></table>
         </body></html>`;
@@ -3266,7 +3266,7 @@ export const AdminReservationManage: React.FC = () => {
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `예약확정_숙소수배_${new Date().toISOString().slice(0, 10)}.xls`;
+        a.download = `예약확정_숙소수배_${toDateKey(new Date())}.xls`;
         document.body.appendChild(a);
         a.click();
         a.remove();

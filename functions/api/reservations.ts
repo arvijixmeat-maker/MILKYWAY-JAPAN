@@ -13,6 +13,7 @@ import { reservationNumberFor } from '../lib/recordNumbers';
 import { filterHistoryForViewer } from '../../src/utils/reservationHistory';
 import { syncGuideLinkOnAssign } from '../lib/guideLinks';
 import { ensureSettlementDraft } from '../lib/settlementDraft';
+import { toAmount, decideBalance, type BalanceOutcome } from '../../src/lib/reservationBalance';
 
 // Define Env locally if global scope is not picked up
 interface Env {
@@ -218,6 +219,7 @@ app.put('/:id', async (c) => {
         total_people: 'travelers',
         total_amount: 'totalPrice',
         deposit_amount: 'depositAmount',
+        balance_amount: 'balanceAmount',
         itinerary_template_id: 'itineraryTemplateId',
         contract_data: 'contractData',
         document_content: 'documentContent',
@@ -262,6 +264,34 @@ app.put('/:id', async (c) => {
         ? await c.env.DB.prepare('SELECT assigned_guide, status FROM reservations WHERE id = ?').bind(id).first() as Record<string, any> | null
         : null;
 
+    // 합계 · 예약금이 바뀌면 잔금도 맞춘다 — 가이드 화면 · 영수증 · 계약서 · 수금 체크보드가 저장된 잔금을 읽는다.
+    // 이미 받은 잔금과 따로 적어 둔 잔금은 덮어쓰지 않고 balanceSync 로 알린다. 잔금을 직접 보낸 요청은 그 값 그대로.
+    let balanceSync: BalanceOutcome = '';
+    if (('totalPrice' in filtered || 'depositAmount' in filtered) && !('balanceAmount' in filtered)) {
+        const cur = await db.select({
+            total: reservations.totalPrice, deposit: reservations.depositAmount,
+            balance: reservations.balanceAmount, status: reservations.balanceStatus,
+        }).from(reservations).where(eq(reservations.id, id)).get();
+        if (cur) {
+            let guideCollected = false;
+            try {
+                const ops = await c.env.DB.prepare('SELECT balance_at FROM tour_ops WHERE reservation_id = ?').bind(id).first();
+                guideCollected = !!ops?.balance_at;
+            } catch { /* 표가 없으면 가이드 기록 없음 */ }
+            const decided = decideBalance(
+                { total: toAmount(cur.total), deposit: toAmount(cur.deposit), balance: toAmount(cur.balance), paid: cur.status === 'paid' },
+                {
+                    total: toAmount('totalPrice' in filtered ? filtered.totalPrice : cur.total),
+                    deposit: toAmount('depositAmount' in filtered ? filtered.depositAmount : cur.deposit),
+                    paid: ('balanceStatus' in filtered ? filtered.balanceStatus : cur.status) === 'paid',
+                },
+                guideCollected,
+            );
+            balanceSync = decided.outcome;
+            if (decided.outcome === 'updated') filtered.balanceAmount = decided.balance;
+        }
+    }
+
     if (Object.keys(filtered).length > 0) {
         await db.update(reservations).set(filtered).where(eq(reservations.id, id)).run();
     }
@@ -300,6 +330,8 @@ app.put('/:id', async (c) => {
         history: updated?.history ? JSON.parse(updated.history) : undefined,
         // 'issued' | 'reissued' | 'revoked' | '' — 담당 가이드 배정으로 가이드 링크가 저절로 바뀌었는지
         guideLinkSync,
+        // 합계 · 예약금을 고쳤을 때 잔금을 어떻게 했는지 (src/lib/reservationBalance.ts)
+        balanceSync,
     };
 
     return c.json(parsed);

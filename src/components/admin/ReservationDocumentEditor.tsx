@@ -18,6 +18,7 @@ import { buildTripDoc, yen, DEFAULT_INCLUDED, DEFAULT_EXCLUDED } from '../trip-d
 import { MEAL_KO, INC_OPTS, EXC_OPTS, inferActivityType } from '../../constants/quoteOptions';
 import { DEPOSIT_PER_GROUP, groupDeposit } from '../../constants/company';
 import { downloadKoItineraryImage } from './koItineraryImage';
+import { toDateKey } from './ui/date';
 import { RequestSummaryCard, savedRequestSummary } from './RequestSummaryCard';
 import { MarginCalculator, type MarginOwnerKind } from './MarginCalculator';
 import { useTripSources, resolveTripImages, fallbackSpots, cleanSpotName } from '../trip-doc/tripDocSources';
@@ -733,7 +734,7 @@ export const ReservationDocumentEditor: React.FC<Props> = ({
                 }),
                 included: incNow.map(t => koOf(t) || t),
                 excluded: excNow.map(t => koOf(t) || t),
-            }, `일정표_${customer?.name || '견적'}_${startDate || new Date().toISOString().slice(0, 10)}.png`);
+            }, `일정표_${customer?.name || '견적'}_${startDate || toDateKey(new Date())}.png`);
         } catch (e) {
             setSaveError(e instanceof Error ? e.message : '이미지를 만들지 못했습니다.');
         }

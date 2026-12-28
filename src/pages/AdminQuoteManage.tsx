@@ -96,7 +96,9 @@ export const AdminQuoteManage: React.FC = () => {
     const navigate = useNavigate();
     // Filter States
     const [searchTerm, setSearchTerm] = useState('');
-    const [filterStatus, setFilterStatus] = useState('전체 상태');
+    // 대시보드 · 알림의 「예약 요청」에서 오면(?view=requested) 그 견적만 걸러서 연다
+    const [filterStatus, setFilterStatus] = useState(() =>
+        (new URLSearchParams(window.location.search).get('view') === 'requested' ? '예약 요청' : '전체 상태'));
     // Pagination State
     const [currentPage, setCurrentPage] = useState(1);
     // 한 페이지 20줄(예전 8줄) + 접수일 정렬

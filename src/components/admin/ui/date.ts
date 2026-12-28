@@ -31,6 +31,16 @@ export const parseAdminDate = (raw: DateInput): Date | null => {
     return Number.isNaN(d.getTime()) ? null : d;
 };
 
+/** 브라우저 시간으로 「YYYY-MM-DD」 — toISOString() 은 UTC 라 한국 · 몽골에서는 하루 전 날짜가 나온다 */
+export const toDateKey = (d: Date): string => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+
+/** 「YYYY-MM-DD」 + n일 → 「YYYY-MM-DD」 (읽을 수 없으면 빈 칸) */
+export const addDaysKey = (date: string, offset: number): string => {
+    const m = String(date || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (!m) return '';
+    return toDateKey(new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]) + offset));
+};
+
 /** 2026.12.11 */
 export const fmtAdminDate = (raw: DateInput, fallback = '-'): string => {
     const d = parseAdminDate(raw);

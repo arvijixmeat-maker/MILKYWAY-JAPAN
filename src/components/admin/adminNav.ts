@@ -142,6 +142,12 @@ export const countGuides = (guides: unknown): { pendingGuides: number; newGuides
     };
 };
 
+/** 고객이 견적에서 「예약 요청」을 누르면 예약이 아니라 견적의 상태가 바뀐다 — 예약 쪽은 관리자가 직접 그 상태로 둔 경우만 */
+export const countBookingRequests = (rows: unknown): number =>
+    (Array.isArray(rows) ? rows as { status?: string }[] : []).filter((r) => r?.status === 'reservation_requested').length;
+/** 예약 요청이 들어 있는 목록(맞춤 견적)을 「예약 요청」만 걸러서 연다 */
+export const BOOKING_REQUESTS_HREF = '/admin/quotes?view=requested';
+
 const isNewQuote = (q: any) => q?.status === 'new' || q?.status === 'pending';
 
 /**
@@ -167,7 +173,7 @@ export const useAdminPending = (): AdminPending | null => {
             if (!alive) return;
             const next: AdminPending = {
                 newQuotes: Array.isArray(quotes) ? quotes.filter(isNewQuote).length : 0,
-                requested: Array.isArray(reservations) ? reservations.filter((r: any) => r?.status === 'reservation_requested').length : 0,
+                requested: countBookingRequests(quotes) + countBookingRequests(reservations),
                 newInquiries: Array.isArray(inquiries) ? inquiries.length : 0,
                 guideBalances: countGuideBalances(reservations, ops),
                 ...countGuides(guides),
