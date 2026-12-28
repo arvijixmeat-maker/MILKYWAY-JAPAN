@@ -1,17 +1,7 @@
-import React, { useState, useMemo, useEffect } from 'react';
-import { CalendarDays, Check, ChevronLeft, ChevronRight, Download, FilePen, Plus, ReceiptText, RefreshCw, Search, SlidersHorizontal, Trash2, Users, X } from 'lucide-react';
-import { Button, ChipFilter, EmptyState, Modal, STATUS_META, Tabs, toneClass } from '../components/admin/ui';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
+import { CalendarDays, Check, ChevronLeft, ChevronRight, Download, FilePen, Plus, ReceiptText, RefreshCw, Search, SlidersHorizontal, Trash2, Users } from 'lucide-react';
+import { Button, ChipFilter, EmptyState, Modal, STATUS_META, toneClass } from '../components/admin/ui';
 import { AdminLayout } from '../components/admin/AdminLayout';
-import { BookingBoard } from '../components/admin/progress/BookingBoard';
-import { DocSentModal } from '../components/admin/progress/DocSentModal';
-import { ProgressPanel } from '../components/admin/progress/ProgressPanel';
-import {
-    DOC_SENT_TYPE, activeRows, dayKey, docSentEntries, infoKey, infoSig, overlapOf, progressOf, toProgressInput,
-    type BoardRow, type DocKind, type DocVia, type NextKind, type OpsState, type PrepKey, type Progress, type ProgressInput,
-} from '../components/admin/progress/progressModel';
-import type { TodoMarks } from '../components/admin/todo/todoModel';
-import { AssignFields, type OpsGuide } from '../components/admin/ops/AssignFields';
-import { loadFleet, loadTourOps, type OpsFleet, type TourOps } from '../components/admin/ops/opsData';
 import { GuideLinkButton, GuideLinkChip, guideLinkEventText, noticeArrival, type GuideLinkEvent, type GuideLinkView } from '../components/admin/GuideLinkButton';
 import { Icon } from '../components/admin/console/Icon';
 import { api } from '../lib/api';
@@ -112,10 +102,6 @@ interface Reservation {
         type: string;
         description: string;
         detail?: string;
-        /** 직접 보낸 서류 표시(type doc_sent) — progressModel.ts */
-        doc?: DocKind;
-        via?: DocVia;
-        sentOn?: string;
     }>;
 
     userId?: string;
@@ -400,28 +386,7 @@ const StatusDropdown = ({ status, onChange }: { status: string, onChange: (s: Re
     );
 };
 
-type DetailTab = 'progress' | 'info' | 'pay' | 'assign' | 'log';
-interface DetailOps {
-    ready: boolean; dropoffReady: boolean; map: Map<string, TourOps>; guides: OpsGuide[];
-    /** 저장된 배정을 목록에도 반영 */
-    onOps: (ops: TourOps) => void;
-}
-interface DetailModalProps {
-    reservation: Reservation | null; onClose: () => void; onUpdate: (updated: Reservation) => void; products?: ProductSummary[];
-    /** 처음 열 칸 · 바로 할 일 (목록의 「다음 할 일」 버튼 · ?tab=) */
-    startTab?: DetailTab;
-    progress?: { p: ProgressInput; v: Progress };
-    /** 날짜가 겹치는 다른 확정 팀 */
-    overlap?: string;
-    ops: DetailOps;
-    /** 화면의 값만 바꾼다(이미 저장된 것) */
-    onPatch: (id: string, patch: Partial<Reservation>) => void;
-    /** 최신 이력을 다시 읽어 그 칸만 저장 */
-    onHistory: (id: string, change: (history: NonNullable<Reservation['history']>) => NonNullable<Reservation['history']>) => Promise<boolean>;
-    onCheckInfo: (p: ProgressInput, name: string) => Promise<void>;
-}
-
-const ReservationDetailModal = ({ reservation, onClose, onUpdate, products = [], startTab = 'progress', progress, overlap, ops, onPatch, onHistory, onCheckInfo }: DetailModalProps) => {
+const ReservationDetailModal = ({ reservation, onClose, onUpdate, products = [] }: { reservation: Reservation | null, onClose: () => void, onUpdate: (updated: Reservation) => void, products?: ProductSummary[] }) => {
     const [isEditing, setIsEditing] = useState(false);
     const [editForm, setEditForm] = useState<Reservation | null>(null);
     const [showGuideModal, setShowGuideModal] = useState(false);
@@ -442,11 +407,8 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate, products = [],
     const [sendingAllDocs, setSendingAllDocs] = useState(false);
     const [docEditorOpen, setDocEditorOpen] = useState(false);
     const [activeDocument, setActiveDocument] = useState<'itinerary' | 'contract'>('itinerary');
-    const [activeSec, setActiveSec] = useState<DetailTab>(startTab);
-    const [marking, setMarking] = useState(false);
-    const [docModal, setDocModal] = useState(false);
-    const [fleet, setFleet] = useState<OpsFleet>({ vehicles: [], drivers: [] });
-    useEffect(() => { loadFleet().then(setFleet).catch(() => { /* 차량 · 기사 목록만 빈 채로 */ }); }, []);
+    // Trip.com식 원페이지: 탭 대신 섹션 앵커 스크롤
+    const [activeSec, setActiveSec] = useState<'info' | 'pay' | 'assign' | 'log'>('info');
     // 가이드 링크 발급 · 재발급 · 끊김 기록(guide_links 표) — 처리 이력에 섞어 보여 준다. 고객에게는 나가지 않음.
     const [guideLinkEvents, setGuideLinkEvents] = useState<GuideLinkEvent[]>([]);
     // 지금 살아 있는 링크 — 담당 가이드 카드에 상태(열람 · 안 열어 봄)와 복사 · 보내기를 바로 보여 준다
@@ -468,6 +430,12 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate, products = [],
         return () => { alive = false; window.clearTimeout(t); };
     }, [reservation?.id, guideKey]);
     const [paypalBusy, setPaypalBusy] = useState(false);
+    const bodyRef = useRef<HTMLDivElement | null>(null);
+    const scrollToSec = (id: 'info' | 'pay' | 'assign' | 'log') => {
+        setActiveSec(id);
+        bodyRef.current?.querySelector(`#sec-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+
     useEffect(() => {
         api.itineraryTemplates.list().then((data: any) => {
             if (Array.isArray(data)) setTemplatesList(data);
@@ -712,9 +680,9 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate, products = [],
     };
     // 고객이 계약서에서 직접 여행자 정보를 작성하므로, 이메일만 있으면 발송 가능
     const contractReady = !!reservation.email;
-    const handSent = (doc: DocKind) => (reservation.history || []).some((h) => h.type === DOC_SENT_TYPE && h.doc === doc);
-    const itinerarySent = handSent('itinerary') || timelineEvents.some((e: any) => e.type === 'email' && (e.detail === itineraryUrl || String(e.description || '').includes('日程')));
-    const contractSent = handSent('contract') || timelineEvents.some((e: any) => e.type === 'email' && (e.detail === contractUrl || String(e.description || '').includes('契約')));
+    const itinerarySent = timelineEvents.some((e: any) => e.type === 'email' && (e.detail === itineraryUrl || String(e.description || '').includes('日程')));
+    const contractSent = timelineEvents.some((e: any) => e.type === 'email' && (e.detail === contractUrl || String(e.description || '').includes('契約')));
+    const guideReady = !!reservation.assignedGuide || !!reservation.areAssignmentsVisibleToUser;
 
     // ── 문서 편집기(예약/견적 자동 채움) ──
     const isQuoteRes = (reservation as any).type === 'quote';
@@ -787,16 +755,6 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate, products = [],
             } : {}),
         });
     };
-
-    const markDocs = async (change: Parameters<typeof onHistory>[1]) => {
-        setMarking(true);
-        try { return await onHistory(reservation.id, change); } finally { setMarking(false); }
-    };
-    const docControl = (doc: DocKind, url: string) => ({
-        view: () => { window.open(url, '_blank'); },
-        edit: () => { setActiveDocument(doc); setDocEditorOpen(true); },
-        copy: () => { void navigator.clipboard.writeText(url); setCopiedDocId(doc); setTimeout(() => setCopiedDocId(null), 1500); },
-    });
 
     const addHistory = (entry: { type: string; description: string; detail?: string }) => ({
         ...reservation,
@@ -1312,6 +1270,49 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate, products = [],
         }
     };
 
+    const operationSteps = [
+        {
+            title: '예약 접수',
+            description: '주문 내용 확인 및 고객 정보 확보',
+            icon: 'assignment_turned_in',
+            done: true,
+            actionLabel: '상세 확인',
+            onAction: undefined as (() => void) | undefined,
+        },
+        {
+            title: '결제 확인',
+            description: editForm.depositStatus === 'paid' ? '예약금 입금 확인 완료' : '예약금 입금 확인 필요',
+            icon: 'payments',
+            done: editForm.depositStatus === 'paid',
+            actionLabel: editForm.depositStatus === 'paid' ? '완료' : '입금 확인',
+            onAction: editForm.depositStatus === 'paid' ? () => scrollToSec('pay') : () => { scrollToSec('pay'); toggleDepositStatus(); },
+        },
+        {
+            title: '일정표',
+            description: itinerarySent ? '고객 발송 완료' : itineraryReady ? `${selectedTemplate?.name || (reservation.documentContent ? '작성된 문서' : '선택한 템플릿')} 발송 가능` : '템플릿 선택 또는 문서 작성 필요',
+            icon: 'map',
+            done: itinerarySent,
+            actionLabel: itineraryReady ? '문서 확인' : '일정표 작성',
+            onAction: () => setActiveDocument('itinerary'),
+        },
+        {
+            title: '계약서',
+            description: contractSent ? '고객 발송 완료' : contractHasTravelers ? `${contractTravelers.length}명 입력됨 · 재발송 가능` : '발송하면 고객이 직접 작성',
+            icon: 'description',
+            done: contractSent,
+            actionLabel: contractReady ? '문서 확인' : '이메일 없음',
+            onAction: () => setActiveDocument('contract'),
+        },
+        {
+            title: '현지 안내',
+            description: guideReady ? '가이드/숙소 안내 가능' : '가이드와 숙소 배정 필요',
+            icon: 'support_agent',
+            done: !!reservation.areAssignmentsVisibleToUser,
+            actionLabel: guideReady ? '안내문 복사' : '가이드 배정',
+            onAction: guideReady ? () => copyCustomerMessage('final') : () => { scrollToSec('assign'); setShowGuideModal(true); },
+        },
+    ];
+
     const addMemo = () => {
         const text = memoDraft.trim();
         if (!text) return;
@@ -1347,9 +1348,32 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate, products = [],
         guide_link: 'smartphone',
     };
 
-    // 여행 완료 — 귀국 다음 날부터
-    const complete = () => { const next = { ...editForm, status: 'completed' as Reservation['status'] }; setEditForm(next); if (!isEditing) onUpdate(next); };
-    const canComplete = canCompleteTrip({ ...reservation, status: editForm.status });
+    // Trip.com식 섹션 앵커 (탭 대신 원페이지 스크롤)
+    const SECTION_ANCHORS: Array<{ id: 'info' | 'pay' | 'assign' | 'log'; label: string }> = [
+        { id: 'info', label: '주문 정보' },
+        { id: 'pay', label: '결제' },
+        { id: 'assign', label: '가이드·숙소' },
+        { id: 'log', label: '메모·이력' },
+    ];
+
+    // NEXT 바 — 운영 단계 중 첫 미완료 1개만 제시 (개요 탭의 5단계 카드 그리드 대체)
+    const doneCount = operationSteps.filter(s => s.done).length;
+    // 여행 완료 — 귀국 다음 날부터 버튼이 「다음 할 일」 맨 앞에 (취소된 예약 · 견적은 없음)
+    if (reservation.type !== 'quote' && editForm.status !== 'cancelled') {
+        const ended = tripEndedOf(reservation);
+        const done = editForm.status === 'completed';
+        const complete = () => { const next = { ...editForm, status: 'completed' as Reservation['status'] }; setEditForm(next); if (!isEditing) onUpdate(next); };
+        operationSteps.push({
+            title: '여행 완료',
+            description: done ? '여행 완료 처리됨' : ended ? '귀국했어요 — 여행 완료로 바꿔 주세요' : '귀국 다음 날부터 바꿀 수 있어요',
+            icon: 'task_alt',
+            done,
+            actionLabel: ended ? '완료로 바꾸기' : '귀국 후',
+            onAction: ended && !done ? complete : undefined,
+        });
+    }
+    const completeStep = operationSteps.find(s => s.title === '여행 완료');
+    const nextStep = completeStep && !completeStep.done && completeStep.onAction ? completeStep : operationSteps.find(s => !s.done);
     // 여행 일수 — 시작/종료일 차이를 1순위로(가장 정확), 없으면 "n박/n泊" 문자열, 그래도 없으면 일정 일수/배정 수
     const tripDays = (() => {
         if (!Number.isNaN(_nights) && _nights >= 1) return _nights + 1;
@@ -1436,6 +1460,14 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate, products = [],
         return out;
     })();
 
+    // 문서별 마지막 발송 일시 (history의 email 이벤트에서)
+    const lastEmailAt = (url: string, keyword: string) => {
+        const ev = [...timelineEvents].reverse().find((e: any) => e.type === 'email' && (e.detail === url || String(e.description || '').includes(keyword)));
+        return ev?.timestamp ? fmtAdminShortDateTime(ev.timestamp, '') : '';
+    };
+    const itinerarySentAt = lastEmailAt(itineraryUrl, '日程');
+    const contractSentAt = lastEmailAt(contractUrl, '契約');
+
     // 예약된 상품의 대표 이미지.
     // 1순위: 예약에 저장된 상품 ID 정확 매칭 (신규 예약부터 저장됨).
     // 2순위(과거 예약): 상품명이 '유일하게' 정확히 일치할 때만 —
@@ -1458,78 +1490,67 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate, products = [],
     })();
 
     return (<>
-        <div className="drawer-scrim" onClick={onClose}>
-            <div className="drawer bp-drawer tcom" role="dialog" aria-modal="true" aria-label={`${reservation.customerName} 님 예약`} onClick={e => e.stopPropagation()}>
+        <div className="drawer-scrim reservation-workspace-scrim" onClick={onClose}>
+            <div className="drawer reservation-workspace tcom" onClick={e => e.stopPropagation()}>
 
-                <div className="bp-dhead">
-                    {productImage && <img className="bp-dimg" src={productImage} alt="" loading="lazy" />}
-                    <div className="bp-dtitle">
-                        <span>{reservationNoOf(reservation)}</span>
-                        <b>{reservation.customerName} 님</b>
-                        <span>{reservation.totalPeople > 0 ? `${reservation.totalPeople}명` : '인원 미정'} · {reservation.date}</span>
+                {/* Header */}
+                <div className="drawer-head">
+                    {productImage && (
+                        <img src={productImage} alt={reservation.productName} loading="lazy"
+                            style={{ width: 52, height: 52, flex: 'none', borderRadius: 8, objectFit: 'cover', border: '1px solid var(--mw-gray-200)' }} />
+                    )}
+                    <div style={{ minWidth: 0, flex: 1 }}>
+                        <div className="row" style={{ gap: 8, marginBottom: 5, flexWrap: 'wrap' }}>
+                            <span className={`tag-type ${reservation.type !== 'quote' ? 'reservation' : 'quote'}`}>
+                                {reservation.type !== 'quote' ? '일반상품' : '맞춤견적'}
+                            </span>
+                            <span className="cell-mono" style={{ fontSize: 13 }}>{reservationNoOf(reservation)}</span>
+                        </div>
+                        <div className="page-title" style={{ fontSize: 18, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{reservation.productName}</div>
                     </div>
                     <StatusDropdown
                         status={editForm.status}
                         onChange={(s) => { setEditForm({ ...editForm, status: s }); if (!isEditing) onUpdate({ ...editForm, status: s }); }}
                     />
-                    {progress && <span className={`bp-dday${progress.v.urgent ? ' urgent' : ''}`}><b className={/^(D|오늘)/.test(progress.v.dday) ? undefined : 'word'}>{progress.v.dday}</b>{progress.v.left !== null && progress.v.left > 0 && <span>출발까지</span>}</span>}
-                    <Button variant="link" iconOnly aria-label="닫기" icon={<X size={20} strokeWidth={1.5} />} onClick={onClose} />
-                </div>
-                <div className="bp-dtabs">
-                    <Tabs<DetailTab>
-                        label="예약 상세" value={activeSec} onChange={setActiveSec}
-                        tabs={[{ value: 'progress', label: '진행' }, { value: 'info', label: '예약 정보' }, { value: 'pay', label: '결제' }, { value: 'assign', label: '배정' }, { value: 'log', label: '메모 · 이력', count: memos.length }]}
-                    />
+                    <button className="icon-btn" style={{ width: 36, height: 36 }} onClick={onClose}><Icon name="close" /></button>
                 </div>
 
-                {activeSec === 'progress' && progress && (
-                    <ProgressPanel
-                        p={progress.p} v={progress.v} busy={marking || isEditing || sendingAllDocs}
-                        amounts={{ deposit: editForm.deposit || 0, balance: (editForm.totalAmount || 0) - (editForm.deposit || 0) }}
-                        email={reservation.email || ''}
-                        docs={{
-                            itinerary: { ready: itineraryReady, hasContent: !!reservation.documentContent, copied: copiedDocId === 'itinerary', sending: sendingItinerary, ...docControl('itinerary', itineraryUrl), resend: () => { if (window.confirm(`${reservation.email} 로 확정 일정표 메일을 다시 보낼까요?`)) void sendItineraryToCustomer(); } },
-                            contract: { ready: contractReady, hasContent: !!reservation.documentContent, copied: copiedDocId === 'contract', sending: sendingContract, ...docControl('contract', contractUrl), resend: () => { if (window.confirm(`${reservation.email} 로 계약서 메일을 다시 보낼까요?`)) void sendContractToCustomer(); } },
-                        }}
-                        templatePicker={reservation.documentContent ? undefined : (
-                            <select
-                                className="select" aria-label="일정표 템플릿" value={editForm.itineraryTemplateId || ''}
-                                onChange={e => {
-                                    const newId = e.target.value || undefined;
-                                    setEditForm(prev => prev ? { ...prev, itineraryTemplateId: newId } : prev);
-                                    onUpdate({ ...reservation, itineraryTemplateId: newId } as Reservation);
-                                }}
-                            >
-                                <option value="">일정표 템플릿 선택</option>
-                                {templatesList.map((template: any) => <option key={template.id} value={template.id}>{template.name}</option>)}
-                            </select>
-                        )}
-                        traveler={{ count: contractTravelers.length, arrival: fmtFlightLine(editForm.contractData?.arrival), departure: fmtFlightLine(editForm.contractData?.departure) }}
-                        summary={[
-                            { label: '상품', value: reservation.productName || '미정' },
-                            { label: '접수일', value: reservation.bookedAt || '모름' },
-                            { label: '합계', value: `¥${(editForm.totalAmount || 0).toLocaleString()}` },
-                            ...(overlap ? [{ label: '일정', value: overlap }] : []),
-                        ]}
-                        log={[...(reservation.history || [])].filter((h: any) => h.type !== 'admin_memo').reverse().slice(0, 4).map((h: any) => ({ text: h.description, at: fmtAdminShortDateTime(h.timestamp, '') }))}
-                        paypal={{ busy: paypalBusy, copy: () => void copyPayPalLink() }}
-                        askCopied={copiedDocId === 'contract-message'} noticeCopied={copiedDocId === 'final-message'}
-                        onCopyNotice={() => void copyCustomerMessage('final')}
-                        onDeposit={toggleDepositStatus} onBalance={toggleBalanceStatus} onComplete={canComplete ? complete : undefined}
-                        onSendDocs={() => { if (window.confirm(`${reservation.email} 로 서류 메일을 보낼까요?`)) void sendReadyDocumentsToCustomer(); }}
-                        onMarkDocs={() => setDocModal(true)}
-                        onUndoDoc={(doc) => void markDocs((h) => h.filter((e) => !(e.type === DOC_SENT_TYPE && e.doc === doc)))}
-                        onAskInfo={() => void copyCustomerMessage('contract')}
-                        onCheckInfo={() => { setMarking(true); void onCheckInfo(progress.p, reservation.customerName).finally(() => setMarking(false)); }}
-                        onShowInfo={() => setActiveSec('info')}
-                        onPrep={(key: PrepKey) => { setActiveSec('assign'); if (key === 'guide') setShowGuideModal(true); }}
-                        onAllLog={() => setActiveSec('log')}
-                    />
-                )}
+                {/* NEXT — 다음 할 일 1개 + 진행 점 스텝퍼 (개요의 5단계 카드 대체) */}
+                <div className={`next-bar${nextStep ? '' : ' all-done'}`}>
+                    <span className="nb-label">{nextStep ? '다음 할 일' : '처리 완료'}</span>
+                    {nextStep ? (
+                        <>
+                            <button className="btn btn-sm btn-ink" onClick={nextStep.onAction} disabled={!nextStep.onAction}>
+                                <Icon name={nextStep.icon} />{nextStep.title} · {nextStep.actionLabel}
+                            </button>
+                            <span className="nb-desc">{nextStep.description}</span>
+                        </>
+                    ) : (
+                        <span className="row" style={{ gap: 6, fontSize: 13, fontWeight: 700, color: 'var(--mrt-green)' }}>
+                            <Icon name="check_circle" fill />모든 운영 단계가 완료되었습니다
+                        </span>
+                    )}
+                    <span className="step-dots">
+                        {operationSteps.map((s) => <span key={s.title} className={`sd${s.done ? ' on' : ''}`} title={`${s.title} — ${s.description}`} />)}
+                        <span className="sd-n">{doneCount}/{operationSteps.length}</span>
+                    </span>
+                </div>
 
-                {activeSec !== 'progress' && <div className="bp-dtab">
+                {/* 섹션 앵커 — Trip.com식 원페이지 내비게이션 */}
+                <div className="tc-anchors">
+                    {SECTION_ANCHORS.map(a => (
+                        <button key={a.id} type="button" className={activeSec === a.id ? 'active' : ''} onClick={() => scrollToSec(a.id)}>
+                            {a.label}
+                            {a.id === 'log' && memos.length > 0 && <span className="dtab-ct">{memos.length}</span>}
+                        </button>
+                    ))}
+                </div>
+
+                <div className="reservation-workspace-main">
+                {/* Body */}
+                <div className="drawer-body reservation-workspace-body" ref={bodyRef}>
                     <div className="stack" style={{ gap: 18 }}>
-                    {activeSec === 'info' && <section id="sec-info">
+                    <section id="sec-info" style={{ scrollMarginTop: 8 }}>
                         {/* 주문 정보 — 여행/예약자 */}
                         <div className="grid-2" style={{ gridTemplateColumns: '1fr 1fr', gap: 14, alignItems: 'stretch' }}>
                             <div className="card">
@@ -1635,9 +1656,9 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate, products = [],
                                 </div>
                             </div>
                         )}
-                    </section>}
+                    </section>
 
-                    {activeSec === 'pay' && <section id="sec-pay">
+                    <section id="sec-pay" style={{ scrollMarginTop: 8 }}>
                     <div className="stack" style={{ gap: 14 }}>
                             {/* Payment with Progress Ring */}
                             <div className="card card-pad">
@@ -1763,9 +1784,9 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate, products = [],
                             </div>
 
                     </div>
-                    </section>}
+                    </section>
 
-                    {activeSec === 'assign' && <section id="sec-assign">
+                    <section id="sec-assign" style={{ scrollMarginTop: 8 }}>
                     <div className="stack" style={{ gap: 14 }}>
                             {/* 담당 가이드 */}
                             <div className="card">
@@ -1821,19 +1842,6 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate, products = [],
                                             <Icon name="person_add" />가이드를 배정하세요
                                         </div>
                                     )}
-                                </div>
-                            </div>
-
-                            {/* 차량 · 기사 · 픽업 · 편명 · 샌딩 — 숙소배정 화면과 같은 입력칸, 고르면 바로 저장 */}
-                            <div className="card">
-                                <div className="card-head"><h2>차량 · 기사 · 공항</h2></div>
-                                <div className="card-pad" style={{ paddingTop: 12 }}>
-                                    {!ops.ready && <p className="cell-muted">배정 자료를 불러오지 못했어요. 새로고침한 뒤 다시 열어 주세요.</p>}
-                                    <AssignFields
-                                        reservation={reservation} ops={ops.map.get(reservation.id)} fleet={fleet} guides={ops.guides} ready={ops.ready}
-                                        hideGuide showDropoff={ops.dropoffReady} onOps={ops.onOps}
-                                        onReservation={(patch) => onPatch(reservation.id, patch as Partial<Reservation>)}
-                                    />
                                 </div>
                             </div>
 
@@ -1960,9 +1968,9 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate, products = [],
                             </div>
 
                     </div>
-                    </section>}
+                    </section>
 
-                    {activeSec === 'log' && <section id="sec-log">
+                    <section id="sec-log" style={{ scrollMarginTop: 8 }}>
                     <div className="stack" style={{ gap: 14 }}>
                             {/* Admin Memo */}
                             <div className="card">
@@ -2037,9 +2045,172 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate, products = [],
                                 )}
                             </div>
                     </div>
-                    </section>}
+                    </section>
                     </div>
-                </div>}
+                </div>
+
+                <aside className="reservation-action-rail">
+                    <div className="action-rail-head">
+                        <div>
+                            <span className="action-rail-eyebrow">문서</span>
+                            <h2>문서와 고객 발송</h2>
+                        </div>
+                        <span className={`badge ${itinerarySent && contractSent ? 'b-green' : 'b-blue'}`}>
+                            {[itinerarySent, contractSent].filter(Boolean).length}/2 완료
+                        </span>
+                    </div>
+
+                    <div className="action-rail-stack">
+                        <section className={`action-doc ${activeDocument === 'itinerary' ? 'active' : ''}`}>
+                            <button type="button" className="action-doc-title" onClick={() => setActiveDocument('itinerary')}>
+                                <span className="action-doc-icon tint-blue"><Icon name="map" /></span>
+                                <span>
+                                    <b>확정 일정표</b>
+                                    <small>{itinerarySent ? `발송 완료${itinerarySentAt ? ` · ${itinerarySentAt}` : ''}` : itineraryReady ? '작성됨 · 발송 대기' : '템플릿 선택 또는 문서 작성 필요'}</small>
+                                </span>
+                                <Icon name={itinerarySent ? 'check_circle' : 'chevron_right'} />
+                            </button>
+                            {!itinerarySent && (
+                                <select
+                                    className="inp"
+                                    value={editForm.itineraryTemplateId || ''}
+                                    onChange={e => {
+                                        const newId = e.target.value || undefined;
+                                        const updated = { ...reservation, itineraryTemplateId: newId } as Reservation;
+                                        setEditForm(prev => prev ? { ...prev, itineraryTemplateId: newId } : prev);
+                                        onUpdate(updated);
+                                        setActiveDocument('itinerary');
+                                    }}
+                                >
+                                    <option value="">일정표 템플릿 선택</option>
+                                    {templatesList.map((template: any) => (
+                                        <option key={template.id} value={template.id}>{template.name}</option>
+                                    ))}
+                                </select>
+                            )}
+                            <div className="action-doc-buttons">
+                                {!itinerarySent ? (
+                                    <>
+                                        <button className="btn btn-sm btn-blue" disabled={!itineraryReady || sendingItinerary} onClick={sendItineraryToCustomer}>
+                                            <Icon name="send" />{sendingItinerary ? '발송 중' : '고객에게 발송'}
+                                        </button>
+                                        <button className="btn btn-sm btn-ghost" onClick={() => { setActiveDocument('itinerary'); setDocEditorOpen(true); }}>
+                                            <Icon name="edit_document" />{reservation.documentContent ? '편집' : '일정표 만들기'}
+                                        </button>
+                                        <button className="btn btn-sm btn-ghost" disabled={!itineraryReady} onClick={() => window.open(itineraryUrl, '_blank')}>
+                                            <Icon name="visibility" />미리보기
+                                        </button>
+                                        <button className="btn btn-sm btn-ghost" disabled={!itineraryReady} onClick={() => { navigator.clipboard.writeText(itineraryUrl); setCopiedDocId('itinerary'); setTimeout(() => setCopiedDocId(null), 1500); }}>
+                                            <Icon name={copiedDocId === 'itinerary' ? 'check' : 'content_copy'} />{copiedDocId === 'itinerary' ? '복사됨' : '링크'}
+                                        </button>
+                                    </>
+                                ) : (
+                                    <>
+                                        <button className="btn btn-sm btn-blue" onClick={() => window.open(itineraryUrl, '_blank')}>
+                                            <Icon name="visibility" />미리보기
+                                        </button>
+                                        <button className="btn btn-sm btn-ghost" onClick={() => { setActiveDocument('itinerary'); setDocEditorOpen(true); }}>
+                                            <Icon name="edit_document" />편집
+                                        </button>
+                                        <button className="btn btn-sm btn-ghost" onClick={() => { navigator.clipboard.writeText(itineraryUrl); setCopiedDocId('itinerary'); setTimeout(() => setCopiedDocId(null), 1500); }}>
+                                            <Icon name={copiedDocId === 'itinerary' ? 'check' : 'content_copy'} />{copiedDocId === 'itinerary' ? '복사됨' : '링크'}
+                                        </button>
+                                        <button className="btn btn-sm btn-ghost" disabled={sendingItinerary} onClick={sendItineraryToCustomer}>
+                                            <Icon name="forward_to_inbox" />{sendingItinerary ? '발송 중' : '재발송'}
+                                        </button>
+                                    </>
+                                )}
+                            </div>
+                        </section>
+
+                        <section className={`action-doc ${activeDocument === 'contract' ? 'active' : ''}`}>
+                            <button type="button" className="action-doc-title" onClick={() => setActiveDocument('contract')}>
+                                <span className="action-doc-icon tint-purple"><Icon name="contract" /></span>
+                                <span>
+                                    <b>여행 계약서</b>
+                                    <small>
+                                        {contractHasTravelers
+                                            ? `여행자 ${contractTravelers.length}명 작성 완료`
+                                            : contractSent
+                                                ? `고객 작성 대기${contractSentAt ? ` · 발송 ${contractSentAt}` : ''}`
+                                                : contractReady ? '작성·발송 가능' : '고객 이메일 필요'}
+                                    </small>
+                                </span>
+                                <Icon name={contractHasTravelers ? 'check_circle' : contractSent ? 'hourglass_top' : 'chevron_right'} />
+                            </button>
+                            <div className="action-doc-buttons">
+                                {!contractSent ? (
+                                    <>
+                                        <button className="btn btn-sm btn-blue" disabled={!contractReady || sendingContract} onClick={sendContractToCustomer}>
+                                            <Icon name="send" />{sendingContract ? '발송 중' : '고객에게 발송'}
+                                        </button>
+                                        <button className="btn btn-sm btn-ghost" onClick={() => { setActiveDocument('contract'); setDocEditorOpen(true); }}>
+                                            <Icon name="edit_document" />{reservation.documentContent ? '편집' : '계약서 만들기'}
+                                        </button>
+                                        <button className="btn btn-sm btn-ghost" onClick={() => window.open(contractUrl, '_blank')}>
+                                            <Icon name="visibility" />미리보기
+                                        </button>
+                                        <button className="btn btn-sm btn-ghost" onClick={() => { navigator.clipboard.writeText(contractUrl); setCopiedDocId('contract'); setTimeout(() => setCopiedDocId(null), 1500); }}>
+                                            <Icon name={copiedDocId === 'contract' ? 'check' : 'content_copy'} />{copiedDocId === 'contract' ? '복사됨' : '링크'}
+                                        </button>
+                                    </>
+                                ) : (
+                                    <>
+                                        <button className="btn btn-sm btn-blue" onClick={() => window.open(contractUrl, '_blank')}>
+                                            <Icon name="visibility" />{contractHasTravelers ? '작성 내용 확인' : '미리보기'}
+                                        </button>
+                                        <button className="btn btn-sm btn-ghost" onClick={() => { setActiveDocument('contract'); setDocEditorOpen(true); }}>
+                                            <Icon name="edit_document" />편집
+                                        </button>
+                                        <button className="btn btn-sm btn-ghost" onClick={() => { navigator.clipboard.writeText(contractUrl); setCopiedDocId('contract'); setTimeout(() => setCopiedDocId(null), 1500); }}>
+                                            <Icon name={copiedDocId === 'contract' ? 'check' : 'content_copy'} />{copiedDocId === 'contract' ? '복사됨' : '링크'}
+                                        </button>
+                                        <button className="btn btn-sm btn-ghost" disabled={sendingContract} onClick={sendContractToCustomer}>
+                                            <Icon name="forward_to_inbox" />{sendingContract ? '발송 중' : '재발송'}
+                                        </button>
+                                    </>
+                                )}
+                            </div>
+                        </section>
+
+                        <button
+                            className="btn btn-blue action-send-all"
+                            onClick={sendReadyDocumentsToCustomer}
+                            disabled={sendingAllDocs || (!itineraryReady && !contractReady) || (itinerarySent && contractSent)}
+                        >
+                            <Icon name={sendingAllDocs ? 'hourglass_top' : 'outgoing_mail'} />
+                            {sendingAllDocs ? '발송 중' : '준비 문서 일괄 발송'}
+                        </button>
+                    </div>
+
+                    <div className="action-rail-group">
+                        <h3>고객 공유</h3>
+                        <button className="action-link" onClick={() => copyCustomerMessage('final')}>
+                            <Icon name="content_copy" />
+                            <span><b>고객 안내문 복사</b><small>일정표와 계약서 링크를 함께 복사합니다.</small></span>
+                            <Icon name="chevron_right" />
+                        </button>
+                        <button className="action-link" onClick={() => { navigator.clipboard.writeText(itineraryUrl); setCopiedDocId('itinerary'); }}>
+                            <Icon name="link" />
+                            <span><b>고객 페이지 링크</b><small>마이페이지에서 동일한 문서를 확인합니다.</small></span>
+                            <Icon name="chevron_right" />
+                        </button>
+                    </div>
+
+                    <div className="action-rail-group">
+                        <h3>최근 활동</h3>
+                        {timelineEvents.length > 0 ? [...timelineEvents].reverse().slice(0, 3).map((event: any, index: number) => (
+                            <div className="action-history" key={`${event.timestamp}-${index}`}>
+                                <span className="action-history-dot" />
+                                <div>
+                                    <b>{event.description}</b>
+                                    <small>{fmtAdminShortDateTime(event.timestamp, '')}</small>
+                                </div>
+                            </div>
+                        )) : <p className="action-rail-empty">아직 처리 이력이 없습니다.</p>}
+                    </div>
+                </aside>
+                </div>
 
                 {/* Footer */}
                 <div className="drawer-foot">
@@ -2053,7 +2224,7 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate, products = [],
                         <>
                             <button onClick={onClose} className="btn btn-ghost">닫기</button>
                             <div className="spacer" style={{ flex: 1 }} />
-                            {(activeSec === 'info' || activeSec === 'pay') && <button onClick={() => setIsEditing(true)} className="btn btn-ink"><Icon name="edit" />수정</button>}
+                            <button onClick={() => setIsEditing(true)} className="btn btn-ink"><Icon name="edit" />수정</button>
                         </>
                     )}
                 </div>
@@ -2063,12 +2234,6 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate, products = [],
                 )}
             </div>
         </div>
-        {docModal && progress && (
-            <DocSentModal
-                initial={progress.v.docsLeft} onClose={() => setDocModal(false)}
-                onSubmit={(docs, via, day) => markDocs((h) => [...h.filter((e) => !(e.type === DOC_SENT_TYPE && e.doc && docs.includes(e.doc))), ...docSentEntries(docs, via, day)])}
-            />
-        )}
 
         {/* Guide Selection Modal */}
         {showGuideModal && (
@@ -2231,13 +2396,6 @@ export const AdminReservationManage: React.FC = () => {
     // Reservations State
     const [reservations, setReservations] = useState<Reservation[]>([]);
     const [products, setProducts] = useState<ProductSummary[]>([]);
-    const [loaded, setLoaded] = useState(false);
-    /** 「예약 진행」(단계별) · 「전체 목록」(견적 포함 표) */
-    const [view, setView] = useState<'progress' | 'all'>(() => (new URLSearchParams(window.location.search).get('view') === 'all' ? 'all' : 'progress'));
-    const [startTab, setStartTab] = useState<DetailTab>('progress');
-    const [tourOps, setTourOps] = useState<{ ready: boolean; dropoffReady: boolean; map: Map<string, TourOps> }>({ ready: false, dropoffReady: false, map: new Map() });
-    const [guides, setGuides] = useState<OpsGuide[]>([]);
-    const [marks, setMarks] = useState<TodoMarks>({});
 
     // 시각 비교용 ms — 「YYYY-MM-DD」 는 그 날짜, 시간대 없는 D1 시각은 UTC 로 (관리자 공용 parseAdminDate)
     const toTime = (value: any) => parseAdminDate(value)?.getTime() || 0;
@@ -2245,12 +2403,6 @@ export const AdminReservationManage: React.FC = () => {
     const fetchReservations = async () => {
         try {
             setReservations([]); // Clear first
-            setLoaded(false);
-            // 단계 표시에 쓰는 것 — 못 읽어도 예약은 그대로 보인다
-            const [opsRes, guideRes, markRes] = [loadTourOps(), api.tourGuides.list(), api.adminTodo.list()];
-            opsRes.then(setTourOps).catch((e) => console.error('[Admin] tour ops fetch failed:', e));
-            guideRes.then((g: any) => setGuides(Array.isArray(g) ? g : [])).catch(() => {});
-            markRes.then((m) => setMarks(m?.marks || {})).catch(() => {});
 
             // Fetch reservations and quotes independently so one failure doesn't block the other
             const [resSettled, quoteSettled, productSettled] = await Promise.allSettled([
@@ -2406,16 +2558,13 @@ export const AdminReservationManage: React.FC = () => {
         } catch (error) {
             console.error('Error fetching data:', error);
             alert('데이터를 불러오는 데 실패했습니다.');
-        } finally {
-            setLoaded(true);
         }
     };
     // End of fetchReservations
 
     // 상세를 열 때 해당 예약을 서버에서 재조회 — 숙소 배정 보드 등 다른 화면에서
     // 방금 저장한 배정·가이드·계약 데이터가 목록 로드 시점보다 새것일 수 있다.
-    const openReservation = (res: Reservation, tab: DetailTab = 'progress') => {
-        setStartTab(tab);
+    const openReservation = (res: Reservation) => {
         setSelectedReservation(res);
         if (res.type === 'quote') return;
         api.reservations.get(res.id).then((fresh: any) => {
@@ -2451,8 +2600,7 @@ export const AdminReservationManage: React.FC = () => {
         const target = reservations.find(r => r.id === openId);
         if (!target) return;
         openedFromUrl.current = true;
-        const tab = new URLSearchParams(window.location.search).get('tab');
-        openReservation(target, tab === 'assign' ? 'assign' : 'progress');
+        openReservation(target);
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [reservations]);
 
@@ -2593,53 +2741,6 @@ export const AdminReservationManage: React.FC = () => {
             console.error('Error updating reservation:', error);
             alert('예약 정보 수정에 실패했습니다.');
         }
-    };
-
-    const patchLocal = (id: string, patch: Partial<Reservation>) => {
-        setReservations(prev => prev.map(r => r.id === id ? { ...r, ...patch } : r));
-        setSelectedReservation(prev => (prev && prev.id === id ? { ...prev, ...patch } : prev));
-    };
-    // 최신 이력을 다시 읽어 그 칸만 저장 — 다른 화면이 바꾼 값이나 그 사이 쌓인 이력을 덮지 않게
-    const changeHistory: DetailModalProps['onHistory'] = async (id, change) => {
-        try {
-            const fresh: any = await api.reservations.get(id);
-            if (!fresh?.id || !Array.isArray(fresh.history)) throw new Error('예약을 다시 읽지 못했습니다.');
-            const history = change(fresh.history);
-            await api.reservations.update(id, { history });
-            patchLocal(id, { history });
-            return true;
-        } catch (e: any) {
-            alert(`저장하지 못했습니다: ${e?.message || e}`);
-            return false;
-        }
-    };
-    const checkInfo = async (p: ProgressInput, name: string) => {
-        try {
-            const res = await api.adminTodo.patch({ [infoKey(p.id)]: { kind: 'done', sig: infoSig(p), text: `${name} 님 여행자 정보 확인함` } });
-            setMarks(res.marks || {});
-        } catch (e: any) {
-            alert(`저장하지 못했습니다: ${e?.message || e}`);
-        }
-    };
-
-    // 예약 단계 — 규칙은 components/admin/progress/progressModel.ts
-    const progressRows = useMemo(() => {
-        const today = dayKey(new Date());
-        const opsState: OpsState = { ready: tourOps.ready, dropoffReady: tourOps.dropoffReady, byId: tourOps.map };
-        const map = new Map<string, BoardRow>();
-        for (const r of reservations) {
-            if (r.type === 'quote') continue;
-            const p = toProgressInput(r, opsState, guides);
-            const m = marks[infoKey(r.id)];
-            map.set(r.id, { id: r.id, name: r.customerName, people: Number(r.totalPeople) || 0, p, v: progressOf(p, today, m?.kind === 'done' && m.sig === infoSig(p)) });
-        }
-        return map;
-    }, [reservations, tourOps, guides, marks]);
-    // 취소와, 확정되지 않은 채 날짜가 지난 예약은 「전체 목록」에만
-    const boardRows = useMemo(() => [...progressRows.values()].filter(({ p, v }) => ['reservation_requested', 'pending_payment', 'confirmed', 'paid', 'completed'].includes(p.status) && !(v.ended && ['reservation_requested', 'pending_payment'].includes(p.status))), [progressRows]);
-    const openFromBoard = (id: string, next?: NextKind) => {
-        const target = reservations.find(r => r.id === id);
-        if (target) openReservation(target, next === 'prep' ? 'assign' : 'progress');
     };
 
     const handleStatusChange = async (id: string, newStatus: string, type: string) => {
@@ -3182,7 +3283,7 @@ export const AdminReservationManage: React.FC = () => {
             <AdminLayout
                 activePage="reservations"
                 title="통합 예약 관리"
-                description={view === 'progress' ? '출발이 가까운 예약부터, 빠진 일만 표시해요' : '견적 요청부터 예약 확정·출발까지 한 목록에서 관리해요'}
+                description="견적 요청부터 예약 확정·출발까지 한 목록에서 관리해요"
                 isDarkMode={isDarkMode}
                 toggleTheme={toggleTheme}
                 actions={
@@ -3212,9 +3313,6 @@ export const AdminReservationManage: React.FC = () => {
                 }
             >
                 <div className="resv route-anim">
-                    <Tabs label="보기" value={view} onChange={setView} tabs={[{ value: 'progress', label: '예약 진행' }, { value: 'all', label: '전체 목록' }]} />
-                    {view === 'progress' && <BookingBoard rows={boardRows} loading={!loaded} onOpen={openFromBoard} />}
-                    {view === 'all' && <>
                     {/* 단계 필터 — 알약 칩 (휴대폰에서는 가로로 밀어서 본다) */}
                     <ChipFilter
                         label="단계"
@@ -3470,7 +3568,6 @@ export const AdminReservationManage: React.FC = () => {
                             </div>
                         </div>
                     </section>
-                    </>}
                 </div>
             </AdminLayout>
 
@@ -3541,18 +3638,10 @@ export const AdminReservationManage: React.FC = () => {
 
             {selectedReservation && selectedReservation.type !== 'quote' && (
                 <ReservationDetailModal
-                    key={selectedReservation.id}
                     reservation={selectedReservation}
                     onClose={() => setSelectedReservation(null)}
                     onUpdate={handleUpdateReservation}
                     products={products}
-                    startTab={startTab}
-                    progress={progressRows.get(selectedReservation.id)}
-                    overlap={(() => { const list = activeRows(boardRows); const i = list.findIndex((r) => r.id === selectedReservation.id); return i < 0 ? '' : overlapOf(list, i); })()}
-                    ops={{ ...tourOps, guides, onOps: (o) => setTourOps(prev => ({ ...prev, map: new Map(prev.map).set(o.reservationId, o) })) }}
-                    onPatch={patchLocal}
-                    onHistory={changeHistory}
-                    onCheckInfo={checkInfo}
                 />
             )}
 

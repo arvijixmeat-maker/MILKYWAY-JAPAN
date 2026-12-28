@@ -8,9 +8,8 @@ import { Button, Notice } from '../components/admin/ui';
 import type { QuoteLike } from '../components/admin/quoteFollowUp';
 import { TodoBoard, TodoSkeleton, type TodoAct } from '../components/admin/todo/TodoBoard';
 import {
-    buildTodo, markFor, type OldQuote, type TodoItem, type TodoMarkInput, type TodoMarks, type TodoReservation,
+    buildTodo, markFor, type OldQuote, type OpsRow, type TodoItem, type TodoMarkInput, type TodoMarks, type TodoReservation,
 } from '../components/admin/todo/todoModel';
-import { toProgressInput, type OpsLike, type OpsState } from '../components/admin/progress/progressModel';
 
 /** 보내지 못한 관리자 알림 메일 — functions/lib/adminMail.ts 의 기록(설정 private_admin_mail_failures) */
 type MailFailure = { at: string; kind: string; subject: string; error: string };
@@ -27,24 +26,49 @@ const failureTime = (iso: string) => fmtAdminShortDateTime(iso, '');
 
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
 const todayLabel = (d: Date) => `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일 ${WEEKDAYS[d.getDay()]}요일`;
-const toReservation = (r: any, ops: OpsState, guides: any[]): TodoReservation => {
-    const progress = toProgressInput(r, ops, guides);
+const pad = (n: number) => `${n}`.padStart(2, '0');
+/** 여행 날짜 → 'YYYY-MM-DD'. 예전 예약에는 「2026-08-21T15:00:00.000Z」(한국 · 일본 자정)로 저장된 것이 있어 그대로 자르면 하루 빠르다 */
+const dayOf = (value: unknown): string => {
+    const s = String(value ?? '').trim();
+    if (/T.*(Z|[+-]\d\d:?\d\d)$/.test(s)) {
+        const t = Date.parse(s);
+        if (Number.isFinite(t)) return new Date(t + 9 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    }
+    const m = s.match(/(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/);
+    return m ? `${m[1]}-${pad(Number(m[2]))}-${pad(Number(m[3]))}` : '';
+};
+const parseJson = (raw: unknown): any => {
+    if (typeof raw !== 'string') return raw;
+    try { return JSON.parse(raw); } catch { return null; }
+};
+/** 박수만큼 숙소 이름이 정해졌는지 — 숙소배정 화면(daysOf · summaryOf)과 같은 기준 */
+const lodgingMissing = (raw: unknown, start: string, end: string): boolean => {
+    const days = parseJson(raw);
+    const named = (Array.isArray(days) ? days : []).filter((d: any) => String(d?.accommodation?.name || '').trim()).length;
+    const nights = start && end ? Math.max(0, Math.round((Date.parse(end) - Date.parse(start)) / 86400000)) : 0;
+    return named < Math.max(nights, 1);
+};
+const toReservation = (r: any): TodoReservation => {
+    const start = dayOf(r.startDate || r.start_date || r.date);
+    const end = dayOf(r.endDate || r.end_date);
     const people = r.totalPeople || r.total_people || r.travelers;
     return {
         id: String(r.id), status: r.status, createdAt: r.createdAt || r.created_at,
         customerName: r.customerName || r.customer_name || r.customer_info?.name || '이름 없음',
         email: r.email || r.customerEmail || r.customer_email || r.customer_info?.email || '',
         phone: r.phone || r.customerPhone || r.customer_phone || r.customer_info?.phone || '',
-        headcount: String(people || r.headcount || ''), startDate: progress.start, endDate: progress.end,
+        headcount: String(people || r.headcount || ''), startDate: start, endDate: end,
         // 예약 API 는 금액을 totalAmount(= total_price)로 보낸다
         total: Number(r.totalAmount ?? r.totalPrice ?? r.price_breakdown?.total ?? 0) || 0,
         depositPaid: (r.depositStatus || r.deposit_status) === 'paid',
-        progress,
+        guideName: String(parseJson(r.assignedGuide || r.assigned_guide)?.name || ''),
+        lodgingMissing: lodgingMissing(r.dailyAccommodations || r.daily_accommodations, start, end),
     };
 };
 
 interface Loaded {
     quotes: QuoteLike[]; reservations: TodoReservation[]; inquiries: InquiryRecord[];
+    ops: { ready: boolean; byId: Map<string, OpsRow> };
     /** 불러오지 못한 것 — 있으면 할 일이 빠졌을 수 있다고 알린다 */
     failed: string[];
 }
@@ -63,20 +87,18 @@ export const AdminDashboard: React.FC = () => {
         setErrorMessage('');
         try {
             const failed: string[] = [];
-            const [reservations, quotes, inquiries, ops, todo, guides] = await Promise.all([
+            const [reservations, quotes, inquiries, ops, todo] = await Promise.all([
                 api.reservations.list(),
                 api.quotes.list(),
                 api.inquiries.list().catch(() => { failed.push('문의'); return [] as InquiryRecord[]; }),
-                api.tourOps.list().catch(() => { failed.push('차량 · 기사 배정'); return null; }) as Promise<{ ready?: boolean; dropoffReady?: boolean; items?: (OpsLike & { reservationId: string })[] } | null>,
+                api.tourOps.list().catch(() => { failed.push('차량 · 기사 배정'); return null; }) as Promise<{ ready?: boolean; items?: OpsRow[] } | null>,
                 api.adminTodo.list().catch(() => { failed.push('처리한 일 표시'); return null; }),
-                api.tourGuides.list().catch(() => []), // 가이드 겸 기사인지 볼 때만 쓴다
             ]);
-            const opsState: OpsState = { ready: !!ops?.ready, dropoffReady: !!ops?.dropoffReady, byId: new Map((ops?.items || []).map((o) => [String(o.reservationId), o])) };
-            const guideList = Array.isArray(guides) ? guides : [];
             setData({
                 quotes: Array.isArray(quotes) ? quotes : [],
-                reservations: (Array.isArray(reservations) ? reservations : []).map((r) => toReservation(r, opsState, guideList)),
+                reservations: (Array.isArray(reservations) ? reservations : []).map(toReservation),
                 inquiries: Array.isArray(inquiries) ? inquiries : [],
+                ops: { ready: !!ops?.ready, byId: new Map((ops?.items || []).map((o) => [String(o.reservationId), o])) },
                 failed,
             });
             if (todo) setMarks(todo.marks || {});

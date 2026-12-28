@@ -21,17 +21,15 @@ export const TOUR_OPS_TABLE_SQL = `
         balance_role TEXT,
         balance_at TEXT,
         updated_at TEXT,
-        deposit_due TEXT,
-        dropoff TEXT
+        deposit_due TEXT
     )
 `;
 
 /**
  * 나중에 더한 칸 — 이미 만들어진 운영 표에는 /api/migrate-db 가 ALTER 로 붙인다.
  * deposit_due: 예약금 입금 기한(「YYYY-MM-DD」, 담당자가 적음 — 정해진 규칙 없음). 수금 체크보드(2026-12-12).
- * dropoff: 마지막 날 샌딩 장소(공항 · 호텔 등). 예약 진행 「현장 준비」(2026-12-27).
  */
-export const TOUR_OPS_ADDED_COLUMNS = ['deposit_due TEXT', 'dropoff TEXT'];
+export const TOUR_OPS_ADDED_COLUMNS = ['deposit_due TEXT'];
 
 export interface TourOps {
     reservationId: string;
@@ -47,8 +45,6 @@ export interface TourOps {
     balanceAt: string;
     /** 예약금 입금 기한 「YYYY-MM-DD」(비면 기한 없음) */
     depositDue: string;
-    /** 마지막 날 샌딩 장소 */
-    dropoff: string;
     updatedAt: string;
 }
 
@@ -63,7 +59,6 @@ const FIELDS: Record<Exclude<keyof TourOps, 'reservationId' | 'updatedAt'>, [str
     balanceRole: ['balance_role', 20],
     balanceAt: ['balance_at', 20],
     depositDue: ['deposit_due', 10],
-    dropoff: ['dropoff', 200],
 };
 
 export const isMissingTable = (e: unknown) => /no such table/i.test(e instanceof Error ? e.message : String(e));
@@ -83,7 +78,6 @@ export const rowToOps = (row: Record<string, unknown>): TourOps => ({
     balanceRole: str(row.balance_role),
     balanceAt: str(row.balance_at),
     depositDue: str(row.deposit_due),
-    dropoff: str(row.dropoff),
     updatedAt: str(row.updated_at),
 });
 

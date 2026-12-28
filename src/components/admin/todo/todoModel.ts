@@ -1,22 +1,16 @@
 import { periodDates } from '../../../constants/quoteOptions';
 import type { InquiryRecord } from '../../../types/inquiry';
-import {
-    DOC_LABEL, INFO_REMIND_DAYS, CHECK_DAYS, URGENT_DAYS, addDays, dayKey, diffDays, docsKey, infoKey, infoSig, progressOf,
-    type Progress, type ProgressInput,
-} from '../progress/progressModel';
 import { normEmail, normPhone, parseServerTime, quoteFollowUp, type QuoteLike } from '../quoteFollowUp';
 
 /**
  * 대시보드 「오늘 할 일」 규칙 — 고객마다 한 줄, 급한 순서.
- *  ① fix     메일 발송 실패 · 출발 7일 안인데 남은 준비가 있는 예약
- *  ② waiting 고객이 답을 기다리는 일(문의 · 보내지 않은 견적 · 예약 요청 · 예약 서류 · 새로 낸 여행자 정보) — 오래 기다린 순
- *  ③ prep    출발 준비(60일 전부터 가이드 · 차량 · 기사 · 숙소, 30일 전부터 여행자 정보 · 편명 · 샌딩까지) — 출발이 가까운 순
- *  ④ follow  다시 연락할 일(보낸 견적 · 예약금 미입금 · 작성 전인 계약서) — 여행이 가까운 순
- * 예약 단계 규칙은 progress/progressModel.ts 하나.
+ *  ① fix     메일 발송 실패 · 출발 7일 안인데 가이드 · 차량 · 기사가 빠진 예약
+ *  ② waiting 고객이 답을 기다리는 일(문의 · 보내지 않은 견적 · 예약 요청) — 오래 기다린 순
+ *  ③ follow  다시 연락할 일(보낸 견적 · 예약금 미입금) — 여행이 가까운 순
  * 여행 날짜가 지난 견적은 넣지 않고 따로 모아 「종료」하게 한다.
  * 처리 표시(직접 연락함 등)는 functions/lib/adminTodo.ts.
  */
-export type TodoGroup = 'fix' | 'waiting' | 'prep' | 'follow';
+export type TodoGroup = 'fix' | 'waiting' | 'follow';
 export type TodoMarkKind = 'contacted' | 'later' | 'done' | 'closed';
 export interface TodoMark { kind: TodoMarkKind; sig: string; until?: string | null; text: string; at: string }
 export type TodoMarks = Record<string, TodoMark>;
@@ -44,11 +38,12 @@ export interface DoneRow { id: string; text: string; keys: string[]; at: number 
 export interface TodoReservation {
     id: string; status?: string; createdAt?: string; customerName: string; email: string; phone: string;
     headcount: string; startDate: string; endDate: string; total: number; depositPaid: boolean;
-    progress: ProgressInput;
+    guideName: string; lodgingMissing: boolean;
 }
+export interface OpsRow { reservationId: string; vehicleId?: string; driverId?: string }
 export interface TodoInput {
     quotes: QuoteLike[]; reservations: TodoReservation[]; inquiries: InquiryRecord[];
-    marks: TodoMarks; now: Date;
+    ops: { ready: boolean; byId: Map<string, OpsRow> }; marks: TodoMarks; now: Date;
 }
 export interface TodoResult {
     items: TodoItem[]; tours: TourRow[]; overlap: string; old: OldQuote[]; done: DoneRow[]; next: string;
@@ -58,7 +53,14 @@ export interface TodoResult {
 export const CONTACT_AGAIN_DAYS = 3;
 /** 견적을 보내고 이만큼 지나면 다시 연락할 일로 올린다 */
 const FOLLOW_AFTER_DAYS = 3;
+const ASSIGN_WITHIN_DAYS = 7;
+const DAY = 24 * 60 * 60 * 1000;
 
+const pad = (n: number) => String(n).padStart(2, '0');
+export const dayKey = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const dayMs = (day: string) => { const [y, m, d] = day.split('-').map(Number); return Date.UTC(y, m - 1, d); };
+const diffDays = (from: string, to: string) => Math.round((dayMs(to) - dayMs(from)) / DAY);
+export const addDays = (day: string, n: number) => new Date(dayMs(day) + n * DAY).toISOString().slice(0, 10);
 const md = (day: string) => `${Number(day.slice(5, 7))}/${Number(day.slice(8, 10))}`;
 const rangeOf = (start: string, end: string) => (!start ? '날짜 미정' : end && end !== start ? `${md(start)} – ${md(end)}` : md(start));
 const str = (v: unknown) => (v === null || v === undefined ? '' : String(v).trim());
@@ -108,9 +110,9 @@ const customerIndex = (list: { email: string; phone: string }[]) => {
     return (i: number) => find(i);
 };
 
-const GROUP_RANK: Record<TodoGroup, number> = { fix: 0, waiting: 1, prep: 2, follow: 3 };
+const GROUP_RANK: Record<TodoGroup, number> = { fix: 0, waiting: 1, follow: 2 };
 
-export const buildTodo = ({ quotes, reservations, inquiries, marks, now }: TodoInput): TodoResult => {
+export const buildTodo = ({ quotes, reservations, inquiries, ops, marks, now }: TodoInput): TodoResult => {
     const today = dayKey(now);
     const localDay = (v: unknown) => { const d = parseServerTime(str(v) || null); return d ? dayKey(d) : today; };
     const drafts: Draft[] = [];
@@ -207,10 +209,8 @@ export const buildTodo = ({ quotes, reservations, inquiries, marks, now }: TodoI
         const past = !!r.startDate && r.startDate < today;
         if (past) continue;
         const base = {
-            key: `r:${r.id}`, name: r.customerName, phone: normPhone(r.phone), start: r.startDate,
-            // 메일 · 전화가 없는 예약도 할 일이 여럿이면 한 줄로 모이게
-            email: normEmail(r.email) || (normPhone(r.phone) ? '' : `r:${r.id}`),
-            trip: `${headcountKo(r.headcount)} · ${rangeOf(r.startDate, r.endDate)}`, href: openHref(r.id),
+            key: `r:${r.id}`, name: r.customerName, email: normEmail(r.email), phone: normPhone(r.phone), start: r.startDate,
+            trip: `${headcountKo(r.headcount)} · ${rangeOf(r.startDate, r.endDate)}`, href: `/admin/reservations?open=${encodeURIComponent(r.id)}`,
         };
         const since = Math.max(0, diffDays(localDay(r.createdAt), today));
         if (r.status === 'reservation_requested') {
@@ -222,11 +222,16 @@ export const buildTodo = ({ quotes, reservations, inquiries, marks, now }: TodoI
                 action: r.depositPaid ? '예약 확정하기' : '예약금 입금 확인', reason: r.depositPaid ? `${text}, 예약금은 받았어요` : `${text}, 입금 기록이 없어요`,
             });
         } else if ((r.status === 'confirmed' || r.status === 'paid') && r.startDate) {
-            const p = progressOf(r.progress, today, marks[infoKey(r.id)]?.kind === 'done' && marks[infoKey(r.id)]?.sig === infoSig(r.progress));
-            const sides = r.progress.prep.filter((x) => !x.value && x.key !== 'flightNo' && x.key !== 'dropoff');
-            booked.push({ r, missing: sides.map((x) => (x.key === 'lodging' ? '숙소' : x.label)) });
-            drafts.push(...bookingTodos(p, r, base, today));
-            if (p.nextAlert) nextDays.push(p.nextAlert);
+            const o = ops.byId.get(r.id);
+            const crew = [!r.guideName && '가이드', ops.ready && !o?.vehicleId && '차량', ops.ready && !o?.driverId && '기사'].filter(Boolean) as string[];
+            booked.push({ r, missing: r.lodgingMissing ? [...crew, '숙소'] : crew });
+            const left = diffDays(today, r.startDate);
+            if (crew.length === 0) continue;
+            if (left > ASSIGN_WITHIN_DAYS) { nextDays.push(addDays(r.startDate, -ASSIGN_WITHIN_DAYS)); continue; }
+            drafts.push({
+                ...base, sig: `assign:${crew.join(',')}`, group: 'fix', urgent: true, order: left, numLabel: '출발까지',
+                action: `${crew.join(' · ')} 배정하기`, reason: '출발이 7일 안인데 아직 정해지지 않았어요', button: '배정하기', href: '/admin/accommodation-ops?view=assign',
+            });
         }
     }
 
@@ -308,68 +313,20 @@ export const buildTodo = ({ quotes, reservations, inquiries, marks, now }: TodoI
     };
 };
 
-/** 확정된 예약 하나의 할 일 — 출발 준비는 빠진 것이 여럿이어도 한 줄로 모은다 */
-const bookingTodos = (p: Progress, r: TodoReservation, base: Omit<Draft, 'sig' | 'group' | 'order' | 'action' | 'reason' | 'button'>, today: string): Draft[] => {
-    const out: Draft[] = [];
-    const left = p.left ?? 1e6;
-    const infoLate = !r.progress.infoDone;
-    const docsOpen = r.progress.depositPaid && p.docsLeft.length > 0;
-    const assignHref = `${openHref(r.id)}&tab=assign`;
-    const prepAct = (list: Progress['missing']) => ({ action: `${list.map((x) => x.short).join(' · ')} 정하기`, button: `${list[0].short} 정하기`, href: assignHref });
-
-    if (left <= URGENT_DAYS) {
-        const rest = [docsOpen && '서류', infoLate && '여행자 정보'].filter(Boolean) as string[];
-        if (p.missing.length || rest.length) {
-            const act = p.missing.length ? prepAct(p.missing) : docsOpen ? { action: '서류 보내기', button: '서류 보내기' } : { action: '여행자 정보 부탁하기', button: '작성 부탁' };
-            const also = p.missing.length ? rest : rest.slice(1);
-            out.push({
-                ...base, ...act, sig: `assign:7:${[...p.missing.map((x) => x.key), ...rest].join(',')}`, group: 'fix', urgent: true, order: left, numLabel: '출발까지',
-                reason: `출발이 7일 안인데 아직 정해지지 않았어요${also.length ? `. ${also.join(', ')}도 남았어요` : ''}`,
-            });
-        }
-    } else {
-        if (docsOpen) {
-            const since = r.progress.depositDay ? Math.max(0, diffDays(r.progress.depositDay, today)) : null;
-            out.push({
-                ...base, key: docsKey(r.id), sig: 'papers', group: 'waiting', order: -(since ?? 0), ...(since === null ? { num: '예약' } : waitNum(since)), numLabel: since === null ? '확정' : '입금 후',
-                action: p.docsLeft.length === 2 ? '서류 보내기' : `${DOC_LABEL[p.docsLeft[0]]} 보내기`, reason: `${p.docsLeft.map((d) => DOC_LABEL[d]).join('와 ')}를 보낸 기록이 없어요`, button: '서류 보내기',
-            });
-        }
-        const askInfo = left <= CHECK_DAYS && infoLate && !docsOpen;
-        if (p.prepAlert.length || askInfo) {
-            const act = p.prepAlert.length ? prepAct(p.prepAlert) : { action: '여행자 정보 부탁하기', button: '작성 부탁' };
-            out.push({
-                ...base, ...act, sig: `assign:${left <= CHECK_DAYS ? 30 : 60}:${p.prepAlert.map((x) => x.key).join(',')}${askInfo ? ',info' : ''}`, group: 'prep', order: left, numLabel: '출발까지',
-                reason: left <= CHECK_DAYS ? `30일 안에 출발해요${p.prepAlert.length && askInfo ? '. 여행자 정보도 아직이에요' : ''}` : '60일 안에 출발해서 미리 알려 드려요',
-            });
-        }
-        if (infoLate && !askInfo && !docsOpen && p.infoDays !== null && p.infoDays >= INFO_REMIND_DAYS) {
-            out.push({ ...base, key: infoKey(r.id), sig: 'info', group: 'follow', order: left, action: '여행자 정보 부탁하기', reason: `계약서를 보낸 지 ${p.infoDays}일, 아직 작성 전이에요`, button: '작성 부탁' });
-        }
-    }
-    if (p.infoToCheck) {
-        const at = parseServerTime(r.progress.submittedAt);
-        const since = at ? Math.max(0, diffDays(dayKey(at), today)) : 0;
-        out.push({ ...base, key: infoKey(r.id), sig: infoSig(r.progress), group: 'waiting', order: -since, ...waitNum(since), numLabel: '작성 후', action: '여행자 정보 확인하기', reason: '고객이 계약서를 작성했어요', button: '내용 확인' });
-    }
-    return out;
-};
-const openHref = (id: string) => `/admin/reservations?open=${encodeURIComponent(id)}`;
-
 const waitNum = (days: number): { num: string; unit?: string } => (days === 0 ? { num: '오늘' } : { num: String(days), unit: '일째' });
 const KIND_KO: Record<string, string> = { 'ご予約': '예약 문의', 'お支払い': '결제 문의', 'ツアー内容': '투어 문의', 'その他': '기타 문의' };
 
 /* ── 누른 뒤 저장할 표시 ── */
 
-/** 문의는 연락하면 끝난 일(답변 완료), 출발 준비 · 여행자 정보 확인도 누르면 끝, 나머지는 3일 뒤 다시. 서류는 예약 상세에서 「직접 보냈어요」로 남기므로 단추가 없다('') */
-export const doneLabel = (t: TodoItem) => (t.sig.startsWith('assign') ? '처리했어요' : t.sig.startsWith('submitted') ? '확인했어요' : t.sig === 'papers' ? '' : '직접 연락했어요');
+/** 문의는 연락하면 끝난 일(답변 완료), 배정은 「처리했어요」 = 끝, 나머지는 3일 뒤 다시 */
+export const doneLabel = (t: TodoItem) => (t.sig.startsWith('assign') ? '처리했어요' : '직접 연락했어요');
 export const markFor = (t: TodoItem, kind: 'contacted' | 'later' | 'closed', now = new Date()): Record<string, TodoMarkInput> => {
     const today = dayKey(now);
-    const finished = kind === 'contacted' && (t.key.startsWith('i:') || t.sig.startsWith('assign') || t.sig.startsWith('submitted'));
+    const finished = kind === 'contacted' && (t.key.startsWith('i:') || t.sig.startsWith('assign'));
     const until = kind === 'later' ? addDays(today, 1) : kind === 'contacted' && !finished ? addDays(today, CONTACT_AGAIN_DAYS) : undefined;
     const text = kind === 'closed' ? `${t.name} 님 견적 종료함`
         : kind === 'later' ? `${t.name} 님 내일 다시 보기`
-            : finished ? `${t.name} 님 ${t.key.startsWith('i:') ? '문의 답장함' : t.sig.startsWith('submitted') ? '여행자 정보 확인함' : '출발 준비 처리함'}`
+            : finished ? `${t.name} 님 ${t.key.startsWith('i:') ? '문의 답장함' : '배정 처리함'}`
                 : `${t.name} 님 직접 연락함, ${Number(until!.slice(5, 7))}월 ${Number(until!.slice(8, 10))}일에 다시 확인`;
     const mark = { kind: finished ? 'done' as const : kind, until, text };
     return Object.fromEntries([{ key: t.key, sig: t.sig }, ...t.also].map((x) => [x.key, { ...mark, sig: x.sig }]));

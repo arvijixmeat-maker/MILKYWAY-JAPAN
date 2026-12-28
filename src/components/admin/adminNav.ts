@@ -4,8 +4,7 @@ import {
     LayoutTemplate, Luggage, Megaphone, CalendarRange, MountainSnow, Newspaper, ReceiptText, Star, Ticket, UsersRound, Wallet, type LucideIcon,
 } from 'lucide-react';
 import { api } from '../../lib/api';
-import { isPastQuote } from './todo/todoModel';
-import { dayKey } from './progress/progressModel';
+import { dayKey, isPastQuote } from './todo/todoModel';
 
 /** 관리자 메뉴 — 사이드바 · 모바일 「더보기」 · 검색창이 모두 이 목록을 쓴다. */
 export interface AdminNavItem {
