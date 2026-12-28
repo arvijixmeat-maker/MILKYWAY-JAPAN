@@ -1,19 +1,20 @@
 /**
  * ★ 미리보기 전용 — main 에 병합 금지 ★
- * 홉스굴 실속형 2개의 첫날 호텔(4성급 → 3성급) 수정안을 읽기 결과에만 얹는다(DB 에는 아무것도 쓰지 않음).
+ * 홉스굴 실속형 2개의 호텔 등급(첫날 4 → 3성급, 에르데네트 3 → 2성급) 수정안을 읽기 결과에만 얹는다(DB 에는 아무것도 쓰지 않음).
  */
 type Row = Record<string, unknown>;
 const IDS = ['prod-1797916000002', 'prod-1797916000004'];
 const SWAPS: [string, string][] = [
-    ['初日は4つ星ホテル、以降は3つ星ホテルと一般ゲルで', '3つ星ホテルと一般ゲルで'],
+    ['初日は4つ星ホテル、以降は3つ星ホテルと一般ゲルで', '2〜3つ星ホテルと一般ゲルで'],
     ['"accommodation":"4つ星ホテル"', '"accommodation":"3つ星ホテル"'],
     ['"accommodationSubtitle":"Grand Hill Mongolia"', '"accommodationSubtitle":"ウランバートル市内の3つ星ホテル"'],
     ['ウランバートル市内の4つ星ホテルで、', 'ウランバートル市内のホテルで、'],
     ['"accommodationImages":["/api/images/designs/central/08e5f2c2-b0e1b691.webp"]', '"accommodationImages":[]'],
+    ['"accommodation":"3つ星ホテル","accommodationSubtitle":"エルデネト 3つ星ホテル"', '"accommodation":"2つ星ホテル","accommodationSubtitle":"エルデネト 2つ星ホテル"'],
     ['4つ星ホテルにチェックイン', '3つ星ホテルにチェックイン'],
 ];
 const fix = (r: Row): Row => (!r || !IDS.includes(String(r.id)) ? r
-    : Object.fromEntries(Object.entries(r).map(([k, v]) => [k, typeof v === 'string' ? SWAPS.reduce((s, [a, b]) => s.replace(a, b), v) : v])));
+    : Object.fromEntries(Object.entries(r).map(([k, v]) => [k, typeof v === 'string' ? SWAPS.reduce((s, [a, b]) => s.split(a).join(b), v) : v])));
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const LIVE = Symbol('live');
