@@ -21,6 +21,8 @@ export interface RegionView {
     general: string;
     luxury: string;
     hotel: boolean;
+    /** 첫날 호텔이 3성급인 상품(실속형) — 시안의 4성급 호텔 사진 · 이름을 쓰지 않는다 */
+    hotel3?: boolean;
     opening: string;
     lead: string[];
     placesTitle: string;
@@ -387,6 +389,7 @@ function khuvsgul(scene: SceneDay[] | null | undefined): RegionView {
     const local = !has('central-ulaanbaatar');
     const khorkhog = has('cs-khuvsgul-terelj-arrive') || has('cs-khuvsgul-terelj-day') || has('cs-khuvsgul-riding-khorkhog');
     const shabu = !local || has('cs-khuvsgul-ub-return'); // 공항 픽업 상품은 도착일 저녁이 샤브샤브(19시까지 도착)
+    const hotel3 = src.some((d) => d.id === 'central-ulaanbaatar' && /3つ星/.test(d.stay));
     const luxury = nights(src, /高級ゲル/);
     const hotels = src.filter((d) => /エルデネト/.test(d.title) && /ホテル/.test(d.stay));
     const ubBack = src.find((d) => d.id === 'cs-khuvsgul-ub-return' && /ホテル/.test(d.stay));
@@ -396,7 +399,7 @@ function khuvsgul(scene: SceneDay[] | null | undefined): RegionView {
     const days = src.map((d): CourseDay => {
         const base = { n: d.n, place: null, stay: d.stay };
         if (d.id === 'central-airport' || d.id === 'cs-khuvsgul-hotel-airport') return { ...base, ...AIRPORT_DAY };
-        if (d.id === 'central-ulaanbaatar') return { ...base, title: d.title, ...UB_DAY };
+        if (d.id === 'central-ulaanbaatar') return { ...base, title: d.title, ...UB_DAY, ...(hotel3 ? { img: 'r_ub', pos: '50% 60%' } : {}) };
         const [img, pos] = KH_IMG[d.id] ?? ['r_meadow', '50% 60%'];
         return { ...base, title: d.title, text: d.desc, img, pos };
     });
@@ -419,7 +422,7 @@ function khuvsgul(scene: SceneDay[] | null | undefined): RegionView {
     }
     if (local) swaps.push(...LOCAL_SWAPS);
     return {
-        days, general: nights(src, /一般ゲル/), luxury, hotel: !local,
+        days, general: nights(src, /一般ゲル/), luxury, hotel: !local, hotel3,
         opening: kind.opening, lead: [kind.does, `${kind.via}を${src.length}日間で。`],
         placesTitle: kind.title, places: kind.cards.map((c) => KH_CARD[c]), activities: kind.act.map((a) => KH_DO[a]),
         map: mapOf(src, kind.view, local),
