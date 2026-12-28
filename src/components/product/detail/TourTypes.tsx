@@ -7,7 +7,7 @@ import { ScaledDesign } from '../designTemplates/DesignBlockView';
 import { startMotion } from '../designTemplates/boards/centralsummer/motion';
 import { getDesignTemplate } from '../designTemplates/registry';
 import { useRelatedTours } from './productDetailData';
-import { TOUR_TYPES, TYPES_HEAD, TYPES_NOTE, TYPES_NOW, TYPES_SAME, TYPES_TABLE, typesGo } from './tourTypes';
+import { TOUR_TYPES, TYPES_HEAD, TYPES_NOTES, TYPES_NOW, TYPES_SAME, TYPES_TABLE, typesGo } from './tourTypes';
 
 /*
  * 공통 상세 디자인 맨 앞의 투어 타입 비교(풀패키지 · 실속형 · 실투어) — 강토 시안 「일본어 상품 3종 안내」 탭형(PC 860px · 휴대폰 430px).
@@ -228,7 +228,7 @@ function TypeTabs({ product, s }: { product: TourProduct; s: typeof PC }) {
                         );
                     })}
                 </div>
-                <p style={{ margin: `${s.noteTop}px 0 0`, fontSize: s.note, lineHeight: 1.65, color: '#50565B' }}>{TYPES_NOTE}</p>
+                <p style={{ margin: `${s.noteTop}px 0 0`, fontSize: s.note, lineHeight: 1.65, color: '#50565B' }}>{TYPES_NOTES.map((n) => <span key={n} style={{ display: 'block' }}>{n}</span>)}</p>
             </section>
         </ScaledDesign>
     );

@@ -95,6 +95,8 @@ function regionSection(id: string, source: string, r: RegionView, variant: Varia
     // 숙소 안내 줄은 일반 게르가 없어도 지역 안내로 쓴다
     let h = source.replace(/<!--gen-->(<p [^>]*>※[\s\S]*?<\/p>)<!--\/gen-->/, '$1');
     h = swapAll(h, r.swaps);
+    // 첫날이 3성급 호텔이면 시안의 4성급 호텔 사진 칸을 빼고 이름만 바꾼다
+    if (r.hotel3) h = h.replace(/(<!--hotel--><div [^>]*>)<div style="display:grid[\s\S]*?(?=<div style="padding:)/, '$1').replace('ウランバートルの4つ星ホテル', 'ウランバートルの3つ星ホテル');
     if (id === '브랜드') h = h.replace('data-wimg="ph_2ea288"', 'data-wimg="ph_2ea288_brand"');
     if (id === '대표 코스') {
         h = h.replace(/viewBox="[^"]*"/, `viewBox="${r.map.view}"`).replace(/stroke="#(8A8F8D|C4CBC9)"/g, 'vector-effect="non-scaling-stroke" $&');
