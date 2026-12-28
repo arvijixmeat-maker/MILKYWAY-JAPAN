@@ -103,6 +103,12 @@ export const api = {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(data)
         }),
+        /** 고객 메일 (관리자) — 확정 안내 · 계약서 작성 요청 · 접수 메일. 눌렀을 때만 나가고 결과는 처리 이력에 남는다 */
+        customerMail: async (id: string, kind: string) => request(`${API_BASE}/reservations/${id}/customer-mail`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ kind }),
+        }),
         /** 예약금 PayPal 결제 링크 (관리자) — 있으면 그대로, 없으면 청구서를 만든다 */
         paypalInvoice: async (id: string) => request(`${API_BASE}/reservations/${id}/paypal-invoice`, { method: 'POST' }),
         update: async (id: string, data: any) => request(`${API_BASE}/reservations/${id}`, {

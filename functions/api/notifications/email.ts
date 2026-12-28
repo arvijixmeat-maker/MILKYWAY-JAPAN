@@ -3,6 +3,7 @@ import { createNotification } from './index';
 import { getSessionUser } from '../../lib/userAuth';
 import { sendAdminEmail } from '../../lib/adminMail';
 import { recordQuoteMailResult } from '../../lib/quoteTracking';
+import { readReservationHistory, recordCustomerMailFailure } from '../../lib/historyLog';
 
 interface Env {
     DB: any;
@@ -127,7 +128,7 @@ function footer() {
     `;
 }
 
-function tplReservationRequested(data: any) {
+export function tplReservationRequested(data: any) {
     return baseLayout('ご予約リクエストを受け付けました。予約金のお支払い方法をご案内します。', `
 <div class="header">
   <p class="brand">Milkyway Japan</p>
@@ -185,6 +186,100 @@ export function tplPaymentConfirmed(data: any) {
     </ol>
   </div>
   ${cta('予約状況を確認する', `${SITE_URL}/mypage/reservations${data.reservationDbId ? `/${data.reservationDbId}` : ''}`)}
+</div>
+${footer()}`);
+}
+
+/** 예약 확정 안내 — 관리자가 직접 확정하면서 「메일 보내기」를 골랐을 때만 나간다 (functions/lib/customerMail.ts) */
+export function tplReservationConfirmed(data: any) {
+    const steps = [
+        ...(data.depositPaid ? [] : ['予約金のお支払いがお済みでない場合は、PayPalの請求書よりお手続きをお願いいたします。']),
+        ...(data.docsSent ? [] : ['確定日程表と海外旅行契約書を、別途メールでお送りします。']),
+        '海外旅行契約書のページで、ご参加者様の情報とフライト情報をご記入ください。',
+        '残金は、モンゴル到着後にガイドへ日本円の現金でお支払いください。',
+    ];
+    return baseLayout('ご予約が確定しました。ご予約内容と今後の流れをご確認ください。', `
+<div class="header">
+  <p class="brand">Milkyway Japan</p>
+  <h1>ご予約が確定しました</h1>
+</div>
+<div class="body">
+  <p class="lead">${escapeHtml(data.customerName || 'お客様')} 様</p>
+  <p>この度はMilkyway Japanをお選びいただき、誠にありがとうございます。${data.depositPaid ? '予約金のご入金を確認し、' : ''}下記の内容でご予約を確定いたしました。</p>
+  <div class="panel">
+    <p class="panel-title">ご予約内容</p>
+    <table>${fieldRows([
+        ['予約番号', data.reservationNumber],
+        ['ツアー名', data.productName],
+        ['旅行期間', data.travelDates],
+        ['人数', data.people],
+        ['旅行代金合計', data.totalAmount ? money(data.totalAmount) : ''],
+        [data.depositPaid ? '予約金（ご入金済み）' : '予約金', data.depositAmount ? money(data.depositAmount) : ''],
+        ['現地お支払い額', data.balanceAmount ? money(data.balanceAmount) : ''],
+    ])}</table>
+  </div>
+  <div class="notice">
+    <strong>今後の流れ</strong>
+    <ol class="steps">${steps.map((s) => `<li>${s}</li>`).join('')}</ol>
+  </div>
+  <p>ご不明な点やご要望がございましたら、このメールへそのままご返信ください。</p>
+  ${cta('予約内容を確認する', `${SITE_URL}/mypage/reservations${data.reservationDbId ? `/${data.reservationDbId}` : ''}`)}
+</div>
+${footer()}`);
+}
+
+/** 계약서 작성 요청 — 관리자가 「작성 요청」을 눌렀을 때만 나간다 */
+export function tplContractReminder(data: any) {
+    return baseLayout('海外旅行契約書のご記入をお願いいたします。', `
+<div class="header">
+  <p class="brand">Milkyway Japan</p>
+  <h1>海外旅行契約書のご記入のお願い</h1>
+</div>
+<div class="body">
+  <p class="lead">${escapeHtml(data.customerName || 'お客様')} 様</p>
+  <p>先日ご案内した海外旅行契約書について、ご記入がまだ確認できておりません。ご旅行の手配を進めるため、お手すきの際に下記のページよりご記入をお願いいたします。</p>
+  <div class="panel">
+    <p class="panel-title">ご旅行情報</p>
+    <table>${fieldRows([
+        ['予約番号', data.reservationNumber],
+        ['ツアー名', data.productName],
+        ['旅行期間', data.travelDates],
+    ])}</table>
+  </div>
+  <div class="notice">
+    <strong>ご記入いただく内容</strong>
+    <ol class="steps">
+      <li>ご参加者様全員のお名前（パスポート表記）、生年月日、性別、お電話番号</li>
+      <li>往復のフライト情報</li>
+      <li>契約内容のご確認とご署名</li>
+    </ol>
+  </div>
+  <p>航空券がまだお決まりでない場合は、フライト以外の項目を先にご記入いただき、決まりしだい同じページからご入力ください。行き違いですでにご記入がお済みの場合は、ご容赦ください。</p>
+  ${cta('契約書を記入する', `${SITE_URL}/documents/contract/${data.reservationDbId || ''}`)}
+</div>
+${footer()}`);
+}
+
+/** 고객이 계약서를 작성했다는 관리자 알림 — 여권 정보는 메일에 넣지 않고 관리자 화면에서 본다 */
+export function tplAdminContractSubmitted(data: any) {
+    return baseLayout('고객이 여행 계약서를 작성했습니다.', `
+<div class="header">
+  <p class="brand">Admin Notice</p>
+  <h1>${data.updated ? '고객이 계약서 내용을 고쳤습니다' : '고객이 계약서를 작성했습니다'}</h1>
+</div>
+<div class="body">
+  <p>여행자 정보와 항공편을 관리자 화면에서 확인해 주세요.</p>
+  <div class="panel">
+    <p class="panel-title">예약 정보</p>
+    <table>${fieldRows([
+        ['예약번호', data.reservationNumber],
+        ['고객명', data.customerName],
+        ['상품', data.productName],
+        ['도착편', data.arrival],
+        ['출발편', data.departure],
+    ])}</table>
+  </div>
+  ${cta('예약 열기', `${SITE_URL}/admin/reservations?open=${data.reservationDbId || ''}`)}
 </div>
 ${footer()}`);
 }
@@ -356,6 +451,11 @@ function tplItineraryReady(data: any) {
 ${footer()}`);
 }
 
+/** 예약에 딸린 메일 종류 → 실패 기록에 남길 이름 */
+const RESERVATION_MAIL: Record<string, string> = {
+    RESERVATION_REQUESTED: 'request', ITINERARY_READY: 'itinerary', CONTRACT_READY: 'contract', GUIDE_ASSIGNED: 'guide',
+};
+
 // How long after a booking / quote request its own confirmation mail may be requested.
 const CONFIRMATION_WINDOW = '-30 minutes';
 
@@ -502,6 +602,15 @@ app.post('/', async (c) => {
             emailError = 'RESEND_API_KEY not set';
         }
 
+        // 예약 메일이 나가지 않았으면 그 예약의 처리 이력에 남긴다 — 관리자가 보고 다시 보낼 수 있게
+        let history: unknown;
+        const mailKind = RESERVATION_MAIL[type];
+        if (!emailed && mailKind && data.reservationDbId && c.env.DB) {
+            const reservationDbId = String(data.reservationDbId);
+            await recordCustomerMailFailure(c.env.DB, reservationDbId, mailKind, emailError);
+            if (sessionUser?.role === 'admin') history = await readReservationHistory(c.env.DB, reservationDbId).catch(() => undefined);
+        }
+
         // 견적 메일 — 실제로 나갔을 때만 견적을 「발송됨」으로 바꾼다 (이 종류는 관리자만 보낼 수 있다)
         let quoteStatus: string | null = null;
         if (type === 'ESTIMATE_COMPLETED' && data.quoteId) {
@@ -545,7 +654,7 @@ app.post('/', async (c) => {
             await sendAdminEmail(c.env, type === 'QUOTE_RECEIVED' ? '새 견적 요청' : '새 예약', adminSubject, adminHtml);
         }
 
-        return c.json({ success: true, emailed, emailError: emailError || undefined, quoteStatus: quoteStatus || undefined });
+        return c.json({ success: true, emailed, emailError: emailError || undefined, quoteStatus: quoteStatus || undefined, history });
     } catch (e: any) {
         console.error('Email send error:', e);
         return c.json({ error: e.message || 'Failed to send email' }, 500);

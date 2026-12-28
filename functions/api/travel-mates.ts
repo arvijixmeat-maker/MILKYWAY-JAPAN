@@ -341,7 +341,7 @@ app.post('/:id/requests', async (c) => {
             let unread = null;
             try {
                 unread = await db.prepare(
-                    'SELECT id FROM notifications WHERE user_id = ? AND link = ? AND body = ? AND read = 0 LIMIT 1'
+                    'SELECT id FROM notifications WHERE user_id = ? AND link = ? AND message = ? AND is_read = 0 LIMIT 1'
                 ).bind(post.user_id, link, message).first();
             } catch { /* fall through and notify */ }
             if (!unread) {

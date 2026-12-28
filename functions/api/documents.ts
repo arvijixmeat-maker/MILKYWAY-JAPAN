@@ -1,10 +1,16 @@
 import { Hono } from 'hono';
 import { readInvoice } from '../lib/reservationInvoice';
+import { sendAdminEmail } from '../lib/adminMail';
+import { appendReservationHistory } from '../lib/historyLog';
+import { tplAdminContractSubmitted } from './notifications/email';
+import { contractFilled } from '../../src/lib/customerMail';
 import { stripOpsFromContract } from '../lib/tourOps';
 import { buildItineraryDays, decodeTemplateDescription, parseNestedJson } from '../lib/itineraryDays';
 
 type Env = {
     DB: any;
+    RESEND_API_KEY?: string;
+    ADMIN_EMAIL?: string;
 };
 
 const app = new Hono<{ Bindings: Env }>();
@@ -185,6 +191,11 @@ app.post('/contract/:reservationId/customer', async (c) => {
     let contractData: any = {};
     try { contractData = reservation.contract_data ? JSON.parse(reservation.contract_data) : {}; } catch { contractData = {}; }
 
+    // 알림용 — 처음 작성인지, 다시 냈다면 내용이 바뀌었는지
+    const wasFilled = contractFilled(contractData);
+    const contentKey = (d: any) => JSON.stringify([d.travelers, d.arrival, d.departure, d.agreement?.name]);
+    const before = contentKey(contractData);
+
     // 여행자 여권정보(고객 입력)와 동의 정보만 병합 — 관리자가 입력한 일정/항공편 등은 유지
     if (Array.isArray(body.travelers)) {
         contractData.travelers = body.travelers.map((t: any) => ({
@@ -223,6 +234,31 @@ app.post('/contract/:reservationId/customer', async (c) => {
     await db.prepare(
         'UPDATE reservations SET contract_data = ? WHERE id = ?'
     ).bind(JSON.stringify(contractData), reservation.id).run();
+
+    // 관리자에게 알림 — 메일과 처리 이력. 같은 내용을 다시 누른 것은 알리지 않는다. 알림이 실패해도 고객의 제출은 성공이다.
+    if (!wasFilled || before !== contentKey(contractData)) {
+        const flight = (f: any) => [f?.date, f?.time, f?.flight].filter(Boolean).join(' · ');
+        const notify = (async () => {
+            await appendReservationHistory(db, reservation.id, {
+                type: 'contract_submitted', timestamp: new Date().toISOString(),
+                description: wasFilled ? '海外旅行契約書の変更を受け付けました。' : '海外旅行契約書のご記入を受け付けました。',
+            });
+            await sendAdminEmail(
+                c.env, '계약서 작성',
+                `【계약서 ${wasFilled ? '변경' : '작성'}】${reservation.reservation_number || ''} ${reservation.customer_name || ''}`,
+                tplAdminContractSubmitted({
+                    updated: wasFilled,
+                    reservationNumber: reservation.reservation_number,
+                    customerName: reservation.customer_name,
+                    productName: reservation.product_name,
+                    arrival: flight(contractData.arrival) || '미입력',
+                    departure: flight(contractData.departure) || '미입력',
+                    reservationDbId: reservation.id,
+                }),
+            );
+        })().catch((e) => console.error('[contract] admin notice failed', e));
+        try { c.executionCtx.waitUntil(notify); } catch { await notify; }
+    }
 
     return c.json({ success: true, contract: stripOpsFromContract(contractData) });
 });

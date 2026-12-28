@@ -1,8 +1,9 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-    BadgeCheck, CalendarDays, CalendarPlus, CircleAlert, ContactRound, Inbox, MailWarning, MailQuestion, ReceiptText, RefreshCw, Ticket, Truck, Wallet, type LucideIcon,
+    BadgeCheck, CalendarDays, CalendarPlus, CircleAlert, FileSignature, ContactRound, Inbox, MailWarning, MailQuestion, ReceiptText, RefreshCw, Ticket, Truck, Wallet, type LucideIcon,
 } from 'lucide-react';
 import { api } from '../lib/api';
+import { contractFilled } from '../lib/customerMail';
 import { fmtAdminShortDateTime } from '../components/admin/ui/date';
 import { AdminLayout } from '../components/admin/AdminLayout';
 import { BOOKING_REQUESTS_HREF, countBookingRequests, useAdminPending } from '../components/admin/adminNav';
@@ -21,6 +22,8 @@ type Reservation = {
     startDate: string;
     endDate: string;
     guideName: string;
+    /** 계약서를 보냈는데 고객이 아직 작성하지 않음 */
+    contractWaiting: boolean;
 };
 
 type Quote = { id: string; status?: string; updatedAt?: string; updated_at?: string; tracking?: { sentAt?: string | null; viewCount?: number } | null };
@@ -105,6 +108,7 @@ export const AdminDashboard: React.FC = () => {
                     startDate: dayOf(item.startDate || item.start_date || item.date),
                     endDate: dayOf(item.endDate || item.end_date),
                     guideName: guideNameOf(item.assignedGuide || item.assigned_guide),
+                    contractWaiting: !!(item.contractUrl || item.contract_url) && !contractFilled(item.contractData),
                 };
             }));
             setQuotes(quoteData || []);
@@ -180,6 +184,12 @@ export const AdminDashboard: React.FC = () => {
             .slice(0, 4);
     }, [reservations]);
 
+    // 계약서를 보냈지만 고객이 아직 작성하지 않은, 출발 전 확정 예약
+    const contractWaiting = useMemo(() => {
+        const today = localDay(new Date());
+        return reservations.filter((r) => r.contractWaiting && BOOKED_STATUSES.has(String(r.status)) && (!r.startDate || r.startDate >= today));
+    }, [reservations]);
+
     const recent = reservations.slice(0, 6);
     const failed = !!errorMessage;
     const openHref = (r: Reservation) => `/admin/reservations?open=${encodeURIComponent(r.id)}`;
@@ -199,6 +209,7 @@ export const AdminDashboard: React.FC = () => {
         { icon: ReceiptText, title: '새 견적 요청', count: metrics.newQuotes, sub: '아직 견적을 보내지 않은 요청', action: '견적 작성', href: '/admin/quotes' },
         { icon: Ticket, title: '예약 요청', count: metrics.requested, sub: '고객이 견적을 보고 예약을 요청했어요', action: '예약 확인', href: BOOKING_REQUESTS_HREF },
         { icon: Truck, title: '출발 D-7 배정 미완료', count: unassignedSoon.length, sub: ops.ready ? '7일 안에 출발하는데 가이드 · 차량 · 기사 중 빠진 예약' : '7일 안에 출발하는데 가이드가 정해지지 않은 예약', action: '배정하기', href: '/admin/accommodation-ops?view=assign' },
+        { icon: FileSignature, title: '계약서 미작성', count: contractWaiting.length, sub: '계약서를 보냈는데 고객이 아직 작성하지 않은 예약', action: '예약 확인', href: contractWaiting.length === 1 ? openHref(contractWaiting[0]) : '/admin/reservations' },
         { icon: MailQuestion, title: '견적 발송 후 3일 무응답', count: quietQuotes, sub: '보낸 지 3일이 지났는데 예약 요청이 없는 견적', action: '리마인드', href: '/admin/quotes' },
         { icon: Inbox, title: '미답변 문의', count: pending?.newInquiries ?? 0, sub: '아직 읽지 않은 문의', action: '답변하기', href: '/admin/inquiries' },
     ].filter((t) => t.count > 0);

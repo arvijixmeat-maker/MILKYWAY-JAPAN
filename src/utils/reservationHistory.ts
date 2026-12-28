@@ -3,7 +3,11 @@
 // - 고객 API(functions/api/reservations.ts)와 고객 마이페이지(MyBookingDetail)는 이것을 걸러 낸다.
 
 /** 管理側だけが読むタイムライン項目の type。新しい内部メモ種別を足すときはここに追加する。 */
-export const INTERNAL_HISTORY_TYPES: readonly string[] = ['admin_memo'];
+export const INTERNAL_HISTORY_TYPES: readonly string[] = [
+    'admin_memo',
+    // 고객 메일 실패 · 발송 중 표시는 관리자만 본다
+    'customer_mail_failed', 'payment_confirmation_email_failed', 'review_request_processing',
+];
 
 /** お客様に見せてはいけない内部メモかどうか。 */
 export function isInternalHistoryEntry(entry: unknown): boolean {

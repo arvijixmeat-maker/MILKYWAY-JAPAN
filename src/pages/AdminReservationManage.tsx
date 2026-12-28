@@ -15,7 +15,12 @@ import { buildReservationFromQuote } from '../components/admin/quoteConvert';
 import { groupDuplicates, quoteFollowUp, type FollowUp } from '../components/admin/quoteFollowUp';
 import { FollowUpBadges } from '../components/admin/QuoteFollowUpParts';
 import { numberKey } from '../components/admin/recordNo';
-import { sendNotificationEmail, sendNotificationEmailOrThrow } from '../lib/email';
+import { sendNotificationEmailOrThrow } from '../lib/email';
+import { requestCustomerMail, useConfirmMailAsk } from '../components/admin/ConfirmMailAsk';
+import {
+    MAIL_LABEL_KO, adminHistoryText, confirmMailSent, contractFilled, failedMailKind, historyAt, isManualConfirm, mergeHistory, needsResend, shouldAskConfirmMail,
+    type HistoryEntry,
+} from '../lib/customerMail';
 import { saveAndSendQuote, sendQuoteMail, type QuoteMail, type QuoteSendResult } from '../components/admin/quoteSend';
 import { sendNotification } from '../utils/notification';
 import { statusLabelJa } from '../utils/reservationHistory';
@@ -398,9 +403,22 @@ const StatusDropdown = ({ status, onChange }: { status: string, onChange: (s: Re
     );
 };
 
-const ReservationDetailModal = ({ reservation, onClose, onUpdate, products = [] }: { reservation: Reservation | null, onClose: () => void, onUpdate: (updated: Reservation) => void, products?: ProductSummary[] }) => {
+const ReservationDetailModal = ({ reservation, onClose, onUpdate: saveReservation, onHistory, products = [] }: {
+    reservation: Reservation | null, onClose: () => void,
+    /** false = 확정 메일 창을 닫아 저장하지 않음 */
+    onUpdate: (updated: Reservation) => Promise<boolean>,
+    /** 서버가 덧붙인 처리 이력을 화면에 반영 */
+    onHistory: (id: string, history: HistoryEntry[]) => void,
+    products?: ProductSummary[],
+}) => {
     const [isEditing, setIsEditing] = useState(false);
     const [editForm, setEditForm] = useState<Reservation | null>(null);
+    const onUpdate = async (updated: Reservation) => {
+        const saved = await saveReservation(updated);
+        if (!saved && !isEditing) setEditForm(reservation); // 저장하지 않았으면 화면의 상태도 되돌린다
+        return saved;
+    };
+    const [resendingMail, setResendingMail] = useState(false);
     const [showGuideModal, setShowGuideModal] = useState(false);
     const [showAccommodationModal, setShowAccommodationModal] = useState(false);
     const [selectedDay, setSelectedDay] = useState(1);
@@ -535,14 +553,13 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate, products = [] 
         if (!isEditing) onUpdate(updated);
     };
 
-    const handleSave = () => {
+    const handleSave = async () => {
         if (editForm) {
             const finalData = {
                 ...editForm,
                 balance: editForm.totalAmount - editForm.deposit
             };
-            onUpdate(finalData);
-            setIsEditing(false);
+            if (await onUpdate(finalData)) setIsEditing(false);
         }
     };
 
@@ -670,7 +687,7 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate, products = [] 
     const logEvents = [
         ...timelineEvents,
         ...guideLinkEvents.map((e) => ({ timestamp: e.at, type: 'guide_link', ...guideLinkEventText(e) })),
-    ].sort((a: any, b: any) => String(a.timestamp || '').localeCompare(String(b.timestamp || '')));
+    ].sort((a: any, b: any) => historyAt(a).localeCompare(historyAt(b)));
     const paidAmount = (editForm.depositStatus === 'paid' ? editForm.deposit : 0) + (editForm.balanceStatus === 'paid' ? (editForm.totalAmount - editForm.deposit) : 0);
     const paidPercent = editForm.totalAmount > 0 ? Math.round((paidAmount / editForm.totalAmount) * 100) : 0;
     const getInitials = (name: string) => (name || '?').split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
@@ -682,10 +699,9 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate, products = [] 
     // 일정표 준비됨 = 템플릿 선택 OR 편집기로 직접 작성·저장된 문서 보유
     const itineraryReady = !!editForm.itineraryTemplateId || !!reservation.documentContent;
     const contractTravelers = editForm.contractData?.travelers || [];
-    const contractHasTravelers = contractTravelers.length > 0 && !!contractTravelers[0]?.name;
     const contractAgreement = editForm.contractData?.agreement;
     // 고객이 계약서에서 직접 제출한 내용(여권·항공편·동의)이 있으면 이 페이지에 바로 요약 표시
-    const contractSubmitted = contractHasTravelers || !!editForm.contractData?.customerSubmittedAt;
+    const contractSubmitted = contractFilled(editForm.contractData);
     const fmtFlightLine = (f?: { date?: string; time?: string; flight?: string }) => {
         const parts = [f?.date, f?.time, f?.flight].filter(Boolean);
         return parts.length ? parts.join(' · ') : '미입력';
@@ -1154,6 +1170,7 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate, products = [] 
             onUpdate({ ...addHistory({ type: 'email', description: '確定日程表をお客様へ送信しました。', detail: itineraryUrl }), itineraryUrl });
             alert('일정표 안내를 고객에게 발송했습니다.');
         } catch (e: any) {
+            if (e?.history) onHistory(reservation.id, e.history);
             alert(`발송 실패: ${e.message || e}`);
         } finally {
             setSendingItinerary(false);
@@ -1181,6 +1198,7 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate, products = [] 
             onUpdate({ ...addHistory({ type: 'email', description: '海外旅行契約書をお客様へ送信しました。', detail: contractUrl }), contractUrl });
             alert('계약서 안내를 고객에게 발송했습니다.');
         } catch (e: any) {
+            if (e?.history) onHistory(reservation.id, e.history);
             alert(`발송 실패: ${e.message || e}`);
         } finally {
             setSendingContract(false);
@@ -1267,12 +1285,43 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate, products = [] 
             });
             alert(`${readyJobs.map((job) => job.title).join(', ')} 안내를 고객에게 발송했습니다.`);
         } catch (e: any) {
+            if (e?.history) onHistory(reservation.id, e.history);
             alert(`통합 발송 실패: ${e.message || e}`);
         } finally {
             setSendingAllDocs(false);
             setSendingItinerary(false);
             setSendingContract(false);
         }
+    };
+
+    // 처리 이력의 「다시 보내기」 — 실패한 그 메일만, 눌렀을 때만
+    const resendMail = async (entry: HistoryEntry) => {
+        const kind = failedMailKind(entry);
+        if (!kind || resendingMail) return;
+        if (!window.confirm(`${reservation.customerName} 님(${reservation.email || '메일 없음'})에게 ${MAIL_LABEL_KO[kind]}을 다시 보낼까요?`)) return;
+        if (kind === 'itinerary') return sendItineraryToCustomer();
+        if (kind === 'contract') return sendContractToCustomer();
+        if (kind === 'guide') { scrollToSec('assign'); alert('「고객에게 알림 발송」을 눌러 다시 보내 주세요.'); return; }
+        setResendingMail(true);
+        const res = await requestCustomerMail(reservation.id, kind);
+        if (res.history) onHistory(reservation.id, res.history);
+        setResendingMail(false);
+        alert(res.message);
+    };
+    /** 접수 메일은 아직 입금 대기일 때만 다시 보낼 뜻이 있다 */
+    const canResend = (e: HistoryEntry) => needsResend(reservation.history, e)
+        && !(failedMailKind(e) === 'request' && reservation.status !== 'pending_payment');
+
+    // 계약서 작성 요청 메일 — 발송했는데 고객이 아직 작성하지 않았을 때
+    const lastReminder = [...timelineEvents].reverse().find((e: any) => e.type === 'contract_reminder');
+    const remindContract = async () => {
+        if (sendingContract) return;
+        if (!window.confirm(`${reservation.customerName} 님(${reservation.email || '메일 없음'})에게 계약서 작성을 부탁하는 메일을 보낼까요?`)) return;
+        setSendingContract(true);
+        const res = await requestCustomerMail(reservation.id, 'contract_reminder');
+        if (res.history) onHistory(reservation.id, res.history);
+        setSendingContract(false);
+        alert(res.message);
     };
 
     const operationSteps = [
@@ -1302,9 +1351,9 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate, products = [] 
         },
         {
             title: '계약서',
-            description: contractSent ? '고객 발송 완료' : contractHasTravelers ? `${contractTravelers.length}명 입력됨 · 재발송 가능` : '발송하면 고객이 직접 작성',
+            description: contractSubmitted ? '고객 작성 완료' : contractSent ? '발송했지만 고객이 아직 작성하지 않았어요' : '발송하면 고객이 직접 작성',
             icon: 'description',
-            done: contractSent,
+            done: contractSubmitted,
             actionLabel: contractReady ? '문서 확인' : '이메일 없음',
             onAction: () => setActiveDocument('contract'),
         },
@@ -1865,25 +1914,35 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate, products = [] 
                                                 alert('배정된 가이드나 숙소가 없습니다.');
                                                 return;
                                             }
+                                            // 메일이 실제로 나간 뒤에만 「보냄」으로 기록한다. 메일 주소가 없으면 마이페이지에만 공개.
+                                            if (reservation.email) {
+                                                try {
+                                                    await sendNotificationEmailOrThrow(reservation.email, 'GUIDE_ASSIGNED', {
+                                                        customerName: reservation.customerName,
+                                                        productName: reservation.productName,
+                                                        guideName: reservation.assignedGuide?.name,
+                                                        guidePhone: reservation.assignedGuide?.phone,
+                                                        userId: reservation.userId,
+                                                        reservationId: reservationNumber,
+                                                        reservationDbId: reservation.id,
+                                                    });
+                                                } catch (e: any) {
+                                                    if (e?.history) onHistory(reservation.id, e.history);
+                                                    alert(`발송 실패: ${e?.message || e}`);
+                                                    return;
+                                                }
+                                            }
                                             onUpdate({
                                                 ...reservation,
                                                 areAssignmentsVisibleToUser: true,
                                                 history: [
                                                     ...(reservation.history || []),
-                                                    { timestamp: new Date().toISOString(), type: 'modification', description: '担当ガイド・宿泊先のご案内を送信しました。' }
+                                                    {
+                                                        timestamp: new Date().toISOString(), type: 'modification',
+                                                        description: reservation.email ? '担当ガイド・宿泊先のご案内を送信しました。' : '担当ガイド・宿泊先のご案内を公開しました。',
+                                                    }
                                                 ]
                                             });
-                                            try {
-                                                await sendNotificationEmail(reservation.email, 'GUIDE_ASSIGNED', {
-                                                    customerName: reservation.customerName,
-                                                    productName: reservation.productName,
-                                                    guideName: reservation.assignedGuide?.name,
-                                                    guidePhone: reservation.assignedGuide?.phone,
-                                                    userId: reservation.userId,
-                                                    reservationId: reservationNumber,
-                                                    reservationDbId: reservation.id,
-                                                });
-                                            } catch (e) { console.error('GUIDE_ASSIGNED email failed', e); }
                                         }}
                                         title="가이드/숙소 확정 안내를 고객에게 이메일+인앱 알림으로 보냅니다."
                                     >
@@ -2033,14 +2092,19 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate, products = [] 
                                     <div style={{ padding: '8px 20px 16px' }}>
                                         {[...logEvents].reverse().map((e: any, i: number, arr: any[]) => (
                                             <div key={i} className="tl-row">
-                                                <span className="tl-ico tint-blue"><Icon name={timelineIcon[e.type] || 'radio_button_checked'} /></span>
+                                                <span className="tl-ico tint-blue"><Icon name={failedMailKind(e) ? 'warning' : timelineIcon[e.type] || 'radio_button_checked'} /></span>
                                                 {i < arr.length - 1 && <span className="tl-line" />}
                                                 <div style={{ flex: 1, minWidth: 0 }}>
-                                                    <div className="cell-strong" style={{ fontSize: 13, whiteSpace: 'normal' }}>{e.description}</div>
-                                                    {e.detail && <div className="cell-muted" style={{ fontSize: 11.5, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{e.detail}</div>}
+                                                    <div className="cell-strong" style={{ fontSize: 13, whiteSpace: 'normal' }}>{adminHistoryText(e).title}</div>
+                                                    {adminHistoryText(e).detail && <div className="cell-muted" style={{ fontSize: 11.5, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{adminHistoryText(e).detail}</div>}
                                                     <div className="cell-muted" style={{ fontSize: 11.5 }}>
-                                                        {fmtAdminShortDateTime(e.timestamp, '')}
+                                                        {fmtAdminShortDateTime(historyAt(e), '')}
                                                     </div>
+                                                    {canResend(e) && (
+                                                        <button className="btn btn-sm btn-ghost" style={{ marginTop: 6 }} disabled={resendingMail || sendingItinerary || sendingContract} onClick={() => resendMail(e)}>
+                                                            <Icon name="forward_to_inbox" />{resendingMail ? '발송 중' : '다시 보내기'}
+                                                        </button>
+                                                    )}
                                                 </div>
                                             </div>
                                         ))}
@@ -2060,8 +2124,8 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate, products = [] 
                             <span className="action-rail-eyebrow">문서</span>
                             <h2>문서와 고객 발송</h2>
                         </div>
-                        <span className={`badge ${itinerarySent && contractSent ? 'b-green' : 'b-blue'}`}>
-                            {[itinerarySent, contractSent].filter(Boolean).length}/2 완료
+                        <span className={`badge ${itinerarySent && contractSubmitted ? 'b-green' : 'b-blue'}`}>
+                            {[itinerarySent, contractSubmitted].filter(Boolean).length}/2 완료{contractSent && !contractSubmitted ? ' · 계약서 미작성' : ''}
                         </span>
                     </div>
 
@@ -2134,14 +2198,14 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate, products = [] 
                                 <span>
                                     <b>여행 계약서</b>
                                     <small>
-                                        {contractHasTravelers
+                                        {contractSubmitted
                                             ? `여행자 ${contractTravelers.length}명 작성 완료`
                                             : contractSent
-                                                ? `고객 작성 대기${contractSentAt ? ` · 발송 ${contractSentAt}` : ''}`
+                                                ? `고객 미작성${lastReminder ? ` · 요청 ${fmtAdminShortDateTime(historyAt(lastReminder), '')}` : contractSentAt ? ` · 발송 ${contractSentAt}` : ''}`
                                                 : contractReady ? '작성·발송 가능' : '고객 이메일 필요'}
                                     </small>
                                 </span>
-                                <Icon name={contractHasTravelers ? 'check_circle' : contractSent ? 'hourglass_top' : 'chevron_right'} />
+                                <Icon name={contractSubmitted ? 'check_circle' : contractSent ? 'hourglass_top' : 'chevron_right'} />
                             </button>
                             <div className="action-doc-buttons">
                                 {!contractSent ? (
@@ -2162,7 +2226,7 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate, products = [] 
                                 ) : (
                                     <>
                                         <button className="btn btn-sm btn-blue" onClick={() => window.open(contractUrl, '_blank')}>
-                                            <Icon name="visibility" />{contractHasTravelers ? '작성 내용 확인' : '미리보기'}
+                                            <Icon name="visibility" />{contractSubmitted ? '작성 내용 확인' : '미리보기'}
                                         </button>
                                         <button className="btn btn-sm btn-ghost" onClick={() => { setActiveDocument('contract'); setDocEditorOpen(true); }}>
                                             <Icon name="edit_document" />편집
@@ -2173,6 +2237,12 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate, products = [] 
                                         <button className="btn btn-sm btn-ghost" disabled={sendingContract} onClick={sendContractToCustomer}>
                                             <Icon name="forward_to_inbox" />{sendingContract ? '발송 중' : '재발송'}
                                         </button>
+                                        {!contractSubmitted && (
+                                            <button className="btn btn-sm btn-ghost" disabled={sendingContract} onClick={remindContract}
+                                                title="계약서를 아직 작성하지 않은 고객에게 작성을 부탁하는 메일을 보냅니다.">
+                                                <Icon name="mail" />작성 요청
+                                            </button>
+                                        )}
                                     </>
                                 )}
                             </div>
@@ -2208,8 +2278,8 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate, products = [] 
                             <div className="action-history" key={`${event.timestamp}-${index}`}>
                                 <span className="action-history-dot" />
                                 <div>
-                                    <b>{event.description}</b>
-                                    <small>{fmtAdminShortDateTime(event.timestamp, '')}</small>
+                                    <b>{adminHistoryText(event).title}</b>
+                                    <small>{fmtAdminShortDateTime(historyAt(event), '')}</small>
                                 </div>
                             </div>
                         )) : <p className="action-rail-empty">아직 처리 이력이 없습니다.</p>}
@@ -2610,13 +2680,48 @@ export const AdminReservationManage: React.FC = () => {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [reservations]);
 
-    const handleUpdateReservation = async (updated: Reservation) => {
+    const { askConfirmMail, confirmMailModal } = useConfirmMailAsk();
+    const applyHistory = (id: string, entries: HistoryEntry[]) => {
+        const history = entries as Reservation['history'];
+        setReservations(prev => prev.map(r => (r.id === id ? { ...r, history } : r)));
+        setSelectedReservation(prev => (prev && prev.id === id ? { ...prev, history } : prev));
+    };
+
+    /** 저장했으면 true. 확정 메일 창을 닫았거나 저장에 실패하면 false */
+    const handleUpdateReservation = async (input: Reservation): Promise<boolean> => {
+        let updated = input;
+        let sendConfirm = false;
         try {
             // Find old reservation from local state instead of fetching
             // (Assuming local state has full history, which it does from fetchReservations)
             const oldReservation = reservations.find(r => r.id === updated.id);
 
             if (!oldReservation) throw new Error('Reservation not found');
+
+            // 직접 확정 — 고객에게 확정 메일을 보낼지 먼저 묻는다. 그사이 PayPal 결제가 들어왔을 수 있어 서버의 최신 기록으로 판단한다.
+            const manualConfirm = updated.type !== 'quote' && isManualConfirm(oldReservation, updated);
+            if (manualConfirm) {
+                const withLatest = async (r: Reservation): Promise<Reservation> => {
+                    const fresh: any = await api.reservations.get(r.id);
+                    return {
+                        ...r,
+                        history: mergeHistory(r.history || oldReservation.history, fresh?.history) as Reservation['history'],
+                        // 화면이 옛것이라 PayPal 이 확정한 상태를 되돌리는 일이 없게
+                        ...(fresh?.depositStatus === 'paid' ? { depositStatus: 'paid' as const } : {}),
+                        ...(r.status === 'pending_payment' && fresh?.status === 'confirmed' ? { status: 'confirmed' as const } : {}),
+                    };
+                };
+                updated = await withLatest(updated);
+                if (shouldAskConfirmMail({
+                    before: oldReservation, after: updated, email: updated.email, history: updated.history,
+                    lastDay: updated.endDate || updated.startDate, today: toDateKey(new Date()),
+                })) {
+                    const answer = await askConfirmMail({ customerName: updated.customerName, email: String(updated.email) });
+                    if (answer === 'cancel') return false;
+                    sendConfirm = answer === 'send';
+                    updated = await withLatest(updated);
+                }
+            }
 
             // Use updated.history as base so memos/entries added inside the modal are preserved.
             // Fall back to oldReservation.history if updated didn't provide one.
@@ -2731,7 +2836,8 @@ export const AdminReservationManage: React.FC = () => {
                 }
             }
 
-            if (updated.areAssignmentsVisibleToUser && !oldReservation.areAssignmentsVisibleToUser && updated.userId) {
+            // 메일 주소가 있으면 안내 메일이 사이트 알림도 같이 만든다 (notifications/email.ts)
+            if (updated.areAssignmentsVisibleToUser && !oldReservation.areAssignmentsVisibleToUser && updated.userId && !updated.email) {
                 await sendNotification({
                     userId: updated.userId,
                     type: 'reservation',
@@ -2741,12 +2847,23 @@ export const AdminReservationManage: React.FC = () => {
                 });
             }
 
-            alert(`예약 정보가 업데이트되었습니다.${balanceNote}`);
+            let mailNote = '';
+            if (sendConfirm) {
+                const res = await requestCustomerMail(updated.id, 'confirm');
+                if (res.history) applyHistory(updated.id, res.history);
+                mailNote = `\n${res.message}`;
+            } else if (manualConfirm && !updated.email && !confirmMailSent(updated.history)) {
+                mailNote = '\n고객 이메일 주소가 없어 확정 메일은 보내지 않았어요.';
+            }
+
+            alert(`예약 정보가 업데이트되었습니다.${balanceNote}${mailNote}`);
             // Only fetch if strictly necessary, otherwise optimistic is fine.
             // fetchReservations(); 
+            return true;
         } catch (error) {
             console.error('Error updating reservation:', error);
             alert('예약 정보 수정에 실패했습니다.');
+            return false;
         }
     };
 
@@ -2865,12 +2982,20 @@ export const AdminReservationManage: React.FC = () => {
 
     const handleCreateReservation = async () => {
         if (!addForm.customerName.trim()) { alert('고객명을 입력해 주세요.'); return; }
+        // 처음부터 확정 · 결제 완료로 등록할 때도 확정 메일을 보낼지 묻는다
+        const newStatus = addForm.status || 'pending_payment';
+        const email = addForm.email.trim();
+        const answer = shouldAskConfirmMail({
+            before: {}, after: { status: newStatus }, email,
+            lastDay: addForm.endDate || addForm.startDate, today: toDateKey(new Date()),
+        }) ? await askConfirmMail({ customerName: addForm.customerName.trim(), email }) : 'skip';
+        if (answer === 'cancel') return;
         setCreating(true);
         try {
             const total = Number(addForm.totalAmount) || 0;
             // 예약금 칸을 비우면 팀당 ¥20,000 (인원과 상관없이 — 총액이 더 적으면 총액)
             const deposit = String(addForm.deposit).trim() === '' ? groupDeposit(total) : Number(addForm.deposit) || 0;
-            await api.reservations.create({
+            const created = await api.reservations.create({
                 type: 'tour',
                 product_name: addForm.productName.trim() || '맞춤 예약',
                 customer_info: { name: addForm.customerName.trim(), email: addForm.email.trim(), phone: addForm.phone.trim() },
@@ -2882,10 +3007,11 @@ export const AdminReservationManage: React.FC = () => {
                 price_breakdown: { total, deposit, local: Math.max(0, total - deposit) },
                 notes: addForm.notes.trim() || null,
             });
+            const mail = answer === 'send' && created?.id ? await requestCustomerMail(created.id, 'confirm') : null;
             setShowAddModal(false);
             setAddForm({ ...BLANK_ADD });
             await fetchReservations();
-            alert('예약이 추가되었습니다.');
+            alert(`예약이 추가되었습니다.${mail ? `\n${mail.message}` : ''}`);
         } catch (e: any) {
             alert('추가 실패: ' + (e?.message || e));
         } finally {
@@ -3636,11 +3762,13 @@ export const AdminReservationManage: React.FC = () => {
                         </div>
             </Modal>
 
+            {confirmMailModal}
             {selectedReservation && selectedReservation.type !== 'quote' && (
                 <ReservationDetailModal
                     reservation={selectedReservation}
                     onClose={() => setSelectedReservation(null)}
                     onUpdate={handleUpdateReservation}
+                    onHistory={applyHistory}
                     products={products}
                 />
             )}
