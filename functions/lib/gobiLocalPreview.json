@@ -1,0 +1,4051 @@
+{
+ "products": [
+  {
+   "id": "prod-1798430000001",
+   "name": "ゴビ砂漠 絶景ショートツアー",
+   "description": "短い休みでも、ゴビの入口へ。白い断崖ツァガーン・スヴァルガと、花崗岩の岩山バガ・ガズリーン・チョローを巡り、最後の夜はテレルジ国立公園で過ごします。断崖の谷歩き、キャンプファイヤー、草原の乗馬まで詰め込んだ3泊4日です。\n大砂丘とラクダ体験は、5泊6日以上のコースでお楽しみいただけます。\n1日目の朝9時〜10時に、ガイドがウランバートルのご滞在先までお迎えにあがります。前日までにウランバートルへご到着ください。最終日は市内観光のあと、ご滞在先または空港へお送りします。",
+   "category": "モンゴル・ゴビ砂漠",
+   "price": 0,
+   "original_price": 0,
+   "images": [
+    "/img/region/gobi-suvarga-1400.webp",
+    "/img/gobi/theme/rocks.webp",
+    "/img/central/common/2ea288-1400.webp",
+    "/img/gobi/theme/pinkstrata.webp",
+    "/img/gobi/theme/nightger.webp"
+   ],
+   "main_images": [
+    "/img/region/gobi-suvarga-1400.webp",
+    "/img/gobi/theme/rocks.webp",
+    "/img/central/common/2ea288-1400.webp",
+    "/img/gobi/theme/pinkstrata.webp",
+    "/img/gobi/theme/nightger.webp"
+   ],
+   "thumbnail": "/img/region/gobi-suvarga-1400.webp",
+   "status": "active",
+   "tags": [
+    "現地発着ツアー",
+    "#モンゴルゴビ砂漠"
+   ],
+   "duration": "3泊4日",
+   "included": [
+    "全日程宿泊（ゲル）",
+    "全日程食事付き（1日目の昼食〜最終日の昼食）",
+    "全日程専用車両（送迎／移動）",
+    "全日程日本語ガイド同行",
+    "韓国料理／ホルホグ／しゃぶしゃぶ提供",
+    "モンゴル靴下 1名様につき1足プレゼント",
+    "キャンプチェア＆テーブルセット",
+    "燃料費",
+    "観光地入場料",
+    "1日1本ミネラルウォーター提供",
+    "乗馬体験",
+    "ポンチョ（6名以下のチーム限定）"
+   ],
+   "excluded": [
+    "海外旅行保険",
+    "国際線航空券",
+    "前泊・後泊のホテル代",
+    "到着日の空港お迎え",
+    "レンタル用品費用",
+    "個人的費用"
+   ],
+   "detail_blocks": [
+    {
+     "id": "block-prod-1798430000001-design",
+     "type": "design",
+     "content": {
+      "templateId": "gobi-signature",
+      "values": {}
+     }
+    }
+   ],
+   "itinerary_blocks": [
+    {
+     "id": "block-prod-1798430000001-d1",
+     "type": "dayInfo",
+     "content": {
+      "id": "dayinfo-prod-1798430000001-1",
+      "dayLabel": "1日目",
+      "dayDate": "",
+      "title": "ツァガーン・スヴァルガ",
+      "description": "「モンゴルのグランドキャニオン」と呼ばれる白い断崖",
+      "sceneId": "gobi-tsagaan-suvarga",
+      "moveTime": "移動 約6時間30分（400km）",
+      "meals": {
+       "breakfast": "-",
+       "lunch": "現地食",
+       "dinner": "キャンプ食"
+      },
+      "accommodation": "高級ゲル",
+      "accommodationSubtitle": "ツァガーン・スヴァルガ 高級ゲル",
+      "accommodationDescription": "ゲル内にシャワーと洋式トイレを備えた高級ゲルです。ご一行だけで、4名1室でゆったりお過ごしいただけます。",
+      "accommodationAmenities": [
+       "シャワー・充電可能"
+      ],
+      "accommodationImages": [
+       "/api/images/designs/gobidest/b0a95fa2-8a57df02.webp"
+      ]
+     }
+    },
+    {
+     "id": "block-prod-1798430000001-d1-l0",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000001-1-0",
+      "time": "",
+      "title": "ガイドがご滞在先へお迎え（朝9時〜10時）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000001-d1-l1",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000001-1-1",
+      "time": "",
+      "title": "ツァガーン・スヴァルガへ移動",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000001-d1-l2",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000001-1-2",
+      "time": "",
+      "title": "昼食（現地食）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000001-d1-l3",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000001-1-3",
+      "time": "",
+      "title": "ツァガーン・スヴァルガ到着・断崖の展望",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000001-d1-l4",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000001-1-4",
+      "time": "",
+      "title": "夕方の谷をトレッキング",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000001-d1-l5",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000001-1-5",
+      "time": "",
+      "title": "高級ゲルにチェックイン",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000001-d1-l6",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000001-1-6",
+      "time": "",
+      "title": "夕食・休憩",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000001-d1-l7",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000001-1-7",
+      "time": "",
+      "title": "星空観賞",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000001-sep2",
+     "type": "divider",
+     "content": {
+      "style": "space",
+      "height": 40
+     }
+    },
+    {
+     "id": "block-prod-1798430000001-d2",
+     "type": "dayInfo",
+     "content": {
+      "id": "dayinfo-prod-1798430000001-2",
+      "dayLabel": "2日目",
+      "dayDate": "",
+      "title": "バガ・ガズリーン・チョロー",
+      "description": "草原にそびえる花崗岩の岩山",
+      "sceneId": "gobi-baga-gazriin",
+      "moveTime": "",
+      "meals": {
+       "breakfast": "キャンプ食",
+       "lunch": "現地食",
+       "dinner": "キャンプ食"
+      },
+      "accommodation": "一般ゲル",
+      "accommodationSubtitle": "バガ・ガズリーン・チョロー 一般ゲル（旅行者キャンプ）",
+      "accommodationDescription": "旅行者キャンプの一般的なゲルです。ご一行だけで4名1室をご利用いただき、シャワー・トイレはキャンプの共用施設をご利用いただきます。",
+      "accommodationAmenities": [
+       "キャンプの共用シャワーを利用"
+      ],
+      "accommodationImages": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000001-d2-l0",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000001-2-0",
+      "time": "",
+      "title": "朝食後、ガイドと合流して出発",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000001-d2-l1",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000001-2-1",
+      "time": "",
+      "title": "バガ・ガズリーン・チョローへ移動",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000001-d2-l2",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000001-2-2",
+      "time": "",
+      "title": "昼食（現地食）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000001-d2-l3",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000001-2-3",
+      "time": "",
+      "title": "バガ・ガズリーン・チョロー到着・岩山トレッキング",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000001-d2-l4",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000001-2-4",
+      "time": "",
+      "title": "僧侶たちの洞窟・岩間の湧き水",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000001-d2-l5",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000001-2-5",
+      "time": "",
+      "title": "夕食・キャンプファイヤー",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000001-d2-l6",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000001-2-6",
+      "time": "",
+      "title": "ゲル泊・星空観賞",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000001-sep3",
+     "type": "divider",
+     "content": {
+      "style": "space",
+      "height": 40
+     }
+    },
+    {
+     "id": "block-prod-1798430000001-d3",
+     "type": "dayInfo",
+     "content": {
+      "id": "dayinfo-prod-1798430000001-3",
+      "dayLabel": "3日目",
+      "dayDate": "",
+      "title": "テレルジ国立公園",
+      "description": "亀岩から乗馬まで、テレルジの一日",
+      "sceneId": "central-terelj",
+      "moveTime": "移動 約5時間30分",
+      "meals": {
+       "breakfast": "キャンプ食",
+       "lunch": "韓国料理",
+       "dinner": "ホルホグ"
+      },
+      "accommodation": "高級ゲル",
+      "accommodationSubtitle": "テレルジ 高級ゲル",
+      "accommodationDescription": "ゲル内にシャワーと洋式トイレを備えた高級ゲルです。ご一行だけで、4名1室でゆったりお過ごしいただけます。",
+      "accommodationAmenities": [
+       "シャワー・充電可能"
+      ],
+      "accommodationImages": [
+       "/api/images/designs/central/b0a95fa2-8a57df02.webp"
+      ]
+     }
+    },
+    {
+     "id": "block-prod-1798430000001-d3-l0",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000001-3-0",
+      "time": "",
+      "title": "朝食後、ガイドと合流して出発",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000001-d3-l1",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000001-3-1",
+      "time": "",
+      "title": "ウランバートル方面へ移動",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000001-d3-l2",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000001-3-2",
+      "time": "",
+      "title": "昼食（韓国料理）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000001-d3-l3",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000001-3-3",
+      "time": "",
+      "title": "チンギスハーン騎馬像の内部見学",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000001-d3-l4",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000001-3-4",
+      "time": "",
+      "title": "オボー・アリヤバル寺院・亀岩",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000001-d3-l5",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000001-3-5",
+      "time": "",
+      "title": "乗馬体験・遊牧民生活体験",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000001-d3-l6",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000001-3-6",
+      "time": "",
+      "title": "夕食（ホルホグ）・星空観賞",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000001-d3-l7",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000001-3-7",
+      "time": "",
+      "title": "キャンプファイヤー・ゲル泊",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000001-sep4",
+     "type": "divider",
+     "content": {
+      "style": "space",
+      "height": 40
+     }
+    },
+    {
+     "id": "block-prod-1798430000001-d4",
+     "type": "dayInfo",
+     "content": {
+      "id": "dayinfo-prod-1798430000001-4",
+      "dayLabel": "4日目",
+      "dayDate": "",
+      "title": "ウランバートル",
+      "description": "しゃぶしゃぶの昼食と市内観光で、旅を締めくくる",
+      "sceneId": "cs-gobi-ub-goal",
+      "moveTime": "移動 約1時間30分",
+      "meals": {
+       "breakfast": "キャンプ食",
+       "lunch": "しゃぶしゃぶ",
+       "dinner": "含まれません"
+      },
+      "accommodation": "",
+      "accommodationSubtitle": "",
+      "accommodationDescription": "",
+      "accommodationAmenities": [],
+      "accommodationImages": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000001-d4-l0",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000001-4-0",
+      "time": "",
+      "title": "朝食後、ゲルキャンプを出発",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000001-d4-l1",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000001-4-1",
+      "time": "",
+      "title": "ウランバートル市内へ移動",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000001-d4-l2",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000001-4-2",
+      "time": "",
+      "title": "昼食（しゃぶしゃぶ）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000001-d4-l3",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000001-4-3",
+      "time": "",
+      "title": "ウランバートル市内観光・ショッピング（ノミンデパート・カシミヤ専門店）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000001-d4-l4",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000001-4-4",
+      "time": "",
+      "title": "ツアー終了・ご滞在先または空港へお送り",
+      "description": "",
+      "images": []
+     }
+    }
+   ],
+   "pricing_options": [],
+   "faqs": [
+    {
+     "question": "1日目はどこで、何時に集合しますか？",
+     "answer": "朝9時〜10時に、ガイドがウランバートル市内のご滞在先までお迎えにあがります。お時間はご予約後にご案内します。1日目は断崖まで約6時間30分の移動がありますので、前日までにウランバートルへご到着ください。"
+    },
+    {
+     "question": "最終日の夜の便で帰国できますか？",
+     "answer": "最終日は昼食と市内観光のあと、ご滞在先または空港へお送りします。夕方以降に出発する便をご利用ください。朝の便でお帰りの場合は、ウランバートルでもう1泊していただく必要があります。前泊・後泊のホテル代は料金に含まれません。"
+    },
+    {
+     "question": "現地では個人的にどのくらいのお金を用意すればよいですか？",
+     "answer": "個人差はありますが、カシミヤ製品やお土産などのお買い物をされない場合は、100〜150米ドル程度ご用意いただければ十分です。モンゴルでは、ウランバートル市内をはじめ多くの施設でVisaなどの国際ブランドのクレジットカードをご利用いただけます。ただし、地方の小規模な商店や食堂などでは、現金（モンゴルトゥグルグ）のみ対応している場合がありますので、多少の現金をご用意いただくことをおすすめします。"
+    },
+    {
+     "question": "両替はどのようにすればよいですか？",
+     "answer": "日本円または米ドルをご用意のうえ、モンゴル到着後に空港内の銀行または両替所でモンゴルトゥグルグへ両替されることをおすすめします。両替所によっては受け付けていない場合や、銀行によって対応が異なる場合があります。為替レートがあまり良くないこともありますので、必要な分を計画的に両替されることをおすすめします。"
+    },
+    {
+     "question": "SIMカードはどこで購入できますか？",
+     "answer": "空港や市内でご購入いただけます。また、ご希望の場合は、事前に旅行担当スタッフまでお知らせいただければ、あらかじめご用意し、ガイドがお渡しいたします。"
+    },
+    {
+     "question": "海外旅行保険はどうすればよいですか？",
+     "answer": "モンゴル旅行では海外旅行保険への加入が必須です。日本で海外旅行保険にご加入のうえ、ご出発ください。"
+    },
+    {
+     "question": "電圧は日本と同じですか？ゲルでもスマートフォンの充電はできますか？",
+     "answer": "モンゴルの電圧は220Vで、日本（100V）とは異なります。コンセントの形状も異なるため、変換プラグ（Cタイプ）をご持参ください。ゲルでも電気は使用できますが、過負荷や停電防止のため、1棟あたりコンセントは1〜2か所のみとなっています。2〜3口の電源タップをご持参いただくと便利です。"
+    },
+    {
+     "question": "ゲルに宿泊する際の注意点はありますか？",
+     "answer": "キャンプによってはアメニティのご用意がない場合がありますので、歯ブラシ・歯磨き粉などの洗面用具やスリッパをご持参ください。タオルは基本的にご用意しておりますが、念のため予備を1枚お持ちいただくと安心です。寒さが気になる方は、防寒着をご準備ください。ゲル内は土足禁止のため、入口で靴を脱いでお入りください。暖房付きのゲルでは、ストーブに可燃物を近づけないよう十分ご注意ください。外出の際は、必ず施錠をお願いいたします。"
+    },
+    {
+     "question": "モンゴルの治安はどうですか？",
+     "answer": "モンゴルは日中は比較的治安の良い国ですが、夜間にはタクシーを装った犯罪やスリなどが発生することがあります。空港や観光地など人が多い場所では、貴重品の管理に十分ご注意ください。特にパスポートや財布、スマートフォンなどは常に身につけて行動されることをおすすめします。"
+    }
+   ],
+   "highlights": [],
+   "sort_order": 5,
+   "package_type": null
+  },
+  {
+   "id": "prod-1798430000002",
+   "name": "ゴビ砂漠 渓谷＆断崖ツアー",
+   "description": "白い断崖ツァガーン・スヴァルガから、夏でも氷が残る「鷲の谷」ヨーリン・アムへ。渓谷を馬と歩き、岩山のキャンプファイヤー、テレルジの亀岩まで巡る4泊5日です。\n大砂丘とラクダ体験は、5泊6日以上のコースでお楽しみいただけます。\n1日目の朝9時〜10時に、ガイドがウランバートルのご滞在先までお迎えにあがります。前日までにウランバートルへご到着ください。最終日は市内観光のあと、ご滞在先または空港へお送りします。",
+   "category": "モンゴル・ゴビ砂漠",
+   "price": 0,
+   "original_price": 0,
+   "images": [
+    "/img/region/gobi-yolyn-1400.webp",
+    "/img/region/gobi-clifftop-1333.webp",
+    "/img/gobi/theme/baga.webp",
+    "/img/gobi/theme/strata.webp",
+    "/img/gobi/theme/gers.webp"
+   ],
+   "main_images": [
+    "/img/region/gobi-yolyn-1400.webp",
+    "/img/region/gobi-clifftop-1333.webp",
+    "/img/gobi/theme/baga.webp",
+    "/img/gobi/theme/strata.webp",
+    "/img/gobi/theme/gers.webp"
+   ],
+   "thumbnail": "/img/region/gobi-yolyn-1400.webp",
+   "status": "active",
+   "tags": [
+    "現地発着ツアー",
+    "#モンゴルゴビ砂漠"
+   ],
+   "duration": "4泊5日",
+   "included": [
+    "全日程宿泊（ゲル）",
+    "全日程食事付き（1日目の昼食〜最終日の昼食）",
+    "全日程専用車両（送迎／移動）",
+    "全日程日本語ガイド同行",
+    "韓国料理／ホルホグ／しゃぶしゃぶ提供",
+    "モンゴル靴下 1名様につき1足プレゼント",
+    "キャンプチェア＆テーブルセット",
+    "燃料費",
+    "観光地入場料",
+    "1日1本ミネラルウォーター提供",
+    "乗馬体験",
+    "ポンチョ（6名以下のチーム限定）"
+   ],
+   "excluded": [
+    "海外旅行保険",
+    "国際線航空券",
+    "前泊・後泊のホテル代",
+    "到着日の空港お迎え",
+    "レンタル用品費用",
+    "個人的費用"
+   ],
+   "detail_blocks": [
+    {
+     "id": "block-prod-1798430000002-design",
+     "type": "design",
+     "content": {
+      "templateId": "gobi-signature",
+      "values": {}
+     }
+    }
+   ],
+   "itinerary_blocks": [
+    {
+     "id": "block-prod-1798430000002-d1",
+     "type": "dayInfo",
+     "content": {
+      "id": "dayinfo-prod-1798430000002-1",
+      "dayLabel": "1日目",
+      "dayDate": "",
+      "title": "ツァガーン・スヴァルガ",
+      "description": "「モンゴルのグランドキャニオン」と呼ばれる白い断崖",
+      "sceneId": "gobi-tsagaan-suvarga",
+      "moveTime": "移動 約6時間30分（400km）",
+      "meals": {
+       "breakfast": "-",
+       "lunch": "現地食",
+       "dinner": "キャンプ食"
+      },
+      "accommodation": "高級ゲル",
+      "accommodationSubtitle": "ツァガーン・スヴァルガ 高級ゲル",
+      "accommodationDescription": "ゲル内にシャワーと洋式トイレを備えた高級ゲルです。ご一行だけで、4名1室でゆったりお過ごしいただけます。",
+      "accommodationAmenities": [
+       "シャワー・充電可能"
+      ],
+      "accommodationImages": [
+       "/api/images/designs/gobidest/b0a95fa2-8a57df02.webp"
+      ]
+     }
+    },
+    {
+     "id": "block-prod-1798430000002-d1-l0",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000002-1-0",
+      "time": "",
+      "title": "ガイドがご滞在先へお迎え（朝9時〜10時）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000002-d1-l1",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000002-1-1",
+      "time": "",
+      "title": "ツァガーン・スヴァルガへ移動",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000002-d1-l2",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000002-1-2",
+      "time": "",
+      "title": "昼食（現地食）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000002-d1-l3",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000002-1-3",
+      "time": "",
+      "title": "ツァガーン・スヴァルガ到着・断崖の展望",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000002-d1-l4",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000002-1-4",
+      "time": "",
+      "title": "夕方の谷をトレッキング",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000002-d1-l5",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000002-1-5",
+      "time": "",
+      "title": "高級ゲルにチェックイン",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000002-d1-l6",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000002-1-6",
+      "time": "",
+      "title": "夕食・休憩",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000002-d1-l7",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000002-1-7",
+      "time": "",
+      "title": "星空観賞",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000002-sep2",
+     "type": "divider",
+     "content": {
+      "style": "space",
+      "height": 40
+     }
+    },
+    {
+     "id": "block-prod-1798430000002-d2",
+     "type": "dayInfo",
+     "content": {
+      "id": "dayinfo-prod-1798430000002-2",
+      "dayLabel": "2日目",
+      "dayDate": "",
+      "title": "ヨーリン・アム",
+      "description": "夏でも氷が残る「鷲の谷」",
+      "sceneId": "gobi-yolyn-am",
+      "moveTime": "移動 約5時間（250km）",
+      "meals": {
+       "breakfast": "キャンプ食",
+       "lunch": "現地食",
+       "dinner": "ホルホグ"
+      },
+      "accommodation": "高級ゲル",
+      "accommodationSubtitle": "ヨーリン・アム 高級ゲル",
+      "accommodationDescription": "ゲル内にシャワーと洋式トイレを備えた高級ゲルです。ご一行だけで、4名1室でゆったりお過ごしいただけます。",
+      "accommodationAmenities": [
+       "シャワー・充電可能"
+      ],
+      "accommodationImages": [
+       "/api/images/designs/gobidest/b0a95fa2-8a57df02.webp"
+      ]
+     }
+    },
+    {
+     "id": "block-prod-1798430000002-d2-l0",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000002-2-0",
+      "time": "",
+      "title": "朝食後、ガイドと合流して出発",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000002-d2-l1",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000002-2-1",
+      "time": "",
+      "title": "ヨーリン・アムへ移動",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000002-d2-l2",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000002-2-2",
+      "time": "",
+      "title": "昼食（現地食）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000002-d2-l3",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000002-2-3",
+      "time": "",
+      "title": "ヨーリン・アム到着・入口の遊牧民マーケット",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000002-d2-l4",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000002-2-4",
+      "time": "",
+      "title": "鷲の谷で乗馬トレッキング",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000002-d2-l5",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000002-2-5",
+      "time": "",
+      "title": "渓谷トレッキング・氷の谷",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000002-d2-l6",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000002-2-6",
+      "time": "",
+      "title": "夕食（伝統料理ホルホグ）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000002-d2-l7",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000002-2-7",
+      "time": "",
+      "title": "高級ゲル泊・休憩",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000002-sep3",
+     "type": "divider",
+     "content": {
+      "style": "space",
+      "height": 40
+     }
+    },
+    {
+     "id": "block-prod-1798430000002-d3",
+     "type": "dayInfo",
+     "content": {
+      "id": "dayinfo-prod-1798430000002-3",
+      "dayLabel": "3日目",
+      "dayDate": "",
+      "title": "バガ・ガズリーン・チョロー",
+      "description": "草原にそびえる花崗岩の岩山",
+      "sceneId": "gobi-baga-gazriin",
+      "moveTime": "移動 約5時間30分（430km）",
+      "meals": {
+       "breakfast": "キャンプ食",
+       "lunch": "現地食",
+       "dinner": "キャンプ食"
+      },
+      "accommodation": "一般ゲル",
+      "accommodationSubtitle": "バガ・ガズリーン・チョロー 一般ゲル（旅行者キャンプ）",
+      "accommodationDescription": "旅行者キャンプの一般的なゲルです。ご一行だけで4名1室をご利用いただき、シャワー・トイレはキャンプの共用施設をご利用いただきます。",
+      "accommodationAmenities": [
+       "キャンプの共用シャワーを利用"
+      ],
+      "accommodationImages": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000002-d3-l0",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000002-3-0",
+      "time": "",
+      "title": "朝食後、ガイドと合流して出発",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000002-d3-l1",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000002-3-1",
+      "time": "",
+      "title": "バガ・ガズリーン・チョローへ移動",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000002-d3-l2",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000002-3-2",
+      "time": "",
+      "title": "昼食（現地食）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000002-d3-l3",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000002-3-3",
+      "time": "",
+      "title": "バガ・ガズリーン・チョロー到着・岩山トレッキング",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000002-d3-l4",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000002-3-4",
+      "time": "",
+      "title": "僧侶たちの洞窟・岩間の湧き水",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000002-d3-l5",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000002-3-5",
+      "time": "",
+      "title": "夕食・キャンプファイヤー",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000002-d3-l6",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000002-3-6",
+      "time": "",
+      "title": "ゲル泊・星空観賞",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000002-sep4",
+     "type": "divider",
+     "content": {
+      "style": "space",
+      "height": 40
+     }
+    },
+    {
+     "id": "block-prod-1798430000002-d4",
+     "type": "dayInfo",
+     "content": {
+      "id": "dayinfo-prod-1798430000002-4",
+      "dayLabel": "4日目",
+      "dayDate": "",
+      "title": "テレルジ国立公園",
+      "description": "亀岩から乗馬まで、テレルジの一日",
+      "sceneId": "central-terelj",
+      "moveTime": "移動 約5時間30分",
+      "meals": {
+       "breakfast": "キャンプ食",
+       "lunch": "韓国料理",
+       "dinner": "ホルホグ"
+      },
+      "accommodation": "高級ゲル",
+      "accommodationSubtitle": "テレルジ 高級ゲル",
+      "accommodationDescription": "ゲル内にシャワーと洋式トイレを備えた高級ゲルです。ご一行だけで、4名1室でゆったりお過ごしいただけます。",
+      "accommodationAmenities": [
+       "シャワー・充電可能"
+      ],
+      "accommodationImages": [
+       "/api/images/designs/central/b0a95fa2-8a57df02.webp"
+      ]
+     }
+    },
+    {
+     "id": "block-prod-1798430000002-d4-l0",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000002-4-0",
+      "time": "",
+      "title": "朝食後、ガイドと合流して出発",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000002-d4-l1",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000002-4-1",
+      "time": "",
+      "title": "ウランバートル方面へ移動",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000002-d4-l2",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000002-4-2",
+      "time": "",
+      "title": "昼食（韓国料理）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000002-d4-l3",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000002-4-3",
+      "time": "",
+      "title": "チンギスハーン騎馬像の内部見学",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000002-d4-l4",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000002-4-4",
+      "time": "",
+      "title": "オボー・アリヤバル寺院・亀岩",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000002-d4-l5",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000002-4-5",
+      "time": "",
+      "title": "乗馬体験・遊牧民生活体験",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000002-d4-l6",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000002-4-6",
+      "time": "",
+      "title": "夕食（ホルホグ）・星空観賞",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000002-d4-l7",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000002-4-7",
+      "time": "",
+      "title": "キャンプファイヤー・ゲル泊",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000002-sep5",
+     "type": "divider",
+     "content": {
+      "style": "space",
+      "height": 40
+     }
+    },
+    {
+     "id": "block-prod-1798430000002-d5",
+     "type": "dayInfo",
+     "content": {
+      "id": "dayinfo-prod-1798430000002-5",
+      "dayLabel": "5日目",
+      "dayDate": "",
+      "title": "ウランバートル",
+      "description": "しゃぶしゃぶの昼食と市内観光で、旅を締めくくる",
+      "sceneId": "cs-gobi-ub-goal",
+      "moveTime": "移動 約1時間30分",
+      "meals": {
+       "breakfast": "キャンプ食",
+       "lunch": "しゃぶしゃぶ",
+       "dinner": "含まれません"
+      },
+      "accommodation": "",
+      "accommodationSubtitle": "",
+      "accommodationDescription": "",
+      "accommodationAmenities": [],
+      "accommodationImages": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000002-d5-l0",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000002-5-0",
+      "time": "",
+      "title": "朝食後、ゲルキャンプを出発",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000002-d5-l1",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000002-5-1",
+      "time": "",
+      "title": "ウランバートル市内へ移動",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000002-d5-l2",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000002-5-2",
+      "time": "",
+      "title": "昼食（しゃぶしゃぶ）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000002-d5-l3",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000002-5-3",
+      "time": "",
+      "title": "ウランバートル市内観光・ショッピング（ノミンデパート・カシミヤ専門店）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000002-d5-l4",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000002-5-4",
+      "time": "",
+      "title": "ツアー終了・ご滞在先または空港へお送り",
+      "description": "",
+      "images": []
+     }
+    }
+   ],
+   "pricing_options": [],
+   "faqs": [
+    {
+     "question": "1日目はどこで、何時に集合しますか？",
+     "answer": "朝9時〜10時に、ガイドがウランバートル市内のご滞在先までお迎えにあがります。お時間はご予約後にご案内します。1日目は断崖まで約6時間30分の移動がありますので、前日までにウランバートルへご到着ください。"
+    },
+    {
+     "question": "最終日の夜の便で帰国できますか？",
+     "answer": "最終日は昼食と市内観光のあと、ご滞在先または空港へお送りします。夕方以降に出発する便をご利用ください。朝の便でお帰りの場合は、ウランバートルでもう1泊していただく必要があります。前泊・後泊のホテル代は料金に含まれません。"
+    },
+    {
+     "question": "現地では個人的にどのくらいのお金を用意すればよいですか？",
+     "answer": "個人差はありますが、カシミヤ製品やお土産などのお買い物をされない場合は、100〜150米ドル程度ご用意いただければ十分です。モンゴルでは、ウランバートル市内をはじめ多くの施設でVisaなどの国際ブランドのクレジットカードをご利用いただけます。ただし、地方の小規模な商店や食堂などでは、現金（モンゴルトゥグルグ）のみ対応している場合がありますので、多少の現金をご用意いただくことをおすすめします。"
+    },
+    {
+     "question": "両替はどのようにすればよいですか？",
+     "answer": "日本円または米ドルをご用意のうえ、モンゴル到着後に空港内の銀行または両替所でモンゴルトゥグルグへ両替されることをおすすめします。両替所によっては受け付けていない場合や、銀行によって対応が異なる場合があります。為替レートがあまり良くないこともありますので、必要な分を計画的に両替されることをおすすめします。"
+    },
+    {
+     "question": "SIMカードはどこで購入できますか？",
+     "answer": "空港や市内でご購入いただけます。また、ご希望の場合は、事前に旅行担当スタッフまでお知らせいただければ、あらかじめご用意し、ガイドがお渡しいたします。"
+    },
+    {
+     "question": "海外旅行保険はどうすればよいですか？",
+     "answer": "モンゴル旅行では海外旅行保険への加入が必須です。日本で海外旅行保険にご加入のうえ、ご出発ください。"
+    },
+    {
+     "question": "電圧は日本と同じですか？ゲルでもスマートフォンの充電はできますか？",
+     "answer": "モンゴルの電圧は220Vで、日本（100V）とは異なります。コンセントの形状も異なるため、変換プラグ（Cタイプ）をご持参ください。ゲルでも電気は使用できますが、過負荷や停電防止のため、1棟あたりコンセントは1〜2か所のみとなっています。2〜3口の電源タップをご持参いただくと便利です。"
+    },
+    {
+     "question": "ゲルに宿泊する際の注意点はありますか？",
+     "answer": "キャンプによってはアメニティのご用意がない場合がありますので、歯ブラシ・歯磨き粉などの洗面用具やスリッパをご持参ください。タオルは基本的にご用意しておりますが、念のため予備を1枚お持ちいただくと安心です。寒さが気になる方は、防寒着をご準備ください。ゲル内は土足禁止のため、入口で靴を脱いでお入りください。暖房付きのゲルでは、ストーブに可燃物を近づけないよう十分ご注意ください。外出の際は、必ず施錠をお願いいたします。"
+    },
+    {
+     "question": "モンゴルの治安はどうですか？",
+     "answer": "モンゴルは日中は比較的治安の良い国ですが、夜間にはタクシーを装った犯罪やスリなどが発生することがあります。空港や観光地など人が多い場所では、貴重品の管理に十分ご注意ください。特にパスポートや財布、スマートフォンなどは常に身につけて行動されることをおすすめします。"
+    }
+   ],
+   "highlights": [],
+   "sort_order": 5,
+   "package_type": null
+  },
+  {
+   "id": "prod-1798430000003",
+   "name": "ゴビ砂漠 大周遊ツアー",
+   "description": "ゴビ砂漠の見どころを、ひと筆書きで巡る5泊6日です。白い断崖、鷲の谷、大砂丘ホンゴリン・エルス、赤く燃えるバヤンザグ、花崗岩の岩山へ。ラクダ・トレッキングと砂滑り、渓谷の乗馬も楽しめます。\n1日目の朝9時〜10時に、ガイドがウランバートルのご滞在先までお迎えにあがります。前日までにウランバートルへご到着ください。最終日は市内観光のあと、ご滞在先または空港へお送りします。",
+   "category": "モンゴル・ゴビ砂漠",
+   "price": 0,
+   "original_price": 0,
+   "images": [
+    "/img/region/gobi-duneroad-1400.webp",
+    "/img/region/gobi-bayanzag-1400.webp",
+    "/img/region/gobi-horses-1400.webp",
+    "/img/region/gobi-sled-1080.webp",
+    "/img/region/gobi-sunset-1400.webp"
+   ],
+   "main_images": [
+    "/img/region/gobi-duneroad-1400.webp",
+    "/img/region/gobi-bayanzag-1400.webp",
+    "/img/region/gobi-horses-1400.webp",
+    "/img/region/gobi-sled-1080.webp",
+    "/img/region/gobi-sunset-1400.webp"
+   ],
+   "thumbnail": "/img/region/gobi-duneroad-1400.webp",
+   "status": "active",
+   "tags": [
+    "現地発着ツアー",
+    "#モンゴルゴビ砂漠"
+   ],
+   "duration": "5泊6日",
+   "included": [
+    "全日程宿泊（ゲル）",
+    "全日程食事付き（1日目の昼食〜最終日の昼食）",
+    "全日程専用車両（送迎／移動）",
+    "全日程日本語ガイド同行",
+    "ホルホグ／しゃぶしゃぶ提供",
+    "モンゴル靴下 1名様につき1足プレゼント",
+    "キャンプチェア＆テーブルセット",
+    "燃料費",
+    "観光地入場料",
+    "1日1本ミネラルウォーター提供",
+    "乗馬・ラクダ・サンドボード体験",
+    "ポンチョ（6名以下のチーム限定）"
+   ],
+   "excluded": [
+    "海外旅行保険",
+    "国際線航空券",
+    "前泊・後泊のホテル代",
+    "到着日の空港お迎え",
+    "レンタル用品費用",
+    "個人的費用"
+   ],
+   "detail_blocks": [
+    {
+     "id": "block-prod-1798430000003-design",
+     "type": "design",
+     "content": {
+      "templateId": "gobi-signature",
+      "values": {}
+     }
+    }
+   ],
+   "itinerary_blocks": [
+    {
+     "id": "block-prod-1798430000003-d1",
+     "type": "dayInfo",
+     "content": {
+      "id": "dayinfo-prod-1798430000003-1",
+      "dayLabel": "1日目",
+      "dayDate": "",
+      "title": "ツァガーン・スヴァルガ",
+      "description": "「モンゴルのグランドキャニオン」と呼ばれる白い断崖",
+      "sceneId": "gobi-tsagaan-suvarga",
+      "moveTime": "移動 約6時間30分（400km）",
+      "meals": {
+       "breakfast": "-",
+       "lunch": "現地食",
+       "dinner": "キャンプ食"
+      },
+      "accommodation": "高級ゲル",
+      "accommodationSubtitle": "ツァガーン・スヴァルガ 高級ゲル",
+      "accommodationDescription": "ゲル内にシャワーと洋式トイレを備えた高級ゲルです。ご一行だけで、4名1室でゆったりお過ごしいただけます。",
+      "accommodationAmenities": [
+       "シャワー・充電可能"
+      ],
+      "accommodationImages": [
+       "/api/images/designs/gobidest/b0a95fa2-8a57df02.webp"
+      ]
+     }
+    },
+    {
+     "id": "block-prod-1798430000003-d1-l0",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000003-1-0",
+      "time": "",
+      "title": "ガイドがご滞在先へお迎え（朝9時〜10時）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000003-d1-l1",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000003-1-1",
+      "time": "",
+      "title": "ツァガーン・スヴァルガへ移動",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000003-d1-l2",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000003-1-2",
+      "time": "",
+      "title": "昼食（現地食）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000003-d1-l3",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000003-1-3",
+      "time": "",
+      "title": "ツァガーン・スヴァルガ到着・断崖の展望",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000003-d1-l4",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000003-1-4",
+      "time": "",
+      "title": "夕方の谷をトレッキング",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000003-d1-l5",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000003-1-5",
+      "time": "",
+      "title": "高級ゲルにチェックイン",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000003-d1-l6",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000003-1-6",
+      "time": "",
+      "title": "夕食・休憩",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000003-d1-l7",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000003-1-7",
+      "time": "",
+      "title": "星空観賞",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000003-sep2",
+     "type": "divider",
+     "content": {
+      "style": "space",
+      "height": 40
+     }
+    },
+    {
+     "id": "block-prod-1798430000003-d2",
+     "type": "dayInfo",
+     "content": {
+      "id": "dayinfo-prod-1798430000003-2",
+      "dayLabel": "2日目",
+      "dayDate": "",
+      "title": "ヨーリン・アム",
+      "description": "夏でも氷が残る「鷲の谷」",
+      "sceneId": "gobi-yolyn-am",
+      "moveTime": "移動 約5時間（250km）",
+      "meals": {
+       "breakfast": "キャンプ食",
+       "lunch": "現地食",
+       "dinner": "ホルホグ"
+      },
+      "accommodation": "高級ゲル",
+      "accommodationSubtitle": "ヨーリン・アム 高級ゲル",
+      "accommodationDescription": "ゲル内にシャワーと洋式トイレを備えた高級ゲルです。ご一行だけで、4名1室でゆったりお過ごしいただけます。",
+      "accommodationAmenities": [
+       "シャワー・充電可能"
+      ],
+      "accommodationImages": [
+       "/api/images/designs/gobidest/b0a95fa2-8a57df02.webp"
+      ]
+     }
+    },
+    {
+     "id": "block-prod-1798430000003-d2-l0",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000003-2-0",
+      "time": "",
+      "title": "朝食後、ガイドと合流して出発",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000003-d2-l1",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000003-2-1",
+      "time": "",
+      "title": "ヨーリン・アムへ移動",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000003-d2-l2",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000003-2-2",
+      "time": "",
+      "title": "昼食（現地食）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000003-d2-l3",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000003-2-3",
+      "time": "",
+      "title": "ヨーリン・アム到着・入口の遊牧民マーケット",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000003-d2-l4",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000003-2-4",
+      "time": "",
+      "title": "鷲の谷で乗馬トレッキング",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000003-d2-l5",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000003-2-5",
+      "time": "",
+      "title": "渓谷トレッキング・氷の谷",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000003-d2-l6",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000003-2-6",
+      "time": "",
+      "title": "夕食（伝統料理ホルホグ）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000003-d2-l7",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000003-2-7",
+      "time": "",
+      "title": "高級ゲル泊・休憩",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000003-sep3",
+     "type": "divider",
+     "content": {
+      "style": "space",
+      "height": 40
+     }
+    },
+    {
+     "id": "block-prod-1798430000003-d3",
+     "type": "dayInfo",
+     "content": {
+      "id": "dayinfo-prod-1798430000003-3",
+      "dayLabel": "3日目",
+      "dayDate": "",
+      "title": "ホンゴリン・エルス",
+      "description": "モンゴルを代表するゴビ砂漠の砂丘",
+      "sceneId": "gobi-khongoryn-els",
+      "moveTime": "移動 約4時間（200km）",
+      "meals": {
+       "breakfast": "キャンプ食",
+       "lunch": "現地食",
+       "dinner": "キャンプ食"
+      },
+      "accommodation": "高級ゲル",
+      "accommodationSubtitle": "ホンゴリン・エルス 高級ゲル",
+      "accommodationDescription": "ゲル内にシャワーと洋式トイレを備えた高級ゲルです。ご一行だけで、4名1室でゆったりお過ごしいただけます。",
+      "accommodationAmenities": [
+       "シャワー・充電可能"
+      ],
+      "accommodationImages": [
+       "/api/images/designs/gobidest/b0a95fa2-8a57df02.webp"
+      ]
+     }
+    },
+    {
+     "id": "block-prod-1798430000003-d3-l0",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000003-3-0",
+      "time": "",
+      "title": "朝食後、ガイドと合流して出発",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000003-d3-l1",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000003-3-1",
+      "time": "",
+      "title": "ホンゴリン・エルスへ移動",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000003-d3-l2",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000003-3-2",
+      "time": "",
+      "title": "昼食（現地食）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000003-d3-l3",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000003-3-3",
+      "time": "",
+      "title": "ホンゴリン・エルス到着・高級ゲルにチェックイン",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000003-d3-l4",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000003-3-4",
+      "time": "",
+      "title": "フタコブラクダ・トレッキング",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000003-d3-l5",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000003-3-5",
+      "time": "",
+      "title": "砂丘登り・砂滑り",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000003-d3-l6",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000003-3-6",
+      "time": "",
+      "title": "夕食・休憩",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000003-d3-l7",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000003-3-7",
+      "time": "",
+      "title": "砂漠で天の川観賞",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000003-sep4",
+     "type": "divider",
+     "content": {
+      "style": "space",
+      "height": 40
+     }
+    },
+    {
+     "id": "block-prod-1798430000003-d4",
+     "type": "dayInfo",
+     "content": {
+      "id": "dayinfo-prod-1798430000003-4",
+      "dayLabel": "4日目",
+      "dayDate": "",
+      "title": "バヤンザグ",
+      "description": "夕日に赤く燃える断崖",
+      "sceneId": "gobi-bayanzag",
+      "moveTime": "移動 約4〜5時間",
+      "meals": {
+       "breakfast": "キャンプ食",
+       "lunch": "現地食",
+       "dinner": "キャンプ食"
+      },
+      "accommodation": "高級ゲル",
+      "accommodationSubtitle": "バヤンザグ 高級ゲル",
+      "accommodationDescription": "ゲル内にシャワーと洋式トイレを備えた高級ゲルです。ご一行だけで、4名1室でゆったりお過ごしいただけます。",
+      "accommodationAmenities": [
+       "シャワー・充電可能"
+      ],
+      "accommodationImages": [
+       "/api/images/designs/gobidest/b0a95fa2-8a57df02.webp"
+      ]
+     }
+    },
+    {
+     "id": "block-prod-1798430000003-d4-l0",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000003-4-0",
+      "time": "",
+      "title": "朝食後、ガイドと合流して出発",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000003-d4-l1",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000003-4-1",
+      "time": "",
+      "title": "バヤンザグへ移動",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000003-d4-l2",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000003-4-2",
+      "time": "",
+      "title": "昼食（現地食）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000003-d4-l3",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000003-4-3",
+      "time": "",
+      "title": "バヤンザグ到着・赤い断崖トレッキング",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000003-d4-l4",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000003-4-4",
+      "time": "",
+      "title": "サクサウールの林を散策",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000003-d4-l5",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000003-4-5",
+      "time": "",
+      "title": "ラクダのぬいぐるみのお店・おみやげ探し",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000003-d4-l6",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000003-4-6",
+      "time": "",
+      "title": "夕日観賞・写真撮影",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000003-d4-l7",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000003-4-7",
+      "time": "",
+      "title": "夕食・休憩",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000003-sep5",
+     "type": "divider",
+     "content": {
+      "style": "space",
+      "height": 40
+     }
+    },
+    {
+     "id": "block-prod-1798430000003-d5",
+     "type": "dayInfo",
+     "content": {
+      "id": "dayinfo-prod-1798430000003-5",
+      "dayLabel": "5日目",
+      "dayDate": "",
+      "title": "バガ・ガズリーン・チョロー",
+      "description": "草原にそびえる花崗岩の岩山",
+      "sceneId": "gobi-baga-gazriin",
+      "moveTime": "移動 約6時間（300km）",
+      "meals": {
+       "breakfast": "キャンプ食",
+       "lunch": "現地食",
+       "dinner": "キャンプ食"
+      },
+      "accommodation": "一般ゲル",
+      "accommodationSubtitle": "バガ・ガズリーン・チョロー 一般ゲル（旅行者キャンプ）",
+      "accommodationDescription": "旅行者キャンプの一般的なゲルです。ご一行だけで4名1室をご利用いただき、シャワー・トイレはキャンプの共用施設をご利用いただきます。",
+      "accommodationAmenities": [
+       "キャンプの共用シャワーを利用"
+      ],
+      "accommodationImages": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000003-d5-l0",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000003-5-0",
+      "time": "",
+      "title": "朝食後、ガイドと合流して出発",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000003-d5-l1",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000003-5-1",
+      "time": "",
+      "title": "バガ・ガズリーン・チョローへ移動",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000003-d5-l2",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000003-5-2",
+      "time": "",
+      "title": "昼食（現地食）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000003-d5-l3",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000003-5-3",
+      "time": "",
+      "title": "バガ・ガズリーン・チョロー到着・岩山トレッキング",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000003-d5-l4",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000003-5-4",
+      "time": "",
+      "title": "僧侶たちの洞窟・岩間の湧き水",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000003-d5-l5",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000003-5-5",
+      "time": "",
+      "title": "夕食・キャンプファイヤー",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000003-d5-l6",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000003-5-6",
+      "time": "",
+      "title": "ゲル泊・星空観賞",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000003-sep6",
+     "type": "divider",
+     "content": {
+      "style": "space",
+      "height": 40
+     }
+    },
+    {
+     "id": "block-prod-1798430000003-d6",
+     "type": "dayInfo",
+     "content": {
+      "id": "dayinfo-prod-1798430000003-6",
+      "dayLabel": "6日目",
+      "dayDate": "",
+      "title": "ウランバートル",
+      "description": "しゃぶしゃぶの昼食と市内観光で、旅を締めくくる",
+      "sceneId": "cs-gobi-ub-goal",
+      "moveTime": "移動 約4時間（287km）",
+      "meals": {
+       "breakfast": "キャンプ食",
+       "lunch": "しゃぶしゃぶ",
+       "dinner": "含まれません"
+      },
+      "accommodation": "",
+      "accommodationSubtitle": "",
+      "accommodationDescription": "",
+      "accommodationAmenities": [],
+      "accommodationImages": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000003-d6-l0",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000003-6-0",
+      "time": "",
+      "title": "朝食後、ゲルキャンプを出発",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000003-d6-l1",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000003-6-1",
+      "time": "",
+      "title": "ウランバートル市内へ移動",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000003-d6-l2",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000003-6-2",
+      "time": "",
+      "title": "昼食（しゃぶしゃぶ）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000003-d6-l3",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000003-6-3",
+      "time": "",
+      "title": "ウランバートル市内観光・ショッピング（ノミンデパート・カシミヤ専門店）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000003-d6-l4",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000003-6-4",
+      "time": "",
+      "title": "ツアー終了・ご滞在先または空港へお送り",
+      "description": "",
+      "images": []
+     }
+    }
+   ],
+   "pricing_options": [],
+   "faqs": [
+    {
+     "question": "1日目はどこで、何時に集合しますか？",
+     "answer": "朝9時〜10時に、ガイドがウランバートル市内のご滞在先までお迎えにあがります。お時間はご予約後にご案内します。1日目は断崖まで約6時間30分の移動がありますので、前日までにウランバートルへご到着ください。"
+    },
+    {
+     "question": "最終日の夜の便で帰国できますか？",
+     "answer": "最終日は昼食と市内観光のあと、ご滞在先または空港へお送りします。夕方以降に出発する便をご利用ください。朝の便でお帰りの場合は、ウランバートルでもう1泊していただく必要があります。前泊・後泊のホテル代は料金に含まれません。"
+    },
+    {
+     "question": "現地では個人的にどのくらいのお金を用意すればよいですか？",
+     "answer": "個人差はありますが、カシミヤ製品やお土産などのお買い物をされない場合は、100〜150米ドル程度ご用意いただければ十分です。モンゴルでは、ウランバートル市内をはじめ多くの施設でVisaなどの国際ブランドのクレジットカードをご利用いただけます。ただし、地方の小規模な商店や食堂などでは、現金（モンゴルトゥグルグ）のみ対応している場合がありますので、多少の現金をご用意いただくことをおすすめします。"
+    },
+    {
+     "question": "両替はどのようにすればよいですか？",
+     "answer": "日本円または米ドルをご用意のうえ、モンゴル到着後に空港内の銀行または両替所でモンゴルトゥグルグへ両替されることをおすすめします。両替所によっては受け付けていない場合や、銀行によって対応が異なる場合があります。為替レートがあまり良くないこともありますので、必要な分を計画的に両替されることをおすすめします。"
+    },
+    {
+     "question": "SIMカードはどこで購入できますか？",
+     "answer": "空港や市内でご購入いただけます。また、ご希望の場合は、事前に旅行担当スタッフまでお知らせいただければ、あらかじめご用意し、ガイドがお渡しいたします。"
+    },
+    {
+     "question": "海外旅行保険はどうすればよいですか？",
+     "answer": "モンゴル旅行では海外旅行保険への加入が必須です。日本で海外旅行保険にご加入のうえ、ご出発ください。"
+    },
+    {
+     "question": "電圧は日本と同じですか？ゲルでもスマートフォンの充電はできますか？",
+     "answer": "モンゴルの電圧は220Vで、日本（100V）とは異なります。コンセントの形状も異なるため、変換プラグ（Cタイプ）をご持参ください。ゲルでも電気は使用できますが、過負荷や停電防止のため、1棟あたりコンセントは1〜2か所のみとなっています。2〜3口の電源タップをご持参いただくと便利です。"
+    },
+    {
+     "question": "ゲルに宿泊する際の注意点はありますか？",
+     "answer": "キャンプによってはアメニティのご用意がない場合がありますので、歯ブラシ・歯磨き粉などの洗面用具やスリッパをご持参ください。タオルは基本的にご用意しておりますが、念のため予備を1枚お持ちいただくと安心です。寒さが気になる方は、防寒着をご準備ください。ゲル内は土足禁止のため、入口で靴を脱いでお入りください。暖房付きのゲルでは、ストーブに可燃物を近づけないよう十分ご注意ください。外出の際は、必ず施錠をお願いいたします。"
+    },
+    {
+     "question": "モンゴルの治安はどうですか？",
+     "answer": "モンゴルは日中は比較的治安の良い国ですが、夜間にはタクシーを装った犯罪やスリなどが発生することがあります。空港や観光地など人が多い場所では、貴重品の管理に十分ご注意ください。特にパスポートや財布、スマートフォンなどは常に身につけて行動されることをおすすめします。"
+    }
+   ],
+   "highlights": [],
+   "sort_order": 5,
+   "package_type": null
+  },
+  {
+   "id": "prod-1798430000004",
+   "name": "ゴビ砂漠 大周遊＆テレルジツアー",
+   "description": "ゴビ砂漠を巡ったあと、最後の夜はテレルジ国立公園の草原へ。大砂丘のラクダ・トレッキング、バヤンザグの夕日、鷲の谷の乗馬、そして亀岩とチンギスハーン騎馬像まで、砂漠と草原の両方を楽しむ6泊7日です。\n1日目の朝9時〜10時に、ガイドがウランバートルのご滞在先までお迎えにあがります。前日までにウランバートルへご到着ください。最終日は市内観光のあと、ご滞在先または空港へお送りします。",
+   "category": "モンゴル・ゴビ砂漠",
+   "price": 0,
+   "original_price": 0,
+   "images": [
+    "/img/region/gobi-redcliff-1400.webp",
+    "/img/region/gobi-camel-1400.webp",
+    "/img/region/gobi-valley-1400.webp",
+    "/img/gobi/theme/dune.webp",
+    "/img/central/common/2ea288-1400.webp"
+   ],
+   "main_images": [
+    "/img/region/gobi-redcliff-1400.webp",
+    "/img/region/gobi-camel-1400.webp",
+    "/img/region/gobi-valley-1400.webp",
+    "/img/gobi/theme/dune.webp",
+    "/img/central/common/2ea288-1400.webp"
+   ],
+   "thumbnail": "/img/region/gobi-redcliff-1400.webp",
+   "status": "active",
+   "tags": [
+    "現地発着ツアー",
+    "#モンゴルゴビ砂漠"
+   ],
+   "duration": "6泊7日",
+   "included": [
+    "全日程宿泊（ゲル）",
+    "全日程食事付き（1日目の昼食〜最終日の昼食）",
+    "全日程専用車両（送迎／移動）",
+    "全日程日本語ガイド同行",
+    "韓国料理／ホルホグ／しゃぶしゃぶ提供",
+    "モンゴル靴下 1名様につき1足プレゼント",
+    "キャンプチェア＆テーブルセット",
+    "燃料費",
+    "観光地入場料",
+    "1日1本ミネラルウォーター提供",
+    "乗馬・ラクダ・サンドボード体験",
+    "ポンチョ（6名以下のチーム限定）"
+   ],
+   "excluded": [
+    "海外旅行保険",
+    "国際線航空券",
+    "前泊・後泊のホテル代",
+    "到着日の空港お迎え",
+    "レンタル用品費用",
+    "個人的費用"
+   ],
+   "detail_blocks": [
+    {
+     "id": "block-prod-1798430000004-design",
+     "type": "design",
+     "content": {
+      "templateId": "gobi-signature",
+      "values": {}
+     }
+    }
+   ],
+   "itinerary_blocks": [
+    {
+     "id": "block-prod-1798430000004-d1",
+     "type": "dayInfo",
+     "content": {
+      "id": "dayinfo-prod-1798430000004-1",
+      "dayLabel": "1日目",
+      "dayDate": "",
+      "title": "ツァガーン・スヴァルガ",
+      "description": "「モンゴルのグランドキャニオン」と呼ばれる白い断崖",
+      "sceneId": "gobi-tsagaan-suvarga",
+      "moveTime": "移動 約6時間30分（400km）",
+      "meals": {
+       "breakfast": "-",
+       "lunch": "現地食",
+       "dinner": "キャンプ食"
+      },
+      "accommodation": "高級ゲル",
+      "accommodationSubtitle": "ツァガーン・スヴァルガ 高級ゲル",
+      "accommodationDescription": "ゲル内にシャワーと洋式トイレを備えた高級ゲルです。ご一行だけで、4名1室でゆったりお過ごしいただけます。",
+      "accommodationAmenities": [
+       "シャワー・充電可能"
+      ],
+      "accommodationImages": [
+       "/api/images/designs/gobidest/b0a95fa2-8a57df02.webp"
+      ]
+     }
+    },
+    {
+     "id": "block-prod-1798430000004-d1-l0",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000004-1-0",
+      "time": "",
+      "title": "ガイドがご滞在先へお迎え（朝9時〜10時）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000004-d1-l1",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000004-1-1",
+      "time": "",
+      "title": "ツァガーン・スヴァルガへ移動",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000004-d1-l2",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000004-1-2",
+      "time": "",
+      "title": "昼食（現地食）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000004-d1-l3",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000004-1-3",
+      "time": "",
+      "title": "ツァガーン・スヴァルガ到着・断崖の展望",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000004-d1-l4",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000004-1-4",
+      "time": "",
+      "title": "夕方の谷をトレッキング",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000004-d1-l5",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000004-1-5",
+      "time": "",
+      "title": "高級ゲルにチェックイン",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000004-d1-l6",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000004-1-6",
+      "time": "",
+      "title": "夕食・休憩",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000004-d1-l7",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000004-1-7",
+      "time": "",
+      "title": "星空観賞",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000004-sep2",
+     "type": "divider",
+     "content": {
+      "style": "space",
+      "height": 40
+     }
+    },
+    {
+     "id": "block-prod-1798430000004-d2",
+     "type": "dayInfo",
+     "content": {
+      "id": "dayinfo-prod-1798430000004-2",
+      "dayLabel": "2日目",
+      "dayDate": "",
+      "title": "ヨーリン・アム",
+      "description": "夏でも氷が残る「鷲の谷」",
+      "sceneId": "gobi-yolyn-am",
+      "moveTime": "移動 約5時間（250km）",
+      "meals": {
+       "breakfast": "キャンプ食",
+       "lunch": "現地食",
+       "dinner": "ホルホグ"
+      },
+      "accommodation": "高級ゲル",
+      "accommodationSubtitle": "ヨーリン・アム 高級ゲル",
+      "accommodationDescription": "ゲル内にシャワーと洋式トイレを備えた高級ゲルです。ご一行だけで、4名1室でゆったりお過ごしいただけます。",
+      "accommodationAmenities": [
+       "シャワー・充電可能"
+      ],
+      "accommodationImages": [
+       "/api/images/designs/gobidest/b0a95fa2-8a57df02.webp"
+      ]
+     }
+    },
+    {
+     "id": "block-prod-1798430000004-d2-l0",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000004-2-0",
+      "time": "",
+      "title": "朝食後、ガイドと合流して出発",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000004-d2-l1",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000004-2-1",
+      "time": "",
+      "title": "ヨーリン・アムへ移動",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000004-d2-l2",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000004-2-2",
+      "time": "",
+      "title": "昼食（現地食）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000004-d2-l3",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000004-2-3",
+      "time": "",
+      "title": "ヨーリン・アム到着・入口の遊牧民マーケット",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000004-d2-l4",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000004-2-4",
+      "time": "",
+      "title": "鷲の谷で乗馬トレッキング",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000004-d2-l5",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000004-2-5",
+      "time": "",
+      "title": "渓谷トレッキング・氷の谷",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000004-d2-l6",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000004-2-6",
+      "time": "",
+      "title": "夕食（伝統料理ホルホグ）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000004-d2-l7",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000004-2-7",
+      "time": "",
+      "title": "高級ゲル泊・休憩",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000004-sep3",
+     "type": "divider",
+     "content": {
+      "style": "space",
+      "height": 40
+     }
+    },
+    {
+     "id": "block-prod-1798430000004-d3",
+     "type": "dayInfo",
+     "content": {
+      "id": "dayinfo-prod-1798430000004-3",
+      "dayLabel": "3日目",
+      "dayDate": "",
+      "title": "ホンゴリン・エルス",
+      "description": "モンゴルを代表するゴビ砂漠の砂丘",
+      "sceneId": "gobi-khongoryn-els",
+      "moveTime": "移動 約4時間（200km）",
+      "meals": {
+       "breakfast": "キャンプ食",
+       "lunch": "現地食",
+       "dinner": "キャンプ食"
+      },
+      "accommodation": "高級ゲル",
+      "accommodationSubtitle": "ホンゴリン・エルス 高級ゲル",
+      "accommodationDescription": "ゲル内にシャワーと洋式トイレを備えた高級ゲルです。ご一行だけで、4名1室でゆったりお過ごしいただけます。",
+      "accommodationAmenities": [
+       "シャワー・充電可能"
+      ],
+      "accommodationImages": [
+       "/api/images/designs/gobidest/b0a95fa2-8a57df02.webp"
+      ]
+     }
+    },
+    {
+     "id": "block-prod-1798430000004-d3-l0",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000004-3-0",
+      "time": "",
+      "title": "朝食後、ガイドと合流して出発",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000004-d3-l1",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000004-3-1",
+      "time": "",
+      "title": "ホンゴリン・エルスへ移動",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000004-d3-l2",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000004-3-2",
+      "time": "",
+      "title": "昼食（現地食）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000004-d3-l3",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000004-3-3",
+      "time": "",
+      "title": "ホンゴリン・エルス到着・高級ゲルにチェックイン",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000004-d3-l4",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000004-3-4",
+      "time": "",
+      "title": "フタコブラクダ・トレッキング",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000004-d3-l5",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000004-3-5",
+      "time": "",
+      "title": "砂丘登り・砂滑り",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000004-d3-l6",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000004-3-6",
+      "time": "",
+      "title": "夕食・休憩",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000004-d3-l7",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000004-3-7",
+      "time": "",
+      "title": "砂漠で天の川観賞",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000004-sep4",
+     "type": "divider",
+     "content": {
+      "style": "space",
+      "height": 40
+     }
+    },
+    {
+     "id": "block-prod-1798430000004-d4",
+     "type": "dayInfo",
+     "content": {
+      "id": "dayinfo-prod-1798430000004-4",
+      "dayLabel": "4日目",
+      "dayDate": "",
+      "title": "バヤンザグ",
+      "description": "夕日に赤く燃える断崖",
+      "sceneId": "gobi-bayanzag",
+      "moveTime": "移動 約4〜5時間",
+      "meals": {
+       "breakfast": "キャンプ食",
+       "lunch": "現地食",
+       "dinner": "キャンプ食"
+      },
+      "accommodation": "高級ゲル",
+      "accommodationSubtitle": "バヤンザグ 高級ゲル",
+      "accommodationDescription": "ゲル内にシャワーと洋式トイレを備えた高級ゲルです。ご一行だけで、4名1室でゆったりお過ごしいただけます。",
+      "accommodationAmenities": [
+       "シャワー・充電可能"
+      ],
+      "accommodationImages": [
+       "/api/images/designs/gobidest/b0a95fa2-8a57df02.webp"
+      ]
+     }
+    },
+    {
+     "id": "block-prod-1798430000004-d4-l0",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000004-4-0",
+      "time": "",
+      "title": "朝食後、ガイドと合流して出発",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000004-d4-l1",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000004-4-1",
+      "time": "",
+      "title": "バヤンザグへ移動",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000004-d4-l2",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000004-4-2",
+      "time": "",
+      "title": "昼食（現地食）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000004-d4-l3",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000004-4-3",
+      "time": "",
+      "title": "バヤンザグ到着・赤い断崖トレッキング",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000004-d4-l4",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000004-4-4",
+      "time": "",
+      "title": "サクサウールの林を散策",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000004-d4-l5",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000004-4-5",
+      "time": "",
+      "title": "ラクダのぬいぐるみのお店・おみやげ探し",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000004-d4-l6",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000004-4-6",
+      "time": "",
+      "title": "夕日観賞・写真撮影",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000004-d4-l7",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000004-4-7",
+      "time": "",
+      "title": "夕食・休憩",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000004-sep5",
+     "type": "divider",
+     "content": {
+      "style": "space",
+      "height": 40
+     }
+    },
+    {
+     "id": "block-prod-1798430000004-d5",
+     "type": "dayInfo",
+     "content": {
+      "id": "dayinfo-prod-1798430000004-5",
+      "dayLabel": "5日目",
+      "dayDate": "",
+      "title": "バガ・ガズリーン・チョロー",
+      "description": "草原にそびえる花崗岩の岩山",
+      "sceneId": "gobi-baga-gazriin",
+      "moveTime": "移動 約6時間（300km）",
+      "meals": {
+       "breakfast": "キャンプ食",
+       "lunch": "現地食",
+       "dinner": "キャンプ食"
+      },
+      "accommodation": "一般ゲル",
+      "accommodationSubtitle": "バガ・ガズリーン・チョロー 一般ゲル（旅行者キャンプ）",
+      "accommodationDescription": "旅行者キャンプの一般的なゲルです。ご一行だけで4名1室をご利用いただき、シャワー・トイレはキャンプの共用施設をご利用いただきます。",
+      "accommodationAmenities": [
+       "キャンプの共用シャワーを利用"
+      ],
+      "accommodationImages": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000004-d5-l0",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000004-5-0",
+      "time": "",
+      "title": "朝食後、ガイドと合流して出発",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000004-d5-l1",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000004-5-1",
+      "time": "",
+      "title": "バガ・ガズリーン・チョローへ移動",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000004-d5-l2",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000004-5-2",
+      "time": "",
+      "title": "昼食（現地食）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000004-d5-l3",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000004-5-3",
+      "time": "",
+      "title": "バガ・ガズリーン・チョロー到着・岩山トレッキング",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000004-d5-l4",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000004-5-4",
+      "time": "",
+      "title": "僧侶たちの洞窟・岩間の湧き水",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000004-d5-l5",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000004-5-5",
+      "time": "",
+      "title": "夕食・キャンプファイヤー",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000004-d5-l6",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000004-5-6",
+      "time": "",
+      "title": "ゲル泊・星空観賞",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000004-sep6",
+     "type": "divider",
+     "content": {
+      "style": "space",
+      "height": 40
+     }
+    },
+    {
+     "id": "block-prod-1798430000004-d6",
+     "type": "dayInfo",
+     "content": {
+      "id": "dayinfo-prod-1798430000004-6",
+      "dayLabel": "6日目",
+      "dayDate": "",
+      "title": "テレルジ国立公園",
+      "description": "亀岩から乗馬まで、テレルジの一日",
+      "sceneId": "central-terelj",
+      "moveTime": "移動 約5時間30分",
+      "meals": {
+       "breakfast": "キャンプ食",
+       "lunch": "韓国料理",
+       "dinner": "ホルホグ"
+      },
+      "accommodation": "高級ゲル",
+      "accommodationSubtitle": "テレルジ 高級ゲル",
+      "accommodationDescription": "ゲル内にシャワーと洋式トイレを備えた高級ゲルです。ご一行だけで、4名1室でゆったりお過ごしいただけます。",
+      "accommodationAmenities": [
+       "シャワー・充電可能"
+      ],
+      "accommodationImages": [
+       "/api/images/designs/central/b0a95fa2-8a57df02.webp"
+      ]
+     }
+    },
+    {
+     "id": "block-prod-1798430000004-d6-l0",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000004-6-0",
+      "time": "",
+      "title": "朝食後、ガイドと合流して出発",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000004-d6-l1",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000004-6-1",
+      "time": "",
+      "title": "ウランバートル方面へ移動",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000004-d6-l2",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000004-6-2",
+      "time": "",
+      "title": "昼食（韓国料理）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000004-d6-l3",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000004-6-3",
+      "time": "",
+      "title": "チンギスハーン騎馬像の内部見学",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000004-d6-l4",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000004-6-4",
+      "time": "",
+      "title": "オボー・アリヤバル寺院・亀岩",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000004-d6-l5",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000004-6-5",
+      "time": "",
+      "title": "乗馬体験・遊牧民生活体験",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000004-d6-l6",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000004-6-6",
+      "time": "",
+      "title": "夕食（ホルホグ）・星空観賞",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000004-d6-l7",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000004-6-7",
+      "time": "",
+      "title": "キャンプファイヤー・ゲル泊",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000004-sep7",
+     "type": "divider",
+     "content": {
+      "style": "space",
+      "height": 40
+     }
+    },
+    {
+     "id": "block-prod-1798430000004-d7",
+     "type": "dayInfo",
+     "content": {
+      "id": "dayinfo-prod-1798430000004-7",
+      "dayLabel": "7日目",
+      "dayDate": "",
+      "title": "ウランバートル",
+      "description": "しゃぶしゃぶの昼食と市内観光で、旅を締めくくる",
+      "sceneId": "cs-gobi-ub-goal",
+      "moveTime": "移動 約1時間30分",
+      "meals": {
+       "breakfast": "キャンプ食",
+       "lunch": "しゃぶしゃぶ",
+       "dinner": "含まれません"
+      },
+      "accommodation": "",
+      "accommodationSubtitle": "",
+      "accommodationDescription": "",
+      "accommodationAmenities": [],
+      "accommodationImages": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000004-d7-l0",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000004-7-0",
+      "time": "",
+      "title": "朝食後、ゲルキャンプを出発",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000004-d7-l1",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000004-7-1",
+      "time": "",
+      "title": "ウランバートル市内へ移動",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000004-d7-l2",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000004-7-2",
+      "time": "",
+      "title": "昼食（しゃぶしゃぶ）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000004-d7-l3",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000004-7-3",
+      "time": "",
+      "title": "ウランバートル市内観光・ショッピング（ノミンデパート・カシミヤ専門店）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000004-d7-l4",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000004-7-4",
+      "time": "",
+      "title": "ツアー終了・ご滞在先または空港へお送り",
+      "description": "",
+      "images": []
+     }
+    }
+   ],
+   "pricing_options": [],
+   "faqs": [
+    {
+     "question": "1日目はどこで、何時に集合しますか？",
+     "answer": "朝9時〜10時に、ガイドがウランバートル市内のご滞在先までお迎えにあがります。お時間はご予約後にご案内します。1日目は断崖まで約6時間30分の移動がありますので、前日までにウランバートルへご到着ください。"
+    },
+    {
+     "question": "最終日の夜の便で帰国できますか？",
+     "answer": "最終日は昼食と市内観光のあと、ご滞在先または空港へお送りします。夕方以降に出発する便をご利用ください。朝の便でお帰りの場合は、ウランバートルでもう1泊していただく必要があります。前泊・後泊のホテル代は料金に含まれません。"
+    },
+    {
+     "question": "現地では個人的にどのくらいのお金を用意すればよいですか？",
+     "answer": "個人差はありますが、カシミヤ製品やお土産などのお買い物をされない場合は、100〜150米ドル程度ご用意いただければ十分です。モンゴルでは、ウランバートル市内をはじめ多くの施設でVisaなどの国際ブランドのクレジットカードをご利用いただけます。ただし、地方の小規模な商店や食堂などでは、現金（モンゴルトゥグルグ）のみ対応している場合がありますので、多少の現金をご用意いただくことをおすすめします。"
+    },
+    {
+     "question": "両替はどのようにすればよいですか？",
+     "answer": "日本円または米ドルをご用意のうえ、モンゴル到着後に空港内の銀行または両替所でモンゴルトゥグルグへ両替されることをおすすめします。両替所によっては受け付けていない場合や、銀行によって対応が異なる場合があります。為替レートがあまり良くないこともありますので、必要な分を計画的に両替されることをおすすめします。"
+    },
+    {
+     "question": "SIMカードはどこで購入できますか？",
+     "answer": "空港や市内でご購入いただけます。また、ご希望の場合は、事前に旅行担当スタッフまでお知らせいただければ、あらかじめご用意し、ガイドがお渡しいたします。"
+    },
+    {
+     "question": "海外旅行保険はどうすればよいですか？",
+     "answer": "モンゴル旅行では海外旅行保険への加入が必須です。日本で海外旅行保険にご加入のうえ、ご出発ください。"
+    },
+    {
+     "question": "電圧は日本と同じですか？ゲルでもスマートフォンの充電はできますか？",
+     "answer": "モンゴルの電圧は220Vで、日本（100V）とは異なります。コンセントの形状も異なるため、変換プラグ（Cタイプ）をご持参ください。ゲルでも電気は使用できますが、過負荷や停電防止のため、1棟あたりコンセントは1〜2か所のみとなっています。2〜3口の電源タップをご持参いただくと便利です。"
+    },
+    {
+     "question": "ゲルに宿泊する際の注意点はありますか？",
+     "answer": "キャンプによってはアメニティのご用意がない場合がありますので、歯ブラシ・歯磨き粉などの洗面用具やスリッパをご持参ください。タオルは基本的にご用意しておりますが、念のため予備を1枚お持ちいただくと安心です。寒さが気になる方は、防寒着をご準備ください。ゲル内は土足禁止のため、入口で靴を脱いでお入りください。暖房付きのゲルでは、ストーブに可燃物を近づけないよう十分ご注意ください。外出の際は、必ず施錠をお願いいたします。"
+    },
+    {
+     "question": "モンゴルの治安はどうですか？",
+     "answer": "モンゴルは日中は比較的治安の良い国ですが、夜間にはタクシーを装った犯罪やスリなどが発生することがあります。空港や観光地など人が多い場所では、貴重品の管理に十分ご注意ください。特にパスポートや財布、スマートフォンなどは常に身につけて行動されることをおすすめします。"
+    }
+   ],
+   "highlights": [],
+   "sort_order": 6,
+   "package_type": null
+  },
+  {
+   "id": "prod-1798430000005",
+   "name": "ゴビ砂漠 砂丘2連泊ツアー",
+   "description": "大砂丘ホンゴリン・エルスに2連泊する、ゆとりの7泊8日です。着いた日はラクダに揺られ、翌日は移動なしで砂丘登りと砂滑り。白い断崖、鷲の谷、バヤンザグ、テレルジ国立公園まで、ゴビ砂漠をじっくり味わえます。\n1日目の朝9時〜10時に、ガイドがウランバートルのご滞在先までお迎えにあがります。前日までにウランバートルへご到着ください。最終日は市内観光のあと、ご滞在先または空港へお送りします。",
+   "category": "モンゴル・ゴビ砂漠",
+   "price": 0,
+   "original_price": 0,
+   "images": [
+    "/img/region/gobi-khongor-1400.webp",
+    "/img/gobi/theme/milkyway.webp",
+    "/img/region/gobi-lookout-1400.webp",
+    "/img/region/gobi-ice-1400.webp",
+    "/img/gobi/theme/whitedune.webp"
+   ],
+   "main_images": [
+    "/img/region/gobi-khongor-1400.webp",
+    "/img/gobi/theme/milkyway.webp",
+    "/img/region/gobi-lookout-1400.webp",
+    "/img/region/gobi-ice-1400.webp",
+    "/img/gobi/theme/whitedune.webp"
+   ],
+   "thumbnail": "/img/region/gobi-khongor-1400.webp",
+   "status": "active",
+   "tags": [
+    "現地発着ツアー",
+    "#モンゴルゴビ砂漠"
+   ],
+   "duration": "7泊8日",
+   "included": [
+    "全日程宿泊（ゲル）",
+    "全日程食事付き（1日目の昼食〜最終日の昼食）",
+    "全日程専用車両（送迎／移動）",
+    "全日程日本語ガイド同行",
+    "韓国料理／ホルホグ／しゃぶしゃぶ提供",
+    "モンゴル靴下 1名様につき1足プレゼント",
+    "キャンプチェア＆テーブルセット",
+    "燃料費",
+    "観光地入場料",
+    "1日1本ミネラルウォーター提供",
+    "乗馬・ラクダ・サンドボード体験",
+    "ポンチョ（6名以下のチーム限定）"
+   ],
+   "excluded": [
+    "海外旅行保険",
+    "国際線航空券",
+    "前泊・後泊のホテル代",
+    "到着日の空港お迎え",
+    "レンタル用品費用",
+    "個人的費用"
+   ],
+   "detail_blocks": [
+    {
+     "id": "block-prod-1798430000005-design",
+     "type": "design",
+     "content": {
+      "templateId": "gobi-signature",
+      "values": {}
+     }
+    }
+   ],
+   "itinerary_blocks": [
+    {
+     "id": "block-prod-1798430000005-d1",
+     "type": "dayInfo",
+     "content": {
+      "id": "dayinfo-prod-1798430000005-1",
+      "dayLabel": "1日目",
+      "dayDate": "",
+      "title": "ツァガーン・スヴァルガ",
+      "description": "「モンゴルのグランドキャニオン」と呼ばれる白い断崖",
+      "sceneId": "gobi-tsagaan-suvarga",
+      "moveTime": "移動 約6時間30分（400km）",
+      "meals": {
+       "breakfast": "-",
+       "lunch": "現地食",
+       "dinner": "キャンプ食"
+      },
+      "accommodation": "高級ゲル",
+      "accommodationSubtitle": "ツァガーン・スヴァルガ 高級ゲル",
+      "accommodationDescription": "ゲル内にシャワーと洋式トイレを備えた高級ゲルです。ご一行だけで、4名1室でゆったりお過ごしいただけます。",
+      "accommodationAmenities": [
+       "シャワー・充電可能"
+      ],
+      "accommodationImages": [
+       "/api/images/designs/gobidest/b0a95fa2-8a57df02.webp"
+      ]
+     }
+    },
+    {
+     "id": "block-prod-1798430000005-d1-l0",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000005-1-0",
+      "time": "",
+      "title": "ガイドがご滞在先へお迎え（朝9時〜10時）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000005-d1-l1",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000005-1-1",
+      "time": "",
+      "title": "ツァガーン・スヴァルガへ移動",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000005-d1-l2",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000005-1-2",
+      "time": "",
+      "title": "昼食（現地食）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000005-d1-l3",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000005-1-3",
+      "time": "",
+      "title": "ツァガーン・スヴァルガ到着・断崖の展望",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000005-d1-l4",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000005-1-4",
+      "time": "",
+      "title": "夕方の谷をトレッキング",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000005-d1-l5",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000005-1-5",
+      "time": "",
+      "title": "高級ゲルにチェックイン",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000005-d1-l6",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000005-1-6",
+      "time": "",
+      "title": "夕食・休憩",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000005-d1-l7",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000005-1-7",
+      "time": "",
+      "title": "星空観賞",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000005-sep2",
+     "type": "divider",
+     "content": {
+      "style": "space",
+      "height": 40
+     }
+    },
+    {
+     "id": "block-prod-1798430000005-d2",
+     "type": "dayInfo",
+     "content": {
+      "id": "dayinfo-prod-1798430000005-2",
+      "dayLabel": "2日目",
+      "dayDate": "",
+      "title": "ヨーリン・アム",
+      "description": "夏でも氷が残る「鷲の谷」",
+      "sceneId": "gobi-yolyn-am",
+      "moveTime": "移動 約5時間（250km）",
+      "meals": {
+       "breakfast": "キャンプ食",
+       "lunch": "現地食",
+       "dinner": "ホルホグ"
+      },
+      "accommodation": "高級ゲル",
+      "accommodationSubtitle": "ヨーリン・アム 高級ゲル",
+      "accommodationDescription": "ゲル内にシャワーと洋式トイレを備えた高級ゲルです。ご一行だけで、4名1室でゆったりお過ごしいただけます。",
+      "accommodationAmenities": [
+       "シャワー・充電可能"
+      ],
+      "accommodationImages": [
+       "/api/images/designs/gobidest/b0a95fa2-8a57df02.webp"
+      ]
+     }
+    },
+    {
+     "id": "block-prod-1798430000005-d2-l0",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000005-2-0",
+      "time": "",
+      "title": "朝食後、ガイドと合流して出発",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000005-d2-l1",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000005-2-1",
+      "time": "",
+      "title": "ヨーリン・アムへ移動",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000005-d2-l2",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000005-2-2",
+      "time": "",
+      "title": "昼食（現地食）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000005-d2-l3",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000005-2-3",
+      "time": "",
+      "title": "ヨーリン・アム到着・入口の遊牧民マーケット",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000005-d2-l4",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000005-2-4",
+      "time": "",
+      "title": "鷲の谷で乗馬トレッキング",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000005-d2-l5",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000005-2-5",
+      "time": "",
+      "title": "渓谷トレッキング・氷の谷",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000005-d2-l6",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000005-2-6",
+      "time": "",
+      "title": "夕食（伝統料理ホルホグ）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000005-d2-l7",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000005-2-7",
+      "time": "",
+      "title": "高級ゲル泊・休憩",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000005-sep3",
+     "type": "divider",
+     "content": {
+      "style": "space",
+      "height": 40
+     }
+    },
+    {
+     "id": "block-prod-1798430000005-d3",
+     "type": "dayInfo",
+     "content": {
+      "id": "dayinfo-prod-1798430000005-3",
+      "dayLabel": "3日目",
+      "dayDate": "",
+      "title": "ホンゴリン・エルス",
+      "description": "モンゴルを代表するゴビ砂漠の砂丘",
+      "sceneId": "gobi-khongoryn-els",
+      "moveTime": "移動 約4時間（200km）",
+      "meals": {
+       "breakfast": "キャンプ食",
+       "lunch": "現地食",
+       "dinner": "キャンプ食"
+      },
+      "accommodation": "高級ゲル",
+      "accommodationSubtitle": "ホンゴリン・エルス 高級ゲル",
+      "accommodationDescription": "ゲル内にシャワーと洋式トイレを備えた高級ゲルです。ご一行だけで、4名1室でゆったりお過ごしいただけます。",
+      "accommodationAmenities": [
+       "シャワー・充電可能"
+      ],
+      "accommodationImages": [
+       "/api/images/designs/gobidest/b0a95fa2-8a57df02.webp"
+      ]
+     }
+    },
+    {
+     "id": "block-prod-1798430000005-d3-l0",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000005-3-0",
+      "time": "",
+      "title": "朝食後、ガイドと合流して出発",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000005-d3-l1",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000005-3-1",
+      "time": "",
+      "title": "ホンゴリン・エルスへ移動",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000005-d3-l2",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000005-3-2",
+      "time": "",
+      "title": "昼食（現地食）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000005-d3-l3",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000005-3-3",
+      "time": "",
+      "title": "ホンゴリン・エルス到着・高級ゲルにチェックイン",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000005-d3-l4",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000005-3-4",
+      "time": "",
+      "title": "フタコブラクダ・トレッキング",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000005-d3-l5",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000005-3-5",
+      "time": "",
+      "title": "砂丘のふもとで夕日を観賞",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000005-d3-l6",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000005-3-6",
+      "time": "",
+      "title": "夕食・休憩",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000005-d3-l7",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000005-3-7",
+      "time": "",
+      "title": "砂漠で天の川観賞",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000005-sep4",
+     "type": "divider",
+     "content": {
+      "style": "space",
+      "height": 40
+     }
+    },
+    {
+     "id": "block-prod-1798430000005-d4",
+     "type": "dayInfo",
+     "content": {
+      "id": "dayinfo-prod-1798430000005-4",
+      "dayLabel": "4日目",
+      "dayDate": "",
+      "title": "ホンゴリン・エルス",
+      "description": "移動のない一日を、大砂丘でゆっくりと",
+      "sceneId": "cs-gobi-khongor-stay",
+      "moveTime": "移動なし（連泊）",
+      "meals": {
+       "breakfast": "キャンプ食",
+       "lunch": "現地食",
+       "dinner": "キャンプ食"
+      },
+      "accommodation": "高級ゲル",
+      "accommodationSubtitle": "ホンゴリン・エルス 高級ゲル",
+      "accommodationDescription": "ゲル内にシャワーと洋式トイレを備えた高級ゲルです。ご一行だけで、4名1室でゆったりお過ごしいただけます。",
+      "accommodationAmenities": [
+       "シャワー・充電可能"
+      ],
+      "accommodationImages": [
+       "/api/images/designs/gobidest/b0a95fa2-8a57df02.webp"
+      ]
+     }
+    },
+    {
+     "id": "block-prod-1798430000005-d4-l0",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000005-4-0",
+      "time": "",
+      "title": "ゆっくり朝食",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000005-d4-l1",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000005-4-1",
+      "time": "",
+      "title": "大砂丘に登る",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000005-d4-l2",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000005-4-2",
+      "time": "",
+      "title": "稜線から一気に砂滑り",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000005-d4-l3",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000005-4-3",
+      "time": "",
+      "title": "昼食（現地食）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000005-d4-l4",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000005-4-4",
+      "time": "",
+      "title": "ゲルで休憩・自由時間",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000005-d4-l5",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000005-4-5",
+      "time": "",
+      "title": "夕日に染まる砂丘を散策",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000005-d4-l6",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000005-4-6",
+      "time": "",
+      "title": "夕食・休憩",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000005-d4-l7",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000005-4-7",
+      "time": "",
+      "title": "砂漠で天の川観賞",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000005-sep5",
+     "type": "divider",
+     "content": {
+      "style": "space",
+      "height": 40
+     }
+    },
+    {
+     "id": "block-prod-1798430000005-d5",
+     "type": "dayInfo",
+     "content": {
+      "id": "dayinfo-prod-1798430000005-5",
+      "dayLabel": "5日目",
+      "dayDate": "",
+      "title": "バヤンザグ",
+      "description": "夕日に赤く燃える断崖",
+      "sceneId": "gobi-bayanzag",
+      "moveTime": "移動 約4〜5時間",
+      "meals": {
+       "breakfast": "キャンプ食",
+       "lunch": "現地食",
+       "dinner": "キャンプ食"
+      },
+      "accommodation": "高級ゲル",
+      "accommodationSubtitle": "バヤンザグ 高級ゲル",
+      "accommodationDescription": "ゲル内にシャワーと洋式トイレを備えた高級ゲルです。ご一行だけで、4名1室でゆったりお過ごしいただけます。",
+      "accommodationAmenities": [
+       "シャワー・充電可能"
+      ],
+      "accommodationImages": [
+       "/api/images/designs/gobidest/b0a95fa2-8a57df02.webp"
+      ]
+     }
+    },
+    {
+     "id": "block-prod-1798430000005-d5-l0",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000005-5-0",
+      "time": "",
+      "title": "朝食後、ガイドと合流して出発",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000005-d5-l1",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000005-5-1",
+      "time": "",
+      "title": "バヤンザグへ移動",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000005-d5-l2",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000005-5-2",
+      "time": "",
+      "title": "昼食（現地食）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000005-d5-l3",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000005-5-3",
+      "time": "",
+      "title": "バヤンザグ到着・赤い断崖トレッキング",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000005-d5-l4",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000005-5-4",
+      "time": "",
+      "title": "サクサウールの林を散策",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000005-d5-l5",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000005-5-5",
+      "time": "",
+      "title": "ラクダのぬいぐるみのお店・おみやげ探し",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000005-d5-l6",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000005-5-6",
+      "time": "",
+      "title": "夕日観賞・写真撮影",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000005-d5-l7",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000005-5-7",
+      "time": "",
+      "title": "夕食・休憩",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000005-sep6",
+     "type": "divider",
+     "content": {
+      "style": "space",
+      "height": 40
+     }
+    },
+    {
+     "id": "block-prod-1798430000005-d6",
+     "type": "dayInfo",
+     "content": {
+      "id": "dayinfo-prod-1798430000005-6",
+      "dayLabel": "6日目",
+      "dayDate": "",
+      "title": "バガ・ガズリーン・チョロー",
+      "description": "草原にそびえる花崗岩の岩山",
+      "sceneId": "gobi-baga-gazriin",
+      "moveTime": "移動 約6時間（300km）",
+      "meals": {
+       "breakfast": "キャンプ食",
+       "lunch": "現地食",
+       "dinner": "キャンプ食"
+      },
+      "accommodation": "一般ゲル",
+      "accommodationSubtitle": "バガ・ガズリーン・チョロー 一般ゲル（旅行者キャンプ）",
+      "accommodationDescription": "旅行者キャンプの一般的なゲルです。ご一行だけで4名1室をご利用いただき、シャワー・トイレはキャンプの共用施設をご利用いただきます。",
+      "accommodationAmenities": [
+       "キャンプの共用シャワーを利用"
+      ],
+      "accommodationImages": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000005-d6-l0",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000005-6-0",
+      "time": "",
+      "title": "朝食後、ガイドと合流して出発",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000005-d6-l1",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000005-6-1",
+      "time": "",
+      "title": "バガ・ガズリーン・チョローへ移動",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000005-d6-l2",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000005-6-2",
+      "time": "",
+      "title": "昼食（現地食）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000005-d6-l3",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000005-6-3",
+      "time": "",
+      "title": "バガ・ガズリーン・チョロー到着・岩山トレッキング",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000005-d6-l4",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000005-6-4",
+      "time": "",
+      "title": "僧侶たちの洞窟・岩間の湧き水",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000005-d6-l5",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000005-6-5",
+      "time": "",
+      "title": "夕食・キャンプファイヤー",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000005-d6-l6",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000005-6-6",
+      "time": "",
+      "title": "ゲル泊・星空観賞",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000005-sep7",
+     "type": "divider",
+     "content": {
+      "style": "space",
+      "height": 40
+     }
+    },
+    {
+     "id": "block-prod-1798430000005-d7",
+     "type": "dayInfo",
+     "content": {
+      "id": "dayinfo-prod-1798430000005-7",
+      "dayLabel": "7日目",
+      "dayDate": "",
+      "title": "テレルジ国立公園",
+      "description": "亀岩から乗馬まで、テレルジの一日",
+      "sceneId": "central-terelj",
+      "moveTime": "移動 約5時間30分",
+      "meals": {
+       "breakfast": "キャンプ食",
+       "lunch": "韓国料理",
+       "dinner": "ホルホグ"
+      },
+      "accommodation": "高級ゲル",
+      "accommodationSubtitle": "テレルジ 高級ゲル",
+      "accommodationDescription": "ゲル内にシャワーと洋式トイレを備えた高級ゲルです。ご一行だけで、4名1室でゆったりお過ごしいただけます。",
+      "accommodationAmenities": [
+       "シャワー・充電可能"
+      ],
+      "accommodationImages": [
+       "/api/images/designs/central/b0a95fa2-8a57df02.webp"
+      ]
+     }
+    },
+    {
+     "id": "block-prod-1798430000005-d7-l0",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000005-7-0",
+      "time": "",
+      "title": "朝食後、ガイドと合流して出発",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000005-d7-l1",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000005-7-1",
+      "time": "",
+      "title": "ウランバートル方面へ移動",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000005-d7-l2",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000005-7-2",
+      "time": "",
+      "title": "昼食（韓国料理）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000005-d7-l3",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000005-7-3",
+      "time": "",
+      "title": "チンギスハーン騎馬像の内部見学",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000005-d7-l4",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000005-7-4",
+      "time": "",
+      "title": "オボー・アリヤバル寺院・亀岩",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000005-d7-l5",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000005-7-5",
+      "time": "",
+      "title": "乗馬体験・遊牧民生活体験",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000005-d7-l6",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000005-7-6",
+      "time": "",
+      "title": "夕食（ホルホグ）・星空観賞",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000005-d7-l7",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000005-7-7",
+      "time": "",
+      "title": "キャンプファイヤー・ゲル泊",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000005-sep8",
+     "type": "divider",
+     "content": {
+      "style": "space",
+      "height": 40
+     }
+    },
+    {
+     "id": "block-prod-1798430000005-d8",
+     "type": "dayInfo",
+     "content": {
+      "id": "dayinfo-prod-1798430000005-8",
+      "dayLabel": "8日目",
+      "dayDate": "",
+      "title": "ウランバートル",
+      "description": "しゃぶしゃぶの昼食と市内観光で、旅を締めくくる",
+      "sceneId": "cs-gobi-ub-goal",
+      "moveTime": "移動 約1時間30分",
+      "meals": {
+       "breakfast": "キャンプ食",
+       "lunch": "しゃぶしゃぶ",
+       "dinner": "含まれません"
+      },
+      "accommodation": "",
+      "accommodationSubtitle": "",
+      "accommodationDescription": "",
+      "accommodationAmenities": [],
+      "accommodationImages": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000005-d8-l0",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000005-8-0",
+      "time": "",
+      "title": "朝食後、ゲルキャンプを出発",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000005-d8-l1",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000005-8-1",
+      "time": "",
+      "title": "ウランバートル市内へ移動",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000005-d8-l2",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000005-8-2",
+      "time": "",
+      "title": "昼食（しゃぶしゃぶ）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000005-d8-l3",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000005-8-3",
+      "time": "",
+      "title": "ウランバートル市内観光・ショッピング（ノミンデパート・カシミヤ専門店）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798430000005-d8-l4",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798430000005-8-4",
+      "time": "",
+      "title": "ツアー終了・ご滞在先または空港へお送り",
+      "description": "",
+      "images": []
+     }
+    }
+   ],
+   "pricing_options": [],
+   "faqs": [
+    {
+     "question": "1日目はどこで、何時に集合しますか？",
+     "answer": "朝9時〜10時に、ガイドがウランバートル市内のご滞在先までお迎えにあがります。お時間はご予約後にご案内します。1日目は断崖まで約6時間30分の移動がありますので、前日までにウランバートルへご到着ください。"
+    },
+    {
+     "question": "最終日の夜の便で帰国できますか？",
+     "answer": "最終日は昼食と市内観光のあと、ご滞在先または空港へお送りします。夕方以降に出発する便をご利用ください。朝の便でお帰りの場合は、ウランバートルでもう1泊していただく必要があります。前泊・後泊のホテル代は料金に含まれません。"
+    },
+    {
+     "question": "現地では個人的にどのくらいのお金を用意すればよいですか？",
+     "answer": "個人差はありますが、カシミヤ製品やお土産などのお買い物をされない場合は、100〜150米ドル程度ご用意いただければ十分です。モンゴルでは、ウランバートル市内をはじめ多くの施設でVisaなどの国際ブランドのクレジットカードをご利用いただけます。ただし、地方の小規模な商店や食堂などでは、現金（モンゴルトゥグルグ）のみ対応している場合がありますので、多少の現金をご用意いただくことをおすすめします。"
+    },
+    {
+     "question": "両替はどのようにすればよいですか？",
+     "answer": "日本円または米ドルをご用意のうえ、モンゴル到着後に空港内の銀行または両替所でモンゴルトゥグルグへ両替されることをおすすめします。両替所によっては受け付けていない場合や、銀行によって対応が異なる場合があります。為替レートがあまり良くないこともありますので、必要な分を計画的に両替されることをおすすめします。"
+    },
+    {
+     "question": "SIMカードはどこで購入できますか？",
+     "answer": "空港や市内でご購入いただけます。また、ご希望の場合は、事前に旅行担当スタッフまでお知らせいただければ、あらかじめご用意し、ガイドがお渡しいたします。"
+    },
+    {
+     "question": "海外旅行保険はどうすればよいですか？",
+     "answer": "モンゴル旅行では海外旅行保険への加入が必須です。日本で海外旅行保険にご加入のうえ、ご出発ください。"
+    },
+    {
+     "question": "電圧は日本と同じですか？ゲルでもスマートフォンの充電はできますか？",
+     "answer": "モンゴルの電圧は220Vで、日本（100V）とは異なります。コンセントの形状も異なるため、変換プラグ（Cタイプ）をご持参ください。ゲルでも電気は使用できますが、過負荷や停電防止のため、1棟あたりコンセントは1〜2か所のみとなっています。2〜3口の電源タップをご持参いただくと便利です。"
+    },
+    {
+     "question": "ゲルに宿泊する際の注意点はありますか？",
+     "answer": "キャンプによってはアメニティのご用意がない場合がありますので、歯ブラシ・歯磨き粉などの洗面用具やスリッパをご持参ください。タオルは基本的にご用意しておりますが、念のため予備を1枚お持ちいただくと安心です。寒さが気になる方は、防寒着をご準備ください。ゲル内は土足禁止のため、入口で靴を脱いでお入りください。暖房付きのゲルでは、ストーブに可燃物を近づけないよう十分ご注意ください。外出の際は、必ず施錠をお願いいたします。"
+    },
+    {
+     "question": "モンゴルの治安はどうですか？",
+     "answer": "モンゴルは日中は比較的治安の良い国ですが、夜間にはタクシーを装った犯罪やスリなどが発生することがあります。空港や観光地など人が多い場所では、貴重品の管理に十分ご注意ください。特にパスポートや財布、スマートフォンなどは常に身につけて行動されることをおすすめします。"
+    }
+   ],
+   "highlights": [],
+   "sort_order": 8,
+   "package_type": null
+  }
+ ],
+ "scenes": [
+  {
+   "id": "cs-gobi-khongor-stay",
+   "name": "홍고르 엘스 (연박 · 이동 없는 날)",
+   "group": "고비사막",
+   "place": "",
+   "region": "ホンゴリン・エルス",
+   "subtitle": "移動のない一日を、大砂丘でゆっくりと",
+   "intro": "荷物を置いたまま、朝から大砂丘へ。\n稜線に登り、砂滑りを楽しんだら、午後はゲルでのんびり過ごします。",
+   "photos": [
+    "/img/gobi/theme/ridge.webp",
+    "/img/gobi/theme/whitedune.webp",
+    "/img/gobi/theme/sandplay.webp"
+   ],
+   "label": "KHONGORYN ELS",
+   "timelineSub": "砂丘のふもとで、もう1泊",
+   "amenities": [
+    "シャワー可",
+    "充電可"
+   ],
+   "activities": [
+    {
+     "icon": "sunset-view",
+     "label": "夕日観賞"
+    },
+    {
+     "icon": "star-sky",
+     "label": "天の川"
+    },
+    {
+     "icon": "camp-fire",
+     "label": "ゲルで休憩"
+    }
+   ],
+   "cards": [
+    {
+     "image": "/img/region/gobi-sled-1080.webp",
+     "title": "そりを抱えて、大砂丘へ",
+     "body": "朝の砂はまだひんやり。休みながらゆっくり登り、てっぺんから一気にすべり降ります。"
+    },
+    {
+     "image": "/img/region/gobi-camp-1400.webp",
+     "title": "午後はゲルでひと休み",
+     "body": "日差しの強い時間は、ゲルで昼寝をしたり、お茶を飲んだり。予定を詰め込まない、連泊ならではの過ごし方です。"
+    },
+    {
+     "image": "/img/gobi/theme/sunset.webp",
+     "title": "砂漠に沈む夕日",
+     "body": ""
+    },
+    {
+     "image": "/img/gobi/theme/milkyway.webp",
+     "title": "2度目の天の川",
+     "body": ""
+    }
+   ],
+   "tip": "砂丘は思った以上に急です。水・サングラス・帽子をお持ちください。",
+   "defaults": {
+    "move": "移動なし（連泊）",
+    "breakfast": "キャンプ食",
+    "lunch": "現地食",
+    "dinner": "キャンプ食",
+    "stay": "高級ゲル",
+    "stay_title": "ホンゴリン・エルス 高級ゲル",
+    "stay_desc": "ゲル内にシャワーと洋式トイレを備えた高級ゲルです。ご一行だけで、4名1室でゆったりお過ごしいただけます。",
+    "stay_note": "シャワー・充電可能",
+    "stay_img": "/api/images/designs/gobidest/b0a95fa2-8a57df02.webp",
+    "lines": "ゆっくり朝食\n大砂丘に登る\n稜線から一気に砂滑り\n昼食（現地食）\nゲルで休憩・自由時間\n夕日に染まる砂丘を散策\n夕食・休憩\n砂漠で天の川観賞"
+   },
+   "active": true
+  },
+  {
+   "id": "cs-gobi-ub-goal",
+   "name": "울란바토르 (현지 출발 투어 마지막 날 · 샤브샤브 점심 · 시내 · 배웅)",
+   "group": "고비사막",
+   "place": "울란바토르",
+   "region": "ウランバートル",
+   "subtitle": "しゃぶしゃぶの昼食と市内観光で、旅を締めくくる",
+   "intro": "ゲルキャンプを出発し、ウランバートルへ戻ります。\n昼食にしゃぶしゃぶをいただき、市内観光とショッピングのあと、ご滞在先または空港へお送りします。",
+   "photos": [
+    "/api/images/designs/central/8b7746f6-836d469d.webp"
+   ],
+   "label": "ULAANBAATAR",
+   "timelineSub": "旅の終わりに、街を歩く",
+   "amenities": [],
+   "activities": [
+    {
+     "icon": "statue-view",
+     "label": "市内観光"
+    },
+    {
+     "icon": "shop-buy",
+     "label": "買い物"
+    },
+    {
+     "icon": "airport-transfer",
+     "label": "お見送り"
+    }
+   ],
+   "cards": [
+    {
+     "image": "/img/region/shabushabu-988.webp",
+     "title": "昼食は、モンゴルで人気のしゃぶしゃぶ",
+     "body": "薄切りの肉と野菜を、温かいスープにくぐらせていただく鍋料理です。旅の最後に、ほっとする一食をどうぞ。"
+    }
+   ],
+   "tip": "ノミンデパートには、カシミヤ製品や民芸品、お菓子などがそろいます。おみやげ選びはこの日がおすすめです。",
+   "defaults": {
+    "move": "",
+    "breakfast": "キャンプ食",
+    "lunch": "しゃぶしゃぶ",
+    "dinner": "含まれません",
+    "stay": "",
+    "stay_title": "",
+    "stay_desc": "",
+    "stay_note": "",
+    "stay_img": "",
+    "lines": "朝食後、ゲルキャンプを出発\nウランバートル市内へ移動\n昼食（しゃぶしゃぶ）\nウランバートル市内観光・ショッピング（ノミンデパート・カシミヤ専門店）\nツアー終了・ご滞在先または空港へお送り"
+   },
+   "active": true
+  }
+ ]
+}
