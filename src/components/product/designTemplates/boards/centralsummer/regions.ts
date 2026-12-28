@@ -185,6 +185,7 @@ const AT: Record<string, string[]> = {
     'cs-khuvsgul-lake-kayak': ['lake'], 'cs-khuvsgul-boat-riding': ['lake'], 'cs-khuvsgul-lake-boat': ['lake'], 'cs-khuvsgul-riding-khorkhog': ['lake'],
     'cs-khuvsgul-terelj-arrive': ['terelj'], 'cs-khuvsgul-terelj-day': ['terelj'], 'cs-khuvsgul-ub-return': ['ub'],
     'cs-khuvsgul-train-terelj-airport': ['ub~', 'terelj'],
+    'cs-khuvsgul-local-elsen': ['elsen'], 'cs-khuvsgul-lake-stay': ['lake'], 'cs-khuvsgul-ub-goal': ['ub'],
     'cs-khuvsgul-elsen-arrive': ['elsen'], 'cs-khuvsgul-elsen-tsenkher': ['elsen', 'tsenkher'], 'central-tsenkher': ['tsenkher'],
     'cs-khuvsgul-terkhiin': ['terkhiin'], 'cs-khuvsgul-shine-ider': ['shine'],
     'cs-khuvsgul-bulgan-arrive': ['bulgan'], 'cs-khuvsgul-bulgan-uran': ['uran'], 'cs-khuvsgul-uran-buusiilei': ['uran'], 'cs-khuvsgul-khoridol-saridag': ['saridag'],
@@ -341,6 +342,7 @@ const KH_IMG: Record<string, [string, string]> = {
     'cs-khuvsgul-erdenet': ['r_erdenet', '50% 60%'], 'cs-khuvsgul-erdenet-return': ['r_meadow', '50% 60%'], 'cs-khuvsgul-erdenet-train': ['r_erdenet', '50% 60%'], 'cs-khuvsgul-reindeer-train': ['r_reindeer', '70% 60%'],
     'cs-khuvsgul-lake-kayak': ['r_lake', '50% 50%'], 'cs-khuvsgul-boat-riding': ['r_boat', '50% 60%'], 'cs-khuvsgul-lake-boat': ['r_boat', '50% 60%'], 'cs-khuvsgul-riding-khorkhog': ['r_riding', '50% 60%'],
     'cs-khuvsgul-terelj-arrive': ['ph_601ef6', '50% 50%'], 'cs-khuvsgul-terelj-day': ['ph_601ef6', '50% 50%'], 'cs-khuvsgul-train-terelj-airport': ['ph_601ef6', '50% 50%'],
+    'cs-khuvsgul-local-elsen': ['ph_43e510', '60% 60%'], 'cs-khuvsgul-lake-stay': ['r_lake2', '50% 60%'], 'cs-khuvsgul-ub-goal': ['r_ub', '50% 60%'],
     'cs-khuvsgul-ub-return': ['r_ub', '50% 60%'], 'cs-khuvsgul-elsen-arrive': ['ph_43e510', '60% 60%'], 'cs-khuvsgul-elsen-tsenkher': ['ph_1c2e0b', '50% 60%'], 'central-tsenkher': ['ph_f22cfc', '50% 70%'],
     'cs-khuvsgul-terkhiin': ['r_terkhiin', '50% 60%'], 'cs-khuvsgul-shine-ider': ['r_shine', '50% 60%'], 'cs-khuvsgul-bulgan-arrive': ['r_bulgan', '50% 60%'], 'cs-khuvsgul-bulgan-uran': ['r_uran', '50% 60%'],
     'cs-khuvsgul-uran-buusiilei': ['r_uran', '50% 60%'], 'cs-khuvsgul-buusiilei-trek': ['r_meadow', '50% 60%'], 'cs-khuvsgul-khoridol-saridag': ['r_saridag', '50% 50%'],
@@ -370,8 +372,11 @@ const KH_DO: Record<string, Activity> = {
     trek: { img: 'r_ridge', title: '秘境トレッキング', text: 'ホリドル・サリダグの山脈へ' },
 };
 interface Kind { opening: string; does: string; via: string; title: string; cards: string[]; act: string[]; view: string }
-const KH_KIND: Record<'lake' | 'mini' | 'hotspring' | 'trek', Kind> = {
+const KH_KIND: Record<'lake' | 'stay' | 'grand' | 'mini' | 'hotspring' | 'trek', Kind> = {
     lake: { opening: '青い湖から草原まで、', does: '湖のカヤックとボート、湖畔の乗馬、トナカイの遊牧民まで。', via: 'エルデネト・フブスグル湖・テレルジ', title: '湖、森、そして草原', cards: ['lake', 'reindeer', 'terelj', 'erdenet'], act: ['kayak', 'boat', 'riding', 'reindeer', 'fire'], view: '262 52 246 161.6' },
+    // 現地発着ツアー(2026-12-28) — 테를지에 가지 않는 코스는 카드와 글에서 테를지를 뺀다(아래 khuvsgul)
+    stay: { opening: '青い湖のほとりで、', does: '湖のカヤックとボート、湖畔の乗馬、トナカイの遊牧民まで。', via: 'エルデネト・フブスグル湖・テレルジ', title: '湖、森、そしてトナカイ', cards: ['lake', 'reindeer', 'erdenet', 'terelj'], act: ['kayak', 'boat', 'riding', 'reindeer', 'fire'], view: '262 52 246 161.6' },
+    grand: { opening: '砂丘から青い湖まで、', does: '砂丘のラクダから、火山トレッキング、湖のカヤックまで。', via: 'ミニゴビ・テルヒーンツァガーン湖・フブスグル湖・テレルジ', title: '砂丘、火山、そして青い湖', cards: ['lake', 'terkhiin', 'elsen', 'shine', 'reindeer', 'terelj'], act: ['camel', 'khorgo', 'kayak', 'reindeer', 'fire'], view: '243 63 268 176' },
     mini: { opening: '砂漠から青い湖まで、', does: '砂丘のラクダから、火山トレッキング、湖のカヤックと乗馬まで。', via: 'ミニゴビ・オラン・トゴー・フブスグル湖・テレルジ', title: '砂丘、火山、そして青い湖', cards: ['lake', 'elsen', 'uran', 'terelj'], act: ['camel', 'uran', 'kayak', 'riding', 'reindeer'], view: '252 66 258 169.5' },
     hotspring: { opening: '温泉から青い湖まで、', does: '森の天然温泉から、火山トレッキング、湖のボートと乗馬まで。', via: 'ツェンヘル温泉・テルヒーンツァガーン湖・フブスグル湖・テレルジ', title: '温泉、火山、そして青い湖', cards: ['lake', 'terkhiin', 'tsenkher', 'elsen', 'shine', 'terelj'], act: ['camel', 'hotspring', 'khorgo', 'boat', 'riding'], view: '243 63 268 176' },
     trek: { opening: '火山から青い湖まで、', does: '火山と山脈のトレッキングから、湖のカヤックと乗馬まで。', via: 'オラン・トゴー・ホリドル・サリダグ・フブスグル湖・テレルジ', title: '火山、山脈、そして青い湖', cards: ['lake', 'uran', 'saridag', 'terelj'], act: ['uran', 'trek', 'kayak', 'riding', 'reindeer'], view: '252 52 258 169.5' },
@@ -384,11 +389,12 @@ function khuvsgul(scene: SceneDay[] | null | undefined): RegionView {
     const src = daysOf(scene, KH_SAMPLE);
     const has = (id: string) => src.some((d) => d.id === id);
     const visits = new Set(src.flatMap((d) => AT[d.id] ?? []));
-    const kind = KH_KIND[visits.has('tsenkher') ? 'hotspring' : visits.has('saridag') ? 'trek' : visits.has('elsen') ? 'mini' : 'lake'];
-    // 1일차 아침에 출발하는 상품(공항 픽업 · 첫날 호텔 없음, 돌아오는 밤은 밤기차)
+    const base = KH_KIND[visits.has('tsenkher') ? 'hotspring' : visits.has('saridag') ? 'trek' : visits.has('elsen') ? (visits.has('terkhiin') ? 'grand' : 'mini') : has('cs-khuvsgul-lake-stay') ? 'stay' : 'lake'];
+    const kind = visits.has('terelj') ? base : { ...base, via: base.via.replace('・テレルジ', ''), cards: base.cards.filter((c) => c !== 'terelj' && (c !== 'reindeer' || !visits.has('elsen'))) };
+    // 1일차 아침에 출발하는 상품(공항 픽업 · 첫날 호텔 없음)
     const local = !has('central-ulaanbaatar');
-    const khorkhog = has('cs-khuvsgul-terelj-arrive') || has('cs-khuvsgul-terelj-day') || has('cs-khuvsgul-riding-khorkhog');
-    const shabu = !local || has('cs-khuvsgul-ub-return'); // 공항 픽업 상품은 도착일 저녁이 샤브샤브(19시까지 도착)
+    const khorkhog = has('cs-khuvsgul-terelj-arrive') || has('cs-khuvsgul-terelj-day') || has('cs-khuvsgul-riding-khorkhog') || has('cs-khuvsgul-ub-goal'); // 現地発着ツアー는 모두 한 번씩 허르헉
+    const shabu = !local || has('cs-khuvsgul-ub-return') || has('cs-khuvsgul-ub-goal'); // 공항 픽업 상품은 도착일 저녁이 샤브샤브(19시까지 도착)
     const hotel3 = src.some((d) => d.id === 'central-ulaanbaatar' && /3つ星/.test(d.stay));
     const luxury = nights(src, /高級ゲル/);
     const hotels = src.filter((d) => /エルデネト/.test(d.title) && /ホテル/.test(d.stay));
@@ -396,6 +402,14 @@ function khuvsgul(scene: SceneDay[] | null | undefined): RegionView {
     const stays = [src.some((d) => /丸太ロッジ/.test(d.stay)) && '丸太ロッジ', src.some((d) => /テント/.test(d.stay)) && 'テント'].filter(Boolean) as string[];
     // 現地発着ツアー — 홉스굴은 고급 게르 또는 목조 로지, 다른 지역은 일반 게르 · 통나무집
     const mixed = local && !!luxury;
+    const lakeNights = nights(src.filter((d) => AT[d.id]?.includes('lake')), /高級ゲル/);
+    const train = src.find((d) => /夜行列車/.test(d.stay));
+    const localNight = [
+        mixed && lakeNights && `${lakeNights}のフブスグル湖は、高級ゲルまたは木造ロッジです。`,
+        stays.length > 0 && `${stays.join('や')}に泊まる日があります。`,
+        hotels.length > 0 && `${hotels.map((d) => d.n).join('・')}日目は、エルデネト市内のホテルに泊まります。`,
+        train && `${train.n}日目の夜は、エルデネトから夜行列車でウランバートルへ戻ります。`,
+    ].filter(Boolean).join('<br>');
     const days = src.map((d): CourseDay => {
         const base = { n: d.n, place: null, stay: d.stay };
         if (d.id === 'central-airport' || d.id === 'cs-khuvsgul-hotel-airport') return { ...base, ...AIRPORT_DAY };
@@ -404,7 +418,7 @@ function khuvsgul(scene: SceneDay[] | null | undefined): RegionView {
         return { ...base, title: d.title, text: d.desc, img, pos };
     });
     const note = local
-        ? `※ 1日目の朝9時〜10時、ガイドがご滞在先へお迎えにあがります。<br>朝8時〜10時に着く便なら、空港で合流してそのまま出発できます。<br>それ以外の便の方は、前日までにご到着ください。<br>${mixed ? `${luxury}のフブスグル湖は、高級ゲルまたは木造ロッジです。<br>` : ''}${stays.length ? `${stays.join('や')}に泊まる日があり、` : ''}${src.find((d) => /夜行列車/.test(d.stay))?.n ?? ''}日目の夜は${stays.length ? '<br>' : ''}エルデネトから夜行列車でウランバートルへ戻ります。`
+        ? `※ 1日目の朝9時〜10時、ガイドがご滞在先へお迎えにあがります。<br>朝8時〜10時に着く便なら、空港で合流してそのまま出発できます。<br>それ以外の便の方は、前日までにご到着ください。<br>${localNight}`
         : hotels.length ? `※ エルデネトは市街地のため、${hotels.map((d) => d.n).join('・')}日目は<br>市内の${hotels[0].stay}でのご宿泊です。${ubBack ? `<br>${ubBack.n}日目はウランバートルの${ubBack.stay}に泊まります。` : ''}` : '';
     const swaps: [string, string][] = [
         COVER_TINT, REVIEW,

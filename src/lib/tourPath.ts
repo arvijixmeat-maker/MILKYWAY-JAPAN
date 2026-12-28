@@ -22,6 +22,11 @@ export const TOUR_SLUGS: Record<string, string> = {
     'prod-1797916000002': 'khuvsgul-lake-value-7days',
     'prod-1797916000003': 'khuvsgul-terelj-8days',
     'prod-1797916000004': 'khuvsgul-terelj-value-8days',
+    // 홉스굴 現地発着ツアー(2026-12-28)
+    'prod-1798440000001': 'khuvsgul-grand-tour-6days',
+    'prod-1798440000002': 'khuvsgul-lake-3nights-6days',
+    'prod-1798440000003': 'khuvsgul-grand-tour-terelj-7days',
+    'prod-1798440000004': 'khuvsgul-lake-3nights-terelj-7days',
 };
 
 /** 그만둔 상품(강토, 2026-12-24) — 예전 주소는 같은 지역의 테마 화면이나 가장 비슷한 상품으로 보낸다 */
