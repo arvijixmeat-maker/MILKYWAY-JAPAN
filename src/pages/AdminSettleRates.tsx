@@ -281,8 +281,6 @@ const ItemEditor: React.FC<{ item: RateItem; isNew: boolean; t: TT; hotels: { id
                             onChange={(e) => { const b = e.target.value as Basis; set({ basis: b, ...(b === 'day' || b === 'personDay' || b === 'night' ? {} : { split: undefined }) }); }} />
                     )}
                     {d.cat === 'fuel' && <Input label={t.liters} inputMode="decimal" value={d.liters || ''} placeholder="L" onChange={(e) => set({ liters: num(e.target.value) || undefined })} />}
-                            onChange={(e) => set({ role: e.target.value as Role })} />
-                    )}
                     {d.cat === 'stay' && (
                         <Select label={t.hotel} value={d.hotelId || ''} options={[{ value: '', label: t.noHotel }, ...hotels.map((h) => ({ value: h.id, label: h.name }))]}
                             onChange={(e) => set({ hotelId: e.target.value || undefined })} />
