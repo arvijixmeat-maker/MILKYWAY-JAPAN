@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { AlertTriangle, ChevronDown, History, ListPlus, Plus, RotateCcw, Save, Trash2 } from 'lucide-react';
+import { AlertTriangle, History, ListPlus, MoreHorizontal, Plus, RotateCcw, Save, Trash2 } from 'lucide-react';
 import { AdminLayout } from '../components/admin/AdminLayout';
 import { Button, Input, Modal, Notice, Select } from '../components/admin/ui';
 import { fmtAdminDateTime } from '../components/admin/ui/date';
@@ -20,12 +20,13 @@ type Basis = 'person' | 'once' | 'day' | 'personDay' | 'night';
 const BASES: Basis[] = ['once', 'person', 'day', 'personDay', 'night'];
 interface RateItem {
     id: string; cat: Cat; name: string; label: string; price: number; keywords: string[];
-    basis?: Basis; minDays?: number; split?: boolean; staff?: boolean; role?: 'guide' | 'driver'; hotelId?: string; liters?: number; active: boolean;
+    basis?: Basis; minDays?: number; split?: boolean; staff?: boolean; role?: 'guide' | 'driver'; hotelId?: string; liters?: number; mode?: Mode; active: boolean;
 }
+type Mode = 'auto' | 'pick';
+/** 서버 settleRates.modeOf 와 같은 기본값 */
+const modeOf = (i: RateItem): Mode => i.mode || (i.cat === 'other' || i.cat === 'staff' || i.cat === 'fuel' ? 'auto' : (i.keywords.length || i.hotelId ? 'auto' : 'pick'));
 interface Rates { items: RateItem[]; fuelPerLiter: number; yenRate?: number; updatedAt: string; updatedBy: string; history: { at: string; by: string; summary: string }[] }
 
-/** 공통 항목을 맨 앞에 — 한 번 넣어 두면 모든 투어에 저절로 들어가는 것 */
-const CATS: Cat[] = ['other', 'meal', 'entry', 'activity', 'fuel', 'stay', 'staff'];
 
 const T = {
     ko: {
@@ -59,6 +60,25 @@ const T = {
         revert: '되돌리기', changes: (n: number) => `저장하지 않은 변경 ${n}건`, inactive: '사용 안 함', guideSees: '가이드 화면', kwShort: '찾을 말',
         perNight: '1실 1박', perDayUnit: '하루', fixed: '정액', calcBy: (d: number) => `${d}일 기준`, roomsAuto: (n: number) => `방 ${n}개`,
         noItems: '항목이 없어 계산할 수 없습니다. 오른쪽에서 단가를 넣어 주세요.', historyN: (n: number) => `변경 이력 ${n}`,
+        mode: '정산서에 넣는 때', modeAuto: '모든 투어에 자동', modePick: '정산 때 골라 넣기',
+        modeAutoHint: '가이드를 배정하면 초안에 저절로 들어갑니다.', modePickHint: '정산서 「단가표에서 고르기」에서 날짜를 고르고 눌러 넣습니다.',
+        pickBadge: '골라 넣기', advanced: '자동으로 넣을 조건 (선택)',
+        auto: '자동', pick: '골라 넣기', more: '자세히', addTo: (c: string) => `${c} 추가`, newName: '이름', addBtn: '추가', enterHint: '이름과 단가를 적고 Enter',
+        unitCat: { meal: '1명', entry: '1명', activity: '1명', fuel: '하루', stay: '방 1박', staff: '하루', other: '' } as Record<Cat, string>,
+        how: {
+            staff: '하루 일당 × 투어 일수. 역할(가이드 · 기사)마다 첫 줄만 들어갑니다.',
+            meal: '1명 값 × 인원, 점심이 있는 날마다.',
+            entry: '1명 값 × 인원. 정산 때 날짜를 골라 넣거나, 찾을 말을 적어 자동으로.',
+            activity: '1명 값 × 인원. 정산 때 날짜를 골라 넣거나, 찾을 말을 적어 자동으로.',
+            stay: '방 1개 1박 값 × 방 수(인원 ÷ 2).',
+            fuel: '하루 리터 × 휘발유 1리터 값. 하루 정액을 적으면 정액으로.',
+            other: '물 · 주차비처럼 모든 투어에 들어가는 것. 계산 방식만 고르면 인원 · 일수는 투어마다 맞춰요.',
+        } as Record<Cat, string>,
+        needKw: '찾을 말이 없어 자동으로 들어가지 않아요 — 「자세히」에서 적거나 골라 넣기로',
+        lunchFirst: '기본 점심은 자동 항목 중 첫 줄만 씁니다',
+        noDriver: '기사 일당 줄이 없어 기사 비용이 0으로 들어갑니다. 인건비 줄에서 「기사」를 골라 주세요.',
+        missingTop: (n: number) => `단가가 비어 있는 줄 ${n}개`, missingFuel: '휘발유 1리터 값이 비어 있어 연료가 0으로 계산됩니다.',
+        litersDay: 'L/하루', fixedDay: '정액', calcOpen: '투어 경비 미리 계산', staffOnce: '역할마다 첫 줄',
     },
     mn: {
         title: 'Зардлын үнийн жагсаалт',
@@ -91,6 +111,25 @@ const T = {
         revert: 'Буцаах', changes: (n: number) => `Хадгалаагүй ${n} өөрчлөлт`, inactive: 'Ашиглахгүй', guideSees: 'Хөтөчид', kwShort: 'Түлхүүр үг',
         perNight: '1 өрөө 1 шөнө', perDayUnit: 'Өдөрт', fixed: 'Тогтмол', calcBy: (d: number) => `${d} өдрөөр`, roomsAuto: (n: number) => `${n} өрөө`,
         noItems: 'Мөр алга тул тооцох боломжгүй. Баруун талд үнээ оруулна уу.', historyN: (n: number) => `Өөрчлөлтийн түүх ${n}`,
+        mode: 'Тооцоонд орох үе', modeAuto: 'Бүх аялалд автомат', modePick: 'Тооцоо хийхдээ сонгох',
+        modeAutoHint: 'Хөтөч томилоход ноорогт автоматаар орно.', modePickHint: 'Тооцооны 「Үнийн жагсаалтаас сонгох」 дээр өдрөө сонгоод дарж нэмнэ.',
+        pickBadge: 'Сонгож нэмэх', advanced: 'Автоматаар оруулах нөхцөл (заавал биш)',
+        auto: 'Автомат', pick: 'Сонгох', more: 'Дэлгэрэнгүй', addTo: (c: string) => `${c} нэмэх`, newName: 'Нэр', addBtn: 'Нэмэх', enterHint: 'Нэр, үнээ бичээд Enter',
+        unitCat: { meal: '1 хүн', entry: '1 хүн', activity: '1 хүн', fuel: 'өдөр', stay: '1 өрөө 1 шөнө', staff: 'өдөр', other: '' } as Record<Cat, string>,
+        how: {
+            staff: 'Өдрийн цалин × аяллын өдөр. Үүрэг (хөтөч · жолооч) бүрээс эхний мөр л орно.',
+            meal: '1 хүний үнэ × хүний тоо, өдрийн хоолтой өдөр бүр.',
+            entry: '1 хүний үнэ × хүний тоо. Тооцоо хийхдээ өдрөө сонгож нэмнэ, эсвэл түлхүүр үгээр автоматаар.',
+            activity: '1 хүний үнэ × хүний тоо. Тооцоо хийхдээ өдрөө сонгож нэмнэ, эсвэл түлхүүр үгээр автоматаар.',
+            stay: '1 өрөө 1 шөнийн үнэ × өрөөний тоо (хүн ÷ 2).',
+            fuel: 'Өдрийн литр × бензин 1 литрийн үнэ. Өдрийн тогтмол дүн бичвэл түүгээр.',
+            other: 'Ус, зогсоол гэх мэт бүх аялалд орох зардал. Тооцох аргаа сонговол хүн · өдрийг аялал бүрт тааруулна.',
+        } as Record<Cat, string>,
+        needKw: 'Түлхүүр үггүй тул автоматаар орохгүй — 「Дэлгэрэнгүй」-д бичих эсвэл Сонгох болгоно уу',
+        lunchFirst: 'Үндсэн өдрийн хоолонд автомат мөрүүдийн эхнийх л орно',
+        noDriver: 'Жолоочийн цалингийн мөр алга тул жолоочийн зардал 0 болно. Цалингийн мөрөөс 「Жолооч」-ийг сонгоно уу.',
+        missingTop: (n: number) => `Үнэгүй ${n} мөр`, missingFuel: 'Бензин 1 литрийн үнэ хоосон тул шатахуун 0 гэж тооцогдоно.',
+        litersDay: 'л/өдөр', fixedDay: 'Тогтмол', calcOpen: 'Аяллын зардлыг урьдчилан тооцох', staffOnce: 'Үүрэг бүрээс эхний мөр',
     },
 };
 
@@ -105,7 +144,7 @@ const blank = (cat: Cat): RateItem => ({
 
 /** 처음 쓸 때 넣는 자주 쓰는 항목(단가는 비워 둠) — 키워드는 일정 글(일본어)과 몽골어 */
 const SEED_ITEMS = (): RateItem[] => [
-    { ...blank('meal'), name: 'Өдрийн хоол (ресторан)', label: 'Өдрийн хоол' },
+    { ...blank('meal'), name: 'Өдрийн хоол (ресторан)', label: 'Өдрийн хоол', mode: 'auto' },
     { ...blank('meal'), name: 'Сэндвич өдрийн хоол', label: 'Сэндвич', keywords: ['サンドイッチ', 'сэндвич'] },
     { ...blank('entry'), name: 'Чингисийн морьт хөшөө', label: 'Чингис хааны морьт хөшөө - тасалбар', keywords: ['騎馬像'] },
     { ...blank('entry'), name: 'Мэлхий хад, Тэрэлж', label: 'Тэрэлжийн байгалийн цогцолбор - тасалбар', keywords: ['テレルジ'] },
@@ -171,33 +210,13 @@ const simulate = (items: RateItem[], fuelPerLiter: number, nights: number, peopl
     const stay = resolve(of('stay'), pick.stay);
     const rooms = Math.ceil(people / 2);
     if (stay && nights > 0) add(stay, rooms * nights, stay.price, `${t.roomsAuto(rooms)} × ${nights}${t.nightsL}`);
-    of('staff').forEach((i) => add(i, days, i.price, `${days}${t.days}`));
+    const staffs = of('staff');
+    [staffs.find((i) => i.role !== 'driver'), staffs.find((i) => i.role === 'driver')].forEach((i) => i && add(i, days, i.price, `${days}${t.days}`));
     of('other').filter((i) => !i.keywords.length || extras.has(i.id)).forEach((i) => {
         const q = commonQty(i, people, days);
         add(i, q, i.price, t.basisOpt[i.basis || 'once']);
     });
     return out;
-};
-
-const unitWord = (i: RateItem, t: TT) => {
-    if (i.cat === 'other') return t.basisOpt[i.basis || 'once'];
-    if (i.cat === 'meal' || i.cat === 'entry' || i.cat === 'activity') return t.basisOpt.person;
-    if (i.cat === 'stay') return t.perNight;
-    if (i.cat === 'fuel') return i.price ? `${t.perDayUnit} · ${t.fixed}` : t.perDayUnit;
-    return t.perDayUnit;
-};
-
-/** 항목 카드의 둘째 줄 — 계산에 쓰는 조건만 짧게 */
-const subOf = (i: RateItem, t: TT, hotels: Record<string, string>) => {
-    const bits: string[] = [];
-    if (i.label && i.label !== i.name) bits.push(`${t.guideSees}: ${i.label}`);
-    if (i.cat === 'staff') bits.push(i.role === 'driver' ? t.driver : t.guide);
-    if (i.cat === 'fuel' && !i.price && i.liters) bits.push(`${i.liters}L/${t.perDayUnit}`);
-    if (i.cat === 'stay' && i.hotelId) bits.push(hotels[i.hotelId] || t.hotel);
-    if (i.keywords.length) bits.push(`${t.kwShort}: ${i.keywords.join(', ')}`);
-    if (i.minDays) bits.push(`${t.minDays} ${i.minDays}`);
-    if (i.staff) bits.push(t.staff);
-    return bits.join(' · ');
 };
 
 /** 고치기 창 — 분류에 맞는 칸만 */
@@ -208,8 +227,10 @@ const ItemEditor: React.FC<{ item: RateItem; isNew: boolean; t: TT; hotels: { id
     const [kw, setKw] = useState(item.keywords.join(', '));
     const set = (p: Partial<RateItem>) => setD((x) => ({ ...x, ...p }));
     const daily = d.basis === 'day' || d.basis === 'personDay' || d.basis === 'night';
+    const mode = modeOf({ ...d, keywords: kw.split(/[,、，]/).map((k) => k.trim()).filter(Boolean) });
     const bad = HANGUL.test(d.label);
-    const apply = () => onApply({ ...d, keywords: kw.split(/[,、，]/).map((k) => k.trim()).filter(Boolean).slice(0, 12) });
+    // 골라 넣기로 바꾸면 찾을 말은 쓰지 않음(남겨 두면 다시 자동으로 바꿀 때 그대로)
+    const apply = () => onApply({ ...d, mode, keywords: kw.split(/[,、，]/).map((k) => k.trim()).filter(Boolean).slice(0, 12) });
     const check = (label: string, checked: boolean, onChange: (v: boolean) => void, disabled = false) => (
         <label style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 14, opacity: disabled ? 0.5 : 1 }}>
             <input type="checkbox" checked={checked} disabled={disabled} onChange={(e) => onChange(e.target.checked)} style={{ width: 18, height: 18 }} />{label}
@@ -226,6 +247,17 @@ const ItemEditor: React.FC<{ item: RateItem; isNew: boolean; t: TT; hotels: { id
             <div style={{ display: 'grid', gap: 14 }}>
                 <Input label={t.name} value={d.name} maxLength={80} onChange={(e) => set({ name: e.target.value })} />
                 <Input label={t.label} value={d.label} maxLength={80} placeholder={t.labelHint} error={bad ? t.labelHint : undefined} onChange={(e) => set({ label: e.target.value })} />
+                <div style={{ display: 'grid', gap: 6 }}>
+                    <span style={{ fontSize: 13, fontWeight: 700 }}>{t.mode}</span>
+                    <div className="st-seg" role="radiogroup" aria-label={t.mode}>
+                        {(['auto', 'pick'] as Mode[]).map((m) => (
+                            <button key={m} type="button" role="radio" aria-checked={mode === m} className={mode === m ? 'on' : ''} onClick={() => set({ mode: m })}>
+                                {m === 'auto' ? t.modeAuto : t.modePick}
+                            </button>
+                        ))}
+                    </div>
+                    <span style={{ fontSize: 12, color: 'var(--mw-muted)', lineHeight: 1.5 }}>{mode === 'auto' ? t.modeAutoHint : t.modePickHint}</span>
+                </div>
                 <div className="st-grid2">
                     <Input label={d.cat === 'fuel' ? `${t.price} (${t.fixed})` : t.price} inputMode="numeric" value={d.price ? d.price.toLocaleString('ja-JP') : ''} placeholder="0"
                         onChange={(e) => set({ price: num(e.target.value) })} />
@@ -243,8 +275,15 @@ const ItemEditor: React.FC<{ item: RateItem; isNew: boolean; t: TT; hotels: { id
                             onChange={(e) => set({ hotelId: e.target.value || undefined })} />
                     )}
                 </div>
-                {d.cat !== 'staff' && <Input label={d.cat === 'other' ? t.cond : t.keywords} value={kw} maxLength={300} onChange={(e) => setKw(e.target.value)} />}
-                <p style={{ margin: 0, fontSize: 12, color: 'var(--mw-muted)', lineHeight: 1.6 }}>{t.help[d.cat]}</p>
+                {d.cat !== 'staff' && mode === 'auto' && (
+                    <details open={!!kw.trim()} style={{ display: 'grid', gap: 8 }}>
+                        <summary style={{ cursor: 'pointer', fontSize: 13, fontWeight: 700 }}>{t.advanced}</summary>
+                        <div style={{ display: 'grid', gap: 8, marginTop: 8 }}>
+                            <Input label={d.cat === 'other' ? t.cond : t.keywords} value={kw} maxLength={300} onChange={(e) => setKw(e.target.value)} />
+                            <p style={{ margin: 0, fontSize: 12, color: 'var(--mw-muted)', lineHeight: 1.6 }}>{t.help[d.cat]}</p>
+                        </div>
+                    </details>
+                )}
                 {d.cat === 'other' && (
                     <div className="st-grid2">
                         <Input label={t.minDays} inputMode="numeric" value={d.minDays || ''} placeholder="-" onChange={(e) => set({ minDays: num(e.target.value) > 1 ? Math.round(num(e.target.value)) : undefined })} />
@@ -259,17 +298,108 @@ const ItemEditor: React.FC<{ item: RateItem; isNew: boolean; t: TT; hotels: { id
     );
 };
 
+
 const ChipRow: React.FC<{ label: string; options: { id: string; text: string }[]; value: string | undefined; onPick: (id: string) => void; none?: string }> = ({ label, options, value, onPick, none }) => (
     options.length === 0 ? null : (
         <div style={{ display: 'grid', gap: 6 }}>
             <span style={eyebrow}>{label}</span>
-            <div className="st-chips">
+            <div className="st-chips" style={{ flexWrap: 'wrap' }}>
                 {none && <button type="button" className={`st-chip${value === undefined ? ' on' : ''}`} onClick={() => onPick(NONE)}>{none}</button>}
                 {options.map((o) => <button key={o.id} type="button" className={`st-chip${value === o.id ? ' on' : ''}`} onClick={() => onPick(o.id)}>{o.text}</button>)}
             </div>
         </div>
     )
 );
+
+/** 표 순서 — 투어 경비가 큰 것부터(2026-12-28 다시 짬) */
+const ORDER: Cat[] = ['staff', 'meal', 'entry', 'activity', 'stay', 'fuel', 'other'];
+/** 정산서에 넣는 때를 고를 수 있는 분류(인건비 · 연료는 늘 자동) */
+const HAS_MODE = (c: Cat) => c !== 'staff' && c !== 'fuel';
+const money = (n: number) => (n ? n.toLocaleString('ja-JP') : '');
+
+/** 한 줄 — 이름 · 단가를 그 자리에서 고치고, 나머지는 「자세히」 */
+const RateRow: React.FC<{ i: RateItem; t: TT; note?: string; fuelPerLiter: number; onChange: (p: Partial<RateItem>) => void; onMore: () => void }> = ({ i, t, note, fuelPerLiter, onChange, onMore }) => {
+    const mode = modeOf(i);
+    const priceless = !i.price && !(i.cat === 'fuel' && i.liters);
+    return (
+        <div className={`sr-row${i.active ? '' : ' off'}`}>
+            <div className="sr-name">
+                <input className="sr-text" value={i.name} maxLength={80} aria-label={t.name} onChange={(e) => onChange({ name: e.target.value })} />
+                {(note || !i.active) && <span className="sr-note">{!i.active ? t.inactive : note}</span>}
+            </div>
+            <div className="sr-price">
+                {i.cat === 'fuel' && (
+                    <label className="inp-mini sr-mini" style={{ maxWidth: 110 }}>
+                        <input inputMode="decimal" value={i.liters || ''} placeholder="0" aria-label={t.liters} onChange={(e) => onChange({ liters: num(e.target.value) || undefined })} />
+                        <span>{t.litersDay}</span>
+                    </label>
+                )}
+                <label className={`inp-mini sr-mini${priceless ? ' empty' : ''}`}>
+                    <span className="pre">₮</span>
+                    <input inputMode="numeric" className="st-num" value={money(i.price)} placeholder={i.cat === 'fuel' && i.liters ? money(i.liters * fuelPerLiter) || '0' : '0'}
+                        aria-label={t.price} onChange={(e) => onChange({ price: num(e.target.value) })} />
+                    {i.cat === 'other' ? null : <span>/ {i.cat === 'fuel' ? `${t.unitCat.fuel} ${t.fixedDay}` : t.unitCat[i.cat]}</span>}
+                </label>
+                {i.cat === 'other' && (
+                    <select className="inp sr-select" value={i.basis || 'once'} aria-label={t.basis}
+                        onChange={(e) => { const b = e.target.value as Basis; onChange({ basis: b, ...(b === 'day' || b === 'personDay' || b === 'night' ? {} : { split: undefined }) }); }}>
+                        {BASES.map((b) => <option key={b} value={b}>{t.basisOpt[b]}</option>)}
+                    </select>
+                )}
+            </div>
+            <div className="sr-mode">
+                {i.cat === 'staff' ? (
+                    <div className="sr-seg" role="radiogroup" aria-label={t.role}>
+                        {(['guide', 'driver'] as const).map((r) => (
+                            <button key={r} type="button" role="radio" aria-checked={(i.role || 'guide') === r} className={(i.role || 'guide') === r ? 'on' : ''} onClick={() => onChange({ role: r })}>
+                                {r === 'guide' ? t.guide : t.driver}
+                            </button>
+                        ))}
+                    </div>
+                ) : HAS_MODE(i.cat) ? (
+                    <div className="sr-seg" role="radiogroup" aria-label={t.mode}>
+                        {(['auto', 'pick'] as Mode[]).map((m) => (
+                            <button key={m} type="button" role="radio" aria-checked={mode === m} className={mode === m ? 'on' : ''} title={m === 'auto' ? t.modeAutoHint : t.modePickHint} onClick={() => onChange({ mode: m })}>
+                                {m === 'auto' ? t.auto : t.pick}
+                            </button>
+                        ))}
+                    </div>
+                ) : <span />}
+            </div>
+            <button type="button" className="sr-more" onClick={onMore} aria-label={`${t.more} · ${i.name}`} title={t.more}>
+                <MoreHorizontal size={18} strokeWidth={1.5} />
+            </button>
+        </div>
+    );
+};
+
+/** 분류마다 맨 아래 「이름 · 단가 → Enter」 한 줄로 추가 */
+const QuickAdd: React.FC<{ cat: Cat; t: TT; onAdd: (i: RateItem) => void }> = ({ cat, t, onAdd }) => {
+    const [name, setName] = useState('');
+    const [price, setPrice] = useState(0);
+    const go = () => {
+        if (!name.trim()) return;
+        onAdd({ ...blank(cat), name: name.trim(), price, ...(cat === 'meal' || cat === 'entry' || cat === 'activity' || cat === 'stay' ? { mode: 'pick' as Mode } : {}) });
+        setName(''); setPrice(0);
+    };
+    const key = (e: React.KeyboardEvent) => { if (e.key === 'Enter') { e.preventDefault(); go(); } };
+    return (
+        <div className="sr-row sr-add">
+            <div className="sr-name">
+                <input className="sr-text" value={name} maxLength={80} placeholder={`+ ${t.addTo(t.cat[cat])}`} aria-label={t.addTo(t.cat[cat])} onChange={(e) => setName(e.target.value)} onKeyDown={key} />
+            </div>
+            <div className="sr-price">
+                <label className="inp-mini sr-mini">
+                    <span className="pre">₮</span>
+                    <input inputMode="numeric" className="st-num" value={money(price)} placeholder="0" aria-label={t.price} onChange={(e) => setPrice(num(e.target.value))} onKeyDown={key} />
+                    {cat !== 'other' && <span>/ {cat === 'fuel' ? `${t.unitCat.fuel} ${t.fixedDay}` : t.unitCat[cat]}</span>}
+                </label>
+            </div>
+            <div className="sr-mode"><span className="sr-hint">{t.enterHint}</span></div>
+            <button type="button" className="sr-more sr-plus" onClick={go} disabled={!name.trim()} aria-label={t.addBtn}><Plus size={18} strokeWidth={1.8} /></button>
+        </div>
+    );
+};
 
 const AdminSettleRates: React.FC = () => {
     useMontserrat();
@@ -279,7 +409,6 @@ const AdminSettleRates: React.FC = () => {
     const [items, setItems] = useState<RateItem[]>([]);
     const [fuelPerLiter, setFuel] = useState(0);
     const [yenRate, setYen] = useState(0);
-    const [cat, setCat] = useState<Cat>('other');
     const [hotels, setHotels] = useState<{ id: string; name: string }[]>([]);
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState('');
@@ -289,7 +418,6 @@ const AdminSettleRates: React.FC = () => {
     const [people, setPeople] = useState(4);
     const [pick, setPick] = useState<Pick>({ meal: null, fuel: null, stay: null });
     const [extras, setExtras] = useState<Set<string>>(new Set());
-    const [open, setOpen] = useState<Set<Cat>>(new Set());
 
     const load = useCallback(async () => {
         setError('');
@@ -312,7 +440,7 @@ const AdminSettleRates: React.FC = () => {
         return n;
     }, [rates, items, fuelPerLiter, yenRate]);
     const badLabel = items.find((i) => HANGUL.test(i.label));
-    const hotelName = useMemo(() => Object.fromEntries(hotels.map((h) => [h.id, h.name])), [hotels]);
+    const emptyName = items.some((i) => !i.name.trim());
 
     const save = async () => {
         setBusy(true); setError(''); setNotice('');
@@ -323,7 +451,15 @@ const AdminSettleRates: React.FC = () => {
         } catch (e) { setError(errText(e)); } finally { setBusy(false); }
     };
     const revert = () => { if (!rates) return; setItems(rates.items); setFuel(rates.fuelPerLiter); setYen(rates.yenRate || 0); };
-
+    const patch = (id: string, p: Partial<RateItem>) => { setNotice(''); setItems((xs) => xs.map((x) => (x.id === id ? { ...x, ...p } : x))); };
+    const addItem = (i: RateItem) => {
+        setNotice('');
+        setItems((xs) => {
+            // 식사가 처음이면(자동 기본 점심이 없으면) 자동으로 — 그래야 점심이 정산서에 저절로 들어감
+            const firstLunch = i.cat === 'meal' && !xs.some((x) => x.active && x.cat === 'meal' && modeOf(x) === 'auto' && !x.keywords.length);
+            return [...xs, firstLunch ? { ...i, mode: 'auto' as Mode } : i];
+        });
+    };
     const addHotels = () => {
         const linked = new Set(items.filter((i) => i.cat === 'stay' && i.hotelId).map((i) => i.hotelId));
         setItems((xs) => [...xs, ...hotels.filter((h) => !linked.has(h.id)).map((h) => ({ ...blank('stay'), name: h.name, hotelId: h.id }))]);
@@ -334,163 +470,135 @@ const AdminSettleRates: React.FC = () => {
         setEditing(null);
     };
 
+    /* 줄마다 알려 줄 것 — 자동인데 실제로는 안 들어가는 경우 */
+    const noteOf = (i: RateItem): string | undefined => {
+        if (!i.active) return undefined;
+        const m = modeOf(i);
+        if (m === 'auto' && (i.cat === 'entry' || i.cat === 'activity') && !i.keywords.length) return t.needKw;
+        if (m === 'auto' && i.cat === 'stay' && !i.keywords.length && !i.hotelId) return t.needKw;
+        if (i.cat === 'meal' && m === 'auto' && !i.keywords.length) {
+            const first = items.find((x) => x.active && x.cat === 'meal' && modeOf(x) === 'auto' && !x.keywords.length);
+            if (first && first.id !== i.id) return t.lunchFirst;
+        }
+        if (i.cat === 'staff') {
+            const first = items.find((x) => x.active && x.cat === 'staff' && (x.role || 'guide') === (i.role || 'guide'));
+            if (first && first.id !== i.id) return t.staffOnce;
+        }
+        const bits: string[] = [];
+        if (i.keywords.length && m === 'auto') bits.push(`${t.kwShort}: ${i.keywords.join(', ')}`);
+        if (i.label && i.label !== i.name) bits.push(`${t.guideSees}: ${i.label}`);
+        return bits.join(' · ') || undefined;
+    };
+
+    const missing = items.filter((i) => i.active && !i.price && !(i.cat === 'fuel' && i.liters)).length;
+    const fuelNeedsLiter = items.some((i) => i.active && i.cat === 'fuel' && !i.price && i.liters) && !fuelPerLiter;
+    const noDriver = items.length > 0 && !items.some((i) => i.active && i.cat === 'staff' && i.role === 'driver');
+
     /* 계산기 */
     const days = nights + 1;
     const lines = useMemo(() => simulate(items, fuelPerLiter, nights, people, pick, extras, t), [items, fuelPerLiter, nights, people, pick, extras, t]);
     const total = lines.reduce((a, l) => a + l.amount, 0);
     const missingN = lines.filter((l) => l.noRate).length;
-    const byCat = CATS.map((c) => ({ c, lines: lines.filter((l) => l.cat === c) })).filter((g) => g.lines.length)
-        .map((g) => ({ ...g, sum: g.lines.reduce((a, l) => a + l.amount, 0) })).sort((a, b) => b.sum - a.sum);
     const active = (c: Cat) => items.filter((i) => i.active && i.cat === c);
     const optional = items.filter((i) => i.active && (i.cat === 'entry' || i.cat === 'activity' || (i.cat === 'other' && i.keywords.length)));
-    const chip = (i: RateItem) => ({ id: i.id, text: i.label || i.name || '—' });
+    const chip = (i: RateItem) => ({ id: i.id, text: i.name || i.label || '—' });
     const toggleExtra = (id: string) => setExtras((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
-
-    const list = items.filter((i) => i.cat === cat);
+    const byCat = ORDER.map((c) => ({ c, sum: lines.filter((l) => l.cat === c).reduce((a, l) => a + l.amount, 0), miss: lines.some((l) => l.cat === c && l.noRate) }))
+        .filter((g) => lines.some((l) => l.cat === g.c));
 
     const calculator = (
-        <div style={{ ...panel, padding: 18, display: 'grid', gap: 18 }}>
-            <div>
-                <div style={{ fontSize: 16, fontWeight: 700 }}>{t.calc}</div>
-                <div style={{ fontSize: 12, color: 'var(--mw-muted)', marginTop: 4, lineHeight: 1.5 }}>{t.calcDesc}</div>
-            </div>
+        <aside className="sr-aside" style={{ ...panel, padding: 18, display: 'grid', gap: 16 }}>
+            <div style={{ fontSize: 15, fontWeight: 700 }}>{t.calcOpen}</div>
             <div style={{ display: 'flex', gap: 20, flexWrap: 'wrap' }}>
                 <Stepper label={t.nightsL} value={nights} onChange={setNights} min={0} max={20} />
                 <Stepper label={t.peopleL} value={people} onChange={setPeople} min={1} max={30} />
             </div>
-            <div style={{ borderTop: '1px solid var(--mw-line)', paddingTop: 16 }}>
-                <div style={eyebrow}>{t.nightsDays(nights, days)} · {people}{t.people} · {t.total}</div>
-                <div className="st-num" style={{ fontSize: 34, fontWeight: 700, lineHeight: 1.15, marginTop: 6 }}>{tugOf(total)}</div>
-                <div className="st-num" style={{ display: 'flex', gap: 14, flexWrap: 'wrap', fontSize: 13, color: 'var(--mw-muted)', marginTop: 6 }}>
+            <div>
+                <div style={eyebrow}>{t.nightsDays(nights, days)} · {people}{t.people}</div>
+                <div className="st-num" style={{ fontSize: 28, fontWeight: 700, lineHeight: 1.15, marginTop: 4 }}>{tugOf(total)}</div>
+                <div className="st-num" style={{ display: 'flex', gap: 12, flexWrap: 'wrap', fontSize: 12, color: 'var(--mw-muted)', marginTop: 4 }}>
                     <span>{t.perPerson} {tugOf(total / people)}</span>
-                    <span>{t.perDay} {tugOf(total / days)}</span>
-                    {yenRate > 0 && <span>{t.inYen} ≈ {yenOf(total / yenRate)}</span>}
+                    {yenRate > 0 && <span>≈ {yenOf(total / yenRate)}</span>}
                 </div>
-                {missingN > 0 && (
-                    <div style={{ display: 'flex', gap: 6, alignItems: 'center', marginTop: 10, fontSize: 12, color: 'var(--mw-warn-ink)' }}>
-                        <AlertTriangle size={14} strokeWidth={1.8} />{t.missingN(missingN)}
-                    </div>
-                )}
+                {missingN > 0 && <div style={{ display: 'flex', gap: 6, alignItems: 'center', marginTop: 8, fontSize: 12, color: 'var(--mw-warn-ink)' }}><AlertTriangle size={13} strokeWidth={1.8} />{t.missingN(missingN)}</div>}
             </div>
-            {lines.length === 0 ? (
-                <div style={{ fontSize: 13, color: 'var(--mw-muted)' }}>{t.noItems}</div>
-            ) : (
-                <div style={{ display: 'grid', gap: 2 }}>
-                    {byCat.map((g) => {
-                        const isOpen = open.has(g.c);
-                        return (
-                            <div key={g.c}>
-                                <button type="button" onClick={() => setOpen((s) => { const n = new Set(s); if (n.has(g.c)) n.delete(g.c); else n.add(g.c); return n; })}
-                                    aria-expanded={isOpen}
-                                    style={{ display: 'grid', gap: 6, width: '100%', padding: '10px 0', border: 0, background: 'none', font: 'inherit', color: 'var(--mw-ink)', cursor: 'pointer', textAlign: 'left' }}>
-                                    <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                        <ChevronDown size={15} strokeWidth={1.5} style={{ transform: isOpen ? 'rotate(180deg)' : 'none', color: 'var(--mw-muted)', flex: 'none' }} />
-                                        <span style={{ fontSize: 14, fontWeight: 700, flex: 1 }}>{t.cat[g.c]}</span>
-                                        {g.lines.some((l) => l.noRate) && <AlertTriangle size={13} strokeWidth={1.8} style={{ color: 'var(--mw-warn-ink)' }} />}
-                                        <span className="st-num" style={{ fontSize: 14, fontWeight: 700 }}>{tugOf(g.sum)}</span>
-                                    </span>
-                                    <Bar ratio={total ? g.sum / total : 0} />
-                                </button>
-                                {isOpen && (
-                                    <div style={{ display: 'grid', gap: 8, padding: '2px 0 12px 23px' }}>
-                                        {g.lines.map((l) => (
-                                            <div key={l.id} style={{ display: 'flex', gap: 10, alignItems: 'baseline', fontSize: 13 }}>
-                                                <span style={{ flex: 1, minWidth: 0 }}>
-                                                    {l.label}
-                                                    <span className="st-num" style={{ display: 'block', fontSize: 12, color: 'var(--mw-muted)' }}>
-                                                        {l.how} × {l.noRate ? t.noPrice : tugOf(l.unit)}
-                                                    </span>
-                                                </span>
-                                                <span className="st-num" style={{ fontWeight: 700, color: l.noRate ? 'var(--mw-warn-ink)' : undefined }}>{tugOf(l.amount)}</span>
-                                            </div>
-                                        ))}
-                                    </div>
-                                )}
+            {lines.length === 0 ? <div style={{ fontSize: 13, color: 'var(--mw-muted)' }}>{t.noItems}</div> : (
+                <div style={{ display: 'grid', gap: 8 }}>
+                    {byCat.map((g) => (
+                        <div key={g.c} style={{ display: 'grid', gap: 4 }}>
+                            <div style={{ display: 'flex', fontSize: 13 }}>
+                                <span style={{ flex: 1 }}>{t.cat[g.c]}{g.miss && <AlertTriangle size={12} strokeWidth={1.8} style={{ color: 'var(--mw-warn-ink)', marginLeft: 4, verticalAlign: -1 }} />}</span>
+                                <span className="st-num" style={{ fontWeight: 700 }}>{tugOf(g.sum)}</span>
                             </div>
-                        );
-                    })}
+                            <Bar ratio={total ? g.sum / total : 0} />
+                        </div>
+                    ))}
                 </div>
             )}
-            <div style={{ display: 'grid', gap: 14, borderTop: '1px solid var(--mw-line)', paddingTop: 16 }}>
+            <div style={{ display: 'grid', gap: 12, borderTop: '1px solid var(--mw-line)', paddingTop: 14 }}>
                 <ChipRow label={t.lunch} options={active('meal').map(chip)} value={resolve(active('meal'), pick.meal)?.id} onPick={(id) => setPick((p) => ({ ...p, meal: id }))} none={t.none} />
-                <ChipRow label={t.route} options={active('fuel').map(chip)} value={resolve(active('fuel'), pick.fuel)?.id} onPick={(id) => setPick((p) => ({ ...p, fuel: id }))} />
                 <ChipRow label={t.stayPick} options={active('stay').map(chip)} value={resolve(active('stay'), pick.stay)?.id} onPick={(id) => setPick((p) => ({ ...p, stay: id }))} none={t.none} />
+                <ChipRow label={t.route} options={active('fuel').map(chip)} value={resolve(active('fuel'), pick.fuel)?.id} onPick={(id) => setPick((p) => ({ ...p, fuel: id }))} />
                 {optional.length > 0 && (
                     <div style={{ display: 'grid', gap: 6 }}>
-                        <span style={eyebrow}>{t.extras}</span>
+                        <span style={eyebrow}>{t.cat.entry} · {t.cat.activity}</span>
                         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                             {optional.map((i) => (
-                                <button key={i.id} type="button" className={`st-chip${extras.has(i.id) ? ' on' : ''}`} aria-pressed={extras.has(i.id)} onClick={() => toggleExtra(i.id)}>
-                                    {i.label || i.name}
-                                </button>
+                                <button key={i.id} type="button" className={`st-chip${extras.has(i.id) ? ' on' : ''}`} aria-pressed={extras.has(i.id)} onClick={() => toggleExtra(i.id)}>{i.name || i.label}</button>
                             ))}
                         </div>
                     </div>
                 )}
             </div>
-        </div>
+        </aside>
     );
 
-    const editor = (
-        <div style={{ display: 'grid', gap: 14 }}>
-            <div style={{ ...panel, padding: 16, display: 'grid', gap: 12 }}>
-                <div style={{ fontSize: 15, fontWeight: 700 }}>{t.basics}</div>
+    const table = (
+        <div style={{ display: 'grid', gap: 14, minWidth: 0 }}>
+            <div style={{ ...panel, padding: 16 }}>
                 <div className="st-grid2">
-                    <Input label={t.fuelPerLiter} inputMode="numeric" value={fuelPerLiter ? fuelPerLiter.toLocaleString('ja-JP') : ''} placeholder="0"
-                        onChange={(e) => { setNotice(''); setFuel(num(e.target.value)); }} />
-                    <Input label={t.yenRate} inputMode="decimal" value={yenRate || ''} placeholder="0" hint={t.yenHint}
-                        onChange={(e) => { setNotice(''); setYen(num(e.target.value)); }} />
+                    <Input label={t.fuelPerLiter} inputMode="numeric" value={money(fuelPerLiter)} placeholder="0" onChange={(e) => { setNotice(''); setFuel(num(e.target.value)); }} />
+                    <Input label={t.yenRate} inputMode="decimal" value={yenRate || ''} placeholder="0" hint={t.yenHint} onChange={(e) => { setNotice(''); setYen(num(e.target.value)); }} />
                 </div>
             </div>
-            <div style={{ ...panel, overflow: 'hidden' }}>
-                <div style={{ padding: '14px 14px 10px', display: 'grid', gap: 10 }}>
-                    <div style={{ fontSize: 15, fontWeight: 700 }}>{t.ratesL}</div>
-                    <div className="st-chips" role="tablist">
-                        {CATS.map((c) => {
-                            const n = items.filter((i) => i.cat === c).length;
-                            const miss = items.some((i) => i.cat === c && i.active && !i.price && !(c === 'fuel' && i.liters));
-                            return (
-                                <button key={c} type="button" role="tab" aria-selected={cat === c} className={`st-chip${cat === c ? ' on' : ''}`} onClick={() => setCat(c)}>
-                                    {t.cat[c]}<span className="st-num" style={{ fontSize: 12, opacity: 0.75 }}>{n}</span>
-                                    {miss && <span aria-label={t.noPrice} style={{ width: 6, height: 6, borderRadius: 999, background: 'var(--mw-warning)' }} />}
-                                </button>
-                            );
-                        })}
-                    </div>
-                </div>
-                <div>
-                    {list.map((i) => {
-                        const sub = subOf(i, t, hotelName);
-                        const priceless = !i.price && !(i.cat === 'fuel' && i.liters);
-                        return (
-                            <button key={i.id} type="button" className="st-row" onClick={() => setEditing({ item: i, isNew: false })} style={i.active ? undefined : { opacity: 0.5 }}>
-                                <span style={{ flex: 1, minWidth: 0 }}>
-                                    <span style={{ display: 'block', fontSize: 14, fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                                        {i.name || i.label || '—'}{!i.active && <span style={{ fontWeight: 400, color: 'var(--mw-muted)', marginLeft: 6, fontSize: 12 }}>{t.inactive}</span>}
-                                    </span>
-                                    {sub && <span style={{ display: 'block', fontSize: 12, color: 'var(--mw-muted)', marginTop: 2, lineHeight: 1.5 }}>{sub}</span>}
-                                </span>
-                                <span style={{ textAlign: 'right', flex: 'none' }}>
-                                    {priceless ? (
-                                        <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--mw-warn-ink)', background: 'var(--mw-warn-soft)', borderRadius: 999, padding: '3px 8px' }}>{t.noPrice}</span>
-                                    ) : (
-                                        <span className="st-num" style={{ display: 'block', fontSize: 15, fontWeight: 700 }}>
-                                            {i.cat === 'fuel' && !i.price ? tugOf((i.liters || 0) * fuelPerLiter) : tugOf(i.price)}
-                                        </span>
-                                    )}
-                                    <span style={{ display: 'block', fontSize: 11, color: 'var(--mw-muted)', marginTop: 2 }}>{unitWord(i, t)}</span>
-                                </span>
-                            </button>
-                        );
-                    })}
-                    {list.length === 0 && <div style={{ padding: '6px 14px 14px', fontSize: 13, color: 'var(--mw-muted)' }}>{t.empty}</div>}
-                </div>
-                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', padding: 14, borderTop: '1px solid var(--mw-line)' }}>
-                    <Button size="sm" icon={<Plus size={14} strokeWidth={1.5} />} onClick={() => setEditing({ item: blank(cat), isNew: true })}>{t.add}</Button>
-                    {cat === 'other' && <Button size="sm" variant="soft" icon={<ListPlus size={14} strokeWidth={1.5} />} onClick={() => setItems((xs) => [...xs, ...COMMON_SEED()])}>{t.seedCommon}</Button>}
-                    {cat === 'stay' && hotels.length > 0 && <Button size="sm" variant="soft" icon={<ListPlus size={14} strokeWidth={1.5} />} onClick={addHotels}>{t.addHotels}</Button>}
-                </div>
-            </div>
+            <nav className="st-chips sr-jump" aria-label={t.ratesL}>
+                {ORDER.map((c) => {
+                    const n = items.filter((i) => i.cat === c).length;
+                    const miss = items.some((i) => i.cat === c && i.active && !i.price && !(c === 'fuel' && i.liters));
+                    return (
+                        <a key={c} href={`#rate-${c}`} className="st-chip" style={{ textDecoration: 'none' }}>
+                            {t.cat[c]}<span className="st-num" style={{ fontSize: 12, opacity: 0.6 }}>{n}</span>
+                            {miss && <span aria-label={t.noPrice} style={{ width: 6, height: 6, borderRadius: 999, background: 'var(--mw-warning)' }} />}
+                        </a>
+                    );
+                })}
+            </nav>
+            {ORDER.map((c) => {
+                const list = items.filter((i) => i.cat === c);
+                return (
+                    <section key={c} id={`rate-${c}`} className="sr-group" style={panel}>
+                        <header className="sr-head">
+                            <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
+                                <h2 style={{ margin: 0, fontSize: 15, fontWeight: 700 }}>{t.cat[c]}</h2>
+                                <span className="st-num" style={{ fontSize: 13, color: 'var(--mw-muted)' }}>{list.length}</span>
+                                {c === 'stay' && hotels.length > 0 && (
+                                    <button type="button" className="sr-link" onClick={addHotels}><ListPlus size={14} strokeWidth={1.5} />{t.addHotels}</button>
+                                )}
+                                {c === 'other' && (
+                                    <button type="button" className="sr-link" onClick={() => setItems((xs) => [...xs, ...COMMON_SEED()])}><ListPlus size={14} strokeWidth={1.5} />{t.seedCommon}</button>
+                                )}
+                            </div>
+                            <p style={{ margin: '4px 0 0', fontSize: 12, color: 'var(--mw-muted)', lineHeight: 1.5 }}>{t.how[c]}</p>
+                            {c === 'staff' && noDriver && <p className="sr-warn">{t.noDriver}</p>}
+                            {c === 'fuel' && fuelNeedsLiter && <p className="sr-warn">{t.missingFuel}</p>}
+                        </header>
+                        {list.map((i) => (
+                            <RateRow key={i.id} i={i} t={t} note={noteOf(i)} fuelPerLiter={fuelPerLiter} onChange={(p) => patch(i.id, p)} onMore={() => setEditing({ item: i, isNew: false })} />
+                        ))}
+                        <QuickAdd cat={c} t={t} onAdd={addItem} />
+                    </section>
+                );
+            })}
             {rates && (
                 <details style={{ ...panel, padding: '12px 14px' }}>
                     <summary style={{ cursor: 'pointer', fontSize: 13, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 6 }}>
@@ -518,6 +626,11 @@ const AdminSettleRates: React.FC = () => {
                 {badLabel && <Notice icon={<AlertTriangle size={16} />}>「{badLabel.name}」 — {t.label}: {t.labelHint}</Notice>}
                 {notice && !changes && <Notice>{notice}</Notice>}
                 {!rates && !error && <div style={{ fontSize: 13, color: 'var(--mw-muted)' }}>{t.loading}</div>}
+                {rates && missing > 0 && (
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: 'var(--mw-warn-ink)' }}>
+                        <AlertTriangle size={14} strokeWidth={1.8} />{t.missingTop(missing)}
+                    </div>
+                )}
                 {rates && items.length === 0 && (
                     <Notice>
                         <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
@@ -526,7 +639,7 @@ const AdminSettleRates: React.FC = () => {
                         </div>
                     </Notice>
                 )}
-                {rates && <div className="st-split">{calculator}{editor}</div>}
+                {rates && <div className="sr-layout">{table}{calculator}</div>}
                 {changes > 0 && (
                     <div className="st-savebar" role="status">
                         <span style={{ flex: 1, fontSize: 14 }}>{t.changes(changes)}</span>
@@ -534,7 +647,7 @@ const AdminSettleRates: React.FC = () => {
                             style={{ display: 'inline-flex', alignItems: 'center', gap: 6, height: 34, padding: '0 10px', border: 0, borderRadius: 8, background: 'none', color: 'var(--mw-on-dark)', font: 'inherit', fontSize: 13, cursor: 'pointer' }}>
                             <RotateCcw size={14} strokeWidth={1.5} />{t.revert}
                         </button>
-                        <Button size="sm" variant="primary" icon={<Save size={14} strokeWidth={1.5} />} onClick={save} disabled={busy || !!badLabel}>{busy ? t.saving : t.save}</Button>
+                        <Button size="sm" variant="primary" icon={<Save size={14} strokeWidth={1.5} />} onClick={save} disabled={busy || !!badLabel || emptyName}>{busy ? t.saving : t.save}</Button>
                     </div>
                 )}
             </div>

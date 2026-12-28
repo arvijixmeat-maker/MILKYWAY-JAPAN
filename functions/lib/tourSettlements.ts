@@ -53,6 +53,10 @@ export interface SettleRow {
     day?: number;
     /** 가이드가 더한 항목의 종류(가이드 화면 「支出を追加」) */
     cat?: ExtraCat;
+    /** 단가표에서 골라 넣은 항목의 ID(관리자 「단가표에서 고르기」) */
+    rateId?: string;
+    /** 'meal' = 점심 자리(단가표에서 식사를 고르면 이 줄을 바꿈) */
+    slot?: 'meal';
 }
 
 export type ExtraCat = 'meal' | 'entry' | 'activity' | 'fuel' | 'stay' | 'other';
@@ -131,6 +135,9 @@ export const cleanRow = (v: any, byGuideDefault = false): SettleRow | null => {
     const day = Math.round(Number(v.day));
     if (Number.isFinite(day) && day >= 1 && day <= 60) row.day = day;
     if (CATS.includes(v.cat)) row.cat = v.cat;
+    const rateId = str(v.rateId, 40);
+    if (rateId && !row.byGuide) row.rateId = rateId;
+    if (v.slot === 'meal' && !row.byGuide) row.slot = 'meal';
     return row;
 };
 
@@ -232,6 +239,43 @@ const addDays = (date: string, n: number) => {
     return d.toISOString().slice(0, 10);
 };
 
+/** 예약 날짜 → 한국 · 몽골 날짜(YYYY-MM-DD). 예전 예약은 「2026-09-19T15:00:00.000Z」(= 한국 9/20 0시)처럼 UTC 로 저장돼 있음 */
+export const localDate = (v: unknown) => {
+    const s = str(v, 40);
+    if (/^\d{4}-\d{2}-\d{2}T/.test(s)) {
+        const t = Date.parse(s);
+        if (Number.isFinite(t)) return new Date(t + 9 * 3_600_000).toISOString().slice(0, 10);
+    }
+    return /^\d{4}-\d{2}-\d{2}/.test(s) ? s.slice(0, 10) : '';
+};
+
+/** 출발 ~ 도착일 사이 일수(양끝 포함), 날짜가 없거나 이상하면 0 */
+export const daysBetween = (start: string, end: string) => {
+    if (!/^\d{4}-\d{2}-\d{2}/.test(start) || !/^\d{4}-\d{2}-\d{2}/.test(end)) return 0;
+    const n = Math.round((Date.parse(`${end.slice(0, 10)}T00:00:00Z`) - Date.parse(`${start.slice(0, 10)}T00:00:00Z`)) / 86_400_000) + 1;
+    return n >= 1 && n <= 60 ? n : 0;
+};
+
+/**
+ * 정산서 「단가표에서 고르기」에 쓰는 투어 정보 — 인원 · 방 · 일차별 날짜(예약 상품이든 견적 예약이든 같은 모양).
+ * 날짜는 일정의 date → 없으면 출발일 + (일차 − 1). 일정이 없으면 출발 · 도착일로 일수를 셈.
+ */
+export const pickContext = (reservation: any, days: any[]) => {
+    const start = localDate(reservation?.start_date);
+    const travelers = Math.max(1, Number(reservation?.travelers) || 1);
+    const list = Array.isArray(days) ? days : [];
+    const n = list.length || daysBetween(start, localDate(reservation?.end_date)) || 1;
+    return {
+        travelers,
+        rooms: Math.ceil(travelers / 2),
+        days: Array.from({ length: n }, (_, i) => ({
+            day: Number(list[i]?.day) || i + 1,
+            date: (/^\d{4}-\d{2}-\d{2}/.test(str(list[i]?.date, 10)) ? str(list[i]?.date, 10) : addDays(start, i)) || '',
+            title: str(list[i]?.title, 60),
+        })),
+    };
+};
+
 /**
  * 일정 · 숙소 · 인원 · 일수와 정산 단가표(settleRates.ts)로 만든 정산서 초안(저장하지 않음).
  * - 昼食: 점심이 있는 날, 단가표 식사(점심 글에 키워드가 있으면 그것, 없으면 키워드 없는 기본 식사) × 인원(+가이드 · 기사)
@@ -243,10 +287,11 @@ const addDays = (date: string, n: number) => {
  */
 export const draftFromItinerary = (reservation: any, days: any[], guideName: string, rates: SettleRates = emptyRates()): Settlement => {
     const s = emptySettlement(str(reservation?.id, 80));
-    const start = str(reservation?.start_date, 10);
+    const start = localDate(reservation?.start_date);
     const travelers = Math.max(1, Number(reservation?.travelers) || 1);
     const list = Array.isArray(days) ? days : [];
-    const dayCount = list.length || 1;
+    // 일정이 없는 예약(견적 예약 등)은 출발 · 도착일로 일수를 센다
+    const dayCount = list.length || daysBetween(start, localDate(reservation?.end_date)) || 1;
     const dayLabel = (d: any, i: number) => mmdd(str(d?.date, 10)) || mmdd(addDays(start, i)) || `${Number(d?.day) || i + 1}-р өдөр`;
     const dayText = (d: any) => [d?.title, d?.region, d?.summary, ...(Array.isArray(d?.activities) ? d.activities : [])
         .flatMap((a: any) => (typeof a === 'string' ? [a] : [a?.title, a?.description]))]
@@ -276,7 +321,7 @@ export const draftFromItinerary = (reservation: any, days: any[], guideName: str
         const text = typeof lunch === 'string' ? lunch : '';
         const it = meals.find((m) => m.keywords.length && matches(m, text)) || meals.find((m) => !m.keywords.length);
         if (it) add('expense', `${dayLabel(d, i)} ${label(it, 'Өдрийн хоол')}`, people(it), it.price);
-        else add('expense', `${dayLabel(d, i)} Өдрийн хоол`, travelers, 0, true);
+        else { add('expense', `${dayLabel(d, i)} Өдрийн хоол`, travelers, 0, true); rows[rows.length - 1].slot = 'meal'; }
     });
     // 입장료 · 체험
     const entries = [...activeOf(rates, 'entry'), ...activeOf(rates, 'activity')].filter((it) => it.keywords.length);
