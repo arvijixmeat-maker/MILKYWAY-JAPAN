@@ -1,5 +1,5 @@
 import { Hono } from 'hono';
-import { sendEmail, baseLayout } from '../../lib/mailer';
+import { sendEmail, baseLayout, CUSTOMER_REPLY_TO } from '../../lib/mailer';
 
 interface Env {
     DB: D1Database;
@@ -170,6 +170,7 @@ app.post('/', async (c) => {
                     endDate: formatJapaneseDate(reservation.end_date),
                     reviewUrl,
                 }),
+                { replyTo: CUSTOMER_REPLY_TO },
             );
 
             const completedHistory = claimedHistory
