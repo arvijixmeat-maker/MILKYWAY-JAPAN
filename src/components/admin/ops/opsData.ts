@@ -41,8 +41,6 @@ export interface TourOps {
     balanceAt: string;
     /** 예약금 입금 기한 「YYYY-MM-DD」(수금 체크보드) */
     depositDue: string;
-    /** 마지막 날 샌딩 장소 */
-    dropoff: string;
     updatedAt: string;
 }
 export type TourOpsPatch = Partial<Omit<TourOps, 'reservationId' | 'updatedAt'>>;
@@ -88,11 +86,11 @@ export const vehicleLabel = (v?: OpsVehicle | null) => (v ? [v.type, v.plate].ma
 export const driverLabel = (d?: OpsDriver | null) => (d ? (d.name || '').trim() || '이름 없는 기사' : '');
 
 /** 모든 예약의 배정 — ready=false 면 /api/migrate-db 전 */
-export const loadTourOps = async (): Promise<{ ready: boolean; dropoffReady: boolean; map: Map<string, TourOps> }> => {
+export const loadTourOps = async (): Promise<{ ready: boolean; map: Map<string, TourOps> }> => {
     const res: any = await api.tourOps.list();
     const map = new Map<string, TourOps>();
     for (const it of arr<TourOps>(res?.items)) if (it?.reservationId) map.set(it.reservationId, it);
-    return { ready: res?.ready !== false, dropoffReady: res?.dropoffReady === true, map };
+    return { ready: res?.ready !== false, map };
 };
 
 export const saveTourOps = async (reservationId: string, patch: TourOpsPatch): Promise<TourOps> =>

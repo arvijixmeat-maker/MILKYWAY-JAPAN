@@ -49,17 +49,12 @@ export const AssignFields: React.FC<{
     onReservation: (patch: Partial<OpsReservation>) => void;
     /** 날짜별 배정 표 안 — 메모 칸을 빼고 한 줄로 */
     compact?: boolean;
-    /** 담당 가이드 카드가 따로 있는 예약 상세 */
-    hideGuide?: boolean;
-    /** 샌딩 장소 칸 — tour_ops.dropoff 가 있을 때만 */
-    showDropoff?: boolean;
-}> = ({ reservation, ops, fleet, guides, ready, onOps, onReservation, compact, hideGuide, showDropoff }) => {
+}> = ({ reservation, ops, fleet, guides, ready, onOps, onReservation, compact }) => {
     const [state, setState] = useState<SaveState>('');
     const [pickup, setPickup] = useState(ops?.pickupAt || '');
     const [flight, setFlight] = useState(ops?.flightNo || '');
     const [note, setNote] = useState(ops?.note || '');
-    const [dropoff, setDropoff] = useState(ops?.dropoff || '');
-    useEffect(() => { setPickup(ops?.pickupAt || ''); setFlight(ops?.flightNo || ''); setNote(ops?.note || ''); setDropoff(ops?.dropoff || ''); }, [ops?.pickupAt, ops?.flightNo, ops?.note, ops?.dropoff]);
+    useEffect(() => { setPickup(ops?.pickupAt || ''); setFlight(ops?.flightNo || ''); setNote(ops?.note || ''); }, [ops?.pickupAt, ops?.flightNo, ops?.note]);
 
     const run = async (job: () => Promise<void>) => {
         setState('saving');
@@ -115,7 +110,7 @@ export const AssignFields: React.FC<{
 
     return (
         <div className={`ops-fields${compact ? ' compact' : ''}`}>
-            {!hideGuide && <label className="ops-f">
+            <label className="ops-f">
                 <span>가이드</span>
                 <select className="select" value={g?.id || (legacyGuide ? '__legacy__' : '')} onChange={(e) => e.target.value !== '__legacy__' && pickGuide(e.target.value)}>
                     <option value="">배정 안 함</option>
@@ -125,7 +120,7 @@ export const AssignFields: React.FC<{
                         return <option key={x.id} value={x.id}>{x.name}{tag ? ` · ${tag}` : ''}{x.phone ? ` · ${x.phone}` : ''}</option>;
                     })}
                 </select>
-            </label>}
+            </label>
             <label className="ops-f">
                 <span>차량</span>
                 <select className="select" disabled={disabled} value={fleet.vehicles.some((v) => v.id === ops?.vehicleId) ? ops!.vehicleId : ''} onChange={(e) => saveOps({ vehicleId: e.target.value }, true)}>
@@ -156,14 +151,6 @@ export const AssignFields: React.FC<{
                     onChange={(e) => setFlight(e.target.value)}
                     onBlur={() => flight !== (ops?.flightNo || '') && saveOps({ flightNo: flight })} />
             </label>
-            {showDropoff && (
-                <label className="ops-f">
-                    <span>샌딩 장소</span>
-                    <input className="inp" disabled={disabled} value={dropoff} placeholder="예: 칭기즈칸 공항, 호텔 이름"
-                        onChange={(e) => setDropoff(e.target.value)}
-                        onBlur={() => dropoff !== (ops?.dropoff || '') && saveOps({ dropoff })} />
-                </label>
-            )}
             {!compact && (
                 <label className="ops-f ops-f-wide">
                     <span>현장 메모</span>

@@ -4,8 +4,6 @@ import {
     LayoutTemplate, Luggage, Megaphone, CalendarRange, MountainSnow, Newspaper, ReceiptText, Star, Ticket, UsersRound, Wallet, type LucideIcon,
 } from 'lucide-react';
 import { api } from '../../lib/api';
-import { isPastQuote } from './todo/todoModel';
-import { dayKey } from './progress/progressModel';
 
 /** 관리자 메뉴 — 사이드바 · 모바일 「더보기」 · 검색창이 모두 이 목록을 쓴다. */
 export interface AdminNavItem {
@@ -144,8 +142,7 @@ export const countGuides = (guides: unknown): { pendingGuides: number; newGuides
     };
 };
 
-/** 종료했거나 여행 날짜가 지난 요청은 세지 않는다 — 대시보드 「오늘 할 일」과 같은 기준 */
-const isNewQuote = (q: any) => (q?.status === 'new' || q?.status === 'pending') && !q?.closedAt && !isPastQuote(q, dayKey(new Date()));
+const isNewQuote = (q: any) => q?.status === 'new' || q?.status === 'pending';
 
 /**
  * 처리 대기 건수. 메뉴를 옮길 때마다 페이지가 새로 열리므로 1분 동안은 브라우저에 적어 둔 값을 쓴다.
