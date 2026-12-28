@@ -1,3 +1,4 @@
+import { previewContext } from './lib/khuvsgulLocalPreview';
 import { tourFare } from '../src/lib/tourFare';
 import { SEO_CONSTANTS } from '../src/constants/seo';
 import { BLOG_ID_PREFIX, seedBlogPostsOnce } from './lib/blogSeed';
@@ -112,7 +113,8 @@ const STATIC_PAGE_META: Record<string, { title: string; description: string }> =
 /** 투어 목록 상품이 들어갈 자리 표시(#root 바로 뒤) */
 const TOUR_LIST_SLOT = '<!--mw-tour-list-->';
 
-export const onRequestGet: PagesFunction<Env> = async (context) => {
+export const onRequestGet: PagesFunction<Env> = async (rawContext) => {
+    const context = previewContext(rawContext); // 미리보기 전용(병합 금지)
     const url = new URL(context.request.url);
     const path = url.pathname;
 
