@@ -28,6 +28,7 @@ async function sendEmail(apiKey: string, to: string | string[], subject: string,
             to: Array.isArray(to) ? to : [to],
             subject,
             html,
+            reply_to: CONTACT_EMAIL,
         }),
     });
 

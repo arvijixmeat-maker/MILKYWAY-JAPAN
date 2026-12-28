@@ -2,7 +2,7 @@ import { Hono } from 'hono';
 import { drizzle } from 'drizzle-orm/d1';
 import { reservations } from '../../../src/db/schema/reservations';
 import { eq, and, lt } from 'drizzle-orm';
-import { sendEmail, baseLayout } from '../../lib/mailer';
+import { sendEmail, baseLayout, CUSTOMER_REPLY_TO } from '../../lib/mailer';
 
 interface Env {
     DB: D1Database;
@@ -81,6 +81,7 @@ app.post('/', async (c) => {
                     productName: r.productName || 'ツアー',
                     depositAmount: r.depositAmount || 0,
                 }),
+                { replyTo: CUSTOMER_REPLY_TO },
             );
 
             history.push({ type: 'reminder_sent', date: new Date().toISOString() });

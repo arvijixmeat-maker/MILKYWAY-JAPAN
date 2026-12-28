@@ -2,7 +2,7 @@ import { Hono } from 'hono';
 import { drizzle } from 'drizzle-orm/d1';
 import { reservations } from '../../../src/db/schema/reservations';
 import { eq } from 'drizzle-orm';
-import { sendEmail } from '../../lib/mailer';
+import { sendEmail, CUSTOMER_REPLY_TO } from '../../lib/mailer';
 import { createNotification } from '../notifications/index';
 import { tplPaymentConfirmed } from '../notifications/email';
 
@@ -250,6 +250,7 @@ app.post('/', async (c) => {
                         paymentAmount,
                         balanceAmount: reservation.balanceAmount || 0,
                     }),
+                    { replyTo: CUSTOMER_REPLY_TO },
                 );
 
                 history.push({
