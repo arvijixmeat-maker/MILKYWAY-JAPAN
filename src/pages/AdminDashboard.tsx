@@ -5,7 +5,7 @@ import {
 import { api } from '../lib/api';
 import { fmtAdminShortDateTime } from '../components/admin/ui/date';
 import { AdminLayout } from '../components/admin/AdminLayout';
-import { useAdminPending } from '../components/admin/adminNav';
+import { BOOKING_REQUESTS_HREF, countBookingRequests, useAdminPending } from '../components/admin/adminNav';
 import { Badge, Button, Card, DataTable, EmptyState, KpiCard, Notice, StatusBadge, type Column } from '../components/admin/ui';
 
 type Reservation = {
@@ -141,7 +141,7 @@ export const AdminDashboard: React.FC = () => {
             todayReservations: createdOn(today),
             yesterdayReservations: createdOn(yesterday),
             unpaid: reservations.filter((item) => item.status === 'pending_payment').length,
-            requested: reservations.filter((item) => item.status === 'reservation_requested').length,
+            requested: countBookingRequests(quotes) + countBookingRequests(reservations),
             newQuotes: quotes.filter((item) => item.status === 'pending' || item.status === 'new').length,
             draftQuotes: quotes.filter((item) => item.status === 'processing').length,
             soldCount: sold.length,
@@ -197,7 +197,7 @@ export const AdminDashboard: React.FC = () => {
     const todos: { icon: LucideIcon; title: string; count: number; sub: string; action: string; href: string }[] = [
         { icon: Wallet, title: '예약금 미입금', count: metrics.unpaid, sub: '입금이 확인되면 예약을 확정해 주세요', action: '입금 확인', href: '/admin/reservations' },
         { icon: ReceiptText, title: '새 견적 요청', count: metrics.newQuotes, sub: '아직 견적을 보내지 않은 요청', action: '견적 작성', href: '/admin/quotes' },
-        { icon: Ticket, title: '예약 요청', count: metrics.requested, sub: '고객이 견적을 보고 예약을 요청했어요', action: '예약 확인', href: '/admin/reservations' },
+        { icon: Ticket, title: '예약 요청', count: metrics.requested, sub: '고객이 견적을 보고 예약을 요청했어요', action: '예약 확인', href: BOOKING_REQUESTS_HREF },
         { icon: Truck, title: '출발 D-7 배정 미완료', count: unassignedSoon.length, sub: ops.ready ? '7일 안에 출발하는데 가이드 · 차량 · 기사 중 빠진 예약' : '7일 안에 출발하는데 가이드가 정해지지 않은 예약', action: '배정하기', href: '/admin/accommodation-ops?view=assign' },
         { icon: MailQuestion, title: '견적 발송 후 3일 무응답', count: quietQuotes, sub: '보낸 지 3일이 지났는데 예약 요청이 없는 견적', action: '리마인드', href: '/admin/quotes' },
         { icon: Inbox, title: '미답변 문의', count: pending?.newInquiries ?? 0, sub: '아직 읽지 않은 문의', action: '답변하기', href: '/admin/inquiries' },

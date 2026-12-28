@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Banknote, Calculator, Bell, ChevronRight, CircleCheck, Inbox, ReceiptText, Ticket, UserPlus, UsersRound, type LucideIcon } from 'lucide-react';
-import type { AdminPending } from './adminNav';
+import { BOOKING_REQUESTS_HREF, type AdminPending } from './adminNav';
 
 /**
  * 알림 종 — 관리자가 먼저 처리해야 하는 건수(새 견적 · 예약 요청 · 새 문의 · 가이드가 받은 잔금 · 가이드 등록)를 모아 보여 준다.
@@ -21,7 +21,7 @@ export const AdminAlerts: React.FC<{ pending: AdminPending | null; className?: s
 
     const all: { icon: LucideIcon; title: string; count: number; href: string }[] = [
         { icon: ReceiptText, title: '새 견적 요청', count: pending?.newQuotes ?? 0, href: '/admin/quotes' },
-        { icon: Ticket, title: '예약 요청', count: pending?.requested ?? 0, href: '/admin/reservations' },
+        { icon: Ticket, title: '예약 요청', count: pending?.requested ?? 0, href: BOOKING_REQUESTS_HREF },
         { icon: Inbox, title: '새 문의', count: pending?.newInquiries ?? 0, href: '/admin/inquiries' },
         { icon: Banknote, title: '가이드가 받은 잔금 · 확인 전', count: pending?.guideBalances ?? 0, href: '/admin/payments?view=guide' },
         { icon: Calculator, title: '가이드 정산 · 제출됨', count: pending?.settlements ?? 0, href: '/admin/settlements' },
