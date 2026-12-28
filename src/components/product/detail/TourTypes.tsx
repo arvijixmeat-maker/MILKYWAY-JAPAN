@@ -7,7 +7,7 @@ import { ScaledDesign } from '../designTemplates/DesignBlockView';
 import { startMotion } from '../designTemplates/boards/centralsummer/motion';
 import { getDesignTemplate } from '../designTemplates/registry';
 import { useRelatedTours } from './productDetailData';
-import { TOUR_TYPES, TYPES_HEAD, TYPES_NOTE, TYPES_NOW, typesGo } from './tourTypes';
+import { TOUR_TYPES, TYPES_HEAD, TYPES_NOTE, TYPES_NOW, TYPES_SAME, TYPES_TABLE, typesGo } from './tourTypes';
 
 /*
  * 공통 상세 디자인 맨 앞의 투어 타입 비교(풀패키지 · 실속형 · 실투어) — 강토 시안 「일본어 상품 3종 안내」 탭형(PC 860px · 휴대폰 430px).
@@ -26,11 +26,13 @@ const PC = {
     canvas: 860, pad: '120px 50px 110px', h2: 64, sub: 28, subGap: '20px 0 48px', tabPad: 8, thumbShadow: '0 4px 14px rgba(4,20,18,.14)', tabH: 72, tabFont: 26, icon: 26,
     top: 24, round: 28, gap: 4, photoH: 320, tagAt: 14, tagPad: '8px 16px', tagFont: 22, body: '38px 36px 36px', h3: 52, text: 26, textGap: 18, rowsTop: 28,
     cols: '170px minmax(0,1fr)', rowPad: 18, label: 24, value: 30, btnH: 80, btnTop: 16, btnRound: 18, btnFont: 27, btnGap: 10, arrow: 24, noteTop: 28, note: 20,
+    colW: 130, headPad: '0 5px 14px', headH: 56, headRound: 14, headFont: 25, cellY: 20, cellX: 4, rowFont: 23, cellFont: 26, sameGap: 12, samePad: '20px 24px', sameRound: 18, sameFont: 26, check: 28, tableGap: 56,
 };
 const MOBILE: typeof PC = {
     canvas: 430, pad: '60px 16px 54px', h2: 31, sub: 15, subGap: '10px 0 26px', tabPad: 5, thumbShadow: '0 2px 8px rgba(4,20,18,.14)', tabH: 46, tabFont: 15, icon: 0,
     top: 14, round: 18, gap: 2, photoH: 168, tagAt: 8, tagPad: '5px 9px', tagFont: 13, body: '22px 18px 18px', h3: 28, text: 15, textGap: 10, rowsTop: 16,
     cols: '82px minmax(0,1fr)', rowPad: 11, label: 14, value: 16, btnH: 52, btnTop: 8, btnRound: 12, btnFont: 16, btnGap: 6, arrow: 16, noteTop: 16, note: 13,
+    colW: 66, headPad: '0 2px 8px', headH: 34, headRound: 9, headFont: 13, cellY: 12, cellX: 1, rowFont: 13, cellFont: 14, sameGap: 7, samePad: '12px 10px', sameRound: 12, sameFont: 14, check: 18, tableGap: 30,
 };
 
 const CSS = `.ttypes button:focus-visible,.ttypes a:focus-visible{outline:3px solid #02705E;outline-offset:2px}
@@ -109,6 +111,36 @@ function TypeTabs({ product, s }: { product: TourProduct; s: typeof PC }) {
                         <span style={{ fontWeight: 400 }}>{TYPES_HEAD.light}</span><br />{TYPES_HEAD.bold}
                     </h2>
                     <p style={{ margin: s.subGap, fontSize: s.sub, lineHeight: 1.6, color: '#50565B' }}>{TYPES_HEAD.sub}</p>
+                </div>
+
+                <div data-mo="rise" style={{ marginBottom: s.tableGap }}>
+                    <table aria-label="3タイプの比較" style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed' }}>
+                        <colgroup><col style={{ width: s.colW }} /><col /><col /><col /></colgroup>
+                        <thead>
+                            <tr>
+                                <td />
+                                {TOUR_TYPES.map((t, k) => (
+                                    <th key={t.kind} scope="col" style={{ padding: s.headPad, fontWeight: 800 }}>
+                                        <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: s.headH, borderRadius: s.headRound, background: THUMB[k], color: INK[k], fontSize: s.headFont, lineHeight: 1, letterSpacing: '-0.03em', whiteSpace: 'nowrap', boxShadow: k === 1 ? undefined : 'inset 0 0 0 1px #DCE5E2' }}>{KIND_LABEL[t.kind]}</span>
+                                    </th>
+                                ))}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {TYPES_TABLE.map((r) => (
+                                <tr key={r.label}>
+                                    <th scope="row" style={{ padding: `${s.cellY}px 0`, borderTop: '1px solid #DCE1E3', textAlign: 'left', fontSize: s.rowFont, lineHeight: 1.35, fontWeight: 400, letterSpacing: '-0.02em', color: '#50565B', whiteSpace: 'nowrap' }}>{r.label}</th>
+                                    {r.cells.map((c, k) => (
+                                        <td key={k} style={{ padding: `${s.cellY}px ${s.cellX}px`, borderTop: '1px solid #DCE1E3', textAlign: 'center', fontSize: s.cellFont, lineHeight: 1.35, fontWeight: 700, letterSpacing: '-0.03em', color: k === r.mark ? '#02705E' : '#111315' }}>{c}</td>
+                                    ))}
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: s.sameGap, padding: s.samePad, borderRadius: s.sameRound, background: '#EDFAF6', color: '#02705E', fontSize: s.sameFont, lineHeight: 1.4, letterSpacing: '-0.03em' }}>
+                        <svg width={s.check} height={s.check} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flex: 'none' }}><path d="M4 12.500l5.500 5.500L20 7" /></svg>
+                        <span>{TYPES_SAME.text}<b style={{ fontWeight: 800 }}>{TYPES_SAME.bold}</b></span>
+                    </div>
                 </div>
 
                 <div role="tablist" aria-label="ツアータイプを選ぶ" style={{ position: 'relative', display: 'grid', gridTemplateColumns: 'repeat(3,minmax(0,1fr))', padding: s.tabPad, borderRadius: 99, background: '#E9EDED' }}>
