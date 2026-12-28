@@ -20,9 +20,12 @@ type Basis = 'person' | 'once' | 'day' | 'personDay' | 'night';
 const BASES: Basis[] = ['once', 'person', 'day', 'personDay', 'night'];
 interface RateItem {
     id: string; cat: Cat; name: string; label: string; price: number; keywords: string[];
-    basis?: Basis; minDays?: number; split?: boolean; staff?: boolean; role?: 'guide' | 'driver'; hotelId?: string; liters?: number; mode?: Mode; active: boolean;
+    basis?: Basis; minDays?: number; split?: boolean; staff?: boolean; role?: Role; hotelId?: string; liters?: number; mode?: Mode; active: boolean;
 }
 type Mode = 'auto' | 'pick';
+type Role = 'guide' | 'driver' | 'guide_driver';
+type Setup = 'combo' | 'split';
+const ROLES: Role[] = ['guide_driver', 'guide', 'driver'];
 /** 서버 settleRates.modeOf 와 같은 기본값 */
 const modeOf = (i: RateItem): Mode => i.mode || (i.cat === 'other' || i.cat === 'staff' || i.cat === 'fuel' ? 'auto' : (i.keywords.length || i.hotelId ? 'auto' : 'pick'));
 interface Rates { items: RateItem[]; fuelPerLiter: number; yenRate?: number; updatedAt: string; updatedBy: string; history: { at: string; by: string; summary: string }[] }
@@ -66,7 +69,7 @@ const T = {
         auto: '자동', pick: '골라 넣기', more: '자세히', addTo: (c: string) => `${c} 추가`, newName: '이름', addBtn: '추가', enterHint: '이름과 단가를 적고 Enter',
         unitCat: { meal: '1명', entry: '1명', activity: '1명', fuel: '하루', stay: '방 1박', staff: '하루', other: '' } as Record<Cat, string>,
         how: {
-            staff: '하루 일당 × 투어 일수. 역할(가이드 · 기사)마다 첫 줄만 들어갑니다.',
+            staff: '하루 일당 × 투어 일수. 배정된 가이드가 「가이드 겸 기사」면 그 한 줄, 아니면 가이드 + 기사 두 줄이 들어갑니다.',
             meal: '1명 값 × 인원, 점심이 있는 날마다.',
             entry: '1명 값 × 인원. 정산 때 날짜를 골라 넣거나, 찾을 말을 적어 자동으로.',
             activity: '1명 값 × 인원. 정산 때 날짜를 골라 넣거나, 찾을 말을 적어 자동으로.',
@@ -76,9 +79,12 @@ const T = {
         } as Record<Cat, string>,
         needKw: '찾을 말이 없어 자동으로 들어가지 않아요 — 「자세히」에서 적거나 골라 넣기로',
         lunchFirst: '기본 점심은 자동 항목 중 첫 줄만 씁니다',
-        noDriver: '기사 일당 줄이 없어 기사 비용이 0으로 들어갑니다. 인건비 줄에서 「기사」를 골라 주세요.',
+        noDriver: '「가이드 + 기사」 투어에 쓸 기사 일당 줄이 없습니다. 기사 줄에서 「기사」를 골라 주세요.',
+        noCombo: '「가이드 겸 기사」 일당 줄이 없어 모든 투어가 가이드 + 기사 두 줄로 계산됩니다. 해당 줄에서 「겸 기사」를 골라 주세요.',
         missingTop: (n: number) => `단가가 비어 있는 줄 ${n}개`, missingFuel: '휘발유 1리터 값이 비어 있어 연료가 0으로 계산됩니다.',
         litersDay: 'L/하루', fixedDay: '정액', calcOpen: '투어 경비 미리 계산', staffOnce: '역할마다 첫 줄',
+        combo: '가이드 겸 기사', roleShort: { guide_driver: '겸 기사', guide: '가이드', driver: '기사' } as Record<Role, string>,
+        setupL: '인건비 구성', setupOpt: { combo: '가이드 겸 기사 1명', split: '가이드 + 기사 2명' } as Record<Setup, string>,
     },
     mn: {
         title: 'Зардлын үнийн жагсаалт',
@@ -117,7 +123,7 @@ const T = {
         auto: 'Автомат', pick: 'Сонгох', more: 'Дэлгэрэнгүй', addTo: (c: string) => `${c} нэмэх`, newName: 'Нэр', addBtn: 'Нэмэх', enterHint: 'Нэр, үнээ бичээд Enter',
         unitCat: { meal: '1 хүн', entry: '1 хүн', activity: '1 хүн', fuel: 'өдөр', stay: '1 өрөө 1 шөнө', staff: 'өдөр', other: '' } as Record<Cat, string>,
         how: {
-            staff: 'Өдрийн цалин × аяллын өдөр. Үүрэг (хөтөч · жолооч) бүрээс эхний мөр л орно.',
+            staff: 'Өдрийн цалин × аяллын өдөр. Томилсон хөтөч «Хөтөч-жолооч» бол тэр нэг мөр, үгүй бол хөтөч + жолооч хоёр мөр орно.',
             meal: '1 хүний үнэ × хүний тоо, өдрийн хоолтой өдөр бүр.',
             entry: '1 хүний үнэ × хүний тоо. Тооцоо хийхдээ өдрөө сонгож нэмнэ, эсвэл түлхүүр үгээр автоматаар.',
             activity: '1 хүний үнэ × хүний тоо. Тооцоо хийхдээ өдрөө сонгож нэмнэ, эсвэл түлхүүр үгээр автоматаар.',
@@ -127,9 +133,12 @@ const T = {
         } as Record<Cat, string>,
         needKw: 'Түлхүүр үггүй тул автоматаар орохгүй — 「Дэлгэрэнгүй」-д бичих эсвэл Сонгох болгоно уу',
         lunchFirst: 'Үндсэн өдрийн хоолонд автомат мөрүүдийн эхнийх л орно',
-        noDriver: 'Жолоочийн цалингийн мөр алга тул жолоочийн зардал 0 болно. Цалингийн мөрөөс 「Жолооч」-ийг сонгоно уу.',
+        noDriver: '«Хөтөч + жолооч» аялалд жолоочийн цалингийн мөр алга. Жолоочийн мөрөөс «Жолооч»-ийг сонгоно уу.',
+        noCombo: '«Хөтөч-жолооч»-ийн цалингийн мөр алга тул бүх аялал хөтөч + жолооч хоёр мөрөөр тооцогдоно. Тэр мөрөөс «Гажо»-г сонгоно уу.',
         missingTop: (n: number) => `Үнэгүй ${n} мөр`, missingFuel: 'Бензин 1 литрийн үнэ хоосон тул шатахуун 0 гэж тооцогдоно.',
         litersDay: 'л/өдөр', fixedDay: 'Тогтмол', calcOpen: 'Аяллын зардлыг урьдчилан тооцох', staffOnce: 'Үүрэг бүрээс эхний мөр',
+        combo: 'Хөтөч-жолооч', roleShort: { guide_driver: 'Гажо', guide: 'Хөтөч', driver: 'Жолооч' } as Record<Role, string>,
+        setupL: 'Ажилтан', setupOpt: { combo: 'Хөтөч-жолооч 1', split: 'Хөтөч + жолооч 2' } as Record<Setup, string>,
     },
 };
 
@@ -190,7 +199,7 @@ const NONE = '-';
 const auto = (list: RateItem[]) => list.find((i) => !i.keywords.length) || list[0];
 const resolve = (list: RateItem[], id: string | null) => (id === NONE ? undefined : (id && list.find((i) => i.id === id)) || auto(list));
 
-const simulate = (items: RateItem[], fuelPerLiter: number, nights: number, people: number, pick: Pick, extras: Set<string>, t: TT): Line[] => {
+const simulate = (items: RateItem[], fuelPerLiter: number, nights: number, people: number, pick: Pick, extras: Set<string>, t: TT, setup: Setup = 'split'): Line[] => {
     const days = nights + 1;
     const on = items.filter((i) => i.active);
     const of = (c: Cat) => on.filter((i) => i.cat === c);
@@ -211,7 +220,9 @@ const simulate = (items: RateItem[], fuelPerLiter: number, nights: number, peopl
     const rooms = Math.ceil(people / 2);
     if (stay && nights > 0) add(stay, rooms * nights, stay.price, `${t.roomsAuto(rooms)} × ${nights}${t.nightsL}`);
     const staffs = of('staff');
-    [staffs.find((i) => i.role !== 'driver'), staffs.find((i) => i.role === 'driver')].forEach((i) => i && add(i, days, i.price, `${days}${t.days}`));
+    const combo = staffs.find((i) => i.role === 'guide_driver');
+    (setup === 'combo' && combo ? [combo] : [staffs.find((i) => (i.role || 'guide') === 'guide'), staffs.find((i) => i.role === 'driver')])
+        .forEach((i) => i && add(i, days, i.price, `${days}${t.days}`));
     of('other').filter((i) => !i.keywords.length || extras.has(i.id)).forEach((i) => {
         const q = commonQty(i, people, days);
         add(i, q, i.price, t.basisOpt[i.basis || 'once']);
@@ -267,8 +278,8 @@ const ItemEditor: React.FC<{ item: RateItem; isNew: boolean; t: TT; hotels: { id
                     )}
                     {d.cat === 'fuel' && <Input label={t.liters} inputMode="decimal" value={d.liters || ''} placeholder="L" onChange={(e) => set({ liters: num(e.target.value) || undefined })} />}
                     {d.cat === 'staff' && (
-                        <Select label={t.role} value={d.role || 'guide'} options={[{ value: 'guide', label: t.guide }, { value: 'driver', label: t.driver }]}
-                            onChange={(e) => set({ role: e.target.value === 'driver' ? 'driver' : 'guide' })} />
+                        <Select label={t.role} value={d.role || 'guide'} options={ROLES.map((x) => ({ value: x, label: x === 'guide_driver' ? t.combo : x === 'driver' ? t.driver : t.guide }))}
+                            onChange={(e) => set({ role: e.target.value as Role })} />
                     )}
                     {d.cat === 'stay' && (
                         <Select label={t.hotel} value={d.hotelId || ''} options={[{ value: '', label: t.noHotel }, ...hotels.map((h) => ({ value: h.id, label: h.name }))]}
@@ -349,10 +360,11 @@ const RateRow: React.FC<{ i: RateItem; t: TT; note?: string; fuelPerLiter: numbe
             </div>
             <div className="sr-mode">
                 {i.cat === 'staff' ? (
-                    <div className="sr-seg" role="radiogroup" aria-label={t.role}>
-                        {(['guide', 'driver'] as const).map((r) => (
-                            <button key={r} type="button" role="radio" aria-checked={(i.role || 'guide') === r} className={(i.role || 'guide') === r ? 'on' : ''} onClick={() => onChange({ role: r })}>
-                                {r === 'guide' ? t.guide : t.driver}
+                    <div className="sr-seg sr-seg3" role="radiogroup" aria-label={t.role}>
+                        {ROLES.map((r) => (
+                            <button key={r} type="button" role="radio" aria-checked={(i.role || 'guide') === r} className={(i.role || 'guide') === r ? 'on' : ''}
+                                title={r === 'guide_driver' ? t.combo : undefined} onClick={() => onChange({ role: r })}>
+                                {t.roleShort[r]}
                             </button>
                         ))}
                     </div>
@@ -418,6 +430,7 @@ const AdminSettleRates: React.FC = () => {
     const [people, setPeople] = useState(4);
     const [pick, setPick] = useState<Pick>({ meal: null, fuel: null, stay: null });
     const [extras, setExtras] = useState<Set<string>>(new Set());
+    const [setupPick, setSetup] = useState<Setup | null>(null);
 
     const load = useCallback(async () => {
         setError('');
@@ -492,11 +505,15 @@ const AdminSettleRates: React.FC = () => {
 
     const missing = items.filter((i) => i.active && !i.price && !(i.cat === 'fuel' && i.liters)).length;
     const fuelNeedsLiter = items.some((i) => i.active && i.cat === 'fuel' && !i.price && i.liters) && !fuelPerLiter;
-    const noDriver = items.length > 0 && !items.some((i) => i.active && i.cat === 'staff' && i.role === 'driver');
+    const staffOn = items.filter((i) => i.active && i.cat === 'staff');
+    const hasCombo = staffOn.some((i) => i.role === 'guide_driver');
+    const noDriver = staffOn.length > 0 && !staffOn.some((i) => i.role === 'driver');
+    const noCombo = staffOn.length > 0 && !hasCombo;
 
     /* 계산기 */
     const days = nights + 1;
-    const lines = useMemo(() => simulate(items, fuelPerLiter, nights, people, pick, extras, t), [items, fuelPerLiter, nights, people, pick, extras, t]);
+    const setup: Setup = hasCombo ? (setupPick || 'combo') : 'split';
+    const lines = useMemo(() => simulate(items, fuelPerLiter, nights, people, pick, extras, t, setup), [items, fuelPerLiter, nights, people, pick, extras, t, setup]);
     const total = lines.reduce((a, l) => a + l.amount, 0);
     const missingN = lines.filter((l) => l.noRate).length;
     const active = (c: Cat) => items.filter((i) => i.active && i.cat === c);
@@ -536,6 +553,9 @@ const AdminSettleRates: React.FC = () => {
                 </div>
             )}
             <div style={{ display: 'grid', gap: 12, borderTop: '1px solid var(--mw-line)', paddingTop: 14 }}>
+                {hasCombo && (
+                    <ChipRow label={t.setupL} options={(['combo', 'split'] as Setup[]).map((x) => ({ id: x, text: t.setupOpt[x] }))} value={setup} onPick={(id) => setSetup(id as Setup)} />
+                )}
                 <ChipRow label={t.lunch} options={active('meal').map(chip)} value={resolve(active('meal'), pick.meal)?.id} onPick={(id) => setPick((p) => ({ ...p, meal: id }))} none={t.none} />
                 <ChipRow label={t.stayPick} options={active('stay').map(chip)} value={resolve(active('stay'), pick.stay)?.id} onPick={(id) => setPick((p) => ({ ...p, stay: id }))} none={t.none} />
                 <ChipRow label={t.route} options={active('fuel').map(chip)} value={resolve(active('fuel'), pick.fuel)?.id} onPick={(id) => setPick((p) => ({ ...p, fuel: id }))} />
@@ -589,6 +609,7 @@ const AdminSettleRates: React.FC = () => {
                                 )}
                             </div>
                             <p style={{ margin: '4px 0 0', fontSize: 12, color: 'var(--mw-muted)', lineHeight: 1.5 }}>{t.how[c]}</p>
+                            {c === 'staff' && noCombo && <p className="sr-warn">{t.noCombo}</p>}
                             {c === 'staff' && noDriver && <p className="sr-warn">{t.noDriver}</p>}
                             {c === 'fuel' && fuelNeedsLiter && <p className="sr-warn">{t.missingFuel}</p>}
                         </header>

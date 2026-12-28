@@ -11,7 +11,7 @@
  * - 통화는 투그릭(₮). 가이드 화면은 일본어, 관리자 화면은 한국어. 항목 이름은 담당자가 적은 그대로 가이드에게 보인다.
  */
 
-import { HANGUL, activeOf, rate, emptyRates, labelOf, matches, type RateItem, type SettleRates } from './settleRates';
+import { HANGUL, activeOf, rate, emptyRates, labelOf, matches, type RateItem, type SettleRates, type StaffSetup } from './settleRates';
 
 export const TOUR_SETTLEMENTS_TABLE_SQL = `
     CREATE TABLE IF NOT EXISTS tour_settlements (
@@ -285,7 +285,7 @@ export const pickContext = (reservation: any, days: any[]) => {
  * - 인건비: 가이드 · 기사 일당 × 일수 / 기타: 한 번 · 하루마다 · 1인당
  * 단가를 못 찾은 항목은 unit 0 + noRate(관리자 화면 「단가 없음」). 가이드에게 줄 현금(advance) = 계획 합계.
  */
-export const draftFromItinerary = (reservation: any, days: any[], guideName: string, rates: SettleRates = emptyRates()): Settlement => {
+export const draftFromItinerary = (reservation: any, days: any[], guideName: string, rates: SettleRates = emptyRates(), setup: StaffSetup = 'split'): Settlement => {
     const s = emptySettlement(str(reservation?.id, 80));
     const start = localDate(reservation?.start_date);
     const travelers = Math.max(1, Number(reservation?.travelers) || 1);
@@ -362,10 +362,16 @@ export const draftFromItinerary = (reservation: any, days: any[], guideName: str
     curDay = 0;
     // 인건비
     const staff = activeOf(rates, 'staff');
-    const guide = staff.find((x) => x.role !== 'driver');
-    const driver = staff.find((x) => x.role === 'driver');
-    add('guide', `Хөтөчийн өдрийн цалин (${dayCount} өдөр)`, dayCount, guide?.price || 0, !guide);
-    add('guide', `Жолоочийн өдрийн цалин (${dayCount} өдөр)`, dayCount, driver?.price || 0, !driver);
+    // 가이드 겸 기사(한 사람) = 한 줄, 아니면 가이드 + 기사 두 줄 (2026-12-28 오너 「Гажо = 가이드 겸 기사」)
+    const combo = staff.find((x) => x.role === 'guide_driver');
+    if (setup === 'combo' && combo) {
+        add('guide', `Хөтөч-жолоочийн өдрийн цалин (${dayCount} өдөр)`, dayCount, combo.price, !combo.price);
+    } else {
+        const guide = staff.find((x) => (x.role || 'guide') === 'guide');
+        const driver = staff.find((x) => x.role === 'driver');
+        add('guide', `Хөтөчийн өдрийн цалин (${dayCount} өдөр)`, dayCount, guide?.price || 0, !guide);
+        add('guide', `Жолоочийн өдрийн цалин (${dayCount} өдөр)`, dayCount, driver?.price || 0, !driver);
+    }
     // 공통 항목 — 모든 투어(또는 찾을 말이 일정에 있는 투어 · 최소 일수 이상)에 투어 조건대로 계산
     const others = activeOf(rates, 'other');
     const nights = Math.max(dayCount - 1, 0);

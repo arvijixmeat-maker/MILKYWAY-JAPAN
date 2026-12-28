@@ -2,6 +2,7 @@ import { Hono } from 'hono';
 import { requireAdmin } from '../lib/adminAuth';
 import { loadRates, modeOf, rate } from '../lib/settleRates';
 import { buildItineraryDays } from '../lib/itineraryDays';
+import { staffSetupOf } from '../lib/settlementDraft';
 import {
     MAX_ROWS, cleanRow, draftFromItinerary, getSettlement, pickContext, listSettlements, putSettlement, totalsOf, type Settlement, type SettleRow,
 } from '../lib/tourSettlements';
@@ -51,13 +52,14 @@ app.get('/:rid', requireAdmin, async (c) => {
     const s = await getSettlement(db, String(r.id));
     const { days } = await buildItineraryDays(db, r);
     const rates = await loadRates(db);
-    const draft = draftFromItinerary(r, days, guideNameOf(r), rates);
+    const staffSetup = await staffSetupOf(db, r, rates);
+    const draft = draftFromItinerary(r, days, guideNameOf(r), rates, staffSetup);
     const pick = {
         ...pickContext(r, days),
         fuelPerLiter: rates.fuelPerLiter,
         items: rates.items.filter((i) => i.active).map((i) => ({ ...i, mode: modeOf(i) })),
     };
-    return c.json({ ready: s !== undefined, settlement: s ?? null, draft, pick, totals: s ? totalsOf(s) : null });
+    return c.json({ ready: s !== undefined, settlement: s ?? null, draft, pick, staffSetup, totals: s ? totalsOf(s) : null });
 });
 
 app.put('/:rid', requireAdmin, async (c) => {

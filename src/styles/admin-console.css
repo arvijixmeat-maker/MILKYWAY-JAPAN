@@ -1862,7 +1862,7 @@ body:has(.admin-app-wrapper) #ch-plugin-launcher { display: none !important; }
 .admin-app-wrapper .sr-head { padding: 14px 16px 10px; }
 .admin-app-wrapper .sr-link { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; border: 0; background: none; padding: 0; font: inherit; font-size: 12px; font-weight: 700; color: var(--mw-green-700); cursor: pointer; }
 .admin-app-wrapper .sr-warn { margin: 8px 0 0; padding: 8px 10px; border-radius: 6px; background: var(--mw-warn-soft); font-size: 12px; line-height: 1.5; color: var(--mw-warn-ink); }
-.admin-app-wrapper .sr-row { display: grid; grid-template-columns: minmax(0, 1fr) auto 168px 36px; gap: 10px; align-items: center; padding: 8px 12px 8px 16px; border-top: 1px solid var(--mw-line); }
+.admin-app-wrapper .sr-row { display: grid; grid-template-columns: minmax(0, 1fr) auto 200px 36px; gap: 10px; align-items: center; padding: 8px 12px 8px 16px; border-top: 1px solid var(--mw-line); }
 .admin-app-wrapper .sr-row.off { opacity: 0.5; }
 .admin-app-wrapper .sr-name { min-width: 0; display: grid; gap: 2px; }
 .admin-app-wrapper .sr-text { width: 100%; min-width: 0; height: 36px; padding: 0 8px; margin-left: -8px; border: 1px solid transparent; border-radius: 6px; background: none; font: inherit; font-size: 14px; font-weight: 700; color: var(--mw-ink); }
@@ -1878,6 +1878,7 @@ body:has(.admin-app-wrapper) #ch-plugin-launcher { display: none !important; }
 .admin-app-wrapper .sr-select { height: 36px; width: 128px; padding: 0 8px; font-size: 13px; }
 .admin-app-wrapper .sr-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; padding: 2px; border-radius: 8px; background: var(--mw-gray-50); border: 1px solid var(--mw-line); }
 .admin-app-wrapper .sr-seg button { height: 30px; padding: 0 6px; border: 0; border-radius: 6px; background: none; color: var(--mw-muted); font: inherit; font-size: 12px; cursor: pointer; white-space: nowrap; }
+.admin-app-wrapper .sr-seg3 { grid-template-columns: repeat(3, 1fr); }
 .admin-app-wrapper .sr-seg button.on { background: var(--mw-surface); color: var(--mw-ink); font-weight: 700; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12); }
 .admin-app-wrapper .sr-hint { font-size: 12px; color: var(--mw-muted); }
 .admin-app-wrapper .sr-more { width: 36px; height: 36px; display: grid; place-items: center; border: 0; border-radius: 8px; background: none; color: var(--mw-muted); cursor: pointer; }

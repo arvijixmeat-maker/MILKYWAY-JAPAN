@@ -38,8 +38,8 @@ export interface RateItem {
     split?: boolean;
     /** 식사 · 입장료 · 체험 · 공통 항목(1인당): 가이드 · 기사도 인원에 넣는다 */
     staff?: boolean;
-    /** 인건비: guide | driver */
-    role?: 'guide' | 'driver';
+    /** 인건비: guide = 가이드만 · driver = 기사만 · guide_driver = 가이드 겸 기사(한 사람이 둘 다, 2026-12-28 오너 「Гажо」) */
+    role?: StaffRole;
     /** 숙박: 호텔 마스터 ID */
     hotelId?: string;
     /** 연료 코스: 하루 리터 */
@@ -52,6 +52,10 @@ export interface RateItem {
     mode?: RateMode;
     active: boolean;
 }
+
+export type StaffRole = 'guide' | 'driver' | 'guide_driver';
+/** 투어의 인건비 구성: combo = 가이드 겸 기사 한 줄, split = 가이드 + 기사 두 줄 */
+export type StaffSetup = 'combo' | 'split';
 
 export type RateMode = 'auto' | 'pick';
 export const modeOf = (i: Pick<RateItem, 'mode' | 'cat' | 'keywords' | 'hotelId'>): RateMode => {
@@ -110,7 +114,7 @@ export const cleanRateItem = (v: any): RateItem | null => {
         if (v.split && ['day', 'personDay', 'night'].includes(item.basis)) item.split = true;
     }
     if (['meal', 'entry', 'activity', 'other'].includes(cat) && v.staff) item.staff = true;
-    if (cat === 'staff') item.role = v.role === 'driver' ? 'driver' : 'guide';
+    if (cat === 'staff') item.role = v.role === 'driver' || v.role === 'guide_driver' ? v.role : 'guide';
     if (cat === 'stay' && v.hotelId) item.hotelId = str(v.hotelId, 80);
     if (cat === 'fuel') { const l = Number(v.liters); if (Number.isFinite(l) && l > 0) item.liters = Math.min(Math.round(l * 10) / 10, 9999); }
     return item;

@@ -15,7 +15,7 @@ type Cat = 'meal' | 'entry' | 'activity' | 'fuel' | 'stay' | 'staff' | 'other';
 type Basis = 'person' | 'once' | 'day' | 'personDay' | 'night';
 export interface PickItem {
     id: string; cat: Cat; name: string; label: string; price: number; keywords: string[]; mode: 'auto' | 'pick';
-    basis?: Basis; staff?: boolean; liters?: number; role?: 'guide' | 'driver'; active: boolean;
+    basis?: Basis; staff?: boolean; liters?: number; role?: 'guide' | 'driver' | 'guide_driver'; active: boolean;
 }
 export interface PickData {
     travelers: number;
