@@ -15,12 +15,12 @@ export interface BalanceState {
     paid: boolean;
 }
 
-export const amountOf = (v: unknown): number => {
+export const toAmount = (v: unknown): number => {
     const n = Number(v);
     return Number.isFinite(n) ? n : 0;
 };
 
-export const expectedBalance = (total: unknown, deposit: unknown): number => Math.max(0, amountOf(total) - amountOf(deposit));
+export const expectedBalance = (total: unknown, deposit: unknown): number => Math.max(0, toAmount(total) - toAmount(deposit));
 
 export const decideBalance = (
     before: BalanceState,

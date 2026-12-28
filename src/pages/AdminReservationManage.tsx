@@ -26,7 +26,7 @@ import { BalanceReceiptPanel } from '../components/admin/BalanceReceiptPanel';
 import { decodeTemplateDescription, mergeDocumentSettings } from './AdminTemplateManage';
 import { toTourDateKey } from '../utils/formatDate';
 import { addDaysKey, fmtAdminDate, fmtAdminDateTime, fmtAdminShortDateTime, parseAdminDate, toDateKey } from '../components/admin/ui/date';
-import { amountOf, expectedBalance } from '../lib/reservationBalance';
+import { toAmount, expectedBalance } from '../lib/reservationBalance';
 
 // Reservation Interface
 interface Reservation {
@@ -147,7 +147,7 @@ interface ProductSummary {
 
 /** 금액을 저장한 뒤 잔금을 어떻게 했는지 알림창에 덧붙이는 말 */
 const balanceNoteOf = (outcome: string | undefined, balance: number | undefined): string => {
-    const yen = `¥${amountOf(balance).toLocaleString()}`;
+    const yen = `¥${toAmount(balance).toLocaleString()}`;
     if (outcome === 'updated') return `\n잔금도 ${yen}으로 맞췄습니다.`;
     if (outcome === 'kept_paid') return `\n\n잔금은 이미 입금 처리되어 있어 ${yen} 그대로 두었습니다. 차액이 있으면 따로 확인해 주세요.`;
     if (outcome === 'kept_guide') return `\n\n잔금은 가이드가 이미 받은 것으로 적혀 있어 ${yen} 그대로 두었습니다. 차액이 있으면 따로 확인해 주세요.`;
@@ -2467,7 +2467,7 @@ export const AdminReservationManage: React.FC = () => {
                     deposit: depositAmt,
                     depositStatus: r.depositStatus || r.deposit_status || (r.status === 'pending_payment' ? 'unpaid' : 'paid'),
                     balance: totalAmount - depositAmt,
-                    storedBalance: amountOf(r.balanceAmount ?? r.balance_amount),
+                    storedBalance: toAmount(r.balanceAmount ?? r.balance_amount),
                     balanceStatus: r.balanceStatus || r.balance_status || 'unpaid',
                     contractUrl: r.contractUrl || r.contract_url,
                     itineraryUrl: r.itineraryUrl || r.itinerary_url,
@@ -2678,7 +2678,7 @@ export const AdminReservationManage: React.FC = () => {
             // 잔금은 서버가 합계 · 예약금에 맞춰 다시 계산한다(src/lib/reservationBalance.ts).
             // 저장된 잔금이 「합계 − 예약금」과 다르게 적혀 있던 예약만 여기서 먼저 물어보고, 동의할 때만 바꾼다.
             const amountsChanged = updated.totalAmount !== oldReservation.totalAmount || updated.deposit !== oldReservation.deposit;
-            const stored = amountOf(oldReservation.storedBalance);
+            const stored = toAmount(oldReservation.storedBalance);
             const nextBalance = expectedBalance(updated.totalAmount, updated.deposit);
             if (updated.type !== 'quote' && updated.balanceStatus !== 'paid' && stored > 0 && stored !== nextBalance
                 && (amountsChanged || oldReservation.balanceStatus === 'paid')
@@ -2705,7 +2705,7 @@ export const AdminReservationManage: React.FC = () => {
                 await api.quotes.update(updated.id, updatePayload);
             } else {
                 const saved: any = await api.reservations.update(updated.id, updatePayload);
-                if (saved?.balanceAmount !== undefined) storedBalance = amountOf(saved.balanceAmount);
+                if (saved?.balanceAmount !== undefined) storedBalance = toAmount(saved.balanceAmount);
                 balanceNote = balanceNoteOf(saved?.balanceSync, storedBalance);
             }
 

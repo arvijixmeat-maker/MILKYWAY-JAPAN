@@ -13,7 +13,7 @@ import { reservationNumberFor } from '../lib/recordNumbers';
 import { filterHistoryForViewer } from '../../src/utils/reservationHistory';
 import { syncGuideLinkOnAssign } from '../lib/guideLinks';
 import { ensureSettlementDraft } from '../lib/settlementDraft';
-import { amountOf, decideBalance, type BalanceOutcome } from '../../src/lib/reservationBalance';
+import { toAmount, decideBalance, type BalanceOutcome } from '../../src/lib/reservationBalance';
 
 // Define Env locally if global scope is not picked up
 interface Env {
@@ -279,10 +279,10 @@ app.put('/:id', async (c) => {
                 guideCollected = !!ops?.balance_at;
             } catch { /* 표가 없으면 가이드 기록 없음 */ }
             const decided = decideBalance(
-                { total: amountOf(cur.total), deposit: amountOf(cur.deposit), balance: amountOf(cur.balance), paid: cur.status === 'paid' },
+                { total: toAmount(cur.total), deposit: toAmount(cur.deposit), balance: toAmount(cur.balance), paid: cur.status === 'paid' },
                 {
-                    total: amountOf('totalPrice' in filtered ? filtered.totalPrice : cur.total),
-                    deposit: amountOf('depositAmount' in filtered ? filtered.depositAmount : cur.deposit),
+                    total: toAmount('totalPrice' in filtered ? filtered.totalPrice : cur.total),
+                    deposit: toAmount('depositAmount' in filtered ? filtered.depositAmount : cur.deposit),
                     paid: ('balanceStatus' in filtered ? filtered.balanceStatus : cur.status) === 'paid',
                 },
                 guideCollected,
