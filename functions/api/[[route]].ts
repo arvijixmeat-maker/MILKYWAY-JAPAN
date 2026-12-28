@@ -59,7 +59,6 @@ import tourOps from './tour-ops';
 import margins from './margins';
 import settlements from './settlements';
 import settleRates from './settle-rates';
-import adminTodo from './admin-todo';
 
 // Register routes
 app.route('/products', products);
@@ -104,7 +103,6 @@ app.route('/documents', documents);
 app.route('/promotions', promotions);
 app.route('/inquiries', inquiries);
 app.route('/tour-ops', tourOps);
-app.route('/admin-todo', adminTodo);
 app.route('/margins', margins);
 app.route('/settlements/rates', settleRates); // 단가표 — /settlements/:rid 보다 먼저
 app.route('/settlements', settlements);

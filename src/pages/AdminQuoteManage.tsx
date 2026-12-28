@@ -10,7 +10,7 @@ import type { QuoteRequest } from '../components/admin/QuoteModals';
 import { QuoteDetailModal, ConvertSelectionModal } from '../components/admin/QuoteModals';
 import { buildReservationFromQuote } from '../components/admin/quoteConvert';
 import { Mail, Layers } from 'lucide-react';
-import { Badge, Notice } from '../components/admin/ui';
+import { Notice } from '../components/admin/ui';
 import { groupDuplicates, parseServerTime, quoteFollowUp, type FollowUp, type QuoteLike } from '../components/admin/quoteFollowUp';
 import { FollowUpBadges, MergeModal, ReminderModal, type MergeItem } from '../components/admin/QuoteFollowUpParts';
 import { fmtAdminDate, fmtAdminShortDateTime, parseAdminDate } from '../components/admin/ui/date';
@@ -142,16 +142,6 @@ export const AdminQuoteManage: React.FC = () => {
     }, []);
 
     // Handle Status Change
-    /** 대시보드에서 「종료」한 견적 되돌리기 */
-    const handleReopen = async (id: string) => {
-        try {
-            await api.adminTodo.patch({ [`q:${id}`]: null });
-            setRequests(prev => prev.map(req => (req.id === id ? { ...req, closedAt: null } : req)));
-        } catch (error) {
-            alert(`되돌리지 못했습니다: ${error instanceof Error ? error.message : String(error)}`);
-        }
-    };
-
     const handleStatusChange = async (id: string, newStatus: string) => {
         if (newStatus === 'answered' && !confirm(HAND_OVER_CONFIRM)) return;
         try {
@@ -168,15 +158,6 @@ export const AdminQuoteManage: React.FC = () => {
             alert("상태 변경 중 오류가 발생했습니다.");
         }
     };
-
-    // ?open=<견적 ID> — 대시보드 「오늘 할 일」에서 그 견적을 바로 연다
-    const openedFromUrl = React.useRef(false);
-    useEffect(() => {
-        if (openedFromUrl.current || requests.length === 0) return;
-        const target = requests.find(r => r.id === new URLSearchParams(window.location.search).get('open'));
-        openedFromUrl.current = true;
-        if (target) setSelectedRequest(target);
-    }, [requests]);
 
     // 열람 · 만료 (발송된 견적만) — 표가 없으면(마이그레이션 전) 기록 없이 「미열람」으로 보이므로 안내를 띄운다
     const trackingMissing = requests.some(r => r.trackingReady === false);
@@ -197,11 +178,10 @@ export const AdminQuoteManage: React.FC = () => {
             const matchesStatus = filterStatus === '전체 상태' ||
                 (filterStatus === '중복 의심' && dup.groupOf.has(req.id)) ||
                 (filterStatus === '발송 실패' && !!followUps.get(req.id)?.sendFailed) ||
-                (filterStatus === '리마인드' && !req.closedAt && !!followUps.get(req.id)?.needsReminder) ||
-                (filterStatus === '종료' && !!req.closedAt) ||
-                (filterStatus === '답변 대기' && req.status === 'new' && !req.closedAt) ||
-                (filterStatus === '상담 중' && req.status === 'processing' && !req.closedAt) ||
-                (filterStatus === '답변 완료' && req.status === 'answered' && !req.closedAt) ||
+                (filterStatus === '리마인드' && !!followUps.get(req.id)?.needsReminder) ||
+                (filterStatus === '답변 대기' && req.status === 'new') ||
+                (filterStatus === '상담 중' && req.status === 'processing') ||
+                (filterStatus === '답변 완료' && req.status === 'answered') ||
                 (filterStatus === '예약 전환' && req.status === 'converted') ||
                 (filterStatus === '예약 요청' && req.status === 'reservation_requested');
 
@@ -229,7 +209,7 @@ export const AdminQuoteManage: React.FC = () => {
     const stats = useMemo(() => {
         return {
             total: requests.length,
-            new: requests.filter(r => r.status === 'new' && !r.closedAt).length,
+            new: requests.filter(r => r.status === 'new').length,
             completed: requests.filter(r => r.status === 'answered' || r.status === 'converted').length
         };
     }, [requests]);
@@ -378,14 +358,13 @@ export const AdminQuoteManage: React.FC = () => {
     // Status filter chips (mirrors original select options + counts)
     const filters = useMemo(() => ([
         { id: '전체 상태', label: '전체', count: requests.length },
-        { id: '답변 대기', label: '답변 대기', count: requests.filter(r => r.status === 'new' && !r.closedAt).length },
-        { id: '상담 중', label: '상담 중', count: requests.filter(r => r.status === 'processing' && !r.closedAt).length },
-        { id: '답변 완료', label: '답변 완료', count: requests.filter(r => r.status === 'answered' && !r.closedAt).length },
+        { id: '답변 대기', label: '답변 대기', count: requests.filter(r => r.status === 'new').length },
+        { id: '상담 중', label: '상담 중', count: requests.filter(r => r.status === 'processing').length },
+        { id: '답변 완료', label: '답변 완료', count: requests.filter(r => r.status === 'answered').length },
         { id: '예약 요청', label: '예약 요청', count: requests.filter(r => r.status === 'reservation_requested').length },
         { id: '예약 전환', label: '예약 전환', count: requests.filter(r => r.status === 'converted').length },
         { id: '발송 실패', label: '발송 실패', count: requests.filter(r => followUps.get(r.id)?.sendFailed).length },
-        { id: '리마인드', label: '리마인드 필요', count: requests.filter(r => !r.closedAt && followUps.get(r.id)?.needsReminder).length },
-        { id: '종료', label: '종료', count: requests.filter(r => r.closedAt).length },
+        { id: '리마인드', label: '리마인드 필요', count: requests.filter(r => followUps.get(r.id)?.needsReminder).length },
         { id: '중복 의심', label: '중복 의심', count: dup.groupOf.size },
     ]), [requests, followUps, dup]);
 
@@ -575,12 +554,7 @@ export const AdminQuoteManage: React.FC = () => {
                                                 fallback={statusMeta(request.status)}
                                                 onChange={(newStatus) => handleStatusChange(request.id, newStatus)}
                                             />
-                                            {request.closedAt ? (
-                                                <div style={{ display: 'flex', alignItems: 'center', gap: 4, marginTop: 6 }}>
-                                                    <Badge small title="대시보드에서 종료한 견적 — 고객 화면은 그대로입니다">종료</Badge>
-                                                    <button type="button" className="btn btn-sm btn-link" onClick={() => void handleReopen(request.id)}>되돌리기</button>
-                                                </div>
-                                            ) : followUps.get(request.id) && <FollowUpBadges follow={followUps.get(request.id)!} />}
+                                            {followUps.get(request.id) && <FollowUpBadges follow={followUps.get(request.id)!} />}
                                         </td>
                                         <td className="r cell-price">{price ? `¥${Number(price).toLocaleString()}` : '–'}</td>
                                         <td className="r" onClick={(e) => e.stopPropagation()}>
