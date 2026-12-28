@@ -10,6 +10,7 @@ import { SeedHeart, SeedStars } from '../home-seed/SeedParts';
 import { HI, seedPrice } from '../home-seed/seedHome';
 import { MPhoto } from '../mobile/mobileUi';
 import { DetailBlocks } from '../product/detail/DetailParts';
+import { TourTypes } from '../product/detail/TourTypes';
 import type { DetailSectionId, DetailTab, ReviewSummary } from '../product/detail/productDetailData';
 import { NOTICE_LINES_SHOWN, STAY_TYPES } from './tourDetailContent';
 import { PhotoEdge, TourBadge } from '../tour-card/TourBadge';
@@ -179,6 +180,8 @@ export function DetailCollapse({ product, pc = false, open, onToggle }: { produc
     const closed = tall && !open;
     return (
         <>
+            {/* 투어 타입 비교 — 공통 디자인의 맨 앞. 접힌 상태에서도 다 보이게 접히는 칸 밖에 둔다(2026-12-28 오너 요청) */}
+            <TourTypes product={product} compact={!pc} />
             <div style={{ position: 'relative', maxHeight: closed ? max : 'none', overflow: closed ? 'hidden' : 'visible', borderRadius: pc ? 8 : 0 }}>
                 {/* The phone layout's detail artwork runs edge to edge (DetailBlocks bleeds 16px each side). */}
                 <div ref={innerRef} style={pc ? undefined : { padding: '0 16px' }}>
