@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { AlertTriangle, Calculator, ChevronRight, CircleCheck, ImageIcon, Plus, RefreshCw, RotateCcw, Trash2 } from 'lucide-react';
+import { AlertTriangle, Calculator, ChevronRight, CircleCheck, ImageIcon, ListPlus, Plus, RefreshCw, RotateCcw, Trash2 } from 'lucide-react';
+import { SettlePickSheet, type PickData } from './SettlePickSheet';
 import { useSettleLang } from './settleLang';
 import { api } from '../../lib/api';
 import { Badge, Button, Modal, Notice } from './ui';
@@ -13,7 +14,7 @@ import { fmtAdminDateTime } from './ui/date';
  */
 
 export type SettleKind = 'expense' | 'stay' | 'guide' | 'extra';
-export interface SettleRow { id: string; kind: SettleKind; label: string; qty: number; unit: number; actual: number | null; note: string; byGuide?: boolean; noRate?: boolean; day?: number; cat?: string }
+export interface SettleRow { id: string; kind: SettleKind; label: string; qty: number; unit: number; actual: number | null; note: string; byGuide?: boolean; noRate?: boolean; day?: number; cat?: string; rateId?: string; slot?: 'meal' }
 export interface Settlement {
     reservationId: string;
     status: 'editing' | 'submitted' | 'approved';
@@ -34,7 +35,7 @@ export interface Settlement {
     /** 이 투어 환율(¥1 = ₮, 0 = 단가표 기본값) — 수익 계산용, 가이드에게 안 보냄 */
     yenRate?: number;
 }
-interface GetResponse { ready?: boolean; settlement?: Settlement | null; draft?: Settlement }
+interface GetResponse { ready?: boolean; settlement?: Settlement | null; draft?: Settlement; pick?: PickData }
 
 const KIND_LABEL: Record<SettleKind, string> = { expense: '경비', stay: '숙박', guide: '인건비', extra: '예정 밖' };
 const STATUS_META: Record<Settlement['status'], { label: string; tone: 'new' | 'wait' | 'paid' }> = {
@@ -94,8 +95,9 @@ const Totals: React.FC<{ s: Pick<Settlement, 'advance' | 'rows'> }> = ({ s }) =>
 };
 
 /** 사무실이 예정을 적는 편집표 (작성 중일 때) */
-const PlanEditor: React.FC<{ value: Settlement; onChange: (s: Settlement) => void }> = ({ value, onChange }) => {
+const PlanEditor: React.FC<{ value: Settlement; onChange: (s: Settlement) => void; pick?: PickData | null }> = ({ value, onChange, pick }) => {
     const { L } = useSettleLang();
+    const [picking, setPicking] = useState(false);
     const setRow = (id: string, p: Partial<SettleRow>) => onChange({ ...value, rows: value.rows.map((r) => (r.id === id ? { ...r, ...p, ...('unit' in p && p.unit ? { noRate: false } : {}) } : r)) });
     const move = (i: number, d: number) => {
         const rows = [...value.rows];
@@ -164,6 +166,9 @@ const PlanEditor: React.FC<{ value: Settlement; onChange: (s: Settlement) => voi
                 </table>
             </div>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                {pick && pick.items.length > 0 && (
+                    <Button size="sm" variant="primary" icon={<ListPlus size={14} strokeWidth={1.5} />} onClick={() => setPicking(true)}>{L('단가표에서 고르기')}</Button>
+                )}
                 {(['expense', 'stay', 'guide'] as SettleKind[]).map((k) => (
                     <Button key={k} size="sm" icon={<Plus size={14} strokeWidth={1.5} />}
                         onClick={() => onChange({ ...value, rows: [...value.rows, { id: newId(), kind: k, label: k === 'guide' ? 'Жолоочийн өдрийн цалин' : '', qty: 1, unit: 0, actual: null, note: '' }] })}>
@@ -176,6 +181,14 @@ const PlanEditor: React.FC<{ value: Settlement; onChange: (s: Settlement) => voi
                 <textarea style={{ ...field, height: 72, padding: 8 }} value={value.adminNote} maxLength={1000}
                     onChange={(e) => onChange({ ...value, adminNote: e.target.value })} />
             </label>
+            {picking && pick && (
+                <SettlePickSheet data={pick} rows={value.rows} onClose={() => setPicking(false)} onChange={(rows) => {
+                    // 선지급이 예정 합계와 같았으면(직접 바꾸지 않았으면) 새 합계로 따라감
+                    const prev = value.rows.reduce((a, r) => a + planOf(r), 0);
+                    const next = rows.reduce((a, r) => a + planOf(r), 0);
+                    onChange({ ...value, rows, advance: value.advance === prev ? next : value.advance });
+                }} />
+            )}
         </div>
     );
 };
@@ -230,6 +243,7 @@ export const SettlementPanel: React.FC<{ reservationId: string; onChanged?: () =
     const [ready, setReady] = useState(true);
     const [saved, setSaved] = useState<Settlement | null>(null);
     const [draft, setDraft] = useState<Settlement | null>(null);
+    const [pick, setPick] = useState<PickData | null>(null);
     const [edit, setEdit] = useState<Settlement | null>(null);
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState('');
@@ -242,6 +256,7 @@ export const SettlementPanel: React.FC<{ reservationId: string; onChanged?: () =
             setReady(res.ready !== false);
             setSaved(res.settlement ?? null);
             setDraft(res.draft ?? null);
+            setPick(res.pick ?? null);
             setEdit(null);
         } catch (e) { setError(errText(e)); } finally { setLoading(false); }
     }, [reservationId]);
@@ -285,14 +300,26 @@ export const SettlementPanel: React.FC<{ reservationId: string; onChanged?: () =
                                 const res = (await api.settlements.get(reservationId)) as GetResponse;
                                 const d = res.draft || draft;
                                 setDraft(d);
-                                setEdit({ ...edit, advance: d.advance, rows: [...d.rows.map((r) => ({ ...r })), ...edit.rows.filter((r) => r.byGuide)] });
+                                if (res.pick) setPick(res.pick);
+                                // 단가표에서 골라 넣은 줄은 남기고, 그 날 식사를 골랐으면 초안의 빈 점심 자리는 뺀다
+                                const picked = edit.rows.filter((r) => r.rateId && !r.byGuide);
+                                const mealDays = new Set(picked.filter((r) => r.day != null && (res.pick || pick)?.items.some((i) => i.id === r.rateId && i.cat === 'meal')).map((r) => r.day));
+                                const base = d.rows.filter((r) => !(r.slot === 'meal' && mealDays.has(r.day))).map((r) => ({ ...r }));
+                                const rows = [...base];
+                                picked.forEach((p) => {
+                                    let at = -1;
+                                    rows.forEach((r, i) => { if (p.day != null && r.day != null && r.day <= p.day) at = i; });
+                                    if (p.day == null) rows.push(p); else rows.splice(at + 1, 0, p);
+                                });
+                                const advance = rows.reduce((a, r) => a + planOf(r), 0);
+                                setEdit({ ...edit, advance, rows: [...rows, ...edit.rows.filter((r) => r.byGuide)] });
                                 setRefilled(true);
                             } catch (e) { setError(errText(e)); } finally { setBusy(false); }
                         }} disabled={busy}>{L('단가표로 다시 채우기')}</Button>
-                        {refilled && <span style={{ fontSize: 12, color: 'var(--mw-muted)' }}>{L('지금 단가표로 다시 채웠습니다. 저장해야 반영됩니다.')}</span>}
+                        {refilled && <span style={{ fontSize: 12, color: 'var(--mw-muted)' }}>{L('지금 단가표로 다시 채웠습니다(골라 넣은 줄은 그대로). 저장해야 반영됩니다.')}</span>}
                     </div>
                 )}
-                <PlanEditor value={edit} onChange={setEdit} />
+                <PlanEditor value={edit} onChange={setEdit} pick={pick} />
                 <Totals s={edit} />
                 {error && <Notice error>{error}</Notice>}
                 <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', flexWrap: 'wrap' }}>
