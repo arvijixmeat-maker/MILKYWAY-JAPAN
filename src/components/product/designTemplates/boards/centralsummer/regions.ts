@@ -222,7 +222,7 @@ const LAKE_LUX: [string, string][] = [
     ...NO_LUX.slice(2, 7),
 ];
 /** 現地発着ツアー — 공항 픽업이 없으므로 */
-const LOCAL_SWAPS: [string, string][] = [['宿・食事・空港送迎まで<br>', '宿・食事・専用車まで<br>'], ['往復1回無料', '最終日のお送り1回無料']];
+const LOCAL_SWAPS: [string, string][] = [['宿・食事・空港送迎まで<br>', '宿・食事・専用車まで<br>'], ['往復1回無料', '初日朝の合流・最終日のお送り']];
 const NO_SHABU: [string, string][] = [['しゃぶしゃぶ', 'ホーショール'], ['羊肉と野菜をあっさりと', 'モンゴルの揚げ餃子']];
 const GEN_NOTE = '※ ツェンヘル温泉など高級ゲルのない地域では、<br>一般ゲルまたは木造ハウスでのご宿泊です。';
 const UB_DAY = { text: '空港でガイドと合流し、市内のホテルでゆっくり休みます。', img: 'ph_7db729', pos: '50% 40%' };
@@ -319,7 +319,7 @@ function gobi(scene: SceneDay[] | null | undefined): RegionView {
             ['中央モンゴルを<br>', 'ゴビ砂漠を<br>'], ['NEW SUMMER ROUTE', 'GOBI ROUTE'], ['夏のルートを一目で', 'ゴビのルートを一目で'],
             ['中央モンゴルで出会う景色', 'ゴビ砂漠で出会う景色'],
             ['rgba(0,40,36,.7),rgba(0,40,36,.58) 55%,rgba(0,40,36,.7)', 'rgba(0,40,36,.74),rgba(0,40,36,.56) 55%,rgba(0,40,36,.5)'],
-            [GEN_NOTE, `${local ? '※ 1日目の朝9時〜10時、ガイドがお迎えにあがります。<br>前日までにウランバートルへご到着ください。<br>' : ''}※ バガ・ガズリーン・チョローは一般ゲルでのご宿泊です。`],
+            [GEN_NOTE, `${local ? '※ 1日目の朝9時〜10時、ガイドがご滞在先へお迎えにあがります。<br>朝8時〜10時に着く便なら、空港で合流してそのまま出発できます。<br>それ以外の便の方は、前日までにご到着ください。<br>' : ''}※ バガ・ガズリーン・チョローは一般ゲルでのご宿泊です。`],
             ...(local ? LOCAL_SWAPS : []),
         ],
         slots: {
@@ -401,7 +401,7 @@ function khuvsgul(scene: SceneDay[] | null | undefined): RegionView {
         return { ...base, title: d.title, text: d.desc, img, pos };
     });
     const note = local
-        ? `※ 1日目の朝9時〜10時、ガイドがお迎えにあがります。<br>前日までにウランバートルへご到着ください。<br>${mixed ? `${luxury}のフブスグル湖は、高級ゲルまたは木造ロッジです。<br>` : ''}${stays.length ? `${stays.join('や')}に泊まる日があり、` : ''}${src.find((d) => /夜行列車/.test(d.stay))?.n ?? ''}日目の夜は${stays.length ? '<br>' : ''}エルデネトから夜行列車でウランバートルへ戻ります。`
+        ? `※ 1日目の朝9時〜10時、ガイドがご滞在先へお迎えにあがります。<br>朝8時〜10時に着く便なら、空港で合流してそのまま出発できます。<br>それ以外の便の方は、前日までにご到着ください。<br>${mixed ? `${luxury}のフブスグル湖は、高級ゲルまたは木造ロッジです。<br>` : ''}${stays.length ? `${stays.join('や')}に泊まる日があり、` : ''}${src.find((d) => /夜行列車/.test(d.stay))?.n ?? ''}日目の夜は${stays.length ? '<br>' : ''}エルデネトから夜行列車でウランバートルへ戻ります。`
         : hotels.length ? `※ エルデネトは市街地のため、${hotels.map((d) => d.n).join('・')}日目は<br>市内の${hotels[0].stay}でのご宿泊です。${ubBack ? `<br>${ubBack.n}日目はウランバートルの${ubBack.stay}に泊まります。` : ''}` : '';
     const swaps: [string, string][] = [
         COVER_TINT, REVIEW,
