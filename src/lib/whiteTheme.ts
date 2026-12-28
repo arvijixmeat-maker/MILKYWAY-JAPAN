@@ -25,6 +25,8 @@ export interface ThemeTour {
     h: string;
     route?: string[];
     stay?: string;
+    /** 現地発着ツアー — 상품을 불러오기 전에도 자리를 나누려고 적어 둔다 */
+    local?: boolean;
     /** 승마 페이지의 큰 카드 설명 */
     text?: string;
     /** 승마하는 곳 */
