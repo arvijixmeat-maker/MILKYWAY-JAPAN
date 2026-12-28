@@ -6,6 +6,7 @@ import { TourBadge } from '../tour-card/TourBadge';
 import { TourLines } from '../tour-card/TourLines';
 import { SEED } from '../../design-system';
 import type { HomeProduct } from '../home-desktop/homeDesktopData';
+import { DAY_ONE_INTRO, DAY_ONE_LABEL } from '../../lib/dayOneTour';
 import { productPath } from '../../lib/tourPath';
 import { coverFocus } from '../../utils/productImage';
 import type { ThemeShot, ThemeTile, ThemeTour, WhiteTheme } from '../../lib/whiteTheme';
@@ -561,38 +562,45 @@ function Tours({ t, pc, lake, tours }: Part & { tours: HomeProduct[] }) {
         const img = x.img ?? (p && firstImage(p));
         return img ? <img src={img} alt={`${flat(x.h)} ${x.tags[x.tags.length - 1]}`} loading="lazy" decoding="async" style={{ ...fill, objectFit: 'cover', objectPosition: coverFocus(img) }} /> : null;
     };
-    /** 카드가 2개나 4개면 3칸 줄이 비므로 중앙몽골처럼 2칸씩 */
-    const two = t.dir === 'central' || (!feature && (items.length === 2 || items.length === 4));
-    /** 카드 사진 높이 [PC, 휴대폰] · 카드 사이 [PC, 휴대폰] */
-    const s = lake ? { h: [two ? 200 : 172, 134], gap: ['36px 18px', 20] as const } : t.tours.feature ? { h: [180, 118], gap: ['18px', 20] as const } : t.dir === 'central' ? { h: [200, 150], gap: ['34px 20px', 24] as const } : { h: [two ? 200 : 180, 150], gap: [two ? '34px 20px' : '18px', 24] as const };
-    const cols = two ? 2 : 3;
-    const list = (
-        <div data-m="stack" style={pc ? { marginTop: feature ? 18 : 36, display: 'grid', gridTemplateColumns: `repeat(${cols},minmax(0,1fr))`, gap: s.gap[0] } : { marginTop: u(feature ? 14 : 24), display: 'flex', flexDirection: 'column', gap: u(s.gap[1]) }}>
-            {items.map((x) => {
-                const p = live.get(x.id);
-                return (
-                    <a key={x.id} className="hvz" {...linkTo(go, productPath(x.id))} style={{ minWidth: 0, color: 'inherit', ...(pc ? { display: 'block' } : { display: 'flex', gap: u(14), alignItems: 'flex-start' }) }}>
-                        <div style={{ position: 'relative', height: u(s.h[pc ? 0 : 1]), borderRadius: u(14), overflow: 'hidden', background: HOLD, ...(pc ? {} : { flex: `0 0 ${u(118)}` }) }}>
-                            {cover(x)}
-                            {p && <TourBadge p={p} small={!pc} />}
-                        </div>
-                        <div style={pc ? { padding: '14px 2px 0' } : { flex: '1 1 0', minWidth: 0 }}>
-                            <div style={{ display: 'flex', gap: u(4) }}>{tags(x, false)}</div>
-                            <h3 style={{ margin: `${u(8)} 0 0`, fontSize: u(feature ? (pc ? 18 : 16) : (pc ? 19 : 17)), lineHeight: 1.4, fontWeight: 800 }}>{pc ? lines(x.h) : flat(x.h)}</h3>
-                            {x.route && (
-                                <div style={{ marginTop: u(5), fontSize: u(pc ? 13.5 : lake ? 13 : 12.5), lineHeight: 1.6, fontWeight: 500, color: SUB }}>
-                                    {lake ? x.route.join(' → ') : x.route.map((r, i) => <span key={r} style={{ display: 'inline-block' }}>{i ? '→ ' : ''}{r}</span>)}
-                                </div>
-                            )}
-                            {stay(x, lake ? 4 : 5)}
-                            {x.ride && <div style={{ marginTop: u(4), fontSize: u(13), lineHeight: 1.55, fontWeight: 700, color: SUB }}>{x.ride}</div>}
-                            {price(x, pc ? 21 : 19, x.ride ? 6 : 5)}
-                        </div>
-                    </a>
-                );
-            })}
-        </div>
-    );
+    /** 現地発着ツアー는 제목과 설명을 달아 따로 아래에 모은다(강토, 2026-12-28). 한쪽만 있는 테마는 나누지 않는다 */
+    const isLocal = (x: ThemeTour) => (known ? !!live.get(x.id)?.facts?.dayOne : !!x.local);
+    const locals = items.filter(isLocal);
+    const split = locals.length > 0 && (locals.length < items.length || !!feature);
+    const main = split ? items.filter((x) => !isLocal(x)) : items;
+    const grid = (items: ThemeTour[]) => {
+        /** 카드가 2개나 4개면 3칸 줄이 비므로 중앙몽골처럼 2칸씩 */
+        const two = t.dir === 'central' || (!feature && (items.length === 2 || items.length === 4));
+        /** 카드 사진 높이 [PC, 휴대폰] · 카드 사이 [PC, 휴대폰] */
+        const s = lake ? { h: [two ? 200 : 172, 134], gap: ['36px 18px', 20] as const } : t.tours.feature ? { h: [180, 118], gap: ['18px', 20] as const } : t.dir === 'central' ? { h: [200, 150], gap: ['34px 20px', 24] as const } : { h: [two ? 200 : 180, 150], gap: [two ? '34px 20px' : '18px', 24] as const };
+        const cols = two ? 2 : 3;
+        return (
+            <div data-m="stack" style={pc ? { marginTop: feature ? 18 : 36, display: 'grid', gridTemplateColumns: `repeat(${cols},minmax(0,1fr))`, gap: s.gap[0] } : { marginTop: u(feature ? 14 : 24), display: 'flex', flexDirection: 'column', gap: u(s.gap[1]) }}>
+                {items.map((x) => {
+                    const p = live.get(x.id);
+                    return (
+                        <a key={x.id} className="hvz" {...linkTo(go, productPath(x.id))} style={{ minWidth: 0, color: 'inherit', ...(pc ? { display: 'block' } : { display: 'flex', gap: u(14), alignItems: 'flex-start' }) }}>
+                            <div style={{ position: 'relative', height: u(s.h[pc ? 0 : 1]), borderRadius: u(14), overflow: 'hidden', background: HOLD, ...(pc ? {} : { flex: `0 0 ${u(118)}` }) }}>
+                                {cover(x)}
+                                {p && <TourBadge p={p} small={!pc} />}
+                            </div>
+                            <div style={pc ? { padding: '14px 2px 0' } : { flex: '1 1 0', minWidth: 0 }}>
+                                <div style={{ display: 'flex', gap: u(4) }}>{tags(x, false)}</div>
+                                <h3 style={{ margin: `${u(8)} 0 0`, fontSize: u(feature ? (pc ? 18 : 16) : (pc ? 19 : 17)), lineHeight: 1.4, fontWeight: 800 }}>{pc ? lines(x.h) : flat(x.h)}</h3>
+                                {x.route && (
+                                    <div style={{ marginTop: u(5), fontSize: u(pc ? 13.5 : lake ? 13 : 12.5), lineHeight: 1.6, fontWeight: 500, color: SUB }}>
+                                        {lake ? x.route.join(' → ') : x.route.map((r, i) => <span key={r} style={{ display: 'inline-block' }}>{i ? '→ ' : ''}{r}</span>)}
+                                    </div>
+                                )}
+                                {stay(x, lake ? 4 : 5)}
+                                {x.ride && <div style={{ marginTop: u(4), fontSize: u(13), lineHeight: 1.55, fontWeight: 700, color: SUB }}>{x.ride}</div>}
+                                {price(x, pc ? 21 : 19, x.ride ? 6 : 5)}
+                            </div>
+                        </a>
+                    );
+                })}
+            </div>
+        );
+    };
     const pad = lake ? (pc ? [64, 48, 64] : [48, 18, 44]) : (pc ? [64, 48, 68] : [44, 18]);
     return (
         <section id={t.anchor} style={{ padding: pad.map(u).join(' '), background: '#fff', scrollMarginTop: 96 }}>
@@ -614,10 +622,21 @@ function Tours({ t, pc, lake, tours }: Part & { tours: HomeProduct[] }) {
                             </div>
                         </a>
                     </div>
-                    {items.length > 0 && <div data-m="up" style={{ marginTop: u(pc ? 44 : 32), fontSize: u(pc ? 22 : 18), lineHeight: 1.4, fontWeight: 800 }}>{t.tours.listTitle}</div>}
+                    {main.length > 0 && <div data-m="up" style={{ marginTop: u(pc ? 44 : 32), fontSize: u(pc ? 22 : 18), lineHeight: 1.4, fontWeight: 800 }}>{t.tours.listTitle}</div>}
                 </>
             )}
-            {items.length > 0 && list}
+            {main.length > 0 && grid(main)}
+            {split && (
+                <>
+                    <div data-m="up" style={{ marginTop: u(pc ? 72 : 52), textAlign: 'center' }}>
+                        <h3 style={{ margin: 0, fontSize: u(pc ? 30 : 23), lineHeight: 1.35, fontWeight: 800 }}>{DAY_ONE_LABEL}</h3>
+                        <div style={{ marginTop: u(8), fontSize: u(pc ? 15 : 13), lineHeight: 1.7, fontWeight: 600, color: SUB }}>
+                            {DAY_ONE_INTRO.map((s) => <div key={s}>{s}</div>)}
+                        </div>
+                    </div>
+                    {grid(locals)}
+                </>
+            )}
             <div style={{ marginTop: u(lake ? (pc ? 38 : 26) : (pc ? 40 : 28)), textAlign: 'center' }}>
                 <div style={{ fontSize: u(pc ? 15 : 13), lineHeight: 1.6, fontWeight: 600, color: SUB }}>{t.tours.note}</div>
                 <a {...linkTo(go, '/custom-estimate')} style={{ marginTop: u(14), display: 'inline-flex', alignItems: 'center', justifyContent: 'center', boxSizing: 'border-box', width: '100%', maxWidth: u(420), height: u(pc ? 56 : 50), borderRadius: 999, background: MINT, color: INK, fontSize: u(pc ? 17 : 15), fontWeight: 800 }}>{t.tours.cta}</a>
