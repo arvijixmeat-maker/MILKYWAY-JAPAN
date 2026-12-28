@@ -174,7 +174,8 @@ function TypeTabs({ product, s }: { product: TourProduct; s: typeof PC }) {
                                         <span style={{ fontWeight: 400 }}>{t.title[0]}</span><br />{t.title[1]}
                                     </h3>
                                     <p style={{ margin: `${s.textGap}px 0 0`, fontSize: s.text, lineHeight: 1.65, letterSpacing: '-0.01em', color: '#3C4246', textWrap: 'pretty' }}>{t.text}</p>
-                                    <div style={{ marginTop: 'auto', paddingTop: s.rowsTop }}>
+                                    {/* 단추가 없는 타입은 글과 표 사이가 벌어지지 않게 바로 붙인다 */}
+                                    <div style={{ marginTop: k === cur || go ? 'auto' : 0, paddingTop: s.rowsTop }}>
                                         {t.rows.map((r) => (
                                             <div key={r.label} style={{ display: 'grid', gridTemplateColumns: s.cols, alignItems: 'baseline', padding: `${s.rowPad}px 0`, borderTop: '1px solid #DCE1E3' }}>
                                                 <div style={{ fontSize: s.label, lineHeight: 1.4, color: '#50565B' }}>{r.label}</div>
