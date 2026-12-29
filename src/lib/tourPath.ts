@@ -16,6 +16,10 @@ export const TOUR_SLUGS: Record<string, string> = {
     'prod-1797916000002': 'khuvsgul-lake-value-7days',
     'prod-1797916000003': 'khuvsgul-terelj-8days',
     'prod-1797916000004': 'khuvsgul-terelj-value-8days',
+    'prod-1798530000001': 'horse-riding-beginner-5days',
+    'prod-1798530000002': 'horse-riding-beginner-7days',
+    'prod-1798530000003': 'horse-riding-intermediate-5days',
+    'prod-1798530000004': 'horse-riding-advanced-7days',
 };
 
 /** 그만둔 상품(강토, 2026-12-24) — 예전 주소는 같은 지역의 테마 화면이나 가장 비슷한 상품으로 보낸다 */

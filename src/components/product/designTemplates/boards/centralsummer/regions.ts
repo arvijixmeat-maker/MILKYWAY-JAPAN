@@ -7,7 +7,7 @@ import photoFile from './regionPhotos.json';
  * 고비사막 · 홉스굴 · 승마 — 중앙몽골 공통 상세(pc.json · mobile.json)와 같은 배치에 글 · 사진 · 지도만 지역에 맞게 바꾼다(2026-12-23 오너 요청).
  *   고비    = 아티팩트 「고비사막 공통 (일본어)」 페이지의 글 · 사진 · 지도 그대로(상품마다 다른 방문지 · 숙소만 일정에서)
  *   홉스굴  = 고비와 같은 방식. 숙소(고급 게르 · 일반 게르) · 현지 출발 · 식사 · 체험은 상품 일정에서 가려낸다
- *   승마    = 일정에 장면이 없어 정해 둔 코스(RIDING_DAYS)를 쓴다
+ *   승마    = 예전 상품은 정해 둔 코스(RIDING_DAYS), 수준별 코스(장면 cs-ride-…)는 일정 탭의 일차에서
  * swaps 의 앞 글은 두 보드에 똑같이 들어 있어야 한다 — 시안 보드를 고치면 scripts/check-region-text.mjs 로 확인할 것.
  */
 export type RegionId = 'gobi' | 'khuvsgul' | 'riding';
@@ -107,6 +107,12 @@ const RIDING: Record<string, string> = {
     r_river: `${IMG}riding-river-1400.webp`,
     r_steppe: `${IMG}riding-orkhon-1400.webp`,
     r_leading: `${IMG}riding-leading-1400.webp`,
+    r_herd: '/api/images/product-details/1788147656613_dke3tpvx5.webp',
+    r_saddle: '/api/images/product-details/1788146901631_yk6swsk0e.webp',
+    r_rest: '/api/images/product-details/1788147683040_xtai0uhas.webp',
+    r_rocks: '/api/images/product-details/1775014403147_n1shrxjbm.webp',
+    r_nomad: '/api/images/product-details/1788256540403_8qvm995ny.webp',
+    r_cart: '/api/images/product-details/1788146907333_389wgk9f8.webp',
     moment3: `${IMG}riding-deel-rider-1400.webp`,
     moment5: `${IMG}sunset-trees-1400.webp`,
     moment6: `${IMG}riding-foal-1400.webp`,
@@ -398,6 +404,50 @@ const RIDING_DAYS: Omit<Day, 'n'>[] = [
     { id: 'central-airport', title: '空港', desc: '', stay: '' },
 ];
 AT['riding-ub'] = ['statue', 'ub'];
+/** 수준별 승마 코스(2026-12-29)의 일차 장면 → 지도 · 코스 목록 사진 */
+const RIDE_IMG: Record<string, [string, string]> = {
+    'cs-riding-terelj': ['ph_9884aa', '50% 70%'], 'cs-ride-terelj-trek': ['r_river', '50% 60%'], 'cs-ride-nomad': ['r_nomad', '50% 60%'], 'cs-ride-forest': ['route_bg', '50% 60%'],
+    'cs-ride-hill': ['ph_9884aa', '50% 70%'], 'cs-ride-river-rock': ['r_river', '50% 60%'], 'cs-ride-village': ['ph_601ef6', '50% 50%'], 'cs-ride-steppe': ['r_herd', '50% 60%'],
+    'cs-ride-statue': ['ph_statue', '50% 40%'], 'cs-ride-old-village': ['r_cart', '50% 60%'], 'cs-ride-last-ub': ['ph_statue', '50% 40%'],
+};
+for (const id of Object.keys(RIDE_IMG)) AT[id] = id === 'cs-ride-statue' ? ['statue'] : id === 'cs-ride-last-ub' ? ['statue', 'ub'] : id === 'cs-ride-old-village' ? ['ub'] : ['terelj'];
+
+/** 일정 탭에 cs-ride- 장면이 있는 상품 — 코스 · 숙소 · 지도를 일정에서 읽는다. 배치와 바꿀 글은 예전 승마 상품과 같다 */
+function ridingCourse(scene: SceneDay[]): RegionView {
+    const base = riding();
+    const src = daysOf(scene, []);
+    const has = (id: string) => src.some((d) => d.id === id);
+    const last = src.length - 1;
+    const rides = src.filter((d) => /^cs-rid(e|ing)-/.test(d.id)).length;
+    const cottage = nights(src, /コテージ/);
+    const beginner = has('cs-riding-terelj');
+    const note = cottage ? `※ ${cottage}は木造コテージでのご宿泊です。<br>ゲルもコテージも、ご一行だけで4名1室です。` : '※ 高級ゲルは、ご一行だけで4名1室です。';
+    return {
+        ...base,
+        days: src.map((d, i) => {
+            if (i === last) return { n: d.n, place: null, stay: '', ...AIRPORT_DAY };
+            const [img, pos] = RIDE_IMG[d.id] ?? ['ph_7db729', '50% 40%'];
+            return { n: d.n, place: null, title: d.title, text: d.desc || (i ? '' : UB_DAY.text), stay: d.stay, img, pos };
+        }),
+        luxury: nights(src, /高級ゲル/),
+        opening: beginner ? '練習から大草原まで、' : '川を渡り、岩山を越える',
+        lead: [
+            beginner ? `はじめての方は練習から。${rides}日間、馬の背で過ごします。` : `乗馬経験のある方へ。${rides}日間、馬の背で過ごします。`,
+            has('cs-ride-old-village') ? 'テレルジから騎馬像の草原、13世紀村まで、約100kmの旅です。' : `テレルジ国立公園をじっくり巡る、${src.length}日間の旅です。`,
+        ],
+        placesTitle: '草原、川、そして騎馬像',
+        places: [
+            TERELJ_CARD,
+            ...(cottage ? [{ title: 'テレルジの奥地', text: '森と川に囲まれた乗馬コース', img: 'r_rest', pos: '50% 60%' }] : []),
+            { title: 'チンギスハーン像', text: '高さ約40mの巨大騎馬像', img: 'ph_statue', pos: '50% 40%' },
+            ...(has('cs-ride-old-village') ? [{ title: '13世紀村へ続く草原', text: '遊牧民の馬で進む、6日目の約20km', img: 'r_saddle', pos: '50% 60%' }] : []),
+        ],
+        activities: base.activities.map((a) => (a.img === 'r_river' ? { ...a, text: '水しぶきを上げて対岸へ' }
+            : a.img === 'r_leading' && !beginner ? { img: 'r_rocks', title: '岩山を越える乗馬', text: '起伏のある道を馬と' } : a)),
+        map: mapOf(src, '387 152 120 78.8', false),
+        swaps: [...base.swaps.slice(0, -1), [GEN_NOTE, note]],
+    };
+}
 function riding(): RegionView {
     const src = daysOf(null, RIDING_DAYS);
     const img: [string, string][] = [['ph_7db729', '50% 40%'], ['ph_9884aa', '50% 70%'], ['r_river', '50% 60%'], ['ph_statue', '50% 40%'], ['ph_1024ad', '60% 60%']];
@@ -433,7 +483,8 @@ function riding(): RegionView {
 }
 
 export function regionView(id: RegionId, days: SceneDay[] | null | undefined): RegionView {
-    return id === 'gobi' ? gobi(days) : id === 'khuvsgul' ? khuvsgul(days) : riding();
+    return id === 'gobi' ? gobi(days) : id === 'khuvsgul' ? khuvsgul(days)
+        : days?.some((d) => d.sceneId?.startsWith('cs-ride-')) ? ridingCourse(days) : riding();
 }
 
 /* ── 지도(고비 시안 모양 — 확대한 만큼 동그라미 · 글자도 작게) ── */
