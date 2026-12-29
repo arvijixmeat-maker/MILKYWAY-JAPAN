@@ -1,0 +1,25 @@
+/** 화면 글 — 오너 디자인 그대로(몽골어 · 한국어) */
+export const TX = {
+  mn: { title: 'Зардлын үнийн жагсаалт', desc: 'Үнийг хүснэгтэд шууд бичээд Enter дарна. Хөтөч томилоход тооцоо өөрөө гарна.',
+    paste: 'Excel-ээс буулгах', pasteTitle: 'Excel-ээс олон үнэ нэг дор', pasteHelp: 'Нэр, үнэ хоёр баганыг хуулж тавина. Нэр таарвал үнэ нь солигдоно, үгүй бол шинэ мөр нэмэгдэнэ.', pastePh: 'Морь\t35000\nТэмээ\t30000', pasteCat: 'Шинэ мөрийн ангилал', change: 'Солих', isNew: 'Шинэ', pasteGo: (n: number) => n + ' мөр оруулах',
+    fuelL: 'Бензин 1 литр', fuelHint: 'Шатахууны бүх мөрөнд', yenL: 'Ханш ¥1', yenHint: 'Ашгийн тооцоонд',
+    all: 'Бүгд', cat: { other: 'Нийтлэг зардал', meal: 'Хоол', entry: 'Тасалбар', activity: 'Үйл ажиллагаа', fuel: 'Шатахуун', stay: 'Байр', staff: 'Цалин' },
+    rule: { other: 'Бүх аялалд автоматаар орно', meal: '1 хүний үнэ × хүн × өдөр', entry: '1 хүний үнэ × хүн', activity: '1 хүний үнэ × хүн', fuel: 'Өдрийн литр × 1 литрийн үнэ', stay: 'Шөнийн үнэ × шөнө', staff: 'Өдрийн цалин × өдөр' },
+    hName: 'Нэр', hCalc: 'Тооцох арга', hPrice: 'Үнэ', noPrice: 'Үнэ оруулах', unit: { meal: '1 хүнд', entry: '1 хүнд', activity: '1 хүнд', stay: '1 өрөө 1 шөнө', staff: 'Өдөрт' },
+    b_once: 'Аялалд нэг удаа', b_person: '1 хүнд', b_day: 'Өдөр бүр', b_personDay: '1 хүн × өдөр', b_night: 'Шөнө бүр', byLiter: 'Өдрийн литрээр', byFixed: 'Өдөрт тогтмол дүн',
+    w_g: 'Зөвхөн зочин', w_gs: 'Зочин + хөтөч', p_team: 'Баг, 1 шөнө', p_room: '1 өрөө, 1 шөнө', hRc: 'Баримт', rcY: 'Авна', rcN: 'Хэрэггүй', egL: 'Жишээ: зочин', eg: (n: number, x: string) => n + ' хүн = ' + x, detail: 'Дэлгэрэнгүй', guideName: 'Хөтөчид харагдах нэр', guideHint: 'Монголоор бичнэ (солонгос үсэг болохгүй)', kw: 'Түлхүүр үг', kwPh: 'морь, 乗馬', kwHint: 'Таслалаар тусгаарлана', active: 'Ашиглах', off: 'Ашиглахгүй', staffIn: 'Хөтөч, жолоочийг тооцох', minDays: 'Хамгийн бага өдөр', del: 'Устгах',
+    everyTrip: 'Бүх аялалд', base: 'Үндсэн', kwS: 'Түлхүүр үг', newRow: (c: string) => c + ' нэмэх', add: 'Нэмэх',
+    stayEmpty: 'Байрны үнэ ороогүй байна.', addStays: 'Зочид буудлуудыг нэмэх', allDone: 'Бүх мөрөнд үнэ орсон байна.', miss: (n: number) => n ? 'Үнэгүй ' + n + ' мөр' : 'Үнэ бүрэн',
+    cancel: 'Болих', revert: 'Буцаах', save: 'Хадгалах', saved: 'Хадгаллаа', dirty: (n: number) => 'Хадгалаагүй ' + n + ' өөрчлөлт', added: 'нэмсэн', removed: 'устгасан', edited: 'засварласан' },
+  ko: { title: '정산 단가표', desc: '표에 단가를 바로 적고 Enter를 누르면 다음 칸으로 가요. 가이드를 배정할 때 이 단가로 정산서가 만들어져요.',
+    paste: '엑셀에서 붙여넣기', pasteTitle: '엑셀 단가 한 번에 넣기', pasteHelp: '이름과 단가 두 열을 복사해 붙여 주세요. 이름이 같으면 단가를 바꾸고, 없으면 새로 추가해요.', pastePh: 'Морь\t35000\nТэмээ\t30000', pasteCat: '새 항목의 분류', change: '변경', isNew: '새 항목', pasteGo: (n: number) => n + '개 넣기',
+    fuelL: '휘발유 1리터', fuelHint: '연료 항목 전체에 적용', yenL: '환율 ¥1', yenHint: '수익 계산에 사용',
+    all: '전체', cat: { other: '공통 항목', meal: '식사', entry: '입장료', activity: '체험', fuel: '연료', stay: '숙박', staff: '인건비' },
+    rule: { other: '모든 투어에 자동으로 들어가요', meal: '1인 단가 × 인원 × 일수', entry: '1인 단가 × 인원', activity: '1인 단가 × 인원', fuel: '하루 리터 × 1리터 값', stay: '1박 단가 × 박', staff: '하루 일당 × 일수' },
+    hName: '이름', hCalc: '계산 방식', hPrice: '단가', noPrice: '단가 입력', unit: { meal: '1인당', entry: '1인당', activity: '1인당', stay: '1실 1박', staff: '하루' },
+    b_once: '투어당 한 번', b_person: '1인당', b_day: '하루마다', b_personDay: '1인 × 하루', b_night: '1박마다', byLiter: '하루 리터로', byFixed: '하루 정액',
+    w_g: '손님만', w_gs: '손님 + 가조', p_team: '팀 전체 1박', p_room: '1실 1박', hRc: '영수증', rcY: '필요', rcN: '필요 없음', egL: '예: 손님', eg: (n: number, x: string) => n + '명이면 ' + x, detail: '자세히', guideName: '가이드에게 보이는 이름', guideHint: '몽골어로 적어 주세요 (한글 불가)', kw: '찾을 말', kwPh: 'морь, 乗馬', kwHint: '쉼표로 나눠 적어요', active: '사용', off: '사용 안 함', staffIn: '가이드·기사도 인원에 포함', minDays: '최소 일수', del: '삭제',
+    everyTrip: '모든 투어', base: '기본', kwS: '찾을 말', newRow: (c: string) => c + ' 추가', add: '추가',
+    stayEmpty: '숙박 단가가 아직 없어요.', addStays: '호텔 목록 불러오기', allDone: '모든 항목에 단가가 들어 있어요.', miss: (n: number) => n ? '단가 없음 ' + n + '개' : '단가 모두 입력',
+    cancel: '취소', revert: '되돌리기', save: '저장', saved: '저장했어요', dirty: (n: number) => '저장하지 않은 변경 ' + n + '건', added: '추가', removed: '삭제', edited: '수정' }
+};

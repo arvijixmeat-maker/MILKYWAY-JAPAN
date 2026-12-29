@@ -1,12 +1,12 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { CheckCircle2, FileSignature } from 'lucide-react';
 import { api } from '../../lib/api';
-import { Badge, Button, Modal } from './ui';
+import { Badge, Button } from './ui';
 import { fmtAdminDateTime } from './ui/date';
 
 /**
  * 고객이 서명한 잔금 영수증 (2026-12-12) — functions/lib/balanceReceipts.ts
- * 가이드 화면 「お金 → 残金」에서 고객이 서명 · 제출하면 여기(예약 상세 · 수금 체크보드)로 들어온다.
+ * 가이드 화면 「お金 → 残金」에서 고객이 서명 · 제출하면 여기(예약 상세)로 들어온다.
  * 「잔금 처리」 = POST /api/balance-receipts/:id/process → 예약의 잔금 상태가 「입금」으로 바뀜.
  */
 
@@ -118,16 +118,3 @@ export const BalanceReceiptPanel: React.FC<{
         </div>
     );
 };
-
-/** 수금 체크보드용 — 모달 */
-export const BalanceReceiptModal: React.FC<{
-    receipt: BalanceReceipt | null;
-    teamName: string;
-    balancePaid: boolean;
-    onClose: () => void;
-    onProcessed: (r: BalanceReceipt) => void;
-}> = ({ receipt, teamName, balancePaid, onClose, onProcessed }) => (
-    <Modal open={!!receipt} onClose={onClose} title={`${teamName || '팀'} · 잔금 영수증`} size="sm">
-        {receipt && <BalanceReceiptView receipt={receipt} balancePaid={balancePaid} onProcessed={onProcessed} />}
-    </Modal>
-);

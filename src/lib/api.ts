@@ -325,6 +325,27 @@ export const api = {
         setFx: async (reservationId: string, rate: number) => request(`${API_BASE}/settlements/${reservationId}/fx`, {
             method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ rate }),
         }),
+        /** 지출 관리 — 투어마다 받은 돈 · 지출 줄 · 영수증 */
+        ledger: async () => request(`${API_BASE}/settlements/ledger`),
+        /** 가이드 링크 주기 — 고를 예약 · 한 예약의 일정과 경비 · 확정하고 링크 받기 */
+        bookings: async () => request(`${API_BASE}/settlements/bookings`),
+        sendView: async (reservationId: string) => request(`${API_BASE}/settlements/${reservationId}/send`),
+        send: async (reservationId: string, body: unknown) => request(`${API_BASE}/settlements/${reservationId}/send`, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+        }),
+        /** 가이드에게 돌려보내기(가이드 화면에 text 가 보임) */
+        sendBack: async (reservationId: string, text: string) => request(`${API_BASE}/settlements/${reservationId}/return`, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text }),
+        }),
+        /** 가이드 링크(끝났으면 7일 다시 엶) */
+        openLink: async (reservationId: string) => request(`${API_BASE}/settlements/${reservationId}/link`, { method: 'POST' }),
+        /** 잘못된 잔금 기록 고치기 */
+        fixCash: async (reservationId: string, body: { action: 'cleared' | 'set'; yen?: number }) => request(`${API_BASE}/settlements/${reservationId}/cash`, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+        }),
+        addRate: async (body: { name: string; price: number }) => request(`${API_BASE}/settlements/rates/items`, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+        }),
         rates: async () => request(`${API_BASE}/settlements/rates`),
         saveRates: async (body: unknown) => request(`${API_BASE}/settlements/rates`, {
             method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),

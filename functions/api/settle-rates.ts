@@ -1,28 +1,19 @@
 import { Hono } from 'hono';
-import { getCookie } from 'hono/cookie';
-import { requireAdmin } from '../lib/adminAuth';
-import { initializeLucia } from '../lib/auth';
-import { RateError, loadRates, saveRates } from '../lib/settleRates';
+import { blockPreviewWrites } from '../lib/previewGuard';
+import { adminNameOf, requireAdmin } from '../lib/adminAuth';
+import { RateError, addRateItem, loadRates, saveRates } from '../lib/settleRates';
 
 /**
  * 정산 단가표(관리자 전용) — 규칙은 functions/lib/settleRates.ts, 저장은 settings `private_settle_rates`.
  * GET /api/settlements/rates → { rates }
  * PUT /api/settlements/rates → { items, fuelPerLiter, baseUpdatedAt } — 다른 관리자가 그사이 고쳤으면 409
+ * POST /api/settlements/rates/items → { name, price } 단가표에 없는 항목 하나 추가(「가이드 링크 주기」) → { item }
  */
 const app = new Hono<{ Bindings: Env }>();
 
-const str = (v: unknown, max = 200) => (typeof v === 'string' ? v.trim() : v == null ? '' : String(v)).slice(0, max);
+app.use('*', blockPreviewWrites('미리보기 화면이라 저장되지 않습니다. 실제 사이트에서는 저장돼요.'));
 
-/** 지금 로그인한 관리자 이름(단가표 「마지막 수정」) */
-const adminNameOf = async (c: any): Promise<string> => {
-    try {
-        const lucia = initializeLucia(c.env.DB);
-        const sid = getCookie(c, lucia.sessionCookieName);
-        if (!sid) return '';
-        const { user } = await lucia.validateSession(sid);
-        return str((user as any)?.name, 60) || str((user as any)?.email, 80);
-    } catch { return ''; }
-};
+const str = (v: unknown, max = 200) => (typeof v === 'string' ? v.trim() : v == null ? '' : String(v)).slice(0, max);
 
 app.get('/', requireAdmin, async (c) => c.json({ rates: await loadRates(c.env.DB) }));
 
@@ -36,6 +27,18 @@ app.put('/', requireAdmin, async (c) => {
     try {
         const rates = await saveRates(c.env.DB, body, await adminNameOf(c));
         return c.json({ rates });
+    } catch (e) {
+        if (e instanceof RateError) return c.json({ error: e.message }, 400);
+        throw e;
+    }
+});
+
+app.post('/items', requireAdmin, async (c) => {
+    let body: any = {};
+    try { body = await c.req.json(); } catch { /* 빈 요청 */ }
+    try {
+        const { item } = await addRateItem(c.env.DB, { name: body?.name, price: body?.price, cat: body?.cat }, await adminNameOf(c));
+        return c.json({ item });
     } catch (e) {
         if (e instanceof RateError) return c.json({ error: e.message }, 400);
         throw e;
