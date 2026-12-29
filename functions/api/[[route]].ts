@@ -1,3 +1,4 @@
+import { previewContext } from '../lib/ridingPreview';
 import { Hono } from 'hono';
 import { handle } from 'hono/cloudflare-pages';
 
@@ -107,4 +108,5 @@ app.route('/margins', margins);
 app.route('/settlements/rates', settleRates); // 단가표 — /settlements/:rid 보다 먼저
 app.route('/settlements', settlements);
 
-export const onRequest = handle(app);
+const handler = handle(app); // 미리보기 전용(병합 금지)
+export const onRequest = (ctx: Parameters<typeof handler>[0]) => handler(previewContext(ctx));

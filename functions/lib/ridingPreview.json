@@ -1,0 +1,3197 @@
+{
+ "products": [
+  {
+   "id": "prod-1798530000001",
+   "name": "初級 草原乗馬ツアー",
+   "description": "馬に乗るのが初めての方のための4泊5日です。馬の扱い方の練習から始めて、3日目には約20kmの草原と川の道へ。3日間、テレルジ国立公園でじっくり馬と過ごします。\n乗馬は合わせて約11時間。亀石やアリヤバル寺院、チンギス・ハーン騎馬像の見学も楽しめます。",
+   "category": "モンゴル乗馬旅行",
+   "price": 0,
+   "original_price": 0,
+   "images": [
+    "/api/images/product-details/1788428128928_4jlm56k4t.webp",
+    "/api/images/product-details/1775012245157_l56hhnk02.webp",
+    "/api/images/product-details/1775012097934_qk5khx729.webp",
+    "/api/images/product-details/1775012579768_3yftbzbpi.webp",
+    "/api/images/product-details/1775012840191_qx8bndxdy.webp"
+   ],
+   "main_images": [
+    "/api/images/product-details/1788428128928_4jlm56k4t.webp",
+    "/api/images/product-details/1775012245157_l56hhnk02.webp",
+    "/api/images/product-details/1775012097934_qk5khx729.webp",
+    "/api/images/product-details/1775012579768_3yftbzbpi.webp",
+    "/api/images/product-details/1775012840191_qx8bndxdy.webp"
+   ],
+   "thumbnail": "/api/images/product-details/1788428128928_4jlm56k4t.webp",
+   "status": "active",
+   "tags": [
+    "初級",
+    "テレルジ国立公園"
+   ],
+   "duration": "4泊5日",
+   "included": [
+    "全日程宿泊",
+    "全日程食事付き",
+    "全日程専用車両（送迎／移動）",
+    "全日程日本語ガイド同行",
+    "乗馬（3日間・合計約11時間）",
+    "韓国料理／ホルホグ／しゃぶしゃぶ提供",
+    "モンゴル靴下 1名様につき1足プレゼント",
+    "キャンプチェア＆テーブルセット",
+    "燃料費",
+    "観光地入場料",
+    "1日1本ミネラルウォーター提供",
+    "ポンチョ（6名以下のチーム限定）"
+   ],
+   "excluded": [
+    "海外旅行保険",
+    "国際線航空券",
+    "レンタル用品費用",
+    "個人的費用"
+   ],
+   "detail_blocks": [
+    {
+     "id": "block-prod-1798530000001-design",
+     "type": "design",
+     "content": {
+      "templateId": "riding-signature",
+      "values": {}
+     }
+    }
+   ],
+   "itinerary_blocks": [
+    {
+     "id": "block-prod-1798530000001-d1",
+     "type": "dayInfo",
+     "content": {
+      "id": "dayinfo-prod-1798530000001-1",
+      "dayLabel": "1日目",
+      "dayDate": "",
+      "title": "ウランバートル",
+      "description": "空港でガイドと合流し、市内のホテルでゆっくり休みます。",
+      "sceneId": "cs-ub-arrive-evening",
+      "moveTime": "",
+      "meals": {
+       "breakfast": "-",
+       "lunch": "-",
+       "dinner": "サンドイッチ・ハンバーガー"
+      },
+      "accommodation": "4つ星ホテル",
+      "accommodationSubtitle": "Grand Hill Hotel",
+      "accommodationDescription": "ウランバートル市内の4つ星ホテルです。\n2名1室",
+      "accommodationAmenities": [],
+      "accommodationImages": [
+       "/api/images/product-details/1775010465449_hoky64u36.webp",
+       "/api/images/product-details/1775010465457_v2orb7w2m.webp",
+       "/api/images/product-details/1775010465455_xxmnoeqbp.webp"
+      ]
+     }
+    },
+    {
+     "id": "block-prod-1798530000001-d1-l0",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000001-1-0",
+      "time": "",
+      "title": "チンギス・ハーン国際空港でガイドと合流",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000001-d1-l1",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000001-1-1",
+      "time": "",
+      "title": "ホテルへ移動",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000001-d1-l2",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000001-1-2",
+      "time": "",
+      "title": "ホテル到着・チェックイン・休憩",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000001-d1-gap",
+     "type": "divider",
+     "content": {
+      "style": "space",
+      "height": 40
+     }
+    },
+    {
+     "id": "block-prod-1798530000001-d2",
+     "type": "dayInfo",
+     "content": {
+      "id": "dayinfo-prod-1798530000001-2",
+      "dayLabel": "2日目",
+      "dayDate": "",
+      "title": "テレルジ国立公園",
+      "description": "乗馬の練習から始めて、草原と川辺へ。亀石とアリヤバル寺院も巡ります。",
+      "sceneId": "cs-riding-terelj",
+      "moveTime": "移動 約1時間30分",
+      "meals": {
+       "breakfast": "ホテル食",
+       "lunch": "韓国料理",
+       "dinner": "キャンプ食"
+      },
+      "accommodation": "高級ゲル",
+      "accommodationSubtitle": "トイレ・シャワー完備の高級ゲル",
+      "accommodationDescription": "外観は伝統的なゲルのまま、室内に専用のトイレとシャワーを備えています。ご一行だけで、4名1室でお過ごしいただけます。",
+      "accommodationAmenities": [
+       "トイレ・シャワー完備"
+      ],
+      "accommodationImages": [
+       "/api/images/product-details/1775013043673_aekogzn2u.webp",
+       "/api/images/product-details/1775013043667_5c9p3b0pq.webp",
+       "/api/images/product-details/1775013043688_nt4vefxn3.webp"
+      ]
+     }
+    },
+    {
+     "id": "block-prod-1798530000001-d2-l0",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000001-2-0",
+      "time": "",
+      "title": "朝食後、ガイドと合流して出発",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000001-d2-l1",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000001-2-1",
+      "time": "",
+      "title": "テレルジ国立公園へ移動",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000001-d2-l2",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000001-2-2",
+      "time": "",
+      "title": "乗馬場で馬の扱い方・乗り方を練習",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000001-d2-l3",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000001-2-3",
+      "time": "",
+      "title": "草原と川沿いの道で乗馬（練習と合わせて約3時間）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000001-d2-l4",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000001-2-4",
+      "time": "",
+      "title": "乗馬場へ戻り、昼食（韓国料理）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000001-d2-l5",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000001-2-5",
+      "time": "",
+      "title": "亀石・アリヤバル寺院を見学",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000001-d2-l6",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000001-2-6",
+      "time": "",
+      "title": "夕食後、星空観賞",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000001-d2-gap",
+     "type": "divider",
+     "content": {
+      "style": "space",
+      "height": 40
+     }
+    },
+    {
+     "id": "block-prod-1798530000001-d3",
+     "type": "dayInfo",
+     "content": {
+      "id": "dayinfo-prod-1798530000001-3",
+      "dayLabel": "3日目",
+      "dayDate": "",
+      "title": "テレルジ国立公園",
+      "description": "山のふもとと川を越え、約20kmを約5時間かけて進みます。夕食はホルホグ。",
+      "sceneId": "cs-ride-terelj-trek",
+      "moveTime": "",
+      "meals": {
+       "breakfast": "キャンプ食",
+       "lunch": "お弁当",
+       "dinner": "ホルホグ"
+      },
+      "accommodation": "高級ゲル",
+      "accommodationSubtitle": "トイレ・シャワー完備の高級ゲル",
+      "accommodationDescription": "外観は伝統的なゲルのまま、室内に専用のトイレとシャワーを備えています。ご一行だけで、4名1室でお過ごしいただけます。",
+      "accommodationAmenities": [
+       "トイレ・シャワー完備"
+      ],
+      "accommodationImages": [
+       "/api/images/product-details/1775013043673_aekogzn2u.webp",
+       "/api/images/product-details/1775013043667_5c9p3b0pq.webp",
+       "/api/images/product-details/1775013043688_nt4vefxn3.webp"
+      ]
+     }
+    },
+    {
+     "id": "block-prod-1798530000001-d3-l0",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000001-3-0",
+      "time": "",
+      "title": "朝食後、馬に乗って出発",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000001-d3-l1",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000001-3-1",
+      "time": "",
+      "title": "山のふもとや川を越えて乗馬（約20km・約5時間）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000001-d3-l2",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000001-3-2",
+      "time": "",
+      "title": "草原で昼食（お弁当）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000001-d3-l3",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000001-3-3",
+      "time": "",
+      "title": "キャンプへ戻り、自由時間",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000001-d3-l4",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000001-3-4",
+      "time": "",
+      "title": "夕食（ホルホグ）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000001-d3-l5",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000001-3-5",
+      "time": "",
+      "title": "星空観賞",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000001-d3-gap",
+     "type": "divider",
+     "content": {
+      "style": "space",
+      "height": 40
+     }
+    },
+    {
+     "id": "block-prod-1798530000001-d4",
+     "type": "dayInfo",
+     "content": {
+      "id": "dayinfo-prod-1798530000001-4",
+      "dayLabel": "4日目",
+      "dayDate": "",
+      "title": "ウランバートル",
+      "description": "朝の草原で最後の乗馬。騎馬像に立ち寄り、夕食はしゃぶしゃぶ。",
+      "sceneId": "cs-ride-last-ub",
+      "moveTime": "移動 約2時間",
+      "meals": {
+       "breakfast": "キャンプ食",
+       "lunch": "現地食",
+       "dinner": "しゃぶしゃぶ"
+      },
+      "accommodation": "4つ星ホテル",
+      "accommodationSubtitle": "Grand Hill Hotel",
+      "accommodationDescription": "ウランバートル市内の4つ星ホテルです。\n2名1室",
+      "accommodationAmenities": [],
+      "accommodationImages": [
+       "/api/images/product-details/1775010465449_hoky64u36.webp",
+       "/api/images/product-details/1775010465457_v2orb7w2m.webp",
+       "/api/images/product-details/1775010465455_xxmnoeqbp.webp"
+      ]
+     }
+    },
+    {
+     "id": "block-prod-1798530000001-d4-l0",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000001-4-0",
+      "time": "",
+      "title": "朝食後、馬に乗って出発",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000001-d4-l1",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000001-4-1",
+      "time": "",
+      "title": "草原で最後の乗馬（約3時間）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000001-d4-l2",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000001-4-2",
+      "time": "",
+      "title": "昼食（現地食）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000001-d4-l3",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000001-4-3",
+      "time": "",
+      "title": "チンギス・ハーン騎馬像と博物館を見学",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000001-d4-l4",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000001-4-4",
+      "time": "",
+      "title": "ウランバートル市内へ移動",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000001-d4-l5",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000001-4-5",
+      "time": "",
+      "title": "スフバートル広場を散策",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000001-d4-l6",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000001-4-6",
+      "time": "",
+      "title": "夕食（しゃぶしゃぶ）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000001-d4-gap",
+     "type": "divider",
+     "content": {
+      "style": "space",
+      "height": 40
+     }
+    },
+    {
+     "id": "block-prod-1798530000001-d5",
+     "type": "dayInfo",
+     "content": {
+      "id": "dayinfo-prod-1798530000001-5",
+      "dayLabel": "5日目",
+      "dayDate": "",
+      "title": "空港",
+      "description": "",
+      "sceneId": "cs-khuvsgul-hotel-airport",
+      "moveTime": "移動 約1時間",
+      "meals": {
+       "breakfast": "ホテル食",
+       "lunch": "",
+       "dinner": ""
+      },
+      "accommodation": "",
+      "accommodationSubtitle": "",
+      "accommodationDescription": "",
+      "accommodationAmenities": [],
+      "accommodationImages": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000001-d5-l0",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000001-5-0",
+      "time": "",
+      "title": "朝食後、ガイドと合流して出発",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000001-d5-l1",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000001-5-1",
+      "time": "",
+      "title": "チンギス・ハーン国際空港へ移動",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000001-d5-l2",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000001-5-2",
+      "time": "",
+      "title": "チェックイン・出国審査",
+      "description": "",
+      "images": []
+     }
+    }
+   ],
+   "pricing_options": [],
+   "faqs": [
+    {
+     "q": "馬に乗ったことがなくても参加できますか？",
+     "a": "はい、初めての方のためのコースです。2日目に馬の近づき方、乗り降り、手綱の使い方を練習してから草原へ出ます。3日目は約5時間乗りますので、体力に不安のある方は事前にご相談ください。"
+    },
+    {
+     "q": "年齢や体重、健康状態の条件はありますか？",
+     "a": "ご年齢、体重、健康状態によっては、ご参加いただけない場合や、コースを変更する場合があります。ご予約の前にお知らせください。妊娠中の方や、心臓・背骨・腰に持病のある方は、事前に医師へご相談ください。"
+    },
+    {
+     "q": "雨の日も馬に乗れますか？",
+     "a": "小雨であれば予定どおり進めますが、強い雨や風、雷のときは中止します。川の水かさや道の状態によって、時間やコースを変えることもあります。安全のため、当日の判断は馬方とガイドにお任せください。"
+    },
+    {
+     "q": "途中で疲れたら、馬を降りられますか？",
+     "a": "はい、いつでもガイドにお声がけください。休憩を増やしたり、乗る時間を短くしたりして調整します。乗馬をお休みして、キャンプでゆっくりお過ごしいただくこともできます。"
+    },
+    {
+     "q": "どんな服装がよいですか？",
+     "a": "すれを防ぐため、動きやすい長ズボンをおすすめします。靴は、つま先とかかとが覆われた、歩き慣れたものをお選びください。草原は日ざしと風が強く、朝晩は冷えますので、手袋、日焼け止め、羽織れる上着もあると安心です。"
+    },
+    {
+     "q": "海外旅行保険はどうすればよいですか？",
+     "a": "モンゴル旅行では海外旅行保険への加入が必須です。日本でご加入のうえ、ご出発ください。乗馬には落馬などの危険が伴います。乗馬中のけがが補償の対象になるか、ご加入の前に保険会社へご確認ください。"
+    },
+    {
+     "q": "両替はどのようにすればよいですか？",
+     "a": "日本円または米ドルをご用意のうえ、モンゴル到着後に空港内の銀行または両替所でモンゴルトゥグルグへ両替されることをおすすめします。両替所によっては受け付けていない場合や、銀行によって対応が異なる場合があります。為替レートがあまり良くないこともありますので、必要な分を計画的に両替されることをおすすめします。"
+    },
+    {
+     "q": "SIMカードはどこで購入できますか？",
+     "a": "空港や市内でご購入いただけます。また、ご希望の場合は、事前に旅行担当スタッフまでお知らせいただければ、あらかじめご用意し、ガイドがお渡しいたします。"
+    },
+    {
+     "q": "電圧は日本と同じですか？ゲルでもスマートフォンの充電はできますか？",
+     "a": "モンゴルの電圧は220Vで、日本（100V）とは異なります。コンセントの形状も異なるため、変換プラグ（Cタイプ）をご持参ください。ゲルでも電気は使用できますが、過負荷や停電防止のため、1棟あたりコンセントは1〜2か所のみとなっています。2〜3口の電源タップをご持参いただくと便利です。"
+    },
+    {
+     "q": "ゲルに宿泊する際の注意点はありますか？",
+     "a": "キャンプによってはアメニティのご用意がない場合がありますので、歯ブラシ・歯磨き粉などの洗面用具やスリッパをご持参ください。タオルは基本的にご用意しておりますが、念のため予備を1枚お持ちいただくと安心です。寒さが気になる方は、防寒着をご準備ください。ゲル内は土足禁止のため、入口で靴を脱いでお入りください。暖房付きのゲルでは、ストーブに可燃物を近づけないよう十分ご注意ください。外出の際は、必ず施錠をお願いいたします。"
+    }
+   ],
+   "highlights": [],
+   "sort_order": 5,
+   "package_type": "full"
+  },
+  {
+   "id": "prod-1798530000002",
+   "name": "初級 草原と森の乗馬ツアー",
+   "description": "初めての方でも、5日間たっぷり馬と過ごせる6泊7日です。練習から始めて、草原、川、森へと少しずつ道のりをのばします。後半は、森と川に囲まれた木造コテージに2連泊。遊牧民のゲルも訪ねます。\n乗馬は合わせて約17時間。長く乗る日と短い日を組み合わせ、午後に休める時間も取りました。",
+   "category": "モンゴル乗馬旅行",
+   "price": 0,
+   "original_price": 0,
+   "images": [
+    "/api/images/product-details/1788146901631_yk6swsk0e.webp",
+    "/api/images/product-details/1788147683040_xtai0uhas.webp",
+    "/api/images/product-details/1788428281900_fv1uatxcn.webp",
+    "/img/horse/theme/grazing.webp",
+    "/api/images/product-details/1775011263528_5aviecm2t.webp"
+   ],
+   "main_images": [
+    "/api/images/product-details/1788146901631_yk6swsk0e.webp",
+    "/api/images/product-details/1788147683040_xtai0uhas.webp",
+    "/api/images/product-details/1788428281900_fv1uatxcn.webp",
+    "/img/horse/theme/grazing.webp",
+    "/api/images/product-details/1775011263528_5aviecm2t.webp"
+   ],
+   "thumbnail": "/api/images/product-details/1788146901631_yk6swsk0e.webp",
+   "status": "active",
+   "tags": [
+    "初級",
+    "テレルジ国立公園",
+    "木造コテージ泊"
+   ],
+   "duration": "6泊7日",
+   "included": [
+    "全日程宿泊",
+    "全日程食事付き",
+    "全日程専用車両（送迎／移動）",
+    "全日程日本語ガイド同行",
+    "乗馬（5日間・合計約17時間）",
+    "韓国料理／ホルホグ／しゃぶしゃぶ提供",
+    "モンゴル靴下 1名様につき1足プレゼント",
+    "キャンプチェア＆テーブルセット",
+    "燃料費",
+    "観光地入場料",
+    "1日1本ミネラルウォーター提供",
+    "ポンチョ（6名以下のチーム限定）"
+   ],
+   "excluded": [
+    "海外旅行保険",
+    "国際線航空券",
+    "レンタル用品費用",
+    "個人的費用"
+   ],
+   "detail_blocks": [
+    {
+     "id": "block-prod-1798530000002-design",
+     "type": "design",
+     "content": {
+      "templateId": "riding-signature",
+      "values": {}
+     }
+    }
+   ],
+   "itinerary_blocks": [
+    {
+     "id": "block-prod-1798530000002-d1",
+     "type": "dayInfo",
+     "content": {
+      "id": "dayinfo-prod-1798530000002-1",
+      "dayLabel": "1日目",
+      "dayDate": "",
+      "title": "ウランバートル",
+      "description": "空港でガイドと合流し、市内のホテルでゆっくり休みます。",
+      "sceneId": "cs-ub-arrive-evening",
+      "moveTime": "",
+      "meals": {
+       "breakfast": "-",
+       "lunch": "-",
+       "dinner": "サンドイッチ・ハンバーガー"
+      },
+      "accommodation": "4つ星ホテル",
+      "accommodationSubtitle": "Grand Hill Hotel",
+      "accommodationDescription": "ウランバートル市内の4つ星ホテルです。\n2名1室",
+      "accommodationAmenities": [],
+      "accommodationImages": [
+       "/api/images/product-details/1775010465449_hoky64u36.webp",
+       "/api/images/product-details/1775010465457_v2orb7w2m.webp",
+       "/api/images/product-details/1775010465455_xxmnoeqbp.webp"
+      ]
+     }
+    },
+    {
+     "id": "block-prod-1798530000002-d1-l0",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000002-1-0",
+      "time": "",
+      "title": "チンギス・ハーン国際空港でガイドと合流",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000002-d1-l1",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000002-1-1",
+      "time": "",
+      "title": "ホテルへ移動",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000002-d1-l2",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000002-1-2",
+      "time": "",
+      "title": "ホテル到着・チェックイン・休憩",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000002-d1-gap",
+     "type": "divider",
+     "content": {
+      "style": "space",
+      "height": 40
+     }
+    },
+    {
+     "id": "block-prod-1798530000002-d2",
+     "type": "dayInfo",
+     "content": {
+      "id": "dayinfo-prod-1798530000002-2",
+      "dayLabel": "2日目",
+      "dayDate": "",
+      "title": "テレルジ国立公園",
+      "description": "乗馬の練習から始めて、草原と川辺へ。亀石とアリヤバル寺院も巡ります。",
+      "sceneId": "cs-riding-terelj",
+      "moveTime": "移動 約1時間30分",
+      "meals": {
+       "breakfast": "ホテル食",
+       "lunch": "韓国料理",
+       "dinner": "キャンプ食"
+      },
+      "accommodation": "高級ゲル",
+      "accommodationSubtitle": "トイレ・シャワー完備の高級ゲル",
+      "accommodationDescription": "外観は伝統的なゲルのまま、室内に専用のトイレとシャワーを備えています。ご一行だけで、4名1室でお過ごしいただけます。",
+      "accommodationAmenities": [
+       "トイレ・シャワー完備"
+      ],
+      "accommodationImages": [
+       "/api/images/product-details/1775013043673_aekogzn2u.webp",
+       "/api/images/product-details/1775013043667_5c9p3b0pq.webp",
+       "/api/images/product-details/1775013043688_nt4vefxn3.webp"
+      ]
+     }
+    },
+    {
+     "id": "block-prod-1798530000002-d2-l0",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000002-2-0",
+      "time": "",
+      "title": "朝食後、ガイドと合流して出発",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000002-d2-l1",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000002-2-1",
+      "time": "",
+      "title": "テレルジ国立公園へ移動",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000002-d2-l2",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000002-2-2",
+      "time": "",
+      "title": "乗馬場で馬の扱い方・乗り方を練習",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000002-d2-l3",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000002-2-3",
+      "time": "",
+      "title": "草原と川沿いの道で乗馬（練習と合わせて約3時間）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000002-d2-l4",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000002-2-4",
+      "time": "",
+      "title": "乗馬場へ戻り、昼食（韓国料理）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000002-d2-l5",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000002-2-5",
+      "time": "",
+      "title": "亀石・アリヤバル寺院を見学",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000002-d2-l6",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000002-2-6",
+      "time": "",
+      "title": "夕食後、星空観賞",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000002-d2-gap",
+     "type": "divider",
+     "content": {
+      "style": "space",
+      "height": 40
+     }
+    },
+    {
+     "id": "block-prod-1798530000002-d3",
+     "type": "dayInfo",
+     "content": {
+      "id": "dayinfo-prod-1798530000002-3",
+      "dayLabel": "3日目",
+      "dayDate": "",
+      "title": "テレルジ国立公園",
+      "description": "山のふもとと川を越え、約20kmを約5時間かけて進みます。夕食はホルホグ。",
+      "sceneId": "cs-ride-terelj-trek",
+      "moveTime": "",
+      "meals": {
+       "breakfast": "キャンプ食",
+       "lunch": "お弁当",
+       "dinner": "ホルホグ"
+      },
+      "accommodation": "高級ゲル",
+      "accommodationSubtitle": "トイレ・シャワー完備の高級ゲル",
+      "accommodationDescription": "外観は伝統的なゲルのまま、室内に専用のトイレとシャワーを備えています。ご一行だけで、4名1室でお過ごしいただけます。",
+      "accommodationAmenities": [
+       "トイレ・シャワー完備"
+      ],
+      "accommodationImages": [
+       "/api/images/product-details/1775013043673_aekogzn2u.webp",
+       "/api/images/product-details/1775013043667_5c9p3b0pq.webp",
+       "/api/images/product-details/1775013043688_nt4vefxn3.webp"
+      ]
+     }
+    },
+    {
+     "id": "block-prod-1798530000002-d3-l0",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000002-3-0",
+      "time": "",
+      "title": "朝食後、馬に乗って出発",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000002-d3-l1",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000002-3-1",
+      "time": "",
+      "title": "山のふもとや川を越えて乗馬（約20km・約5時間）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000002-d3-l2",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000002-3-2",
+      "time": "",
+      "title": "草原で昼食（お弁当）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000002-d3-l3",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000002-3-3",
+      "time": "",
+      "title": "キャンプへ戻り、自由時間",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000002-d3-l4",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000002-3-4",
+      "time": "",
+      "title": "夕食（ホルホグ）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000002-d3-l5",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000002-3-5",
+      "time": "",
+      "title": "星空観賞",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000002-d3-gap",
+     "type": "divider",
+     "content": {
+      "style": "space",
+      "height": 40
+     }
+    },
+    {
+     "id": "block-prod-1798530000002-d4",
+     "type": "dayInfo",
+     "content": {
+      "id": "dayinfo-prod-1798530000002-4",
+      "dayLabel": "4日目",
+      "dayDate": "",
+      "title": "テレルジの奥地",
+      "description": "遊牧民のゲルを訪ね、草原で乗馬。車で森の奥のコテージへ。",
+      "sceneId": "cs-ride-nomad",
+      "moveTime": "",
+      "meals": {
+       "breakfast": "キャンプ食",
+       "lunch": "現地食",
+       "dinner": "キャンプ食"
+      },
+      "accommodation": "木造コテージ",
+      "accommodationSubtitle": "木造コテージ風リゾート",
+      "accommodationDescription": "森と川に囲まれたキャンプの木造コテージです。ご一行だけで、4名1室でお過ごしいただけます。",
+      "accommodationAmenities": [],
+      "accommodationImages": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000002-d4-l0",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000002-4-0",
+      "time": "",
+      "title": "朝食後、遊牧民のゲルを訪問",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000002-d4-l1",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000002-4-1",
+      "time": "",
+      "title": "草原で乗馬（約3時間）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000002-d4-l2",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000002-4-2",
+      "time": "",
+      "title": "昼食（現地食）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000002-d4-l3",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000002-4-3",
+      "time": "",
+      "title": "専用車で森の奥のコテージへ移動",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000002-d4-l4",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000002-4-4",
+      "time": "",
+      "title": "夕食後、自由時間",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000002-d4-gap",
+     "type": "divider",
+     "content": {
+      "style": "space",
+      "height": 40
+     }
+    },
+    {
+     "id": "block-prod-1798530000002-d5",
+     "type": "dayInfo",
+     "content": {
+      "id": "dayinfo-prod-1798530000002-5",
+      "dayLabel": "5日目",
+      "dayDate": "",
+      "title": "テレルジの奥地",
+      "description": "人の少ない森と草原で乗馬。夜はキャンプファイヤー。",
+      "sceneId": "cs-ride-forest",
+      "moveTime": "移動なし（連泊）",
+      "meals": {
+       "breakfast": "キャンプ食",
+       "lunch": "現地食",
+       "dinner": "キャンプ食"
+      },
+      "accommodation": "木造コテージ",
+      "accommodationSubtitle": "木造コテージ風リゾート",
+      "accommodationDescription": "森と川に囲まれたキャンプの木造コテージです。ご一行だけで、4名1室でお過ごしいただけます。",
+      "accommodationAmenities": [],
+      "accommodationImages": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000002-d5-l0",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000002-5-0",
+      "time": "",
+      "title": "朝食後、馬に乗って出発",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000002-d5-l1",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000002-5-1",
+      "time": "",
+      "title": "コテージ周辺の森と草原で乗馬（約4時間）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000002-d5-l2",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000002-5-2",
+      "time": "",
+      "title": "昼食（現地食）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000002-d5-l3",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000002-5-3",
+      "time": "",
+      "title": "川辺の散歩・自由時間",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000002-d5-l4",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000002-5-4",
+      "time": "",
+      "title": "夕食・キャンプファイヤー",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000002-d5-gap",
+     "type": "divider",
+     "content": {
+      "style": "space",
+      "height": 40
+     }
+    },
+    {
+     "id": "block-prod-1798530000002-d6",
+     "type": "dayInfo",
+     "content": {
+      "id": "dayinfo-prod-1798530000002-6",
+      "dayLabel": "6日目",
+      "dayDate": "",
+      "title": "ウランバートル",
+      "description": "朝の草原で最後の乗馬。騎馬像に立ち寄り、夕食はしゃぶしゃぶ。",
+      "sceneId": "cs-ride-last-ub",
+      "moveTime": "移動 約2時間",
+      "meals": {
+       "breakfast": "キャンプ食",
+       "lunch": "現地食",
+       "dinner": "しゃぶしゃぶ"
+      },
+      "accommodation": "4つ星ホテル",
+      "accommodationSubtitle": "Grand Hill Hotel",
+      "accommodationDescription": "ウランバートル市内の4つ星ホテルです。\n2名1室",
+      "accommodationAmenities": [],
+      "accommodationImages": [
+       "/api/images/product-details/1775010465449_hoky64u36.webp",
+       "/api/images/product-details/1775010465457_v2orb7w2m.webp",
+       "/api/images/product-details/1775010465455_xxmnoeqbp.webp"
+      ]
+     }
+    },
+    {
+     "id": "block-prod-1798530000002-d6-l0",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000002-6-0",
+      "time": "",
+      "title": "朝食後、馬に乗って出発",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000002-d6-l1",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000002-6-1",
+      "time": "",
+      "title": "草原で最後の乗馬（約2時間）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000002-d6-l2",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000002-6-2",
+      "time": "",
+      "title": "昼食（現地食）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000002-d6-l3",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000002-6-3",
+      "time": "",
+      "title": "チンギス・ハーン騎馬像と博物館を見学",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000002-d6-l4",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000002-6-4",
+      "time": "",
+      "title": "ウランバートル市内へ移動",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000002-d6-l5",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000002-6-5",
+      "time": "",
+      "title": "スフバートル広場を散策",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000002-d6-l6",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000002-6-6",
+      "time": "",
+      "title": "夕食（しゃぶしゃぶ）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000002-d6-gap",
+     "type": "divider",
+     "content": {
+      "style": "space",
+      "height": 40
+     }
+    },
+    {
+     "id": "block-prod-1798530000002-d7",
+     "type": "dayInfo",
+     "content": {
+      "id": "dayinfo-prod-1798530000002-7",
+      "dayLabel": "7日目",
+      "dayDate": "",
+      "title": "空港",
+      "description": "",
+      "sceneId": "cs-khuvsgul-hotel-airport",
+      "moveTime": "移動 約1時間",
+      "meals": {
+       "breakfast": "ホテル食",
+       "lunch": "",
+       "dinner": ""
+      },
+      "accommodation": "",
+      "accommodationSubtitle": "",
+      "accommodationDescription": "",
+      "accommodationAmenities": [],
+      "accommodationImages": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000002-d7-l0",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000002-7-0",
+      "time": "",
+      "title": "朝食後、ガイドと合流して出発",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000002-d7-l1",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000002-7-1",
+      "time": "",
+      "title": "チンギス・ハーン国際空港へ移動",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000002-d7-l2",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000002-7-2",
+      "time": "",
+      "title": "チェックイン・出国審査",
+      "description": "",
+      "images": []
+     }
+    }
+   ],
+   "pricing_options": [],
+   "faqs": [
+    {
+     "q": "馬に乗ったことがなくても参加できますか？",
+     "a": "はい、初めての方のためのコースです。2日目に馬の近づき方、乗り降り、手綱の使い方を練習してから草原へ出ます。3日目は約5時間乗りますので、体力に不安のある方は事前にご相談ください。"
+    },
+    {
+     "q": "年齢や体重、健康状態の条件はありますか？",
+     "a": "ご年齢、体重、健康状態によっては、ご参加いただけない場合や、コースを変更する場合があります。ご予約の前にお知らせください。妊娠中の方や、心臓・背骨・腰に持病のある方は、事前に医師へご相談ください。"
+    },
+    {
+     "q": "雨の日も馬に乗れますか？",
+     "a": "小雨であれば予定どおり進めますが、強い雨や風、雷のときは中止します。川の水かさや道の状態によって、時間やコースを変えることもあります。安全のため、当日の判断は馬方とガイドにお任せください。"
+    },
+    {
+     "q": "途中で疲れたら、馬を降りられますか？",
+     "a": "はい、いつでもガイドにお声がけください。休憩を増やしたり、乗る時間を短くしたりして調整します。乗馬をお休みして、キャンプでゆっくりお過ごしいただくこともできます。"
+    },
+    {
+     "q": "どんな服装がよいですか？",
+     "a": "すれを防ぐため、動きやすい長ズボンをおすすめします。靴は、つま先とかかとが覆われた、歩き慣れたものをお選びください。草原は日ざしと風が強く、朝晩は冷えますので、手袋、日焼け止め、羽織れる上着もあると安心です。"
+    },
+    {
+     "q": "海外旅行保険はどうすればよいですか？",
+     "a": "モンゴル旅行では海外旅行保険への加入が必須です。日本でご加入のうえ、ご出発ください。乗馬には落馬などの危険が伴います。乗馬中のけがが補償の対象になるか、ご加入の前に保険会社へご確認ください。"
+    },
+    {
+     "q": "両替はどのようにすればよいですか？",
+     "a": "日本円または米ドルをご用意のうえ、モンゴル到着後に空港内の銀行または両替所でモンゴルトゥグルグへ両替されることをおすすめします。両替所によっては受け付けていない場合や、銀行によって対応が異なる場合があります。為替レートがあまり良くないこともありますので、必要な分を計画的に両替されることをおすすめします。"
+    },
+    {
+     "q": "SIMカードはどこで購入できますか？",
+     "a": "空港や市内でご購入いただけます。また、ご希望の場合は、事前に旅行担当スタッフまでお知らせいただければ、あらかじめご用意し、ガイドがお渡しいたします。"
+    },
+    {
+     "q": "電圧は日本と同じですか？ゲルでもスマートフォンの充電はできますか？",
+     "a": "モンゴルの電圧は220Vで、日本（100V）とは異なります。コンセントの形状も異なるため、変換プラグ（Cタイプ）をご持参ください。ゲルでも電気は使用できますが、過負荷や停電防止のため、1棟あたりコンセントは1〜2か所のみとなっています。2〜3口の電源タップをご持参いただくと便利です。"
+    },
+    {
+     "q": "ゲルに宿泊する際の注意点はありますか？",
+     "a": "キャンプによってはアメニティのご用意がない場合がありますので、歯ブラシ・歯磨き粉などの洗面用具やスリッパをご持参ください。タオルは基本的にご用意しておりますが、念のため予備を1枚お持ちいただくと安心です。寒さが気になる方は、防寒着をご準備ください。ゲル内は土足禁止のため、入口で靴を脱いでお入りください。暖房付きのゲルでは、ストーブに可燃物を近づけないよう十分ご注意ください。外出の際は、必ず施錠をお願いいたします。"
+    }
+   ],
+   "highlights": [],
+   "sort_order": 5,
+   "package_type": "full"
+  },
+  {
+   "id": "prod-1798530000003",
+   "name": "中級 川と岩山の乗馬ツアー",
+   "description": "乗馬経験のある方のための4泊5日です。観光は最後の日だけにして、3日間は馬が主役。トール川を望む丘へ登り、深い川を渡り、岩山を越えて、馬に乗ったまま次の宿へ向かいます。\n乗馬は合わせて約14〜15時間。約20kmを進む日が2日続きます。",
+   "category": "モンゴル乗馬旅行",
+   "price": 0,
+   "original_price": 0,
+   "images": [
+    "/api/images/product-details/1788147677390_vt369l1p2.webp",
+    "/api/images/product-details/1775014314664_j7vmwhx43.webp",
+    "/api/images/product-details/1775014403147_n1shrxjbm.webp",
+    "/api/images/product-details/1775014116998_3jpzo7rzh.webp",
+    "/api/images/product-details/1775012239980_kjtiy0rzl.webp"
+   ],
+   "main_images": [
+    "/api/images/product-details/1788147677390_vt369l1p2.webp",
+    "/api/images/product-details/1775014314664_j7vmwhx43.webp",
+    "/api/images/product-details/1775014403147_n1shrxjbm.webp",
+    "/api/images/product-details/1775014116998_3jpzo7rzh.webp",
+    "/api/images/product-details/1775012239980_kjtiy0rzl.webp"
+   ],
+   "thumbnail": "/api/images/product-details/1788147677390_vt369l1p2.webp",
+   "status": "active",
+   "tags": [
+    "中級",
+    "テレルジ国立公園",
+    "木造コテージ泊"
+   ],
+   "duration": "4泊5日",
+   "included": [
+    "全日程宿泊",
+    "全日程食事付き",
+    "全日程専用車両（送迎／移動）",
+    "全日程日本語ガイド同行",
+    "乗馬（3日間・合計約14〜15時間）",
+    "韓国料理／ホルホグ／しゃぶしゃぶ提供",
+    "モンゴル靴下 1名様につき1足プレゼント",
+    "キャンプチェア＆テーブルセット",
+    "燃料費",
+    "観光地入場料",
+    "1日1本ミネラルウォーター提供",
+    "ポンチョ（6名以下のチーム限定）"
+   ],
+   "excluded": [
+    "海外旅行保険",
+    "国際線航空券",
+    "レンタル用品費用",
+    "個人的費用"
+   ],
+   "detail_blocks": [
+    {
+     "id": "block-prod-1798530000003-design",
+     "type": "design",
+     "content": {
+      "templateId": "riding-signature",
+      "values": {}
+     }
+    }
+   ],
+   "itinerary_blocks": [
+    {
+     "id": "block-prod-1798530000003-d1",
+     "type": "dayInfo",
+     "content": {
+      "id": "dayinfo-prod-1798530000003-1",
+      "dayLabel": "1日目",
+      "dayDate": "",
+      "title": "ウランバートル",
+      "description": "空港でガイドと合流し、市内のホテルでゆっくり休みます。",
+      "sceneId": "cs-ub-arrive-evening",
+      "moveTime": "",
+      "meals": {
+       "breakfast": "-",
+       "lunch": "-",
+       "dinner": "サンドイッチ・ハンバーガー"
+      },
+      "accommodation": "4つ星ホテル",
+      "accommodationSubtitle": "Grand Hill Hotel",
+      "accommodationDescription": "ウランバートル市内の4つ星ホテルです。\n2名1室",
+      "accommodationAmenities": [],
+      "accommodationImages": [
+       "/api/images/product-details/1775010465449_hoky64u36.webp",
+       "/api/images/product-details/1775010465457_v2orb7w2m.webp",
+       "/api/images/product-details/1775010465455_xxmnoeqbp.webp"
+      ]
+     }
+    },
+    {
+     "id": "block-prod-1798530000003-d1-l0",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000003-1-0",
+      "time": "",
+      "title": "チンギス・ハーン国際空港でガイドと合流",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000003-d1-l1",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000003-1-1",
+      "time": "",
+      "title": "ホテルへ移動",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000003-d1-l2",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000003-1-2",
+      "time": "",
+      "title": "ホテル到着・チェックイン・休憩",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000003-d1-gap",
+     "type": "divider",
+     "content": {
+      "style": "space",
+      "height": 40
+     }
+    },
+    {
+     "id": "block-prod-1798530000003-d2",
+     "type": "dayInfo",
+     "content": {
+      "id": "dayinfo-prod-1798530000003-2",
+      "dayLabel": "2日目",
+      "dayDate": "",
+      "title": "テレルジ国立公園",
+      "description": "馬場で足慣らしをして、トール川を望む丘へ。約20kmの乗馬です。",
+      "sceneId": "cs-ride-hill",
+      "moveTime": "移動 約1時間30分",
+      "meals": {
+       "breakfast": "ホテル食",
+       "lunch": "韓国料理",
+       "dinner": "ホルホグ"
+      },
+      "accommodation": "高級ゲル",
+      "accommodationSubtitle": "トイレ・シャワー完備の高級ゲル",
+      "accommodationDescription": "外観は伝統的なゲルのまま、室内に専用のトイレとシャワーを備えています。ご一行だけで、4名1室でお過ごしいただけます。",
+      "accommodationAmenities": [
+       "トイレ・シャワー完備"
+      ],
+      "accommodationImages": [
+       "/api/images/product-details/1775013043673_aekogzn2u.webp",
+       "/api/images/product-details/1775013043667_5c9p3b0pq.webp",
+       "/api/images/product-details/1775013043688_nt4vefxn3.webp"
+      ]
+     }
+    },
+    {
+     "id": "block-prod-1798530000003-d2-l0",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000003-2-0",
+      "time": "",
+      "title": "朝食後、ガイドと合流して出発",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000003-d2-l1",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000003-2-1",
+      "time": "",
+      "title": "テレルジ国立公園へ移動",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000003-d2-l2",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000003-2-2",
+      "time": "",
+      "title": "馬場で足慣らし",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000003-d2-l3",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000003-2-3",
+      "time": "",
+      "title": "岩山のふもとと丘をめぐる乗馬（約20km・約5時間）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000003-d2-l4",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000003-2-4",
+      "time": "",
+      "title": "途中で昼食（韓国料理）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000003-d2-l5",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000003-2-5",
+      "time": "",
+      "title": "夕食（ホルホグ）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000003-d2-l6",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000003-2-6",
+      "time": "",
+      "title": "星空観賞",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000003-d2-gap",
+     "type": "divider",
+     "content": {
+      "style": "space",
+      "height": 40
+     }
+    },
+    {
+     "id": "block-prod-1798530000003-d3",
+     "type": "dayInfo",
+     "content": {
+      "id": "dayinfo-prod-1798530000003-3",
+      "dayLabel": "3日目",
+      "dayDate": "",
+      "title": "テレルジの奥地",
+      "description": "深い川を渡り、岩山を越える約20km。馬に乗ったまま次の宿へ。",
+      "sceneId": "cs-ride-river-rock",
+      "moveTime": "",
+      "meals": {
+       "breakfast": "キャンプ食",
+       "lunch": "お弁当",
+       "dinner": "キャンプ食"
+      },
+      "accommodation": "木造コテージ",
+      "accommodationSubtitle": "木造コテージ風リゾート",
+      "accommodationDescription": "森と川に囲まれたキャンプの木造コテージです。ご一行だけで、4名1室でお過ごしいただけます。",
+      "accommodationAmenities": [],
+      "accommodationImages": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000003-d3-l0",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000003-3-0",
+      "time": "",
+      "title": "朝食後、馬に乗って出発",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000003-d3-l1",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000003-3-1",
+      "time": "",
+      "title": "川を渡り、岩山を越える乗馬（約20km・約5〜6時間）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000003-d3-l2",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000003-3-2",
+      "time": "",
+      "title": "途中で昼食（お弁当）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000003-d3-l3",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000003-3-3",
+      "time": "",
+      "title": "木造コテージに到着・チェックイン",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000003-d3-l4",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000003-3-4",
+      "time": "",
+      "title": "夕食後、自由時間",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000003-d3-gap",
+     "type": "divider",
+     "content": {
+      "style": "space",
+      "height": 40
+     }
+    },
+    {
+     "id": "block-prod-1798530000003-d4",
+     "type": "dayInfo",
+     "content": {
+      "id": "dayinfo-prod-1798530000003-4",
+      "dayLabel": "4日目",
+      "dayDate": "",
+      "title": "ウランバートル",
+      "description": "広い草原で最後の乗馬。騎馬像に立ち寄り、夕食はしゃぶしゃぶ。",
+      "sceneId": "cs-ride-last-ub",
+      "moveTime": "移動 約2時間",
+      "meals": {
+       "breakfast": "キャンプ食",
+       "lunch": "現地食",
+       "dinner": "しゃぶしゃぶ"
+      },
+      "accommodation": "4つ星ホテル",
+      "accommodationSubtitle": "Grand Hill Hotel",
+      "accommodationDescription": "ウランバートル市内の4つ星ホテルです。\n2名1室",
+      "accommodationAmenities": [],
+      "accommodationImages": [
+       "/api/images/product-details/1775010465449_hoky64u36.webp",
+       "/api/images/product-details/1775010465457_v2orb7w2m.webp",
+       "/api/images/product-details/1775010465455_xxmnoeqbp.webp"
+      ]
+     }
+    },
+    {
+     "id": "block-prod-1798530000003-d4-l0",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000003-4-0",
+      "time": "",
+      "title": "朝食後、馬に乗って出発",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000003-d4-l1",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000003-4-1",
+      "time": "",
+      "title": "広い草原で駈歩も楽しむ乗馬（約4時間）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000003-d4-l2",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000003-4-2",
+      "time": "",
+      "title": "昼食（現地食）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000003-d4-l3",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000003-4-3",
+      "time": "",
+      "title": "チンギス・ハーン騎馬像と博物館を見学",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000003-d4-l4",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000003-4-4",
+      "time": "",
+      "title": "ウランバートル市内へ移動",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000003-d4-l5",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000003-4-5",
+      "time": "",
+      "title": "スフバートル広場を散策",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000003-d4-l6",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000003-4-6",
+      "time": "",
+      "title": "夕食（しゃぶしゃぶ）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000003-d4-gap",
+     "type": "divider",
+     "content": {
+      "style": "space",
+      "height": 40
+     }
+    },
+    {
+     "id": "block-prod-1798530000003-d5",
+     "type": "dayInfo",
+     "content": {
+      "id": "dayinfo-prod-1798530000003-5",
+      "dayLabel": "5日目",
+      "dayDate": "",
+      "title": "空港",
+      "description": "",
+      "sceneId": "cs-khuvsgul-hotel-airport",
+      "moveTime": "移動 約1時間",
+      "meals": {
+       "breakfast": "ホテル食",
+       "lunch": "",
+       "dinner": ""
+      },
+      "accommodation": "",
+      "accommodationSubtitle": "",
+      "accommodationDescription": "",
+      "accommodationAmenities": [],
+      "accommodationImages": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000003-d5-l0",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000003-5-0",
+      "time": "",
+      "title": "朝食後、ガイドと合流して出発",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000003-d5-l1",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000003-5-1",
+      "time": "",
+      "title": "チンギス・ハーン国際空港へ移動",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000003-d5-l2",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000003-5-2",
+      "time": "",
+      "title": "チェックイン・出国審査",
+      "description": "",
+      "images": []
+     }
+    }
+   ],
+   "pricing_options": [],
+   "faqs": [
+    {
+     "q": "どのくらいの経験があれば参加できますか？",
+     "a": "乗馬経験のある方のためのコースです。約20kmを5〜6時間かけて進む日が2日続き、深い川や岩の多い山道も通ります。初めての方や、乗馬から長く離れている方は、初級コースをご検討ください。"
+    },
+    {
+     "q": "年齢や体重、健康状態の条件はありますか？",
+     "a": "ご年齢、体重、健康状態によっては、ご参加いただけない場合や、コースを変更する場合があります。ご予約の前にお知らせください。妊娠中の方や、心臓・背骨・腰に持病のある方は、事前に医師へご相談ください。"
+    },
+    {
+     "q": "雨の日も馬に乗れますか？",
+     "a": "小雨であれば予定どおり進めますが、強い雨や風、雷のときは中止します。川の水かさや道の状態によって、時間やコースを変えることもあります。安全のため、当日の判断は馬方とガイドにお任せください。"
+    },
+    {
+     "q": "途中で疲れたら、馬を降りられますか？",
+     "a": "はい、いつでもガイドにお声がけください。休憩を増やしたり、乗る時間を短くしたりして調整します。乗馬をお休みして、キャンプでゆっくりお過ごしいただくこともできます。"
+    },
+    {
+     "q": "どんな服装がよいですか？",
+     "a": "すれを防ぐため、動きやすい長ズボンをおすすめします。靴は、つま先とかかとが覆われた、歩き慣れたものをお選びください。草原は日ざしと風が強く、朝晩は冷えますので、手袋、日焼け止め、羽織れる上着もあると安心です。"
+    },
+    {
+     "q": "海外旅行保険はどうすればよいですか？",
+     "a": "モンゴル旅行では海外旅行保険への加入が必須です。日本でご加入のうえ、ご出発ください。乗馬には落馬などの危険が伴います。乗馬中のけがが補償の対象になるか、ご加入の前に保険会社へご確認ください。"
+    },
+    {
+     "q": "両替はどのようにすればよいですか？",
+     "a": "日本円または米ドルをご用意のうえ、モンゴル到着後に空港内の銀行または両替所でモンゴルトゥグルグへ両替されることをおすすめします。両替所によっては受け付けていない場合や、銀行によって対応が異なる場合があります。為替レートがあまり良くないこともありますので、必要な分を計画的に両替されることをおすすめします。"
+    },
+    {
+     "q": "SIMカードはどこで購入できますか？",
+     "a": "空港や市内でご購入いただけます。また、ご希望の場合は、事前に旅行担当スタッフまでお知らせいただければ、あらかじめご用意し、ガイドがお渡しいたします。"
+    },
+    {
+     "q": "電圧は日本と同じですか？ゲルでもスマートフォンの充電はできますか？",
+     "a": "モンゴルの電圧は220Vで、日本（100V）とは異なります。コンセントの形状も異なるため、変換プラグ（Cタイプ）をご持参ください。ゲルでも電気は使用できますが、過負荷や停電防止のため、1棟あたりコンセントは1〜2か所のみとなっています。2〜3口の電源タップをご持参いただくと便利です。"
+    },
+    {
+     "q": "ゲルに宿泊する際の注意点はありますか？",
+     "a": "キャンプによってはアメニティのご用意がない場合がありますので、歯ブラシ・歯磨き粉などの洗面用具やスリッパをご持参ください。タオルは基本的にご用意しておりますが、念のため予備を1枚お持ちいただくと安心です。寒さが気になる方は、防寒着をご準備ください。ゲル内は土足禁止のため、入口で靴を脱いでお入りください。暖房付きのゲルでは、ストーブに可燃物を近づけないよう十分ご注意ください。外出の際は、必ず施錠をお願いいたします。"
+    }
+   ],
+   "highlights": [],
+   "sort_order": 5,
+   "package_type": "full"
+  },
+  {
+   "id": "prod-1798530000004",
+   "name": "上級 大草原100kmの乗馬",
+   "description": "長い時間の乗馬に慣れた方のための6泊7日です。川を渡り、岩山を越え、草原を抜けて、テレルジからチンギス・ハーン騎馬像、13世紀村へ。5日間で約100kmを馬で進みます。\n乗馬は合わせて約23〜25時間。1日約20km前後の行程が5日続く、体力のいるコースです。",
+   "category": "モンゴル乗馬旅行",
+   "price": 0,
+   "original_price": 0,
+   "images": [
+    "/api/images/product-details/1788147656613_dke3tpvx5.webp",
+    "/api/images/product-details/1788146907333_389wgk9f8.webp",
+    "/api/images/designs/central/41c78b09-58024137.webp",
+    "/api/images/designs/central/b066c6a1-986be599.webp",
+    "/api/images/product-details/1775014114667_fn9mvrq9m.webp"
+   ],
+   "main_images": [
+    "/api/images/product-details/1788147656613_dke3tpvx5.webp",
+    "/api/images/product-details/1788146907333_389wgk9f8.webp",
+    "/api/images/designs/central/41c78b09-58024137.webp",
+    "/api/images/designs/central/b066c6a1-986be599.webp",
+    "/api/images/product-details/1775014114667_fn9mvrq9m.webp"
+   ],
+   "thumbnail": "/api/images/product-details/1788147656613_dke3tpvx5.webp",
+   "status": "active",
+   "tags": [
+    "上級",
+    "テレルジ国立公園",
+    "木造コテージ泊"
+   ],
+   "duration": "6泊7日",
+   "included": [
+    "全日程宿泊",
+    "全日程食事付き",
+    "全日程専用車両（送迎／移動）",
+    "全日程日本語ガイド同行",
+    "乗馬（5日間・合計約23〜25時間）",
+    "韓国料理／ホルホグ／しゃぶしゃぶ提供",
+    "モンゴル靴下 1名様につき1足プレゼント",
+    "キャンプチェア＆テーブルセット",
+    "燃料費",
+    "観光地入場料",
+    "1日1本ミネラルウォーター提供",
+    "ポンチョ（6名以下のチーム限定）"
+   ],
+   "excluded": [
+    "海外旅行保険",
+    "国際線航空券",
+    "レンタル用品費用",
+    "個人的費用"
+   ],
+   "detail_blocks": [
+    {
+     "id": "block-prod-1798530000004-design",
+     "type": "design",
+     "content": {
+      "templateId": "riding-signature",
+      "values": {}
+     }
+    }
+   ],
+   "itinerary_blocks": [
+    {
+     "id": "block-prod-1798530000004-d1",
+     "type": "dayInfo",
+     "content": {
+      "id": "dayinfo-prod-1798530000004-1",
+      "dayLabel": "1日目",
+      "dayDate": "",
+      "title": "ウランバートル",
+      "description": "空港でガイドと合流し、市内のホテルでゆっくり休みます。",
+      "sceneId": "cs-ub-arrive-evening",
+      "moveTime": "",
+      "meals": {
+       "breakfast": "-",
+       "lunch": "-",
+       "dinner": "サンドイッチ・ハンバーガー"
+      },
+      "accommodation": "4つ星ホテル",
+      "accommodationSubtitle": "Grand Hill Hotel",
+      "accommodationDescription": "ウランバートル市内の4つ星ホテルです。\n2名1室",
+      "accommodationAmenities": [],
+      "accommodationImages": [
+       "/api/images/product-details/1775010465449_hoky64u36.webp",
+       "/api/images/product-details/1775010465457_v2orb7w2m.webp",
+       "/api/images/product-details/1775010465455_xxmnoeqbp.webp"
+      ]
+     }
+    },
+    {
+     "id": "block-prod-1798530000004-d1-l0",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000004-1-0",
+      "time": "",
+      "title": "チンギス・ハーン国際空港でガイドと合流",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000004-d1-l1",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000004-1-1",
+      "time": "",
+      "title": "ホテルへ移動",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000004-d1-l2",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000004-1-2",
+      "time": "",
+      "title": "ホテル到着・チェックイン・休憩",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000004-d1-gap",
+     "type": "divider",
+     "content": {
+      "style": "space",
+      "height": 40
+     }
+    },
+    {
+     "id": "block-prod-1798530000004-d2",
+     "type": "dayInfo",
+     "content": {
+      "id": "dayinfo-prod-1798530000004-2",
+      "dayLabel": "2日目",
+      "dayDate": "",
+      "title": "テレルジの奥地",
+      "description": "深い川を渡り、岩山を越える約20km。馬に乗ったまま次の宿へ。",
+      "sceneId": "cs-ride-river-rock",
+      "moveTime": "移動 約1時間30分",
+      "meals": {
+       "breakfast": "ホテル食",
+       "lunch": "お弁当",
+       "dinner": "キャンプ食"
+      },
+      "accommodation": "木造コテージ",
+      "accommodationSubtitle": "木造コテージ風リゾート",
+      "accommodationDescription": "森と川に囲まれたキャンプの木造コテージです。ご一行だけで、4名1室でお過ごしいただけます。",
+      "accommodationAmenities": [],
+      "accommodationImages": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000004-d2-l0",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000004-2-0",
+      "time": "",
+      "title": "朝食後、ガイドと合流して出発",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000004-d2-l1",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000004-2-1",
+      "time": "",
+      "title": "テレルジ国立公園へ移動",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000004-d2-l2",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000004-2-2",
+      "time": "",
+      "title": "川を渡り、岩山を越える乗馬（約20km・約5〜6時間）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000004-d2-l3",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000004-2-3",
+      "time": "",
+      "title": "途中で昼食（お弁当）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000004-d2-l4",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000004-2-4",
+      "time": "",
+      "title": "木造コテージに到着・チェックイン",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000004-d2-l5",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000004-2-5",
+      "time": "",
+      "title": "夕食後、自由時間",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000004-d2-gap",
+     "type": "divider",
+     "content": {
+      "style": "space",
+      "height": 40
+     }
+    },
+    {
+     "id": "block-prod-1798530000004-d3",
+     "type": "dayInfo",
+     "content": {
+      "id": "dayinfo-prod-1798530000004-3",
+      "dayLabel": "3日目",
+      "dayDate": "",
+      "title": "テレルジ国立公園",
+      "description": "約20kmを馬で進み、テレルジの村へ。亀石とアリヤバル寺院を訪ねます。",
+      "sceneId": "cs-ride-village",
+      "moveTime": "",
+      "meals": {
+       "breakfast": "キャンプ食",
+       "lunch": "韓国料理",
+       "dinner": "キャンプ食"
+      },
+      "accommodation": "高級ゲル",
+      "accommodationSubtitle": "トイレ・シャワー完備の高級ゲル",
+      "accommodationDescription": "外観は伝統的なゲルのまま、室内に専用のトイレとシャワーを備えています。ご一行だけで、4名1室でお過ごしいただけます。",
+      "accommodationAmenities": [
+       "トイレ・シャワー完備"
+      ],
+      "accommodationImages": [
+       "/api/images/product-details/1775013043673_aekogzn2u.webp",
+       "/api/images/product-details/1775013043667_5c9p3b0pq.webp",
+       "/api/images/product-details/1775013043688_nt4vefxn3.webp"
+      ]
+     }
+    },
+    {
+     "id": "block-prod-1798530000004-d3-l0",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000004-3-0",
+      "time": "",
+      "title": "朝食後、馬に乗って出発",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000004-d3-l1",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000004-3-1",
+      "time": "",
+      "title": "テレルジの村まで乗馬（約20km・約5時間）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000004-d3-l2",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000004-3-2",
+      "time": "",
+      "title": "昼食（韓国料理）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000004-d3-l3",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000004-3-3",
+      "time": "",
+      "title": "亀石・アリヤバル寺院を見学",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000004-d3-l4",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000004-3-4",
+      "time": "",
+      "title": "キャンプに到着・夕食",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000004-d3-l5",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000004-3-5",
+      "time": "",
+      "title": "星空観賞",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000004-d3-gap",
+     "type": "divider",
+     "content": {
+      "style": "space",
+      "height": 40
+     }
+    },
+    {
+     "id": "block-prod-1798530000004-d4",
+     "type": "dayInfo",
+     "content": {
+      "id": "dayinfo-prod-1798530000004-4",
+      "dayLabel": "4日目",
+      "dayDate": "",
+      "title": "テレルジ国立公園",
+      "description": "この旅で最も長い、約25kmの草原。夕食はホルホグです。",
+      "sceneId": "cs-ride-steppe",
+      "moveTime": "",
+      "meals": {
+       "breakfast": "キャンプ食",
+       "lunch": "お弁当",
+       "dinner": "ホルホグ"
+      },
+      "accommodation": "高級ゲル",
+      "accommodationSubtitle": "トイレ・シャワー完備の高級ゲル",
+      "accommodationDescription": "外観は伝統的なゲルのまま、室内に専用のトイレとシャワーを備えています。ご一行だけで、4名1室でお過ごしいただけます。",
+      "accommodationAmenities": [
+       "トイレ・シャワー完備"
+      ],
+      "accommodationImages": [
+       "/api/images/product-details/1775013043673_aekogzn2u.webp",
+       "/api/images/product-details/1775013043667_5c9p3b0pq.webp",
+       "/api/images/product-details/1775013043688_nt4vefxn3.webp"
+      ]
+     }
+    },
+    {
+     "id": "block-prod-1798530000004-d4-l0",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000004-4-0",
+      "time": "",
+      "title": "朝食後、馬に乗って出発",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000004-d4-l1",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000004-4-1",
+      "time": "",
+      "title": "大草原で乗馬（約25km・約5時間）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000004-d4-l2",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000004-4-2",
+      "time": "",
+      "title": "草原で昼食（お弁当）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000004-d4-l3",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000004-4-3",
+      "time": "",
+      "title": "キャンプへ戻り、自由時間",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000004-d4-l4",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000004-4-4",
+      "time": "",
+      "title": "夕食（ホルホグ）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000004-d4-l5",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000004-4-5",
+      "time": "",
+      "title": "星空観賞",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000004-d4-gap",
+     "type": "divider",
+     "content": {
+      "style": "space",
+      "height": 40
+     }
+    },
+    {
+     "id": "block-prod-1798530000004-d5",
+     "type": "dayInfo",
+     "content": {
+      "id": "dayinfo-prod-1798530000004-5",
+      "dayLabel": "5日目",
+      "dayDate": "",
+      "title": "ツォンジン・ボルドグ",
+      "description": "チンギス・ハーン騎馬像を見学し、まわりの草原で乗馬。",
+      "sceneId": "cs-ride-statue",
+      "moveTime": "",
+      "meals": {
+       "breakfast": "キャンプ食",
+       "lunch": "現地食",
+       "dinner": "キャンプ食"
+      },
+      "accommodation": "高級ゲル",
+      "accommodationSubtitle": "トイレ・シャワー完備の高級ゲル",
+      "accommodationDescription": "外観は伝統的なゲルのまま、室内に専用のトイレとシャワーを備えています。ご一行だけで、4名1室でお過ごしいただけます。",
+      "accommodationAmenities": [
+       "トイレ・シャワー完備"
+      ],
+      "accommodationImages": [
+       "/api/images/product-details/1775013043673_aekogzn2u.webp",
+       "/api/images/product-details/1775013043667_5c9p3b0pq.webp",
+       "/api/images/product-details/1775013043688_nt4vefxn3.webp"
+      ]
+     }
+    },
+    {
+     "id": "block-prod-1798530000004-d5-l0",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000004-5-0",
+      "time": "",
+      "title": "朝食後、ガイドと合流して出発",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000004-d5-l1",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000004-5-1",
+      "time": "",
+      "title": "チンギス・ハーン騎馬像と博物館を見学",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000004-d5-l2",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000004-5-2",
+      "time": "",
+      "title": "昼食（現地食）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000004-d5-l3",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000004-5-3",
+      "time": "",
+      "title": "騎馬像を望む草原で乗馬（12〜18km・約3〜4時間）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000004-d5-l4",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000004-5-4",
+      "time": "",
+      "title": "キャンプに到着・夕食",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000004-d5-gap",
+     "type": "divider",
+     "content": {
+      "style": "space",
+      "height": 40
+     }
+    },
+    {
+     "id": "block-prod-1798530000004-d6",
+     "type": "dayInfo",
+     "content": {
+      "id": "dayinfo-prod-1798530000004-6",
+      "dayLabel": "6日目",
+      "dayDate": "",
+      "title": "ウランバートル",
+      "description": "13世紀村まで約20kmの乗馬。夕方に首都へ戻り、しゃぶしゃぶの夕食。",
+      "sceneId": "cs-ride-old-village",
+      "moveTime": "",
+      "meals": {
+       "breakfast": "キャンプ食",
+       "lunch": "現地食",
+       "dinner": "しゃぶしゃぶ"
+      },
+      "accommodation": "4つ星ホテル",
+      "accommodationSubtitle": "Grand Hill Hotel",
+      "accommodationDescription": "ウランバートル市内の4つ星ホテルです。\n2名1室",
+      "accommodationAmenities": [],
+      "accommodationImages": [
+       "/api/images/product-details/1775010465449_hoky64u36.webp",
+       "/api/images/product-details/1775010465457_v2orb7w2m.webp",
+       "/api/images/product-details/1775010465455_xxmnoeqbp.webp"
+      ]
+     }
+    },
+    {
+     "id": "block-prod-1798530000004-d6-l0",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000004-6-0",
+      "time": "",
+      "title": "朝食後、遊牧民の馬に乗って出発",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000004-d6-l1",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000004-6-1",
+      "time": "",
+      "title": "13世紀村まで乗馬（約20km・約5時間）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000004-d6-l2",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000004-6-2",
+      "time": "",
+      "title": "昼食（現地食）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000004-d6-l3",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000004-6-3",
+      "time": "",
+      "title": "ウランバートル市内へ移動",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000004-d6-l4",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000004-6-4",
+      "time": "",
+      "title": "スフバートル広場を散策",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000004-d6-l5",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000004-6-5",
+      "time": "",
+      "title": "夕食（しゃぶしゃぶ）",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000004-d6-gap",
+     "type": "divider",
+     "content": {
+      "style": "space",
+      "height": 40
+     }
+    },
+    {
+     "id": "block-prod-1798530000004-d7",
+     "type": "dayInfo",
+     "content": {
+      "id": "dayinfo-prod-1798530000004-7",
+      "dayLabel": "7日目",
+      "dayDate": "",
+      "title": "空港",
+      "description": "",
+      "sceneId": "cs-khuvsgul-hotel-airport",
+      "moveTime": "移動 約1時間",
+      "meals": {
+       "breakfast": "ホテル食",
+       "lunch": "",
+       "dinner": ""
+      },
+      "accommodation": "",
+      "accommodationSubtitle": "",
+      "accommodationDescription": "",
+      "accommodationAmenities": [],
+      "accommodationImages": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000004-d7-l0",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000004-7-0",
+      "time": "",
+      "title": "朝食後、ガイドと合流して出発",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000004-d7-l1",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000004-7-1",
+      "time": "",
+      "title": "チンギス・ハーン国際空港へ移動",
+      "description": "",
+      "images": []
+     }
+    },
+    {
+     "id": "block-prod-1798530000004-d7-l2",
+     "type": "timeline",
+     "content": {
+      "id": "timeline-prod-1798530000004-7-2",
+      "time": "",
+      "title": "チェックイン・出国審査",
+      "description": "",
+      "images": []
+     }
+    }
+   ],
+   "pricing_options": [],
+   "faqs": [
+    {
+     "q": "どのくらいの経験があれば参加できますか？",
+     "a": "長い時間の乗馬に慣れた方のためのコースです。1日約20km前後、3〜6時間の乗馬が5日続きます。道が整っていない場所も多いため、ご予約の前に、これまでの乗馬経験をお聞かせください。"
+    },
+    {
+     "q": "年齢や体重、健康状態の条件はありますか？",
+     "a": "ご年齢、体重、健康状態によっては、ご参加いただけない場合や、コースを変更する場合があります。ご予約の前にお知らせください。妊娠中の方や、心臓・背骨・腰に持病のある方は、事前に医師へご相談ください。"
+    },
+    {
+     "q": "雨の日も馬に乗れますか？",
+     "a": "小雨であれば予定どおり進めますが、強い雨や風、雷のときは中止します。川の水かさや道の状態によって、時間やコースを変えることもあります。安全のため、当日の判断は馬方とガイドにお任せください。"
+    },
+    {
+     "q": "途中で疲れたら、馬を降りられますか？",
+     "a": "はい、いつでもガイドにお声がけください。休憩を増やしたり、乗る時間を短くしたりして調整します。乗馬をお休みして、キャンプでゆっくりお過ごしいただくこともできます。"
+    },
+    {
+     "q": "どんな服装がよいですか？",
+     "a": "すれを防ぐため、動きやすい長ズボンをおすすめします。靴は、つま先とかかとが覆われた、歩き慣れたものをお選びください。草原は日ざしと風が強く、朝晩は冷えますので、手袋、日焼け止め、羽織れる上着もあると安心です。"
+    },
+    {
+     "q": "海外旅行保険はどうすればよいですか？",
+     "a": "モンゴル旅行では海外旅行保険への加入が必須です。日本でご加入のうえ、ご出発ください。乗馬には落馬などの危険が伴います。乗馬中のけがが補償の対象になるか、ご加入の前に保険会社へご確認ください。"
+    },
+    {
+     "q": "両替はどのようにすればよいですか？",
+     "a": "日本円または米ドルをご用意のうえ、モンゴル到着後に空港内の銀行または両替所でモンゴルトゥグルグへ両替されることをおすすめします。両替所によっては受け付けていない場合や、銀行によって対応が異なる場合があります。為替レートがあまり良くないこともありますので、必要な分を計画的に両替されることをおすすめします。"
+    },
+    {
+     "q": "SIMカードはどこで購入できますか？",
+     "a": "空港や市内でご購入いただけます。また、ご希望の場合は、事前に旅行担当スタッフまでお知らせいただければ、あらかじめご用意し、ガイドがお渡しいたします。"
+    },
+    {
+     "q": "電圧は日本と同じですか？ゲルでもスマートフォンの充電はできますか？",
+     "a": "モンゴルの電圧は220Vで、日本（100V）とは異なります。コンセントの形状も異なるため、変換プラグ（Cタイプ）をご持参ください。ゲルでも電気は使用できますが、過負荷や停電防止のため、1棟あたりコンセントは1〜2か所のみとなっています。2〜3口の電源タップをご持参いただくと便利です。"
+    },
+    {
+     "q": "ゲルに宿泊する際の注意点はありますか？",
+     "a": "キャンプによってはアメニティのご用意がない場合がありますので、歯ブラシ・歯磨き粉などの洗面用具やスリッパをご持参ください。タオルは基本的にご用意しておりますが、念のため予備を1枚お持ちいただくと安心です。寒さが気になる方は、防寒着をご準備ください。ゲル内は土足禁止のため、入口で靴を脱いでお入りください。暖房付きのゲルでは、ストーブに可燃物を近づけないよう十分ご注意ください。外出の際は、必ず施錠をお願いいたします。"
+    }
+   ],
+   "highlights": [],
+   "sort_order": 5,
+   "package_type": "full"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "cs-ride-terelj-trek",
+   "name": "테를지 약 20km 승마 (초급)",
+   "group": "승마 · 트레킹",
+   "place": "테를지 국립공원",
+   "region": "テレルジ国立公園",
+   "subtitle": "森を抜け、川を渡る、約20kmの道のり",
+   "intro": "2日目に覚えたことを胸に、いよいよ草原の奥へ。\n山のふもとや川を越えながら、約5時間かけてゆっくり進みます。",
+   "photos": [
+    "/api/images/product-details/1788147677390_vt369l1p2.webp",
+    "/api/images/product-details/1775014116998_3jpzo7rzh.webp",
+    "/api/images/product-details/1775014403147_n1shrxjbm.webp"
+   ],
+   "label": "TERELJ",
+   "timelineSub": "練習の成果を、草原で",
+   "amenities": [
+    "4名1室",
+    "トイレ・シャワー完備"
+   ],
+   "activities": [
+    {
+     "icon": "horse-ride",
+     "label": "約20kmの\n乗馬"
+    },
+    {
+     "icon": "camp-fire",
+     "label": "ホルホグ"
+    },
+    {
+     "icon": "star-sky",
+     "label": "星空観賞"
+    }
+   ],
+   "cards": [
+    {
+     "image": "/api/images/product-details/1788147683040_xtai0uhas.webp",
+     "title": "草原で馬を休ませて、お弁当を",
+     "body": "馬が草をはむあいだ、わたしたちも草の上でひと休み。\n風の音だけが聞こえる、ぜいたくな昼休みです。"
+    },
+    {
+     "image": "/api/images/designs/gobidest/d65490cd-4c6e89f3.webp",
+     "title": "夕食は、伝統料理「ホルホグ」",
+     "body": "羊肉やヤギ肉を、熱々に焼いた石と一緒に蒸し焼きにします。\nたっぷり馬に乗った日の、ごちそうです。"
+    }
+   ],
+   "tip": "コースと速さは、当日の天気と皆さまの慣れ具合に合わせて馬方が決めます。疲れたときは、遠慮なくガイドにお声がけください。",
+   "active": true,
+   "defaults": {
+    "move": "",
+    "breakfast": "キャンプ食",
+    "lunch": "現地食",
+    "dinner": "キャンプ食",
+    "stay": "高級ゲル",
+    "stay_title": "トイレ・シャワー完備の高級ゲル",
+    "stay_desc": "外観は伝統的なゲルのまま、室内に専用のトイレとシャワーを備えています。ご一行だけで、4名1室でお過ごしいただけます。",
+    "stay_note": "",
+    "stay_img": "/api/images/product-details/1775013043673_aekogzn2u.webp",
+    "lines": ""
+   }
+  },
+  {
+   "id": "cs-ride-nomad",
+   "name": "유목민 방문 · 승마 · 코티지로 이동",
+   "group": "승마 · 트레킹",
+   "place": "테를지 국립공원",
+   "region": "テレルジの奥地",
+   "subtitle": "遊牧民のゲルを訪ね、森の奥のコテージへ",
+   "intro": "遊牧民のゲルで、温かいお茶をいただきます。\n草原でひと乗りしたあとは、車でさらに奥へ。森と川に囲まれた木造コテージに泊まります。",
+   "photos": [
+    "/api/images/product-details/1788146907333_389wgk9f8.webp",
+    "/api/images/product-details/1788428281900_fv1uatxcn.webp",
+    "/api/images/product-details/1788256540403_8qvm995ny.webp"
+   ],
+   "label": "TERELJ",
+   "timelineSub": "暮らしにふれて、森の宿へ",
+   "amenities": [
+    "4名1室"
+   ],
+   "activities": [
+    {
+     "icon": "guide-meet",
+     "label": "遊牧民の\nゲル訪問"
+    },
+    {
+     "icon": "horse-ride",
+     "label": "乗馬"
+    },
+    {
+     "icon": "car-drive",
+     "label": "コテージへ\n移動"
+    }
+   ],
+   "cards": [
+    {
+     "image": "/api/images/product-details/1788146901631_yk6swsk0e.webp",
+     "title": "馬とも、すっかり顔なじみ",
+     "body": "乗馬も3日目。手綱を持つ手にも余裕が生まれます。\n草原の景色を楽しみながら、のびのびと進みます。"
+    }
+   ],
+   "tip": "遊牧民のゲルでは、敷居を踏まずに右足から入るのが礼儀とされています。",
+   "active": true,
+   "defaults": {
+    "move": "",
+    "breakfast": "キャンプ食",
+    "lunch": "現地食",
+    "dinner": "キャンプ食",
+    "stay": "木造コテージ",
+    "stay_title": "木造コテージ風リゾート",
+    "stay_desc": "森と川に囲まれたキャンプの木造コテージです。ご一行だけで、4名1室でお過ごしいただけます。",
+    "stay_note": "",
+    "stay_img": "",
+    "lines": ""
+   }
+  },
+  {
+   "id": "cs-ride-forest",
+   "name": "코티지 주변 숲 · 초원 승마 · 캠프파이어",
+   "group": "승마 · 트레킹",
+   "place": "테를지 국립공원",
+   "region": "テレルジの奥地",
+   "subtitle": "人の少ない森と草原を、馬の背で",
+   "intro": "コテージのまわりに広がる、静かな森と草原へ。\n午後は川辺を散歩したり、部屋でひと休みしたり。夜は火を囲んで過ごします。",
+   "photos": [
+    "/img/horse/theme/grazing.webp",
+    "/img/central/horse-caravan-forest.webp",
+    "/img/central/forest-trail-rider.webp"
+   ],
+   "label": "TERELJ",
+   "timelineSub": "森の朝から、焚き火の夜まで",
+   "amenities": [
+    "4名1室"
+   ],
+   "activities": [
+    {
+     "icon": "horse-ride",
+     "label": "乗馬"
+    },
+    {
+     "icon": "sunset-view",
+     "label": "自由時間"
+    },
+    {
+     "icon": "camp-fire",
+     "label": "キャンプ\nファイヤー"
+    }
+   ],
+   "cards": [
+    {
+     "image": "/img/khuvsgul/theme/fire.webp",
+     "title": "火を囲んで、旅の話を",
+     "body": "薪のはぜる音を聞きながら、今日乗った馬の話に花が咲きます。\n風の強い日や雨の日は、火をおこせないことがあります。"
+    }
+   ],
+   "tip": "足もとがやわらかく、でこぼこした場所もあります。手綱は短めに持ち、馬方の合図に合わせて進みましょう。",
+   "active": true,
+   "defaults": {
+    "move": "",
+    "breakfast": "キャンプ食",
+    "lunch": "現地食",
+    "dinner": "キャンプ食",
+    "stay": "木造コテージ",
+    "stay_title": "木造コテージ風リゾート",
+    "stay_desc": "森と川に囲まれたキャンプの木造コテージです。ご一行だけで、4名1室でお過ごしいただけます。",
+    "stay_note": "",
+    "stay_img": "",
+    "lines": ""
+   }
+  },
+  {
+   "id": "cs-ride-hill",
+   "name": "테를지 약 20km 승마 (중급 첫날)",
+   "group": "승마 · 트레킹",
+   "place": "테를지 국립공원",
+   "region": "テレルジ国立公園",
+   "subtitle": "馬場で足慣らしをして、トール川を望む丘へ",
+   "intro": "馬場で馬との呼吸を合わせてから、草原へ出ます。\n岩山のふもとを抜け、天気がよければ、トール川を見下ろす丘まで登ります。",
+   "photos": [
+    "/api/images/product-details/1788428128928_4jlm56k4t.webp",
+    "/api/images/product-details/1775011263528_5aviecm2t.webp",
+    "/api/images/product-details/1775012097934_qk5khx729.webp"
+   ],
+   "label": "TERELJ",
+   "timelineSub": "馬と呼吸を合わせる一日",
+   "amenities": [
+    "4名1室",
+    "トイレ・シャワー完備"
+   ],
+   "activities": [
+    {
+     "icon": "horse-ride",
+     "label": "約20kmの\n乗馬"
+    },
+    {
+     "icon": "camp-fire",
+     "label": "ホルホグ"
+    },
+    {
+     "icon": "star-sky",
+     "label": "星空観賞"
+    }
+   ],
+   "cards": [
+    {
+     "image": "/api/images/product-details/1775012245157_l56hhnk02.webp",
+     "title": "まずは、体のバランスから",
+     "body": "モンゴルの馬は、日本の乗馬クラブの馬とは鞍も合図も少し違います。\n馬方に教わりながら、揺れに体をなじませます。"
+    },
+    {
+     "image": "/api/images/product-details/1775012248543_5nuwmjupe.webp",
+     "title": "馬方と並んで",
+     "body": ""
+    },
+    {
+     "image": "/api/images/product-details/1775012239980_kjtiy0rzl.webp",
+     "title": "森沿いの道をゆく",
+     "body": ""
+    },
+    {
+     "image": "/api/images/designs/gobidest/d65490cd-4c6e89f3.webp",
+     "title": "夕食は、伝統料理「ホルホグ」",
+     "body": "羊肉やヤギ肉を、熱々に焼いた石と一緒に蒸し焼きにします。\nたっぷり馬に乗った日の、ごちそうです。"
+    }
+   ],
+   "tip": "しばらく馬から離れていた方は、最初にガイドへお知らせください。行き先は、天気と皆さまの経験に合わせて決めます。",
+   "active": true,
+   "defaults": {
+    "move": "",
+    "breakfast": "キャンプ食",
+    "lunch": "現地食",
+    "dinner": "キャンプ食",
+    "stay": "高級ゲル",
+    "stay_title": "トイレ・シャワー完備の高級ゲル",
+    "stay_desc": "外観は伝統的なゲルのまま、室内に専用のトイレとシャワーを備えています。ご一行だけで、4名1室でお過ごしいただけます。",
+    "stay_note": "",
+    "stay_img": "/api/images/product-details/1775013043673_aekogzn2u.webp",
+    "lines": ""
+   }
+  },
+  {
+   "id": "cs-ride-river-rock",
+   "name": "강 건너기 · 돌산 약 20km 이동 승마 → 코티지",
+   "group": "승마 · 트레킹",
+   "place": "테를지 국립공원",
+   "region": "テレルジの奥地",
+   "subtitle": "川を渡り、岩山を越えて、次の宿へ",
+   "intro": "今日は馬に乗ったまま、次の宿を目指します。\n深い川を渡り、岩の多い山道を越える、この旅いちばんの冒険です。",
+   "photos": [
+    "/api/images/product-details/1788147677390_vt369l1p2.webp",
+    "/api/images/product-details/1775014403147_n1shrxjbm.webp",
+    "/api/images/product-details/1775014403128_8r5u5vfmu.webp"
+   ],
+   "label": "TERELJ",
+   "timelineSub": "馬で旅をする、ということ",
+   "amenities": [
+    "4名1室"
+   ],
+   "activities": [
+    {
+     "icon": "horse-ride",
+     "label": "約20kmの\n乗馬"
+    },
+    {
+     "icon": "turtle-rock",
+     "label": "岩山越え"
+    },
+    {
+     "icon": "hotel-rest",
+     "label": "コテージ泊"
+    }
+   ],
+   "cards": [
+    {
+     "image": "/api/images/product-details/1775014314664_j7vmwhx43.webp",
+     "title": "道のない道を、馬とともに",
+     "body": "車では入れない谷や尾根も、馬となら進めます。\n移動そのものが旅だった頃のモンゴルを、体で感じる一日です。"
+    },
+    {
+     "image": "/api/images/product-details/1788147683040_xtai0uhas.webp",
+     "title": "草の上で、ひと休み",
+     "body": "川を渡り終えたら、馬の腹帯をゆるめて休憩です。\n約5〜6時間の長い道のり。水分をとりながら進みます。"
+    }
+   ],
+   "tip": "整備されていない道が続きます。手綱をしっかり持ち、川を渡るときは馬方の合図を待ってから進んでください。水かさによっては、渡る場所やコースを変えます。",
+   "active": true,
+   "defaults": {
+    "move": "",
+    "breakfast": "キャンプ食",
+    "lunch": "現地食",
+    "dinner": "キャンプ食",
+    "stay": "木造コテージ",
+    "stay_title": "木造コテージ風リゾート",
+    "stay_desc": "森と川に囲まれたキャンプの木造コテージです。ご一行だけで、4名1室でお過ごしいただけます。",
+    "stay_note": "",
+    "stay_img": "",
+    "lines": ""
+   }
+  },
+  {
+   "id": "cs-ride-village",
+   "name": "약 20km 승마로 테를지 마을 · 거북바위 · 아리야발",
+   "group": "승마 · 트레킹",
+   "place": "테를지 국립공원",
+   "region": "テレルジ国立公園",
+   "subtitle": "馬で村へ戻り、亀石とアリヤバル寺院へ",
+   "intro": "森のコテージをあとに、約20kmの道をテレルジの村まで進みます。\n昼食のあとは馬を降りて、亀石とアリヤバル寺院を訪ねます。",
+   "photos": [
+    "/api/images/designs/central/b066c6a1-986be599.webp",
+    "/api/images/product-details/1775012239980_kjtiy0rzl.webp",
+    "/api/images/product-details/1775012248543_5nuwmjupe.webp"
+   ],
+   "label": "TERELJ",
+   "timelineSub": "馬の旅と、名所めぐり",
+   "amenities": [
+    "4名1室",
+    "トイレ・シャワー完備"
+   ],
+   "activities": [
+    {
+     "icon": "horse-ride",
+     "label": "約20kmの\n乗馬"
+    },
+    {
+     "icon": "turtle-rock",
+     "label": "亀石"
+    },
+    {
+     "icon": "temple-visit",
+     "label": "アリヤバル\n寺院"
+    }
+   ],
+   "cards": [
+    {
+     "image": "/api/images/product-details/1775012579768_3yftbzbpi.webp",
+     "title": "テレルジの守り神、亀石",
+     "body": "長い年月をかけて風と雨が削り出した、自然の彫刻です。\n亀が首をもたげたような姿は、村のどこからでも目を引きます。"
+    },
+    {
+     "image": "/api/images/product-details/1775012641088_q5c8st72n.webp",
+     "title": "108段の先に建つ、アリヤバル寺院",
+     "body": "象の姿をかたどった寺院で、階段は長い鼻を表しています。\n登りきると、テレルジの谷をひと目で見渡せます。"
+    }
+   ],
+   "tip": "寺院の階段は108段あります。乗馬のあとは足に疲れが残っていますので、手すりを使ってゆっくりどうぞ。",
+   "active": true,
+   "defaults": {
+    "move": "",
+    "breakfast": "キャンプ食",
+    "lunch": "現地食",
+    "dinner": "キャンプ食",
+    "stay": "高級ゲル",
+    "stay_title": "トイレ・シャワー完備の高級ゲル",
+    "stay_desc": "外観は伝統的なゲルのまま、室内に専用のトイレとシャワーを備えています。ご一行だけで、4名1室でお過ごしいただけます。",
+    "stay_note": "",
+    "stay_img": "/api/images/product-details/1775013043673_aekogzn2u.webp",
+    "lines": ""
+   }
+  },
+  {
+   "id": "cs-ride-steppe",
+   "name": "테를지 초원 약 25km 승마 (상급)",
+   "group": "승마 · 트레킹",
+   "place": "테를지 국립공원",
+   "region": "テレルジ国立公園",
+   "subtitle": "この旅で最も長い、約25kmの草原",
+   "intro": "見渡すかぎりの草原を、約5時間かけて進みます。\n広くひらけた場所では、馬方の合図で駈歩（かけあし）も楽しみます。",
+   "photos": [
+    "/api/images/product-details/1788147656613_dke3tpvx5.webp",
+    "/api/images/product-details/1775014114667_fn9mvrq9m.webp",
+    "/img/horse/theme/family.webp"
+   ],
+   "label": "TERELJ",
+   "timelineSub": "地平線に向かって",
+   "amenities": [
+    "4名1室",
+    "トイレ・シャワー完備"
+   ],
+   "activities": [
+    {
+     "icon": "horse-ride",
+     "label": "約25kmの\n乗馬"
+    },
+    {
+     "icon": "camp-fire",
+     "label": "ホルホグ"
+    },
+    {
+     "icon": "star-sky",
+     "label": "星空観賞"
+    }
+   ],
+   "cards": [
+    {
+     "image": "/api/images/product-details/1775012245157_l56hhnk02.webp",
+     "title": "どこまでも続く、一本の道",
+     "body": "前にも後ろにも、草原と空だけ。\n馬の足音に耳をすませながら、自分たちのペースで進みます。"
+    },
+    {
+     "image": "/api/images/designs/gobidest/d65490cd-4c6e89f3.webp",
+     "title": "夕食は、伝統料理「ホルホグ」",
+     "body": "羊肉やヤギ肉を、熱々に焼いた石と一緒に蒸し焼きにします。\nたっぷり馬に乗った日の、ごちそうです。"
+    },
+    {
+     "image": "/api/images/product-details/1775012840191_qx8bndxdy.webp",
+     "title": "ゲルの外は、満天の星",
+     "body": "明かりの少ないテレルジの夜。\n晴れた日は、天の川が山の端から立ちのぼります。"
+    }
+   ],
+   "tip": "3日続けて長く乗る日です。疲れがたまりやすいので、無理をせず、つらいときは早めに馬方かガイドへお伝えください。",
+   "active": true,
+   "defaults": {
+    "move": "",
+    "breakfast": "キャンプ食",
+    "lunch": "現地食",
+    "dinner": "キャンプ食",
+    "stay": "高級ゲル",
+    "stay_title": "トイレ・シャワー完備の高級ゲル",
+    "stay_desc": "外観は伝統的なゲルのまま、室内に専用のトイレとシャワーを備えています。ご一行だけで、4名1室でお過ごしいただけます。",
+    "stay_note": "",
+    "stay_img": "/api/images/product-details/1775013043673_aekogzn2u.webp",
+    "lines": ""
+   }
+  },
+  {
+   "id": "cs-ride-statue",
+   "name": "천진벌덕 기마상 · 12~18km 승마",
+   "group": "승마 · 트레킹",
+   "place": "울란바토르",
+   "region": "ツォンジン・ボルドグ",
+   "subtitle": "チンギス・ハーン騎馬像と、その麓の草原",
+   "intro": "世界最大の騎馬像を見学してから、像のまわりに広がる草原へ。\n約3〜4時間、12〜18kmの道のりを、体調に合わせて進みます。",
+   "photos": [
+    "/api/images/product-details/1775014912672_lg0kcdvun.webp",
+    "/api/images/product-details/1775014897109_jn2uiu9kg.webp",
+    "/api/images/product-details/1775015071851_4pl1wxrw6.webp"
+   ],
+   "label": "STATUE",
+   "timelineSub": "英雄が駆けた大地で",
+   "amenities": [
+    "4名1室",
+    "トイレ・シャワー完備"
+   ],
+   "activities": [
+    {
+     "icon": "statue-view",
+     "label": "騎馬像"
+    },
+    {
+     "icon": "museum-visit",
+     "label": "博物館"
+    },
+    {
+     "icon": "horse-ride",
+     "label": "12〜18kmの\n乗馬"
+    }
+   ],
+   "cards": [
+    {
+     "image": "/api/images/designs/central/41c78b09-58024137.webp",
+     "title": "草原にそびえる、銀色の騎馬像",
+     "body": "像の高さは約40m、台座は約10m。\n馬の頭にある展望台に立つと、これから進む草原が一望できます。"
+    },
+    {
+     "image": "/api/images/product-details/1788428128928_4jlm56k4t.webp",
+     "title": "騎馬像を背に、草原へ",
+     "body": "かつて騎馬の民が行き交った大地を、自分の手綱で進みます。\n疲れている方は、途中から車で移動することもできます。"
+    }
+   ],
+   "tip": "ワシを腕に乗せる体験は別料金です。",
+   "active": true,
+   "defaults": {
+    "move": "",
+    "breakfast": "キャンプ食",
+    "lunch": "現地食",
+    "dinner": "キャンプ食",
+    "stay": "高級ゲル",
+    "stay_title": "トイレ・シャワー完備の高級ゲル",
+    "stay_desc": "外観は伝統的なゲルのまま、室内に専用のトイレとシャワーを備えています。ご一行だけで、4名1室でお過ごしいただけます。",
+    "stay_note": "",
+    "stay_img": "/api/images/product-details/1775013043673_aekogzn2u.webp",
+    "lines": ""
+   }
+  },
+  {
+   "id": "cs-ride-old-village",
+   "name": "13세기 마을까지 약 20km 승마 → 울란바토르",
+   "group": "승마 · 트레킹",
+   "place": "울란바토르",
+   "region": "13世紀村 → ウランバートル",
+   "subtitle": "遊牧民の馬で、13世紀村へ",
+   "intro": "最後の乗馬は、地元の遊牧民が育てた馬で。\n約20kmの草原を進み、モンゴル帝国の時代の暮らしを再現した13世紀村を目指します。",
+   "photos": [
+    "/api/images/product-details/1788146907333_389wgk9f8.webp",
+    "/api/images/product-details/1788256540403_8qvm995ny.webp",
+    "/img/horse/theme/deel-rider.webp"
+   ],
+   "label": "STEPPE",
+   "timelineSub": "約100kmの旅の、ゴールへ",
+   "amenities": [
+    "シャワー可",
+    "充電可"
+   ],
+   "activities": [
+    {
+     "icon": "horse-ride",
+     "label": "約20kmの\n乗馬"
+    },
+    {
+     "icon": "folk-costume",
+     "label": "13世紀村"
+    },
+    {
+     "icon": "hotel-rest",
+     "label": "ホテルで休憩"
+    }
+   ],
+   "cards": [
+    {
+     "image": "/api/images/product-details/1788146901631_yk6swsk0e.webp",
+     "title": "最後の20kmは、遊牧民の馬と",
+     "body": "5日間で走った道のりは、合わせて約100km。\nゴールしたら、一緒に歩いてくれた馬に、ありがとうを伝えましょう。"
+    },
+    {
+     "image": "/api/images/product-details/1775015311039_adgw38h4s.webp",
+     "title": "首都の中心、スフバートル広場",
+     "body": "草原から一転、夕方の街へ。\n国会議事堂を背に、騎馬の銅像が迎えてくれます。"
+    },
+    {
+     "image": "/img/region/shabushabu-988.webp",
+     "title": "旅の締めくくりは、しゃぶしゃぶ",
+     "body": "薄切りの肉と野菜を、スープに軽くくぐらせていただきます。\n馬の話をしながら、最後の夜をゆっくりと。"
+    }
+   ],
+   "tip": "ウランバートルに着くのは夕方です。お買い物をご希望の方は、早めにガイドへお知らせください。",
+   "active": true,
+   "defaults": {
+    "move": "",
+    "breakfast": "キャンプ食",
+    "lunch": "現地食",
+    "dinner": "キャンプ食",
+    "stay": "4つ星ホテル",
+    "stay_title": "Grand Hill Hotel",
+    "stay_desc": "ウランバートル市内の4つ星ホテルです。\n2名1室",
+    "stay_note": "",
+    "stay_img": "/api/images/product-details/1775010465449_hoky64u36.webp",
+    "lines": ""
+   }
+  },
+  {
+   "id": "cs-ride-last-ub",
+   "name": "마지막 승마 → 칭기스칸 기마상 → 울란바토르",
+   "group": "승마 · 트레킹",
+   "place": "울란바토르",
+   "region": "テレルジ → ウランバートル",
+   "subtitle": "朝の草原で、最後のひと乗り",
+   "intro": "朝の澄んだ空気の中、馬と過ごす最後の時間です。\n馬を見送ったあとは、チンギス・ハーン騎馬像に立ち寄って、ウランバートルへ戻ります。",
+   "photos": [
+    "/api/images/product-details/1788147656613_dke3tpvx5.webp",
+    "/api/images/product-details/1775014114667_fn9mvrq9m.webp",
+    "/api/images/product-details/1775014897109_jn2uiu9kg.webp"
+   ],
+   "label": "ULAANBAATAR",
+   "timelineSub": "馬に別れを告げて、首都へ",
+   "amenities": [
+    "シャワー可",
+    "充電可"
+   ],
+   "activities": [
+    {
+     "icon": "horse-ride",
+     "label": "乗馬"
+    },
+    {
+     "icon": "statue-view",
+     "label": "騎馬像"
+    },
+    {
+     "icon": "museum-visit",
+     "label": "博物館"
+    },
+    {
+     "icon": "hotel-rest",
+     "label": "ホテルで休憩"
+    }
+   ],
+   "cards": [
+    {
+     "image": "/api/images/designs/central/41c78b09-58024137.webp",
+     "title": "草原にそびえる、銀色の騎馬像",
+     "body": "像の高さは約40m、台座は約10m。\n馬の頭にある展望台からは、旅した草原を見渡せます。"
+    },
+    {
+     "image": "/api/images/product-details/1775015071851_4pl1wxrw6.webp",
+     "title": "牛革250頭分の巨大ブーツ",
+     "body": ""
+    },
+    {
+     "image": "/api/images/product-details/1775015071811_gemkkciz7.webp",
+     "title": "巨大な馬の鞭",
+     "body": ""
+    },
+    {
+     "image": "/api/images/product-details/1775015311039_adgw38h4s.webp",
+     "title": "首都の中心、スフバートル広場",
+     "body": "広場の中央に立つのは、革命の英雄スフバートルの騎馬像。\n夕方の散歩にもぴったりです。"
+    },
+    {
+     "image": "/img/region/shabushabu-988.webp",
+     "title": "旅の締めくくりは、しゃぶしゃぶ",
+     "body": "薄切りの肉と野菜を、スープに軽くくぐらせていただきます。\n馬の話をしながら、最後の夜をゆっくりと。"
+    }
+   ],
+   "tip": "",
+   "active": true,
+   "defaults": {
+    "move": "",
+    "breakfast": "キャンプ食",
+    "lunch": "現地食",
+    "dinner": "キャンプ食",
+    "stay": "4つ星ホテル",
+    "stay_title": "Grand Hill Hotel",
+    "stay_desc": "ウランバートル市内の4つ星ホテルです。\n2名1室",
+    "stay_note": "",
+    "stay_img": "/api/images/product-details/1775010465449_hoky64u36.webp",
+    "lines": ""
+   }
+  }
+ ]
+}
