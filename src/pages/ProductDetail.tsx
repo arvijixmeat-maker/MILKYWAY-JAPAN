@@ -286,6 +286,19 @@ export const ProductDetail: React.FC = () => {
         ...(reviewLd.length > 0 ? { "review": reviewLd } : {}),
     };
 
+    // 금액도 후기도 없는 상품: Google 은 Product 에 offers · review · aggregateRating 중 하나를 요구하므로
+    // 여행 일정(TouristTrip)으로만 알린다. 서버의 첫 HTML(functions/[[path]].ts)과 같게 둘 것
+    const tourStructuredData = productStructuredData.offers || aggregateRating || reviewLd.length > 0 ? productStructuredData : {
+        "@context": "https://schema.org/",
+        "@type": "TouristTrip",
+        "name": productStructuredData.name,
+        "image": productStructuredData.image,
+        "description": productStructuredData.description,
+        "url": `https://mongolryokou.com${productPath(id ?? '')}`,
+        "touristType": productStructuredData.touristType,
+        "provider": { "@type": "TravelAgency", "name": "Milkyway Japan", "url": "https://mongolryokou.com" },
+    };
+
     // BreadcrumbList for navigation context
     const breadcrumbData = {
         "@context": "https://schema.org",
@@ -304,7 +317,7 @@ export const ProductDetail: React.FC = () => {
             image={product.mainImages?.find(img => !img.startsWith('data:'))}
             keywords={`${product.category}, ${product.tags.join(', ')}, モンゴルツアー, モンゴル旅行`}
             canonical={productPath(id ?? '')}
-            structuredData={[productStructuredData, breadcrumbData]}
+            structuredData={[tourStructuredData, breadcrumbData]}
         />
     );
     // 금액이 정해지기 전에는 예약 대신 무료 견적으로
