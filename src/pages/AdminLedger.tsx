@@ -17,7 +17,7 @@ type State = 'sub' | 'late' | 'run' | 'back' | 'ok' | 'pre';
 type Cat = 'meal' | 'entry' | 'activity' | 'fuel' | 'stay' | 'staff' | 'other';
 interface Row { id: string; day: number; cat: Cat; name: string; plan: number; actual: number | null; extra: boolean; photos: string[]; rc: 'y' | 'n' | 'x' }
 interface Tour {
-    id: string; number: string; customer: string; name: string; start: string; end: string; days: number; guide: string; st: State; note: string; askText: string;
+    id: string; number: string; customer: string; name: string; nameKo?: string; start: string; end: string; days: number; guide: string; st: State; note: string; askText: string;
     cash: { due: number; paid: boolean; got: boolean; gotYen: number; yen: number; rate: number; amount: number; ready: boolean; at: string; signed: boolean };
     rows: Row[]; loosePhotos: string[];
 }
@@ -120,6 +120,7 @@ const AdminLedger: React.FC = () => {
     const tour = rid ? list.find((y) => y.id === rid) : undefined;
     const openTour = (id: string) => () => { void navigate(`/admin/settlements/${id}`); };
     const span = (y: Tour) => `${md(y.start)}${y.end ? ` – ${md(y.end)}` : ''}`;
+    const titleOf = (y: Tour) => y.nameKo || y.name;
     const who = (y: Tour) => [y.guide, y.customer, y.number].filter(Boolean).join(' · ');
     const dayDate = (y: Tour, d: number) => md(addDays(y.start, d - 1));
     /** 잔금에서 확인할 것 — 받은 기록이 없거나 금액이 다름 */
@@ -194,7 +195,7 @@ const AdminLedger: React.FC = () => {
 
     const v = {
         t, x, busy, langs: (['mn', 'ko'] as const).map((l) => ({ key: l, name: l.toUpperCase(), on: lang === l, pick: () => setLang(l), bg: lang === l ? INK : 'transparent', ink: lang === l ? '#fff' : '#5b6068' })),
-        isList: !tour, isTour: !!tour, back: () => void navigate('/admin/settlements'), head: tour ? tour.name : t.title, sub: tour ? `${span(tour)} · ${t.guide} ${tour.guide || '–'} · ${[tour.customer, tour.number].filter(Boolean).join(' ')} · ${st(tour.st)}` : t.desc,
+        isList: !tour, isTour: !!tour, back: () => void navigate('/admin/settlements'), head: tour ? titleOf(tour) : t.title, sub: tour ? `${span(tour)} · ${t.guide} ${tour.guide || '–'} · ${[tour.customer, tour.number].filter(Boolean).join(' ')} · ${st(tour.st)}` : t.desc,
         byTour: tab === 'tour', byItem: tab === 'item', tabs: ([['tour', t.vTour], ['item', t.vItem]] as const).map(([k, name]) => ({ key: k, name, on: tab === k, pick: () => setTab(k), line: tab === k ? INK : 'transparent', ink: tab === k ? INK : '#6d717a' })),
         stChips: ORDER.map((k) => ({ k, n: list.filter((y) => k === 'all' || y.st === k).length })).filter((c) => c.n || c.k === f || c.k === 'all').map((c) => ({ key: c.k, name: st(c.k), n: c.n, pick: () => setF(c.k), ...chip(f === c.k) })),
         tours: list.filter((y) => f === 'all' || y.st === f).map((y) => {
@@ -202,16 +203,16 @@ const AdminLedger: React.FC = () => {
             const gap = gapOf(y.rows);
             const n = y.rows.filter(missRc).length;
             return {
-                key: y.id, name: y.name, st: st(y.st), stBg: COL[y.st][0], stInk: COL[y.st][1], dates: span(y), guide: who(y), flag: [cashFlag(y), n ? `${t.noRc} ${n}` : ''].filter(Boolean).join(' · '),
+                key: y.id, name: titleOf(y), st: st(y.st), stBg: COL[y.st][0], stInk: COL[y.st][1], dates: span(y), guide: who(y), flag: [cashFlag(y), n ? `${t.noRc} ${n}` : ''].filter(Boolean).join(' · '),
                 plan: tug(z.plan), actual: tug(z.used), diff: sign(gap), dInk: gap < 0 ? '#B0303B' : '#4d5159', ret: y.cash.ready && !z.open ? (z.left < 0 ? `−${tug(-z.left)}` : tug(z.left)) : '–', open: openTour(y.id),
             };
         }),
         noTour: !list.some((y) => f === 'all' || y.st === f),
-        q, onQ: (e: React.ChangeEvent<HTMLInputElement>) => setQ(e.target.value), fTour: ft, onTour: (e: React.ChangeEvent<HTMLSelectElement>) => setFt(e.target.value), tourOpts: list.map((y) => ({ key: y.id, id: y.id, name: `${span(y)} ${y.customer || y.number} · ${y.name}` })),
+        q, onQ: (e: React.ChangeEvent<HTMLInputElement>) => setQ(e.target.value), fTour: ft, onTour: (e: React.ChangeEvent<HTMLSelectElement>) => setFt(e.target.value), tourOpts: list.map((y) => ({ key: y.id, id: y.id, name: `${span(y)} ${y.customer || y.number} · ${titleOf(y)}` })),
         catChips: (Object.keys(t.cat) as ('all' | Cat)[]).map((k) => ({ key: k, name: t.cat[k], pick: () => setCat(k), ...chip(cat === k) })),
         onlyChips: KINDS.map((k) => ({ key: k, name: t.only[k], n: base.filter(({ r }) => KIND[k](r)).length, pick: () => setOnly(only === k ? '' : k), ...chip(only === k) })),
         itemCount: t.count(items.length), itemSum: tug(items.reduce((a, { r }) => a + (r.actual || 0), 0)), noItem: !items.length,
-        items: items.map(({ y, r }) => ({ key: `${y.id}:${r.id}`, date: dayDate(y, r.day || y.days), name: r.name, cat: t.cat[r.cat], tour: [y.name, y.guide].filter(Boolean).join(' · '), open: openTour(y.id), plan: r.extra ? '–' : tug(r.plan), actual: tug(r.actual || 0), ink: isOver(r) || r.extra ? '#B0303B' : INK, ...pic(y, r) })),
+        items: items.map(({ y, r }) => ({ key: `${y.id}:${r.id}`, date: dayDate(y, r.day || y.days), name: r.name, cat: t.cat[r.cat], tour: [titleOf(y), y.guide].filter(Boolean).join(' · '), open: openTour(y.id), plan: r.extra ? '–' : tug(r.plan), actual: tug(r.actual || 0), ink: isOver(r) || r.extra ? '#B0303B' : INK, ...pic(y, r) })),
         d, ask, onAsk: (e: React.ChangeEvent<HTMLTextAreaElement>) => setAsk(e.target.value), askOpen: openAsk, askNo: () => setAsking(false),
         askYes: () => { if (!tour || !ask.trim()) return; if (HANGUL.test(ask)) { setMsg({ text: x.hangul, tone: 'bad' }); return; } void act(() => api.settlements.sendBack(tour.id, ask.trim()), x.returned); },
         approve: () => { if (tour) void act(() => api.settlements.approve(tour.id), x.done); }, unapprove: () => { if (tour) void act(() => api.settlements.approve(tour.id, true)); },

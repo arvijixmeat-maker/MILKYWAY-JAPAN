@@ -321,6 +321,7 @@ export const api = {
         ledger: async () => request(`${API_BASE}/settlements/ledger`),
         /** 가이드 링크 주기 — 고를 예약 · 한 예약의 일정과 경비 · 확정하고 링크 받기 */
         bookings: async () => request(`${API_BASE}/settlements/bookings`),
+        itineraryKo: async (reservationId: string) => request(`${API_BASE}/settlements/${reservationId}/ko`),
         sendView: async (reservationId: string) => request(`${API_BASE}/settlements/${reservationId}/send`),
         send: async (reservationId: string, body: unknown) => request(`${API_BASE}/settlements/${reservationId}/send`, {
             method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
