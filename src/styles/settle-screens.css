@@ -35,38 +35,49 @@
 .sr-pg :focus-visible { outline: 2px solid #067661; outline-offset: 1px; }
 .sr-pg .sr-num { font-family: Montserrat,var(--ss-font); font-variant-numeric: tabular-nums; }
 .sr-add::placeholder { color: #067661!important; font-weight: 700; }
-.sr-row { display: grid; grid-template-columns: minmax(0,1fr) 200px 190px 116px 44px 44px; gap: 16px; align-items: center; }
-/* 줄마다 칸 높이 44px · 줄 높이가 같다(오너 요청 2026-12-29). 인원 예시 · 예전 단가는 단가 칸 아래에 띄워 줄 높이를 바꾸지 않는다 */
-.sr-item { box-sizing: border-box; height: 84px; padding: 0 12px 0 20px; }
-.sr-c-price { position: relative; }
-.sr-eg { position: absolute; top: calc(100% + 2px); right: 12px; font-size: 12px; line-height: 16px; color: #5b6068; white-space: nowrap; }
-.sr-eg s { margin-right: 8px; }
-.sr-c-del { margin-right: -12px; }
+.sr-cols { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 20px; align-items: start; }
+.sr-col { display: grid; gap: 20px; min-width: 0; }
+/* 줄 높이 · 칸 크기는 어디서나 같다(오너 요청). 마지막 칸은 삭제 버튼 자리 — 버튼이 없는 줄도 비워 두어 단가 칸이 한 줄로 선다 */
+.sr-ln { display: grid; grid-template-columns: minmax(0,1fr) 168px 36px; gap: 12px; align-items: center; height: 54px; padding: 4px 8px 6px 24px; box-sizing: border-box; }
+.sr-ln > :nth-child(3) { margin-left: -6px; }
+.sr-nm { display: flex; align-items: center; gap: 10px; width: 100%; min-width: 0; height: 44px; padding: 0; border: 0; background: transparent; text-align: left; cursor: pointer; }
+.sr-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; font-weight: 700; }
+.sr-un { display: inline-flex; flex: none; align-items: center; gap: 3px; min-width: 0; max-width: 100%; font-size: 13px; color: #5b6068; white-space: nowrap; }
+.sr-un > span { overflow: hidden; text-overflow: ellipsis; }
+.sr-un svg { flex: none; }
+.sr-bx { display: flex; align-items: center; height: 44px; box-sizing: border-box; padding: 0 12px; border-radius: 8px; background: #f5f6f8; border: 1px solid transparent; }
+.sr-bx:hover { border-color: #dcdee3; }
+.sr-bx:focus-within { background: #fff; border-color: #212124; }
+.sr-pg .sr-bx input:focus-visible { outline: 0; }
+.sr-bx.sr-miss { background: #FFF8E3; border-color: #D9A514; }
+.sr-bx input { flex: 1; width: 100%; min-width: 0; padding: 0; border: 0; background: transparent; outline: 0; text-align: right; font-size: 17px; font-weight: 700; }
+.sr-bx input::placeholder { font-size: 14px; font-weight: 400; }
+.sr-del { display: grid; place-items: center; width: 36px; height: 44px; padding: 0; border: 0; border-radius: 8px; background: transparent; cursor: pointer; }
+.sr-pg .sr-del { color: #868b94; }
+.sr-back { width: 100%; height: 44px; padding: 0; border: 1px solid #212124; border-radius: 8px; background: #fff; font-size: 14px; font-weight: 700; cursor: pointer; }
+.sr-in { box-sizing: border-box; width: 100%; height: 46px; padding: 0 12px; border: 1px solid #d1d3d8; border-radius: 8px; background: #fff; font-size: 15px; font-weight: 400; }
+.sr-ck { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; }
+.sr-ck input[type="checkbox"] { width: 20px; height: 20px; margin: 0; accent-color: #067661; }
 @container (max-width:760px) {
-    .sr-c-price input::placeholder { font-size: 15px; }
-    .sr-wide { display: none!important; }
     .sr-main { padding: 20px 16px 32px!important; }
-    .sr-row { grid-template-columns: minmax(0,1fr) 24px 100px 44px!important; grid-template-rows: 44px 44px; gap: 8px!important; }
-    .sr-item { height: 128px; padding: 10px 8px 0 16px; align-content: start; }
-    .sr-c-name { grid-column: 1/3; grid-row: 1; }
-    .sr-c-calc { grid-column: 1/2; grid-row: 2; }
-    .sr-c-name input, .sr-c-name div, .sr-add { padding-left: 0!important; }
-    .sr-gh { padding-left: 16px!important; }
-    .sr-chips { flex-wrap: nowrap!important; overflow-x: auto; scrollbar-width: none; }
-    .sr-chips button { flex: none; }
-    .sr-c-price { grid-column: 2/4; grid-row: 2; }
-    .sr-c-rc { grid-column: 3/4; grid-row: 1; }
-    .sr-c-open { grid-column: 4; grid-row: 1; }
-    .sr-c-del { grid-column: 4; grid-row: 2; margin-right: 0; }
-    .sr-head { display: none!important; }
-    .sr-addrow { grid-template-columns: minmax(0,1fr) 110px auto!important; gap: 8px!important; }
+    .sr-cols { grid-template-columns: minmax(0,1fr); gap: 14px; }
+    .sr-col { display: contents; }
+    .sr-yen { order: 9; }
+    .sr-ln { grid-template-columns: minmax(0,1fr) 138px 32px; gap: 8px; height: 64px; padding: 6px 6px 6px 18px; }
+    .sr-ln > :nth-child(3) { margin-left: 0; }
+    .sr-del { width: 32px; }
+    .sr-nm { display: grid; gap: 0; height: 52px; align-content: center; }
+    /* 긴 이름은 두 줄까지 — 줄 높이는 그대로 */
+    .sr-t { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; line-height: 17px; overflow-wrap: anywhere; }
+    .sr-un { line-height: 17px; }
+    .sr-gh { padding-left: 18px!important; }
+    .sr-set { padding-left: 18px!important; padding-right: 18px!important; }
     .sr-two { grid-template-columns: minmax(0,1fr)!important; }
 }
 @media (hover: hover) {
     .sr-pg a:hover { color: #074D41; }
-    .sr-c-del:hover { background: #f2f3f6!important; color: #9D2E34!important; }
-    .sr-add:hover { background: #f7f8fa!important; }
-    .sr-ghost:hover, .sr-rw:hover .sr-ghost { background: #f7f8fa; }
+    .sr-pg .sr-nm:hover .sr-un { color: #212124; }
+    .sr-pg .sr-del:hover { background: #f5f6f8; color: #9D2E34; }
 }
 
 /* ── 가이드 링크 주기 ── */
