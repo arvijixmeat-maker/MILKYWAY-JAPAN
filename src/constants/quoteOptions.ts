@@ -1,7 +1,6 @@
 /**
- * 견적 편집기 · AI 견적 초안이 함께 쓰는 선택지 — [고객용 일본어, 관리자용 한국어].
+ * 견적 편집기의 선택지 — [고객용 일본어, 관리자용 한국어].
  * 관리자 화면은 한국어, 고객 화면에는 일본어가 나간다.
- * AI 초안(functions/lib/aiQuoteDraft.ts)도 이 목록 안에서만 고르게 한다.
  */
 
 // ── 식사 — 朝·昼·夕 칸마다 목록에서 고른다 ──
@@ -23,7 +22,7 @@ export const EXC_OPTS: Array<[string, string]> = [
     ['SIMカード代', '유심 비용'], ['日程表に記載のない食事', '일정에 없는 식사'], ['ガイド・ドライバーへのチップ', '가이드·기사 팁'], ['一人部屋追加料金', '1인실 추가 요금'],
 ];
 
-/** 일정 항목 종류 추정 — 이동·식사·체크인은 볼거리/경로 사진 후보에서 빠진다 (편집기·AI 초안 공용) */
+/** 일정 항목 종류 추정 — 이동·식사·체크인은 볼거리/경로 사진 후보에서 빠진다 */
 export type ActivityKind = 'pickup' | 'transport' | 'meal' | 'checkin' | 'free' | 'activity' | 'sightseeing';
 export const inferActivityType = (t: string): ActivityKind => {
     if (/(공항|픽업|미팅|도착|入国|空港|到着|ミーティング|お迎え)/.test(t)) return 'pickup';
@@ -37,7 +36,7 @@ export const inferActivityType = (t: string): ActivityKind => {
 
 /**
  * 고객이 견적 요청에 적은 희망 일정 글(예: 「2027-08-01 ~ 2027-08-04」, 「2027/8/1〜2027/8/4」)에서 날짜 두 개를 읽는다.
- * 확정 날짜가 아직 없을 때 견적 편집기의 출발일·도착일과 AI 초안의 일수에 쓴다 (편집기·서버 공용).
+ * 확정 날짜가 아직 없을 때 견적 편집기의 출발일·도착일에 쓴다.
  */
 export const periodDates = (period: unknown): { start: string; end: string } => {
     const found = [...String(period || '').matchAll(/(\d{4})\s*[-/.年]\s*(\d{1,2})\s*[-/.月]\s*(\d{1,2})/g)]

@@ -2432,7 +2432,6 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate: saveReservatio
             onUnassignAccommodation={handleAccommodationUnassign}
             previewMode={isQuoteRes ? 'quote' : 'confirmed'}
             previewUrl={isQuoteRes ? `${window.location.origin}/estimate/${reservation.id}` : itineraryUrl}
-            aiDraftQuoteId={isQuoteRes ? reservation.id : undefined}
             marginOwner={{ kind: 'reservation', id: reservation.id }}
         />
     </>);
