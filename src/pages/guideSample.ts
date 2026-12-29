@@ -17,41 +17,30 @@ const iso = (offset: number) => {
     return d.toISOString().slice(0, 10);
 };
 
-const md = (offset: number) => iso(offset).slice(5).replace('-', '/');
 
 export const guideSample = () => ({
-    expiresAt: null,
     sample: true,
     calcKey: 'sample',
     settlement: {
         status: 'editing' as const,
-        title: 'ゴビ砂漠と星空 4泊5日（見本）',
-        advance: 3600000,
         rows: [
-            { id: 's1', kind: 'expense' as const, day: 1, label: `${md(-1)} Гандан хийдийн тасалбар`, qty: 5, unit: 10000, actual: 50000, note: '' },
-            { id: 's2', kind: 'stay' as const, day: 1, label: `${md(-1)} Blue Sky Hotel`, qty: 2, unit: 180000, actual: 360000, note: '' },
-            { id: 's3', kind: 'expense' as const, day: 2, label: `${md(0)} Өдрийн хоол`, qty: 5, unit: 25000, actual: 125000, note: '' },
-            { id: 's4', kind: 'expense' as const, day: 2, label: `${md(0)} Шатахуун`, qty: 1, unit: 300000, actual: null, note: '' },
-            { id: 's5', kind: 'stay' as const, day: 2, label: `${md(0)} Gobi Mirage Camp`, qty: 2, unit: 150000, actual: null, note: '' },
-            { id: 's6', kind: 'expense' as const, day: 3, label: `${md(1)} Өдрийн хоол`, qty: 5, unit: 25000, actual: null, note: '' },
-            { id: 's7', kind: 'expense' as const, day: 3, label: `${md(1)} Тэмээ унах`, qty: 4, unit: 30000, actual: null, note: '' },
-            { id: 's8', kind: 'expense' as const, day: 3, label: `${md(1)} Шатахуун`, qty: 1, unit: 150000, actual: null, note: '' },
-            { id: 's9', kind: 'stay' as const, day: 3, label: `${md(1)} Gobi Mirage Camp`, qty: 2, unit: 150000, actual: null, note: '' },
-            { id: 's10', kind: 'expense' as const, day: 4, label: `${md(2)} Үндэсний урлагийн тоглолт`, qty: 5, unit: 20000, actual: null, note: '' },
-            { id: 's11', kind: 'expense' as const, day: 4, label: `${md(2)} Шатахуун`, qty: 1, unit: 300000, actual: null, note: '' },
-            { id: 's12', kind: 'stay' as const, day: 4, label: `${md(2)} Blue Sky Hotel`, qty: 2, unit: 180000, actual: null, note: '' },
-            { id: 's13', kind: 'guide' as const, label: 'Хөтөчийн өдрийн цалин (5 өдөр)', qty: 5, unit: 100000, actual: null, note: '' },
-            { id: 's14', kind: 'guide' as const, label: 'Жолоочийн өдрийн цалин (5 өдөр)', qty: 5, unit: 90000, actual: null, note: '' },
-            { id: 's15', kind: 'expense' as const, label: 'Ус (7 хүн × 5 өдөр)', qty: 1, unit: 40000, actual: null, note: '' },
-            { id: 'g1', kind: 'extra' as const, day: 2, cat: 'fuel' as const, label: 'Нэмэлт шатахуун', qty: 0, unit: 0, actual: 80000, note: '', byGuide: true },
+            { id: 's1', day: 1, name: 'Гандан хийдийн тасалбар', cat: 'entry', qty: 5, unit: 10000, actual: 50000 },
+            { id: 's2', day: 1, name: 'Blue Sky Hotel', cat: 'stay', qty: 2, unit: 180000, actual: 360000 },
+            { id: 's3', day: 2, name: 'Өдрийн хоол', cat: 'meal', qty: 5, unit: 25000, actual: 125000 },
+            { id: 's4', day: 2, name: 'Шатахуун', cat: 'fuel', qty: 1, unit: 300000, actual: null },
+            { id: 's5', day: 2, name: 'Gobi Mirage Camp', cat: 'stay', qty: 2, unit: 150000, actual: null },
+            { id: 's6', day: 3, name: 'Өдрийн хоол', cat: 'meal', qty: 5, unit: 25000, actual: null },
+            { id: 's7', day: 3, name: 'Тэмээ унах', cat: 'activity', qty: 4, unit: 30000, actual: null },
+            { id: 's8', day: 3, name: 'Шатахуун', cat: 'fuel', qty: 1, unit: 150000, actual: null },
+            { id: 's9', day: 3, name: 'Gobi Mirage Camp', cat: 'stay', qty: 2, unit: 150000, actual: null },
+            { id: 's10', day: 4, name: 'Үндэсний урлагийн тоглолт', cat: 'activity', qty: 5, unit: 20000, actual: null },
+            { id: 's11', day: 4, name: 'Blue Sky Hotel', cat: 'stay', qty: 2, unit: 180000, actual: null },
+            { id: 's12', name: 'Гажо', cat: 'staff', qty: 5, unit: 400000, actual: null, noRc: true },
+            { id: 's13', name: 'Ус', cat: 'other', qty: 1, unit: 40000, actual: null },
+            { id: 'g1', day: 2, name: 'Нэмэлт шатахуун', cat: 'fuel', qty: 0, unit: 0, actual: 80000, byGuide: true },
         ],
         guideNote: '',
-        returned: false,
         photos: [] as { id: string; at: string; rowId?: string }[],
-        updatedAt: '',
-        submittedAt: '',
-        approvedAt: '',
-        saved: false,
     },
     tour: {
         reservationNumber: 'MW-SAMPLE',
@@ -77,5 +66,5 @@ export const guideSample = () => ({
         { day: 4, date: '', title: 'ウランバートルへ戻る', region: 'ウランバートル', summary: '市内でお土産と民族ショー。', activities: [{ time: '18:00', title: '民族ショー', description: '' }], meals: { breakfast: true, dinner: true }, stay: stay('Blue Sky Hotel', '4つ星ホテル（2名1室）', 'Peace Ave 17, Ulaanbaatar') },
         { day: 5, date: '', title: '帰国', region: 'ウランバートル', summary: '空港へお送り。', activities: [], meals: { breakfast: '朝食ボックス' }, stay: null },
     ],
-    balance: { amount: 180000, depositPaid: true, collected: false, collectedBy: '', collectedRole: '', collectedAt: '', canSave: true, officeDone: false, receipt: null, canSign: true },
+    balance: { amount: 180000, got: false, gotYen: 0, gotAt: '', collected: false, canSave: true, officeDone: false, receipt: null, canSign: true, cash: { yen: 180000, rate: 22.4, amount: 0, ready: false } },
 });

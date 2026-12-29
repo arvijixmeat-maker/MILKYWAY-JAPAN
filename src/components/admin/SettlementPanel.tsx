@@ -401,8 +401,11 @@ export const SettlementCard: React.FC<{ reservationId: string }> = ({ reservatio
                 <span style={{ flex: 1 }} />
                 <span style={{ fontSize: 12, color: 'var(--mw-muted)' }}>{open ? L('접기') : L('펼치기')}</span>
             </button>
-            <a href={`/admin/settlements/${reservationId}`} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, marginTop: 8, fontSize: 13, fontWeight: 700, color: 'var(--mw-green-700)', textDecoration: 'none' }}>
+            <a href={`/admin/settlements/${reservationId}/profit`} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, marginTop: 8, fontSize: 13, fontWeight: 700, color: 'var(--mw-green-700)', textDecoration: 'none' }}>
                 {L('수익 · 일자별 · 영수증 자세히 보기')}<ChevronRight size={14} strokeWidth={1.5} />
+            </a>
+            <a href={`/admin/guide-send?rid=${encodeURIComponent(reservationId)}`} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, marginTop: 8, marginLeft: 16, fontSize: 13, fontWeight: 700, color: 'var(--mw-green-700)', textDecoration: 'none' }}>
+                {L('가이드 링크 주기')}<ChevronRight size={14} strokeWidth={1.5} />
             </a>
             {open && <div style={{ marginTop: 12 }}><SettlementPanel reservationId={reservationId} /></div>}
         </div>

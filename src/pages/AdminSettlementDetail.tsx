@@ -13,7 +13,7 @@ import { api } from '../lib/api';
 
 /**
  * 투어별 정산 상세 (2026-12-12 오너 요청 「가이드가 정산을 제출하면 투어별로 자세한 정보가 탭별로, 수익도 쉽게 판단」) —
- * `/admin/settlements/:rid`. 탭: 요약(수익 · 예정 대비 실제 · 현금 · 확인할 것 · 승인) · 일자별 · 영수증 · 정산서(고치기 — SettlementPanel) · 기록.
+ * `/admin/settlements/:rid/profit`. 탭: 요약(수익 · 예정 대비 실제 · 현금 · 확인할 것 · 승인) · 일자별 · 영수증 · 정산서(고치기 — SettlementPanel) · 기록.
  * 수익 = 예약 합계(¥) − 원가(정산서 줄: 실제가 있으면 실제, 없으면 예정 ₮ ÷ 환율). 환율 = 이 투어 값(settlement.yenRate) → 없으면 단가표 기본값.
  * 수익 · 환율은 관리자만 보고 가이드에게 보내지 않음.
  */
@@ -340,7 +340,7 @@ const AdminSettlementDetail: React.FC = () => {
     return (
         <AdminLayout activePage="settlements" title={L('가이드 정산')} actions={<LangSwitch lang={lang} setLang={setLang} />}>
             <div className="stack" style={{ gap: 16 }}>
-                <a href="/admin/settlements" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13, color: 'var(--mw-muted)', textDecoration: 'none', width: 'fit-content' }}>
+                <a href="/admin/settlements/profit" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13, color: 'var(--mw-muted)', textDecoration: 'none', width: 'fit-content' }}>
                     <ArrowLeft size={14} strokeWidth={1.5} />{L('정산 목록')}
                 </a>
                 {error && <Notice error>{error}</Notice>}

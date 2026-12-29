@@ -11,9 +11,9 @@ import {
 } from '../components/admin/settleShared';
 
 /**
- * 가이드 정산 목록 (2026-12-12, 오너 요청으로 다시 짬) — `/admin/settlements`.
+ * 가이드 정산 목록 (2026-12-12, 오너 요청으로 다시 짬) — `/admin/settlements/profit`(지출 관리 상단 「수익 보기」).
  * 투어마다 판매가(예약 합계 ¥) · 원가(정산서 — 실제가 있으면 실제, 없으면 예정) · 수익 · 마진율을 한 줄로 비교.
- * 위 숫자는 지금 걸린 필터 안의 합계. 줄을 누르면 투어별 정산 상세(`/admin/settlements/:rid`, 탭).
+ * 위 숫자는 지금 걸린 필터 안의 합계. 줄을 누르면 투어별 정산 상세(`/admin/settlements/:rid/profit`, 탭).
  * 환율 = 정산서 자체 값 → 없으면 단가표 기본값(`private_settle_rates.yenRate`). 수익은 관리자만.
  */
 
@@ -158,7 +158,7 @@ const AdminSettlements: React.FC = () => {
                         const meta = settleStatusMeta[i.status];
                         const progress = i.rowCount ? `${i.filled || 0}/${i.rowCount}` : '';
                         return (
-                            <a key={i.reservationId} href={`/admin/settlements/${i.reservationId}`} className="st-row"
+                            <a key={i.reservationId} href={`/admin/settlements/${i.reservationId}/profit`} className="st-row"
                                 style={{ display: 'flex', gap: 12, alignItems: 'center', padding: '14px 16px', borderTop: n ? '1px solid var(--mw-line)' : 'none', textDecoration: 'none', color: 'var(--mw-ink)' }}>
                                 <div style={{ flex: 1, minWidth: 0, display: 'grid', gap: 4 }}>
                                     <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
