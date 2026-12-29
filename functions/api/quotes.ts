@@ -12,9 +12,6 @@ import {
     loadQuoteTracking, markQuoteSent, readMergedSnapshots, recordQuoteView, upsertMergedStatement,
     type MergedQuoteSnapshot,
 } from '../lib/quoteTracking';
-import { generateQuoteDraft, summarizeProducts } from '../lib/aiQuoteDraft';
-import { summarizeRequest } from '../lib/requestSummary';
-import { inferActivityType, periodDates } from '../../src/constants/quoteOptions';
 import { ensureQuoteNumber } from '../lib/recordNumbers';
 
 // Define Env locally if global scope is not picked up
@@ -22,7 +19,6 @@ interface Env {
     DB: D1Database;
     BUCKET: R2Bucket;
     RESEND_API_KEY?: string;
-    ANTHROPIC_API_KEY?: string;
     ADMIN_EMAIL?: string;
     GOOGLE_CLIENT_ID: string;
     GOOGLE_CLIENT_SECRET: string;
@@ -378,160 +374,6 @@ app.post('/:id/merge', requireAdmin, async (c) => {
         db.prepare(`DELETE FROM quote_tracking WHERE quote_id IN (${placeholders})`).bind(...ids),
     ]);
     return c.json({ success: true, merged: ids.length });
-});
-
-// POST /api/quotes/:id/ai-draft — AI 견적 초안 (관리자 전용). 저장하지 않고 편집기에 돌려준다.
-// body: { people?, startDate?, endDate?, revise?: { instruction, current: { title, days, included, excluded } } }
-//   — 날짜·인원은 편집기에서 관리자가 고친 값이 있으면 그걸 우선. revise 가 있으면 지금 일정을 한국어 수정 요청대로 고친다 (「AI로 수정」)
-// POST /api/quotes/:id/request-summary — 고객 요청(일본어)을 한국어로 옮기고 정리 (관리자 전용). 저장하지 않는다.
-app.post('/:id/request-summary', requireAdmin, async (c) => {
-    const apiKey = String(c.env.ANTHROPIC_API_KEY || '').replace(/\s+/g, '');
-    if (!apiKey.startsWith('sk-ant-')) return c.json({ error: 'AI 키(ANTHROPIC_API_KEY)가 설정되지 않았습니다.' }, 503);
-    const row: any = await c.env.DB.prepare('SELECT * FROM quotes WHERE id = ?').bind(c.req.param('id')).first();
-    if (!row) return c.json({ error: '견적을 찾을 수 없습니다.' }, 404);
-    if (!String(row.additional_request || '').trim()) return c.json({ summary: null, empty: true });
-    try {
-        return c.json({ summary: await summarizeRequest(apiKey, row) });
-    } catch (e: any) {
-        const status = Number(e?.status) || 0;
-        const msg = status === 401 ? 'AI 키가 올바르지 않습니다.' : status === 429 ? 'AI 요청이 잠시 많습니다. 1분 뒤 다시 시도해 주세요.'
-            : status === 402 || e?.type === 'billing_error' ? 'AI 크레딧(결제)에 문제가 있습니다.' : `요청 정리 실패: ${String(e?.message || e).slice(0, 200)}`;
-        return c.json({ error: msg }, 500);
-    }
-});
-
-app.post('/:id/ai-draft', requireAdmin, async (c) => {
-    // 키를 붙여 넣을 때 섞인 줄바꿈·공백 제거 (키 안에는 원래 공백이 없다 — 줄바꿈이 섞이면 「Invalid header value」로 실패)
-    const apiKey = String(c.env.ANTHROPIC_API_KEY || '').replace(/\s+/g, '');
-    if (!apiKey) return c.json({ error: 'AI 키(ANTHROPIC_API_KEY)가 아직 설정되지 않았습니다. Cloudflare 환경 변수에 등록해 주세요.' }, 503);
-    if (!apiKey.startsWith('sk-ant-')) return c.json({ error: 'Cloudflare 에 저장된 AI 키가 올바른 형식이 아닙니다(sk-ant- 로 시작해야 함). Console 에서 키를 다시 복사해 ANTHROPIC_API_KEY 에 넣어 주세요.' }, 503);
-
-    const id = c.req.param('id');
-    const row: any = await c.env.DB.prepare('SELECT * FROM quotes WHERE id = ?').bind(id).first();
-    if (!row) return c.json({ error: '견적을 찾을 수 없습니다.' }, 404);
-    const body: any = await c.req.json().catch(() => ({}));
-
-    // 기간 → DAY 수 (날짜가 있으면 날짜로, 없으면 「3泊4日」·「4박5일」 같은 글에서)
-    // 편집기 날짜 → 확정 날짜 → 고객이 적은 희망 일정(예: 2027-08-01 ~ 2027-08-04) 순
-    const wish = periodDates(row.period);
-    const startDate = String(body.startDate || row.confirmed_start_date || wish.start).slice(0, 10);
-    const endDate = String(body.endDate || row.confirmed_end_date || (body.startDate || row.confirmed_start_date ? '' : wish.end)).slice(0, 10);
-    let dayCount: number | null = null;
-    if (startDate && endDate) {
-        const n = Math.round((Date.parse(endDate) - Date.parse(startDate)) / 86400000) + 1;
-        if (n >= 1 && n <= 20) dayCount = n;
-    }
-    if (!dayCount) {
-        const m = String(row.period || '').match(/(\d+)\s*(?:泊|박)\s*(\d+)\s*(?:日|일)/);
-        if (m) dayCount = Math.min(20, Number(m[2]));
-    }
-
-    try {
-        // 관광지(음식·차량 제외, 사진 있는 곳) · 호텔 목록
-        const parseImgs = (v: unknown): string[] => { try { const a = typeof v === 'string' ? JSON.parse(v) : v; return Array.isArray(a) ? a.filter((x: unknown) => typeof x === 'string' && x) : []; } catch { return []; } };
-        const spotRows = ((await c.env.DB.prepare("SELECT id, name_kr, region, description, images FROM tourist_spots WHERE (is_active IS NULL OR is_active = 1) AND (region IS NULL OR region NOT IN ('food','vehicle'))").all()).results || []) as any[];
-        const hotelRows = ((await c.env.DB.prepare('SELECT id, name_kr, name_local, city, star_rating, address, description, images FROM hotels WHERE (is_active IS NULL OR is_active = 1)').all()).results || []) as any[];
-        const spots = spotRows.filter(s => parseImgs(s.images).length);
-        // 판매 중인 상품 — AI 가 우리 표준 일정을 바탕으로 초안을 만들게
-        const productRows = ((await c.env.DB.prepare("SELECT id, name, duration, price, itinerary_blocks FROM products WHERE (status IS NULL OR status = 'active') ORDER BY sort_order ASC, created_at DESC LIMIT 30").all()).results || []) as any[];
-        const oneLine = (t: unknown, n: number) => String(t || '').replace(/\s+/g, ' ').trim().slice(0, n);
-
-        // 「AI로 수정」 — 편집기의 지금 일정을 AI 가 읽는 모양으로 (사진 → 관광지 ID, 숙소 → 호텔 ID)
-        const reviseReq = body?.revise && typeof body.revise === 'object' ? body.revise : null;
-        let revise: { currentJson: string; instruction: string } | undefined;
-        if (reviseReq) {
-            const instruction = String(reviseReq.instruction || '').trim().slice(0, 1500);
-            const cur = reviseReq.current || {};
-            const curDays: any[] = Array.isArray(cur.days) ? cur.days.slice(0, 20) : [];
-            if (!instruction) return c.json({ error: '수정할 내용을 적어 주세요.' }, 400);
-            if (!curDays.length) return c.json({ error: '고칠 일정이 없습니다. 먼저 「AI 초안」으로 일정을 만들어 주세요.' }, 400);
-            const spotIdByImage = new Map<string, string>();
-            for (const s of spots) for (const img of parseImgs(s.images)) if (!spotIdByImage.has(img)) spotIdByImage.set(img, String(s.id));
-            const hotelIds = new Set(hotelRows.map(h => String(h.id)));
-            const meal = (v: unknown) => oneLine(v, 40);
-            const current = {
-                tripTitleJa: oneLine(cur.title, 120),
-                days: curDays.map(d => {
-                    const acc = d?.accommodation && typeof d.accommodation === 'object' ? d.accommodation : null;
-                    const accId = acc?.id ? String(acc.id) : '';
-                    return {
-                        titleJa: oneLine(d?.title, 120), titleKo: oneLine(d?.titleKo, 120),
-                        titleSpotId: spotIdByImage.get(String(d?.titleImage || '')) || '',
-                        regionJa: oneLine(d?.region, 60), moveJa: oneLine(d?.move, 40),
-                        noteJa: oneLine(d?.note, 200), noteKo: oneLine(d?.noteKo, 200),
-                        items: (Array.isArray(d?.activities) ? d.activities.slice(0, 20) : []).map((a: any) => ({
-                            ja: oneLine(a?.title, 200), ko: oneLine(a?.ko, 200),
-                            spotId: spotIdByImage.get(String((Array.isArray(a?.images) && a.images[0]) || '')) || '',
-                        })),
-                        hotelId: hotelIds.has(accId) ? accId : '',
-                        stayJa: acc && !hotelIds.has(accId) ? oneLine(acc.name, 80) : '',
-                        breakfast: meal(d?.meals?.breakfast), lunch: meal(d?.meals?.lunch), dinner: meal(d?.meals?.dinner),
-                    };
-                }),
-                included: (Array.isArray(cur.included) ? cur.included : []).map((x: unknown) => oneLine(x, 60)).slice(0, 40),
-                excluded: (Array.isArray(cur.excluded) ? cur.excluded : []).map((x: unknown) => oneLine(x, 60)).slice(0, 40),
-            };
-            revise = { currentJson: JSON.stringify(current), instruction };
-        }
-
-        const { draft, usage, model } = await generateQuoteDraft(apiKey, {
-            destination: row.destination, headcount: row.headcount, people: Number(body.people) || null, period: row.period,
-            startDate, endDate, budget: row.budget, travelTypes: row.travel_types, accommodations: row.accommodations,
-            vehicle: row.vehicle, additionalRequest: row.additional_request, dayCount: revise ? null : dayCount,
-        },
-        spots.map(s => ({ id: String(s.id), name: oneLine(s.name_kr, 60), region: String(s.region || ''), desc: oneLine(s.description, 50) })),
-        hotelRows.map(h => ({ id: String(h.id), name: oneLine(h.name_kr, 60), local: oneLine(h.name_local, 40), city: oneLine(h.city, 20), stars: Number(h.star_rating) || 0 })),
-        summarizeProducts(productRows), revise);
-
-        // AI 가 고른 ID → 우리 자료 (없는 ID 는 버린다)
-        const spotById = new Map(spots.map(s => [String(s.id), s]));
-        const hotelById = new Map(hotelRows.map(h => [String(h.id), h]));
-        const days = draft.days.map((d, i) => {
-            const titleSpot = spotById.get(d.titleSpotId);
-            const hotel = hotelById.get(d.hotelId);
-            return {
-                day: i + 1,
-                title: d.titleJa.trim(),
-                titleKo: d.titleKo.trim(),
-                ...(titleSpot ? { titleImage: parseImgs(titleSpot.images)[0] } : {}),
-                region: d.regionJa.trim(),
-                move: d.moveJa.trim(),
-                note: d.noteJa.trim(),
-                noteKo: d.noteKo.trim(),
-                summary: '',
-                activities: d.items.filter(it => it.ja.trim()).map(it => {
-                    const s = spotById.get(it.spotId);
-                    return { time: '', type: inferActivityType(it.ja), title: it.ja.trim(), ko: it.ko.trim(), description: '', images: s ? parseImgs(s.images).slice(0, 4) : [] };
-                }),
-                meals: { breakfast: d.breakfast, lunch: d.lunch, dinner: d.dinner },
-                accommodation: hotel
-                    ? { id: String(hotel.id), name: String(hotel.name_kr), location: String(hotel.address || ''), images: parseImgs(hotel.images), description: String(hotel.description || '') }
-                    : (d.stayJa.trim() ? { name: d.stayJa.trim(), images: [] } : null),
-            };
-        });
-        // 참고한 상품 — 이름이 맞는 실제 상품의 1인 가격을 함께 (AI 가 만든 숫자가 아님)
-        const base = draft.baseProductName.trim();
-        const baseRow = base ? productRows.find(p => String(p.name || '').trim() === base) || productRows.find(p => String(p.name || '').includes(base) || base.includes(String(p.name || '').trim())) : undefined;
-        return c.json({
-            draft: {
-                title: draft.tripTitleJa, titleKo: draft.tripTitleKo, days, included: draft.included, excluded: draft.excluded, noteKo: draft.adminNoteKo,
-                memos: draft.memosKo.map(m => ({ tag: m.tag, text: m.textKo })), budgetNote: draft.budgetNoteKo, budget: String(row.budget || ''),
-                checks: draft.requestChecks.map(c => ({ item: c.itemKo, status: c.status, how: c.howKo })),
-                baseProduct: baseRow ? { id: String(baseRow.id), name: String(baseRow.name), price: Number(baseRow.price) || 0, duration: String(baseRow.duration || '') } : null,
-            },
-            model,
-            usage: { input: usage.input_tokens, output: usage.output_tokens, cacheRead: usage.cache_read_input_tokens ?? 0 },
-        });
-    } catch (e: any) {
-        console.error('[Quotes ai-draft] failed', e);
-        // 크레딧 소진·키 오류 등도 그대로 알려 준다 (관리자 화면)
-        const status = Number(e?.status) || 0;
-        const msg = status === 401 ? 'AI 키가 올바르지 않습니다. Cloudflare 의 ANTHROPIC_API_KEY 를 확인해 주세요.'
-            : status === 429 ? 'AI 요청이 잠시 많습니다. 1분 뒤 다시 시도해 주세요.'
-            : status === 402 || e?.type === 'billing_error' ? 'AI 크레딧(결제)에 문제가 있습니다 — 이번 달 크레딧을 다 썼을 수 있습니다. 직접 작성하거나 Console 에서 확인해 주세요.'
-            : (e?.message ? `AI 초안 만들기 실패: ${String(e.message).slice(0, 200)}` : 'AI 초안 만들기에 실패했습니다.');
-        return c.json({ error: msg }, 500);
-    }
 });
 
 export default app;

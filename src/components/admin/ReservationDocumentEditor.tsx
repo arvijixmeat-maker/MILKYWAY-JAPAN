@@ -19,7 +19,6 @@ import { MEAL_KO, INC_OPTS, EXC_OPTS, inferActivityType } from '../../constants/
 import { DEPOSIT_PER_GROUP, groupDeposit } from '../../constants/company';
 import { downloadKoItineraryImage } from './koItineraryImage';
 import { toDateKey } from './ui/date';
-import { RequestSummaryCard, savedRequestSummary } from './RequestSummaryCard';
 import { MarginCalculator, type MarginOwnerKind } from './MarginCalculator';
 import { useTripSources, resolveTripImages, fallbackSpots, cleanSpotName } from '../trip-doc/tripDocSources';
 
@@ -71,8 +70,6 @@ interface Props {
     onAssignAccommodation?: (day: number) => void;
     onUnassignAccommodation?: (day: number) => void;
     previewUrl?: string;
-    /** 견적이면 그 견적 ID — 일정이 비어 있으면 AI 초안을 자동으로 만들고, 「AI 초안」 버튼도 보인다 */
-    aiDraftQuoteId?: string;
     /** 간이 마진 계산기(내부 전용)를 붙일 견적 · 예약 — 없으면 카드가 안 보인다 */
     marginOwner?: { kind: MarginOwnerKind; id: string };
 }
@@ -122,38 +119,6 @@ const linesToActivities = (text: string, prev: TemplateDay['activities']): Templ
         return { time: '', type: inferType(title), title, description: '', images: [] };
     });
 };
-/**
- * 「AI로 수정」 결과를 지금 일정에 합친다 — AI 는 글자만 다루므로,
- * 글자가 그대로인 줄·DAY·숙소는 지금 편집기에 있던 사진·설명·시간을 그대로 이어 쓴다.
- */
-const mergeRevisedDays = (oldDays: TemplateDay[], newDays: TemplateDay[]): TemplateDay[] => {
-    const same = (a?: string, b?: string) => (a || '').trim() === (b || '').trim();
-    const pool = oldDays.flatMap(d => d.activities);
-    return newDays.map((nd, i) => {
-        const od = oldDays.find(d => same(d.title, nd.title)) || (oldDays[i] && same(oldDays[i].region, nd.region) ? oldDays[i] : undefined);
-        const activities = nd.activities.map(na => {
-            const k = pool.findIndex(a => same(a.title, na.title));
-            if (k < 0) return na;
-            const oa = pool.splice(k, 1)[0];
-            return { ...oa, ko: na.ko || oa.ko, images: oa.images?.length ? oa.images : na.images };
-        });
-        // 숙소 — 같은 DAY(제목이 같거나 같은 순서)의 숙소와 같으면 지금 것(사진·설명)을 그대로
-        const na = nd.accommodation;
-        const sameAcc = (oa?: TemplateDay['accommodation']) => !!(na && oa && (na.id ? na.id === oa.id : same(na.name, oa.name)));
-        const accommodation = sameAcc(od?.accommodation) ? od!.accommodation : sameAcc(oldDays[i]?.accommodation) ? oldDays[i].accommodation : na;
-        return {
-            ...(od || {}),
-            ...nd,
-            day: i + 1,
-            date: oldDays[i]?.date ?? nd.date, // 날짜는 DAY 순서를 따른다
-            titleImage: nd.titleImage || (od && same(od.title, nd.title) ? od.titleImage : undefined),
-            summary: od && same(od.title, nd.title) ? od.summary : nd.summary,
-            activities,
-            accommodation,
-        };
-    });
-};
-
 // 관리자 화면은 한국어, 고객 화면에는 일본어가 나간다 — [고객용 일본어, 관리자용 한국어]
 
 // ── 식사 — 朝·昼·夕 칸마다 목록에서 고른다 ──
@@ -271,32 +236,14 @@ const HOTEL_KIND: Record<HotelKind | 'self', [string, string, string]> = {
 };
 /** 마스터에 없는 숙박 표기 — 기내박 · 고객이 직접 잡은 호텔 */
 const SELF_STAYS = ['— (機内泊)', '— (お客様手配のホテル)'];
-const MEMO_TAG_COLOR: Record<string, [string, string]> = {
-    '일정': [C.mintBg, C.mintDeep], '숙소 확인': [C.amberBg, C.amberFg], '날짜': [C.amberBg, C.amberFg], '금액': [C.amberBg, C.amberFg], '요청': [C.grayBg, C.sub], '기타': [C.grayBg, C.sub],
-};
-interface AiInfo {
-    base: { id: string; name: string; price: number; duration: string } | null;
-    summary: string;
-    memos: Array<{ tag: string; text: string }>;
-    budget: string;
-    budgetNote: string;
-    /** 요청 반영 체크리스트 — 고객 요청 항목별로 반영 / 일부 반영 / 확인 필요 / 반영 못 함 */
-    checks: Array<{ item: string; status: string; how: string }>;
-    fromCache: boolean;
-}
-const CHECK_COLOR: Record<string, [string, string]> = {
-    '반영': [C.mintBg, C.mintDeep], '일부 반영': [C.amberBg, C.amberFg], '확인 필요': [C.amberBg, C.amberFg], '반영 못 함': ['var(--mw-error-soft)', 'var(--mw-error-ink)'],
-};
 const WEEKDAY_KO = ['일', '월', '화', '수', '목', '금', '토'];
 
 export const ReservationDocumentEditor: React.FC<Props> = ({
     open, onClose, title, templateMode = false, previewMode = 'quote', customer, initialContent, onSave,
     tourStartDate, tourEndDate, assignedGuide, dailyAccommodations, onAssignGuide, onAssignAccommodation, onUnassignAccommodation, previewUrl,
-    aiDraftQuoteId, marginOwner,
+    marginOwner,
 }) => {
     const [name, setName] = useState('');
-    /** 여행 제목의 한국어 (AI 초안) — 한국어 일정표 이미지 제목에만 씀 */
-    const [nameKo, setNameKo] = useState('');
     const [description, setDescription] = useState('');
     const [days, setDays] = useState<TemplateDay[]>([]);
     const [ds, setDs] = useState<DocumentSettings>(defaultDocumentSettings());
@@ -329,9 +276,6 @@ export const ReservationDocumentEditor: React.FC<Props> = ({
     // 미리보기 — 「고객 화면 보기」로 여는 오른쪽 칸. 지금 고치는 곳(섹션·DAY)으로 따라간다
     const [focus, setFocus] = useState<TripFocus | null>(null);
     const [previewOpen, setPreviewOpen] = useState(false);
-    /** AI 초안 안내 카드 — 참고 상품 · 예산 · 확인 메모 */
-    const [aiInfo, setAiInfo] = useState<AiInfo | null>(null);
-    const [aiInfoOpen, setAiInfoOpen] = useState(false);
     const scrollRef = useRef<HTMLDivElement>(null);
     /** 열었을 때의 내용 — 바뀌었는지(작성 중) 표시용 */
     const baseSnap = useRef<string | null>(null);
@@ -341,14 +285,6 @@ export const ReservationDocumentEditor: React.FC<Props> = ({
     const [notice, setNotice] = useState<string | null>(null);
     const [spotTarget, setSpotTarget] = useState<{ d: number; a: number } | null>(null);
     const { sources } = useTripSources();
-    // ── AI 견적 초안 ──
-    const [aiBusy, setAiBusy] = useState(false);
-    const aiAutoTried = useRef(false);
-    /** 「AI로 수정」 — 관리자가 한국어로 적는 수정 요청 */
-    const [reviseText, setReviseText] = useState('');
-    /** AI 수정 전 제목·포함·불포함 — 「일정 되돌리기」 때 일정과 함께 되돌린다 */
-    const [undoRest, setUndoRest] = useState<{ name: string; included: string[]; excluded: string[] } | null>(null);
-
     // ── 열릴 때 초기값 ──
     useEffect(() => {
         if (!open) return;
@@ -357,7 +293,6 @@ export const ReservationDocumentEditor: React.FC<Props> = ({
         // 새 문서는 기본값(예시 요금)을 쓰지 않는다 — 총액이 있으면 총액 ÷ 인원, 없으면 빈칸
         if (!initialContent) merged.overview.pricePerPerson = customer?.totalAmount ? String(Math.round(customer.totalAmount / ppl)) : '';
         setName(initialContent?.name || customer?.tripType || '');
-        setNameKo('');
         setDescription(initialContent?.description || '');
         setDays(Array.isArray(initialContent?.days) ? initialContent!.days : []);
         setDs(merged);
@@ -370,17 +305,12 @@ export const ReservationDocumentEditor: React.FC<Props> = ({
         setNotice(null);
         setSaveError(null);
         setUndoDays(null);
-        setUndoRest(null);
-        setReviseText('');
         setDelDay(null);
         setPhotoOpen({});
         setMealEdit(null);
         setHotelPick(null);
         setTitlePick(null);
-        setAiInfo(null);
-        setAiInfoOpen(false);
         resetDrafts();
-        aiAutoTried.current = false;
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [open, initialContent, tourStartDate, tourEndDate]);
 
@@ -415,12 +345,10 @@ export const ReservationDocumentEditor: React.FC<Props> = ({
         if (!imported.length) { if (!auto) setSaveError('이 상품에는 DAY 일정이 등록되어 있지 않습니다.'); return; }
         // 확인창 대신 — 바꾸기 전 일정을 남겨 두고 안내줄에서 되돌릴 수 있게
         setUndoDays(!auto && days.length > 0 ? days : null);
-        setUndoRest(null);
         const pricing = p.pricingOptions?.find(o => o.people === people) || p.pricingOptions?.[0];
         const included = (p.included || []).map(textOf).map((s: string) => s.trim()).filter(Boolean);
         const excluded = (p.excluded || []).map(textOf).map((s: string) => s.trim()).filter(Boolean);
         setName(p.name || name);
-        setNameKo('');
         setDays(imported);
         setOpenDay(0);
         resetDrafts();
@@ -441,107 +369,6 @@ export const ReservationDocumentEditor: React.FC<Props> = ({
         }));
         setNotice(`「${p.name}」 일정·요금을 불러왔습니다 — 고객 요청에 맞게 DAY만 고치세요.`);
     };
-
-    // ── AI 견적 초안 ──
-    // 받은 초안은 이 브라우저에 보관 — 저장 전에 닫았다 다시 열어도 AI 를 다시 부르지 않는다 (비용 절약)
-    const aiCacheKey = aiDraftQuoteId ? `mw-ai-draft:${aiDraftQuoteId}` : '';
-    type AiDraft = {
-        title?: string; titleKo?: string; days: TemplateDay[]; included?: string[]; excluded?: string[]; noteKo?: string;
-        baseProduct?: { id: string; name: string; price: number; duration: string } | null;
-        memos?: Array<{ tag: string; text: string }>; budgetNote?: string; budget?: string;
-        checks?: Array<{ item: string; status: string; how: string }>;
-    };
-    const applyAiDraft = (draft: AiDraft, fromCache: boolean) => {
-        if (!Array.isArray(draft?.days) || draft.days.length === 0) return;
-        setUndoDays(days.length > 0 ? days : null);
-        setUndoRest(null);
-        setDays(draft.days);
-        if (draft.title) setName(draft.title);
-        setNameKo(draft.titleKo || '');
-        setOpenDay(0);
-        resetDrafts();
-        setDs(cur => ({
-            ...cur,
-            quoteDoc: {
-                ...cur.quoteDoc,
-                included: draft.included?.length ? draft.included : cur.quoteDoc.included,
-                excluded: draft.excluded?.length ? draft.excluded : cur.quoteDoc.excluded,
-            },
-        }));
-        // 안내는 카드로 (예전 보관본은 메모가 한 줄 글이라 나눠서 보여 준다)
-        const memos = draft.memos?.length
-            ? draft.memos
-            : String(draft.noteKo || '').split(/\s*\n\s*|\s+\/\s+/).map(t => t.trim()).filter(Boolean).map(text => ({ tag: '기타', text }));
-        setAiInfo({ base: draft.baseProduct || null, summary: draft.memos?.length ? draft.noteKo || '' : '', memos, budget: draft.budget || '', budgetNote: draft.budgetNote || '', checks: draft.checks || [], fromCache });
-        setNotice(null);
-    };
-    const runAiDraft = async (force: boolean) => {
-        if (!aiDraftQuoteId || aiBusy) return;
-        if (!force) {
-            try {
-                const cached = localStorage.getItem(aiCacheKey);
-                if (cached) { applyAiDraft(JSON.parse(cached), true); return; }
-            } catch { /* 보관함을 못 쓰면 새로 만든다 */ }
-        }
-        setAiBusy(true);
-        setSaveError(null);
-        setAiInfo(null);
-        setNotice('AI 가 고객 요청으로 일정 초안을 만드는 중입니다… (30초~1분)');
-        try {
-            const res = await api.quotes.aiDraft(aiDraftQuoteId, { people, startDate: startDate || undefined, endDate: endDate || undefined });
-            const draft = res?.draft as AiDraft | undefined;
-            if (!draft?.days?.length) throw new Error('AI 가 일정을 만들지 못했습니다.');
-            try { localStorage.setItem(aiCacheKey, JSON.stringify(draft)); } catch { /* 보관 실패는 무시 */ }
-            applyAiDraft(draft, false);
-        } catch (e) {
-            setNotice(null);
-            setSaveError(e instanceof Error ? e.message : 'AI 초안 만들기에 실패했습니다.');
-        } finally {
-            setAiBusy(false);
-        }
-    };
-    // 「AI로 수정」 — 지금 일정 + 한국어 수정 요청 → AI 가 시킨 곳만 고친 일정
-    const runAiRevise = async () => {
-        const instruction = reviseText.trim();
-        if (!aiDraftQuoteId || aiBusy || !instruction || days.length === 0) return;
-        setAiBusy(true);
-        setSaveError(null);
-        setNotice('AI 가 수정 요청대로 일정을 고치는 중입니다… (30초~1분)');
-        try {
-            const res = await api.quotes.aiDraft(aiDraftQuoteId, {
-                people, startDate: startDate || undefined, endDate: endDate || undefined,
-                revise: { instruction, current: { title: name, days, included: ds.quoteDoc.included, excluded: ds.quoteDoc.excluded } },
-            });
-            const draft = res?.draft as AiDraft | undefined;
-            if (!draft?.days?.length) throw new Error('AI 가 일정을 고치지 못했습니다.');
-            const merged = mergeRevisedDays(days, draft.days);
-            setUndoDays(days);
-            setUndoRest({ name, included: ds.quoteDoc.included, excluded: ds.quoteDoc.excluded });
-            setDays(merged);
-            if (draft.title) setName(draft.title);
-            if (draft.titleKo) setNameKo(draft.titleKo);
-            setDs(cur => ({ ...cur, quoteDoc: { ...cur.quoteDoc, included: draft.included || cur.quoteDoc.included, excluded: draft.excluded || cur.quoteDoc.excluded } }));
-            resetDrafts();
-            setReviseText('');
-            // 닫았다 다시 열어도 고친 일정이 나오게 보관본도 바꾼다
-            try { localStorage.setItem(aiCacheKey, JSON.stringify({ ...draft, days: merged, noteKo: '' })); } catch { /* 보관 실패는 무시 */ }
-            setNotice(`AI 가 일정을 고쳤습니다 — 「${instruction.length > 40 ? `${instruction.slice(0, 40)}…` : instruction}」${draft.noteKo ? ` · 바꾼 점: ${draft.noteKo.replace(/\s*\n\s*/g, ' / ')}` : ''} — 확인 후 저장하세요.`);
-        } catch (e) {
-            setNotice(null);
-            setSaveError(e instanceof Error ? e.message : 'AI 수정에 실패했습니다.');
-        } finally {
-            setAiBusy(false);
-        }
-    };
-    // 견적을 열었는데 일정이 비어 있고 상품 일정도 불러오지 않았으면 — 자동으로 초안
-    useEffect(() => {
-        if (!open || !aiDraftQuoteId || templateMode || aiAutoTried.current) return;
-        if (loadingProducts || products.length === 0) return; // 상품 일정 자동 불러오기가 먼저
-        if (days.length > 0) { aiAutoTried.current = true; return; }
-        aiAutoTried.current = true;
-        void runAiDraft(false);
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [open, aiDraftQuoteId, loadingProducts, products.length, days.length]);
 
     // ── 일정 편집 ──
     const patchDay = (i: number, patch: Partial<TemplateDay>) => setDays(d => d.map((x, k) => (k === i ? { ...x, ...patch } : x)));
@@ -713,8 +540,7 @@ export const ReservationDocumentEditor: React.FC<Props> = ({
         };
         try {
             await downloadKoItineraryImage({
-                title: nameKo || name || '일정표',
-                request: (aiDraftQuoteId && savedRequestSummary(aiDraftQuoteId)) || undefined,
+                title: name || '일정표',
                 meta: [
                     customer?.name ? `고객 ${customer.name}` : '',
                     `인원 ${people}명`,
@@ -772,12 +598,6 @@ export const ReservationDocumentEditor: React.FC<Props> = ({
     const undoAll = () => {
         if (!undoDays) return;
         setDays(undoDays); setUndoDays(null); resetDrafts();
-        if (undoRest) {
-            setName(undoRest.name);
-            setDs(cur => ({ ...cur, quoteDoc: { ...cur.quoteDoc, included: undoRest.included, excluded: undoRest.excluded } }));
-            setUndoRest(null);
-        }
-        setAiInfo(null);
         setNotice('바꾸기 전 일정으로 되돌렸습니다.');
     };
     const isTimeLike = (v: string) => !v || /^\d{1,2}:\d{2}$/.test(v.trim());
@@ -847,108 +667,17 @@ export const ReservationDocumentEditor: React.FC<Props> = ({
                     {undoDays && (
                         <button type="button" onClick={undoAll} style={{ flex: 'none', height: 28, padding: '0 10px', border: `1px solid ${C.mintLine}`, borderRadius: 8, background: 'var(--mw-surface)', fontSize: 11, fontWeight: 700, color: C.mintDeep, cursor: 'pointer' }}>일정 되돌리기</button>
                     )}
-                    <button type="button" aria-label="닫기" onClick={() => { setNotice(null); if (!aiInfo) { setUndoDays(null); setUndoRest(null); } }} style={{ ...iconBtn, width: 26, height: 26, color: C.mint }}><XMark size={12} color="currentColor" w={2.4} /></button>
+                    <button type="button" aria-label="닫기" onClick={() => { setNotice(null); setUndoDays(null); }} style={{ ...iconBtn, width: 26, height: 26, color: C.mint }}><XMark size={12} color="currentColor" w={2.4} /></button>
                 </div>
             )}
 
             {/* 본문 + 미리보기 칸 (미리보기는 머리 아래에서만 겹친다) */}
             <div style={{ flex: 1, minHeight: 0, position: 'relative', display: 'flex' }}>
             <div ref={scrollRef} style={{ flex: 1, minWidth: 0, overflowY: 'auto' }}>
-                {/* ── AI 초안 안내 카드 ── */}
-                {aiInfo && (
-                    <div style={{ background: 'var(--mw-surface)', borderBottom: `1px solid ${C.line}` }}>
-                        <div style={{ maxWidth: 880, margin: '0 auto', padding: '14px 24px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 12 }}>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                                <span style={{ flex: 'none', width: 28, height: 28, borderRadius: '50%', background: 'var(--mw-green-800)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Check size={12} /></span>
-                                <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 1 }}>
-                                    <span style={{ fontSize: 14, fontWeight: 700, whiteSpace: 'nowrap' }}>AI 초안을 넣었어요{aiInfo.fromCache ? ' (앞서 만든 초안)' : ''}</span>
-                                    <span style={{ fontSize: 12, color: C.sub, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                                        {aiInfo.checks.length > 0 && (() => {
-                                            // 요청 반영 요약 — 「요청 9개 · 반영 6 · 확인 필요 3」
-                                            const cnt = (st: string) => aiInfo.checks.filter(c => c.status === st).length;
-                                            const parts = [['반영', cnt('반영')], ['일부 반영', cnt('일부 반영')], ['확인 필요', cnt('확인 필요')], ['반영 못 함', cnt('반영 못 함')]].filter(([, n]) => n);
-                                            return <b style={{ color: C.ink, fontWeight: 700 }}>요청 {aiInfo.checks.length}개 · {parts.map(([k, n]) => `${k} ${n}`).join(' · ')} — </b>;
-                                        })()}
-                                        {aiInfo.summary || '내용을 확인하고 금액을 넣은 뒤 저장해 주세요'}
-                                    </span>
-                                </span>
-                                {undoDays && (
-                                    <button type="button" onClick={undoAll} className="qe-hbg" style={{ flex: 'none', height: 32, padding: '0 10px', border: `1px solid ${C.line}`, borderRadius: 8, background: 'var(--mw-surface)', fontSize: 12, fontWeight: 700, color: C.sub, cursor: 'pointer', whiteSpace: 'nowrap' }}>되돌리기</button>
-                                )}
-                                {(aiInfo.base || aiInfo.memos.length > 0 || aiInfo.checks.length > 0 || aiInfo.budget || aiInfo.budgetNote) && (
-                                    <button type="button" onClick={() => setAiInfoOpen(v => !v)} style={{ flex: 'none', height: 32, padding: '0 10px', border: 0, borderRadius: 8, background: C.mintBg2, fontSize: 12, fontWeight: 700, color: C.mintDeep, cursor: 'pointer', whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: 4 }}>
-                                        {aiInfoOpen ? '접기' : aiInfo.checks.length ? '요청 반영·메모 보기' : `메모 보기${aiInfo.memos.length ? ` ${aiInfo.memos.length}` : ''}`}<Chevron open={aiInfoOpen} size={13} />
-                                    </button>
-                                )}
-                                <button type="button" aria-label="닫기" onClick={() => { setAiInfo(null); setUndoDays(null); setUndoRest(null); }} className="qe-hbg" style={iconBtn}>
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={C.sub} strokeWidth="2" strokeLinecap="round" aria-hidden><path d="M6 6l12 12M18 6L6 18" /></svg>
-                                </button>
-                            </div>
-                            {aiInfoOpen && (
-                                <>
-                                    {(aiInfo.base || aiInfo.budget || aiInfo.budgetNote) && (
-                                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,240px),1fr))', gap: 8, paddingLeft: 38 }}>
-                                            {aiInfo.base && (
-                                                <div style={{ display: 'flex', flexDirection: 'column', gap: 4, padding: '12px 14px', borderRadius: 8, background: C.bg }}>
-                                                    <span style={{ fontSize: 11, fontWeight: 700, color: C.mute }}>참고 상품</span>
-                                                    <span style={{ fontFamily: JP, fontSize: 13, fontWeight: 700 }}>{aiInfo.base.name}</span>
-                                                    <span style={{ fontSize: 12, color: C.sub }}>
-                                                        {aiInfo.base.duration && <span style={{ fontFamily: JP }}>{aiInfo.base.duration}</span>}
-                                                        {aiInfo.base.price ? <> · 1인 <span style={{ fontFamily: EN, fontWeight: 700, color: C.ink }}>¥{yen(aiInfo.base.price)}</span></> : null}
-                                                    </span>
-                                                </div>
-                                            )}
-                                            {(aiInfo.budget || aiInfo.budgetNote) && (
-                                                <div style={{ display: 'flex', flexDirection: 'column', gap: 4, padding: '12px 14px', borderRadius: 8, background: C.bg }}>
-                                                    <span style={{ fontSize: 11, fontWeight: 700, color: C.mute }}>예산</span>
-                                                    <span style={{ fontSize: 13, fontWeight: 700 }}>{aiInfo.budgetNote || aiInfo.budget}</span>
-                                                    {aiInfo.budget && aiInfo.budgetNote && <span style={{ fontSize: 12, color: C.sub }}>고객이 적은 예산: {aiInfo.budget}</span>}
-                                                </div>
-                                            )}
-                                        </div>
-                                    )}
-                                    {aiInfo.checks.length > 0 && (
-                                        // 요청 반영 체크리스트 — 고객 요청서의 항목마다 일정에 어떻게 넣었는지
-                                        <div style={{ display: 'flex', flexDirection: 'column', gap: 2, paddingLeft: 38 }}>
-                                            <span style={{ fontSize: 11, fontWeight: 700, color: C.mute, marginBottom: 4 }}>고객 요청 반영 체크리스트</span>
-                                            {aiInfo.checks.map((c, k) => {
-                                                const [cb, cf] = CHECK_COLOR[c.status] || CHECK_COLOR['확인 필요'];
-                                                return (
-                                                    <div key={k} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', padding: '8px 0', borderTop: k ? `1px solid ${C.line2}` : 0 }}>
-                                                        <span style={{ flex: 'none', minWidth: 58, height: 20, padding: '0 7px', boxSizing: 'border-box', borderRadius: 6, background: cb, fontSize: 10, fontWeight: 700, color: cf, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', whiteSpace: 'nowrap' }}>{c.status}</span>
-                                                        <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 1 }}>
-                                                            <span style={{ fontSize: 12, fontWeight: 700, color: C.ink }}>{c.item}</span>
-                                                            {c.how && <span style={{ fontSize: 12, lineHeight: 1.6, color: C.body }}>{c.how}</span>}
-                                                        </span>
-                                                    </div>
-                                                );
-                                            })}
-                                        </div>
-                                    )}
-                                    {aiInfo.memos.length > 0 && (
-                                        <div style={{ display: 'flex', flexDirection: 'column', gap: 2, paddingLeft: 38 }}>
-                                            <span style={{ fontSize: 11, fontWeight: 700, color: C.mute, marginBottom: 4 }}>확인이 필요한 메모</span>
-                                            {aiInfo.memos.map((m, k) => {
-                                                const [tb, tf] = MEMO_TAG_COLOR[m.tag] || MEMO_TAG_COLOR['기타'];
-                                                return (
-                                                    <div key={k} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', padding: '8px 0', borderTop: k ? `1px solid ${C.line2}` : 0 }}>
-                                                        <span style={{ flex: 'none', height: 20, padding: '0 7px', borderRadius: 6, background: tb, fontSize: 10, fontWeight: 700, color: tf, display: 'inline-flex', alignItems: 'center', whiteSpace: 'nowrap' }}>{m.tag}</span>
-                                                        <span style={{ flex: 1, minWidth: 0, fontSize: 12, lineHeight: 1.65, color: C.body }}>{m.text}</span>
-                                                    </div>
-                                                );
-                                            })}
-                                        </div>
-                                    )}
-                                </>
-                            )}
-                        </div>
-                    </div>
-                )}
-
                 <div style={{ maxWidth: 880, width: '100%', margin: '0 auto', padding: '16px 24px 48px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 16 }}>
-                    {!templateMode && days.length === 0 && !aiBusy && (
+                    {!templateMode && days.length === 0 && (
                         <div style={{ padding: '12px 16px', borderRadius: 8, background: C.amberBg, fontSize: 12, fontWeight: 700, color: C.amberFg }}>
-                            일정표가 비어 있어요 — 그대로 저장할 수 있지만 고객 화면에 일정이 나오지 않아요. 「상품에서 불러오기」{aiDraftQuoteId ? '나 「AI 초안 만들기」' : ''}로 채울 수 있어요.
+                            일정표가 비어 있어요 — 그대로 저장할 수 있지만 고객 화면에 일정이 나오지 않아요. 「상품에서 불러오기」로 채울 수 있어요.
                         </div>
                     )}
 
@@ -1048,9 +777,6 @@ export const ReservationDocumentEditor: React.FC<Props> = ({
                     </section>
 
                     {/* 03 일정표 */}
-                    {/* 고객 요청 정리 (한국어) — 일정표 바로 위, 접이식 */}
-                    {aiDraftQuoteId && !templateMode && <RequestSummaryCard quoteId={aiDraftQuoteId} />}
-
                     <section id="qe-plan" style={{ ...sectionStyle, gap: 16 }}>
                         <SecHead n={templateMode ? '02' : '03'} title="일정표" hint={`${days.length}일`} right={
                             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
@@ -1058,13 +784,6 @@ export const ReservationDocumentEditor: React.FC<Props> = ({
                                     <button type="button" onClick={() => void downloadKoImage()} className="qe-hbd" style={smallBtn}
                                         title="견적 담당자용 — DAY별 일정·숙소·식사를 한국어로 정리한 이미지(PNG) (고객에게는 나가지 않음)">
                                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M12 3v12M7 10l5 5 5-5M5 21h14" /></svg>한국어 일정표
-                                    </button>
-                                )}
-                                {aiDraftQuoteId && !templateMode && (
-                                    <button type="button" disabled={aiBusy} onClick={() => void runAiDraft(true)} className="qe-hdark"
-                                        title="고객 견적 요청 내용으로 일정 초안을 새로 만듭니다 (지금 일정은 「되돌리기」로 되돌릴 수 있음)"
-                                        style={{ ...smallBtn, border: 0, background: C.ink, color: 'var(--mw-on-dark)', fontWeight: 700, padding: '0 14px', opacity: aiBusy ? 0.6 : 1, cursor: aiBusy ? 'wait' : 'pointer' }}>
-                                        <Sparkle />{aiBusy ? '만드는 중…' : days.length ? 'AI로 다시 만들기' : 'AI 초안 만들기'}
                                     </button>
                                 )}
                                 <select value={productId} disabled={loadingProducts} aria-label="상품에서 불러오기" onChange={e => {
@@ -1077,33 +796,6 @@ export const ReservationDocumentEditor: React.FC<Props> = ({
                                 </select>
                             </div>
                         } />
-
-                        {aiDraftQuoteId && !templateMode && days.length > 0 && (
-                            // 「AI로 수정」 — 한국어로 적으면 AI 가 그 부분만 고친다 (사진·설명은 바뀌지 않은 줄 그대로)
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: 10, padding: 16, borderRadius: 8, background: C.mintBg2, border: '1px solid var(--mw-green-80)' }}>
-                                <span style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
-                                    <span style={{ flex: 'none', width: 26, height: 26, borderRadius: 8, background: C.ink, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Sparkle size={14} /></span>
-                                    <span style={{ flex: 'none', whiteSpace: 'nowrap', fontSize: 13, fontWeight: 700 }}>AI로 일정 수정</span>
-                                    <span style={{ flex: 1, minWidth: 0, fontSize: 11, color: C.mute, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>한국어로 적으면 일본어 일정에 반영돼요</span>
-                                </span>
-                                <div style={{ display: 'flex', gap: 8, alignItems: 'flex-end' }}>
-                                    <textarea rows={2} value={reviseText} disabled={aiBusy} onChange={e => setReviseText(e.target.value)}
-                                        onKeyDown={e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); void runAiRevise(); } }}
-                                        placeholder="예: 2일차 테를지 대신 엘승타사르해로 바꾸고, 마지막 날 국영백화점 쇼핑 넣어 줘."
-                                        style={{ flex: 1, minWidth: 0, minHeight: 68, padding: '12px 14px', border: `1px solid ${C.line}`, borderRadius: 8, background: 'var(--mw-surface)', fontSize: 13, lineHeight: 1.6, color: C.ink, resize: 'vertical', boxSizing: 'border-box' }} />
-                                    {(() => {
-                                        const on = !!reviseText.trim() && !aiBusy;
-                                        return (
-                                            <button type="button" onClick={() => void runAiRevise()} disabled={!on} title="적은 부분만 고칩니다 (Ctrl+Enter)"
-                                                style={{ flex: 'none', width: 96, height: 68, border: 0, borderRadius: 8, background: on ? 'var(--mw-green-800)' : C.line, fontSize: 13, fontWeight: 700, color: on ? 'var(--mw-surface)' : C.mute, cursor: on ? 'pointer' : 'not-allowed' }}>
-                                                {aiBusy ? '수정 중…' : 'AI로 수정'}
-                                            </button>
-                                        );
-                                    })()}
-                                </div>
-                                <span style={{ fontSize: 11, color: C.mute }}>금액·날짜는 AI가 바꾸지 않아요 · 저장 전까지 고객에게 보내지 않아요 · Ctrl+Enter로 보내기</span>
-                            </div>
-                        )}
 
                         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                             {days.map((d, i) => {
@@ -1186,7 +878,7 @@ export const ReservationDocumentEditor: React.FC<Props> = ({
 
                                                 <label style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: -6 }}>
                                                     <Lbl note="고객 화면 DAY 안에 보여요 · 선택">DAY 포인트</Lbl>
-                                                    {/* 고치면 AI 가 단 한국어 뜻은 맞지 않으므로 지운다 */}
+                                                    {/* 고치면 예전에 달린 한국어 뜻은 맞지 않으므로 지운다 */}
                                                     <input value={d.note || ''} placeholder="乗馬は合計約4時間。基礎から段階的に練習します"
                                                         onChange={e => patchDay(i, { note: e.target.value, noteKo: undefined })}
                                                         style={fieldStyle({ fontFamily: JP, fontSize: 13 })} />
@@ -1242,7 +934,7 @@ export const ReservationDocumentEditor: React.FC<Props> = ({
                                                 </div>
 
                                                 {d.activities.length > 0 && (
-                                                    // 줄별 사진 — 평소에는 접어 둔다 (AI 초안이 사진을 자동으로 붙인다). 고칠 때만 펼친다
+                                                    // 줄별 사진 — 평소에는 접어 둔다 고칠 때만 펼친다
                                                     <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                                                         <button type="button" onClick={() => setPhotoOpen(m => ({ ...m, [i]: !linesOpen }))} aria-expanded={linesOpen}
                                                             style={{ alignSelf: 'flex-start', display: 'flex', alignItems: 'center', gap: 6, height: 30, padding: '0 4px', border: 0, background: 'transparent', cursor: 'pointer', whiteSpace: 'nowrap' }}>
