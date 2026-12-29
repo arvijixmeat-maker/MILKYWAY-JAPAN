@@ -737,7 +737,7 @@
       "meals": {
        "breakfast": "キャンプ食",
        "lunch": "現地食",
-       "dinner": "ホルホグ"
+       "dinner": "キャンプ食"
       },
       "accommodation": "高級ゲル",
       "accommodationSubtitle": "ヨーリン・アム 高級ゲル",
@@ -822,7 +822,7 @@
      "content": {
       "id": "timeline-prod-1798430000002-2-6",
       "time": "",
-      "title": "夕食（伝統料理ホルホグ）",
+      "title": "夕食（キャンプ食）",
       "description": "",
       "images": []
      }
@@ -2184,7 +2184,7 @@
       "meals": {
        "breakfast": "キャンプ食",
        "lunch": "現地食",
-       "dinner": "ホルホグ"
+       "dinner": "キャンプ食"
       },
       "accommodation": "高級ゲル",
       "accommodationSubtitle": "ヨーリン・アム 高級ゲル",
@@ -2269,7 +2269,7 @@
      "content": {
       "id": "timeline-prod-1798430000004-2-6",
       "time": "",
-      "title": "夕食（伝統料理ホルホグ）",
+      "title": "夕食（キャンプ食）",
       "description": "",
       "images": []
      }
@@ -3092,7 +3092,7 @@
       "meals": {
        "breakfast": "キャンプ食",
        "lunch": "現地食",
-       "dinner": "ホルホグ"
+       "dinner": "キャンプ食"
       },
       "accommodation": "高級ゲル",
       "accommodationSubtitle": "ヨーリン・アム 高級ゲル",
@@ -3177,7 +3177,7 @@
      "content": {
       "id": "timeline-prod-1798430000005-2-6",
       "time": "",
-      "title": "夕食（伝統料理ホルホグ）",
+      "title": "夕食（キャンプ食）",
       "description": "",
       "images": []
      }
