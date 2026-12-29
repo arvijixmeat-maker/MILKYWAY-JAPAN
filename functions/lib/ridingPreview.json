@@ -1845,20 +1845,20 @@
    "price": 0,
    "original_price": 0,
    "images": [
-    "/api/images/product-details/1788147656613_dke3tpvx5.webp",
+    "/img/region/riding-orkhon-1400.webp",
     "/api/images/product-details/1788146907333_389wgk9f8.webp",
     "/api/images/designs/central/41c78b09-58024137.webp",
     "/api/images/designs/central/b066c6a1-986be599.webp",
     "/api/images/product-details/1775014114667_fn9mvrq9m.webp"
    ],
    "main_images": [
-    "/api/images/product-details/1788147656613_dke3tpvx5.webp",
+    "/img/region/riding-orkhon-1400.webp",
     "/api/images/product-details/1788146907333_389wgk9f8.webp",
     "/api/images/designs/central/41c78b09-58024137.webp",
     "/api/images/designs/central/b066c6a1-986be599.webp",
     "/api/images/product-details/1775014114667_fn9mvrq9m.webp"
    ],
-   "thumbnail": "/api/images/product-details/1788147656613_dke3tpvx5.webp",
+   "thumbnail": "/img/region/riding-orkhon-1400.webp",
    "status": "active",
    "tags": [
     "上級",
@@ -2933,7 +2933,7 @@
    "subtitle": "この旅で最も長い、約25kmの草原",
    "intro": "見渡すかぎりの草原を、約5時間かけて進みます。\n広くひらけた場所では、馬方の合図で駈歩（かけあし）も楽しみます。",
    "photos": [
-    "/api/images/product-details/1788147656613_dke3tpvx5.webp",
+    "/img/region/riding-orkhon-1400.webp",
     "/api/images/product-details/1775014114667_fn9mvrq9m.webp",
     "/img/horse/theme/family.webp"
    ],
@@ -3123,7 +3123,7 @@
    "subtitle": "朝の草原で、最後のひと乗り",
    "intro": "朝の澄んだ空気の中、馬と過ごす最後の時間です。\n馬を見送ったあとは、チンギス・ハーン騎馬像に立ち寄って、ウランバートルへ戻ります。",
    "photos": [
-    "/api/images/product-details/1788147656613_dke3tpvx5.webp",
+    "/img/central/theme/resting.webp",
     "/api/images/product-details/1775014114667_fn9mvrq9m.webp",
     "/api/images/product-details/1775014897109_jn2uiu9kg.webp"
    ],
