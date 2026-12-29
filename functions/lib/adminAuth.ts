@@ -46,3 +46,15 @@ export const isAdminRequest = async (c: Context<{ Bindings: Env }>): Promise<boo
         return false;
     }
 };
+
+/** 지금 로그인한 관리자 이름(단가표 · 정산 기록의 「누가」) */
+export const adminNameOf = async (c: Context<{ Bindings: any }>): Promise<string> => {
+    try {
+        const lucia = initializeLucia(c.env.DB);
+        const sid = getCookie(c, lucia.sessionCookieName);
+        if (!sid) return '';
+        const { user } = await lucia.validateSession(sid);
+        const u = user as { name?: unknown; email?: unknown } | null;
+        return (String(u?.name || '').trim() || String(u?.email || '').trim()).slice(0, 80);
+    } catch { return ''; }
+};

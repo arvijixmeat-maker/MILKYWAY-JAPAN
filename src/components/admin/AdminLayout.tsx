@@ -22,6 +22,10 @@ interface AdminLayoutProps {
     isDarkMode?: boolean;
     toggleTheme?: () => void;
     actions?: React.ReactNode;
+    /** 제목 · 여백을 화면이 직접 그림(정산 화면 넷) — 본문이 메뉴 옆 전체 폭을 씀 */
+    bare?: boolean;
+    /** 상단 바에 두는 이어지는 화면 링크 */
+    links?: { label: string; href: string }[];
     children: React.ReactNode;
 }
 
@@ -80,7 +84,7 @@ const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigat
  * 768px 이하: 상단 바에 화면 제목, 아래에 탭 5개(홈 · 예약 · 배정 · 수금 · 메뉴). 「메뉴」가 전체 메뉴 시트(AdminMobileMenu)를 연다.
  */
 export const AdminLayout: React.FC<AdminLayoutProps> = ({
-    activePage, title, description, eyebrow, actions, children,
+    activePage, title, description, eyebrow, actions, bare, links, children,
 }) => {
     const group = eyebrow || navGroupLabel(activePage);
     const pending = useAdminPending();
@@ -116,10 +120,11 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
                     </div>
                     {/* 768px 이하: 화면 제목이 상단 바에 온다 */}
                     <div className="topbar-title">
-                        <b>{title}</b>
-                        {description && <span>{description}</span>}
+                        <b>{bare ? group || title : title}</b>
+                        {description && !bare && <span>{description}</span>}
                     </div>
                     <div className="topbar-tools">
+                        {links?.map((l) => <a key={l.href} className="topbar-site" href={l.href}>{l.label}</a>)}
                         <button type="button" className="topbar-search" onClick={openSearch}>
                             <Search size={18} strokeWidth={1.5} aria-hidden="true" />
                             <span>예약번호·고객명 검색</span>
@@ -135,9 +140,9 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
                     </div>
                 </header>
 
-                <main className="content" ref={contentRef}>
+                <main className={`content${bare ? ' content-bare' : ''}`} ref={contentRef}>
                     <div className="content-in">
-                        <div className="header">
+                        {!bare && <div className="header">
                             <div className="header-in">
                                 <div className="header-titles">
                                     <h1 className="page-title">{title}</h1>
@@ -145,7 +150,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
                                 </div>
                                 {actions && <div className="header-tools">{actions}</div>}
                             </div>
-                        </div>
+                        </div>}
                         {children}
                     </div>
                 </main>

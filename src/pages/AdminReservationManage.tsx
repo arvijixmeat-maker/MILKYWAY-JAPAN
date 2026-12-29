@@ -2765,7 +2765,8 @@ export const AdminReservationManage: React.FC = () => {
             const updatePayload: any = {
                 status: updated.status,
                 deposit_status: updated.depositStatus,
-                balance_status: updated.balanceStatus,
+                // 잔금 상태는 여기서 바꿨을 때만 — 열어 둔 사이 가이드가 받은 「입금」을 오래된 값으로 되돌리지 않게
+                ...(updated.balanceStatus !== oldReservation.balanceStatus ? { balance_status: updated.balanceStatus } : {}),
                 contract_url: updated.contractUrl,
                 itinerary_url: updated.itineraryUrl,
                 itinerary_template_id: updated.itineraryTemplateId,

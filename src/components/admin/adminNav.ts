@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import {
     BedDouble, Calculator, CalendarDays, CircleHelp, ContactRound, FolderTree, Hotel, House, Images, Inbox, ListOrdered, LayoutDashboard,
-    LayoutTemplate, Luggage, Megaphone, CalendarRange, MountainSnow, Newspaper, ReceiptText, Star, Ticket, UsersRound, Wallet, type LucideIcon,
+    LayoutTemplate, Luggage, Megaphone, CalendarRange, MountainSnow, Newspaper, ReceiptText, Send, Star, Ticket, UsersRound, Wallet, type LucideIcon,
 } from 'lucide-react';
 import { api } from '../../lib/api';
 
@@ -22,8 +22,9 @@ export const ADMIN_NAV: AdminNavGroup[] = [
             { id: 'quotes', icon: ReceiptText, label: '맞춤견적 관리', href: '/admin/quotes' },
             { id: 'accommodation-ops', icon: BedDouble, label: '숙소배정', href: '/admin/accommodation-ops' },
             { id: 'payments', icon: Wallet, label: '수금 체크보드', href: '/admin/payments' },
-            { id: 'settlements', icon: Calculator, label: '가이드 정산', href: '/admin/settlements' },
             { id: 'settle-rates', icon: ListOrdered, label: '정산 단가표', href: '/admin/settle-rates' },
+            { id: 'guide-send', icon: Send, label: '가이드 링크 주기', href: '/admin/guide-send' },
+            { id: 'settlements', icon: Calculator, label: '지출 관리', href: '/admin/settlements' },
             { id: 'calendar', icon: CalendarDays, label: '투어 캘린더', href: '/admin/calendar' },
             { id: 'guides', icon: UsersRound, label: '가이드 관리', href: '/admin/guides' },
         ],
