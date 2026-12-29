@@ -98,7 +98,7 @@ export const rate = (v: unknown): number => {
 export const HANGUL = /[ᄀ-ᇿ㄰-㆏가-힯]/;
 
 /** 역할이 「가이드」(옛 기본값)로만 저장된 인건비 줄을 이름으로 맞춤 — Гажо = 가이드 겸 기사(2026-12-28 오너) */
-const roleByName = (name: string): StaffRole | '' => {
+export const roleByName = (name: string): StaffRole | '' => {
     const n = name.toLowerCase();
     if (/гажо|겸|guide.?driver/.test(n) || (/хөтөч/.test(n) && /жолооч/.test(n))) return 'guide_driver';
     if (/жолооч|기사|driver/.test(n)) return 'driver';
