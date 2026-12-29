@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import {
     BedDouble, Calculator, CalendarDays, CircleHelp, ContactRound, FolderTree, Hotel, House, Images, Inbox, ListOrdered, LayoutDashboard,
-    LayoutTemplate, Luggage, Megaphone, CalendarRange, MountainSnow, Newspaper, ReceiptText, Send, Star, Ticket, UsersRound, Wallet, type LucideIcon,
+    LayoutTemplate, Luggage, Megaphone, CalendarRange, MountainSnow, Newspaper, ReceiptText, Send, Star, Ticket, UsersRound, type LucideIcon,
 } from 'lucide-react';
 import { api } from '../../lib/api';
 
@@ -21,7 +21,6 @@ export const ADMIN_NAV: AdminNavGroup[] = [
             { id: 'reservations', icon: Ticket, label: '통합 예약 관리', href: '/admin/reservations' },
             { id: 'quotes', icon: ReceiptText, label: '맞춤견적 관리', href: '/admin/quotes' },
             { id: 'accommodation-ops', icon: BedDouble, label: '숙소배정', href: '/admin/accommodation-ops' },
-            { id: 'payments', icon: Wallet, label: '수금 체크보드', href: '/admin/payments' },
             { id: 'settle-rates', icon: ListOrdered, label: '정산 단가표', href: '/admin/settle-rates' },
             { id: 'guide-send', icon: Send, label: '가이드 링크 주기', href: '/admin/guide-send' },
             { id: 'settlements', icon: Calculator, label: '지출 관리', href: '/admin/settlements' },
@@ -53,12 +52,11 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     },
 ];
 
-/** 휴대폰 하단 탭 — 현장에서 가장 자주 여는 네 화면 + 「메뉴」(전체 메뉴 시트) */
+/** 휴대폰 하단 탭 — 현장에서 가장 자주 여는 세 화면 + 「메뉴」(전체 메뉴 시트) */
 export const MOBILE_TABS: { id: string; icon: LucideIcon; label: string; href: string }[] = [
     { id: 'dashboard', icon: LayoutDashboard, label: '홈', href: '/admin' },
     { id: 'reservations', icon: Ticket, label: '예약', href: '/admin/reservations' },
     { id: 'accommodation-ops', icon: BedDouble, label: '배정', href: '/admin/accommodation-ops' },
-    { id: 'payments', icon: Wallet, label: '수금', href: '/admin/payments' },
 ];
 
 /** 메뉴 id → 상단 바에 보여 줄 분류 이름 (대시보드는 분류 없이 이름만) */
@@ -77,6 +75,8 @@ export interface AdminPending {
     newInquiries: number;
     /** 가이드가 「잔금 받음」으로 적었고 사무실은 아직 확인 안 한 팀(지난 여행 포함) */
     guideBalances?: number;
+    /** 그 예약이 하나뿐이면 예약 ID — 알림을 누르면 바로 그 예약을 연다 */
+    guideBalanceId?: string;
     /** 가이드 등록 화면(/guide-register)으로 들어와 승인을 기다리는 가이드 */
     pendingGuides?: number;
     /** 등록 화면으로 들어와 자동 승인(활성)된 가이드 중, 관리자가 「가이드 관리」를 마지막으로 연 뒤에 들어온 사람 */
@@ -99,14 +99,16 @@ const readCache = (): (AdminPending & { at: number }) | null => {
 
 const CLOSED_STATUSES = ['cancelled', 'canceled', 'refunded'];
 
-/** 가이드가 잔금 받음을 적었는데 사무실 확인(balance_status = paid) 전인 예약 수 — 수금 체크보드와 같은 기준 */
-export const countGuideBalances = (reservations: unknown, ops: any): number => {
-    if (!Array.isArray(reservations)) return 0;
+/** 가이드가 잔금 받음을 적었는데 사무실 확인(balance_status = paid) 전인 예약 — 받은 금액이 달라 자동으로 「입금」이 되지 않은 건과 예전 기록 */
+export const guideBalanceIds = (reservations: unknown, ops: any): string[] => {
+    if (!Array.isArray(reservations)) return [];
     const items: any[] = Array.isArray(ops?.items) ? ops.items : [];
     const guideIds = new Set(items.filter((o) => o?.balanceAt && o?.balanceRole === 'guide').map((o) => o.reservationId));
-    if (guideIds.size === 0) return 0;
-    return reservations.filter((r: any) => guideIds.has(r?.id) && r?.balanceStatus !== 'paid' && !CLOSED_STATUSES.includes(r?.status || '')).length;
+    if (guideIds.size === 0) return [];
+    return reservations.filter((r: any) => guideIds.has(r?.id) && r?.balanceStatus !== 'paid' && !CLOSED_STATUSES.includes(r?.status || '')).map((r: any) => String(r.id));
 };
+/** 잔금 미입금만 걸러서 여는 통합 예약 관리 */
+export const UNPAID_BALANCE_HREF = '/admin/reservations?pay=unpaid';
 
 /** 관리자가 「가이드 관리」를 마지막으로 연 시각(ms) — 이 브라우저에만 적어 둔다. 처음이면 지금으로 시작(예전 가이드를 새 등록으로 세지 않음). */
 const GUIDES_SEEN_KEY = 'mw-admin-guides-seen';
@@ -172,11 +174,13 @@ export const useAdminPending = (): AdminPending | null => {
                 api.settlements.list().catch(() => null),
             ]);
             if (!alive) return;
+            const balanceIds = guideBalanceIds(reservations, ops);
             const next: AdminPending = {
                 newQuotes: Array.isArray(quotes) ? quotes.filter(isNewQuote).length : 0,
                 requested: countBookingRequests(quotes) + countBookingRequests(reservations),
                 newInquiries: Array.isArray(inquiries) ? inquiries.length : 0,
-                guideBalances: countGuideBalances(reservations, ops),
+                guideBalances: balanceIds.length,
+                guideBalanceId: balanceIds.length === 1 ? balanceIds[0] : undefined,
                 ...countGuides(guides),
                 settlements: Array.isArray(settles?.items) ? settles.items.filter((x: any) => x?.status === 'submitted').length : 0,
             };
@@ -194,7 +198,6 @@ export const navCount = (pageId: string, p: AdminPending | null): number => {
     if (!p) return 0;
     if (pageId === 'reservations') return p.newQuotes + p.requested;
     if (pageId === 'inquiries') return p.newInquiries;
-    if (pageId === 'payments') return p.guideBalances ?? 0;
     if (pageId === 'settlements') return p.settlements ?? 0;
     if (pageId === 'guides') return (p.pendingGuides ?? 0) + (p.newGuides ?? 0);
     return 0;

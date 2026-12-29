@@ -75,7 +75,6 @@ const AdminGuideManage = lazy(() => import('./pages/AdminGuideManage').then(modu
 const AdminMagazineManage = lazy(() => import('./pages/AdminMagazineManage').then(module => ({ default: module.AdminMagazineManage })))
 const AdminAccommodationManage = lazy(() => import('./pages/AdminAccommodationManage').then(module => ({ default: module.AdminAccommodationManage })))
 const AdminHotelManage = lazy(() => import('./pages/AdminHotelManage').then(module => ({ default: module.AdminHotelManage })))
-const AdminPaymentBoard = lazy(() => import('./pages/AdminPaymentBoard'))
 const AdminLedger = lazy(() => import('./pages/AdminLedger'))
 const AdminGuideSend = lazy(() => import('./pages/AdminGuideSend'))
 const AdminSettlements = lazy(() => import('./pages/AdminSettlements'))
@@ -190,7 +189,8 @@ function App() {
             <Route path="/admin/quotes" element={<AdminGuard><AdminQuoteManage /></AdminGuard>} />
             <Route path="/admin/reservations" element={<AdminGuard><AdminReservationManage /></AdminGuard>} />
             <Route path="/admin/accommodation-ops" element={<AdminGuard><AdminAccommodationOps /></AdminGuard>} />
-            <Route path="/admin/payments" element={<AdminGuard><AdminPaymentBoard /></AdminGuard>} />
+            {/* 수금 체크보드는 없앰(2026-12-29) — 예전 주소는 통합 예약 관리의 「잔금 미입금」으로 */}
+            <Route path="/admin/payments" element={<Navigate to="/admin/reservations?pay=unpaid" replace />} />
             <Route path="/admin/guide-send" element={<AdminGuard><AdminGuideSend /></AdminGuard>} />
             <Route path="/admin/settlements" element={<AdminGuard><AdminLedger /></AdminGuard>} />
             <Route path="/admin/settlements/profit" element={<AdminGuard><AdminSettlements /></AdminGuard>} />

@@ -81,7 +81,7 @@ const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigat
 /**
  * 관리자 공통 틀 (Claude Design 「MILKYWAY 관리자 · mymilkyway 기준 화면」).
  * PC: 사이드바 240px + 흰 상단 바(위치 · 검색 · 알림 · 사이트 보기) + 본문 최대 1200px(제목 28px · 설명 · 오른쪽 버튼).
- * 768px 이하: 상단 바에 화면 제목, 아래에 탭 5개(홈 · 예약 · 배정 · 수금 · 메뉴). 「메뉴」가 전체 메뉴 시트(AdminMobileMenu)를 연다.
+ * 768px 이하: 상단 바에 화면 제목, 아래에 탭 4개(홈 · 예약 · 배정 · 메뉴). 「메뉴」가 전체 메뉴 시트(AdminMobileMenu)를 연다.
  */
 export const AdminLayout: React.FC<AdminLayoutProps> = ({
     activePage, title, description, eyebrow, actions, bare, links, children,
