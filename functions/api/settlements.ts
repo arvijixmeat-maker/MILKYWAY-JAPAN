@@ -1,7 +1,7 @@
 import { Hono } from 'hono';
 import { adminNameOf, requireAdmin } from '../lib/adminAuth';
 import { blockPreviewWrites } from '../lib/previewGuard';
-import { HANGUL, guideNameOf, rate, type RateItem, type SettleRates, type StaffSetup } from '../lib/settleRates';
+import { HANGUL, guideNameOf, rate, roleByName, type RateItem, type SettleRates, type StaffSetup } from '../lib/settleRates';
 import { cashStateOf, dueOf, fixCash, isPaid, opsOf } from '../lib/balanceCollect';
 import { latestReceipt, latestReceiptsByReservation } from '../lib/balanceReceipts';
 import { isMissingTable, openGuideLink } from '../lib/guideLinks';
@@ -232,7 +232,9 @@ app.post('/:rid/send', requireAdmin, async (c) => {
     const bad = incoming.find((x) => HANGUL.test(nameOf(x)));
     if (bad) throw new SettleError(`「${nameOf(bad)}」 이름에 한글이 있어 가이드에게 보낼 수 없습니다. 몽골어로 적어 주세요.`, 400);
     if (new Set(incoming.map((x) => x.id)).size !== incoming.length) throw new SettleError('같은 줄이 두 번 들어 있습니다. 화면을 새로 고쳐 주세요.', 400);
-    const roles = new Set(incoming.map((x) => rates.items.find((i) => i.id === x.rateId)?.role).filter(Boolean));
+    const roles = new Set(incoming.map((x) => rates.items.find((i) => i.id === x.rateId)?.role
+        // 단가표에서 지운 인건비 줄은 이름으로 읽는다
+        || (catOf(x) === 'staff' ? roleByName(nameOf(x)) || (/хөтөч/i.test(nameOf(x)) ? 'guide' : '') : '')).filter(Boolean));
     if (roles.has('guide_driver') && (roles.has('guide') || roles.has('driver'))) {
         throw new SettleError('가이드 겸 기사(Гажо)와 가이드 · 기사 일당이 같이 들어 있습니다. 한쪽을 빼 주세요.', 400);
     }

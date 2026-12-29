@@ -110,6 +110,7 @@ export const RatesView: React.FC<{ v: Item }> = ({ v }) => (
                         <span style={{ textAlign: 'right', paddingRight: '12px' }}>{v.t.hPrice}</span>
                         <span>{v.t.hRc}</span>
                         <span />
+                        <span />
                     </div>
                     {(v.groups || []).map((g: Item, gI: number) => (
                         <React.Fragment key={g.key ?? gI}>
@@ -121,19 +122,19 @@ export const RatesView: React.FC<{ v: Item }> = ({ v }) => (
                                 {(g.rows || []).map((r: Item, rI: number) => (
                                     <React.Fragment key={r.key ?? rI}>
                                         <div className="sr-rw" style={{ borderBottom: '1px solid #f2f3f6', background: r.bg }}>
-                                            <div className="sr-row" style={{ minHeight: '68px', padding: '8px 12px 8px 20px', boxSizing: 'border-box', opacity: r.op }}>
-                                                <div className="sr-c-name" style={{ minWidth: '0' }}>
-                                                    <input className="sr-ghost" aria-label={v.t.hName} value={r.name} onChange={r.onName} style={{ boxSizing: 'border-box', width: '100%', height: '30px', padding: '0 8px', border: '1px solid transparent', borderRadius: '6px', background: 'transparent', fontSize: '15px', fontWeight: 700, textOverflow: 'ellipsis' }} />
+                                            <div className="sr-row sr-item" data-gone={r.gone || undefined}>
+                                                <div className="sr-c-name" inert={r.gone} style={{ minWidth: '0', opacity: r.op }}>
+                                                    <input className="sr-ghost" aria-label={v.t.hName} value={r.name} onChange={r.onName} style={{ boxSizing: 'border-box', width: '100%', height: '30px', padding: '0 8px', border: '1px solid transparent', borderRadius: '6px', background: 'transparent', fontSize: '15px', fontWeight: 700, textOverflow: 'ellipsis', textDecoration: r.gone ? 'line-through' : 'none' }} />
                                                     {!!r.sub && (
                                                         <>
                                                             <div style={{ padding: '0 9px', fontSize: '13px', color: '#5b6068', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.sub}</div>
                                                         </>
                                                     )}
                                                 </div>
-                                                <div className={r.calcCls} style={{ fontSize: '14px', color: '#393A40' }}>
+                                                <div className={r.calcCls} inert={r.gone} style={{ opacity: r.op, fontSize: '14px', color: '#393A40' }}>
                                                     {!!r.isOther && (
                                                         <>
-                                                            <select aria-label={v.t.hCalc} value={r.basis} onChange={r.onBasis} style={{ width: '100%', height: '40px', padding: '0 8px', border: '1px solid #dcdee3', borderRadius: '8px', background: '#fff', fontSize: '14px' }}>
+                                                            <select aria-label={v.t.hCalc} value={r.basis} onChange={r.onBasis} style={{ width: '100%', height: '44px', padding: '0 8px', border: '1px solid #dcdee3', borderRadius: '8px', background: '#fff', fontSize: '14px' }}>
                                                                 <option value="once">{v.t.b_once}</option>
                                                                 <option value="person">{v.t.w_g}</option>
                                                                 <option value="personS">{v.t.w_gs}</option>
@@ -145,17 +146,17 @@ export const RatesView: React.FC<{ v: Item }> = ({ v }) => (
                                                     )}
                                                     {!!r.isFuel && (
                                                         <>
-                                                            <select aria-label={v.t.hCalc} value={r.mode} onChange={r.onMode} style={{ width: '100%', height: '40px', padding: '0 8px', border: '1px solid #dcdee3', borderRadius: '8px', background: '#fff', fontSize: '14px' }}><option value="liter">{v.t.byLiter}</option><option value="fixed">{v.t.byFixed}</option></select>
+                                                            <select aria-label={v.t.hCalc} value={r.mode} onChange={r.onMode} style={{ width: '100%', height: '44px', padding: '0 8px', border: '1px solid #dcdee3', borderRadius: '8px', background: '#fff', fontSize: '14px' }}><option value="liter">{v.t.byLiter}</option><option value="fixed">{v.t.byFixed}</option></select>
                                                         </>
                                                     )}
                                                     {!!r.isWho && (
                                                         <>
-                                                            <select aria-label={v.t.hCalc} value={r.who} onChange={r.onWho} style={{ width: '100%', height: '40px', padding: '0 8px', border: '1px solid #dcdee3', borderRadius: '8px', background: '#fff', fontSize: '14px' }}><option value="g">{v.t.w_g}</option><option value="gs">{v.t.w_gs}</option></select>
+                                                            <select aria-label={v.t.hCalc} value={r.who} onChange={r.onWho} style={{ width: '100%', height: '44px', padding: '0 8px', border: '1px solid #dcdee3', borderRadius: '8px', background: '#fff', fontSize: '14px' }}><option value="g">{v.t.w_g}</option><option value="gs">{v.t.w_gs}</option></select>
                                                         </>
                                                     )}
                                                     {!!r.isStay && (
                                                         <>
-                                                            <select aria-label={v.t.hCalc} value={r.per} onChange={r.onPer} style={{ width: '100%', height: '40px', padding: '0 8px', border: '1px solid #dcdee3', borderRadius: '8px', background: '#fff', fontSize: '14px' }}><option value="team">{v.t.p_team}</option><option value="rooms">{v.t.p_room}</option></select>
+                                                            <select aria-label={v.t.hCalc} value={r.per} onChange={r.onPer} style={{ width: '100%', height: '44px', padding: '0 8px', border: '1px solid #dcdee3', borderRadius: '8px', background: '#fff', fontSize: '14px' }}><option value="team">{v.t.p_team}</option><option value="rooms">{v.t.p_room}</option></select>
                                                         </>
                                                     )}
                                                     {!!r.isPlain && (
@@ -164,32 +165,32 @@ export const RatesView: React.FC<{ v: Item }> = ({ v }) => (
                                                         </>
                                                     )}
                                                 </div>
-                                                <div className="sr-c-price">
-                                                    <span style={{ display: 'flex', alignItems: 'center', height: '48px', boxSizing: 'border-box', padding: '0 12px', border: `1px solid ${r.line}`, borderRadius: '8px', background: r.pbg }}>
+                                                <div className="sr-c-price" inert={r.gone} style={{ opacity: r.op }}>
+                                                    <span style={{ display: 'flex', alignItems: 'center', height: '44px', boxSizing: 'border-box', padding: '0 12px', border: `1px solid ${r.line}`, borderRadius: '8px', background: r.pbg }}>
                                                         <span className="sr-num" style={{ color: '#5b6068' }}>{r.pre}</span>
                                                         <input className="sr-num" data-price="1" aria-label={r.aria} inputMode="numeric" value={r.text} onChange={r.onPrice} onFocus={v.selAll} onKeyDown={v.next} placeholder={v.t.noPrice} style={{ flex: 1, width: '100%', minWidth: '0', border: '0', background: 'transparent', outline: '0', textAlign: 'right', fontSize: '17px', fontWeight: 700 }} />
                                                         <span style={{ color: '#5b6068' }}>{r.post}</span>
                                                     </span>
-                                                    {!!r.eg && (
-                                                        <>
-                                                            <div className="sr-num" style={{ marginTop: '3px', paddingRight: '12px', textAlign: 'right', fontSize: '13px', color: '#5b6068' }}>{r.eg}</div>
-                                                        </>
-                                                    )}
-                                                    {!!r.was && (
-                                                        <>
-                                                            <div className="sr-num" style={{ marginTop: '3px', paddingRight: '12px', textAlign: 'right', fontSize: '12px', color: '#5b6068' }}><s>{r.was}</s></div>
-                                                        </>
-                                                    )}
+                                                    {!!(r.eg || r.was) && <div className="sr-num sr-eg">{!!r.was && <s>{r.was}</s>}{r.eg}</div>}
                                                 </div>
-                                                <div className="sr-c-rc">
-                                                    <button type="button" role="switch checkbox" onClick={r.onRc} aria-checked={r.rc} aria-label={r.rcL} style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', height: '40px', padding: '0 10px', border: `1px solid ${r.rcLine}`, borderRadius: '8px', background: r.rcBg, color: r.rcInk, fontSize: '13px', fontWeight: 700, whiteSpace: 'nowrap', cursor: 'pointer' }}>
+                                                <div className="sr-c-rc" style={{ opacity: r.gone ? 1 : r.op }}>
+                                                    {r.gone ? (
+                                                        <button key="back" type="button" autoFocus onClick={r.back} aria-label={r.backL} style={{ width: '100%', height: '44px', padding: '0', border: '1px solid #212124', borderRadius: '8px', background: '#fff', color: '#212124', fontSize: '13px', fontWeight: 700, whiteSpace: 'nowrap', cursor: 'pointer' }}>{v.t.revert}</button>
+                                                    ) : (
+                                                    <button key="rc" type="button" role="switch checkbox" onClick={r.onRc} aria-checked={r.rc} aria-label={r.rcL} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', width: '100%', height: '44px', padding: '0 4px', border: `1px solid ${r.rcLine}`, borderRadius: '8px', background: r.rcBg, color: r.rcInk, fontSize: '13px', fontWeight: 700, whiteSpace: 'nowrap', cursor: 'pointer' }}>
                                                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={r.rcIcon} /></svg>
                                                         {r.rcT}
                                                     </button>
+                                                    )}
                                                 </div>
-                                                <button type="button" onClick={r.toggle} aria-expanded={r.open} aria-label={v.t.detail} style={{ display: 'grid', placeItems: 'center', width: '44px', height: '44px', border: '0', borderRadius: '8px', background: 'transparent', cursor: 'pointer' }}>
+                                                {!r.gone && (
+                                                    <button type="button" className="sr-c-del" onClick={r.del} aria-label={r.delL} title={v.t.del} style={{ display: 'grid', placeItems: 'center', width: '44px', height: '44px', border: '0', borderRadius: '8px', background: 'transparent', color: '#4d5159', cursor: 'pointer' }}>
+                                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg>
+                                                    </button>
+                                                )}
+                                                {!r.gone && <button type="button" className="sr-c-open" onClick={r.toggle} aria-expanded={r.open} aria-label={v.t.detail} style={{ display: 'grid', placeItems: 'center', width: '44px', height: '44px', border: '0', borderRadius: '8px', background: 'transparent', cursor: 'pointer' }}>
                                                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4d5159" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ transform: `rotate(${r.rot})` }}><path d="M6 9l6 6 6-6" /></svg>
-                                                </button>
+                                                </button>}
                                             </div>
                                             {!!r.open && (
                                                 <>
@@ -247,7 +248,7 @@ export const RatesView: React.FC<{ v: Item }> = ({ v }) => (
                                 )}
                                 {!!g.canAdd && (
                                     <>
-                                        <div className="sr-addrow" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 220px 100px', gap: '20px', alignItems: 'center', padding: '6px 12px 12px 20px' }}>
+                                        <div className="sr-addrow" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 190px 236px', gap: '16px', alignItems: 'center', padding: '6px 12px 12px 20px' }}>
                                             <input className="sr-add" aria-label={g.addPh} value={g.newName} onChange={g.onNewName} onKeyDown={g.enter} placeholder={g.addPh} style={{ boxSizing: 'border-box', width: '100%', height: '44px', padding: '0 9px', border: `1px solid ${g.addLine}`, borderRadius: '8px', background: 'transparent', fontSize: '14px' }} />
                                             {!!g.typing && (
                                                 <>
