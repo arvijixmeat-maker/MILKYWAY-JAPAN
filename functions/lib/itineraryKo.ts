@@ -113,6 +113,9 @@ const safe = (ja: string, ko: string) => {
     return !!ko && !KANA.test(ko) && nums(ja) === nums(ko);
 };
 
+/** 이름(○○様) · 연락처가 든 줄은 AI 로 보내지 않고 원문을 보여 준다 */
+const PERSONAL = /[^\s皆客々]様|@|\d{2,4}-\d{3,4}-\d{3,4}|\d{10,}/;
+
 const readCache = async (db: D1Database): Promise<Record<string, string>> => {
     try {
         const row: any = await db.prepare('SELECT value FROM settings WHERE key = ?').bind(CACHE_KEY).first();
@@ -176,13 +179,14 @@ const translate = async (apiKey: string, lines: string[]): Promise<KoTexts> => {
     return out;
 };
 
-/** 표 · 저장분에 없는 글까지 AI 로 옮기고 저장해 둔다(같은 글은 다시 부르지 않음). */
-export const translateKo = async (db: D1Database, rawKey: unknown, texts: string[]): Promise<{ ko: KoTexts; missing: string[] }> => {
+/** 표 · 저장분에 없는 글까지 AI 로 옮기고 저장해 둔다(같은 글은 다시 부르지 않음). save 가 거짓이면(미리보기) 저장하지 않는다. */
+export const translateKo = async (db: D1Database, rawKey: unknown, texts: string[], save: boolean): Promise<{ ko: KoTexts; missing: string[] }> => {
     const { ko, missing } = await lookupKo(db, texts);
     const apiKey = String(rawKey || '').replace(/\s+/g, '');
-    if (!missing.length || !apiKey.startsWith('sk-ant-')) return { ko, missing };
-    const made = await translate(apiKey, missing.slice(0, 80));
-    if (Object.keys(made).length) {
+    const ask = missing.filter((s) => !PERSONAL.test(s)).slice(0, 80);
+    if (!ask.length || !apiKey.startsWith('sk-ant-')) return { ko, missing };
+    const made = await translate(apiKey, ask);
+    if (save && Object.keys(made).length) {
         const entries = Object.entries({ ...(await readCache(db)), ...made }).slice(-CACHE_MAX);
         await db.prepare("INSERT OR REPLACE INTO settings (key, value, updated_at) VALUES (?, ?, datetime('now'))").bind(CACHE_KEY, JSON.stringify(Object.fromEntries(entries))).run();
     }

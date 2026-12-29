@@ -230,8 +230,8 @@ app.get('/:rid/ko', requireAdmin, async (c) => {
     if (!r) return c.json({ error: '예약을 찾을 수 없습니다.' }, 404);
     const texts = planTexts(r, planDays(r, (await buildDraft(db, r)).days));
     try {
-        // 미리보기는 실제 DB · 유료 키를 같이 쓰므로 AI 를 부르지 않는다
-        const { ko, missing } = isPreviewHost(c) ? await lookupKo(db, texts) : await translateKo(db, c.env.ANTHROPIC_API_KEY, texts);
+        // 미리보기는 실제 DB 를 쓰므로 옮긴 글을 저장하지 않는다
+        const { ko, missing } = await translateKo(db, c.env.ANTHROPIC_API_KEY, texts, !isPreviewHost(c));
         return c.json({ ko, left: missing.length });
     } catch (e) {
         // 옮기지 못하면 화면은 원문을 그대로 보여 준다
