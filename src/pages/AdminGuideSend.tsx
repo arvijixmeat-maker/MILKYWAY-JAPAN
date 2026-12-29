@@ -12,14 +12,14 @@ import '../styles/settle-screens.css';
  * 가이드 링크 주기 `/admin/guide-send` (2026-12-29, 오너 디자인) — 예약을 고르면 일정표가 날짜별로 나오고,
  * 단가표에서 담거나 새 항목을 더해 경비를 정한 뒤 「확정하고 링크 받기」. 모양은 components/settle/SendView.tsx.
  */
-interface Booking { id: string; number: string; customer: string; name: string; start: string; end: string }
-interface Day { day: number; date: string; title: string; acts: string[]; stay: string }
+interface Booking { id: string; number: string; customer: string; name: string; nameKo?: string; start: string; end: string }
+interface Day { day: number; date: string; title: string; acts: string[]; lunch: string; dinner: string; stay: string }
 interface ShelfItem { id: string; cat: string; name: string; unit: number; qty: number; qtyAll: number; noRc: boolean; role: string }
 interface Row { id: string; rateId: string; name: string; cat: string; day: number; qty: string; unit: number; noRc: boolean; isNew?: boolean }
 interface ServerRow extends Omit<Row, 'qty'> { qty: number; actual: number | null; byGuide: boolean; photos: number }
 interface View {
     booking: Booking & { travelers: number; guide: string };
-    days: Day[]; rows: ServerRow[]; shelf: ShelfItem[]; yen: number; rate: number; due: number; got: boolean;
+    days: Day[]; ko: Record<string, string>; koMissing: boolean; rows: ServerRow[]; shelf: ShelfItem[]; yen: number; rate: number; due: number; got: boolean;
     sent: boolean; status: string; confirmedAt: string; token: string; ready: boolean;
 }
 interface Work { view: View; rows: Row[]; yen: number; rate: string; day: number; dirty: boolean }
@@ -48,6 +48,8 @@ const AdminGuideSend: React.FC = () => {
     const [ns, setNs] = useState(true);
     const [copied, setCopied] = useState(false);
     const [picker, setPicker] = useState(false);
+    const [orig, setOrig] = useState(false);
+    const [koBusy, setKoBusy] = useState('');
     const [guide, setGuide] = useState(false);
     const [busy, setBusy] = useState(false);
     const [msg, setMsg] = useState<{ text: string; tone: 'ok' | 'bad' }>({ text: '', tone: 'bad' });
@@ -66,6 +68,19 @@ const AdminGuideSend: React.FC = () => {
     const c: Work | undefined = by[rid];
     useEffect(() => { if (rid && !by[rid]) load(rid); }, [rid, by, load]);
 
+    // 처음 보는 일정 글이 있으면 한국어로 옮겨 온다 — 못 옮기면 일본어 그대로
+    const koAsked = useRef(new Set<string>());
+    const needKo = !!c?.view.koMissing;
+    useEffect(() => {
+        if (!needKo || koAsked.current.has(rid)) return;
+        koAsked.current.add(rid);
+        setKoBusy(rid);
+        api.settlements.itineraryKo(rid)
+            .then((r: { ko: Record<string, string>; left: number }) => setBy((b) => (b[rid] ? { ...b, [rid]: { ...b[rid], view: { ...b[rid].view, ko: r.ko, koMissing: r.left > 0 } } } : b)))
+            .catch(() => undefined)
+            .finally(() => setKoBusy((x) => (x === rid ? '' : x)));
+    }, [needKo, rid]);
+
     const anyDirty = Object.values(by).some((w) => w.dirty);
     useEffect(() => {
         if (!anyDirty) return;
@@ -82,7 +97,7 @@ const AdminGuideSend: React.FC = () => {
         // 목록에 없는 지난 예약도 주소(?rid=)로 열 수 있다
         return c && !list.some((b) => b.id === c.view.booking.id) ? [c.view.booking, ...list] : list;
     }, [bookings, c]);
-    const optionName = (b: Booking) => [b.number, `${md(b.start)}${b.end ? ` – ${md(b.end)}` : ''}`, b.customer, b.name].filter(Boolean).join(' · ');
+    const optionName = (b: Booking) => [b.number, `${md(b.start)}${b.end ? ` – ${md(b.end)}` : ''}`, b.customer, b.nameKo || by[b.id]?.view.ko[b.name] || b.name].filter(Boolean).join(' · ');
 
     const layout = (body: React.ReactNode) => (
         <AdminLayout activePage="guide-send" title={t.title} bare links={[{ label: t.openRates, href: '/admin/settle-rates' }, { label: t.openLedger, href: '/admin/settlements' }]}>
@@ -97,6 +112,9 @@ const AdminGuideSend: React.FC = () => {
     const locked = view.status !== 'editing';
     const dayNos = [...days.map((d) => d.day), 0];
     const dayOf = (n: number) => days.find((d) => d.day === n);
+    const ko = (s?: string) => (s ? view.ko[s] || s : '');
+    const now = c.day ? dayOf(c.day) : undefined;
+    const say = (s?: string) => (orig ? s || '' : ko(s));
     const label = (n: number) => (n ? md(dayOf(n)?.date || '') || `${n}` : t.all);
     const sum = (rs: Row[]) => rs.reduce((a, r) => a + Math.round(num(r.qty) * r.unit), 0);
     const drop = (id: string) => edit((rows) => rows.filter((r) => r.id !== id));
@@ -161,7 +179,10 @@ const AdminGuideSend: React.FC = () => {
         tourId: rid, onTour: (e: React.ChangeEvent<HTMLSelectElement>) => { setParams({ rid: e.target.value }); setQ(''); setCopied(false); },
         tours: options.map((b) => ({ id: b.id, key: b.id, name: optionName(b) })),
         facts: [{ k: t.date, v: `${bk.start.slice(0, 4)}. ${md(bk.start)}${bk.end ? ` – ${md(bk.end)}` : ''}` }, { k: t.ppl, v: `${bk.travelers}${t.pplU}` }, { k: t.guide, v: bk.guide || x.none }],
-        nowTitle: c.day ? dayOf(c.day)?.title || `${c.day}${t.dayN}` : t.common, nowPlan: c.day ? [dayOf(c.day)?.acts.join(', '), dayOf(c.day)?.stay].filter(Boolean).join(' · ') : t.commonHint,
+        nowTitle: c.day ? say(now?.title) || `${c.day}${t.dayN}` : t.common, nowHint: c.day ? '' : t.commonHint, nowLang: orig ? 'ja' : 'ko', nowActs: (now?.acts || []).map(say),
+        nowFacts: [{ k: t.lunch, v: say(now?.lunch) }, { k: t.dinner, v: say(now?.dinner) }, { k: t.stay, v: say(now?.stay) }].filter((f) => f.v),
+        nowNote: orig || !now ? '' : koBusy === rid ? t.koWait : view.koMissing && [now.title, ...now.acts, now.lunch, now.dinner, now.stay].some((s) => s && !view.ko[s] && /[ぁ-ヺ一-鿿]/.test(s)) ? t.koLeft : '',
+        hasOrig: !!now, origOn: orig, origText: orig ? t.origHide : t.orig, toggleOrig: () => setOrig(!orig),
         gFlag: guide ? 'true' : 'false', gOpen: guide, gBtn: guide ? t.gHide : t.gShow, gState: view.sent && !c.dirty ? t.gAfter : t.gBefore, gCalc: `¥${fmt(c.yen)} × ${c.rate || 0}`,
         toggleGuide: () => { setGuide(!guide); if (!guide) window.setTimeout(() => mobRef.current?.querySelector('.ss-guide')?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 0); },
         gDays: dayNos.map((d) => {
@@ -174,7 +195,7 @@ const AdminGuideSend: React.FC = () => {
         }).filter((d) => d.n),
         pickerOpen: picker, pickerFlag: picker ? 'true' : 'false', togglePicker: () => setPicker(!picker), pickerBtn: picker ? t.close : t.open,
         dayCols: days.some((d) => md(d.date).length > 4) ? 5 : 7,
-        dayChips: dayNos.map((d) => { const a = c.day === d; return { key: d, text: label(d), aria: d ? `${label(d)} ${dayOf(d)?.title || ''}` : t.common, on: a, pick: () => cur({ day: d }), bg: a ? INK : '#fff', ink: a ? '#fff' : INK, line: a ? INK : '#dcdee3' }; }),
+        dayChips: dayNos.map((d) => { const a = c.day === d; return { key: d, text: label(d), aria: d ? `${label(d)} ${ko(dayOf(d)?.title)}` : t.common, on: a, pick: () => cur({ day: d }), bg: a ? INK : '#fff', ink: a ? '#fff' : INK, line: a ? INK : '#dcdee3' }; }),
         q, onQ: (e: React.ChangeEvent<HTMLInputElement>) => setQ(e.target.value), shelf, noHit: !shelf.length,
         nName: nn, onNName: (e: React.ChangeEvent<HTMLInputElement>) => setNn(e.target.value), nPrice: np, onNPrice: (e: React.ChangeEvent<HTMLInputElement>) => setNp(num(e.target.value) ? fmt(num(e.target.value)) : ''),
         nSave: ns, onNSave: (e: React.ChangeEvent<HTMLInputElement>) => setNs(e.target.checked), nAdd: () => void nAdd(),
@@ -185,7 +206,7 @@ const AdminGuideSend: React.FC = () => {
             const p = d ? dayOf(d) : undefined;
             const w = weekday(p?.date || '');
             return {
-                key: d, name: d ? `${d}${t.dayN}` : t.common, week: p && w >= 0 ? `${label(d)} ${t.wk[w]}` : '', title: p?.title || '', acts: p ? p.acts.join(', ') : t.commonHint, hasActs: !p || !!p.acts.length, stay: p?.stay || '', hasStay: !!p?.stay,
+                key: d, name: d ? `${d}${t.dayN}` : t.common, week: p && w >= 0 ? `${label(d)} ${t.wk[w]}` : '', title: ko(p?.title),
                 sub: rs.length ? '' : t.empty, sum: rs.length ? tug(sum(rs)) : '', bg: a ? '#ECFDF7' : '#f7f8fa', btn: a ? t.here : t.addHere, btnBg: a ? '#067661' : '#fff', btnInk: a ? '#fff' : INK, btnLine: a ? '#067661' : '#dcdee3',
                 pick: () => {
                     cur({ day: d });

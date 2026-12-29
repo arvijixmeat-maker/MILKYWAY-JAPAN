@@ -1,9 +1,10 @@
 import { Hono } from 'hono';
 import { adminNameOf, requireAdmin } from '../lib/adminAuth';
-import { blockPreviewWrites } from '../lib/previewGuard';
+import { blockPreviewWrites, isPreviewHost } from '../lib/previewGuard';
 import { HANGUL, guideNameOf, rate, roleByName, type RateItem, type SettleRates, type StaffSetup } from '../lib/settleRates';
 import { cashStateOf, dueOf, fixCash, isPaid, opsOf } from '../lib/balanceCollect';
 import { latestReceipt, latestReceiptsByReservation } from '../lib/balanceReceipts';
+import { lookupKo, translateKo } from '../lib/itineraryKo';
 import { isMissingTable, openGuideLink } from '../lib/guideLinks';
 import { listTourOps } from '../lib/tourOps';
 import { assignedGuideName, buildDraft, ensureSettlementDraft } from '../lib/settlementDraft';
@@ -18,6 +19,7 @@ import {
  * GET  /api/settlements/ledger              → 지출 관리: { ready, tours: [투어 · 받은 돈 · 줄 · 영수증] }
  * GET  /api/settlements/bookings            → 가이드 링크 주기: 고를 수 있는 예약
  * GET  /api/settlements/:rid/send           → 가이드 링크 주기: 일정 · 경비 줄 · 단가 · 잔금 · 링크
+ * GET  /api/settlements/:rid/ko             → 가이드 링크 주기: 일정의 한국어(표 · 저장분에 없는 글은 AI 로)
  * POST /api/settlements/:rid/send           → 확정하고 링크 받기 / 가이드 화면에 반영
  * GET  /api/settlements/:rid                → { ready, settlement | null, draft(일정에서 만든 초안) }
  * PUT  /api/settlements/:rid                → 사무실이 만들기 · 고치기 { title, advance, rows, adminNote, baseUpdatedAt }
@@ -124,7 +126,9 @@ app.get('/ledger', requireAdmin, async (c) => {
             }),
             loosePhotos: s.photos.filter((p) => !p.rowId || !s.rows.some((x) => x.id === p.rowId)).map((p) => p.id),
         };
-    }).filter(Boolean) as { start: string; st: string }[];
+    }).filter(Boolean) as { start: string; st: string; name: string; nameKo?: string }[];
+    const { ko } = await lookupKo(db, tours.map((t) => t.name));
+    for (const t of tours) t.nameKo = ko[t.name] || '';
     const order = ['sub', 'late', 'back', 'run', 'pre', 'ok'];
     tours.sort((a, b) => order.indexOf(a.st) - order.indexOf(b.st) || (a.st === 'pre' || a.st === 'run' ? a.start.localeCompare(b.start) : b.start.localeCompare(a.start)));
     return c.json({ ready: true, tours });
@@ -140,7 +144,8 @@ app.get('/bookings', requireAdmin, async (c) => {
         .map((r) => ({ id: String(r.id), number: str(r.reservation_number, 40), customer: str(r.customer_name, 80), name: str(r.product_name, 200), start: localDate(r.start_date), end: localDate(r.end_date) }))
         .filter((r) => r.start && (r.end || r.start) >= from)
         .sort((a, b) => a.start.localeCompare(b.start));
-    return c.json({ bookings: list });
+    const { ko } = await lookupKo(c.env.DB, list.map((b) => b.name));
+    return c.json({ bookings: list.map((b) => ({ ...b, nameKo: ko[b.name] || '' })) });
 });
 
 /** 단가표 항목 → 담을 때의 단가 · 수량(그날에 담을 때 qty, 투어 전체에 담을 때 qtyAll) */
@@ -162,6 +167,19 @@ const shelfOf = (rates: SettleRates, travelers: number, dayCount: number, setup:
     return { id: i.id, cat: i.cat, name: guideNameOf(i, rates.items) || i.name, unit, qty, qtyAll: all, noRc: !!i.noRc, role: i.role || '' };
 }).filter((i) => i.unit > 0);
 
+/** 일정 글 — 하루마다 제목 · 할 일 · 식사 · 숙소 */
+const planDays = (r: Record<string, any>, days: any[]) => tourDays(r, days).map((d, i) => {
+    const x: any = days[i] || {};
+    const text = (v: unknown, max: number) => { const s = str(v, max); return /^[-–—ー－]$/.test(s) ? '' : s; };
+    return {
+        ...d, title: str(x.title, 120), stay: text(x.accommodation?.name, 80),
+        acts: (Array.isArray(x.activities) ? x.activities : []).map((a: any) => text(typeof a === 'string' ? a : a?.title, 200)).filter(Boolean) as string[],
+        lunch: typeof x.meals?.lunch === 'string' ? text(x.meals.lunch, 60) : '', dinner: typeof x.meals?.dinner === 'string' ? text(x.meals.dinner, 60) : '',
+    };
+});
+const planTexts = (r: Record<string, any>, days: ReturnType<typeof planDays>) =>
+    [str(r.product_name, 200), ...days.flatMap((d) => [d.title, ...d.acts, d.lunch, d.dinner, d.stay])].filter(Boolean);
+
 const sendView = async (db: D1Database, r: Record<string, any>) => {
     const rid = String(r.id);
     const saved = await getSettlement(db, rid);
@@ -176,18 +194,15 @@ const sendView = async (db: D1Database, r: Record<string, any>) => {
     let link: Awaited<ReturnType<typeof openGuideLink>> = null;
     try { link = await openGuideLink(db, r, saved?.linkExtraUntil || '', { peek: true }); } catch (e) { if (!isMissingTable(e)) throw e; }
     const travelers = Math.max(1, Number(r.travelers) || 1);
+    const plan = planDays(r, days);
+    const { ko, missing } = await lookupKo(db, planTexts(r, plan));
     return {
         ready: saved !== undefined,
         booking: {
             id: rid, number: str(r.reservation_number, 40), customer: str(r.customer_name, 80), name: str(r.product_name, 200),
             start: localDate(r.start_date), end: localDate(r.end_date), travelers, guide: assignedGuideName(r),
         },
-        days: calendar.map((d, i) => {
-            const x: any = days[i] || {};
-            const acts = (Array.isArray(x.activities) ? x.activities : []).map((a: any) => str(typeof a === 'string' ? a : a?.title, 80)).filter(Boolean);
-            const meals = [x.meals?.lunch, x.meals?.dinner].filter((m) => typeof m === 'string' && m.trim()).map((m) => str(m, 60));
-            return { ...d, title: str(x.title, 120), acts: [...acts, ...meals], stay: str(x.accommodation?.name, 80) };
-        }),
+        days: plan, ko, koMissing: missing.length > 0,
         rows: sheet.rows.map((x) => ({
             id: x.id, rateId: x.rateId || '', name: nameOf(x), cat: catOf(x), day: x.day || 0, qty: x.qty, unit: x.unit, actual: x.actual, byGuide: !!x.byGuide,
             photos: saved && !fresh ? saved.photos.filter((p) => p.rowId === x.id).length : 0, noRc: !!x.noRc,
@@ -206,6 +221,24 @@ app.get('/:rid/send', requireAdmin, async (c) => {
     const r = await reservationOf(c.env.DB, c.req.param('rid'));
     if (!r) return c.json({ error: '예약을 찾을 수 없습니다.' }, 404);
     return c.json(await sendView(c.env.DB, r));
+});
+
+app.get('/:rid/ko', requireAdmin, async (c) => {
+    c.header('Cache-Control', 'no-store');
+    const db = c.env.DB;
+    const r = await reservationOf(db, c.req.param('rid'));
+    if (!r) return c.json({ error: '예약을 찾을 수 없습니다.' }, 404);
+    const texts = planTexts(r, planDays(r, (await buildDraft(db, r)).days));
+    try {
+        // 미리보기는 실제 DB · 유료 키를 같이 쓰므로 AI 를 부르지 않는다
+        const { ko, missing } = isPreviewHost(c) ? await lookupKo(db, texts) : await translateKo(db, c.env.ANTHROPIC_API_KEY, texts);
+        return c.json({ ko, left: missing.length });
+    } catch (e) {
+        // 옮기지 못하면 화면은 원문을 그대로 보여 준다
+        console.error('itinerary ko', e);
+        const { ko, missing } = await lookupKo(db, texts);
+        return c.json({ ko, left: missing.length });
+    }
 });
 
 const CATS: ExtraCat[] = ['meal', 'entry', 'activity', 'fuel', 'stay', 'staff', 'other'];
