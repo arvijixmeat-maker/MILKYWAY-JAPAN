@@ -107,7 +107,6 @@ const RIDING: Record<string, string> = {
     r_river: `${IMG}riding-river-1400.webp`,
     r_steppe: `${IMG}riding-orkhon-1400.webp`,
     r_leading: `${IMG}riding-leading-1400.webp`,
-    r_herd: '/api/images/product-details/1788147656613_dke3tpvx5.webp',
     r_saddle: '/api/images/product-details/1788146901631_yk6swsk0e.webp',
     r_rest: '/api/images/product-details/1788147683040_xtai0uhas.webp',
     r_rocks: '/api/images/product-details/1775014403147_n1shrxjbm.webp',
@@ -407,7 +406,7 @@ AT['riding-ub'] = ['statue', 'ub'];
 /** 수준별 승마 코스(2026-12-29)의 일차 장면 → 지도 · 코스 목록 사진 */
 const RIDE_IMG: Record<string, [string, string]> = {
     'cs-riding-terelj': ['ph_9884aa', '50% 70%'], 'cs-ride-terelj-trek': ['r_river', '50% 60%'], 'cs-ride-nomad': ['r_nomad', '50% 60%'], 'cs-ride-forest': ['route_bg', '50% 60%'],
-    'cs-ride-hill': ['ph_9884aa', '50% 70%'], 'cs-ride-river-rock': ['r_river', '50% 60%'], 'cs-ride-village': ['ph_601ef6', '50% 50%'], 'cs-ride-steppe': ['r_herd', '50% 60%'],
+    'cs-ride-hill': ['ph_9884aa', '50% 70%'], 'cs-ride-river-rock': ['r_river', '50% 60%'], 'cs-ride-village': ['ph_601ef6', '50% 50%'], 'cs-ride-steppe': ['r_steppe', '50% 60%'],
     'cs-ride-statue': ['ph_statue', '50% 40%'], 'cs-ride-old-village': ['r_cart', '50% 60%'], 'cs-ride-last-ub': ['ph_statue', '50% 40%'],
 };
 for (const id of Object.keys(RIDE_IMG)) AT[id] = id === 'cs-ride-statue' ? ['statue'] : id === 'cs-ride-last-ub' ? ['statue', 'ub'] : id === 'cs-ride-old-village' ? ['ub'] : ['terelj'];
