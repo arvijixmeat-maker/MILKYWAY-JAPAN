@@ -1,6 +1,8 @@
 import { Hono } from 'hono';
+import { blockPreviewWrites } from '../lib/previewGuard';
 import { ensureSettlementDraft } from '../lib/settlementDraft';
 import { requireAdmin } from '../lib/adminAuth';
+import { getSettlement } from '../lib/tourSettlements';
 import {
     currentLink, guideLinkEvents, isMissingTable, issueGuideLink, latestLinksByReservation, linkState, revokeGuideLinks,
 } from '../lib/guideLinks';
@@ -16,11 +18,13 @@ import {
  */
 const app = new Hono<{ Bindings: Env }>();
 
+app.use('*', blockPreviewWrites('미리보기 화면이라 링크를 바꾸지 않습니다. 실제 사이트에서 해 주세요.'));
+
 const NEEDS_MIGRATION = { error: '가이드 링크 표가 아직 없습니다. /api/migrate-db 를 한 번 열어 주세요.', needsMigration: true };
 
-const view = (link: Record<string, any> | null, reservation: Record<string, any>) => {
+const view = (link: Record<string, any> | null, reservation: Record<string, any>, extraUntil = '') => {
     if (!link) return null;
-    const state = linkState(link as { created_at: string }, reservation);
+    const state = linkState(link as { created_at: string }, reservation, Date.now(), extraUntil);
     return {
         token: String(link.token),
         createdAt: String(link.created_at || ''),
@@ -37,6 +41,14 @@ const guideNameOf = (r: Record<string, any>) => {
     try { return String(JSON.parse(String(r.assigned_guide || 'null'))?.name || ''); } catch { return ''; }
 };
 
+/** 링크 기록 + 잔금 기록(가이드가 받음 · 서명 · 사무실이 고침) — 예약 상세 「처리 이력」 한 줄씩 */
+const eventsOf = async (db: D1Database, id: string) => {
+    const links = (await guideLinkEvents(db, id)) || [];
+    const s = await getSettlement(db, id).catch(() => null);
+    const cash = (s?.cashLog || []).map((l) => ({ at: l.at, kind: 'cash' as const, by: '' as const, reason: '' as const, guideName: l.role === 'guide' ? l.by : '', cash: l }));
+    return { events: [...links, ...cash].sort((a, b) => a.at.localeCompare(b.at)), extraUntil: s?.linkExtraUntil || '' };
+};
+
 app.get('/', requireAdmin, async (c) => {
     const map = await latestLinksByReservation(c.env.DB);
     if (!map) return c.json({ ready: false, links: {} });
@@ -51,8 +63,8 @@ app.get('/:id', requireAdmin, async (c) => {
     if (!reservation) return c.json({ error: '예약을 찾을 수 없습니다.' }, 404);
     const link = await currentLink(c.env.DB, id);
     if (link === undefined) return c.json({ ready: false, link: null, events: [] });
-    const events = (await guideLinkEvents(c.env.DB, id)) || [];
-    return c.json({ ready: true, link: view(link, reservation), events });
+    const { events, extraUntil } = await eventsOf(c.env.DB, id);
+    return c.json({ ready: true, link: view(link, reservation, extraUntil), events });
 });
 
 app.post('/:id', requireAdmin, async (c) => {
@@ -67,9 +79,9 @@ app.post('/:id', requireAdmin, async (c) => {
         if (isMissingTable(e)) return c.json(NEEDS_MIGRATION, 503);
         throw e;
     }
-    const events = (await guideLinkEvents(db, id)) || [];
     await ensureSettlementDraft(db, id).catch(() => ''); // 단가표로 경비 정산서 초안 준비(이미 있으면 그대로)
-    return c.json({ ready: true, link: view(link, reservation), events });
+    const { events, extraUntil } = await eventsOf(db, id);
+    return c.json({ ready: true, link: view(link, reservation, extraUntil), events });
 });
 
 app.delete('/:id', requireAdmin, async (c) => {
@@ -80,7 +92,7 @@ app.delete('/:id', requireAdmin, async (c) => {
         if (isMissingTable(e)) return c.json(NEEDS_MIGRATION, 503);
         throw e;
     }
-    const events = (await guideLinkEvents(c.env.DB, id)) || [];
+    const { events } = await eventsOf(c.env.DB, id);
     return c.json({ ready: true, link: null, events });
 });
 

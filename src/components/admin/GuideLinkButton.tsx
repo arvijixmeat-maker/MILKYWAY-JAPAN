@@ -23,14 +23,28 @@ export interface GuideLinkView {
 /** 발급 · 재발급 · 끊김 기록 — 예약 상세 「처리 이력」에 섞어 보여 준다 */
 export interface GuideLinkEvent {
     at: string;
-    kind: 'issued' | 'reissued' | 'revoked';
+    kind: 'issued' | 'reissued' | 'revoked' | 'cash';
     by: '' | 'admin' | 'auto';
     reason: '' | 'reissued' | 'guide-changed' | 'guide-removed' | 'manual';
     guideName: string;
+    /** kind 'cash' — 고객 잔금 기록(가이드가 받음 · 나중에 서명 · 사무실이 고침 · 지움) */
+    cash?: { by: string; role: 'guide' | 'office'; kind: 'got' | 'signed' | 'fix' | 'cleared'; yen: number; due: number; signed: boolean };
 }
+
+const yenText = (n: number) => `¥${Math.round(n || 0).toLocaleString('ja-JP')}`;
+const cashEventText = (l: NonNullable<GuideLinkEvent['cash']>): { description: string; detail: string } => {
+    const who = `${l.by || '이름 없음'}${l.role === 'guide' ? ' 가이드' : ' (사무실)'}`;
+    const gap = l.yen - l.due;
+    const diff = gap === 0 ? '전액 · 잔금 입금 처리' : `잔금 ${yenText(l.due)}보다 ${yenText(Math.abs(gap))} ${gap < 0 ? '적음' : '많음'} · 미납 그대로`;
+    if (l.kind === 'cleared') return { description: '잔금 받은 기록을 지움 (미납으로 되돌림)', detail: who };
+    if (l.kind === 'signed') return { description: `잔금 ${yenText(l.yen)} 고객 서명 받음`, detail: who };
+    if (l.kind === 'fix') return { description: `잔금 받은 금액을 ${yenText(l.yen)}으로 고침`, detail: `${who} · ${diff}` };
+    return { description: `가이드가 잔금 ${yenText(l.yen)} 받음 (${l.signed ? '고객 서명 있음' : '서명 없음'})`, detail: `${who} · ${diff}` };
+};
 
 /** 처리 이력 한 줄로 */
 export const guideLinkEventText = (e: GuideLinkEvent): { description: string; detail: string } => {
+    if (e.kind === 'cash' && e.cash) return cashEventText(e.cash);
     const who = e.guideName ? `${e.guideName} 가이드` : '';
     if (e.kind === 'revoked') {
         const why = e.reason === 'guide-removed' ? '담당 가이드 배정 해제로' : e.reason === 'manual' ? '담당자가' : '';

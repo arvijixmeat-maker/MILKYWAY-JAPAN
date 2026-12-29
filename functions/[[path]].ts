@@ -407,7 +407,18 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
                         },
                     } : undefined,
                 };
-                extraJsonLd.push(JSON.stringify(productLd));
+                // 금액도 후기도 없는 상품: Google 은 Product 에 offers · review · aggregateRating 중 하나를 요구하므로
+                // 여행 일정(TouristTrip)으로만 알린다. 금액이나 후기가 생기면 저절로 Product 로. 화면 ProductDetail 과 같게 둘 것
+                extraJsonLd.push(JSON.stringify(productLd.offers || reviews.length ? productLd : {
+                    '@context': 'https://schema.org/',
+                    '@type': 'TouristTrip',
+                    name: productLd.name,
+                    image: productLd.image,
+                    description: productLd.description,
+                    url: canonicalUrl,
+                    touristType: productLd.touristType,
+                    provider: { '@type': 'TravelAgency', name: 'Milkyway Japan', url: SEO_CONSTANTS.SITE_URL },
+                }));
 
                 const breadcrumbLd = {
                     '@context': 'https://schema.org',

@@ -8,6 +8,8 @@
  * - 이 표가 없으면(마이그레이션 전) 관리자 화면에 /api/migrate-db 안내, 링크는 열리지 않는다.
  */
 
+import { SettleError } from './tourSettlements';
+
 export const GUIDE_LINKS_TABLE_SQL = `
     CREATE TABLE IF NOT EXISTS guide_links (
         token TEXT PRIMARY KEY,
@@ -54,8 +56,11 @@ export interface LinkState {
     reason: '' | 'revoked' | 'expired' | 'cancelled' | 'no-date';
 }
 
-export const linkState = (link: { created_at: string; revoked_at?: string | null }, reservation: { end_date?: unknown; status?: unknown }, now = Date.now()): LinkState => {
-    const cutoff = tourCutoffMs(reservation.end_date);
+/** extraUntil = 사무실이 투어가 끝난 뒤 더 열어 둔 시각(정산서 linkExtraUntil) — 180일 한도는 그대로 */
+export const linkState = (link: { created_at: string; revoked_at?: string | null }, reservation: { end_date?: unknown; status?: unknown }, now = Date.now(), extraUntil = ''): LinkState => {
+    const tourEnd = tourCutoffMs(reservation.end_date);
+    const extra = Date.parse(extraUntil);
+    const cutoff = tourEnd != null && Number.isFinite(extra) ? Math.max(tourEnd, extra) : tourEnd;
     const created = Date.parse(link.created_at);
     const cap = Number.isNaN(created) ? 0 : created + MAX_LINK_DAYS * 86400000;
     const expires = cutoff == null ? null : Math.min(cutoff, cap);
@@ -174,6 +179,32 @@ export const syncGuideLinkOnAssign = async (db: D1Database, reservationId: strin
         console.error('guide link auto sync failed', e);
         return '';
     }
+};
+
+/** 투어가 끝난 뒤 링크를 다시 열어 주는 날수(정산을 고치거나 늦게 제출할 때) */
+export const EXTRA_DAYS = 7;
+
+/**
+ * 예약의 가이드 링크를 쓸 수 있게 한다 — 살아 있으면 그대로, 투어가 끝나 만료됐으면 EXTRA_DAYS 만큼 더, 없거나 180일이 지났으면 새로.
+ * peek 이면 바꾸지 않고 지금 열리는 링크만 돌려준다(없으면 null). 돌려준 extraUntil 은 호출하는 쪽이 정산서에 저장한다.
+ */
+export const openGuideLink = async (
+    db: D1Database, reservation: Record<string, any>, extraUntil: string, opts: { peek?: boolean; guideName?: string } = {},
+): Promise<{ token: string; expiresAt: string; extraUntil: string } | null> => {
+    const id = String(reservation.id);
+    const link = await currentLink(db, id);
+    const state = link ? linkState(link as { created_at: string }, reservation, Date.now(), extraUntil) : null;
+    if (link && state?.active) return { token: String(link.token), expiresAt: state.expiresAt || '', extraUntil };
+    if (opts.peek) return null;
+    if (DEAD_STATUSES.has(String(reservation.status || ''))) throw new SettleError('취소 · 환불된 예약이라 링크를 만들 수 없습니다.', 409);
+    const cutoff = tourCutoffMs(reservation.end_date);
+    if (cutoff == null) throw new SettleError('예약에 귀국일이 없어 링크를 만들 수 없습니다. 날짜를 먼저 넣어 주세요.', 409);
+    const now = Date.now();
+    const extra = cutoff <= now ? new Date(now + EXTRA_DAYS * 86400000).toISOString() : extraUntil;
+    const reuse = link && linkState(link as { created_at: string }, reservation, now, extra).active;
+    const token = reuse ? String(link.token) : (await issueGuideLink(db, id, { by: 'admin', oldReason: 'reissued', guideName: opts.guideName })).token;
+    const created = reuse ? String(link.created_at) : new Date(now).toISOString();
+    return { token, expiresAt: linkState({ created_at: created }, reservation, now, extra).expiresAt || '', extraUntil: extra };
 };
 
 export interface GuideLinkEvent {

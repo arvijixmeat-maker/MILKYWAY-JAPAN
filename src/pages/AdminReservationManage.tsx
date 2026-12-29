@@ -2445,7 +2445,7 @@ export const AdminReservationManage: React.FC = () => {
     // Filter States
     const [searchTerm, setSearchTerm] = useState('');
     const [filterStatus, setFilterStatus] = useState('전체 상태');
-    const [filterPayment, setFilterPayment] = useState('전체 결제');
+    const [filterPayment, setFilterPayment] = useState(() => (new URLSearchParams(window.location.search).get('pay') === 'unpaid' ? '잔금 미입금' : '전체 결제'));
     const [filterType, setFilterType] = useState('전체 유형');
     const [filterDeparture, setFilterDeparture] = useState('');
     /** 휴대폰: 세부 필터(유형 · 결제 · 경로 · 정렬 · 출발일)를 접어 두고 「필터」 버튼으로 연다 */
@@ -2765,7 +2765,8 @@ export const AdminReservationManage: React.FC = () => {
             const updatePayload: any = {
                 status: updated.status,
                 deposit_status: updated.depositStatus,
-                balance_status: updated.balanceStatus,
+                // 잔금 상태는 여기서 바꿨을 때만 — 열어 둔 사이 가이드가 받은 「입금」을 오래된 값으로 되돌리지 않게
+                ...(updated.balanceStatus !== oldReservation.balanceStatus ? { balance_status: updated.balanceStatus } : {}),
                 contract_url: updated.contractUrl,
                 itinerary_url: updated.itineraryUrl,
                 itinerary_template_id: updated.itineraryTemplateId,

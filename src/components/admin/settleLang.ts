@@ -18,6 +18,7 @@ export const setSettleLang = (l: SettleLang) => {
 const subscribe = (f: () => void) => { subs.add(f); return () => { subs.delete(f); }; };
 
 export const MN: Record<string, string> = {
+    '가이드 링크 주기': 'Хөтөчид холбоос өгөх',
     '수익 · 일자별 · 영수증 자세히 보기': 'Ашиг · өдөр бүрээр · баримт дэлгэрэнгүй',
     '1인당': '1 хүнд',
     '가이드 제출': 'Хөтөч илгээсэн',
