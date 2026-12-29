@@ -64,6 +64,22 @@ const DEPARTS: Record<string, [string, string]> = {
     'cs-gobi-ub-return>central-airport': ['ゲルキャンプで朝食後', 'ホテルで朝食後'],
 };
 
+/**
+ * ヨーリン・アム 장면의 글 · 아이콘 · 사진은 저녁이 허르헉인 시안 — 일정 탭의 저녁이 다른 음식이면 허르헉 부분만 뺀다
+ * (테를지에서 허르헉을 먹는 상품에 두 번 나오지 않게. 2026-12-29 오너 요청). 숨은 글(functions/lib/preRender.ts)도 같이 고칠 것.
+ */
+const KHORKHOG_PARTS = [
+    /(?:<br>|\s)*夕食には、モンゴルの伝統料理ホルホグを味わいます。/g,
+    /<div style="display:flex;flex-direction:column;align-items:center;gap:\d+px;width:\d+px">(?:(?!<div style="display:flex;flex-direction:column)[\s\S])*?ホルホグ<\/span><\/div>/g,
+    /<div style="height:\d+px"><\/div><div data-wcap="img_d65490cd"[\s\S]*?ホルホグで締めくくりましょう。<\/div><\/div><\/div>/g,
+];
+/** 장면 보드 HTML 을 그 일차에 맞게 — 출발지(DEPARTS) · 허르헉 */
+export function sceneHtmlOf(html: string, d: SceneDay): string {
+    const out = d.depart ? html.replace(d.depart[0], d.depart[1]) : html;
+    const dinner = d.values.dinner ?? '';
+    return d.sceneId === 'gobi-yolyn-am' && dinner && !dinner.includes('ホルホグ') ? KHORKHOG_PARTS.reduce((h, re) => h.replace(re, ''), out) : out;
+}
+
 /** 일정 탭의 일차 하나(일차 정보 + 일정 항목 제목) → 장면 입력칸 값. 장면 안의 칸은 이 값으로만 채운다. prevSceneId = 앞 일차의 장면 */
 export function sceneDayOf(d: DayInfoContent, lines: string[], day: number, prevSceneId?: string): SceneDay {
     const meal = (v: string | undefined) => str(v) || '-';

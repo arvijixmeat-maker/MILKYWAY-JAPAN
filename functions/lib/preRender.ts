@@ -192,6 +192,10 @@ const DEPARTS: Record<string, [string, string]> = {
     'cs-gobi-ub-return>central-airport': ['ゲルキャンプで朝食後', 'ホテルで朝食後'],
 };
 
+/** ヨーリン・アム 의 저녁이 허르헉이 아닌 상품 — 화면의 designTemplates/scenes/index.ts KHORKHOG_PARTS 와 같게 둘 것 */
+const dinnerDesc = (sceneId: string, dinner: string, desc: string) => (sceneId === 'gobi-yolyn-am' && dinner && !dinner.includes('ホルホグ')
+    ? desc.replace(/\s*夕食には、モンゴルの伝統料理ホルホグを味わいます。/, '') : desc);
+
 /**
  * 일차를 「장면」으로 그리는 디자인 템플릿(milky3 …): 화면과 같은 글 — 일정 탭에서 장면을 고른 일차는
  * 장면의 지역 · 소개 + 그 일차의 일정 탭 값(식사 · 숙소 · 일정 줄), 하나도 고르지 않았으면 시안의 기본 일차.
@@ -219,7 +223,7 @@ function sceneItinerary(detailRaw: unknown, itineraryRaw: unknown, customScenes:
                     custom,
                     region: s(d.title) || scene?.region || custom?.region || '',
                     subtitle: scene?.subtitle ?? '',
-                    desc: scene ? (depart ? scene.desc.replace(depart[0], depart[1]) : scene.desc) : s(d.description),
+                    desc: scene ? dinnerDesc(s(d.sceneId), s(d.meals?.dinner), depart ? scene.desc.replace(depart[0], depart[1]) : scene.desc) : s(d.description),
                     lines: [],
                     meals: [['朝食', s(d.meals?.breakfast)], ['昼食', s(d.meals?.lunch)], ['夕食', s(d.meals?.dinner)]],
                     stay: s(d.accommodation),

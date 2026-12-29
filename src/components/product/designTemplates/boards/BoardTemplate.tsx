@@ -1,7 +1,7 @@
 import { Fragment, memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentType } from 'react';
 import type { DesignSectionDef, DesignTemplateField, DesignTemplateProps } from '../types';
 import { productImageSet, productImageUrl } from '../../../../utils/productImage';
-import { cachedSceneBoards, getScene, isCustomSceneId, loadSceneBoards, sceneDayFromDefaults, useCustomScenes, type SceneDay } from '../scenes';
+import { cachedSceneBoards, getScene, isCustomSceneId, loadSceneBoards, sceneDayFromDefaults, sceneHtmlOf, useCustomScenes, type SceneDay } from '../scenes';
 import { CUSTOM_SCENE_DESIGN } from '../scenes/custom';
 import { routeHtml, type RouteOptions } from './routeSection';
 import { PRODUCT_KEYS, splitProductTitle } from './productTitle';
@@ -235,7 +235,7 @@ function makeBoards({ load, sectionDefs, fields, itinerarySection, defaultScenes
                 // 장면 사진: 이 템플릿의 입력칸 값, 없으면(다른 시안의 장면) 장면의 시안 사진
                 const dv = (k: string) => (k.startsWith('__') ? (d.values[k.slice(2)] ?? '') : v(k) || sb?.photos?.[k] || '');
                 if (meta && meta.design !== CUSTOM_SCENE_DESIGN && !sb && !cachedSceneBoards(meta.design, variant)) return { html: `<div style="min-height:${variant === 'pc' ? 900 : 700}px"></div>` };
-                if (sb) { css.add(sb.css); return { html: fill(d.depart ? sb.html.replace(d.depart[0], d.depart[1]) : sb.html, dv, !!editing, label) }; }
+                if (sb) { css.add(sb.css); return { html: fill(sceneHtmlOf(sb.html, d), dv, !!editing, label) }; }
                 return { html: fill(genericDay(variant), dv, !!editing, label) };
             });
             return [{ html: [...css].map((c) => `<style>${c}</style>`).join('') }, ...parts];
