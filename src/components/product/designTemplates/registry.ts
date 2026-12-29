@@ -85,7 +85,7 @@ export const designTemplates: DesignTemplateDef[] = [
     regionDef('khuvsgul', 'khuvsgul-signature', '홉스굴 공통 상세페이지 · 풀패키지 (일차는 일정 탭)', khuvsgulProduct, kh(1, 3)),
     regionDef('khuvsgul', 'khuvsgul-standard', '홉스굴 공통 상세페이지 · 실속형 일반 게르 (일차는 일정 탭)', khuvsgulProduct, kh(2, 4)),
     regionDef('khuvsgul', 'khuvsgul-arrival', '홉스굴 공통 상세페이지 · 1일차부터 관광 (일차는 일정 탭)', khuvsgulProduct, kh(5, 6, 7, 8, 9)),
-    regionDef('riding', 'riding-signature', '승마 공통 상세페이지 (일차는 일정 탭)', { name: 'モンゴル乗馬旅行', duration: '4泊5日', category: 'モンゴル乗馬旅行', coverKey: 'cover' }, ['prod-1775007433482']),
+    regionDef('riding', 'riding-signature', '승마 공통 상세페이지 (일차는 일정 탭)', { name: 'モンゴル乗馬旅行', duration: '4泊5日', category: 'モンゴル乗馬旅行', coverKey: 'cover' }, ['prod-1775007433482', ...[1, 2, 3, 4].map((i) => `prod-179853000000${i}`)]),
 ];
 
 export function getDesignTemplate(id: string): DesignTemplateDef | undefined {
