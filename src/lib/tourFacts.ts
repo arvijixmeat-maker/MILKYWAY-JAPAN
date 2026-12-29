@@ -47,7 +47,7 @@ const kindOf = (s: string): Stay | null => {
     return null;
 };
 
-const starsOf = (s: string) => Number(/([3-5])\s*つ星/.exec(s)?.[1] ?? 0);
+const starsOf = (s: string) => Number(/([1-5])\s*つ星/.exec(s)?.[1] ?? 0);
 
 function hotelText(stars: number[]) {
     const known = stars.filter(Boolean);

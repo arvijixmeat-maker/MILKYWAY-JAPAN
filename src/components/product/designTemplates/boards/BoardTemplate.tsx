@@ -235,7 +235,13 @@ function makeBoards({ load, sectionDefs, fields, itinerarySection, defaultScenes
                 // 장면 사진: 이 템플릿의 입력칸 값, 없으면(다른 시안의 장면) 장면의 시안 사진
                 const dv = (k: string) => (k.startsWith('__') ? (d.values[k.slice(2)] ?? '') : v(k) || sb?.photos?.[k] || '');
                 if (meta && meta.design !== CUSTOM_SCENE_DESIGN && !sb && !cachedSceneBoards(meta.design, variant)) return { html: `<div style="min-height:${variant === 'pc' ? 900 : 700}px"></div>` };
-                if (sb) { css.add(sb.css); return { html: fill(sceneHtmlOf(sb.html, d), dv, !!editing, label) }; }
+                if (sb) {
+                    css.add(sb.css);
+                    let h = sceneHtmlOf(sb.html, d);
+                    // 시안 글의 첫날 호텔 등급 — 실속형처럼 3성급이면 일정 탭의 숙소 이름으로
+                    if (/^[1-5]つ星ホテル$/.test(d.values.stay)) h = h.replace('4つ星ホテルで初日の夜', `${d.values.stay}で初日の夜`);
+                    return { html: fill(h, dv, !!editing, label) };
+                }
                 return { html: fill(genericDay(variant), dv, !!editing, label) };
             });
             return [{ html: [...css].map((c) => `<style>${c}</style>`).join('') }, ...parts];
