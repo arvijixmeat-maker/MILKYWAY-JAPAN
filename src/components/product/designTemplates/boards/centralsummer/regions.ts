@@ -144,13 +144,13 @@ export function regionFields(id: RegionId, base: DesignTemplateField[], cover: s
 }
 
 /* ── 일정 ── */
-interface Day { n: number; id: string; title: string; desc: string; stay: string }
+interface Day { n: number; id: string; title: string; desc: string; stay: string; dinner?: string }
 const nights = (days: Day[], kind: RegExp) => {
     const ns = days.filter((d) => kind.test(d.stay)).map((d) => d.n);
     return ns.length ? `${ns.join('・')}日目` : '';
 };
 const daysOf = (scene: SceneDay[] | null | undefined, sample: Omit<Day, 'n'>[]): Day[] => (scene?.length
-    ? scene.map((d) => ({ id: d.sceneId ?? '', title: d.values.title ?? '', desc: d.values.desc ?? '', stay: d.values.stay ?? '' }))
+    ? scene.map((d) => ({ id: d.sceneId ?? '', title: d.values.title ?? '', desc: d.values.desc ?? '', stay: d.values.stay ?? '', dinner: d.values.dinner }))
     : sample).map((d, i) => ({ ...d, n: i + 1 }));
 
 /* 지도 좌표(760×450) — routes/autoRoute.ts 의 project() 로 구한 자리. 서로 붙은 곳만 조금 벌림 */
@@ -293,6 +293,8 @@ function gobi(scene: SceneDay[] | null | undefined): RegionView {
         const base = { n: d.n, place: null, stay: d.stay };
         if (d.id === 'central-airport') return { ...base, ...AIRPORT_DAY };
         if (d.n === 1 && !local) return { ...base, title: d.title, ...UB_DAY };
+        // 저녁이 허르헉이 아닌 상품(테를지에서 먹음)
+        if (d.id === 'gobi-yolyn-am' && d.dinner && !d.dinner.includes('ホルホグ')) return { ...base, title: d.title, ...GOBI_AT[d.id], text: '夏でも氷が残る「鷲の谷」を、乗馬と徒歩で探検します。' };
         const at = GOBI_AT[d.id];
         return { ...base, title: d.title, text: at?.text ?? '市内観光とショッピング。夕食はしゃぶしゃぶです。', img: at?.img ?? 'ph_7db729', pos: at?.pos ?? '50% 40%' };
     });
