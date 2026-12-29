@@ -46,7 +46,14 @@ export const SendView: React.FC<{ v: Item }> = ({ v }) => (
                                 </React.Fragment>
                             ))}
                         </div>
-                        <div style={{ marginTop: '10px', fontSize: '14px' }}><b>{v.nowTitle}</b><div style={{ color: '#5b6068' }}>{v.nowPlan}</div></div>
+                        <div className="ss-plan">
+                            <b lang={v.nowLang}>{v.nowTitle}</b>
+                            {!!v.nowHint && <p>{v.nowHint}</p>}
+                            {!!v.nowActs.length && <ul lang={v.nowLang}>{v.nowActs.map((a: string, aI: number) => <li key={aI}>{a}</li>)}</ul>}
+                            {!!v.nowFacts.length && <dl>{v.nowFacts.map((f: Item) => <div key={f.k}><dt>{f.k}</dt><dd lang={v.nowLang}>{f.v}</dd></div>)}</dl>}
+                            {!!v.nowNote && <p role="status">{v.nowNote}</p>}
+                            {v.hasOrig && <button type="button" onClick={v.toggleOrig} aria-pressed={v.origOn}>{v.origText}</button>}
+                        </div>
                         <input aria-label={v.t.search} value={v.q} onChange={v.onQ} placeholder={v.t.search} style={{ boxSizing: 'border-box', width: '100%', height: '44px', marginTop: '12px', padding: '0 12px', border: '1px solid #d1d3d8', borderRadius: '8px', fontSize: '15px' }} />
                     </div>
                     <div style={{ padding: '4px 8px 10px' }}>
@@ -103,16 +110,6 @@ export const SendView: React.FC<{ v: Item }> = ({ v }) => (
                                         </div>
                                         <div className="ss-dh-plan">
                                             <div style={{ fontSize: '16px', fontWeight: 700 }}>{d.title}</div>
-                                            {!!d.hasActs && (
-                                                <>
-                                                    <div style={{ marginTop: '2px', fontSize: '14px', color: '#4d5159' }}>{d.acts}</div>
-                                                </>
-                                            )}
-                                            {!!d.hasStay && (
-                                                <>
-                                                    <div style={{ marginTop: '2px', fontSize: '14px', color: '#4d5159' }}>{v.t.stay}{' '}<b style={{ color: '#212124' }}>{d.stay}</b></div>
-                                                </>
-                                            )}
                                         </div>
                                         <div className="ss-dh-end">
                                             <span className="ss-num" style={{ fontSize: '15px', fontWeight: 700 }}>{d.sum}</span>
