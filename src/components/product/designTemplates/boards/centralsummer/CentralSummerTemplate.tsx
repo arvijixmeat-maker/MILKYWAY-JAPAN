@@ -162,6 +162,7 @@ const BASE_CSS = `
 .csn svg{display:inline;vertical-align:baseline}
 .csn img{display:inline;vertical-align:baseline;max-width:none}
 .csn button{line-height:normal}
+.csn th{text-align:center}
 .csn b{font-weight:bold}
 .csn img[hidden]{display:none!important}
 .csn .csn-lead{text-wrap:balance}
