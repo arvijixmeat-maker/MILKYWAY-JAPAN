@@ -536,10 +536,7 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate: saveReservatio
         detail: `¥${(amount || 0).toLocaleString()} · ${actor}`,
     });
     const setPeople = (n: number) => setEditForm((prev) => (prev ? { ...prev, totalPeople: Math.max(0, n), headcount: `${Math.max(0, n)}명` } : prev));
-<<<<<<< HEAD
-=======
     const fullyPaid = editForm.depositStatus === 'paid' && editForm.balanceStatus === 'paid';
->>>>>>> fix/admin-month-chart
     const toggleTotalStatus = () => {
         // 완납 = 예약금 · 잔금을 모두 받은 상태. 취소하면 잔금만 다시 「미납」으로 두고, 완납으로 바뀌었던 상태는 「예약 확정」으로 되돌린다.
         const isCurrentlyPaid = fullyPaid;
@@ -549,26 +546,15 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate: saveReservatio
         const updated = {
             ...editForm,
             status: newStatus,
-<<<<<<< HEAD
-            depositStatus: isCurrentlyPaid ? editForm.depositStatus : 'paid',
-            balanceStatus: isCurrentlyPaid ? editForm.balanceStatus : 'paid' as const,
-            ...(isCurrentlyPaid ? {} : {
-                history: [
-=======
             depositStatus: 'paid' as const,
             balanceStatus: isCurrentlyPaid ? 'unpaid' as const : 'paid' as const,
             history: isCurrentlyPaid
                 ? [...(editForm.history || []), paymentEntry('local', false, editForm.totalAmount - editForm.deposit)]
                 : [
->>>>>>> fix/admin-month-chart
                     ...(editForm.history || []),
                     ...(editForm.depositStatus === 'paid' ? [] : [paymentEntry('deposit', true, editForm.deposit)]),
                     ...(editForm.balanceStatus === 'paid' ? [] : [paymentEntry('local', true, editForm.totalAmount - editForm.deposit)]),
                 ],
-<<<<<<< HEAD
-            }),
-=======
->>>>>>> fix/admin-month-chart
         };
 
         setEditForm(updated);
@@ -1823,11 +1809,7 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate: saveReservatio
                     </>}
 
                     {tab === 'pay' && <>
-<<<<<<< HEAD
-                        <Panel title="결제 현황" right={<BoxButton onClick={toggleTotalStatus}>{editForm.status === 'paid' ? '완납 취소하기' : '완납 처리하기'}</BoxButton>}>
-=======
                         <Panel title="결제 현황" right={<BoxButton onClick={toggleTotalStatus}>{fullyPaid ? '완납 취소하기' : '완납 처리하기'}</BoxButton>}>
->>>>>>> fix/admin-month-chart
                             {isEditing ? (
                                 <div className="sdx-fields">
                                     <NumberField label="총금액" suffix="엔" value={editForm.totalAmount} onValue={(v) => setEditForm({ ...editForm, totalAmount: Number(v) || 0, balance: (Number(v) || 0) - editForm.deposit })} />
