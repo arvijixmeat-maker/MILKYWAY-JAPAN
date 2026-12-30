@@ -584,7 +584,15 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate: saveReservatio
 
     const toggleDepositStatus = () => {
         const newStatus: 'paid' | 'unpaid' = editForm.depositStatus === 'paid' ? 'unpaid' : 'paid';
-        const updated = { ...editForm, depositStatus: newStatus, history: [...(editForm.history || []), paymentEntry('deposit', newStatus === 'paid', editForm.deposit)] };
+        const past = editForm.history || [];
+        // 예약금을 받으면 예약이 확정된다(PayPal 자동 확인과 같은 규칙). 입금 취소는 그 버튼으로 확정된 예약만 다시 「입금 대기」로 되돌린다.
+        const paidAt = past.map((e: any) => e.type === 'admin_payment' && e.kind === 'deposit' && e.paid).lastIndexOf(true);
+        const confirmedByDeposit = paidAt >= 0 && (past[paidAt] as any).confirms === true && !past.slice(paidAt + 1).some((e: any) => e.type === 'status_change' && e.detail !== 'pending_payment -> confirmed');
+        const confirms = newStatus === 'paid' && editForm.status === 'pending_payment';
+        const status: Reservation['status'] = confirms ? 'confirmed'
+            : newStatus === 'unpaid' && editForm.status === 'confirmed' && confirmedByDeposit ? 'pending_payment' : editForm.status;
+        const entry = { ...paymentEntry('deposit', newStatus === 'paid', editForm.deposit), ...(confirms ? { confirms: true } : {}) };
+        const updated = { ...editForm, status, depositStatus: newStatus, history: [...past, entry] };
         setEditForm(updated);
         // Check if full payment is complete? Optional feature.
         if (!isEditing) onUpdate(updated);
