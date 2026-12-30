@@ -837,7 +837,7 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate: saveReservatio
 
     const copyCustomerMessage = async (kind: 'itinerary' | 'contract' | 'final') => {
         const url = kind === 'contract' ? contractUrl : kind === 'itinerary' ? itineraryUrl
-            : [itineraryReady ? `確定日程表\n${itineraryUrl}` : '', contractSubmitted ? '' : `海外旅行契約書（ご記入をお願いします）\n${contractUrl}`].filter(Boolean).join('\n\n');
+            : [itineraryReady ? `確定日程表\n${itineraryUrl}` : '', `海外旅行契約書${contractSubmitted ? '' : '（ご記入をお願いします）'}\n${contractUrl}`].filter(Boolean).join('\n\n');
         const title = kind === 'contract' ? '海外旅行契約書' : kind === 'itinerary' ? '確定日程表' : 'ご出発前の最終案内';
         const body = `${reservation.customerName || 'お客様'} 様\n\nいつもお世話になっております。Milkyway Japanです。\n${reservation.productName}の${title}をご用意しました。\n下記リンクより内容をご確認ください。\n\n${url}\n\nご不明点や修正希望がございましたら、このままご返信ください。`;
         await navigator.clipboard.writeText(body);
@@ -2381,7 +2381,8 @@ export const AdminReservationManage: React.FC = () => {
     const closeReservation = () => {
         setSelectedReservation(null);
         setAutoEditQuoteId(null);
-        if (openId) navigate('/admin/reservations', { replace: true });
+        // openId 는 한 박자 늦을 수 있어 실제 주소로 본다 — 열자마자 닫아도 다시 열리지 않게
+        if (new URLSearchParams(window.location.search).has('open')) navigate('/admin/reservations', { replace: true });
         window.setTimeout(() => window.scrollTo(0, listScroll.current), 0);
     };
 
