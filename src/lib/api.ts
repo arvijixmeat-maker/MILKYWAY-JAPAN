@@ -26,7 +26,7 @@ async function request(url: string, options?: RequestInit) {
             const plain = text.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160);
             msg = `요청 실패 (HTTP ${res.status})${plain ? ` — ${plain}` : ''}`;
         }
-        throw new Error(msg);
+        throw Object.assign(new Error(msg), { status: res.status });
     }
     return res.json();
 }
@@ -340,9 +340,11 @@ export const api = {
             method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
         }),
         rates: async () => request(`${API_BASE}/settlements/rates`),
-        saveRates: async (body: unknown) => request(`${API_BASE}/settlements/rates`, {
-            method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+        /** 단가표 칸마다 바로 저장 — 창을 닫을 때는 keepalive */
+        patchRates: async (ops: unknown[], keepalive = false) => request(`${API_BASE}/settlements/rates/patch`, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ops }), keepalive,
         }),
+        addRateHotels: async () => request(`${API_BASE}/settlements/rates/hotels`, { method: 'POST' }),
         photoUrl: (reservationId: string, photoId: string) => `${API_BASE}/settlements/${reservationId}/photos/${photoId}`,
     },
     /** 가이드 전용 링크 발급 · 끊기 (관리자) — functions/lib/guideLinks.ts */

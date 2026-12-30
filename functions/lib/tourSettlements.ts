@@ -12,6 +12,7 @@
  */
 
 import { HANGUL, activeOf, guideNameOf, rate, emptyRates, matches, type RateItem, type SettleRates, type StaffSetup } from './settleRates';
+import { dayRegions, fitsRegion, hasRegion } from './rateRegions';
 
 export const TOUR_SETTLEMENTS_TABLE_SQL = `
     CREATE TABLE IF NOT EXISTS tour_settlements (
@@ -437,7 +438,10 @@ export const draftFromItinerary = (
     const text = (v: unknown) => (typeof v === 'string' ? v : '');
     const dayText = (d: any) => [d?.title, d?.region, d?.summary, ...(Array.isArray(d?.activities) ? d.activities : [])
         .flatMap((a: any) => (typeof a === 'string' ? [a] : [a?.title, a?.description]))].filter((x) => typeof x === 'string').join(' ');
-    const people = (it: RateItem) => travelers + (it.staff ? crew : 0);
+    const regions = list.map(dayRegions);
+    const fits = (it: RateItem, i: number) => fitsRegion(it, regions[i] || []);
+    const people = (it: RateItem) => (it.basis === 'day' ? 1 : travelers + (it.staff ? crew : 0));
+    const wageDays = (it?: RateItem) => (it?.basis === 'person' ? people(it) : dayCount);
     const nm = (it: RateItem, fallback: string) => guideNameOf(it, rates.items, fallback) || fallback;
     const rows: SettleRow[] = [];
     let n = 0;
@@ -461,18 +465,19 @@ export const draftFromItinerary = (
         const lunch = d?.meals?.lunch;
         const used = new Set<string>();
         if (lunch) {
-            const it = meals.find((m) => m.keywords.length && matches(m, text(lunch))) || meals.find((m) => !m.keywords.length);
+            const it = meals.find((m) => m.keywords.length && matches(m, text(lunch)) && fits(m, i))
+                || meals.find((m) => !m.keywords.length && hasRegion(m) && fits(m, i)) || meals.find((m) => !m.keywords.length && !hasRegion(m));
             if (it) { used.add(it.id); add(i, 'meal', nm(it, 'Өдрийн хоол'), people(it), it.price, it); }
             else add(i, 'meal', 'Өдрийн хоол', travelers, 0);
         }
         const rest = [text(d?.meals?.breakfast), text(d?.meals?.dinner), dayText(d)].join(' ');
-        meals.filter((m) => m.keywords.length && !used.has(m.id) && matches(m, rest)).forEach((it) => add(i, 'meal', nm(it, 'Хоол'), people(it), it.price, it));
+        meals.filter((m) => m.keywords.length && !used.has(m.id) && matches(m, rest) && fits(m, i)).forEach((it) => add(i, 'meal', nm(it, 'Хоол'), people(it), it.price, it));
     });
     // 입장료 · 체험
     const entries = [...activeOf(rates, 'entry'), ...activeOf(rates, 'activity')].filter((it) => it.keywords.length);
     list.forEach((d, i) => {
         const t = dayText(d);
-        entries.filter((it) => matches(it, t)).forEach((it) =>
+        entries.filter((it) => matches(it, t) && fits(it, i)).forEach((it) =>
             add(i, it.cat as ExtraCat, nm(it, it.cat === 'entry' ? 'Тасалбар' : 'Үйл ажиллагаа'), people(it), it.price, it));
     });
     // 숙박
@@ -490,7 +495,7 @@ export const draftFromItinerary = (
     others.forEach((it) => {
         if (it.minDays && dayCount < it.minDays) return;
         // 찾을 말이 있으면 그 말이 나오는 날만(투어 전체 항목은 하루라도 있으면 한 번)
-        const hitDays = calendar.map((_, i) => (!it.keywords.length || matches(it, dayText(list[i])) ? i : -1)).filter((i) => i >= 0);
+        const hitDays = calendar.map((_, i) => ((!it.keywords.length || matches(it, dayText(list[i]))) && fits(it, i) ? i : -1)).filter((i) => i >= 0);
         if (!hitDays.length) return;
         const basis = it.basis || 'once';
         const name = nm(it, 'Бусад');
@@ -521,12 +526,12 @@ export const draftFromItinerary = (
     // 인건비 — 가이드 겸 기사(한 사람) = 한 줄, 아니면 가이드 + 기사 두 줄 (2026-12-28 오너 「Гажо = 가이드 겸 기사」)
     const staff = activeOf(rates, 'staff');
     const combo = staff.find((x) => x.role === 'guide_driver');
-    if (setup === 'combo' && combo) add(null, 'staff', nm(combo, 'Гажо'), dayCount, combo.price, combo);
+    if (setup === 'combo' && combo) add(null, 'staff', nm(combo, 'Гажо'), wageDays(combo), combo.price, combo);
     else {
         const guide = staff.find((x) => (x.role || 'guide') === 'guide');
         const driver = staff.find((x) => x.role === 'driver');
-        add(null, 'staff', guide ? nm(guide, 'Хөтөч') : 'Хөтөч', dayCount, guide?.price || 0, guide);
-        add(null, 'staff', driver ? nm(driver, 'Жолооч') : 'Жолооч', dayCount, driver?.price || 0, driver);
+        add(null, 'staff', guide ? nm(guide, 'Хөтөч') : 'Хөтөч', wageDays(guide), guide?.price || 0, guide);
+        add(null, 'staff', driver ? nm(driver, 'Жолооч') : 'Жолооч', wageDays(driver), driver?.price || 0, driver);
     }
 
     const result: Settlement = { ...s, title: str(reservation?.product_name, 120), rows: rows.slice(0, MAX_ROWS), guideName };

@@ -33,6 +33,8 @@ interface AdminLayoutProps {
     seed?: boolean;
     /** seed 틀의 위치 표시에서 제목 뒤에 붙는 것 (예: 예약번호). 있으면 제목을 눌러 돌아간다 */
     crumb?: string;
+    /** seed 틀: 분류 이름(운영)도 위치에 보이고 본문 바탕을 회색으로 — 정산 단가표 시안 */
+    soft?: boolean;
     onCrumbBack?: () => void;
     children: React.ReactNode;
 }
@@ -92,7 +94,7 @@ const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigat
  * 768px 이하: 상단 바에 화면 제목, 아래에 탭 4개(홈 · 예약 · 배정 · 메뉴). 「메뉴」가 전체 메뉴 시트(AdminMobileMenu)를 연다.
  */
 export const AdminLayout: React.FC<AdminLayoutProps> = ({
-    activePage, title, description, eyebrow, actions, bare, links, seed, crumb, onCrumbBack, children,
+    activePage, title, description, eyebrow, actions, bare, links, seed, crumb, soft, onCrumbBack, children,
 }) => {
     const group = eyebrow || navGroupLabel(activePage);
     const pending = useAdminPending();
@@ -148,10 +150,10 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
         return (
             <div className="app seed">
                 <SeedNav activePage={activePage} pending={pending} />
-                <div className="sdx-main">
+                <div className={`sdx-main${soft ? ' soft' : ''}`}>
                     <header className="sdx-top">
                         <div className="sdx-crumbs" aria-label="현재 위치">
-                            {crumb && group && <><a href="/admin">{group}</a><i><SdIcon name="right" size={14} /></i></>}
+                            {(crumb || soft) && group && <><a href="/admin">{group}</a><i><SdIcon name="right" size={14} /></i></>}
                             {crumb
                                 ? <><button type="button" onClick={onCrumbBack}>{title}</button><i><SdIcon name="right" size={14} /></i><b>{crumb}</b></>
                                 : <b>{title}</b>}

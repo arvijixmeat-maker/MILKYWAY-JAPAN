@@ -2,6 +2,7 @@ import { Hono } from 'hono';
 import { adminNameOf, requireAdmin } from '../lib/adminAuth';
 import { blockPreviewWrites, isPreviewHost } from '../lib/previewGuard';
 import { HANGUL, guideNameOf, rate, roleByName, type RateItem, type SettleRates, type StaffSetup } from '../lib/settleRates';
+import { dayRegions, hasRegion } from '../lib/rateRegions';
 import { cashStateOf, dueOf, fixCash, isPaid, opsOf } from '../lib/balanceCollect';
 import { latestReceipt, latestReceiptsByReservation } from '../lib/balanceReceipts';
 import { lookupKo, translateKo } from '../lib/itineraryKo';
@@ -149,14 +150,14 @@ app.get('/bookings', requireAdmin, async (c) => {
 });
 
 /** 단가표 항목 → 담을 때의 단가 · 수량(그날에 담을 때 qty, 투어 전체에 담을 때 qtyAll) */
-const shelfOf = (rates: SettleRates, travelers: number, dayCount: number, setup: StaffSetup) => rates.items.filter((i) => i.active).map((i: RateItem) => {
+const shelfOf = (rates: SettleRates, travelers: number, dayCount: number, setup: StaffSetup) => [...rates.items.filter((i) => i.active).map((i: RateItem) => {
     const people = travelers + (i.staff ? (setup === 'combo' ? 1 : 2) : 0);
     const liters = i.cat === 'fuel' && !(i.price > 0);
     const unit = liters ? (i.liters ? rates.fuelPerLiter : 0) : i.price;
     let qty = 1;
     let all = 1;
-    if (i.cat === 'meal' || i.cat === 'entry' || i.cat === 'activity') { qty = people; all = people; }
-    else if (i.cat === 'staff') { all = dayCount; }
+    if (i.cat === 'meal' || i.cat === 'entry' || i.cat === 'activity') { if (i.basis === 'day') all = dayCount; else { qty = people; all = people; } }
+    else if (i.cat === 'staff') { if (i.basis === 'person') { qty = people; all = people; } else all = dayCount; }
     else if (liters) { qty = i.liters || 1; all = (i.liters || 1) * dayCount; }
     else if (i.cat === 'fuel') { all = dayCount; }
     else if (i.cat === 'stay') { all = Math.max(dayCount - 1, 1); }
@@ -164,15 +165,18 @@ const shelfOf = (rates: SettleRates, travelers: number, dayCount: number, setup:
     else if (i.basis === 'personDay') { qty = people; all = people * dayCount; }
     else if (i.basis === 'day') { all = dayCount; }
     else if (i.basis === 'night') { all = Math.max(dayCount - 1, 1); }
-    return { id: i.id, cat: i.cat, name: guideNameOf(i, rates.items) || i.name, unit, qty, qtyAll: all, noRc: !!i.noRc, role: i.role || '' };
-}).filter((i) => i.unit > 0);
+    return { id: i.id, cat: i.cat, name: guideNameOf(i, rates.items) || i.name, unit, qty, qtyAll: all, noRc: !!i.noRc, role: i.role || '', region: hasRegion(i) ? i.region! : '' };
+}),
+// 휘발유 1리터 — 담은 뒤 리터 수를 적는다
+{ id: 'fuel-1l', cat: 'fuel', name: 'Бензин 1 литр', unit: rates.fuelPerLiter, qty: 1, qtyAll: 1, noRc: false, role: '', region: '' },
+].filter((i) => i.unit > 0);
 
 /** 일정 글 — 하루마다 제목 · 할 일 · 식사 · 숙소 */
 const planDays = (r: Record<string, any>, days: any[]) => tourDays(r, days).map((d, i) => {
     const x: any = days[i] || {};
     const text = (v: unknown, max: number) => { const s = str(v, max); return /^[-–—ー－]$/.test(s) ? '' : s; };
     return {
-        ...d, title: str(x.title, 120), stay: text(x.accommodation?.name, 80),
+        ...d, regions: dayRegions(x), title: str(x.title, 120), stay: text(x.accommodation?.name, 80),
         acts: (Array.isArray(x.activities) ? x.activities : []).map((a: any) => text(typeof a === 'string' ? a : a?.title, 200)).filter(Boolean) as string[],
         lunch: typeof x.meals?.lunch === 'string' ? text(x.meals.lunch, 60) : '', dinner: typeof x.meals?.dinner === 'string' ? text(x.meals.dinner, 60) : '',
     };
