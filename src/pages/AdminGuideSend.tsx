@@ -13,8 +13,8 @@ import '../styles/settle-screens.css';
  * 단가표에서 담거나 새 항목을 더해 경비를 정한 뒤 「확정하고 링크 받기」. 모양은 components/settle/SendView.tsx.
  */
 interface Booking { id: string; number: string; customer: string; name: string; nameKo?: string; start: string; end: string }
-interface Day { day: number; date: string; title: string; acts: string[]; lunch: string; dinner: string; stay: string }
-interface ShelfItem { id: string; cat: string; name: string; unit: number; qty: number; qtyAll: number; noRc: boolean; role: string }
+interface Day { day: number; regions?: string[]; date: string; title: string; acts: string[]; lunch: string; dinner: string; stay: string }
+interface ShelfItem { id: string; cat: string; name: string; unit: number; qty: number; qtyAll: number; noRc: boolean; role: string; region?: string }
 interface Row { id: string; rateId: string; name: string; cat: string; day: number; qty: string; unit: number; noRc: boolean; isNew?: boolean }
 interface ServerRow extends Omit<Row, 'qty'> { qty: number; actual: number | null; byGuide: boolean; photos: number }
 interface View {
@@ -127,8 +127,11 @@ const AdminGuideSend: React.FC = () => {
         return [...kept, { id: newId('n'), rateId: i.id, name: i.name, cat: i.cat, day: c.day, qty: String(c.day ? i.qty : i.qtyAll), unit: i.unit, noRc: i.noRc }];
     });
     const key = q.trim().toLowerCase();
+    // 그날 지역의 항목을 먼저, 다른 지역 항목은 뒤로(단가표의 지역 · 2026-12-30)
+    const here = now?.regions || [];
+    const order = (i: ShelfItem) => (!i.region || !here.length ? 1 : here.includes(i.region) ? 0 : 2);
     const shelf = CATS.map((k) => ({
-        key: k, name: t.cat[k], items: view.shelf.filter((i) => i.cat === k && i.name.toLowerCase().includes(key)).map((i) => {
+        key: k, name: t.cat[k], items: view.shelf.filter((i) => i.cat === k && i.name.toLowerCase().includes(key)).sort((a, b) => order(a) - order(b)).map((i) => {
             const hit = c.rows.find((r) => r.rateId === i.id && r.day === c.day);
             return {
                 key: i.id, name: i.name, price: tug(i.unit), has: !!hit, bg: hit ? '#ECFDF7' : 'transparent', mark: hit ? '#067661' : '#eaebee', markInk: hit ? '#fff' : INK,
@@ -149,7 +152,7 @@ const AdminGuideSend: React.FC = () => {
             try {
                 const { item } = await api.settlements.addRate({ name, price });
                 rateId = item.id;
-                setBy((b) => ({ ...b, [rid]: { ...b[rid], view: { ...b[rid].view, shelf: b[rid].view.shelf.some((i) => i.id === item.id) ? b[rid].view.shelf : [...b[rid].view.shelf, { id: item.id, cat: item.cat, name: item.name, unit: item.price, qty: 1, qtyAll: 1, noRc: false, role: '' }] } } }));
+                setBy((b) => ({ ...b, [rid]: { ...b[rid], view: { ...b[rid].view, shelf: b[rid].view.shelf.some((i) => i.id === item.id) ? b[rid].view.shelf : [...b[rid].view.shelf, { region: '', id: item.id, cat: item.cat, name: item.name, unit: item.price, qty: 1, qtyAll: 1, noRc: false, role: '' }] } } }));
             } catch (e) { bad(errText(e)); return; } finally { setBusy(false); }
         }
         edit((rows) => [...rows, { id: newId('n'), rateId, name, cat: 'other', day: c.day, qty: '1', unit: price, noRc: false, isNew: true }]);

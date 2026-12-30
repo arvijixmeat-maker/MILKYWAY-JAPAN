@@ -1,258 +1,410 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AdminLayout } from '../components/admin/AdminLayout';
-import { useSettleLang } from '../components/admin/settleLang';
+import { SdIcon, type SdIconName } from '../components/admin/seed/icons';
+import { s } from '../components/admin/seed/style';
 import { api } from '../lib/api';
-import { RatesView } from '../components/settle/RatesView';
-import { TX } from '../components/settle/ratesText';
-import { HANGUL, INK, Toast, errText, fmt, langPills, newId, num, tug } from '../components/settle/kit';
+import { MoneyBox, RegionMenu, WayMenu } from '../components/settle/ratesParts';
+import { T, type Way } from '../components/settle/ratesText';
+import { HANGUL, Toast, errText, newId } from '../components/settle/kit';
 import '../styles/settle-screens.css';
 
 /**
- * 정산 단가표 `/admin/settle-rates` (2026-12-29, 오너 디자인 「단가표 개선」으로 다시 만듦).
- * 분류별 카드에 단가를 바로 적고 Enter 로 다음 칸 → 저장하지 않은 변경 띠에서 「저장」. 이름을 누르면 설정이 펼쳐진다. 모양은 components/settle/RatesView.tsx, 규칙은 functions/lib/settleRates.ts.
+ * 정산 단가표 `/admin/settle-rates` (2026-12-30 오너 디자인 — 저장 단추 없이 칸을 떠나면 바로 저장).
+ * 고친 칸만 { from, to } 로 보내므로 두 사람이 같이 열어도 서로 덮어쓰지 않는다(functions/lib/settleRates.ts patchRates).
+ * 금액 · 이름은 Enter 나 칸을 떠날 때 저장 — 쓰는 도중의 금액(15,000 의 「15」)이 정산에 들어가지 않게.
  */
-type Cat = 'other' | 'meal' | 'entry' | 'activity' | 'fuel' | 'stay' | 'staff';
-interface Item {
-    id: string; cat: Cat; name: string; label: string; price: number; keywords: string; active: boolean;
-    basis?: string; staff?: boolean; minDays?: number; split?: boolean; role?: string; hotelId?: string; liters?: number; fixed?: boolean; per?: string; noRc?: boolean; mode?: string;
-    /** 지우기로 표시 — 저장할 때 빠진다(그 전에는 줄이 남아 되돌릴 수 있음) */
-    gone?: boolean;
-}
-interface Snapshot { items: Item[]; fuel: number; yen: string; updatedAt: string }
-interface Hotel { id: string; name_kr?: string; name_local?: string; is_active?: number | boolean }
+type Cat = 'meal' | 'entry' | 'activity' | 'stay' | 'fuel' | 'other' | 'staff';
+interface Row { id: string; cat: Cat; name: string; price: number; liters: number; byLiter: boolean; way: Way | ''; rc: boolean; region: string; active: boolean }
+interface Snap { rows: Row[]; fuel: number; yen: number; hotelsLeft: number }
+type Field = 'name' | 'price' | 'liters' | 'way' | 'rc' | 'region';
+type Op =
+    | { op: 'set'; id: string; field: Field; from: unknown; to: unknown }
+    | { op: 'add'; item: Record<string, unknown>; row: Row }
+    | { op: 'del'; id: string }
+    | { op: 'fuel'; from: number; to: number }
+    | { op: 'yen'; from: number; to: number };
+interface ServerItem { id: string; cat: Cat; name: string; price: number; basis?: string; staff?: boolean; liters?: number; fixed?: boolean; noRc?: boolean; region?: string; active: boolean }
+interface ServerRates { items: ServerItem[]; fuelPerLiter: number; yenRate: number }
+interface Reply { rates: ServerRates; hotelsLeft: number; clashes?: { id: string; name: string; field: string }[]; added?: string[] }
 
-const CATS: Cat[] = ['other', 'meal', 'entry', 'activity', 'fuel', 'stay', 'staff'];
-const EMPTY: Snapshot = { items: [], fuel: 0, yen: '', updatedAt: '' };
+const GROUPS: { cat: Cat; name: string; icon: SdIconName }[][] = [
+    [{ cat: 'meal', name: 'Хоол', icon: 'food' }, { cat: 'entry', name: 'Тасалбар', icon: 'pass' }, { cat: 'activity', name: 'Үйл ажиллагаа', icon: 'compass' }],
+    [{ cat: 'stay', name: 'Байр', icon: 'bed' }, { cat: 'fuel', name: 'Шатахуун', icon: 'pump' }, { cat: 'other', name: 'Нийтлэг зардал', icon: 'carton' }, { cat: 'staff', name: 'Цалин', icon: 'people' }],
+];
+const UNDO_MS = 8000;
+const hasWay = (c: Cat) => c !== 'stay' && c !== 'fuel';
+const hasRegion = (c: Cat) => c !== 'fuel' && c !== 'staff';
 
-/** 디자인에 없던 글 */
-const X = {
-    mn: {
-        auto: 'Тооцоонд автоматаар оруулах', pick: 'Сонгож нэмнэ', day: (n: number) => `${n}+ өдөр`, roles: { guide_driver: 'Хөтөч-жолооч', guide: 'Хөтөч', driver: 'Жолооч' } as Record<string, string>,
-        badLabel: (n: string) => `«${n}» — хөтөчид харагдах нэрэнд солонгос үсэг байна.`, noName: 'Нэргүй мөр байна.', loading: 'Ачаалж байна…', leave: 'Хадгалаагүй өөрчлөлт байна.', noHotels: 'Нэмэх зочид буудал алга.', hint: 'Дарж нээгээд засна уу.', gone: 'Хадгалахад устна', noPay: 'Цалин автоматаар орохгүй болно',
-    },
-    ko: {
-        auto: '정산서에 자동으로 넣기', pick: '골라 담기', day: (n: number) => `${n}일 이상`, roles: { guide_driver: '가이드 겸 기사', guide: '가이드', driver: '기사' } as Record<string, string>,
-        badLabel: (n: string) => `「${n}」 — 가이드에게 보이는 이름에 한글이 있어요.`, noName: '이름이 빈 항목이 있어요.', loading: '불러오는 중…', leave: '저장하지 않은 변경이 있어요.', noHotels: '불러올 호텔이 없어요.', hint: '펼쳐서 고쳐 주세요.', gone: '저장하면 삭제돼요', noPay: '이 일당이 자동으로 안 들어가요',
-    },
+/** 서버 wayOf 와 같은 규칙 */
+const wayOf = (i: ServerItem): Way | '' => {
+    if (!hasWay(i.cat)) return '';
+    if (i.cat === 'staff') return i.basis === 'person' ? (i.staff ? 'gg' : 'g') : 'd';
+    if (i.basis === 'day') return 'd';
+    if (i.cat === 'other' && i.basis !== 'person') return (i.basis as Way) || 'once';
+    return i.staff ? 'gg' : 'g';
 };
-
-const mk = (cat: Cat, name: string, price: number, x: Partial<Item> = {}): Item => ({ id: newId('r'), cat, name, label: name, price, keywords: '', active: true, ...x });
-const isAuto = (i: Item) => (i.mode ? i.mode === 'auto' : i.cat === 'other' || i.cat === 'staff' || i.cat === 'fuel' || !!i.keywords.trim() || !!i.hotelId);
-/** 바뀌었는지 비교 — 껐다 켠 칸(false)과 처음부터 없던 칸은 같게 본다 */
-const sameKey = (i: Item) => JSON.stringify(Object.entries(i).filter(([, val]) => val !== undefined && val !== false && val !== '').sort(([a], [b]) => a.localeCompare(b)));
-/** 이름으로 읽는 인건비 역할 — 서버 roleByName 과 같은 규칙 */
-const roleOf = (name: string) => {
-    const n = name.toLowerCase();
-    if (/гажо|겸|guide.?driver/.test(n) || (/хөтөч/.test(n) && /жолооч/.test(n))) return 'guide_driver';
-    return /жолооч|기사|driver/.test(n) ? 'driver' : 'guide';
-};
-type Raw = Omit<Item, 'keywords'> & { keywords?: string[] };
-const fromServer = (r: { items?: Raw[]; fuelPerLiter?: number; yenRate?: number; updatedAt?: string }): Snapshot => ({
-    items: (r.items || []).map((i) => ({ ...i, label: i.label || i.name, keywords: (i.keywords || []).join(', ') })),
-    fuel: r.fuelPerLiter || 0, yen: r.yenRate ? String(r.yenRate) : '', updatedAt: r.updatedAt || '',
+const snapOf = (r: Reply): Snap => ({
+    rows: r.rates.items.map((i) => ({
+        id: i.id, cat: i.cat, name: i.name, price: i.price, liters: i.liters || 0, byLiter: i.cat === 'fuel' && !i.price && !i.fixed && !!i.liters,
+        way: wayOf(i), rc: !i.noRc, region: i.region || '', active: i.active,
+    })),
+    fuel: r.rates.fuelPerLiter, yen: r.rates.yenRate, hotelsLeft: r.hotelsLeft || 0,
 });
+const applyOps = (base: Snap, ops: Op[]): Snap => ops.reduce<Snap>((v, o) => {
+    if (o.op === 'fuel') return { ...v, fuel: o.to };
+    if (o.op === 'yen') return { ...v, yen: o.to };
+    if (o.op === 'del') return { ...v, rows: v.rows.filter((r) => r.id !== o.id) };
+    if (o.op === 'add') return v.rows.some((r) => r.id === o.row.id) ? v : { ...v, rows: [...v.rows, o.row] };
+    return { ...v, rows: v.rows.map((r) => (r.id === o.id ? { ...r, [o.field]: o.to } : r)) };
+}, base);
+
+const without = <V,>(all: Record<string, V>, id: string) => Object.fromEntries(Object.entries(all).filter(([k]) => k !== id));
+const digits = (t: string) => t.replace(/\D/g, '').replace(/^0+(?=\d)/, '').slice(0, 10);
+const commas = (t: string) => digits(t).replace(/\B(?=(\d{3})+$)/g, ',');
+/** 환율은 소수 둘째 자리까지(22.45) */
+const decimal = (t: string) => {
+    const [a, ...rest] = t.replace(/,/g, '.').replace(/[^\d.]/g, '').split('.');
+    const head = a.replace(/^0+(?=\d)/, '').slice(0, 6);
+    return rest.length ? `${head || '0'}.${rest.join('').slice(0, 2)}` : head;
+};
+const focusBox = (k: string) => window.setTimeout(() => {
+    const el = document.querySelector<HTMLInputElement>(`[data-k="${CSS.escape(k)}"]`);
+    if (!el) return;
+    el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    el.focus({ preventScroll: true });
+    el.select();
+}, 60);
+
+interface Fresh { cat: Cat; name: string; price: string; way: Way | ''; rc: boolean; region: string }
 
 const AdminSettleRates: React.FC = () => {
-    const { lang, setLang } = useSettleLang();
-    const t = TX[lang];
-    const x = X[lang];
-    const [saved, setSaved] = useState<Snapshot | null>(null);
-    const [items, setItems] = useState<Item[]>([]);
-    const [fuel, setFuel] = useState(0);
-    const [yen, setYen] = useState('');
-    const [open, setOpen] = useState<string | null>(null);
-    const [more, setMore] = useState(false);
-    const [fresh, setFresh] = useState<Record<string, string>>({});
-    const [paste, setPaste] = useState(false);
-    const [ptext, setPtext] = useState('');
-    const [pcat, setPcat] = useState<Cat>('activity');
-    const [ok, setOk] = useState(false);
-    const [busy, setBusy] = useState(false);
+    const [base, setBase] = useState<Snap | null>(null);
+    /** 아직 서버 답을 못 받은 것 — sending(보내는 중) 다음에 queue */
+    const sending = useRef<Op[]>([]);
+    const queue = useRef<Op[]>([]);
+    const [, bump] = useState(0);
+    const redraw = useCallback(() => bump((n) => n + 1), []);
+    const [state, setState] = useState<'' | 'saved' | 'failed'>('');
     const [error, setError] = useState('');
     const closeError = useCallback(() => setError(''), []);
+    /** 지금 쓰고 있는 금액 칸(칸을 떠나면 저장) */
+    const [draft, setDraft] = useState<{ k: string; text: string } | null>(null);
+    const [names, setNames] = useState<Record<string, string>>({});
+    const [gone, setGone] = useState<Record<string, number>>({});
+    const [menu, setMenu] = useState('');
+    const [fresh, setFresh] = useState<Fresh | null>(null);
+    const [adding, setAdding] = useState(false);
 
-    const show = useCallback((s: Snapshot) => { setSaved(s); setItems(s.items); setFuel(s.fuel); setYen(s.yen); }, []);
+    const load = useCallback(() => api.settlements.rates().then((r: Reply) => setBase(snapOf(r))), []);
+    useEffect(() => { load().catch((e: unknown) => setError(errText(e))); }, [load]);
+
+    const wire = (ops: Op[]) => ops.map((o) => (o.op === 'add' ? { op: 'add', item: o.item } : o));
+    const flush = useRef<() => void>(() => undefined);
     useEffect(() => {
-        api.settlements.rates().then((r: { rates: Parameters<typeof fromServer>[0] }) => show(fromServer(r.rates))).catch((e: unknown) => setError(errText(e)));
-    }, [show]);
+        let timer = 0;
+        let live = true;
+        flush.current = async () => {
+            if (sending.current.length || !queue.current.length) return;
+            window.clearTimeout(timer);
+            sending.current = queue.current;
+            queue.current = [];
+            try {
+                const res: Reply = await api.settlements.patchRates(wire(sending.current));
+                sending.current = [];
+                if (!live) return;
+                setBase(snapOf(res));
+                setState('saved');
+                if (res.clashes?.length) setError(T.clash([...new Set(res.clashes.map((c) => c.name).filter(Boolean))].join(', ')));
+            } catch (e) {
+                const status = Number((e as { status?: number })?.status) || 0;
+                if (status >= 400 && status < 500) {
+                    // 서버가 안 받는 값 — 저장된 값으로 되돌린다
+                    sending.current = [];
+                    if (!live) return;
+                    setState('');
+                    setError(errText(e));
+                    load().catch(() => undefined);
+                } else {
+                    // 인터넷이 끊긴 것 — 고친 것을 들고 있다가 다시 보낸다
+                    queue.current = [...sending.current, ...queue.current];
+                    sending.current = [];
+                    if (!live) return;
+                    setState('failed');
+                    timer = window.setTimeout(() => flush.current(), 5000);
+                    redraw();
+                    return;
+                }
+            }
+            redraw();
+            flush.current();
+        };
+        return () => { live = false; window.clearTimeout(timer); };
+    }, [load, redraw]);
 
-    const base = saved || EMPTY;
-    const old = useMemo(() => new Map(base.items.map((i) => [i.id, i])), [base]);
-    const changes = useMemo(() => {
-        const out: string[] = [];
-        if (fuel !== base.fuel) out.push(`${t.fuelL} ${tug(base.fuel)} → ${tug(fuel)}`);
-        if (num(yen) !== num(base.yen)) out.push(`${t.yenL} ${base.yen || 0}₮ → ${yen || 0}₮`);
-        items.forEach((i) => {
-            const b = old.get(i.id);
-            if (i.gone) { if (b) out.push(`${b.name} ${t.removed}`); return; }
-            if (!b) out.push(`${i.name} ${t.added}`);
-            else if (b.price !== i.price) out.push(`${i.name} ${tug(b.price)} → ${tug(i.price)}`);
-            else if (sameKey(b) !== sameKey(i)) out.push(`${i.name} ${t.edited}`);
-        });
-        return out;
-    }, [items, fuel, yen, base, old, t]);
-    const dirty = changes.length > 0;
-    /** 지우기로 표시한 줄을 뺀, 저장될 단가 */
-    const live = useMemo(() => items.filter((i) => !i.gone), [items]);
+    const push = useCallback((op: Op) => {
+        const last = op.op === 'set' ? queue.current.find((o): o is Extract<Op, { op: 'set' }> => o.op === 'set' && o.id === op.id && o.field === op.field) : undefined;
+        if (last && op.op === 'set') last.to = op.to; else queue.current = [...queue.current, op];
+        redraw();
+        flush.current();
+    }, [redraw]);
 
+    // 큐는 ref — 바뀔 때마다 redraw 로 다시 그린다
+    const view = base ? applyOps(base, [...sending.current, ...queue.current]) : null;
+    const rowOf = (id: string) => view?.rows.find((r) => r.id === id);
+
+    const commitPrice = (d: { k: string; text: string } | null) => {
+        if (!d || !view) return;
+        if (d.k === 'yen') { const to = Number(decimal(d.text)) || 0; if (to !== view.yen) push({ op: 'yen', from: view.yen, to }); return; }
+        const to = Number(digits(d.text)) || 0;
+        if (d.k === 'fuel') { if (to !== view.fuel) push({ op: 'fuel', from: view.fuel, to }); return; }
+        const r = rowOf(d.k);
+        if (!r) return;
+        const field = r.byLiter ? 'liters' : 'price';
+        if (r[field] !== to) push({ op: 'set', id: r.id, field, from: r[field], to });
+    };
+    const commitName = (id: string) => {
+        const text = names[id];
+        if (text === undefined) return;
+        const to = text.trim().slice(0, 80);
+        // 한글은 가이드 화면에 나가지 않게 저장하지 않고 둔다(줄 아래 안내)
+        if (HANGUL.test(to)) return;
+        setNames((all) => without(all, id));
+        const r = rowOf(id);
+        if (r && to && to !== r.name) push({ op: 'set', id, field: 'name', from: r.name, to });
+    };
+
+    /* 창을 닫거나 다른 화면으로 가면 쓰던 칸 · 지우기로 한 줄까지 보낸다 */
+    const leave = useRef<(all: boolean) => void>(() => undefined);
     useEffect(() => {
-        if (!dirty) return;
+        leave.current = (all) => {
+            commitPrice(draft);
+            Object.keys(names).forEach(commitName);
+            if (!all) return;
+            const dels = Object.keys(gone).map((id): Op => { window.clearTimeout(gone[id]); return { op: 'del', id }; });
+            const ops = [...sending.current, ...queue.current, ...dels];
+            queue.current = [];
+            if (ops.length) api.settlements.patchRates(wire(ops), true).catch(() => undefined);
+        };
+    });
+    useEffect(() => {
+        const hide = () => leave.current(true);
+        const show = (e: PageTransitionEvent) => { if (e.persisted) { setGone({}); load().catch(() => undefined); } };
+        const vis = () => {
+            if (document.visibilityState === 'hidden') { leave.current(false); return; }
+            // 돌아왔을 때 다른 사람이 고친 것을 보여 준다
+            if (!sending.current.length && !queue.current.length) load().catch(() => undefined);
+        };
+        window.addEventListener('pagehide', hide);
+        window.addEventListener('pageshow', show);
+        document.addEventListener('visibilitychange', vis);
+        return () => {
+            window.removeEventListener('pagehide', hide);
+            window.removeEventListener('pageshow', show);
+            document.removeEventListener('visibilitychange', vis);
+            leave.current(true);
+        };
+    }, [load]);
+    useEffect(() => {
+        if (state !== 'failed') return;
         const warn = (e: BeforeUnloadEvent) => { e.preventDefault(); };
         window.addEventListener('beforeunload', warn);
         return () => window.removeEventListener('beforeunload', warn);
-    }, [dirty]);
-
-    const change = (f: (list: Item[]) => Item[]) => { setOk(false); setItems(f); };
-    const put = (id: string, p: Partial<Item>) => change((list) => list.map((i) => (i.id === id ? { ...i, ...p } : i)));
-
-    const bad = live.find((i) => HANGUL.test(i.label));
-    const noName = live.some((i) => !i.name.trim());
-    const blocked = !!bad || noName;
-
-    const save = async () => {
-        if (blocked || busy) return;
-        setBusy(true);
-        try {
-            const res = await api.settlements.saveRates({
-                items: live.map((i) => ({ ...i, keywords: i.keywords.split(/[,、，\n]/).map((k) => k.trim()).filter(Boolean) })),
-                fuelPerLiter: fuel, yenRate: num(yen), baseUpdatedAt: base.updatedAt,
-            });
-            show(fromServer(res.rates));
-            setOk(true);
-        } catch (e) { setError(errText(e)); } finally { setBusy(false); }
-    };
+    }, [state]);
     useEffect(() => {
-        if (!ok) return;
-        const id = window.setTimeout(() => setOk(false), 4000);
-        return () => window.clearTimeout(id);
-    }, [ok]);
+        if (!menu) return;
+        const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setMenu(''); };
+        window.addEventListener('keydown', esc);
+        return () => window.removeEventListener('keydown', esc);
+    }, [menu]);
 
-    const parsed = useMemo(() => ptext.split('\n').map((l) => l.match(/^\s*(.+?)[\t ,;]+₮?\s*([\d,.\s]*\d)\s*₮?\s*$/)).filter((m): m is RegExpMatchArray => !!m).map((m) => {
-        const name = m[1].trim();
-        return { name, price: Math.round(num(m[2])), hit: live.find((i) => i.name.trim().toLowerCase() === name.toLowerCase()) };
-    }), [ptext, live]);
-    const priceOn = (i: Item, price: number): Item => (i.cat === 'fuel' ? { ...i, price, fixed: true } : { ...i, price });
-    const newOf = (c: Cat, name: string, price: number): Item => {
-        if (c === 'other') return mk(c, name, price, { basis: 'once' });
-        if (c === 'fuel') return price ? mk(c, name, price, { fixed: true }) : mk(c, name, 0, { liters: 0 });
-        if (c === 'staff') return mk(c, name, price, { role: roleOf(name), noRc: true });
-        return mk(c, name, price);
-    };
-    const applyPaste = () => {
-        change((list) => {
-            let next = list.slice();
-            parsed.forEach((p) => { if (p.hit) next = next.map((i) => (i.id === p.hit!.id ? priceOn(i, p.price) : i)); else next.push(newOf(pcat, p.name, p.price)); });
-            return next;
-        });
-        setPaste(false);
-        setPtext('');
-    };
-
-    const addStays = async () => {
-        try {
-            const res = await api.hotels.list();
-            const list: Hotel[] = Array.isArray(res) ? res : res?.hotels || [];
-            const rows = list.filter((h) => h.is_active !== 0 && h.is_active !== false && !live.some((i) => i.hotelId === h.id)).map((h) => {
-                const name = (h.name_kr || h.name_local || '').trim();
-                return { ...mk('stay', name, 0, { hotelId: h.id }), label: HANGUL.test(name) ? (h.name_local && !HANGUL.test(h.name_local) ? h.name_local : 'Байр') : name };
-            }).filter((i) => i.name);
-            if (!rows.length) { setError(x.noHotels); return; }
-            change((prev) => [...prev, ...rows]);
-        } catch (e) { setError(errText(e)); }
-    };
-
-    /** 이 인건비 줄을 지우면 일당이 저절로 안 들어가는지 — 겸직은 가이드 · 기사 줄이 둘 다 남으면 그 둘로 들어간다 */
-    const noPayWithout = (i: Item) => {
-        if (i.cat !== 'staff' || !i.active) return false;
-        const has = (role: string) => live.some((k) => k.cat === 'staff' && k.active && (k.role || roleOf(k.name)) === role);
-        const role = i.role || roleOf(i.name);
-        return !has(role) && !(role === 'guide_driver' && has('guide') && has('driver'));
-    };
-    const row = (i: Item) => {
-        const fixed = i.cat === 'fuel' && !!(i.price || i.fixed);
-        const lit = i.cat === 'fuel' && !fixed;
-        const val = (lit ? i.liters : i.price) || 0;
-        const isOpen = open === i.id && !i.gone;
-        const pickOne = (name: string, on: boolean, p: Partial<Item>) => ({ name, on, pick: () => put(i.id, p), bg: on ? INK : '#fff', ink: on ? '#fff' : INK, line: on ? INK : '#dcdee3' });
-        const basis = i.basis || 'once';
-        const per = basis === 'person';
-        const opts = i.cat === 'other' ? [
-            pickOne(t.b_once, basis === 'once', { basis: 'once', staff: false }), pickOne(t.b_day, basis === 'day', { basis: 'day', staff: false }),
-            pickOne(t.w_g, per && !i.staff, { basis: 'person', staff: false }), pickOne(t.w_gs, per && !!i.staff, { basis: 'person', staff: true }),
-            // 디자인에 없는 예전 계산 방식은 그 방식을 쓰는 항목에만 보여 준다
-            ...(old.get(i.id)?.basis === 'night' || basis === 'night' ? [pickOne(t.b_night, basis === 'night', { basis: 'night', staff: false })] : []),
-            ...(old.get(i.id)?.basis === 'personDay' || basis === 'personDay' ? [pickOne(t.b_personDay, basis === 'personDay', { basis: 'personDay' })] : []),
-        ] : i.cat === 'stay' ? [pickOne(t.p_team, i.per === 'team', { per: 'team' }), pickOne(t.p_room, i.per !== 'team', { per: 'rooms' })]
-            : i.cat === 'fuel' ? [
-                pickOne(t.byLiter, lit, { fixed: false, price: 0, liters: i.liters || 40 }),
-                pickOne(t.byFixed, fixed, { fixed: true, price: fixed ? i.price : Math.round((i.liters || 0) * fuel) }),
-            ] : i.cat === 'staff' ? [] : [pickOne(t.w_g, !i.staff, { staff: false }), pickOne(t.w_gs, !!i.staff, { staff: true })];
-        const how = i.cat === 'fuel' || i.cat === 'staff' ? t.perDay : opts.find((o) => o.on)?.name || '';
-        return {
-            key: i.id, name: i.name, gone: !!i.gone, op: i.gone ? 0.5 : i.active ? 1 : 0.55, opts,
-            unit: i.gone ? [x.gone, noPayWithout(i) ? x.noPay : ''].filter(Boolean).join(' · ') : [i.active ? '' : t.off, how, i.minDays ? x.day(i.minDays) : ''].filter(Boolean).join(' · '),
-            open: isOpen, rot: isOpen ? '180deg' : '0deg', toggle: () => { setOpen(isOpen ? null : i.id); setMore(false); },
-            onName: (e: React.ChangeEvent<HTMLInputElement>) => { const name = e.target.value; put(i.id, { name, label: i.label === i.name ? name : i.label, ...(i.cat === 'staff' ? { role: roleOf(name) } : {}) }); },
-            miss: !val && i.active, post: lit ? 'L' : '₮', aria: `${i.name} ${t.hPrice}`, text: val ? fmt(val) : '',
-            onPrice: (e: React.ChangeEvent<HTMLInputElement>) => put(i.id, lit ? { liters: num(e.target.value) } : { price: Math.round(num(e.target.value)) }),
-            rc: !i.noRc, onRc: (e: React.ChangeEvent<HTMLInputElement>) => put(i.id, { noRc: !e.target.checked }),
-            more, toggleMore: () => setMore(!more), label: i.label, sameLabel: i.label === i.name, bad: HANGUL.test(i.label), onLabel: (e: React.ChangeEvent<HTMLInputElement>) => put(i.id, { label: e.target.value }),
-            hasKw: i.cat !== 'staff', kw: i.keywords, onKw: (e: React.ChangeEvent<HTMLInputElement>) => put(i.id, { keywords: e.target.value }),
-            active: i.active, onActive: (e: React.ChangeEvent<HTMLInputElement>) => put(i.id, { active: e.target.checked }),
-            hasAuto: i.cat === 'meal' || i.cat === 'other', auto: isAuto(i), onAuto: (e: React.ChangeEvent<HTMLInputElement>) => put(i.id, { mode: e.target.checked ? 'auto' : 'pick' }),
-            hasMin: i.cat === 'other', minDays: i.minDays || '', onMin: (e: React.ChangeEvent<HTMLInputElement>) => put(i.id, { minDays: num(e.target.value) || undefined }),
-            delL: `${i.name} ${t.del}`, backL: `${i.name} ${t.revert}`, del: () => { put(i.id, { gone: true }); if (isOpen) setOpen(null); }, back: () => put(i.id, { gone: undefined }),
-        };
-    };
-
-    const addNew = (c: Cat) => {
-        const name = (fresh[c] || '').trim();
-        if (!name) return;
-        const item = newOf(c, name, 0);
-        change((list) => [...list, item]);
-        setFresh((f) => ({ ...f, [c]: '' }));
-        // 이름을 넣으면 바로 단가 칸으로
-        window.setTimeout(() => document.getElementById(`sr-${item.id}`)?.focus(), 60);
-    };
-    const group = (c: Cat) => {
-        const mine = items.filter((i) => i.cat === c);
-        return {
-            key: c, name: t.cat[c], isFuel: c === 'fuel', rows: mine.map(row), stayEmpty: c === 'stay' && !mine.length,
-            addPh: t.newRow, newName: fresh[c] || '', onNewName: (e: React.ChangeEvent<HTMLInputElement>) => setFresh((f) => ({ ...f, [c]: e.target.value })),
-            enter: (e: React.KeyboardEvent) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); addNew(c); } },
-            add: () => addNew(c), typing: !!fresh[c],
-        };
-    };
-    const cols = [{ rate: true, groups: (['meal', 'entry', 'activity'] as const).map(group) }, { rate: false, groups: (['stay', 'fuel', 'other', 'staff'] as const).map(group) }];
-
-    /** Enter · 위아래 화살표로 단가 칸 사이를 옮겨 다님 */
-    const next = (e: React.KeyboardEvent<HTMLInputElement>) => {
-        const down = (e.key === 'Enter' && !e.nativeEvent.isComposing) || e.key === 'ArrowDown';
-        if (!down && e.key !== 'ArrowUp') return;
-        e.preventDefault();
-        const all = [...document.querySelectorAll<HTMLInputElement>('.sr-pg input[data-price]')];
-        all[all.indexOf(e.currentTarget) + (down ? 1 : -1)]?.focus();
-    };
-
-    const v = {
-        t, x, ...langPills(lang, setLang),
-        pasteOpen: paste, togglePaste: () => setPaste(!paste), pasteText: ptext, onPaste: (e: React.ChangeEvent<HTMLTextAreaElement>) => setPtext(e.target.value), pasteCat: pcat,
-        onPasteCat: (e: React.ChangeEvent<HTMLSelectElement>) => setPcat(e.target.value as Cat), catOptions: CATS.map((c) => ({ id: c, name: t.cat[c] })),
-        pasteRows: parsed.slice(0, 6).map((p) => ({ name: p.name, price: (p.hit?.price ? `${tug(p.hit.price)} → ` : '') + tug(p.price), kind: p.hit ? t.change : t.isNew, ink: p.hit ? '#4d5159' : '#067661' })),
-        pasteNone: !parsed.length, pasteOp: parsed.length ? 1 : 0.4, pasteBtn: t.pasteGo(parsed.length), applyPaste,
-        fuelText: fuel ? fmt(fuel) : '', onFuel: (e: React.ChangeEvent<HTMLInputElement>) => { setOk(false); setFuel(Math.round(num(e.target.value))); },
-        yenText: yen, onYen: (e: React.ChangeEvent<HTMLInputElement>) => { setOk(false); setYen(e.target.value.replace(/[^\d.]/g, '')); }, yenMiss: !num(yen),
-        selAll: (e: React.FocusEvent<HTMLInputElement>) => e.target.select(), next,
-        cols, addStays, dirty, dirtyText: t.dirty(changes.length),
-        dirtyList: bad ? `${x.badLabel(bad.name)} ${x.hint}` : noName ? x.noName : changes.join(' · '), badLabel: blocked || busy, savedMsg: ok && !dirty,
-        revert: () => { show(base); setOpen(null); }, save,
-    };
-
-    return (
-        <AdminLayout activePage="settle-rates" title={t.title} bare>
-            {saved ? <RatesView v={v} /> : <div className="ss-empty">{x.loading}</div>}
+    const layout = (body: React.ReactNode) => (
+        <AdminLayout seed soft activePage="settle-rates" title={T.title}>
+            {body}
             <Toast text={error} onClose={closeError} />
         </AdminLayout>
+    );
+    if (!view) return layout(<div className="sdx-empty">{T.loading}</div>);
+
+    const valOf = (r: Row) => (r.byLiter ? r.liters : r.price);
+    const live = view.rows.filter((r) => !gone[r.id]);
+    /** Enter 로 넘어가는 순서 = 화면에 보이는 순서 */
+    const order: { k: string; name: string; val: number }[] = GROUPS.flat().flatMap((g) => [
+        ...(g.cat === 'fuel' ? [{ k: 'fuel', name: T.fuel, val: view.fuel }] : []), ...live.filter((r) => r.cat === g.cat).map((r) => ({ k: r.id, name: r.name, val: valOf(r) })),
+    ]);
+    const checks = [...(view.yen ? [] : [{ k: 'yen', name: T.rate, val: 0 }]), ...order.filter((o) => o.val <= 1)];
+
+    const price = (k: string, val: number, aria: string, post = '₮') => {
+        const text = draft?.k === k ? draft.text : val ? commas(String(val)) : '';
+        const n = Number(digits(text)) || 0;
+        return {
+            k, post, value: text, low: n <= 1, inputMode: 'numeric' as const, placeholder: T.enter, 'aria-label': aria,
+            onFocus: (e: React.FocusEvent<HTMLInputElement>) => e.target.select(),
+            onChange: (e: React.ChangeEvent<HTMLInputElement>) => { setState((x) => (x === 'saved' ? '' : x)); setDraft({ k, text: commas(e.target.value) }); },
+            onBlur: () => { if (draft?.k === k) { commitPrice(draft); setDraft(null); } },
+            onKeyDown: (e: React.KeyboardEvent<HTMLInputElement>) => {
+                if (e.key === 'Escape') { setDraft(null); return; }
+                if (e.key !== 'Enter' || e.nativeEvent.isComposing) return;
+                const next = order[order.findIndex((o) => o.k === k) + 1];
+                if (next && k !== 'yen') { e.currentTarget.blur(); focusBox(next.k); } else e.currentTarget.blur();
+            },
+        };
+    };
+    const set = (r: Row, field: Field, to: unknown) => { if (r[field] !== to) push({ op: 'set', id: r.id, field, from: r[field], to }); };
+    const toggle = (k: string) => setMenu(menu === k ? '' : k);
+    const pick = (f: () => void) => { f(); setMenu(''); };
+
+    const remove = (r: Row) => {
+        const timer = window.setTimeout(() => { setGone((all) => without(all, r.id)); push({ op: 'del', id: r.id }); }, UNDO_MS);
+        setGone((g) => ({ ...g, [r.id]: timer }));
+    };
+    const undo = (id: string) => { window.clearTimeout(gone[id]); setGone((all) => without(all, id)); };
+
+    const openNew = (cat: Cat) => {
+        setMenu('');
+        setFresh({ cat, name: '', price: '', way: cat === 'staff' ? 'd' : hasWay(cat) ? 'g' : '', rc: false, region: 'all' });
+        focusBox('new');
+    };
+    const freshBad = !!fresh && HANGUL.test(fresh.name);
+    const saveNew = () => {
+        const name = fresh?.name.trim();
+        if (!fresh || !name || freshBad) return;
+        const { cat, way } = fresh;
+        const region = hasRegion(cat) ? fresh.region : '';
+        // 숙박 · 연료는 고르는 칸이 없어 지금처럼 영수증을 받는다
+        const rc = hasWay(cat) ? fresh.rc : true;
+        const row: Row = { id: newId('r'), cat, name, price: Number(digits(fresh.price)) || 0, liters: 0, byLiter: false, way, rc, region, active: true };
+        push({ op: 'add', row, item: { id: row.id, cat, name, price: row.price, way, noRc: !rc, region } });
+        setFresh({ ...fresh, name: '', price: '', rc: false });
+        setMenu('');
+        focusBox('new');
+    };
+    const newKey = (e: React.KeyboardEvent) => {
+        if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); saveNew(); }
+        if (e.key === 'Escape') { e.stopPropagation(); setFresh(null); }
+    };
+    const addHotels = async () => {
+        if (adding) return;
+        setAdding(true);
+        try {
+            const res: Reply = await api.settlements.addRateHotels();
+            setBase(snapOf(res));
+            setState('saved');
+            if (res.added?.[0]) focusBox(res.added[0]);
+        } catch (e) { setError(errText(e)); } finally { setAdding(false); }
+    };
+
+    const line = (r: Row) => {
+        if (gone[r.id]) {
+            return (
+                <li key={r.id}>
+                    <div role="status" className="rt-gone">
+                        <span>{r.name} {T.gone}</span>
+                        <button type="button" onClick={() => undo(r.id)}>{T.back}</button>
+                    </div>
+                </li>
+            );
+        }
+        const typed = names[r.id];
+        const val = valOf(r);
+        return (
+            <li key={r.id} data-row={r.id} style={r.active ? undefined : { opacity: 0.55 }} title={r.active ? undefined : T.off}>
+                <div className={`rt-row${hasWay(r.cat) ? '' : ' short'}`}>
+                    <div className="rt-name">
+                        <input
+                            className="rt-nm" aria-label={T.name} title={r.name} value={typed ?? r.name} maxLength={80}
+                            onChange={(e) => { const { value } = e.target; setNames((n) => ({ ...n, [r.id]: value })); }} onBlur={() => commitName(r.id)}
+                            onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) e.currentTarget.blur(); if (e.key === 'Escape') setNames((all) => without(all, r.id)); }}
+                        />
+                        {hasRegion(r.cat) && <RegionMenu region={r.region} open={menu === `r${r.id}`} toggle={() => toggle(`r${r.id}`)} onPick={(v) => pick(() => set(r, 'region', v))} />}
+                    </div>
+                    {hasWay(r.cat) && (
+                        <WayMenu
+                            way={r.way} was={base?.rows.find((b) => b.id === r.id)?.way} rc={r.rc} open={menu === `w${r.id}`} toggle={() => toggle(`w${r.id}`)}
+                            onWay={(w) => pick(() => set(r, 'way', w))} onRc={() => set(r, 'rc', !r.rc)}
+                        />
+                    )}
+                    <MoneyBox {...price(r.id, val, `${r.name} ${T.price}`, r.byLiter ? 'L' : '₮')} />
+                    <button type="button" className="rt-del" onClick={() => remove(r)} aria-label={`${r.name} ${T.del}`} title={T.del}><SdIcon name="trash" size={18} /></button>
+                </div>
+                {typed !== undefined && HANGUL.test(typed) && <div className="rt-hint left">{T.hangul}</div>}
+                {val === 1 && !r.byLiter && <div className="rt-hint">{T.one}</div>}
+            </li>
+        );
+    };
+    const form = (f: Fresh) => (
+        <div className="rt-new">
+            <div style={s('display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:8px')}>
+                <div className="rt-field"><input data-k="new" aria-label={T.name} placeholder={T.name} value={f.name} maxLength={80} autoComplete="off" onChange={(e) => setFresh({ ...f, name: e.target.value })} onKeyDown={newKey} /></div>
+                <div className="rt-field"><input aria-label={T.price} placeholder={T.price} value={f.price} inputMode="numeric" autoComplete="off" onChange={(e) => setFresh({ ...f, price: commas(e.target.value) })} onKeyDown={newKey} /><span>₮</span></div>
+            </div>
+            {freshBad && <div className="rt-hint left" style={{ margin: 0 }}>{T.hangul}</div>}
+            <div className="rt-new-foot">
+                <div style={s('display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px')}>
+                    {hasWay(f.cat) && <WayMenu way={f.way} rc={f.rc} open={menu === 'wnew'} toggle={() => toggle('wnew')} onWay={(way) => pick(() => setFresh({ ...f, way }))} onRc={() => setFresh({ ...f, rc: !f.rc })} />}
+                    {hasRegion(f.cat) && <RegionMenu region={f.region} open={menu === 'rnew'} toggle={() => toggle('rnew')} onPick={(region) => pick(() => setFresh({ ...f, region }))} />}
+                </div>
+                <div style={s('display:flex;gap:8px;margin-left:auto')}>
+                    <button type="button" className="rt-btn white" onClick={() => { setFresh(null); setMenu(''); }}>{T.cancel}</button>
+                    <button type="button" className="rt-btn go" disabled={!f.name.trim() || freshBad} onClick={saveNew}>{T.save}</button>
+                </div>
+            </div>
+        </div>
+    );
+
+    const yenText = draft?.k === 'yen' ? draft.text : view.yen ? String(view.yen) : '';
+    return layout(
+        <>
+            {menu && <button type="button" tabIndex={-1} aria-label={T.close} className="rt-shade" onClick={() => setMenu('')} />}
+            <div style={s('display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px')}>
+                <div>
+                    <h1 className="rt-h1">{T.title}</h1>
+                    <p className="rt-desc">
+                        {T.desc}
+                        {state === 'saved' && <span role="status" className="rt-saved"><SdIcon name="check" size={16} />{T.saved}</span>}
+                        {state === 'failed' && <button type="button" role="alert" className="rt-failed" onClick={() => flush.current()}>{T.failed}</button>}
+                    </p>
+                </div>
+                <div className="rt-yen">
+                    <span style={s('font-size:14px;color:(gray-700)')}>{T.rate}</span>
+                    <b className="num" style={s('font-size:16px;white-space:nowrap')}>¥1 =</b>
+                    <div style={{ width: 112 }}>
+                        <MoneyBox
+                            {...price('yen', view.yen, T.rateAria)} value={yenText} low={!Number(yenText)} inputMode="decimal" placeholder="0"
+                            onChange={(e) => { setState((x) => (x === 'saved' ? '' : x)); setDraft({ k: 'yen', text: decimal(e.target.value) }); }}
+                        />
+                    </div>
+                </div>
+            </div>
+            {checks.length > 0 && (
+                <section aria-label={T.checks} className="rt-checks">
+                    <b>{T.checks} <span className="num">{checks.length}</span></b>
+                    {checks.map((c) => <button key={c.k} type="button" onClick={() => focusBox(c.k)}>{c.name}</button>)}
+                </section>
+            )}
+            <div className="rt-cols">
+                {GROUPS.map((col, n) => (
+                    <div key={n} className="rt-col">
+                        {col.map((g) => (
+                            <section key={g.cat} aria-label={g.name} className="rt-card">
+                                <h2><SdIcon name={g.icon} size={20} />{g.name}<span className="num">{live.filter((r) => r.cat === g.cat).length + (g.cat === 'fuel' ? 1 : 0)}</span></h2>
+                                <ul>
+                                    {g.cat === 'fuel' && (
+                                        <li><div className="rt-row short"><div className="rt-name"><b className="rt-nm still">{T.fuel}</b></div><MoneyBox {...price('fuel', view.fuel, `${T.fuel} ${T.price}`)} /><span /></div></li>
+                                    )}
+                                    {view.rows.filter((r) => r.cat === g.cat).map(line)}
+                                </ul>
+                                {fresh?.cat === g.cat ? form(fresh) : (
+                                    <div className="rt-foot">
+                                        <button type="button" className="rt-add" onClick={() => openNew(g.cat)}>{T.add}</button>
+                                        {g.cat === 'stay' && view.hotelsLeft > 0 && <button type="button" className="rt-btn" disabled={adding} onClick={addHotels}>{T.hotels}</button>}
+                                    </div>
+                                )}
+                            </section>
+                        ))}
+                    </div>
+                ))}
+            </div>
+        </>,
     );
 };
 
