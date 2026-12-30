@@ -605,13 +605,9 @@ export const QuoteDetailModal: React.FC<{
             setPreviewSaving(false);
         }
     };
-<<<<<<< HEAD
-    const quoteDocStatusText = sendFailed
-=======
     const quoteDocStatusText = request.status === 'reservation_requested'
         ? '고객이 이 견적으로 예약을 요청했어요'
         : sendFailed
->>>>>>> fix/admin-month-chart
         ? '메일이 나가지 않았어요. 다시 보내주세요'
         : quoteSent
             ? follow.byHand ? '직접 전달했어요 · 메일로도 보낼 수 있어요' : '보냈어요 · 다시 보낼 수 있어요'
@@ -651,12 +647,8 @@ export const QuoteDetailModal: React.FC<{
     const tripEnd = confirmedEndDate || (confirmedStartDate ? '' : wish.end) || '';
     const md = (d: string) => d.slice(5, 10).replace('-', '.');
     const mdKo = (d: string) => `${Number(d.slice(5, 7))}월 ${Number(d.slice(8, 10))}일`;
-<<<<<<< HEAD
-    const expiry = follow.daysLeft === null
-=======
     const requested = request.status === 'reservation_requested';
     const expiry = requested ? '예약 요청됨' : follow.daysLeft === null
->>>>>>> fix/admin-month-chart
         ? quoteSent ? '기한 없음' : '발송 전'
         : follow.daysLeft < 0 ? '만료됨' : follow.daysLeft === 0 ? '오늘' : `D-${follow.daysLeft}`;
     const viewNote = !quoteSent ? '' : follow.viewed ? `고객 열람 ${follow.viewCount}회` : follow.tracked ? '고객 미열람' : '열람 기록 없음';
@@ -701,11 +693,7 @@ export const QuoteDetailModal: React.FC<{
                         <Panel title="신청자" style={{ flex: '1 1 280px' }}>
                             <InfoList rows={[['이름', request.name], ['연락처', <span key="t" className="num">{request.phone || '–'}</span>], ['이메일', request.email || '–']]} />
                         </Panel>
-<<<<<<< HEAD
-                        <Panel title="여행 조건" style={{ flex: '1 1 280px' }} right={isEditing ? undefined : <TextButton onClick={() => setIsEditing(true)}>정보 수정</TextButton>}>
-=======
                         <Panel title="여행 조건" style={{ flex: '1 1 280px' }} right={isEditing ? undefined : <TextButton onClick={() => { setEditForm((f) => ({ ...f, destination: request.destination, headcount: request.headcount, period: request.period, budget: request.budget })); setIsEditing(true); }}>정보 수정</TextButton>}>
->>>>>>> fix/admin-month-chart
                             {isEditing ? <>
                                 <TextField label="여행지" value={editForm.destination || ''} onChange={(e) => setEditForm({ ...editForm, destination: e.target.value })} />
                                 <div className="sdx-fields">
