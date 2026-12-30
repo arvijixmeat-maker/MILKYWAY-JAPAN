@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { api } from '../../../lib/api';
 import { guideProfileOf, guideTagKo, vehicleTextKo } from '../../../lib/guideProfile';
 import {
@@ -38,6 +38,21 @@ const parseArr = (v: unknown): string[] => {
 type SaveState = '' | 'saving' | 'saved' | 'error';
 
 /**
+ * 저장된 값에서 시작하는 입력칸. 다른 칸의 저장이 끝나면서 값이 다시 와도, 적고 있던 글자는 지우지 않는다
+ * — 저장된 값이 바뀌었고 아직 손대지 않은 칸만 새 값으로 바꾼다.
+ */
+const useServerText = (saved: string) => {
+    const [text, setText] = useState(saved);
+    const last = useRef(saved);
+    useEffect(() => {
+        const before = last.current;
+        last.current = saved;
+        setText((cur) => (cur === before ? saved : cur));
+    }, [saved]);
+    return [text, setText] as const;
+};
+
+/**
  * 예약 하나의 현장 배정 입력칸 — 가이드 · 차량 · 기사 · 공항 픽업 · 편명 · 메모.
  * 고르면 바로 저장(차량 · 기사 · 픽업 = tour_ops, 가이드 = 예약의 assignedGuide).
  * 차량 · 기사를 고르면 예전 칸 contractData.vehicle(가이드 인쇄본이 읽음)도 같이 맞춘다.
@@ -54,14 +69,17 @@ export const AssignFields: React.FC<{
     compact?: boolean;
 }> = ({ reservation, ops, fleet, guides, ready, onOps, onReservation, compact }) => {
     const [state, setState] = useState<SaveState>('');
-    const [pickup, setPickup] = useState(ops?.pickupAt || '');
-    const [flight, setFlight] = useState(ops?.flightNo || '');
-    const [note, setNote] = useState(ops?.note || '');
-    useEffect(() => { setPickup(ops?.pickupAt || ''); setFlight(ops?.flightNo || ''); setNote(ops?.note || ''); }, [ops?.pickupAt, ops?.flightNo, ops?.note]);
+    const [pickup, setPickup] = useServerText(ops?.pickupAt || '');
+    const [flight, setFlight] = useServerText(ops?.flightNo || '');
+    const [note, setNote] = useServerText(ops?.note || '');
 
+    // 칸을 잇달아 고쳐도 누른 순서대로 하나씩 저장 — 먼저 보낸 답이 늦게 와서 새 값을 되돌리지 않게
+    const queue = useRef<Promise<unknown>>(Promise.resolve());
     const run = async (job: () => Promise<void>) => {
         setState('saving');
-        try { await job(); setState('saved'); }
+        const turn = queue.current.then(job);
+        queue.current = turn.catch(() => undefined);
+        try { await turn; setState('saved'); }
         catch (e: any) { setState('error'); alert('저장하지 못했어요: ' + (e?.message || e)); }
     };
 
