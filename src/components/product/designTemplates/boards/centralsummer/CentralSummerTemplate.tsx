@@ -108,8 +108,8 @@ function ridingHtml(file: File, days: SceneDay[] | null | undefined, name: strin
         cover_title: regionTitle(name, own),
         cover_alt: esc(name),
         // 강을 내려다보는 말 사진(지금 파는 4泊5日)은 시안처럼 아래쪽에 맞춘다
-        // 初級 4泊5日 표지는 말 탄 사람이 왼쪽에 있다
-        cover_pos: name === SAMPLE_NAME.riding ? '50% 100%' : name.startsWith('初級 草原乗馬') ? '30% 85%' : '50% 85%',
+        // 初級 4泊5日 · 中級 표지는 말 탄 사람이 왼쪽에 있다
+        cover_pos: name === SAMPLE_NAME.riding ? '50% 100%' : name.startsWith('初級 草原乗馬') ? '30% 85%' : name.startsWith('中級') ? '34% 85%' : '50% 85%',
         rides: view.rides.map((r) => put(file.parts.ride!, { ...r, n: String(r.n), big: rideBig(r.big) })).join(''),
         course_title: `${esc(name)}<br>${esc(own)}`,
         map_label: esc(`${name}${own}のルートマップ`),
