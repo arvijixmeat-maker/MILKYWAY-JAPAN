@@ -24,7 +24,7 @@ export const Segments: React.FC<{ on: boolean[]; height?: number }> = ({ on, hei
 
 /** 숙소 사진 48px — 사진이 없으면 침대 아이콘, 숙소가 없으면 점선 */
 export const StayThumb: React.FC<{ src?: string; empty?: boolean }> = ({ src, empty }) => (
-    src ? <img className="sdx-stay-thumb" src={src} alt="" loading="lazy" /> : <span className={`sdx-stay-thumb${empty ? ' empty' : ''}`}><SdIcon name="bed" size={22} /></span>
+    src ? <img className="sdx-stay-thumb" src={src} alt="" loading="lazy" /> : <span className={`sdx-stay-thumb${empty ? ' is-blank' : ''}`}><SdIcon name="bed" size={22} /></span>
 );
 
 export const Chip: React.FC<{ on: boolean; onClick: () => void; children: React.ReactNode }> = ({ on, onClick, children }) => (

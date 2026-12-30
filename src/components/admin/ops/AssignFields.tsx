@@ -146,7 +146,7 @@ export const AssignFields: React.FC<{
             </div>
             <div className="sdx-fields">
                 <TextField
-                    label="공항 픽업" type="datetime-local" className={`sdx-dt${pickup ? '' : ' empty'}`} disabled={disabled} value={pickup}
+                    label="공항 픽업" type="datetime-local" className={`sdx-dt${pickup ? '' : ' is-blank'}`} disabled={disabled} value={pickup}
                     onChange={(e) => setPickup(e.target.value)} onBlur={() => pickup !== (ops?.pickupAt || '') && saveOps({ pickupAt: pickup })}
                 />
                 <TextField
