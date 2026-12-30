@@ -1,3 +1,4 @@
+import { stayTypeJa } from '../../lib/stayTypeJa';
 import React, { useEffect, useState, type CSSProperties } from 'react';
 import { SI } from '../common-shell/seed';
 import { SIcon } from '../common-shell/ShellIcons';
@@ -243,8 +244,8 @@ export const AccommodationDetailModal: React.FC<AccommodationDetailModalProps> =
                     <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12, marginBottom: 12 }}>
                         <div style={{ minWidth: 0 }}>
                             <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: SEED.color.gray900 }}>{accommodation.name}</h2>
-                            {accommodation.type && (
-                                <span style={{ ...CHIP, marginTop: 6, padding: '2px 8px', fontSize: 11, background: SEED.color.mint50, color: SEED.color.mint700 }}>{accommodation.type}</span>
+                            {stayTypeJa(accommodation.type) && (
+                                <span style={{ ...CHIP, marginTop: 6, padding: '2px 8px', fontSize: 11, background: SEED.color.mint50, color: SEED.color.mint700 }}>{stayTypeJa(accommodation.type)}</span>
                             )}
                         </div>
                         {accommodation.rating != null && accommodation.rating > 0 && (
