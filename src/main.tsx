@@ -1,4 +1,5 @@
-import './demoApi'
+import { demo } from './demoApi'
+import { runDemoTests } from './demoTest'
 import { StrictMode } from 'react'
 
 // Fix for ReactQuill in Vite (global is not defined)
@@ -55,6 +56,5 @@ const start = () => createRoot(document.getElementById('root')!).render(
   </StrictMode>,
 )
 
-const preparing = prepareTourList()
-if (preparing) preparing.then(start)
-else start()
+const go = () => { const preparing = prepareTourList(); if (preparing) preparing.then(start); else start(); if (new URLSearchParams(location.search).has('autotest')) void runDemoTests(new URLSearchParams(location.search).get('autotest') || ''); }
+void demo.ready.then(go)
