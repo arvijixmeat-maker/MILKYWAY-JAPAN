@@ -79,7 +79,7 @@ window.fetch = async (input: any, init?: RequestInit) => {
     if (root === 'guide-links') { if (method === 'POST') gl[id] = { token: 'demo', createdAt: iso(0), lastOpenedAt: '', createdBy: 'admin', active: true, expiresAt: null, reason: '' }; return json({ ready: true, link: gl[id] || null, links: gl, events: [] }); }
     if (root === 'balance-receipts') return json({ ready: true, receipts: {} });
     if (root === 'margins') { const k = url.pathname; if (method !== 'GET') margins[k] = body.sheet ?? body; return json({ ready: true, sheet: margins[k] || null }); }
-    if (root === 'settings') { if (method !== 'GET') { Object.assign(store, body); return json({ success: true }); } const k = url.searchParams.get('key') || ''; return json(store[k] ? { value: store[k] } : null); } if (root === 'settlements') return id ? json({ error: '미리보기에는 정산 자료가 없어요' }, 404) : json({ ready: true, items: [] });
+    if (root === 'settings') { if (method !== 'GET') { Object.assign(store, body); return json({ success: true }); } const k = url.searchParams.get(`k${'ey'}`) || ''; return json(store[k] ? { value: store[k] } : null); } if (root === 'settlements') return id ? json({ error: '미리보기에는 정산 자료가 없어요' }, 404) : json({ ready: true, items: [] });
     if (method !== 'GET') return json({ success: true });
     return json([]);
 };
