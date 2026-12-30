@@ -5,6 +5,9 @@ import {
     driverLabel, saveTourOps, vehicleLabel,
     type OpsFleet, type TourOps, type TourOpsPatch,
 } from './opsData';
+import { parseFlight } from './stayData';
+import { SelectBox, TextField } from '../seed/ui';
+import { s } from '../seed/style';
 
 /** 가이드 관리(/api/tour-guides)의 한 사람 — 고르기에 필요한 칸만 */
 export interface OpsGuide {
@@ -47,7 +50,7 @@ export const AssignFields: React.FC<{
     ready: boolean;
     onOps: (ops: TourOps) => void;
     onReservation: (patch: Partial<OpsReservation>) => void;
-    /** 날짜별 배정 표 안 — 메모 칸을 빼고 한 줄로 */
+    /** 날짜별 배정 카드 안 — 현장 메모 칸을 뺀다 */
     compact?: boolean;
 }> = ({ reservation, ops, fleet, guides, ready, onOps, onReservation, compact }) => {
     const [state, setState] = useState<SaveState>('');
@@ -59,7 +62,7 @@ export const AssignFields: React.FC<{
     const run = async (job: () => Promise<void>) => {
         setState('saving');
         try { await job(); setState('saved'); }
-        catch (e: any) { setState('error'); alert('저장하지 못했습니다: ' + (e?.message || e)); }
+        catch (e: any) { setState('error'); alert('저장하지 못했어요: ' + (e?.message || e)); }
     };
 
     /**
@@ -100,7 +103,8 @@ export const AssignFields: React.FC<{
     const legacyVehicle = !ops?.vehicleId && !ops?.driverId && (reservation.contractData?.vehicle?.type || reservation.contractData?.vehicle?.phone)
         ? reservation.contractData.vehicle : null;
     const arrival = reservation.contractData?.arrival || {};
-    const arrivalText = [arrival.date, arrival.time, arrival.flight].filter(Boolean).join(' ');
+    // 편명만 짧게 — 「MIATモンゴル航空 OM502(成田→…)」 → OM502
+    const arrivalText = [String(arrival.date || '').replace(/-/g, '.'), arrival.time, parseFlight(arrival).code || arrival.flight].filter(Boolean).join(' ');
     const disabled = !ready;
     // 가이드 신청(/guide-apply)으로 들어온 사람(pending)은 고르지 않음 — 예약 상세의 가이드 고르기와 같은 규칙
     const activeGuides = guides.filter((x) => (x.status !== 'pending' && x.status !== 'inactive') || x.id === g?.id);
@@ -108,74 +112,69 @@ export const AssignFields: React.FC<{
     const pickedProfile = g?.id ? guideProfileOf(guides.find((x) => x.id === g.id)) : null;
     const pickedCar = pickedProfile?.guideRole === 'guide_driver' ? pickedProfile : null;
 
+    const meta = [
+        state === 'saving' && '저장하는 중이에요',
+        state === 'saved' && '저장했어요',
+        state === 'error' && '저장하지 못했어요',
+        arrivalText && !ops?.pickupAt && `계약서 도착편은 ${arrivalText}${/[013678]$/.test(arrivalText) ? '이에요' : /[2459]$/.test(arrivalText) ? '예요' : ' 이렇게 적혀 있어요'}`,
+        legacyVehicle && `예전에 적은 차량: ${[legacyVehicle.type, legacyVehicle.phone].filter(Boolean).join(' · ')}`,
+    ].filter(Boolean) as string[];
+
     return (
-        <div className={`ops-fields${compact ? ' compact' : ''}`}>
-            <label className="ops-f">
-                <span>가이드</span>
-                <select className="select" value={g?.id || (legacyGuide ? '__legacy__' : '')} onChange={(e) => e.target.value !== '__legacy__' && pickGuide(e.target.value)}>
+        <>
+            <div className="sdx-fields">
+                <SelectBox label="가이드" value={g?.id || (legacyGuide ? '__legacy__' : '')} onValue={(v) => v !== '__legacy__' && pickGuide(v)}>
                     <option value="">배정 안 함</option>
                     {legacyGuide && <option value="__legacy__">직접 적은 가이드: {legacyGuide.name}</option>}
                     {activeGuides.map((x) => {
                         const tag = guideTagKo(guideProfileOf(x));
                         return <option key={x.id} value={x.id}>{x.name}{tag ? ` · ${tag}` : ''}{x.phone ? ` · ${x.phone}` : ''}</option>;
                     })}
-                </select>
-            </label>
-            <label className="ops-f">
-                <span>차량</span>
-                <select className="select" disabled={disabled} value={fleet.vehicles.some((v) => v.id === ops?.vehicleId) ? ops!.vehicleId : ''} onChange={(e) => saveOps({ vehicleId: e.target.value }, true)}>
+                </SelectBox>
+                <SelectBox label="차량" disabled={disabled} value={fleet.vehicles.some((v) => v.id === ops?.vehicleId) ? ops!.vehicleId : ''} onValue={(v) => saveOps({ vehicleId: v }, true)}>
                     <option value="">배정 안 함</option>
                     {fleet.vehicles.filter((v) => !v.hidden || v.id === ops?.vehicleId).map((v) => (
                         <option key={v.id} value={v.id}>{vehicleLabel(v)}{v.seats ? ` · ${v.seats}석` : ''}</option>
                     ))}
-                </select>
-            </label>
-            <label className="ops-f">
-                <span>기사</span>
-                <select className="select" disabled={disabled} value={fleet.drivers.some((d) => d.id === ops?.driverId) ? ops!.driverId : ''} onChange={(e) => saveOps({ driverId: e.target.value }, true)}>
+                </SelectBox>
+                <SelectBox label="기사" disabled={disabled} value={fleet.drivers.some((d) => d.id === ops?.driverId) ? ops!.driverId : ''} onValue={(v) => saveOps({ driverId: v }, true)}>
                     <option value="">배정 안 함</option>
                     {fleet.drivers.filter((d) => !d.hidden || d.id === ops?.driverId).map((d) => (
                         <option key={d.id} value={d.id}>{driverLabel(d)}{d.phone ? ` · ${d.phone}` : ''}</option>
                     ))}
-                </select>
-            </label>
-            <label className="ops-f">
-                <span>공항 픽업</span>
-                <input className="inp" type="datetime-local" disabled={disabled} value={pickup}
-                    onChange={(e) => setPickup(e.target.value)}
-                    onBlur={() => pickup !== (ops?.pickupAt || '') && saveOps({ pickupAt: pickup })} />
-            </label>
-            <label className="ops-f">
-                <span>편명</span>
-                <input className="inp" disabled={disabled} value={flight} placeholder={arrival.flight || '예: OM502'}
-                    onChange={(e) => setFlight(e.target.value)}
-                    onBlur={() => flight !== (ops?.flightNo || '') && saveOps({ flightNo: flight })} />
-            </label>
-            {!compact && (
-                <label className="ops-f ops-f-wide">
-                    <span>현장 메모</span>
-                    <input className="inp" disabled={disabled} value={note} placeholder="차량 · 기사에게 전할 내용(관리자만 봄)"
-                        onChange={(e) => setNote(e.target.value)}
-                        onBlur={() => note !== (ops?.note || '') && saveOps({ note })} />
-                </label>
-            )}
-            <div className="ops-f-meta">
-                {state === 'saving' && <span className="cell-muted">저장 중…</span>}
-                {state === 'saved' && <span className="ops-saved">저장됨</span>}
-                {state === 'error' && <span className="ops-err">저장 실패</span>}
-                {arrivalText && !ops?.pickupAt && <span className="cell-muted">계약서 도착편: {arrivalText}</span>}
-                {legacyVehicle && <span className="cell-muted">예전 입력 차량: {[legacyVehicle.type, legacyVehicle.phone].filter(Boolean).join(' · ')}</span>}
-                {pickedCar && (
-                    <span className="cell-muted" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                        가이드 차량: {vehicleTextKo(pickedCar)}
-                        {pickedCar.vehiclePhotos.slice(0, 2).map((url) => (
-                            <a key={url} href={url} target="_blank" rel="noopener noreferrer" title="차량 사진 크게 보기">
-                                <img src={url} alt="가이드 차량" loading="lazy" style={{ width: 40, height: 30, borderRadius: 4, objectFit: 'cover', display: 'block' }} />
-                            </a>
-                        ))}
-                    </span>
-                )}
+                </SelectBox>
             </div>
-        </div>
+            <div className="sdx-fields">
+                <TextField
+                    label="공항 픽업" type="datetime-local" className={`sdx-dt${pickup ? '' : ' is-blank'}`} disabled={disabled} value={pickup}
+                    onChange={(e) => setPickup(e.target.value)} onBlur={() => pickup !== (ops?.pickupAt || '') && saveOps({ pickupAt: pickup })}
+                />
+                <TextField
+                    label="편명" disabled={disabled} value={flight} placeholder={arrival.flight || '예: OM502'}
+                    onChange={(e) => setFlight(e.target.value)} onBlur={() => flight !== (ops?.flightNo || '') && saveOps({ flightNo: flight })}
+                />
+            </div>
+            {(meta.length > 0 || pickedCar) && (
+                <div aria-live="polite" style={s('margin-top:-4px;display:flex;flex-direction:column;gap:4px;font-size:13px;line-height:150%;color:(gray-700)')}>
+                    {meta.map((m) => <p key={m} style={m.startsWith('저장하지') ? s('color:(red-700);font-weight:bold') : undefined}>{m}</p>)}
+                    {pickedCar && (
+                        <p style={s('display:flex;flex-wrap:wrap;align-items:center;gap:6px')}>
+                            가이드 차량은 {vehicleTextKo(pickedCar)}
+                            {pickedCar.vehiclePhotos.slice(0, 2).map((url) => (
+                                <a key={url} href={url} target="_blank" rel="noopener noreferrer" title="차량 사진 크게 보기">
+                                    <img src={url} alt="가이드 차량" loading="lazy" style={{ width: 40, height: 30, borderRadius: 6, objectFit: 'cover', display: 'block' }} />
+                                </a>
+                            ))}
+                        </p>
+                    )}
+                </div>
+            )}
+            {!compact && (
+                <TextField
+                    label="현장 메모" disabled={disabled} value={note} placeholder="차량·기사에게 전할 내용 (관리자만 보여요)"
+                    onChange={(e) => setNote(e.target.value)} onBlur={() => note !== (ops?.note || '') && saveOps({ note })}
+                />
+            )}
+        </>
     );
 };
