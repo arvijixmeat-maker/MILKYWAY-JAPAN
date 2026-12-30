@@ -350,16 +350,18 @@ ${footer()}`);
 }
 
 function tplGuideAssigned(data: any) {
-    return baseLayout('担当ガイドと宿泊情報をご案内します。', `
+    // 숙소만 정해졌을 때는 가이드가 정해졌다고 쓰지 않는다
+    const guide = !!data.guideName;
+    return baseLayout(guide ? '担当ガイドと宿泊情報をご案内します。' : '宿泊先をご案内します。', `
 <div class="header">
   <p class="brand">Milkyway Japan</p>
-  <h1>担当ガイド・宿泊先のご案内</h1>
+  <h1>${guide ? '担当ガイド・宿泊先のご案内' : '宿泊先のご案内'}</h1>
 </div>
 <div class="body">
   <p class="lead">${escapeHtml(data.customerName || 'お客様')} 様</p>
-  <p>ご旅行の担当ガイドおよび現地手配情報が決まりましたのでご案内いたします。出発前の確認事項がある場合は、担当者より追加でご連絡します。</p>
+  <p>${guide ? 'ご旅行の担当ガイドおよび現地手配情報' : 'ご旅行の宿泊先'}が決まりましたのでご案内いたします。出発前の確認事項がある場合は、担当者より追加でご連絡します。</p>
   <div class="panel">
-    <p class="panel-title">担当情報</p>
+    <p class="panel-title">${guide ? '担当情報' : 'ご旅行情報'}</p>
     <table>${fieldRows([
         ['ツアー名', data.productName],
         ['担当ガイド', data.guideName],
@@ -564,7 +566,7 @@ app.post('/', async (c) => {
                 break;
 
             case 'GUIDE_ASSIGNED':
-                subject = `【担当ガイド決定】${data.productName || 'ご旅行'}の現地手配情報 | Milkyway Japan`;
+                subject = `【${data.guideName ? '担当ガイド決定' : '宿泊先のご案内'}】${data.productName || 'ご旅行'}の現地手配情報 | Milkyway Japan`;
                 html = tplGuideAssigned(data);
                 break;
 
@@ -628,7 +630,7 @@ app.post('/', async (c) => {
             const inAppMessage =
                 type === 'ITINERARY_READY' ? '確定日程表をご用意しました。内容をご確認ください。' :
                 type === 'CONTRACT_READY' ? '海外旅行契約書をご用意しました。内容をご確認ください。' :
-                type === 'GUIDE_ASSIGNED' ? '担当ガイドと現地手配情報をご案内しました。' :
+                type === 'GUIDE_ASSIGNED' ? (data.guideName ? '担当ガイドと現地手配情報をご案内しました。' : '宿泊先をご案内しました。') :
                 type === 'RESERVATION_REQUESTED' ? 'ご予約リクエストを受け付けました。' :
                 type === 'PAYMENT_CONFIRMED' ? 'ご予約金のご入金を確認しました。現地手配を進めます。' :
                 type === 'QUOTE_RECEIVED' ? 'お見積りリクエストを受け付けました。' :

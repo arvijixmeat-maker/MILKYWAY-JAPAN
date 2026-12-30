@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { api } from '../lib/api';
 import { SEO } from '../components/seo/SEO';
+import { stayTypeJa } from '../lib/stayTypeJa';
 import { COMPANY_INFO, CONTRACT_NOTICES, DEPOSIT_PAYMENT_METHOD, PRIVACY_NOTICES, OTHER_NOTICES, CONTRACT_CANCELLATION_ROWS, resolveCancellationRows, resolveDepositMethod } from '../constants/company';
 
 /**
@@ -624,7 +625,7 @@ export const DocumentContract: React.FC = () => {
                                         <div key={a.day} style={{ display: 'grid', gridTemplateColumns: '72px minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr)', alignItems: 'center', borderTop: `1px solid ${C.line2}` }}>
                                             <span style={{ padding: 14 }}><span style={{ display: 'inline-flex', alignItems: 'center', height: 24, padding: '0 8px', borderRadius: 6, background: C.mintBg, fontSize: 11, fontWeight: 700, color: C.mintDeep, whiteSpace: 'nowrap' }}>{a.day}日目</span></span>
                                             <span style={{ padding: 14, fontFamily: EN_JP, fontSize: 13, fontWeight: 600, lineHeight: 1.4, color: C.ink, wordBreak: 'break-word' }}>{a.accommodation?.name || '-'}</span>
-                                            <span style={{ padding: 14, fontSize: 13, color: C.mute, wordBreak: 'break-word' }}>{a.accommodation?.type || '-'}</span>
+                                            <span style={{ padding: 14, fontSize: 13, color: C.mute, wordBreak: 'break-word' }}>{stayTypeJa(a.accommodation?.type) || '-'}</span>
                                             <span style={{ padding: 14, fontSize: 13, color: C.mute, wordBreak: 'break-word' }}>{a.accommodation?.location || '-'}</span>
                                         </div>
                                     ))}

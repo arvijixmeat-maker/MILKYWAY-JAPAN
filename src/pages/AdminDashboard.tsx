@@ -86,7 +86,7 @@ const guideNameOf = (raw: unknown): string => {
 /** 출발 월별 막대 — 높이 200px 이 눈금 세 칸 */
 const MonthChart: React.FC<{ months: { key: string; label: string; offset: number; sum: number; count: number }[]; step: number }> = ({ months, step }) => (
     <div style={s('overflow-x:auto')}>
-        <div style={{ minWidth: 650 }}>
+        <div style={{ minWidth: 600 }}>
             <div style={s('position:relative;height:236px;margin-top:12px')}>
                 {[0, 1, 2, 3].map((n) => (
                     <div key={n} style={{ ...s('position:absolute;left:0;right:0;display:flex;align-items:center;height:0'), bottom: Math.round((n * 200) / 3) }}>
@@ -98,7 +98,7 @@ const MonthChart: React.FC<{ months: { key: string; label: string; offset: numbe
                     {months.map((m) => (
                         <div key={m.key} title={`${m.key.replace('-', '년 ')}월 출발 ${m.count}건 · ${yen(m.sum)}`} style={s('flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px')}>
                             {m.offset === 0 && <span style={s('padding:4px 9px;border-radius:9999px;background:(gray-900);color:#fff;font-size:12px;font-weight:bold;white-space:nowrap')}>이번 달</span>}
-                            {m.sum > 0 && <span className="num" style={s('font-size:12px;font-weight:bold;white-space:nowrap;padding:0 4px;background:#fff')}>{yen(m.sum)}</span>}
+                            {m.sum > 0 && <span className="num" style={s('font-size:11px;font-weight:bold;white-space:nowrap;background:#fff')}>{yen(m.sum)}</span>}
                             <div style={{ ...s('width:60%;max-width:44px;border-radius:8px 8px 0 0'), height: Math.max(3, Math.round((m.sum / (step * 3)) * 200)), background: m.sum > 0 && m.offset >= 0 ? 'var(--seed-scale-color-carrot-400)' : 'var(--seed-scale-color-gray-300)' }} />
                         </div>
                     ))}

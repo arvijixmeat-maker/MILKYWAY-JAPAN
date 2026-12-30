@@ -169,3 +169,16 @@ export async function sendPayPalInvoice(opts: {
 
     return { invoiceId, invoiceNumber, payUrl };
 }
+
+/** 청구서에 적힌 금액(엔) — 읽기만 한다. 설정이 없거나 못 읽으면 null */
+export async function readPayPalInvoiceAmount(env: { PAYPAL_CLIENT_ID?: string; PAYPAL_SECRET_KEY?: string; PAYPAL_ENVIRONMENT?: string }, invoiceId: string): Promise<number | null> {
+    if (!env.PAYPAL_CLIENT_ID || !env.PAYPAL_SECRET_KEY) return null;
+    try {
+        const apiBase = getPayPalApi(env.PAYPAL_ENVIRONMENT);
+        const token = await getAccessToken(apiBase, env.PAYPAL_CLIENT_ID, env.PAYPAL_SECRET_KEY);
+        const res = await fetch(`${apiBase}/v2/invoicing/invoices/${encodeURIComponent(invoiceId)}`, { headers: { Authorization: `Bearer ${token}` } });
+        if (!res.ok) return null;
+        const value = Number(((await res.json()) as any)?.amount?.value);
+        return Number.isFinite(value) && value > 0 ? value : null;
+    } catch { return null; }
+}
