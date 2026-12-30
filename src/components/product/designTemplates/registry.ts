@@ -4,6 +4,7 @@ import HorseTrekTemplate from './HorseTrekTemplate';
 import HorseTrekMobileTemplate from './HorseTrekMobileTemplate';
 import type { BoardFieldsFile } from './boards/BoardTemplate';
 import centralData from './boards/centralsummer/fields.json';
+import ridingData from './boards/riding/fields.json';
 import { CentralSummerMobile, CentralSummerPc, regionTemplate } from './boards/centralsummer/CentralSummerTemplate';
 import { COVERS, coversOf, regionFields, type RegionId } from './boards/centralsummer/regions';
 
@@ -20,13 +21,15 @@ import { COVERS, coversOf, regionFields, type RegionId } from './boards/centrals
  * 예전 시안(boards/centralcommon)은 홉스굴 공통 · 자동 루트 글(routeText.json)이 거기서 나와 남겨 둔다.
  */
 const central = centralData as unknown as BoardFieldsFile;
+const ridingBoard = ridingData as unknown as BoardFieldsFile;
+const ridingTemplate = regionTemplate('riding');
 
 const CENTRAL_PERKS = '특전';
 /* 상품별 표지 사진 — 중앙몽골 · 고비 · 홉스굴 · 승마 17개 상품이 모두 다른 사진(2026-12-23 오너 요청, regionPhotos.json 의 covers) */
 const CENTRAL_COVERS = coversOf(['prod-1771904050522', 'prod-1773292439567', 'prod-1772687629599', 'prod-1774837755080']);
 
 /*
- * 고비사막 · 홉스굴 · 승마 공통 상세 — 중앙몽골 공통과 같은 배치 · 같은 순서(디자인 → 일정 → 마지막 사진 모음), 글 · 사진 · 지도만 지역에 맞게
+ * 고비사막 · 홉스굴 공통 상세 — 중앙몽골 공통과 같은 배치 · 같은 순서(디자인 → 일정 → 마지막 사진 모음), 글 · 사진 · 지도만 지역에 맞게
  * (boards/centralsummer/regions.ts, 2026-12-23 오너 요청). 숙소(고급 · 일반 게르), 현지 출발, 식사, 체험은 상품 일정에서 가려내므로
  * 홉스굴 세 템플릿은 같은 화면을 쓴다(상품에 저장된 id 때문에 셋 다 남김).
  * 예전 보드(boards/gobi · boards/khuvsgul)는 내장 루트 블록 · 장면이 쓰고 있어 파일은 남겨 둔다.
@@ -85,7 +88,18 @@ export const designTemplates: DesignTemplateDef[] = [
     regionDef('khuvsgul', 'khuvsgul-signature', '홉스굴 공통 상세페이지 · 풀패키지 (일차는 일정 탭)', khuvsgulProduct, kh(1, 3)),
     regionDef('khuvsgul', 'khuvsgul-standard', '홉스굴 공통 상세페이지 · 실속형 일반 게르 (일차는 일정 탭)', khuvsgulProduct, kh(2, 4)),
     regionDef('khuvsgul', 'khuvsgul-arrival', '홉스굴 공통 상세페이지 · 1일차부터 관광 (일차는 일정 탭)', khuvsgulProduct, kh(5, 6, 7, 8, 9)),
-    regionDef('riding', 'riding-signature', '승마 공통 상세페이지 (일차는 일정 탭)', { name: 'モンゴル乗馬旅行', duration: '4泊5日', category: 'モンゴル乗馬旅行', coverKey: 'cover' }, ['prod-1775007433482', ...[1, 2, 3, 4].map((i) => `prod-179853000000${i}`)]),
+    {
+        // 승마 시안(아티팩트 「승마 여행 공통」 일본어, 2026-12-30 오너 요청) — 순서는 다른 상품과 같다: 디자인 → 일정 → 마지막 사진 모음
+        id: 'riding-signature', name: '승마 공통 상세페이지 (일차는 일정 탭)', canvasWidth: 860,
+        product: { name: 'モンゴル乗馬旅行', duration: '4泊5日', category: 'モンゴル乗馬旅行', coverKey: 'cover' },
+        fields: ridingBoard.fields,
+        sectionDefs: ridingBoard.sectionDefs,
+        itineraryAfter: CENTRAL_PERKS,
+        dayByDay: true,
+        productDefaults: coversOf(['prod-1775007433482', ...[1, 2, 3, 4].map((i) => `prod-179853000000${i}`)]),
+        Component: ridingTemplate.pc,
+        mobile: { canvasWidth: 430, Component: ridingTemplate.mobile },
+    },
 ];
 
 export function getDesignTemplate(id: string): DesignTemplateDef | undefined {

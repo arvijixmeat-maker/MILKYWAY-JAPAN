@@ -1,32 +1,43 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentType } from 'react';
 import type { DesignTemplateProps } from '../../types';
+import type { SceneDay } from '../../scenes/types';
 import { productImageSet, productImageUrl } from '../../../../../utils/productImage';
 import { PRODUCT_KEYS, splitProductTitle } from '../productTitle';
 import { centralFacts, courseLead, courseMap, courseOpening, placeCards, placesTitle, type CourseDay, type PlaceCard } from './facts';
 import { BASE_ACTIVITIES, PLAIN_CARD, PLAIN_GAP, PLAIN_ROW, regionMap, regionView, type RegionId, type RegionView } from './regions';
+import { rideBig, ridingMap, ridingView } from '../riding/riding';
 import { startMotion } from './motion';
 import fieldsFile from './fields.json';
 import regionPhotos from './regionPhotos.json';
+import ridingFile from '../riding/fields.json';
 
 /**
  * 중앙몽골 공통 상세페이지 — 아티팩트 「중앙몽골 공통 상세페이지」 일본어 페이지(PC 860px · 휴대폰 430px)를 그대로 옮긴 것.
  * pc.json · mobile.json 의 배치 · 색 · 글씨는 시안 그대로이고, 상품마다 달라지는 자리만 {{이름}} 으로 비워
  * 상품명 · 기간과 「일정」 탭의 일차에서 채운다(facts.ts).
  *   <!--gen-->…<!--/gen--> = 일반 게르에서 자는 날이 있는 상품에만 보이는 칸 (<!--lux--> 고급 게르 · <!--hotel--> 첫날 호텔도 같은 방식 — 중앙몽골은 늘 보임)
- * 고비사막 · 홉스굴 · 승마도 같은 보드를 쓴다 — 글 · 사진 · 지도만 regions.ts 로 바꾼다.
+ * 고비사막 · 홉스굴도 같은 보드를 쓴다 — 글 · 사진 · 지도만 regions.ts 로 바꾼다.
+ * 승마는 승마 시안의 보드(boards/riding)를 같은 방식으로 그린다.
  *   <img data-wimg="칸"> = 관리자에서 바꿀 수 있는 사진(fields.json)
  */
 type Variant = 'pc' | 'mobile';
-interface Parts { row: string; rowGap: number; big: string; small: string; pairOpen: string }
+interface Parts { row: string; rowGap: number; big: string; small: string; pairOpen: string; ride?: string }
+type BoardSet = 'central' | 'riding';
 interface File { css: string; sections: { id: string; board: number; html: string }[]; parts: Parts }
 
-const LOAD: Record<Variant, () => Promise<File>> = {
-    pc: () => import('./pc.json').then((m) => m.default as unknown as File),
-    mobile: () => import('./mobile.json').then((m) => m.default as unknown as File),
+const LOAD: Record<BoardSet, Record<Variant, () => Promise<File>>> = {
+    central: {
+        pc: () => import('./pc.json').then((m) => m.default as unknown as File),
+        mobile: () => import('./mobile.json').then((m) => m.default as unknown as File),
+    },
+    riding: {
+        pc: () => import('../riding/pc.json').then((m) => m.default as unknown as File),
+        mobile: () => import('../riding/mobile.json').then((m) => m.default as unknown as File),
+    },
 };
-const cache: Partial<Record<Variant, File>> = {};
+const cache: Record<BoardSet, Partial<Record<Variant, File>>> = { central: {}, riding: {} };
 /** 사이트에 같이 올린 사진: 주소 → [폭, 높이, 만들어 둔 폭들] */
-const PHOTOS = { ...fieldsFile.photos, ...regionPhotos.photos } as unknown as Record<string, [number, number, number[]]>;
+const PHOTOS = { ...fieldsFile.photos, ...regionPhotos.photos, ...ridingFile.photos } as unknown as Record<string, [number, number, number[]]>;
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const put = (html: string, values: Record<string, string>) => html.replace(/\{\{(\w+)\}\}/g, (m, k: string) => values[k] ?? m);
@@ -44,7 +55,7 @@ function coverTitle(name: string, duration: string): string {
 
 /** 지역 상품 이름은 시안처럼 두 줄로(「フブスグル湖＆」 「温泉・火山湖ツアー」) — 가장 긴 줄이 표지 폭에 들게 줄인다 */
 function regionTitle(name: string, duration: string): string {
-    const lines = name.replace(/(湖[＆と])(.)/, '$1\n$2').replace(/^(ゴビ砂漠)\s*(.+)$/, '$1\n$2').replace(/^(モンゴル・)(.+)$/, '$1\n$2').split(/\n|\s+/).filter(Boolean);
+    const lines = name.replace(/(湖[＆と])(.)/, '$1\n$2').replace(/^(ゴビ砂漠)\s*(.+)$/, '$1\n$2').replace(/^(モンゴル・)(.+)$/, '$1\n$2').replace(/^(モンゴル)(乗馬旅行)$/, '$1\n$2').split(/\n|\s+/).filter(Boolean);
     const size = Math.min(1, 8 / Math.max(...lines.map((l) => [...l].length)));
     return `<span${size < 1 ? ` style="font-size:${size.toFixed(2)}em"` : ''}>${lines.map(esc).join('<br>')}</span>${duration ? `<br><span style="color:#3FF2CB">${esc(duration)}</span>` : ''}`;
 }
@@ -86,6 +97,26 @@ function photos(html: string, v: (k: string) => string): string {
         const size = own ? ` data-ratio="${(own[0] / own[1]).toFixed(3)}"` : '';
         return `<img data-df="${key}" loading="lazy" decoding="async"${size}${set ? ` srcset="${esc(set)}" sizes="(max-width: 860px) 100vw, 860px"` : ''} src="${esc(productImageUrl(src, 960))}"`;
     });
+}
+
+/** 승마 — 승마 시안의 보드에 상품 일정에 맞춘 글 · 카드 · 지도를 채운다 */
+function ridingHtml(file: File, days: SceneDay[] | null | undefined, name: string, duration: string, variant: Variant, shown: string[] | null): string {
+    const view = ridingView(days);
+    const own = duration || `${view.days.length - 1}泊${view.days.length}日`;
+    const values: Record<string, string> = {
+        ...view.values,
+        cover_title: regionTitle(name, own),
+        cover_alt: esc(name),
+        // 강을 내려다보는 말 사진(지금 파는 4泊5日)은 시안처럼 아래쪽에 맞춘다
+        cover_pos: name === SAMPLE_NAME.riding ? '50% 100%' : '50% 85%',
+        rides: view.rides.map((r) => put(file.parts.ride!, { ...r, n: String(r.n), big: rideBig(r.big) })).join(''),
+        course_title: `${esc(name)}<br>${esc(own)}`,
+        map_label: esc(`${name}${own}のルートマップ`),
+        map: ridingMap(view, variant),
+        days: courseRows(view.days, file.parts),
+        places: placeGrid(view.places, file.parts),
+    };
+    return file.sections.filter((s) => !shown || shown.includes(s.id)).map((s) => `<div class="csn${s.board}">${put(s.html, values)}</div>`).join('');
 }
 
 const swapAll = (html: string, list: [string, string][]) => list.reduce((h, [a, b]) => h.split(a).join(b), html);
@@ -148,30 +179,34 @@ function useMontserrat() {
     }, []);
 }
 
-const SAMPLE_NAME: Record<RegionId, string> = { gobi: 'ゴビ砂漠 大自然ツアー', khuvsgul: 'フブスグル湖と大自然ツアー', riding: 'モンゴル乗馬旅行' };
+const SAMPLE_NAME: Record<RegionId | 'riding', string> = { gobi: 'ゴビ砂漠 大自然ツアー', khuvsgul: 'フブスグル湖と大自然ツアー', riding: 'モンゴル乗馬旅行' };
 
-function CentralSummer({ variant, v, instances, days, region }: DesignTemplateProps & { variant: Variant; region?: RegionId }) {
+function CentralSummer({ variant, v, instances, days, region }: DesignTemplateProps & { variant: Variant; region?: RegionId | 'riding' }) {
     useMontserrat();
-    const [file, setFile] = useState<File | undefined>(cache[variant]);
+    const set: BoardSet = region === 'riding' ? 'riding' : 'central';
+    const [file, setFile] = useState<File | undefined>(cache[set][variant]);
     const ref = useRef<HTMLDivElement>(null);
     useEffect(() => {
         let alive = true;
-        if (cache[variant]) { setFile(cache[variant]); return; }
-        LOAD[variant]().then((f) => {
-            cache[variant] = f;
+        if (cache[set][variant]) { setFile(cache[set][variant]); return; }
+        LOAD[set][variant]().then((f) => {
+            cache[set][variant] = f;
             if (alive) setFile(f);
         });
         return () => { alive = false; };
-    }, [variant]);
+    }, [set, variant]);
 
     const facts = useMemo(() => centralFacts(days), [days]);
-    const view = useMemo(() => (region ? regionView(region, days) : null), [region, days]);
+    const view = useMemo(() => (region && region !== 'riding' ? regionView(region, days) : null), [region, days]);
     const shown = instances ? instances.map((i) => i.def) : null;
     let html = '';
-    if (file && view) {
+    if (file && region === 'riding') {
+        const own = v(PRODUCT_KEYS.has) === '1' ? splitProductTitle(v(PRODUCT_KEYS.name), v(PRODUCT_KEYS.duration)) : null;
+        html = photos(ridingHtml(file, days, own?.name.trim() || SAMPLE_NAME.riding, own?.duration ?? '', variant, shown), v);
+    } else if (file && view) {
         const own = v(PRODUCT_KEYS.has) === '1' ? splitProductTitle(v(PRODUCT_KEYS.name), v(PRODUCT_KEYS.duration)) : null;
         // 「ゴビ砂漠 6泊7日（市内観光付き）」처럼 이름 가운데 든 기간은 아래 줄 기간과 겹쳐 뺀다
-        const name = own?.name.replace(/\s*\d+泊\d+日\s*/, ' ').trim() || SAMPLE_NAME[region!];
+        const name = own?.name.replace(/\s*\d+泊\d+日\s*/, ' ').trim() || SAMPLE_NAME[region as RegionId];
         const duration = own ? own.duration : `${view.days.length - 1}泊${view.days.length}日`;
         const plain = view.plainNumber;
         const parts = plain ? { ...file.parts, row: swapAll(file.parts.row, PLAIN_ROW[variant]), rowGap: PLAIN_GAP[variant] } : file.parts;
@@ -237,7 +272,7 @@ function CentralSummer({ variant, v, instances, days, region }: DesignTemplatePr
     // 보드를 받는 동안 자리(대략 높이) — 일정 앞 묶음 · 일정 뒤 사진 모음
     if (!file) {
         const head = !shown || shown.includes('표지');
-        return <div style={{ minHeight: variant === 'pc' ? (head ? 26400 : 1900) : (head ? 14700 : 900), background: '#EFEFED' }} />;
+        return <div style={{ minHeight: variant === 'pc' ? (head ? (set === 'riding' ? 36000 : 26400) : 1900) : (head ? (set === 'riding' ? 20500 : 14700) : 900), background: '#EFEFED' }} />;
     }
     return (
         <>
@@ -258,8 +293,8 @@ function CentralSummer({ variant, v, instances, days, region }: DesignTemplatePr
 export const CentralSummerPc: ComponentType<DesignTemplateProps> = (props) => <CentralSummer {...props} variant="pc" />;
 export const CentralSummerMobile: ComponentType<DesignTemplateProps> = (props) => <CentralSummer {...props} variant="mobile" />;
 
-/** 고비사막 · 홉스굴 · 승마 — 같은 보드, 지역 글 · 사진 */
-export const regionTemplate = (region: RegionId) => {
+/** 고비사막 · 홉스굴 — 같은 보드, 지역 글 · 사진 / 승마 — 승마 보드 */
+export const regionTemplate = (region: RegionId | 'riding') => {
     const Pc: ComponentType<DesignTemplateProps> = (props) => <CentralSummer {...props} variant="pc" region={region} />;
     const Mobile: ComponentType<DesignTemplateProps> = (props) => <CentralSummer {...props} variant="mobile" region={region} />;
     return { pc: Pc, mobile: Mobile };
