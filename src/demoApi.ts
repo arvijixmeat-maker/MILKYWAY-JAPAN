@@ -12,7 +12,7 @@ const docOf = (n: number) => ({ name: P[0][1], description: '', days: (SAMPLE_DA
 const mk = (i: number, status: string, start: number, nights: number, people: number, total: number, extra: Row = {}): Row => ({
     id: `demo-r${i}`, reservationNumber: `MN${100 + i}`, type: 'product', productId: P[i % 4][0], productName: P[i % 4][1], customerName: names[i % names.length],
     startDate: day(start), endDate: day(start + nights), createdAt: sql(-i * 9), status, travelers: people, totalPeople: people, totalPrice: total, depositAmount: 20000, balanceAmount: total - 20000,
-    depositStatus: status === 'pending_payment' ? 'unpaid' : 'paid', balanceStatus: 'unpaid', phone: '080-0000-0000', email: 'name@example.com', notes: '', source: i % 3 ? null : 'line',
+    depositStatus: status === 'pending_payment' ? 'unpaid' : 'paid', balanceStatus: 'unpaid', phone: `080-0000-${String(1001 + i)}`, email: 'name@example.com', notes: '', source: i % 3 ? null : 'line',
     history: [{ timestamp: iso(-i * 9), type: 'created', description: '예약 접수' }], ...extra,
 });
 const reservations: Row[] = [
@@ -27,7 +27,7 @@ const reservations: Row[] = [
     mk(5, 'completed', -20, 5, 3, 330000, { depositStatus: 'paid', balanceStatus: 'paid' }), mk(6, 'cancelled', 33, 3, 2, 210000), mk(7, 'confirmed', 5, 3, 2, 198000), mk(8, 'reservation_requested', 90, 5, 5, 640000),
     ...Array.from({ length: 16 }, (_, k) => mk(9 + k, k % 5 === 4 ? 'cancelled' : 'completed', -40 - k * 9, 4, 2 + (k % 4), 200000 + k * 21000, { balanceStatus: 'paid' })),
 ];
-const mq = (i: number, status: string, extra: Row = {}): Row => ({ id: `demo-q${i}`, quoteNumber: `MN${140 + i}`, type: 'personal', name: names[13 - i], destination: ['ゴビ砂漠, 乗馬・トレッキング', 'フブスグル湖', 'テレルジ国立公園', 'カラコルム'][i % 4], headcount: '大人2名', period: `${day(58)} ~ ${day(65)}`, createdAt: sql(-i * 3), updatedAt: sql(-i * 3), status, phone: '080-0000-0000', email: `q${i}@example.com`, travelTypes: ['友だち旅行', '写真・天の川', '乗馬・アクティビティ'], accommodations: ['ゲル: スタンダードツーリストゲル'], vehicle: 'こだわらない', budget: '', additionalRequest: '乗馬と星空がみたいです。\n【航空券】未発券', tracking: null, ...extra });
+const mq = (i: number, status: string, extra: Row = {}): Row => ({ id: `demo-q${i}`, quoteNumber: `MN${140 + i}`, type: 'personal', name: names[13 - i], destination: ['ゴビ砂漠, 乗馬・トレッキング', 'フブスグル湖', 'テレルジ国立公園', 'カラコルム'][i % 4], headcount: '大人2名', period: `${day(58)} ~ ${day(65)}`, createdAt: sql(-i * 3), updatedAt: sql(-i * 3), status, phone: `080-0000-${String(2001 + i)}`, email: `q${i}@example.com`, travelTypes: ['友だち旅行', '写真・天の川', '乗馬・アクティビティ'], accommodations: ['ゲル: スタンダードツーリストゲル'], vehicle: 'こだわらない', budget: '', additionalRequest: '乗馬と星空がみたいです。\n【航空券】未発券', tracking: null, ...extra });
 const quotes: Row[] = [
     mq(0, 'new'), mq(1, 'processing', { documentContent: docOf(5) }),
     mq(2, 'answered', { confirmedPrice: 340000, deposit: 20000, confirmedStartDate: day(58), confirmedEndDate: day(62), documentContent: docOf(5), tracking: { sentAt: sql(-7), firstViewedAt: null, lastViewedAt: null, viewCount: 0 }, updatedAt: sql(-7) }),
