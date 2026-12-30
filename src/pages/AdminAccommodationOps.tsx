@@ -29,7 +29,8 @@ type View = 'rooms' | 'assign' | 'fleet';
 const VIEWS: View[] = ['rooms', 'assign', 'fleet'];
 const ASSIGN_HIDDEN = ['cancelled', 'canceled', 'refunded'];
 const CONFIRMED_STATUSES = ['confirmed', 'paid', 'completed'];
-const isBooked = (r: StayReservation) => CONFIRMED_STATUSES.includes(r.status || '') || r.depositStatus === 'paid';
+/** 확정 예약 — 입금했어도 취소 · 환불된 예약은 뺀다 */
+const isBooked = (r: StayReservation) => !ASSIGN_HIDDEN.includes(r.status || '') && (CONFIRMED_STATUSES.includes(r.status || '') || r.depositStatus === 'paid');
 
 export const AdminAccommodationOps: React.FC = () => {
     const [params, setParams] = useSearchParams();
@@ -114,11 +115,11 @@ export const AdminAccommodationOps: React.FC = () => {
         opsMap.forEach((o) => { for (const k of [o.vehicleId, o.driverId]) if (k) m.set(k, (m.get(k) || 0) + 1); });
         return m;
     }, [opsMap]);
-    const assignList = useMemo(() => reservations.filter((r) => !ASSIGN_HIDDEN.includes(r.status || '') && isBooked(r)), [reservations]);
+    const assignList = useMemo(() => reservations.filter(isBooked), [reservations]);
     const options = useMemo(() => buildOptions(hotels, learnStays(reservations)), [hotels, reservations]);
 
     // ── 숙소 수배 목록 ──
-    const base = useMemo(() => reservations.filter((r) => scope === 'all' || isBooked(r) || r.type === 'quote'), [reservations, scope]);
+    const base = useMemo(() => reservations.filter((r) => scope === 'all' || isBooked(r) || (r.type === 'quote' && !ASSIGN_HIDDEN.includes(r.status || ''))), [reservations, scope]);
     const years = useMemo(() => {
         // 올해와 내년은 늘 갈 수 있게 — 내년 예약이 아직 없으면 올해에서 멈추던 문제
         const now = new Date().getFullYear();

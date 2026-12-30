@@ -139,7 +139,7 @@ export const StayList: React.FC<{
                                         const sum = summaryOf(r);
                                         return (
                                             <tr key={r.id} onClick={() => onOpen(r)} style={{ cursor: 'pointer' }}>
-                                                <th scope="row"><a href={hrefOf(r)} lang="ja" style={{ whiteSpace: 'nowrap' }} onClick={openOn(() => onOpen(r))}>{r.customerName || '이름 없음'}</a><div className="num sub">{r.reservationNumber || '번호 없음'}</div></th>
+                                                <th scope="row"><a href={hrefOf(r)} lang="ja" className="sdx-stay-link" onClick={openOn(() => onOpen(r))}>{r.customerName || '이름 없음'}</a><div className="num sub">{r.reservationNumber || '번호 없음'}</div></th>
                                                 <td><span className="num" style={s('font-size:13px;white-space:nowrap')}>{periodText(r)}</span><div className="sub">{nightsText(r) || '–'}</div></td>
                                                 <td><span lang="ja">{productOf(r)}</span><div className="sub">{r.travelers || '–'}명</div></td>
                                                 <td><Progress r={r} dirty={dirty.has(r.id)} /></td>
