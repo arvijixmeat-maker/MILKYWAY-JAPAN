@@ -6,6 +6,7 @@ import { eq, desc, or } from 'drizzle-orm';
 import { initializeLucia } from '../lib/auth';
 import { getCookie } from 'hono/cookie';
 import { issueReservationInvoice, missingPayPalEnv, readInvoice } from '../lib/reservationInvoice';
+import { readPayPalInvoiceAmount } from '../lib/paypal';
 import { isAdminRequest, requireAdmin } from '../lib/adminAuth';
 import { stripOpsFromContract } from '../lib/tourOps';
 import { getSessionUser } from '../lib/userAuth';
@@ -483,7 +484,9 @@ app.post('/:id/paypal-invoice', requireAdmin, async (c) => {
                     : `PayPal 설정이 없어 청구서를 만들 수 없습니다 (${reason}).`;
             return c.json({ error: msg, reason }, reason === 'not_found' ? 404 : 400);
         }
-        return c.json({ ...invoice, created });
+        // 예전에 만든 청구서는 금액이 저장돼 있지 않아 PayPal 에서 읽는다(못 읽으면 비워 둠)
+        const amount = invoice.amount ?? await readPayPalInvoiceAmount(c.env, invoice.invoiceId);
+        return c.json({ ...invoice, amount, created });
     } catch (e: any) {
         console.error('[PayPal Invoice] admin issue failed', e);
         return c.json({ error: e?.message || 'PayPal 청구서 생성 실패' }, 500);

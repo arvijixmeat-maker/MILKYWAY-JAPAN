@@ -35,7 +35,7 @@ export function buildReservationFromQuote(request: QuoteRequest, data: ConvertIn
         // 'quote' 로 만들면 예약관리 화면이 견적 행으로 취급해 문서 저장·고객 링크가 견적 테이블로 가 버린다
         type: 'custom',
         source: channelOf(request),
-        product_name: doc?.name || `${request.destination || 'モンゴル'} 맞춤견적`,
+        product_name: doc?.name || `${request.destination || 'モンゴル'} オーダーメイドツアー`,
         // 서버(POST /api/reservations)는 customer_info.{name,email,phone} 를 읽는다
         // — 예전 전환 코드는 customer_name 으로 보내 항상 400(필수값 누락)으로 실패했다
         customer_info: { name: request.name, email: request.email || '', phone: request.phone || '' },

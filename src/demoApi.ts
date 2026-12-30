@@ -91,6 +91,7 @@ const outside = async (url: URL, init?: RequestInit): Promise<Response | null> =
     if (/paypal\.com$/.test(url.hostname)) {
         if (url.pathname.endsWith('/token')) return json({ access_token: 't' });
         if (url.pathname.endsWith('/send')) { const id = url.pathname.split('/').slice(-2)[0]; return json({ href: `https://www.sandbox.paypal.com/invoice/p/#${id}` }); }
+        if ((init?.method || 'GET') === 'GET') { const inv = invoices.get(url.pathname.split('/').pop()!); return json({ amount: { value: inv?.items?.[0]?.unit_amount?.value } }); }
         if ((init?.method || 'GET') === 'POST') { const id = `INV2-DEMO-${invoices.size + 1}`; invoices.set(id, body); log.paypal.push(body); return json({ id }, 201, { Location: `https://x/${id}` }); }
     }
     return null;

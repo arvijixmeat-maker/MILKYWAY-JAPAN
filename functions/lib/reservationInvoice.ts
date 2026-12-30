@@ -15,7 +15,7 @@ export interface PayPalEnv {
     PAYPAL_BUSINESS_EMAIL?: string;
     PAYPAL_ENVIRONMENT?: string;
 }
-export interface StoredInvoice { invoiceId: string; invoiceNumber: string; payUrl: string; createdAt: string }
+export interface StoredInvoice { invoiceId: string; invoiceNumber: string; payUrl: string; createdAt: string; /** 청구 금액(엔) — 예전 청구서에는 없음 */ amount?: number }
 
 export const readInvoice = (row: any): StoredInvoice | null => {
     const raw = row?.paypal_invoice;
@@ -69,7 +69,7 @@ export async function issueReservationInvoice(env: PayPalEnv, db: any, reservati
         depositAmount: deposit,
         environment: env.PAYPAL_ENVIRONMENT,
     });
-    const invoice: StoredInvoice = { ...result, createdAt: new Date().toISOString() };
+    const invoice: StoredInvoice = { ...result, createdAt: new Date().toISOString(), amount: Math.round(deposit) };
     await saveInvoice(db, reservationId, invoice);
     return { invoice, created: true };
 }
