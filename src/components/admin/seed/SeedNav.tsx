@@ -23,7 +23,7 @@ export const SeedNav: React.FC<{ activePage: string; pending: AdminPending | nul
         navigate('/admin/login');
     };
     return (
-        <nav className="sd-nav" aria-label="관리자 메뉴">
+        <nav className="sdx-nav" aria-label="관리자 메뉴">
             <a href="/admin" aria-label="Milkyway Japan 관리자 홈" style={s('padding:0 12px;display:flex;align-items:center;gap:12px;color:inherit')}>
                 <BrandMark />
                 <span>
@@ -32,8 +32,8 @@ export const SeedNav: React.FC<{ activePage: string; pending: AdminPending | nul
                 </span>
             </a>
             {ADMIN_NAV.map((group) => (
-                <div key={group.key} className="sd-nav-group">
-                    <div className="sd-nav-label">{group.label}</div>
+                <div key={group.key} className="sdx-nav-group">
+                    <div className="sdx-nav-label">{group.label}</div>
                     {group.items.map((item) => {
                         const count = navCount(item.id, pending);
                         return (
@@ -46,7 +46,7 @@ export const SeedNav: React.FC<{ activePage: string; pending: AdminPending | nul
                     })}
                 </div>
             ))}
-            <div className="sd-nav-foot">
+            <div className="sdx-nav-foot">
                 <div style={{ minWidth: 0 }}>
                     <div className="num" style={s('font-size:14px;font-weight:bold;overflow:hidden;text-overflow:ellipsis')}>{(user?.name || '').trim() || 'Admin'}</div>
                     <div style={s('font-size:12px;line-height:150%;color:(gray-700)')}>운영 관리자</div>

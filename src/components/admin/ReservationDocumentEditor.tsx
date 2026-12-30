@@ -292,6 +292,8 @@ export const ReservationDocumentEditor: React.FC<Props> = ({
     const [notice, setNotice] = useState<string | null>(null);
     const [spotTarget, setSpotTarget] = useState<{ d: number; a: number } | null>(null);
     const { sources } = useTripSources();
+    // 부모가 다시 그려져도(가이드 · 숙소를 고르는 창을 열 때 등) 내용이 같으면 고치던 것을 지우지 않는다
+    const initialKey = useMemo(() => JSON.stringify(initialContent ?? null), [initialContent]);
     // ── 열릴 때 초기값 ──
     useEffect(() => {
         if (!open) return;
@@ -321,7 +323,7 @@ export const ReservationDocumentEditor: React.FC<Props> = ({
         setTitlePick(null);
         resetDrafts();
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [open, initialContent, tourStartDate, tourEndDate]);
+    }, [open, initialKey, tourStartDate, tourEndDate]);
 
     // ── 상품 목록 (일정 불러오기) ──
     useEffect(() => {
@@ -669,7 +671,7 @@ export const ReservationDocumentEditor: React.FC<Props> = ({
                         <div style={s('margin-top:4px;font-size:13px;color:(gray-700)')}>더 넣을 수 있어요</div>
                         <div style={s('display:flex;flex-wrap:wrap;gap:8px')}>{rest.map((t) => chip(t, false))}</div>
                     </>}
-                    <div className="sd-fields" style={{ gap: 8 }}>
+                    <div className="sdx-fields" style={{ gap: 8 }}>
                         <TextField aria-label={`${isInc ? '포함' : '불포함'} 한국어`} placeholder="직접 추가, 한국어 (관리자용)" value={custom[kind].ko} onChange={(e) => { const v = e.target.value; setCustom((c) => ({ ...c, [kind]: { ...c[kind], ko: v } })); }} />
                         <TextField
                             aria-label={`${isInc ? '포함' : '불포함'} 일본어`} placeholder="日本語（お客様画面）" value={custom[kind].ja}
@@ -686,10 +688,10 @@ export const ReservationDocumentEditor: React.FC<Props> = ({
             : <span style={{ ...s('flex:none;display:flex;align-items:center;justify-content:center;border-radius:9999px;background:(gray-100)'), width: size, height: size }}><SdIcon name="image" size={18} /></span>);
 
         return (
-            <div className="seed sd-plan" data-mw-overlay="">
-                <header className="sd-plan-head">
+            <div className="seed sdx-plan" data-mw-overlay="">
+                <header className="sdx-plan-head">
                     <div style={s('min-width:0;display:flex;align-items:center;gap:14px')}>
-                        <button type="button" className="sd-close" aria-label="상세 화면으로 돌아가기" onClick={onClose}><SdIcon name="left" size={20} /></button>
+                        <button type="button" className="sdx-close" aria-label="상세 화면으로 돌아가기" onClick={onClose}><SdIcon name="left" size={20} /></button>
                         <div style={{ minWidth: 0 }}>
                             <h1 style={s('font-size:20px;font-weight:bold;line-height:135%')}><span lang="ja">{customer?.name || '고객'}</span> {previewMode === 'confirmed' ? '확정 일정표' : '견적 제안서'}</h1>
                             <p style={s('font-size:13px;line-height:150%;color:(gray-700)')}>{[customer?.tripNumber, `${steps.length}단계 중 ${nDone}단계 입력`, dirty ? '저장 전' : initialContent ? '저장됨' : '새 문서'].filter(Boolean).join(' · ')}</p>
@@ -704,10 +706,10 @@ export const ReservationDocumentEditor: React.FC<Props> = ({
                 </header>
 
                 {saveError && (
-                    <div role="alert" className="sd-plan-bar red"><SdIcon name="warn" size={18} /><span style={{ flex: 1 }}>{saveError}</span><IconButton icon="close" label="알림 닫기" plain size={32} onClick={() => setSaveError(null)} /></div>
+                    <div role="alert" className="sdx-plan-bar red"><SdIcon name="warn" size={18} /><span style={{ flex: 1 }}>{saveError}</span><IconButton icon="close" label="알림 닫기" plain size={32} onClick={() => setSaveError(null)} /></div>
                 )}
                 {notice && (
-                    <div role="status" className="sd-plan-bar">
+                    <div role="status" className="sdx-plan-bar">
                         <SdIcon name="check" size={18} /><span style={{ flex: 1 }}>{notice}</span>
                         {undoDays && <TextButton onClick={undoAll}>일정 되돌리기</TextButton>}
                         <IconButton icon="close" label="알림 닫기" plain size={32} onClick={() => { setNotice(null); setUndoDays(null); }} />
@@ -716,26 +718,26 @@ export const ReservationDocumentEditor: React.FC<Props> = ({
 
                 <div style={s('flex:1;min-height:0;position:relative;display:flex')}>
                     <div ref={scrollRef} style={s('flex:1;min-width:0;overflow-y:auto')}>
-                        <div className="sd-plan-body">
-                            <nav aria-label="입력 단계" className="sd-plan-steps">
+                        <div className="sdx-plan-body">
+                            <nav aria-label="입력 단계" className="sdx-plan-steps">
                                 {steps.map((st) => (
                                     <button key={st.id} type="button" aria-current={curStep === st.id ? 'true' : undefined} onClick={() => openStep(st.id)}>
-                                        <span className={`num sd-plan-no${st.ok ? ' ok' : ''}`}>{st.ok ? <SdIcon name="check" size={16} /> : st.n}</span>
+                                        <span className={`num sdx-plan-no${st.ok ? ' ok' : ''}`}>{st.ok ? <SdIcon name="check" size={16} /> : st.n}</span>
                                         <span><b>{st.label}</b><small>{stepMeta[st.id]}</small></span>
                                     </button>
                                 ))}
                             </nav>
 
-                            <main className="sd-plan-main">
+                            <main className="sdx-plan-main">
                                 {page === 'info' && <>
                                     <div onFocusCapture={() => setFocus({ section: 'q-info', at: Date.now() })}>
                                         <Panel id="sdp-customer" title="고객 정보" sub="견적 요청과 예약에서 자동으로 채워져요">
-                                            <div className="sd-fields">
+                                            <div className="sdx-fields">
                                                 <TextField label="고객 이름" readOnly value={customer?.name || '–'} style={{ flex: '2 1 200px' }} />
                                                 <NumberField label="인원" suffix="명" value={people} onValue={(v) => setPeople(Math.min(60, Math.max(1, Number(v) || 1)))} style={{ flex: '1 1 110px' }} />
                                                 <TextField label="기간" readOnly lang="ja" value={nights != null && nights >= 0 ? `${nights}泊${nights + 1}日` : ''} placeholder="날짜를 넣으면 자동" style={{ flex: '1 1 110px' }} />
                                             </div>
-                                            <div className="sd-fields">
+                                            <div className="sdx-fields">
                                                 <TextField type="date" label="출발일" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
                                                 <TextField type="date" label="도착일" min={startDate || undefined} value={endDate} onChange={(e) => setEndDate(e.target.value)} />
                                                 {flight('항공편 IN (선택)', 'flightIn', '도착 시간')}
@@ -745,13 +747,13 @@ export const ReservationDocumentEditor: React.FC<Props> = ({
                                     </div>
                                     <div onFocusCapture={() => setFocus({ section: 'q-price', at: Date.now() })}>
                                         <Panel id="sdp-price" title="여행 금액" sub="총액과 잔금은 자동으로 계산돼요">
-                                            <div className="sd-fields">
+                                            <div className="sdx-fields">
                                                 <NumberField label="1인 요금" suffix="엔" placeholder="0" value={perPerson || ''} onValue={(v) => setDs((x) => ({ ...x, overview: { ...x.overview, pricePerPerson: String(num(v)) } }))} />
                                                 <NumberField label="예약금 (팀당, PayPal)" suffix="엔" placeholder={previewMode === 'quote' ? (autoDeposit || DEPOSIT_PER_GROUP).toLocaleString('ja-JP') : '0'} value={deposit || ''} onValue={(v) => setDeposit(num(v))} />
                                             </div>
-                                            <details className="sd-details">
+                                            <details className="sdx-details">
                                                 <summary>추가·할인, 비고, 숙박 등급 (선택)</summary>
-                                                <div className="sd-fields">
+                                                <div className="sdx-fields">
                                                     <TextField label="추가·할인" placeholder="-¥10,000 (イベント割引)" value={ds.quoteDoc.adjustment} onChange={(e) => setQ({ adjustment: e.target.value })} />
                                                     <TextField label="비고" value={ds.quoteDoc.remark} onChange={(e) => setQ({ remark: e.target.value })} />
                                                     <SelectBox label="숙박 등급" value={ds.quoteDoc.stayGrade} onValue={(v) => setQ({ stayGrade: v === 'standard' ? 'standard' : 'premium' })}>
@@ -760,7 +762,7 @@ export const ReservationDocumentEditor: React.FC<Props> = ({
                                                 </div>
                                             </details>
                                             {marginOwner && (
-                                                <div className="sd-legacy"><MarginCalculator kind={marginOwner.kind} ownerId={marginOwner.id} saleTotal={total} people={people} /></div>
+                                                <div className="sdx-legacy"><MarginCalculator kind={marginOwner.kind} ownerId={marginOwner.id} saleTotal={total} people={people} /></div>
                                             )}
                                         </Panel>
                                     </div>
@@ -782,12 +784,12 @@ export const ReservationDocumentEditor: React.FC<Props> = ({
                                                 const on = i === cur;
                                                 const stay = assignedOf(x.day)?.name || x.accommodation?.name || '';
                                                 return (
-                                                    <button key={i} type="button" className="sd-day" aria-pressed={on} onClick={() => selectDay(i)}>
+                                                    <button key={i} type="button" className="sdx-day" aria-pressed={on} onClick={() => selectDay(i)}>
                                                         <span className="num">DAY {x.day}</span><b lang="ja">{x.title || '제목 없음'}</b><small lang="ja">{[dateLabel(i).replace(/[()]/g, ''), stay].filter(Boolean).join(' · ') || '숙소 미정'}</small>
                                                     </button>
                                                 );
                                             })}
-                                            <button type="button" className="sd-day add" onClick={() => { addDay(); setTitlePick(null); setHotelPick(null); }}><SdIcon name="plus" size={20} />DAY 추가하기</button>
+                                            <button type="button" className="sdx-day add" onClick={() => { addDay(); setTitlePick(null); setHotelPick(null); }}><SdIcon name="plus" size={20} />DAY 추가하기</button>
                                         </div>
                                     </Panel>
 
@@ -802,7 +804,7 @@ export const ReservationDocumentEditor: React.FC<Props> = ({
                                                         : <IconButton icon="trash" label="DAY 삭제" onClick={() => removeDay(cur)} />}
                                                 </div>
                                             }>
-                                                <div className="sd-fields" style={{ alignItems: 'flex-start' }}>
+                                                <div className="sdx-fields" style={{ alignItems: 'flex-start' }}>
                                                     <div data-film-focus="" style={s('flex:2 1 240px;min-width:0;display:flex;align-items:flex-end;gap:8px')}>
                                                         <TextField label="DAY 제목" lang="ja" placeholder="ウランバートル" value={d.title} help={d.titleKo ? `뜻: ${d.titleKo}` : undefined} style={{ flex: 1 }} onFocus={() => focusDay(d.day, true)} onChange={(e) => patchDay(cur, { title: e.target.value })} />
                                                         {spotPool.length > 0 && <IconButton icon="image" label="여행지에서 고르기" aria-expanded={titlePick === cur} onClick={() => { setTitlePick(titlePick === cur ? null : cur); focusDay(d.day, true); }} style={{ marginBottom: d.titleKo ? 26 : 0 }} />}
@@ -811,12 +813,12 @@ export const ReservationDocumentEditor: React.FC<Props> = ({
                                                     <TextField label="이동 시간" lang="ja" placeholder="約4時間" value={d.move || ''} onChange={(e) => patchDay(cur, { move: e.target.value })} />
                                                 </div>
                                                 {titlePick === cur && (
-                                                    <div data-film-focus="" className="sd-soft">
+                                                    <div data-film-focus="" className="sdx-soft">
                                                         <div style={s('display:flex;align-items:center;gap:8px;font-size:13px;color:(gray-700)')}>
                                                             <span style={{ flex: 1 }}>고르면 DAY 제목과 일정 카드 사진이 함께 바뀌어요</span>
                                                             {d.titleImage && <TextButton onClick={() => { patchDay(cur, { titleImage: undefined }); focusDay(d.day, true); }}>사진 빼기</TextButton>}
                                                         </div>
-                                                        <div className="sd-spots" style={{ maxHeight: 300, overflowY: 'auto' }}>
+                                                        <div className="sdx-spots" style={{ maxHeight: 300, overflowY: 'auto' }}>
                                                             {spotPool.map((sp) => (
                                                                 <button key={sp.id} type="button" aria-pressed={d.titleImage === sp.images![0]} title={`고객 화면: ${cleanSpotName(sp.name_kr)}`} onClick={() => { patchDay(cur, { title: cleanSpotName(sp.name_kr), titleImage: sp.images![0], titleKo: undefined }); setTitlePick(null); focusDay(d.day, true); }}>
                                                                     {round(sp.images![0], 60)}<span>{koSpotName(sp.name_kr)}</span>
@@ -828,7 +830,7 @@ export const ReservationDocumentEditor: React.FC<Props> = ({
                                                 <TextField label="DAY 포인트 (선택)" lang="ja" placeholder="고객 화면의 DAY 안에 보여요" value={d.note || ''} help={d.noteKo ? `뜻: ${d.noteKo}` : undefined} onChange={(e) => patchDay(cur, { note: e.target.value, noteKo: undefined })} />
 
                                                 <div>
-                                                    <div style={s('margin-bottom:12px;display:flex;gap:12px;font-size:14px;font-weight:bold')}><span style={{ width: 18 }} /><span style={{ flex: 1 }}>일정 (일본어)</span><span style={{ flex: 1 }}>한국어 뜻 · 관리자만 보여요</span></div>
+                                                    <div style={s('margin-bottom:12px;display:flex;gap:12px;font-size:14px;font-weight:bold')}><span style={{ width: 18 }} /><span style={{ flex: 1 }}>일정 (일본어)</span><span style={{ flex: 1 }}>한국어 뜻 · 관리자만 보여요</span><span style={{ width: 32 }} /></div>
                                                     {bulkEdit ? (
                                                         <MultilineTextField
                                                             autoFocus lang="ja" rows={Math.max(6, d.activities.length + 1)} aria-label="일정, 한 줄에 하나" help="한 줄에 하나씩 적어요. 이름이 그대로인 줄은 사진과 뜻을 지켜요"
@@ -838,7 +840,7 @@ export const ReservationDocumentEditor: React.FC<Props> = ({
                                                     ) : (
                                                         <div style={s('display:flex;flex-direction:column;gap:8px')}>
                                                             {d.activities.map((a, j) => (
-                                                                <div key={j} className="sd-line">
+                                                                <div key={j} className="sdx-line">
                                                                     <span className="num">{j + 1}</span>
                                                                     <TextField
                                                                         id={`sdp-line-${j}`} lang="ja" aria-label={`일본어 일정 ${j + 1}`} value={a.title} onChange={(e) => setLine(j, e.target.value)}
@@ -854,7 +856,7 @@ export const ReservationDocumentEditor: React.FC<Props> = ({
                                                                             if (e.key === 'Backspace' && !a.title) { e.preventDefault(); dropLine(j); }
                                                                         }}
                                                                     />
-                                                                    <span className="sd-line-ko">{a.ko || (a.title ? '직접 고친 줄이라 한국어 뜻이 없어요' : '')}</span>
+                                                                    <span className="sdx-line-ko">{a.ko || (a.title ? '직접 고친 줄이라 한국어 뜻이 없어요' : '')}</span>
                                                                     <IconButton icon="close" label={`일정 ${j + 1} 지우기`} plain size={32} onClick={() => dropLine(j)} />
                                                                 </div>
                                                             ))}
@@ -866,7 +868,7 @@ export const ReservationDocumentEditor: React.FC<Props> = ({
                                                     </div>
                                                 </div>
 
-                                                <details className="sd-details">
+                                                <details className="sdx-details">
                                                     <summary>줄별 사진 (선택) · 관광지 {withImg}개</summary>
                                                     <p style={s('margin-bottom:12px;font-size:13px;line-height:150%;color:(gray-700)')}>누르면 관광지에서 골라 사진과 설명을 붙일 수 있어요. 이름은 고른 관광지로 바뀌어요</p>
                                                     <div style={s('display:flex;flex-direction:column;gap:8px')}>
@@ -890,7 +892,7 @@ export const ReservationDocumentEditor: React.FC<Props> = ({
                                                         <div style={s('padding:12px;display:flex;align-items:center;gap:12px;border-radius:14px;background:(gray-50)')}>
                                                             {stayImg
                                                                 ? <img src={stayImg} alt="" style={s('flex:none;width:44px;height:44px;object-fit:cover;border-radius:12px')} />
-                                                                : <span className="sd-ico"><SdIcon name="bed" size={20} /></span>}
+                                                                : <span className="sdx-ico"><SdIcon name="bed" size={20} /></span>}
                                                             <div style={s('flex:1;min-width:0')}><b lang="ja" style={{ fontSize: 14, overflowWrap: 'anywhere' }}>{stayName || '숙소 미정'}</b>{assigned?.name && <div style={s('font-size:13px;color:(gray-700)')}>예약에 지정한 숙소</div>}</div>
                                                             <BoxButton variant="white" onClick={() => (onAssignAccommodation ? onAssignAccommodation(d.day) : setHotelPick(hotelPick === cur ? null : cur))}>{stayName ? '바꾸기' : '고르기'}</BoxButton>
                                                         </div>
@@ -900,7 +902,7 @@ export const ReservationDocumentEditor: React.FC<Props> = ({
                                                         </div>
                                                     </div>
                                                     <div style={s('flex:1.2 1 300px;min-width:0')}>
-                                                        <div className="sd-fields" style={{ gap: 8 }}>
+                                                        <div className="sdx-fields" style={{ gap: 8 }}>
                                                             {MEAL_SLOTS.map(([k, label]) => {
                                                                 const v = String((d.meals as Record<string, string> | undefined)?.[k] || '').trim();
                                                                 const isO = /^(o|○|◯)$/i.test(v);
@@ -928,7 +930,7 @@ export const ReservationDocumentEditor: React.FC<Props> = ({
                                                     </div>
                                                 </div>
                                                 {hotelPick === cur && (
-                                                    <div className="sd-soft">
+                                                    <div className="sdx-soft">
                                                         <TextField
                                                             aria-label="숙소 이름 직접 입력" lang="ja" placeholder="숙소 이름을 직접 적거나 아래에서 골라요" value={d.accommodation?.name || ''}
                                                             onChange={(e) => {
@@ -943,16 +945,16 @@ export const ReservationDocumentEditor: React.FC<Props> = ({
                                                         <div style={s('display:flex;flex-wrap:wrap;gap:8px')}>
                                                             {([['all', '전체'], ['ger', '게르'], ['premium', '고급 게르'], ['hotel', '호텔']] as const).map(([k, label]) => <ChipToggleButton key={k} selected={hotelKindTab === k} onClick={() => setHotelKindTab(k)}>{label}</ChipToggleButton>)}
                                                         </div>
-                                                        <div className="sd-hotels">
+                                                        <div className="sdx-hotels">
                                                             {hotelList.map((h) => (
                                                                 <button key={h.id} type="button" aria-pressed={d.accommodation?.name === h.name_kr} onClick={() => { fillFromHotel(cur, h); setHotelPick(null); focusDay(d.day); }}>
-                                                                    {h.images?.[0] ? <img src={h.images[0]} alt="" loading="lazy" /> : <span className="sd-ico gray"><SdIcon name="bed" size={20} /></span>}
+                                                                    {h.images?.[0] ? <img src={h.images[0]} alt="" loading="lazy" /> : <span className="sdx-ico gray"><SdIcon name="bed" size={20} /></span>}
                                                                     <span><b>{h.name_kr}</b><small>{[HOTEL_KIND[hotelKindOf(h)][0], h.city, h.star_rating ? `${h.star_rating}성` : ''].filter(Boolean).join(' · ')}</small></span>
                                                                 </button>
                                                             ))}
                                                             {hotelKindTab === 'all' && SELF_STAYS.map((nm) => (
                                                                 <button key={nm} type="button" aria-pressed={d.accommodation?.name === nm} onClick={() => { patchDay(cur, { accommodation: { name: nm, images: [] } }); setHotelPick(null); }}>
-                                                                    <span className="sd-ico gray"><SdIcon name="minus" size={20} /></span><span><b lang="ja">{nm}</b><small>숙박 없음</small></span>
+                                                                    <span className="sdx-ico gray"><SdIcon name="minus" size={20} /></span><span><b lang="ja">{nm}</b><small>숙박 없음</small></span>
                                                                 </button>
                                                             ))}
                                                         </div>
@@ -977,7 +979,7 @@ export const ReservationDocumentEditor: React.FC<Props> = ({
                                                 <div style={s('display:flex;flex-wrap:wrap;gap:8px')}>
                                                     {[['all', '전체'] as [string, string], ...regions].map(([r, label]) => <ChipToggleButton key={r} selected={spotRegion === r} onClick={() => setSpotRegion(r)}>{label}</ChipToggleButton>)}
                                                 </div>
-                                                <div className="sd-spots">
+                                                <div className="sdx-spots">
                                                     {spotList.map((sp) => {
                                                         const order = spotsPicked.indexOf(sp.id);
                                                         return (
@@ -993,7 +995,7 @@ export const ReservationDocumentEditor: React.FC<Props> = ({
                                 </>}
                             </main>
 
-                            <aside className="sd-plan-side">
+                            <aside className="sdx-plan-side">
                                 <Panel title={`총액 ${people}명`}>
                                     <span className="num" style={s('font-size:30px;font-weight:bold;line-height:135%')}>¥{yen(total)}</span>
                                     <div aria-hidden="true" style={s('display:flex;gap:3px;height:12px;border-radius:4px;overflow:hidden')}>
@@ -1013,7 +1015,7 @@ export const ReservationDocumentEditor: React.FC<Props> = ({
                     </div>
 
                     {previewOpen && (
-                        <aside className="sd-plan-preview">
+                        <aside className="sdx-plan-preview">
                             <div style={s('flex:none;padding:12px 16px;display:flex;align-items:center;gap:8px;border-bottom:1px solid (gray-200);background:#fff')}>
                                 <div style={s('flex:1;min-width:0')}><b style={{ fontSize: 15 }}>고객이 받는 화면</b><div style={s('font-size:13px;color:(gray-700)')}>저장하기 전 내용도 바로 보여요</div></div>
                                 {previewUrl && <BoxButton href={previewUrl} target="_blank" title="저장된 내용으로 고객 화면을 새 탭에서 열어요">저장본 열기</BoxButton>}

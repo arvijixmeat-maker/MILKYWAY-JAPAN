@@ -12,7 +12,7 @@ import { GuideLinkButton, GuideLinkChip, guideLinkEventText, noticeArrival, type
 import { useUser } from '../contexts/UserContext';
 import { api } from '../lib/api';
 import {
-    JLPT_FILTERS, ROLE_FILTERS, guideProfileOf, guideTagKo, passesJlpt, passesRole, vehicleTextKo,
+    JLPT_FILTERS, ROLE_FILTERS, guideProfileOf, passesJlpt, passesRole, vehicleTextKo,
     type JlptFilter, type RoleFilter,
 } from '../lib/guideProfile';
 import { groupDeposit } from '../constants/company';
@@ -397,12 +397,12 @@ const StatusDropdown = ({ status, onChange }: { status: string, onChange: (s: Re
     }, [open]);
     return (
         <div ref={box} style={{ position: 'relative' }}>
-            <button type="button" className="sd-status" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
-                <span className="sd-dot" style={{ background: status === 'cancelled' ? 'var(--seed-semantic-color-danger)' : 'var(--seed-scale-color-gray-900)' }} />
+            <button type="button" className="sdx-status" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+                <span className="sdx-dot" style={{ background: status === 'cancelled' ? 'var(--seed-semantic-color-danger)' : 'var(--seed-scale-color-gray-900)' }} />
                 {STATUS_LABELS[status] || status} <SdIcon name="down" size={16} />
             </button>
             {open && (
-                <div role="menu" aria-label="상태 바꾸기" className="sd-menu sd-status-menu">
+                <div role="menu" aria-label="상태 바꾸기" className="sdx-menu sdx-status-menu">
                     {STATUS_GROUPS.map(([group, keys]) => (
                         <div key={group}>
                             <div style={s('padding:8px 12px 6px;font-size:12px;color:(gray-700)')}>{group}</div>
@@ -410,7 +410,7 @@ const StatusDropdown = ({ status, onChange }: { status: string, onChange: (s: Re
                                 const on = key === status;
                                 return (
                                     <button key={key} type="button" role="menuitemradio" aria-checked={on} onClick={() => { setOpen(false); if (!on) onChange(key); }}>
-                                        <span className="sd-dot" style={{ background: key === 'cancelled' ? 'var(--seed-semantic-color-danger)' : on ? 'var(--seed-scale-color-gray-900)' : undefined }} />
+                                        <span className="sdx-dot" style={{ background: key === 'cancelled' ? 'var(--seed-semantic-color-danger)' : on ? 'var(--seed-scale-color-gray-900)' : undefined }} />
                                         <span style={{ flex: 1 }}>{STATUS_LABELS[key]}</span>{on && <SdIcon name="check" size={18} />}
                                     </button>
                                 );
@@ -1596,7 +1596,7 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate: saveReservatio
     const balanceRec = editForm.balanceStatus === 'paid' ? paymentRecord('local') : null;
     const thumb = (src: string | undefined, faded = false) => (src
         ? <img src={src} alt="" loading="lazy" style={{ ...s('flex:none;width:48px;height:48px;object-fit:cover;border-radius:12px'), opacity: faded ? 0.85 : 1 }} />
-        : <span className="sd-ico gray" style={{ width: 48, height: 48 }}><SdIcon name="bed" size={22} /></span>);
+        : <span className="sdx-ico gray" style={{ width: 48, height: 48 }}><SdIcon name="bed" size={22} /></span>);
 
     const shownGuides = guideList.filter((g: any) => passesJlpt(guideProfileOf(g), guideJlpt) && passesRole(guideProfileOf(g), guideRole));
     const languagesOf = (guide: any): string => {
@@ -1616,7 +1616,7 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate: saveReservatio
         const name = isPlan ? '확정 일정표' : '여행 계약서';
         const url = isPlan ? itineraryUrl : contractUrl;
         const ready = isPlan ? itineraryReady : contractReady;
-        const sent = isPlan ? itinerarySent : contractSent;
+        const sent = isPlan ? itinerarySent : contractSent || contractSubmitted;
         const sending = isPlan ? sendingItinerary : sendingContract;
         const note = isPlan
             ? itinerarySent ? `보냈어요${itinerarySentAt ? ` · ${itinerarySentAt}` : ''}` : itineraryReady ? '작성했어요 · 발송 대기' : '템플릿을 고르거나 직접 작성해주세요'
@@ -1624,9 +1624,9 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate: saveReservatio
                 : contractSent ? `고객이 아직 작성하지 않았어요${lastReminder ? ` · 요청 ${fmtAdminShortDateTime(historyAt(lastReminder), '')}` : contractSentAt ? ` · 발송 ${contractSentAt}` : ''}`
                     : contractReady ? '작성하고 보낼 수 있어요' : '고객 이메일이 필요해요';
         return (
-            <div className="sd-soft">
+            <div className="sdx-soft">
                 <div style={s('display:flex;align-items:center;gap:12px')}>
-                    <span className="sd-ico"><SdIcon name={isPlan ? 'map' : 'contract'} size={20} /></span>
+                    <span className="sdx-ico"><SdIcon name={isPlan ? 'map' : 'contract'} size={20} /></span>
                     <div style={s('flex:1;min-width:0')}>
                         <div style={s('font-size:15px;font-weight:bold;line-height:135%')}>{name}</div>
                         <div style={s('font-size:13px;line-height:150%;color:(gray-700)')}>{note}</div>
@@ -1674,7 +1674,7 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate: saveReservatio
         <AdminLayout seed activePage="reservations" title="통합 예약 관리" crumb={crumbNo} onCrumbBack={onClose}>
             <div style={s('display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px')}>
                 {isEditing ? <b style={{ fontSize: 14 }}>주문 정보를 수정하고 있어요</b> : (
-                    <button type="button" className="sd-back" onClick={onClose}><SdIcon name="left" />목록으로</button>
+                    <button type="button" className="sdx-back" onClick={onClose}><SdIcon name="left" />목록으로</button>
                 )}
                 <div style={s('display:flex;gap:8px')}>
                     {isEditing ? <>
@@ -1690,8 +1690,8 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate: saveReservatio
                 </div>
             </div>
 
-            <section className="sd-hero with-art">
-                <div className="sd-hero-art" style={s('flex:0 1 220px;min-width:170px;margin-bottom:-24px')}><GerArt /></div>
+            <section className="sdx-hero with-art">
+                <div className="sdx-hero-art" style={s('flex:0 1 220px;min-width:170px;margin-bottom:-24px')}><GerArt /></div>
                 <div style={s('flex:1 1 560px;min-width:0;display:flex;flex-direction:column;gap:22px')}>
                     <div style={s('display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px')}>
                         <div style={{ minWidth: 0 }}>
@@ -1699,7 +1699,7 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate: saveReservatio
                             <h1 lang="ja" style={s('margin-top:2px;font-size:28px;font-weight:bold;line-height:135%')}>{productTextOf(reservation)}</h1>
                             <p style={s('margin-top:4px;font-size:14px;line-height:150%')}><b>{reservation.customerName}</b> · {[rangeOf(reservation), dText].filter(Boolean).join(' · ')}</p>
                         </div>
-                        <div className="sd-next">
+                        <div className="sdx-next">
                             <div style={s('flex:1;min-width:0;display:flex;flex-direction:column;gap:7px')}>
                                 <div style={s('display:flex;justify-content:space-between;font-size:13px')}><b>{nextStep ? '다음 할 일' : '모두 끝났어요'}</b><span className="num">{doneCount} / {operationSteps.length}</span></div>
                                 <Progress percent={(doneCount / operationSteps.length) * 100} />
@@ -1708,23 +1708,23 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate: saveReservatio
                             {nextStep && <BoxButton variant={isEditing ? 'tertiary' : 'primary'} disabled={!nextStep.onAction} onClick={nextStep.onAction}>{nextStep.actionLabel}</BoxButton>}
                         </div>
                     </div>
-                    <div className="sd-tiles" aria-label="예약 상세 묶음">
+                    <div className="sdx-tiles" aria-label="예약 상세 묶음">
                         {TABS.map((t) => <Tile key={t.id} icon={t.icon} label={t.label} value={t.value} note={t.note} valueSize={t.size} current={tab === t.id} onClick={() => setTab(t.id)} />)}
                     </div>
                 </div>
             </section>
 
-            <div className="sd-row" style={{ alignItems: 'flex-start' }}>
-                <div className="sd-col-main">
+            <div className="sdx-row" style={{ alignItems: 'flex-start' }}>
+                <div className="sdx-col-main">
                     {tab === 'order' && <>
-                        <div className="sd-row">
+                        <div className="sdx-row">
                             <Panel title="여행 정보" style={{ flex: '1 1 300px' }}>
                                 <InfoList rows={[
                                     ['여행 기간', <span key="d" className="num">{rangeOf(reservation)}</span>],
                                     ['인원', isEditing ? (
                                         <span key="p" style={s('display:inline-flex;align-items:center;gap:8px')}>
                                             <IconButton icon="minus" label="인원 줄이기" disabled={(editForm.totalPeople || 0) <= 1} onClick={() => setPeople((editForm.totalPeople || 0) - 1)} />
-                                            <input aria-label="인원" inputMode="numeric" className="num sd-people" value={editForm.totalPeople || ''} onChange={(e) => setPeople(parseInt(e.target.value.replace(/\D/g, ''), 10) || 0)} />
+                                            <input aria-label="인원" inputMode="numeric" className="num sdx-people" value={editForm.totalPeople || ''} onChange={(e) => setPeople(parseInt(e.target.value.replace(/\D/g, ''), 10) || 0)} />
                                             <IconButton icon="plus" label="인원 늘리기" onClick={() => setPeople((editForm.totalPeople || 0) + 1)} />명
                                         </span>
                                     ) : peopleText],
@@ -1744,7 +1744,7 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate: saveReservatio
                         </div>
                         {isEditing && (
                             <Panel title="금액" sub="잔금은 총금액에서 예약금을 뺀 값으로 맞춰져요">
-                                <div className="sd-fields">
+                                <div className="sdx-fields">
                                     <NumberField label="총금액" suffix="엔" value={editForm.totalAmount} onValue={(v) => setEditForm({ ...editForm, totalAmount: Number(v) || 0, balance: (Number(v) || 0) - editForm.deposit })} />
                                     <NumberField label="예약금" suffix="엔" value={editForm.deposit} onValue={(v) => setEditForm({ ...editForm, deposit: Number(v) || 0, balance: editForm.totalAmount - (Number(v) || 0) })} />
                                     <TextField label="잔금" suffix="엔" readOnly value={balanceDue.toLocaleString('ja-JP')} />
@@ -1768,15 +1768,15 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate: saveReservatio
                         {/* 고객이 계약서에서 직접 작성한 항공편 · 여권 · 서명 + 숙소 수배서 */}
                         {contractSubmitted && (
                             <Panel title="고객이 작성한 정보" sub="여행 계약서에서 고객이 직접 적었어요" right={<Pill tone={contractAgreement?.agreed ? 'mint' : 'red'}>{contractAgreement?.agreed ? `동의 완료${contractAgreement.agreedAt ? ` · ${contractAgreement.agreedAt.split('T')[0].replace(/-/g, '.')}` : ''}` : '아직 동의하지 않았어요'}</Pill>}>
-                                <div className="sd-row" style={{ gap: 12 }}>
+                                <div className="sdx-row" style={{ gap: 12 }}>
                                     {([['도착편 (몽골 도착)', editForm.contractData?.arrival], ['출발편 (몽골 출발)', editForm.contractData?.departure]] as const).map(([label, flight]) => (
                                         <div key={label} style={s('flex:1 1 220px;padding:16px;display:flex;align-items:center;gap:12px;border-radius:16px;background:(gray-50)')}>
-                                            <span className="sd-ico"><SdIcon name="plane" size={20} /></span>
+                                            <span className="sdx-ico"><SdIcon name="plane" size={20} /></span>
                                             <div style={{ minWidth: 0 }}><div style={s('font-size:13px;line-height:150%;color:(gray-700)')}>{label}</div><b className="num" style={{ fontSize: 15, lineHeight: '150%' }}>{fmtFlightLine(flight)}</b></div>
                                         </div>
                                     ))}
                                 </div>
-                                <div className="sd-row" style={{ gap: '4px 32px' }}>
+                                <div className="sdx-row" style={{ gap: '4px 32px' }}>
                                     {contractTravelers.map((t, i) => (
                                         <div key={i} style={s('flex:1 1 260px;min-width:0')}>
                                             <h3 style={s('margin-top:8px;font-size:14px;font-weight:bold')}>여행자 {i + 1}</h3>
@@ -1808,7 +1808,7 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate: saveReservatio
                     {tab === 'pay' && <>
                         <Panel title="결제 현황" right={<BoxButton onClick={toggleTotalStatus}>{editForm.status === 'paid' ? '완납 취소하기' : '완납 처리하기'}</BoxButton>}>
                             {isEditing ? (
-                                <div className="sd-fields">
+                                <div className="sdx-fields">
                                     <NumberField label="총금액" suffix="엔" value={editForm.totalAmount} onValue={(v) => setEditForm({ ...editForm, totalAmount: Number(v) || 0, balance: (Number(v) || 0) - editForm.deposit })} />
                                     <NumberField label="예약금" suffix="엔" value={editForm.deposit} onValue={(v) => setEditForm({ ...editForm, deposit: Number(v) || 0, balance: editForm.totalAmount - (Number(v) || 0) })} />
                                 </div>
@@ -1820,13 +1820,13 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate: saveReservatio
                             )}
                             <Progress percent={editForm.totalAmount > 0 ? (paidAmount / editForm.totalAmount) * 100 : 0} />
                             <div style={s('display:flex;flex-wrap:wrap;gap:12px')}>
-                                <div className="sd-paybox">
+                                <div className="sdx-paybox">
                                     <div><div style={s('font-size:13px;color:(gray-700)')}>예약금 · {editForm.depositStatus === 'paid' ? '입금 완료' : '미납'}</div><span className="num" style={s('font-size:22px;font-weight:bold;line-height:135%')}>{yenText(editForm.deposit)}</span></div>
                                     {editForm.depositStatus === 'paid'
                                         ? <BoxButton className="on-soft" onClick={toggleDepositStatus}>입금 취소</BoxButton>
                                         : <BoxButton variant="secondary" onClick={toggleDepositStatus}>입금 확인하기</BoxButton>}
                                 </div>
-                                <div className="sd-paybox">
+                                <div className="sdx-paybox">
                                     <div><div style={s('font-size:13px;color:(gray-700)')}>잔금 · {editForm.balanceStatus === 'paid' ? '입금 완료' : '미납'}</div><span className="num" style={s('font-size:22px;font-weight:bold;line-height:135%')}>{yenText(balanceDue)}</span></div>
                                     {editForm.balanceStatus === 'paid'
                                         ? <BoxButton className="on-soft" onClick={toggleBalanceStatus}>입금 취소</BoxButton>
@@ -1841,7 +1841,7 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate: saveReservatio
                             <div style={s('display:flex;flex-direction:column')}>
                                 <div style={s('padding-bottom:20px;display:flex;flex-direction:column;gap:14px;border-bottom:1px solid (gray-200)')}>
                                     <div style={s('display:flex;align-items:center;gap:12px')}>
-                                        <span className={`sd-ico ${depositRec ? 'dark' : 'gray'}`}><SdIcon name={depositRec ? 'check' : 'i-wallet'} size={20} /></span>
+                                        <span className={`sdx-ico ${depositRec ? 'dark' : 'gray'}`}><SdIcon name={depositRec ? 'check' : 'i-wallet'} size={20} /></span>
                                         <div style={s('flex:1;min-width:0')}><h3 style={s('font-size:15px;font-weight:bold;line-height:135%')}>예약금</h3><div style={s('font-size:13px;line-height:150%;color:(gray-700)')}>{depositRec ? '입금 완료' : '아직 받지 않았어요'}</div></div>
                                         <span className="num" style={s('font-size:18px;font-weight:bold;line-height:135%')}>{yenText(editForm.deposit)}</span>
                                     </div>
@@ -1852,7 +1852,7 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate: saveReservatio
                                 </div>
                                 <div style={s('padding-top:20px;display:flex;flex-direction:column;gap:14px')}>
                                     <div style={s('display:flex;align-items:center;gap:12px')}>
-                                        <span className={`sd-ico ${balanceRec ? 'dark' : 'gray'}`}><SdIcon name={balanceRec ? 'check' : 'i-wallet'} size={20} /></span>
+                                        <span className={`sdx-ico ${balanceRec ? 'dark' : 'gray'}`}><SdIcon name={balanceRec ? 'check' : 'i-wallet'} size={20} /></span>
                                         <div style={s('flex:1;min-width:0')}><h3 style={s('font-size:15px;font-weight:bold;line-height:135%')}>잔금</h3><div style={s('font-size:13px;line-height:150%;color:(gray-700)')}>{balanceRec ? '입금 완료' : '아직 받지 않았어요'}</div></div>
                                         <span className="num" style={s('font-size:18px;font-weight:bold;line-height:135%')}>{yenText(balanceDue)}</span>
                                     </div>
@@ -1862,13 +1862,13 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate: saveReservatio
                                             {fact('받을 날짜', startKey ? <span className="num">{startKey.replace(/-/g, '.')} 출발일</span> : '날짜 미정')}
                                             {fact('받을 사람', reservation.assignedGuide?.name
                                                 ? `가이드 ${reservation.assignedGuide.name}`
-                                                : <>가이드 미배정 · <button type="button" className="sd-inline" onClick={() => { setTab('assign'); setShowGuideModal(true); }}>배정하기</button></>)}
+                                                : <>가이드 미배정 · <button type="button" className="sdx-inline" onClick={() => { setTab('assign'); setShowGuideModal(true); }}>배정하기</button></>)}
                                         </>}
                                     </div>
                                 </div>
                             </div>
                             {/* 고객이 가이드 화면에서 서명한 잔금 영수증 — 「잔금 처리」를 누르면 서버가 잔금 상태를 「입금」으로 바꿈 */}
-                            <div className="sd-legacy">
+                            <div className="sdx-legacy">
                                 <BalanceReceiptPanel
                                     reservationId={reservation.id}
                                     balancePaid={editForm.balanceStatus === 'paid'}
@@ -1881,7 +1881,7 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate: saveReservatio
                             </div>
                         </Panel>
                         <Panel title="원가와 정산" sub="관리자만 보여요">
-                            <div className="sd-legacy" style={s('display:flex;flex-direction:column;gap:12px')}>
+                            <div className="sdx-legacy" style={s('display:flex;flex-direction:column;gap:12px')}>
                                 <MarginCalculator kind="reservation" ownerId={reservation.id} saleTotal={editForm.totalAmount || 0} people={Number(editForm.totalPeople) || 0} />
                                 <SettlementCard reservationId={reservation.id} />
                             </div>
@@ -1903,14 +1903,14 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate: saveReservatio
                                 <BoxButton variant={reservation.assignedGuide ? 'white' : 'secondary'} onClick={() => setShowGuideModal(true)}>{reservation.assignedGuide ? '바꾸기' : '가이드 배정하기'}</BoxButton>
                             </div>
                             {reservation.assignedGuide && guideLink.ready && (
-                                <div className="sd-legacy">
+                                <div className="sdx-legacy">
                                     <GuideLinkChip
                                         reservationId={reservation.id} link={guideLink.link || undefined} ready={guideLink.ready} notice={guideNotice} nudge
                                         onLink={(link) => setGuideLink((g) => ({ ...g, link }))}
                                     />
                                 </div>
                             )}
-                            <div className="sd-legacy" style={s('display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px')}>
+                            <div className="sdx-legacy" style={s('display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px')}>
                                 <GuideLinkButton reservationId={reservation.id} notice={guideNotice} onEvents={setGuideLinkEvents} />
                                 <BoxButton onClick={printGuideSheet} title="확정 일정표, 항공편, 고객명, 요청사항을 담은 가이드용 안내서">가이드 PDF</BoxButton>
                                 <BoxButton onClick={downloadGuidePicket} title="고객명과 투어 기간이 들어간 공항 미팅 피켓 그림">가이드 피켓</BoxButton>
@@ -1972,7 +1972,7 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate: saveReservatio
                                         const failed = !!failedMailKind(e);
                                         return (
                                             <li key={`${historyAt(e)}-${i}`} style={s('display:flex;gap:14px')}>
-                                                <span className={`sd-ico ${failed ? 'red' : 'gray'}`}><SdIcon name={failed ? 'warn' : LOG_ICON[e.type] || 'edit'} size={20} /></span>
+                                                <span className={`sdx-ico ${failed ? 'red' : 'gray'}`}><SdIcon name={failed ? 'warn' : LOG_ICON[e.type] || 'edit'} size={20} /></span>
                                                 <div style={s('flex:1;min-width:0')}>
                                                     <b style={s('font-size:14px;line-height:150%')}>{text.title}</b>
                                                     <div style={s('font-size:13px;line-height:150%;color:(gray-700);overflow-wrap:anywhere')}>{[/^https?:/.test(text.detail) ? '' : text.detail, fmtAdminShortDateTime(historyAt(e), '')].filter(Boolean).join(' · ')}</div>
@@ -2014,25 +2014,25 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate: saveReservatio
                     </>}
                 </div>
 
-                <div className="sd-col-rail">
+                <div className="sdx-col-rail">
                     <Panel title="문서와 고객 발송" right={<Pill>{[itinerarySent, contractSubmitted].filter(Boolean).length} / 2 완료</Pill>}>
                         {railDoc('itinerary')}
                         {railDoc('contract')}
-                        <BoxButton full disabled={sendingAllDocs || (!itineraryReady && !contractReady) || (itinerarySent && contractSent)} onClick={sendReadyDocumentsToCustomer}>{sendingAllDocs ? '보내는 중…' : '두 문서 한 번에 보내기'}</BoxButton>
+                        <BoxButton full disabled={sendingAllDocs || (!itineraryReady && !contractReady) || (itinerarySent && (contractSent || contractSubmitted))} onClick={sendReadyDocumentsToCustomer}>{sendingAllDocs ? '보내는 중…' : '두 문서 한 번에 보내기'}</BoxButton>
                         <div style={s('padding-top:8px;border-top:1px solid (gray-200)')}>
-                            <button type="button" className="sd-linkrow" onClick={() => void copyCustomerMessage('final')}><SdIcon name="copy" size={20} /><span><b>고객 안내문 복사</b><small>일정표와 계약서 링크를 함께 복사해요</small></span></button>
-                            <button type="button" className="sd-linkrow" onClick={() => copyLink(itineraryUrl, 'link')}><SdIcon name="link" size={20} /><span><b>고객 페이지 링크 복사</b><small>마이페이지에서 같은 문서를 볼 수 있어요</small></span></button>
+                            <button type="button" className="sdx-linkrow" onClick={() => void copyCustomerMessage('final')}><SdIcon name="copy" size={20} /><span><b>고객 안내문 복사</b><small>일정표와 계약서 링크를 함께 복사해요</small></span></button>
+                            <button type="button" className="sdx-linkrow" onClick={() => copyLink(itineraryUrl, 'link')}><SdIcon name="link" size={20} /><span><b>고객 페이지 링크 복사</b><small>마이페이지에서 같은 문서를 볼 수 있어요</small></span></button>
                         </div>
                     </Panel>
                 </div>
             </div>
 
-            {copiedDocId && <div role="status" className="sd-toast"><SdIcon name="check" size={18} />{copiedDocId === 'final-message' ? '고객 안내문을 복사했어요' : copiedDocId === 'booking' ? '여행자 정보를 복사했어요' : '링크를 복사했어요'}</div>}
+            {copiedDocId && <div role="status" className="sdx-toast"><SdIcon name="check" size={18} />{copiedDocId === 'final-message' ? '고객 안내문을 복사했어요' : copiedDocId === 'booking' ? '여행자 정보를 복사했어요' : '링크를 복사했어요'}</div>}
 
             {/* 가이드 선택 */}
             {showGuideModal && (
                 <Sheet title="가이드 선택" description={`${periodText} · 손님 ${peopleText} · ${crumbNo}`} over={docEditorOpen} onClose={() => setShowGuideModal(false)}>
-                    <div className="sd-fields" style={{ gap: 8 }}>
+                    <div className="sdx-fields" style={{ gap: 8 }}>
                         <SelectBox aria-label="일본어 수준" value={guideJlpt} onValue={(v) => setGuideJlpt(v as JlptFilter)}>{JLPT_FILTERS.map((f) => <option key={f.value} value={f.value}>{f.label}</option>)}</SelectBox>
                         <SelectBox aria-label="역할" value={guideRole} onValue={(v) => setGuideRole(v as RoleFilter)}>{ROLE_FILTERS.map((f) => <option key={f.value} value={f.value}>{f.label}</option>)}</SelectBox>
                     </div>
@@ -2048,7 +2048,7 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate: saveReservatio
                                             : <span style={s('flex:none;width:52px;height:52px;display:flex;align-items:center;justify-content:center;border-radius:9999px;background:#fff')}><SdIcon name="person" size={24} /></span>}
                                         <div style={s('flex:1;min-width:0')}>
                                             <b style={s('font-size:16px;line-height:135%')}>{guide.name}</b>
-                                            <div style={s('font-size:13px;line-height:150%;color:(gray-700)')}>{[languagesOf(guide), guideTagKo(prof), vehicleTextKo(prof)].filter(Boolean).join(' · ')}</div>
+                                            <div style={s('font-size:13px;line-height:150%;color:(gray-700)')}>{[languagesOf(guide), prof.jlptLevel, prof.guideRole === 'guide_driver' ? '가이드 겸 기사' : '', vehicleTextKo(prof)].filter(Boolean).join(' · ')}</div>
                                             {guide.phone && <div className="num" style={s('font-size:13px;line-height:150%;color:(gray-700)')}>{guide.phone}</div>}
                                             {prof.vehiclePhotos.length > 0 && (
                                                 <div style={s('margin-top:6px;display:flex;gap:4px')}>{prof.vehiclePhotos.map((url) => <img key={url} src={url} alt={`${guide.name} 차량`} loading="lazy" style={s('width:48px;height:36px;border-radius:6px;object-fit:cover')} />)}</div>
@@ -2086,7 +2086,7 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate: saveReservatio
                     <TextField type="search" aria-label="숙소 이름이나 지역 검색" placeholder="숙소 이름이나 지역 검색" style={{ marginTop: 16 }} value={staySearch} onChange={(e) => setStaySearch(e.target.value)} />
                     <div role="group" aria-label="지역" style={s('margin-top:12px;display:flex;flex-wrap:wrap;gap:6px')}>
                         {['전체', ...stayRegions].map((r) => (
-                            <button key={r} type="button" className="sd-region" aria-pressed={currentRegion === r} onClick={() => setStayRegion(r)}>{r} <b className="num">{r === '전체' ? stayFound.length : stayFound.filter((a: any) => stayRegionOf(a) === r).length}</b></button>
+                            <button key={r} type="button" className="sdx-region" aria-pressed={currentRegion === r} onClick={() => setStayRegion(r)}>{r} <b className="num">{r === '전체' ? stayFound.length : stayFound.filter((a: any) => stayRegionOf(a) === r).length}</b></button>
                         ))}
                     </div>
                     {stayFound.length === 0 && <Empty>{pickerAccommodations.length === 0 ? '등록된 숙소가 없어요. 호텔 마스터에서 먼저 추가해주세요' : '찾는 숙소가 없어요'}</Empty>}
@@ -3130,7 +3130,7 @@ export const AdminReservationManage: React.FC = () => {
         <>
             {!selectedReservation && (
                 <AdminLayout seed activePage="reservations" title="통합 예약 관리">
-                    <section className="sd-hero" style={s('padding:28px;flex-direction:column;gap:20px')}>
+                    <section className="sdx-hero" style={s('padding:28px;flex-direction:column;gap:20px')}>
                         <div style={s('display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px')}>
                             <div>
                                 <h1 style={s('font-size:32px;font-weight:bold;line-height:135%')}>통합 예약 관리</h1>
@@ -3146,7 +3146,7 @@ export const AdminReservationManage: React.FC = () => {
                                 <BoxButton variant="primary" onClick={() => { setAddForm({ ...BLANK_ADD }); setShowAddModal(true); }}>예약 등록하기</BoxButton>
                             </div>
                         </div>
-                        <div className="sd-tiles">
+                        <div className="sdx-tiles">
                             {STAGE_CHIPS.filter((c) => c.icon).map((c) => (
                                 <Tile
                                     key={c.value} icon={c.icon!} label={c.label} note="건" current={!view && filterStatus === c.value}
@@ -3166,10 +3166,10 @@ export const AdminReservationManage: React.FC = () => {
                         </div>
                     </section>
 
-                    <section className="sd-panel" style={{ gap: 12 }}>
-                        <div className={`sd-filters${mFiltersOpen ? ' open' : ''}`}>
+                    <section className="sdx-panel" style={{ gap: 12 }}>
+                        <div className={`sdx-filters${mFiltersOpen ? ' open' : ''}`}>
                             <TextField type="search" aria-label="예약번호, 고객명, 연락처, 상품명" placeholder="예약번호, 고객명, 연락처, 상품명" style={{ flex: '2 1 240px' }} value={searchTerm} onChange={(e) => { setSearchTerm(e.target.value); setCurrentPage(1); }} />
-                            <BoxButton className="sd-m-only sd-filter-toggle" aria-expanded={mFiltersOpen} onClick={() => setMFiltersOpen((v) => !v)}>필터{activeFilters > 0 ? ` ${activeFilters}` : ''}</BoxButton>
+                            <BoxButton className="sdx-m-only sdx-filter-toggle" aria-expanded={mFiltersOpen} onClick={() => setMFiltersOpen((v) => !v)}>필터{activeFilters > 0 ? ` ${activeFilters}` : ''}</BoxButton>
                             <SelectBox aria-label="유형" style={{ flex: '1 1 118px' }} value={filterType} onValue={(v) => { setFilterType(v); setCurrentPage(1); }}>
                                 <option value="전체 유형">유형 전체</option><option value="일반 상품">일반상품</option><option value="맞춤 견적">맞춤견적</option>
                             </SelectBox>
@@ -3182,7 +3182,7 @@ export const AdminReservationManage: React.FC = () => {
                             <SelectBox aria-label="정렬" style={{ flex: '1 1 130px' }} value={sortKey} onValue={(v) => { setSortKey(v as typeof sortKey); setCurrentPage(1); }}>
                                 <option value="booked_desc">접수 최신순</option><option value="departure_asc">출발일 빠른 순</option><option value="departure_desc">출발일 늦은 순</option>
                             </SelectBox>
-                            <TextField type="date" aria-label="투어일 선택" title="투어일 선택" className={filterDeparture ? '' : 'sd-date-empty'} style={{ flex: '1 1 130px' }} value={filterDeparture} onChange={(e) => { setFilterDeparture(e.target.value); setCurrentPage(1); }} />
+                            <TextField type="date" aria-label="투어일 선택" title="투어일 선택" className={filterDeparture ? '' : 'sdx-date-empty'} style={{ flex: '1 1 130px' }} value={filterDeparture} onChange={(e) => { setFilterDeparture(e.target.value); setCurrentPage(1); }} />
                             <BoxButton onClick={resetFilters}>초기화</BoxButton>
                         </div>
                         {view && (
@@ -3200,7 +3200,7 @@ export const AdminReservationManage: React.FC = () => {
                                 <div style={s('display:flex;align-items:center;gap:4px')}>
                                     <IconButton icon="left" label="이전 쪽" size={36} disabled={currentPage === 1} onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))} />
                                     {pageWindow(currentPage, totalPages).map((p) => (
-                                        <button key={p} type="button" className="num sd-pagebtn" aria-current={p === currentPage ? 'page' : undefined} onClick={() => setCurrentPage(p)}>{p}</button>
+                                        <button key={p} type="button" className="num sdx-pagebtn" aria-current={p === currentPage ? 'page' : undefined} onClick={() => setCurrentPage(p)}>{p}</button>
                                     ))}
                                     <IconButton icon="right" label="다음 쪽" size={36} disabled={currentPage >= totalPages} onClick={() => setCurrentPage((p) => Math.min(p + 1, Math.max(totalPages, 1)))} />
                                 </div>

@@ -33,7 +33,7 @@ const STATE: Record<string, { icon: SdIconName; tone: string }> = {
 };
 export const StatePill: React.FC<{ status: string; label: string }> = ({ status, label }) => {
     const m = STATE[status] || { icon: 'doc' as const, tone: '' };
-    return <span className={`sd-state ${m.tone}`}><SdIcon name={m.icon} />{label}</span>;
+    return <span className={`sdx-state ${m.tone}`}><SdIcon name={m.icon} />{label}</span>;
 };
 
 /** 「오늘 만료 · 미열람 · 중복 3건」 — 보낸 견적의 뒷일 한 줄 */
@@ -96,7 +96,7 @@ const RowMenu: React.FC<{ row: BookingRowView }> = ({ row }) => {
             </span>
             {at && host && createPortal(
                 <div className="seed" style={{ position: 'static', background: 'none' }}>
-                    <div ref={menu} role="menu" className="sd-menu" style={{ position: 'fixed', zIndex: 95, top: at.top, right: at.right, minWidth: 180 }}>
+                    <div ref={menu} role="menu" className="sdx-menu" style={{ position: 'fixed', zIndex: 95, top: at.top, right: at.right, minWidth: 180 }}>
                         {row.menu.map((m) => (
                             <button key={m.label} type="button" role="menuitem" className={m.danger ? 'danger' : undefined} onClick={() => { setAt(null); m.run(); }}>{m.label}</button>
                         ))}
@@ -119,7 +119,7 @@ const ActionButton: React.FC<{ row: BookingRowView }> = ({ row }) => (
 
 export const BookingList: React.FC<{ rows: BookingRowView[] }> = ({ rows }) => (
     <>
-        <div className="sd-d-only" style={s('overflow-x:auto')}>
+        <div className="sdx-d-only" style={s('overflow-x:auto')}>
             <table className="bookings" style={{ minWidth: 1040 }}>
                 <thead><tr>
                     <th scope="col" style={{ width: '8%' }}>예약번호</th><th scope="col" style={{ width: '13%' }}>고객</th><th scope="col" style={{ width: '21%' }}>상품</th>
@@ -144,7 +144,7 @@ export const BookingList: React.FC<{ rows: BookingRowView[] }> = ({ rows }) => (
             </table>
         </div>
         {/* 휴대폰: 한 건씩 세로로 */}
-        <div className="sd-m-only" style={s('flex-direction:column')}>
+        <div className="sdx-m-only" style={s('flex-direction:column')}>
             {rows.map((row, i) => (
                 <article key={row.id} style={{ padding: '14px 0', borderTop: i ? '1px solid var(--seed-scale-color-gray-200)' : undefined }}>
                     <a href={row.href} onClick={openOn(row)} style={s('display:flex;flex-direction:column;gap:6px;color:inherit')}>

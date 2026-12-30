@@ -204,7 +204,7 @@ export const ConvertSelectionModal: React.FC<{
                     <div style={s('display:flex;justify-content:space-between;font-size:13px')}><span>예약금 <b className="num">{yenText(deposit)}</b></span><span>총액 <b className="num">{yenText(totalAmount)}</b></span></div>
                     {over && <p role="alert" style={s('margin-top:8px;font-size:13px;color:(red-700)')}>예약금이 총액보다 많아요</p>}
                 </div>
-                <div className="sd-fields">
+                <div className="sdx-fields">
                     <TextField type="date" label="여행 시작일" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
                     <TextField type="date" label="여행 종료일" min={startDate || undefined} value={endDate} onChange={(e) => setEndDate(e.target.value)} />
                 </div>
@@ -650,11 +650,11 @@ export const QuoteDetailModal: React.FC<{
     return (
         <AdminLayout seed activePage={activePage} title={pageTitle} crumb={quoteNoOf(request)} onCrumbBack={onClose}>
             <div style={s('display:flex;align-items:center')}>
-                <button type="button" className="sd-back" onClick={onClose}><SdIcon name="left" />목록으로</button>
+                <button type="button" className="sdx-back" onClick={onClose}><SdIcon name="left" />목록으로</button>
             </div>
 
-            <section className="sd-hero with-art">
-                <div className="sd-hero-art" style={s('flex:0 1 220px;min-width:170px;margin-bottom:-24px')}><GerArt /></div>
+            <section className="sdx-hero with-art">
+                <div className="sdx-hero-art" style={s('flex:0 1 220px;min-width:170px;margin-bottom:-24px')}><GerArt /></div>
                 <div style={s('flex:1 1 560px;min-width:0;display:flex;flex-direction:column;gap:22px')}>
                     <div style={s('display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px')}>
                         <div style={s('flex:1 1 340px;min-width:0')}>
@@ -662,7 +662,7 @@ export const QuoteDetailModal: React.FC<{
                             <h1 lang="ja" style={s('margin-top:2px;font-size:26px;font-weight:bold;line-height:135%')}>{request.destination || '맞춤 견적'}</h1>
                             <p style={s('margin-top:4px;font-size:14px;line-height:150%')}><b>{request.name}</b>{askedOn && ` · ${Number(askedOn[2])}월 ${Number(askedOn[3])}일 요청`}</p>
                         </div>
-                        <div className="sd-next">
+                        <div className="sdx-next">
                             <div style={s('flex:1;min-width:0;display:flex;flex-direction:column;gap:7px')}>
                                 <div style={s('display:flex;justify-content:space-between;font-size:13px')}><b>{nextAction ? '다음 할 일' : '모두 끝났어요'}</b><span className="num">{doneSteps} / {WORKFLOW.length}</span></div>
                                 <Progress percent={(doneSteps / WORKFLOW.length) * 100} />
@@ -671,7 +671,7 @@ export const QuoteDetailModal: React.FC<{
                             {nextAction && <BoxButton variant="primary" onClick={nextAction.onClick} disabled={sending}>{nextAction.label}</BoxButton>}
                         </div>
                     </div>
-                    <div className="sd-tiles">
+                    <div className="sdx-tiles">
                         <Tile icon="calendar" label="희망 일정" value={tripStart ? md(tripStart) : '미정'} note={tripEnd ? `${mdKo(tripEnd)}까지` : ''} valueSize={22} onClick={() => scrollToSec('quote')} />
                         <Tile icon="person" label="인원" value={quotePeople} note="명" valueSize={22} onClick={() => scrollToSec('quote')} />
                         <Tile icon="i-wallet" label="총 견적" value={effectiveTotalAmount > 0 ? yenText(effectiveTotalAmount) : '미정'} valueSize={20} onClick={() => scrollToSec('quote')} />
@@ -680,16 +680,16 @@ export const QuoteDetailModal: React.FC<{
                 </div>
             </section>
 
-            <div className="sd-row" style={{ alignItems: 'flex-start' }}>
-                <div className="sd-col-main">
-                    <div className="sd-row" id="qsec-info">
+            <div className="sdx-row" style={{ alignItems: 'flex-start' }}>
+                <div className="sdx-col-main">
+                    <div className="sdx-row" id="qsec-info">
                         <Panel title="신청자" style={{ flex: '1 1 280px' }}>
                             <InfoList rows={[['이름', request.name], ['연락처', <span key="t" className="num">{request.phone || '–'}</span>], ['이메일', request.email || '–']]} />
                         </Panel>
                         <Panel title="여행 조건" style={{ flex: '1 1 280px' }} right={isEditing ? undefined : <TextButton onClick={() => setIsEditing(true)}>정보 수정</TextButton>}>
                             {isEditing ? <>
                                 <TextField label="여행지" value={editForm.destination || ''} onChange={(e) => setEditForm({ ...editForm, destination: e.target.value })} />
-                                <div className="sd-fields">
+                                <div className="sdx-fields">
                                     <TextField label="인원" value={editForm.headcount || ''} onChange={(e) => setEditForm({ ...editForm, headcount: e.target.value })} />
                                     <TextField label="예산" value={editForm.budget || ''} onChange={(e) => setEditForm({ ...editForm, budget: e.target.value })} />
                                 </div>
@@ -731,12 +731,12 @@ export const QuoteDetailModal: React.FC<{
                         </Panel>
                     )}
                     <Panel id="qsec-quote" title="일정과 금액" right={<BoxButton onClick={() => void saveQuoteBasics().then((ok) => { if (ok) flash('일정과 금액을 저장했어요'); })}>일정·금액 저장하기</BoxButton>}>
-                        <div className="sd-fields">
+                        <div className="sdx-fields">
                             <TextField type="date" label="시작일" value={confirmedStartDate} onChange={(e) => setConfirmedStartDate(e.target.value)} />
                             <TextField type="date" label="종료일" min={confirmedStartDate || undefined} value={confirmedEndDate} onChange={(e) => setConfirmedEndDate(e.target.value)} />
                             <NumberField label="인원" suffix="명" style={{ flex: '.6 1 90px' }} value={priceDetail.peopleCount} onValue={(v) => updatePeopleCount(Number(v))} />
                         </div>
-                        <div className="sd-fields">
+                        <div className="sdx-fields">
                             <NumberField label="1인 기준가" suffix="엔" placeholder="0" value={priceDetail.pricePerPerson || ''} onValue={(v) => updatePricePerPerson(Number(v) || 0)} />
                             <NumberField label="총 견적금액" suffix="엔" placeholder="0" readOnly={!priceDetail.manualTotal} value={priceDetail.totalAmount || ''} onValue={(v) => setPriceDetail((prev) => ({ ...prev, totalAmount: Number(v) || 0 }))} />
                             <NumberField label="예약금 (팀당)" suffix="엔" placeholder="0" value={priceDetail.deposit || ''} onValue={(v) => setPriceDetail({ ...priceDetail, deposit: Number(v) || 0 })} />
@@ -748,11 +748,11 @@ export const QuoteDetailModal: React.FC<{
                     </Panel>
                 </div>
 
-                <div className="sd-col-rail">
+                <div className="sdx-col-rail">
                     <Panel id="qsec-rail" title="문서와 고객 발송" right={<Pill>{doneSteps >= 2 ? 1 : 0} / 1 완료</Pill>}>
-                        <div className="sd-soft">
+                        <div className="sdx-soft">
                             <div style={s('display:flex;align-items:center;gap:12px')}>
-                                <span className={`sd-ico${sendFailed ? ' red' : ''}`}><SdIcon name={sendFailed ? 'warn' : 'doc'} size={20} /></span>
+                                <span className={`sdx-ico${sendFailed ? ' red' : ''}`}><SdIcon name={sendFailed ? 'warn' : 'doc'} size={20} /></span>
                                 <div style={s('flex:1;min-width:0')}>
                                     <div style={s('font-size:15px;font-weight:bold;line-height:135%')}>견적 제안서</div>
                                     <div style={s('font-size:13px;line-height:150%;color:(gray-700)')}>{quoteDocStatusText}</div>
@@ -781,10 +781,10 @@ export const QuoteDetailModal: React.FC<{
                             <BoxButton full variant="secondary" onClick={onOpenConvert} title="견적서 일정, 사진, 금액을 그대로 옮겨 예약과 확정 일정표를 만들어요">예약으로 전환하기</BoxButton>
                         )}
                         <div style={s('padding-top:8px;border-top:1px solid (gray-200)')}>
-                            <button type="button" className="sd-linkrow" onClick={() => void copyEstimateCustomerMessage()}><SdIcon name="copy" size={20} /><span><b>고객 안내문 복사</b><small>견적 페이지 링크와 확인 안내를 함께 복사해요</small></span></button>
-                            <button type="button" className="sd-linkrow" onClick={() => void copyEstimatePageUrl()}><SdIcon name="link" size={20} /><span><b>고객 페이지 링크 복사</b><small>고객이 견적과 일정을 확인하는 페이지예요</small></span></button>
+                            <button type="button" className="sdx-linkrow" onClick={() => void copyEstimateCustomerMessage()}><SdIcon name="copy" size={20} /><span><b>고객 안내문 복사</b><small>견적 페이지 링크와 확인 안내를 함께 복사해요</small></span></button>
+                            <button type="button" className="sdx-linkrow" onClick={() => void copyEstimatePageUrl()}><SdIcon name="link" size={20} /><span><b>고객 페이지 링크 복사</b><small>고객이 견적과 일정을 확인하는 페이지예요</small></span></button>
                             {(!quoteSent || sendFailed) && !['reservation_requested', 'converted', 'completed'].includes(request.status) && (
-                                <button type="button" className="sd-linkrow" disabled={sending} onClick={() => void handleSend(true)}><SdIcon name="check" size={20} /><span><b>직접 전달했어요</b><small>LINE이나 Gmail로 링크를 보냈으면 눌러주세요. 메일은 나가지 않아요</small></span></button>
+                                <button type="button" className="sdx-linkrow" disabled={sending} onClick={() => void handleSend(true)}><SdIcon name="check" size={20} /><span><b>직접 전달했어요</b><small>LINE이나 Gmail로 링크를 보냈으면 눌러주세요. 메일은 나가지 않아요</small></span></button>
                             )}
                         </div>
                     </Panel>
@@ -798,7 +798,7 @@ export const QuoteDetailModal: React.FC<{
                 </div>
             </div>
 
-            {toast && <div role="status" className="sd-toast"><SdIcon name="check" size={18} />{toast}</div>}
+            {toast && <div role="status" className="sdx-toast"><SdIcon name="check" size={18} />{toast}</div>}
 
             <ReservationDocumentEditor
                 open={docEditorOpen}

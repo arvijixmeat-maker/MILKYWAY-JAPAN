@@ -13,7 +13,7 @@ interface ButtonProps extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>
     target?: string;
 }
 export const BoxButton: React.FC<ButtonProps> = ({ variant = 'tertiary', size = 'small', full, href, target, className = '', children, ...rest }) => {
-    const cls = `sd-btn sd-btn-${variant}${size === 'xsmall' ? ' xs' : ''}${full ? ' full' : ''} ${className}`;
+    const cls = `sdx-btn sdx-btn-${variant}${size === 'xsmall' ? ' xs' : ''}${full ? ' full' : ''} ${className}`;
     if (href && !rest.disabled) {
         return (
             <a className={cls} href={href} target={target} rel={target ? 'noopener noreferrer' : undefined} title={rest.title} aria-label={rest['aria-label']}>
@@ -26,8 +26,8 @@ export const BoxButton: React.FC<ButtonProps> = ({ variant = 'tertiary', size = 
 
 export const TextButton: React.FC<React.ButtonHTMLAttributes<HTMLButtonElement> & { href?: string }> = ({ href, className = '', children, ...rest }) => (
     href
-        ? <a className={`sd-textbtn ${className}`} href={href}>{children}</a>
-        : <button type="button" className={`sd-textbtn ${className}`} {...rest}>{children}</button>
+        ? <a className={`sdx-textbtn ${className}`} href={href}>{children}</a>
+        : <button type="button" className={`sdx-textbtn ${className}`} {...rest}>{children}</button>
 );
 
 /** 40px 네모 아이콘 버튼 */
@@ -35,7 +35,7 @@ export const IconButton: React.FC<React.ButtonHTMLAttributes<HTMLButtonElement> 
     icon, label, size = 40, plain, iconSize = 18, className = '', style, ...rest
 }) => (
     <button
-        type="button" aria-label={label} title={label} className={`sd-iconbtn${plain ? ' plain' : ''} ${className}`}
+        type="button" aria-label={label} title={label} className={`sdx-iconbtn${plain ? ' plain' : ''} ${className}`}
         style={{ width: size, height: size, ...style }} {...rest}
     >
         <SdIcon name={icon} size={iconSize} />
@@ -43,7 +43,7 @@ export const IconButton: React.FC<React.ButtonHTMLAttributes<HTMLButtonElement> 
 );
 
 export const InlineAlert: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-    <div role="status" className="sd-alert"><span>{children}</span></div>
+    <div role="status" className="sdx-alert"><span>{children}</span></div>
 );
 
 interface FieldShell { label?: React.ReactNode; help?: React.ReactNode; className?: string; style?: React.CSSProperties }
@@ -53,13 +53,13 @@ export const TextField = React.forwardRef<HTMLInputElement, InputProps>(({ label
     const auto = useId();
     const fid = id || auto;
     return (
-        <div className={`sd-field ${className}`} style={style}>
-            {label && <label className="sd-label" htmlFor={fid}>{label}</label>}
-            <div className={`sd-box${rest.readOnly ? ' ro' : ''}${rest.disabled ? ' off' : ''}`}>
+        <div className={`sdx-field ${className}`} style={style}>
+            {label && <label className="sdx-label" htmlFor={fid}>{label}</label>}
+            <div className={`sdx-box${rest.readOnly ? ' ro' : ''}${rest.disabled ? ' off' : ''}`}>
                 <input id={fid} ref={ref} {...rest} />
-                {suffix && <span className="sd-suffix">{suffix}</span>}
+                {suffix && <span className="sdx-suffix">{suffix}</span>}
             </div>
-            {help && <p className="sd-help">{help}</p>}
+            {help && <p className="sdx-help">{help}</p>}
         </div>
     );
 });
@@ -83,13 +83,13 @@ export const SelectBox: React.FC<Omit<React.SelectHTMLAttributes<HTMLSelectEleme
     const auto = useId();
     const fid = id || auto;
     return (
-        <div className={`sd-field ${className}`} style={style}>
-            {label && <label className="sd-label" htmlFor={fid}>{label}</label>}
-            <div className={`sd-box sd-select${rest.disabled ? ' off' : ''}`}>
+        <div className={`sdx-field ${className}`} style={style}>
+            {label && <label className="sdx-label" htmlFor={fid}>{label}</label>}
+            <div className={`sdx-box sdx-select${rest.disabled ? ' off' : ''}`}>
                 <select id={fid} {...rest} onChange={(e) => onValue(e.target.value)}>{children}</select>
-                <span className="sd-chev"><SdIcon name="down" size={18} /></span>
+                <span className="sdx-chev"><SdIcon name="down" size={18} /></span>
             </div>
-            {help && <p className="sd-help">{help}</p>}
+            {help && <p className="sdx-help">{help}</p>}
         </div>
     );
 };
@@ -100,19 +100,19 @@ export const MultilineTextField = React.forwardRef<HTMLTextAreaElement, Omit<Rea
     const auto = useId();
     const fid = id || auto;
     return (
-        <div className={`sd-field ${className}`} style={style}>
-            {label && <label className="sd-label" htmlFor={fid}>{label}</label>}
-            <div className="sd-area"><textarea id={fid} ref={ref} {...rest} /></div>
-            {help && <p className="sd-help">{help}</p>}
+        <div className={`sdx-field ${className}`} style={style}>
+            {label && <label className="sdx-label" htmlFor={fid}>{label}</label>}
+            <div className="sdx-area"><textarea id={fid} ref={ref} {...rest} /></div>
+            {help && <p className="sdx-help">{help}</p>}
         </div>
     );
 });
 MultilineTextField.displayName = 'MultilineTextField';
 
 export const Checkbox: React.FC<{ checked: boolean; onChange: (v: boolean) => void; disabled?: boolean; children: React.ReactNode }> = ({ checked, onChange, disabled, children }) => (
-    <label className={`sd-check${disabled ? ' off' : ''}`}>
+    <label className={`sdx-check${disabled ? ' off' : ''}`}>
         <input type="checkbox" checked={checked} disabled={disabled} onChange={(e) => onChange(e.target.checked)} />
-        <span className="sd-check-box" aria-hidden="true">
+        <span className="sdx-check-box" aria-hidden="true">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12.500 4.500 4.500L19 7.500" /></svg>
         </span>
         <span>{children}</span>
@@ -120,23 +120,23 @@ export const Checkbox: React.FC<{ checked: boolean; onChange: (v: boolean) => vo
 );
 
 export const ChipToggleButton: React.FC<{ selected: boolean; onClick: () => void; children: React.ReactNode; title?: string }> = ({ selected, onClick, children, title }) => (
-    <button type="button" className="sd-chip" aria-pressed={selected} onClick={onClick} title={title}>{children}</button>
+    <button type="button" className="sdx-chip" aria-pressed={selected} onClick={onClick} title={title}>{children}</button>
 );
 
 /** 회색 작은 알약 (0 / 2 완료 …) */
 export const Pill: React.FC<{ children: React.ReactNode; tone?: 'gray' | 'mint' | 'red' | 'blue' }> = ({ children, tone = 'gray' }) => (
-    <span className={`sd-pill ${tone}`}>{children}</span>
+    <span className={`sdx-pill ${tone}`}>{children}</span>
 );
 
 export const Progress: React.FC<{ percent: number }> = ({ percent }) => (
-    <div className="sd-progress"><div style={{ width: `${Math.max(0, Math.min(100, percent))}%` }} /></div>
+    <div className="sdx-progress"><div style={{ width: `${Math.max(0, Math.min(100, percent))}%` }} /></div>
 );
 
 /** 흰 카드(테두리 · 라운드 20) + 제목 줄 */
 export const Panel: React.FC<{ title: React.ReactNode; sub?: React.ReactNode; right?: React.ReactNode; style?: React.CSSProperties; className?: string; id?: string; children?: React.ReactNode }> = ({
     title, sub, right, style, className = '', id, children,
 }) => (
-    <section className={`sd-panel ${className}`} style={style} id={id}>
+    <section className={`sdx-panel ${className}`} style={style} id={id}>
         <div style={s('min-height:28px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px')}>
             <div style={{ minWidth: 0 }}>
                 <h2 style={s('font-size:18px;font-weight:bold;line-height:135%')}>{title}</h2>
@@ -150,7 +150,7 @@ export const Panel: React.FC<{ title: React.ReactNode; sub?: React.ReactNode; ri
 
 /** 이름 · 값 줄 */
 export const InfoList: React.FC<{ rows: Array<[string, React.ReactNode] | null | false | undefined> }> = ({ rows }) => (
-    <dl className="sd-info">
+    <dl className="sdx-info">
         {rows.filter((r): r is [string, React.ReactNode] => !!r).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
     </dl>
 );
@@ -162,18 +162,18 @@ export const Tile: React.FC<{
     const inner = (
         <>
             <span style={s('display:flex;align-items:center;gap:10px')}>
-                <span className="sd-tile-ico"><SdIcon name={icon} /></span>
+                <span className="sdx-tile-ico"><SdIcon name={icon} /></span>
                 <span style={s('font-size:14px;font-weight:bold;line-height:135%')}>{label}</span>
             </span>
             <span style={s('display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 8px')}>
                 <span className="num" style={{ fontSize: valueSize, fontWeight: 'bold', lineHeight: '120%' }}>{value}</span>
-                <span className="sd-tile-note">{note}</span>
+                <span className="sdx-tile-note">{note}</span>
             </span>
         </>
     );
-    if (href) return <a className="sd-tile" href={href}>{inner}</a>;
-    if (!onClick) return <div className="sd-tile still">{inner}</div>;
-    return <button type="button" className="sd-tile" aria-current={current ? 'true' : undefined} onClick={onClick}>{inner}</button>;
+    if (href) return <a className="sdx-tile" href={href}>{inner}</a>;
+    if (!onClick) return <div className="sdx-tile still">{inner}</div>;
+    return <button type="button" className="sdx-tile" aria-current={current ? 'true' : undefined} onClick={onClick}>{inner}</button>;
 };
 
 /** 오른쪽에서 여는 창 — 등록 · 선택 · 전환 (휴대폰에서는 화면 전체) */
@@ -205,21 +205,21 @@ export const Sheet: React.FC<{
         };
     }, []);
     return (
-        <div className={`seed sd-scrim${over ? ' over' : ''}`} data-mw-overlay onMouseDown={(e) => { if (!locked && e.target === e.currentTarget) onClose(); }}>
-            <section ref={boxRef} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1} className="sd-sheet" style={{ width }}>
-                <div className="sd-sheet-head">
+        <div className={`seed sdx-scrim${over ? ' over' : ''}`} data-mw-overlay onMouseDown={(e) => { if (!locked && e.target === e.currentTarget) onClose(); }}>
+            <section ref={boxRef} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1} className="sdx-sheet" style={{ width }}>
+                <div className="sdx-sheet-head">
                     <div>
                         <h1 id={titleId} style={s('font-size:24px;font-weight:bold;line-height:135%')}>{title}</h1>
                         {description && <p style={s('margin-top:4px;font-size:14px;line-height:150%;color:(gray-700)')}>{description}</p>}
                     </div>
-                    <button type="button" className="sd-close" aria-label="닫기" disabled={locked} onClick={onClose}><SdIcon name="close" size={20} /></button>
+                    <button type="button" className="sdx-close" aria-label="닫기" disabled={locked} onClick={onClose}><SdIcon name="close" size={20} /></button>
                 </div>
-                <div className="sd-sheet-body">{children}</div>
-                {footer && <div className="sd-sheet-foot">{footer}</div>}
+                <div className="sdx-sheet-body">{children}</div>
+                {footer && <div className="sdx-sheet-foot">{footer}</div>}
             </section>
         </div>
     );
 };
 
 /** 목록이 비었을 때 */
-export const Empty: React.FC<{ children: React.ReactNode }> = ({ children }) => <div className="sd-empty">{children}</div>;
+export const Empty: React.FC<{ children: React.ReactNode }> = ({ children }) => <div className="sdx-empty">{children}</div>;
