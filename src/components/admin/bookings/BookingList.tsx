@@ -28,8 +28,8 @@ export interface BookingRowView {
 
 const STATE: Record<string, { icon: SdIconName; tone: string }> = {
     new: { icon: 'inbox', tone: '' }, pending: { icon: 'inbox', tone: '' }, processing: { icon: 'edit', tone: '' },
-    answered: { icon: 'mail', tone: 'blue' }, reservation_requested: { icon: 'ticket', tone: 'blue' }, pending_payment: { icon: 'wallet', tone: '' },
-    paid: { icon: 'wallet', tone: 'mint' }, confirmed: { icon: 'check', tone: 'mint' }, completed: { icon: 'check', tone: '' }, cancelled: { icon: 'close', tone: 'red' },
+    answered: { icon: 'mail', tone: 'blue' }, reservation_requested: { icon: 'ticket', tone: 'blue' }, pending_payment: { icon: 'i-wallet', tone: '' },
+    paid: { icon: 'i-wallet', tone: 'mint' }, confirmed: { icon: 'check', tone: 'mint' }, completed: { icon: 'check', tone: '' }, cancelled: { icon: 'close', tone: 'red' },
 };
 export const StatePill: React.FC<{ status: string; label: string }> = ({ status, label }) => {
     const m = STATE[status] || { icon: 'doc' as const, tone: '' };
@@ -92,7 +92,7 @@ const RowMenu: React.FC<{ row: BookingRowView }> = ({ row }) => {
     return (
         <>
             <span ref={btn} style={{ display: 'inline-flex' }}>
-                <IconButton icon="more" label={`${row.no} 더 보기, 삭제`} size={32} plain aria-haspopup="menu" aria-expanded={!!at} onClick={toggle} />
+                <IconButton icon="i-more" label={`${row.no} 더 보기, 삭제`} size={32} plain aria-haspopup="menu" aria-expanded={!!at} onClick={toggle} />
             </span>
             {at && host && createPortal(
                 <div className="seed" style={{ position: 'static', background: 'none' }}>

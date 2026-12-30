@@ -289,7 +289,7 @@ const STAGE_CHIPS: { value: string; label: string; status?: string; icon?: SdIco
     { value: '신규 견적', label: '신규 요청', status: 'new', icon: 'inbox' },
     { value: '견적 작성 중', label: '작성 중', status: 'processing', icon: 'edit' },
     { value: '견적 발송 완료', label: '견적 발송', status: 'answered', icon: 'mail' },
-    { value: '입금 대기', label: '입금 대기', status: 'pending_payment', icon: 'wallet' },
+    { value: '입금 대기', label: '입금 대기', status: 'pending_payment', icon: 'i-wallet' },
     { value: '예약 확정', label: '예약 확정', status: 'confirmed', icon: 'check' },
     { value: '예약 요청', label: '예약 요청', status: 'reservation_requested' },
     { value: '결제 완료', label: '결제 완료', status: 'paid' },
@@ -357,7 +357,7 @@ const sourceLabel = (v?: string) => SOURCE_OPTIONS.find((o) => o.v === v)?.l || 
 const isMacLike = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || '');
 /** 처리 이력의 종류별 아이콘 */
 const LOG_ICON: Record<string, SdIconName> = {
-    created: 'plus', email: 'mail', payment: 'wallet', payment_confirmed: 'wallet', admin_payment: 'wallet', document_added: 'doc', assignment: 'people', guide_link: 'link',
+    created: 'plus', email: 'mail', payment: 'i-wallet', payment_confirmed: 'i-wallet', admin_payment: 'i-wallet', document_added: 'doc', assignment: 'people', guide_link: 'link',
     confirmation_email_sent: 'mail', payment_confirmation_email_sent: 'mail', request_email_sent: 'mail', contract_reminder: 'mail', contract_submitted: 'contract', status_change: 'refresh', review_submitted: 'star',
 };
 /** 숙소 → 지역 이름. 숙소 표에는 지역 칸이 따로 없어 주소에서 읽고, 주소가 없으면 「지역 미등록」 */
@@ -530,7 +530,7 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate: saveReservatio
 
     // Toggle Payment Status Logic
     /** 입금을 직접 확인 · 취소한 기록 (관리자만 보는 이력) — 「입금 내역」의 입금일 · 확인한 사람 */
-    const paymentEntry = (kind: 'deposit' | 'balance', paid: boolean, amount: number) => ({
+    const paymentEntry = (kind: 'deposit' | 'local', paid: boolean, amount: number) => ({
         timestamp: new Date().toISOString(), type: 'admin_payment', kind, paid, by: actor,
         description: `${kind === 'deposit' ? '예약금' : '잔금'} ${paid ? '입금을 확인했어요' : '입금 확인을 취소했어요'}`,
         detail: `¥${(amount || 0).toLocaleString()} · ${actor}`,
@@ -554,7 +554,7 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate: saveReservatio
                 history: [
                     ...(editForm.history || []),
                     ...(editForm.depositStatus === 'paid' ? [] : [paymentEntry('deposit', true, editForm.deposit)]),
-                    ...(editForm.balanceStatus === 'paid' ? [] : [paymentEntry('balance', true, editForm.totalAmount - editForm.deposit)]),
+                    ...(editForm.balanceStatus === 'paid' ? [] : [paymentEntry('local', true, editForm.totalAmount - editForm.deposit)]),
                 ],
             }),
         };
@@ -590,7 +590,7 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate: saveReservatio
 
     const toggleBalanceStatus = () => {
         const newStatus: 'paid' | 'unpaid' = editForm.balanceStatus === 'paid' ? 'unpaid' : 'paid';
-        const updated = { ...editForm, balanceStatus: newStatus, history: [...(editForm.history || []), paymentEntry('balance', newStatus === 'paid', editForm.totalAmount - editForm.deposit)] };
+        const updated = { ...editForm, balanceStatus: newStatus, history: [...(editForm.history || []), paymentEntry('local', newStatus === 'paid', editForm.totalAmount - editForm.deposit)] };
         setEditForm(updated);
         if (!isEditing) onUpdate(updated);
     };
@@ -1576,14 +1576,14 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate: saveReservatio
     };
 
     /** 입금 기록 — PayPal 자동 확인, 관리자가 누른 기록, 가이드가 받은 기록 순으로 찾는다 */
-    const paymentRecord = (kind: 'deposit' | 'balance'): { at: string; by: string } => {
+    const paymentRecord = (kind: 'deposit' | 'local'): { at: string; by: string } => {
         const manual = [...(reservation.history || [])].reverse().find((e: any) => e.type === 'admin_payment' && e.kind === kind) as any;
         if (manual?.paid) return { at: fmtAdminDateTime(manual.timestamp), by: manual.by || '관리자' };
         if (kind === 'deposit') {
             const auto = (reservation.history || []).find((e) => e.type === 'payment_confirmed');
             if (auto) return { at: fmtAdminDateTime(historyAt(auto as HistoryEntry)), by: 'PayPal 자동 확인' };
         }
-        if (kind === 'balance' && opsRow?.balanceAt) return { at: fmtAdminDate(opsRow.balanceAt), by: [opsRow.balanceBy, opsRow.balanceRole === 'guide' ? '가이드' : ''].filter(Boolean).join(' · ') || '현지' };
+        if (kind === 'local' && opsRow?.balanceAt) return { at: fmtAdminDate(opsRow.balanceAt), by: [opsRow.balanceBy, opsRow.balanceRole === 'guide' ? '가이드' : ''].filter(Boolean).join(' · ') || '현지' };
         return { at: '기록 없음', by: '기록 없음' };
     };
     const fact = (label: string, value: React.ReactNode) => (
@@ -1593,7 +1593,7 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate: saveReservatio
         </div>
     );
     const depositRec = editForm.depositStatus === 'paid' ? paymentRecord('deposit') : null;
-    const balanceRec = editForm.balanceStatus === 'paid' ? paymentRecord('balance') : null;
+    const balanceRec = editForm.balanceStatus === 'paid' ? paymentRecord('local') : null;
     const thumb = (src: string | undefined, faded = false) => (src
         ? <img src={src} alt="" loading="lazy" style={{ ...s('flex:none;width:48px;height:48px;object-fit:cover;border-radius:12px'), opacity: faded ? 0.85 : 1 }} />
         : <span className="sd-ico gray" style={{ width: 48, height: 48 }}><SdIcon name="bed" size={22} /></span>);
@@ -1665,7 +1665,7 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate: saveReservatio
 
     const TABS: { id: DetailTab; icon: SdIconName; label: string; value: React.ReactNode; note: string; size: number }[] = [
         { id: 'order', icon: 'person', label: '주문 정보', value: peopleText, note: tripText, size: 24 },
-        { id: 'pay', icon: 'wallet', label: '결제', value: `${paidPercent}%`, note: paidPercent >= 100 ? '완납' : editForm.depositStatus === 'paid' ? `잔금 ${yenText(balanceDue)}` : `예약금 ${yenText(editForm.deposit)} 미납`, size: 24 },
+        { id: 'pay', icon: 'i-wallet', label: '결제', value: `${paidPercent}%`, note: paidPercent >= 100 ? '완납' : editForm.depositStatus === 'paid' ? `잔금 ${yenText(balanceDue)}` : `예약금 ${yenText(editForm.deposit)} 미납`, size: 24 },
         { id: 'assign', icon: 'bed', label: '가이드·숙소', value: reservation.assignedGuide?.name || '미배정', note: assignedNights > 0 ? `숙소 ${Math.min(assignedNights, stayNights)} / ${stayNights}박 지정` : '숙소는 상품 기본', size: 20 },
         { id: 'memo', icon: 'doc', label: '메모·이력', value: memos.length, note: failedMails > 0 ? `메일 미발송 ${failedMails}건` : `이력 ${logEvents.length}건`, size: 24 },
     ];
@@ -1841,7 +1841,7 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate: saveReservatio
                             <div style={s('display:flex;flex-direction:column')}>
                                 <div style={s('padding-bottom:20px;display:flex;flex-direction:column;gap:14px;border-bottom:1px solid (gray-200)')}>
                                     <div style={s('display:flex;align-items:center;gap:12px')}>
-                                        <span className={`sd-ico ${depositRec ? 'dark' : 'gray'}`}><SdIcon name={depositRec ? 'check' : 'wallet'} size={20} /></span>
+                                        <span className={`sd-ico ${depositRec ? 'dark' : 'gray'}`}><SdIcon name={depositRec ? 'check' : 'i-wallet'} size={20} /></span>
                                         <div style={s('flex:1;min-width:0')}><h3 style={s('font-size:15px;font-weight:bold;line-height:135%')}>예약금</h3><div style={s('font-size:13px;line-height:150%;color:(gray-700)')}>{depositRec ? '입금 완료' : '아직 받지 않았어요'}</div></div>
                                         <span className="num" style={s('font-size:18px;font-weight:bold;line-height:135%')}>{yenText(editForm.deposit)}</span>
                                     </div>
@@ -1852,7 +1852,7 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate: saveReservatio
                                 </div>
                                 <div style={s('padding-top:20px;display:flex;flex-direction:column;gap:14px')}>
                                     <div style={s('display:flex;align-items:center;gap:12px')}>
-                                        <span className={`sd-ico ${balanceRec ? 'dark' : 'gray'}`}><SdIcon name={balanceRec ? 'check' : 'wallet'} size={20} /></span>
+                                        <span className={`sd-ico ${balanceRec ? 'dark' : 'gray'}`}><SdIcon name={balanceRec ? 'check' : 'i-wallet'} size={20} /></span>
                                         <div style={s('flex:1;min-width:0')}><h3 style={s('font-size:15px;font-weight:bold;line-height:135%')}>잔금</h3><div style={s('font-size:13px;line-height:150%;color:(gray-700)')}>{balanceRec ? '입금 완료' : '아직 받지 않았어요'}</div></div>
                                         <span className="num" style={s('font-size:18px;font-weight:bold;line-height:135%')}>{yenText(balanceDue)}</span>
                                     </div>

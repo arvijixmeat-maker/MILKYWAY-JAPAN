@@ -264,7 +264,7 @@ export const AdminDashboard: React.FC = () => {
     };
 
     const todos: { icon: SdIconName; title: string; count: number; hint?: string; action: string; href: string }[] = [
-        { icon: 'wallet' as const, title: '예약금 미입금', count: metrics.unpaid, action: '입금 확인', href: stageHref('pending_payment') },
+        { icon: 'i-wallet' as const, title: '예약금 미입금', count: metrics.unpaid, action: '입금 확인', href: stageHref('pending_payment') },
         { icon: 'doc' as const, title: '새 견적 요청', count: metrics.newQuotes, action: '견적 작성', href: stageHref('new') },
         { icon: 'ticket' as const, title: '예약 요청', count: metrics.requested, hint: '고객이 견적을 보고 예약을 요청했어요', action: '예약 확인', href: stageHref('reservation_requested') },
         {

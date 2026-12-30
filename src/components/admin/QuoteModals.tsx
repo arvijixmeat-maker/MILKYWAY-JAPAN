@@ -249,7 +249,7 @@ export const QuoteDetailModal: React.FC<{
     const [docEditorOpen, setDocEditorOpen] = useState(!!initialEditorOpen);
     // 중복 요청을 합쳤을 때 지워진 요청의 내용 (관리자만 — 서버 quote_tracking.merged)
     const mergedRequests: NonNullable<QuoteTrackingInfo['merged']> = Array.isArray(request?.tracking?.merged) ? request!.tracking!.merged! : [];
-    const scrollToSec = (id: 'info' | 'quote' | 'docs') => document.getElementById(`qsec-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const scrollToSec = (id: 'info' | 'quote' | 'rail') => document.getElementById(`qsec-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     useEffect(() => { window.scrollTo(0, 0); }, []);
     useEffect(() => {
         api.itineraryTemplates.list().then((d: any) => { if (Array.isArray(d)) setTemplatesList(d); }).catch(() => {});
@@ -674,8 +674,8 @@ export const QuoteDetailModal: React.FC<{
                     <div className="sd-tiles">
                         <Tile icon="calendar" label="희망 일정" value={tripStart ? md(tripStart) : '미정'} note={tripEnd ? `${mdKo(tripEnd)}까지` : ''} valueSize={22} onClick={() => scrollToSec('quote')} />
                         <Tile icon="person" label="인원" value={quotePeople} note="명" valueSize={22} onClick={() => scrollToSec('quote')} />
-                        <Tile icon="wallet" label="총 견적" value={effectiveTotalAmount > 0 ? yenText(effectiveTotalAmount) : '미정'} valueSize={20} onClick={() => scrollToSec('quote')} />
-                        <Tile icon="clock" label="견적 만료" value={expiry} note={viewNote} valueSize={20} onClick={() => scrollToSec('docs')} />
+                        <Tile icon="i-wallet" label="총 견적" value={effectiveTotalAmount > 0 ? yenText(effectiveTotalAmount) : '미정'} valueSize={20} onClick={() => scrollToSec('quote')} />
+                        <Tile icon="clock" label="견적 만료" value={expiry} note={viewNote} valueSize={20} onClick={() => scrollToSec('rail')} />
                     </div>
                 </div>
             </section>
@@ -749,7 +749,7 @@ export const QuoteDetailModal: React.FC<{
                 </div>
 
                 <div className="sd-col-rail">
-                    <Panel id="qsec-docs" title="문서와 고객 발송" right={<Pill>{doneSteps >= 2 ? 1 : 0} / 1 완료</Pill>}>
+                    <Panel id="qsec-rail" title="문서와 고객 발송" right={<Pill>{doneSteps >= 2 ? 1 : 0} / 1 완료</Pill>}>
                         <div className="sd-soft">
                             <div style={s('display:flex;align-items:center;gap:12px')}>
                                 <span className={`sd-ico${sendFailed ? ' red' : ''}`}><SdIcon name={sendFailed ? 'warn' : 'doc'} size={20} /></span>

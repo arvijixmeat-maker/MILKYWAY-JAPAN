@@ -9,7 +9,7 @@ import { s } from './style';
 /** 메뉴 id → 시안의 아이콘 */
 const ICONS: Record<string, SdIconName> = {
     dashboard: 'dashboard', reservations: 'ticket', quotes: 'doc', 'accommodation-ops': 'bed', 'settle-rates': 'rates', 'guide-send': 'send',
-    settlements: 'calc', calendar: 'calendar', guides: 'people', products: 'luggage', 'day-scenes': 'image', magazines: 'news', templates: 'template',
+    settlements: 'calc', calendar: 'calendar', guides: 'people', products: 'luggage', 'day-scenes': 'image', magazines: 'i-news', templates: 'template',
     reviews: 'star', faq: 'help', inquiries: 'inbox', banners: 'home', promotions: 'megaphone', categories: 'tree', hotels: 'hotel',
     'tourist-spots': 'mountain', 'design-spots': 'image', 'guide-intro': 'contact',
 };

@@ -719,7 +719,7 @@ export const ReservationDocumentEditor: React.FC<Props> = ({
                         <div className="sd-plan-body">
                             <nav aria-label="입력 단계" className="sd-plan-steps">
                                 {steps.map((st) => (
-                                    <button key={st.id} type="button" aria-current={curStep === st.id ? 'step' : undefined} onClick={() => openStep(st.id)}>
+                                    <button key={st.id} type="button" aria-current={curStep === st.id ? 'true' : undefined} onClick={() => openStep(st.id)}>
                                         <span className={`num sd-plan-no${st.ok ? ' ok' : ''}`}>{st.ok ? <SdIcon name="check" size={16} /> : st.n}</span>
                                         <span><b>{st.label}</b><small>{stepMeta[st.id]}</small></span>
                                     </button>
