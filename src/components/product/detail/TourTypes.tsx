@@ -4,7 +4,9 @@ import type { DesignBlockContent, TourProduct } from '../../../types/product';
 import { KIND_LABEL, tourKind, type TourKind } from '../../../lib/tourKind';
 import { productPath } from '../../../lib/tourPath';
 import { ScaledDesign } from '../designTemplates/DesignBlockView';
+import { BASE_CSS } from '../designTemplates/boards/centralsummer/baseCss';
 import { startMotion } from '../designTemplates/boards/centralsummer/motion';
+import typeChoice from '../designTemplates/boards/riding/typeChoice.json';
 import { getDesignTemplate } from '../designTemplates/registry';
 import { useRelatedTours } from './productDetailData';
 import { TOUR_TYPES, TYPES_HEAD, TYPES_NOTES, TYPES_NOW, TYPES_SAME, TYPES_TABLE, typesGo } from './tourTypes';
@@ -38,6 +40,8 @@ const MOBILE: typeof PC = {
 const CSS = `.ttypes button:focus-visible,.ttypes a:focus-visible{outline:3px solid #02705E;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.ttypes .mv{transition:none!important}}`;
 
+const RIDING = 'riding-signature';
+const usesTemplate = (p: TourProduct, id: string) => (p.detailBlocks ?? []).some((b) => b.type === 'design' && (b.content as DesignBlockContent)?.templateId === id);
 /** 지역 공통 상세 디자인(일차까지 디자인이 그리는 템플릿)을 쓰는 상품에만 보인다 */
 const usesCommonDesign = (p: TourProduct) => (p.detailBlocks ?? []).some((b) => b.type === 'design' && !!getDesignTemplate((b.content as DesignBlockContent)?.templateId ?? '')?.dayByDay);
 
@@ -60,7 +64,28 @@ function useCoursePairs(product: TourProduct): Partial<Record<TourKind, string>>
 }
 
 export function TourTypes({ product, compact = false }: { product: TourProduct; compact?: boolean }) {
+    if (usesTemplate(product, RIDING)) return <TypeChoice compact={compact} />;
     return usesCommonDesign(product) ? <TypeTabs product={product} s={compact ? MOBILE : PC} /> : null;
+}
+
+/** 승마 상품 — 승마 공통 시안(2026-12-30)의 「어디서 시작 · 어디서 묵는지」 안내. 시안 그대로이고 상품마다 달라지는 글은 없다 */
+function TypeChoice({ compact }: { compact: boolean }) {
+    const ref = useRef<HTMLDivElement>(null);
+    const inner = useMemo(() => ({ __html: compact ? typeChoice.mobile : typeChoice.pc }), [compact]);
+    useEffect(() => (ref.current ? startMotion(ref.current) : undefined), [inner]);
+    const width = compact ? MOBILE.canvas : PC.canvas;
+    return (
+        <ScaledDesign canvasWidth={width}>
+            <style>{BASE_CSS}</style>
+            <div
+                ref={ref}
+                className="csn"
+                lang="ja"
+                style={{ width, background: '#fff', color: '#111315', overflow: 'hidden', wordBreak: 'auto-phrase' as never, lineBreak: 'strict', fontFamily: "'Pretendard JP Variable','Pretendard JP',-apple-system,sans-serif" }}
+                dangerouslySetInnerHTML={inner}
+            />
+        </ScaledDesign>
+    );
 }
 
 function TypeTabs({ product, s }: { product: TourProduct; s: typeof PC }) {
