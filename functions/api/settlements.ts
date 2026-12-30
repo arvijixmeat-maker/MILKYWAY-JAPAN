@@ -1,15 +1,16 @@
 import { Hono } from 'hono';
 import { requireAdmin } from '../lib/adminAuth';
-import { loadRates, rate } from '../lib/settleRates';
+import { loadRates, modeOf, rate } from '../lib/settleRates';
 import { buildItineraryDays } from '../lib/itineraryDays';
 import {
-    MAX_ROWS, cleanRow, draftFromItinerary, getSettlement, listSettlements, putSettlement, totalsOf, type Settlement, type SettleRow,
+    MAX_ROWS, cleanRow, draftFromItinerary, getSettlement, pickContext, listSettlements, putSettlement, totalsOf, type Settlement, type SettleRow,
 } from '../lib/tourSettlements';
 
 /**
  * 투어 경비 정산서 (관리자 전용) — functions/lib/tourSettlements.ts
  * GET  /api/settlements                     → { ready, items: [요약] }
- * GET  /api/settlements/:rid                → { ready, settlement | null, draft(일정에서 만든 초안) }
+ * GET  /api/settlements/:rid                → { ready, settlement | null, draft(일정에서 만든 초안), pick: { travelers, rooms, days, fuelPerLiter, items } }
+ *                                              pick = 정산서 「단가표에서 고르기」(사용 중인 단가표 항목 전부 + 투어 인원 · 일차)
  * PUT  /api/settlements/:rid                → 사무실이 만들기 · 고치기 { title, advance, rows, adminNote, baseUpdatedAt }
  * POST /api/settlements/:rid/approve        → 승인 / { undo: true } 승인 취소(제출됨으로)
  * POST /api/settlements/:rid/reopen         → 가이드가 다시 고칠 수 있게(작성 중으로)
@@ -49,8 +50,14 @@ app.get('/:rid', requireAdmin, async (c) => {
     if (!r) return c.json({ error: '예약을 찾을 수 없습니다.' }, 404);
     const s = await getSettlement(db, String(r.id));
     const { days } = await buildItineraryDays(db, r);
-    const draft = draftFromItinerary(r, days, guideNameOf(r), await loadRates(db));
-    return c.json({ ready: s !== undefined, settlement: s ?? null, draft, totals: s ? totalsOf(s) : null });
+    const rates = await loadRates(db);
+    const draft = draftFromItinerary(r, days, guideNameOf(r), rates);
+    const pick = {
+        ...pickContext(r, days),
+        fuelPerLiter: rates.fuelPerLiter,
+        items: rates.items.filter((i) => i.active).map((i) => ({ ...i, mode: modeOf(i) })),
+    };
+    return c.json({ ready: s !== undefined, settlement: s ?? null, draft, pick, totals: s ? totalsOf(s) : null });
 });
 
 app.put('/:rid', requireAdmin, async (c) => {
