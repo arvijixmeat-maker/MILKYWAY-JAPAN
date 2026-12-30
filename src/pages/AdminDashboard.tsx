@@ -86,7 +86,7 @@ const guideNameOf = (raw: unknown): string => {
 /** 출발 월별 막대 — 높이 200px 이 눈금 세 칸 */
 const MonthChart: React.FC<{ months: { key: string; label: string; offset: number; sum: number; count: number }[]; step: number }> = ({ months, step }) => (
     <div style={s('overflow-x:auto')}>
-        <div style={{ minWidth: 460 }}>
+        <div style={{ minWidth: 680 }}>
             <div style={s('position:relative;height:236px;margin-top:12px')}>
                 {[0, 1, 2, 3].map((n) => (
                     <div key={n} style={{ ...s('position:absolute;left:0;right:0;display:flex;align-items:center;height:0'), bottom: Math.round((n * 200) / 3) }}>
