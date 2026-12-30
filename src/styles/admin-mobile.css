@@ -103,7 +103,6 @@
   .admin-app-wrapper .field input, .admin-app-wrapper .field select, .admin-app-wrapper .field textarea {
     font-size: 16px !important;
   }
-  .admin-app-wrapper .acc-day-no input { width: 48px; height: 36px; }
 
   /* ── 표 → 카드 (.m-cards: DataTable 기본, 목록 표에 붙임) ── */
   .admin-app-wrapper .m-cards { overflow: visible; }
