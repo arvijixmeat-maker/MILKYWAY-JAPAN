@@ -31,14 +31,14 @@ export const BookingNewSheet: React.FC<Props<typeof BLANK_ADD>> = ({ form, onCha
                 <BoxButton variant="primary" onClick={onSubmit} disabled={busy}>{busy ? '추가하는 중…' : '예약 추가하기'}</BoxButton>
             </>}
         >
-            <div className="sd-form">
+            <div className="sdx-form">
                 <fieldset>
                     <legend>고객</legend>
-                    <div className="sd-fields">
+                    <div className="sdx-fields">
                         <TextField label="고객명 (필수)" placeholder="고객명" value={form.customerName} onChange={(e) => onChange({ customerName: e.target.value })} />
                         <SelectBox label="주문 경로" value={form.source} onValue={(v) => onChange({ source: v })}>{SOURCE_OPTIONS.map((o) => <option key={o.v} value={o.v}>{o.l}</option>)}</SelectBox>
                     </div>
-                    <div className="sd-fields">
+                    <div className="sdx-fields">
                         <TextField label="연락처" placeholder="090-1234-5678" value={form.phone} onChange={(e) => onChange({ phone: e.target.value })} />
                         <TextField label="이메일" type="email" placeholder="example@mail.com" value={form.email} onChange={(e) => onChange({ email: e.target.value })} />
                     </div>
@@ -46,7 +46,7 @@ export const BookingNewSheet: React.FC<Props<typeof BLANK_ADD>> = ({ form, onCha
                 <fieldset>
                     <legend>여행</legend>
                     <TextField label="상품 또는 투어명" placeholder="예: 銀河の大自然満喫ツアー (4日)" value={form.productName} onChange={(e) => onChange({ productName: e.target.value })} />
-                    <div className="sd-fields">
+                    <div className="sdx-fields">
                         <TextField label="여행 시작일" type="date" value={form.startDate} onChange={(e) => onChange({ startDate: e.target.value })} />
                         <TextField label="여행 종료일" type="date" min={form.startDate || undefined} value={form.endDate} onChange={(e) => onChange({ endDate: e.target.value })} />
                         <NumberField label="인원" suffix="명" style={{ flex: '.7 1 0' }} value={form.people} onValue={(v) => onChange({ people: v })} />
@@ -54,7 +54,7 @@ export const BookingNewSheet: React.FC<Props<typeof BLANK_ADD>> = ({ form, onCha
                 </fieldset>
                 <fieldset>
                     <legend>결제</legend>
-                    <div className="sd-fields">
+                    <div className="sdx-fields">
                         <SelectBox label="상태" value={form.status} onValue={(v) => onChange({ status: v })}>
                             <option value="pending_payment">입금 대기</option><option value="confirmed">예약 확정</option><option value="paid">결제 완료</option>
                         </SelectBox>
@@ -78,14 +78,14 @@ export const QuoteNewSheet: React.FC<Props<typeof BLANK_QUOTE>> = ({ form, onCha
             <BoxButton variant="primary" onClick={onSubmit} disabled={busy}>{busy ? '만드는 중…' : '만들고 견적서 쓰기'}</BoxButton>
         </>}
     >
-        <div className="sd-form">
+        <div className="sdx-form">
             <fieldset>
                 <legend>고객</legend>
-                <div className="sd-fields">
+                <div className="sdx-fields">
                     <TextField label="고객 이름 (필수)" placeholder="山田 太郎" value={form.name} onChange={(e) => onChange({ name: e.target.value })} />
                     <SelectBox label="문의 경로" value={form.source} onValue={(v) => onChange({ source: v })}>{SOURCE_OPTIONS.map((o) => <option key={o.v} value={o.v}>{o.l}</option>)}</SelectBox>
                 </div>
-                <div className="sd-fields">
+                <div className="sdx-fields">
                     <TextField label="연락처" placeholder="@instagram_id / 090-..." value={form.contact} onChange={(e) => onChange({ contact: e.target.value })} />
                     <TextField label="이메일" type="email" placeholder="example@mail.com" value={form.email} onChange={(e) => onChange({ email: e.target.value })} />
                 </div>
@@ -93,11 +93,11 @@ export const QuoteNewSheet: React.FC<Props<typeof BLANK_QUOTE>> = ({ form, onCha
             </fieldset>
             <fieldset>
                 <legend>여행</legend>
-                <div className="sd-fields">
+                <div className="sdx-fields">
                     <TextField label="행선지" placeholder="中央モンゴル / ゴビ砂漠" style={{ flex: '2 1 0' }} value={form.destination} onChange={(e) => onChange({ destination: e.target.value })} />
                     <NumberField label="인원" suffix="명" value={form.people} onValue={(v) => onChange({ people: v })} />
                 </div>
-                <div className="sd-fields">
+                <div className="sdx-fields">
                     <TextField label="출발일" type="date" value={form.startDate} onChange={(e) => onChange({ startDate: e.target.value })} />
                     <TextField label="도착일" type="date" min={form.startDate || undefined} value={form.endDate} onChange={(e) => onChange({ endDate: e.target.value })} />
                 </div>

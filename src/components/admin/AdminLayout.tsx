@@ -148,22 +148,22 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
         return (
             <div className="app seed">
                 <SeedNav activePage={activePage} pending={pending} />
-                <div className="sd-main">
-                    <header className="sd-top">
-                        <div className="sd-crumbs" aria-label="현재 위치">
+                <div className="sdx-main">
+                    <header className="sdx-top">
+                        <div className="sdx-crumbs" aria-label="현재 위치">
                             {crumb && group && <><a href="/admin">{group}</a><i><SdIcon name="right" size={14} /></i></>}
                             {crumb
                                 ? <><button type="button" onClick={onCrumbBack}>{title}</button><i><SdIcon name="right" size={14} /></i><b>{crumb}</b></>
                                 : <b>{title}</b>}
                         </div>
-                        <div className="sd-top-tools">
-                            <button type="button" className="sd-search" onClick={openSearch}><span>예약번호·고객명 검색</span>{isMac ? '⌘ K' : 'Ctrl K'}</button>
-                            <button type="button" className="sd-search-ico" aria-label="검색" onClick={openSearch}><SdIcon name="search" size={22} /></button>
+                        <div className="sdx-top-tools">
+                            <button type="button" className="sdx-search" onClick={openSearch}><span>예약번호·고객명 검색</span>{isMac ? '⌘ K' : 'Ctrl K'}</button>
+                            <button type="button" className="sdx-search-ico" aria-label="검색" onClick={openSearch}><SdIcon name="search" size={22} /></button>
                             <AdminAlerts pending={pending} />
-                            <a className="sd-site" href="/" target="_blank" rel="noopener noreferrer">사이트 보기 <SdIcon name="external" size={16} /></a>
+                            <a className="sdx-site" href="/" target="_blank" rel="noopener noreferrer">사이트 보기 <SdIcon name="external" size={16} /></a>
                         </div>
                     </header>
-                    <main className="sd-content" ref={contentRef}>{children}</main>
+                    <main className="sdx-content" ref={contentRef}>{children}</main>
                 </div>
                 {bottom}
             </div>

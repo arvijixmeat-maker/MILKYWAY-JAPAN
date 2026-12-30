@@ -302,8 +302,8 @@ export const AdminDashboard: React.FC = () => {
                 </div>
             )}
 
-            <section aria-label="오늘 처리할 일" className="sd-hero with-art" aria-busy={isLoading}>
-                <div className="sd-hero-art" style={s('flex:0 1 256px;min-width:180px;margin-bottom:-24px')}><GerArt /></div>
+            <section aria-label="오늘 처리할 일" className="sdx-hero with-art" aria-busy={isLoading}>
+                <div className="sdx-hero-art" style={s('flex:0 1 256px;min-width:180px;margin-bottom:-24px')}><GerArt /></div>
                 <div style={s('flex:1 1 560px;min-width:0;display:flex;flex-direction:column;gap:24px')}>
                     <div style={s('display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px')}>
                         <div>
@@ -319,11 +319,11 @@ export const AdminDashboard: React.FC = () => {
                         </div>
                     </div>
                     {!isLoading && !failed && (todos.length > 0 ? (
-                        <div className="sd-tiles">
+                        <div className="sdx-tiles">
                             {todos.map((t, i) => (
-                                <a key={t.title} className={`sd-todo${i === 0 ? ' first' : ''}`} href={t.href} title={t.hint}>
+                                <a key={t.title} className={`sdx-todo${i === 0 ? ' first' : ''}`} href={t.href} title={t.hint}>
                                     <span style={s('display:flex;align-items:center;justify-content:space-between')}>
-                                        <span className="sd-todo-ico"><SdIcon name={t.icon} size={20} /></span>
+                                        <span className="sdx-todo-ico"><SdIcon name={t.icon} size={20} /></span>
                                         {i === 0 && <span style={s('padding:3px 8px;border-radius:9999px;background:#fff;font-size:12px;font-weight:bold')}>먼저</span>}
                                     </span>
                                     <span style={s('font-size:14px;font-weight:bold;line-height:135%')}>{t.title}</span>
@@ -339,8 +339,8 @@ export const AdminDashboard: React.FC = () => {
             </section>
 
             {!failed && (
-                <div className="sd-row">
-                    <section className="sd-panel" style={s('flex:2 1 520px;gap:0')}>
+                <div className="sdx-row">
+                    <section className="sdx-panel" style={s('flex:2 1 520px;gap:0')}>
                         <h2 style={s('font-size:14px;font-weight:normal;line-height:150%;color:(gray-700)')}>출발 월별 예약 금액</h2>
                         <div style={s('display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px')}>
                             <span className="num" style={s('font-size:34px;font-weight:bold;line-height:135%')}>{isLoading ? '–' : yen(byMonth.total)}</span>
@@ -374,10 +374,10 @@ export const AdminDashboard: React.FC = () => {
             )}
 
             {!failed && (
-                <div className="sd-row">
+                <div className="sdx-row">
                     <Panel title="최근 예약" right={<TextButton href="/admin/reservations">전체 보기</TextButton>} style={s('flex:2 1 520px;gap:12px')}>
                         {recent.length === 0 ? <Empty>{isLoading ? '불러오는 중이에요' : '아직 들어온 예약이 없어요'}</Empty> : <>
-                            <div className="sd-d-only" style={s('overflow-x:auto')}>
+                            <div className="sdx-d-only" style={s('overflow-x:auto')}>
                                 <table className="bookings" style={{ minWidth: 640 }}>
                                     <thead><tr>
                                         <th scope="col" style={{ width: '10%' }}>예약번호</th><th scope="col" style={{ width: '19%' }}>고객</th><th scope="col" style={{ width: '26%' }}>상품</th>
@@ -390,19 +390,19 @@ export const AdminDashboard: React.FC = () => {
                                                 <td><b>{r.customerName}</b>{r.phone && <div className="num sub">{r.phone}</div>}</td>
                                                 <td><span lang="ja">{r.productName}</span>{r.headcount && <div className="sub">{r.headcount}</div>}</td>
                                                 <td className="num" style={{ fontSize: 12, whiteSpace: 'nowrap' }}>{tourRange(r)}</td>
-                                                <td><span className="sd-pill">{STATUS_META[r.status || '']?.label || r.status || '–'}</span></td>
+                                                <td><span className="sdx-pill">{STATUS_META[r.status || '']?.label || r.status || '–'}</span></td>
                                                 <td className="num r" style={{ paddingRight: 0, fontWeight: 'bold' }}>{priceOf(r)}</td>
                                             </tr>
                                         ))}
                                     </tbody>
                                 </table>
                             </div>
-                            <div className="sd-m-only" style={s('flex-direction:column')}>
+                            <div className="sdx-m-only" style={s('flex-direction:column')}>
                                 {recent.map((r, i) => (
                                     <a key={r.id} href={openHref(r.id)} style={{ ...s('padding:12px 0;display:flex;flex-direction:column;gap:4px;color:inherit'), borderTop: i ? '1px solid var(--seed-scale-color-gray-200)' : undefined }}>
                                         <span style={s('display:flex;align-items:center;justify-content:space-between;gap:8px')}><b style={{ fontSize: 16 }}>{r.customerName}</b><b className="num" style={{ fontSize: 15 }}>{priceOf(r)}</b></span>
                                         <span lang="ja" style={{ lineHeight: '150%' }}>{r.productName}</span>
-                                        <span style={s('display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;color:(gray-700)')}><span className="num">{bookingNo(r)} · {tourRange(r)}</span><span className="sd-pill">{STATUS_META[r.status || '']?.label || r.status || '–'}</span></span>
+                                        <span style={s('display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;color:(gray-700)')}><span className="num">{bookingNo(r)} · {tourRange(r)}</span><span className="sdx-pill">{STATUS_META[r.status || '']?.label || r.status || '–'}</span></span>
                                     </a>
                                 ))}
                             </div>
