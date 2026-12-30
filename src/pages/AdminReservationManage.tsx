@@ -536,27 +536,25 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate: saveReservatio
         detail: `¥${(amount || 0).toLocaleString()} · ${actor}`,
     });
     const setPeople = (n: number) => setEditForm((prev) => (prev ? { ...prev, totalPeople: Math.max(0, n), headcount: `${Math.max(0, n)}명` } : prev));
+    const fullyPaid = editForm.depositStatus === 'paid' && editForm.balanceStatus === 'paid';
     const toggleTotalStatus = () => {
-        // Master toggle logic
-        // If currently paid -> switch to pending (unpaid)
-        // If currently not paid -> switch to paid AND mark all sub-payments as paid
-        const isCurrentlyPaid = editForm.status === 'paid';
-
-        const newStatus: Reservation['status'] = isCurrentlyPaid ? 'pending_payment' : 'paid';
-
+        // 완납 = 예약금 · 잔금을 모두 받은 상태. 취소하면 잔금만 다시 「미납」으로 두고, 완납으로 바뀌었던 상태는 「예약 확정」으로 되돌린다.
+        const isCurrentlyPaid = fullyPaid;
+        const newStatus: Reservation['status'] = editForm.status === 'completed' ? 'completed'
+            : isCurrentlyPaid ? (editForm.status === 'paid' ? 'confirmed' : editForm.status) : 'paid';
 
         const updated = {
             ...editForm,
             status: newStatus,
-            depositStatus: isCurrentlyPaid ? editForm.depositStatus : 'paid',
-            balanceStatus: isCurrentlyPaid ? editForm.balanceStatus : 'paid' as const,
-            ...(isCurrentlyPaid ? {} : {
-                history: [
+            depositStatus: 'paid' as const,
+            balanceStatus: isCurrentlyPaid ? 'unpaid' as const : 'paid' as const,
+            history: isCurrentlyPaid
+                ? [...(editForm.history || []), paymentEntry('local', false, editForm.totalAmount - editForm.deposit)]
+                : [
                     ...(editForm.history || []),
                     ...(editForm.depositStatus === 'paid' ? [] : [paymentEntry('deposit', true, editForm.deposit)]),
                     ...(editForm.balanceStatus === 'paid' ? [] : [paymentEntry('local', true, editForm.totalAmount - editForm.deposit)]),
                 ],
-            }),
         };
 
         setEditForm(updated);
@@ -569,6 +567,10 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate: saveReservatio
         try {
             const res: any = await api.reservations.paypalInvoice(reservation.id);
             if (!res?.payUrl) { alert('청구서는 있지만 결제 링크를 받지 못했습니다. PayPal 관리 화면에서 확인해 주세요.'); return; }
+            // 청구서를 만든 뒤 예약금을 바꿨으면 링크의 금액은 옛 금액 그대로다 — 모르고 보내지 않게 먼저 묻는다
+            const billed = Number(res.amount) || 0;
+            const due = reservation.deposit || 0;
+            if (billed > 0 && billed !== due && !window.confirm(`이 예약의 PayPal 청구서는 ${yenText(billed)}인데, 지금 예약금은 ${yenText(due)}이에요.\n링크로 결제하면 ${yenText(billed)}이 청구돼요. 금액은 PayPal 관리 화면의 청구서(${res.invoiceNumber})에서 바꿀 수 있어요.\n\n그래도 이 링크를 복사할까요?`)) return;
             await navigator.clipboard.writeText(res.payUrl);
             alert(res.created
                 ? `PayPal 청구서를 새로 만들고 결제 링크를 복사했습니다.\n(${res.invoiceNumber}${reservation.email ? ' · 고객 메일로도 발송됨' : ' · 메일 없이 링크만'})\n\nDM 에 붙여 넣어 보내 주세요.`
@@ -834,7 +836,8 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate: saveReservatio
     });
 
     const copyCustomerMessage = async (kind: 'itinerary' | 'contract' | 'final') => {
-        const url = kind === 'contract' ? contractUrl : itineraryUrl;
+        const url = kind === 'contract' ? contractUrl : kind === 'itinerary' ? itineraryUrl
+            : [itineraryReady ? `確定日程表\n${itineraryUrl}` : '', contractSubmitted ? '' : `海外旅行契約書（ご記入をお願いします）\n${contractUrl}`].filter(Boolean).join('\n\n');
         const title = kind === 'contract' ? '海外旅行契約書' : kind === 'itinerary' ? '確定日程表' : 'ご出発前の最終案内';
         const body = `${reservation.customerName || 'お客様'} 様\n\nいつもお世話になっております。Milkyway Japanです。\n${reservation.productName}の${title}をご用意しました。\n下記リンクより内容をご確認ください。\n\n${url}\n\nご不明点や修正希望がございましたら、このままご返信ください。`;
         await navigator.clipboard.writeText(body);
@@ -1806,7 +1809,7 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate: saveReservatio
                     </>}
 
                     {tab === 'pay' && <>
-                        <Panel title="결제 현황" right={<BoxButton onClick={toggleTotalStatus}>{editForm.status === 'paid' ? '완납 취소하기' : '완납 처리하기'}</BoxButton>}>
+                        <Panel title="결제 현황" right={<BoxButton onClick={toggleTotalStatus}>{fullyPaid ? '완납 취소하기' : '완납 처리하기'}</BoxButton>}>
                             {isEditing ? (
                                 <div className="sdx-fields">
                                     <NumberField label="총금액" suffix="엔" value={editForm.totalAmount} onValue={(v) => setEditForm({ ...editForm, totalAmount: Number(v) || 0, balance: (Number(v) || 0) - editForm.deposit })} />
@@ -2551,7 +2554,8 @@ export const AdminReservationManage: React.FC = () => {
             setSelectedReservation({ ...updated, history, storedBalance });
 
             // Notification Logic
-            if (oldReservation.status !== updated.status && updated.userId) {
+            const paymentUndone = oldReservation.balanceStatus === 'paid' && updated.balanceStatus !== 'paid'; // 완납 취소는 고객에게 알릴 일이 아니다
+            if (oldReservation.status !== updated.status && updated.userId && !paymentUndone) {
                 const statusMessages: Record<string, string> = {
                     confirmed: 'ご予約が確定しました！',
                     paid: 'お支払いが完了しました。まもなく確定となります。',
@@ -2729,7 +2733,7 @@ export const AdminReservationManage: React.FC = () => {
             const deposit = String(addForm.deposit).trim() === '' ? groupDeposit(total) : Number(addForm.deposit) || 0;
             const created = await api.reservations.create({
                 type: 'tour',
-                product_name: addForm.productName.trim() || '맞춤 예약',
+                product_name: addForm.productName.trim() || 'オーダーメイドツアー',
                 customer_info: { name: addForm.customerName.trim(), email: addForm.email.trim(), phone: addForm.phone.trim() },
                 total_people: Number(addForm.people) || 1,
                 start_date: addForm.startDate || null,
@@ -3264,6 +3268,16 @@ export const AdminReservationManage: React.FC = () => {
                                 document_content: updates.documentContent,
                                 updated_at: new Date().toISOString()
                             });
+                            // 열려 있는 상세 · 전환 창도 방금 저장한 값으로 — 옛 금액으로 예약이 만들어지지 않게
+                            const saved = Object.fromEntries(Object.entries(updates).filter(([, v]) => v !== undefined)) as Partial<QuoteRequest>;
+                            setSelectedReservation((prev) => (prev?.id === id && prev.quoteDetail ? {
+                                ...prev,
+                                ...(saved.destination !== undefined ? { productName: `${saved.destination || 'モンゴル'} 맞춤 견적` } : {}),
+                                quoteDetail: {
+                                    ...prev.quoteDetail, ...saved,
+                                    ...('documentContent' in saved ? { document_content: saved.documentContent } : {}),
+                                },
+                            } : prev));
                             fetchReservations();
                             return true;
                         } catch (e) {
