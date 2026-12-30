@@ -20,8 +20,8 @@ export interface RidingView {
     rides: (Ride & { n: number })[];
     days: CourseDay[];
     places: PlaceCard[];
-    stops: { id: StopId; num: string }[];
-    path: StopId[];
+    stops: (Spot & { name: string; num: string })[];
+    path: [number, number][];
 }
 
 const COURSES: Record<CourseId, Course> = {
@@ -99,17 +99,15 @@ const ROWS: Record<string, { text?: string; title?: string; img: string; pos: st
 };
 const AIRPORT = { title: 'チンギスハーン空港', text: '朝食後に空港へ移動し、旅を締めくくります。', img: 'ph_1024ad', pos: '60% 60%' };
 
-/* 지도 — 시안의 확대 동그라미(몽골 지도 위) 안 자리. at = 번호, label = 이름 가운데 */
-type StopId = 'ub' | 'terelj' | 'terelj2' | 'deep' | 'tuv' | 'statue';
-const STOPS: Record<StopId, { name: string; at: [number, number]; label: [number, number] }> = {
-    ub: { name: 'ウランバートル', at: [306, 212], label: [294, -41] },
-    terelj: { name: 'テレルジ', at: [442, 172], label: [442, -38] },
-    // 위에 한 곳이 더 있는 코스는 테를지 이름을 아래에
-    terelj2: { name: 'テレルジ', at: [470, 200], label: [470, 40] },
-    deep: { name: 'テレルジの奥地', at: [398, 134], label: [390, -38] },
-    tuv: { name: 'トゥブ・アイマク', at: [398, 134], label: [390, -38] },
-    statue: { name: 'チンギスハーン像', at: [412, 290], label: [412, 40] },
-};
+/* 지도 — 시안의 확대 동그라미(몽골 지도 위) 안 자리. at = 번호, label = 이름 가운데(가로 · 번호에서 떨어진 세로) */
+type StopId = 'ub' | 'terelj' | 'deep' | 'tuv' | 'statue';
+interface Spot { at: [number, number]; label: [number, number] }
+const NAMES: Record<StopId, string> = { ub: 'ウランバートル', terelj: 'テレルジ', deep: 'テレルジの奥地', tuv: 'トゥブ・アイマク', statue: 'チンギスハーン像' };
+const UB: Spot = { at: [306, 212], label: [294, -41] };
+const STATUE: Spot = { at: [412, 290], label: [412, 40] };
+const TERELJ: Spot = { at: [442, 172], label: [442, -38] };
+/** 승마하는 곳이 두 군데인 코스 — 먼저 가는 곳을 위, 다음을 오른쪽에 두어 점선이 엇갈리지 않게 */
+const PAIR: [Spot, Spot] = [{ at: [398, 134], label: [390, -38] }, { at: [472, 204], label: [454, 40] }];
 const AT: Record<string, StopId[]> = {
     'cs-ub-arrive-evening': ['ub'], 'cs-riding-terelj': ['terelj'], 'cs-ride-terelj-trek': ['terelj'], 'cs-ride-hill': ['terelj'], 'cs-ride-village': ['terelj'], 'cs-ride-steppe': ['terelj'],
     'cs-ride-nomad': ['deep'], 'cs-ride-forest': ['deep'], 'cs-ride-river-rock': ['deep'], 'cs-riding-tuv': ['tuv'],
@@ -145,14 +143,15 @@ export function ridingView(scene: SceneDay[] | null | undefined): RidingView {
 
     const cottage = src.filter((d) => /コテージ/.test(d.stay)).map((d) => d.n).join('・');
     const deep = id === 'classic' ? 'トゥブ・アイマク' : 'テレルジの奥地';
-    const upper = ids.some((x) => ['deep', 'tuv'].includes(AT[x]?.[0]));
-    const seq = src.flatMap((d) => (AT[d.id] ?? []).map((p) => ({ p: p === 'terelj' && upper ? 'terelj2' as const : p, n: d.n })));
-    const stops = [...new Set(seq.map((s) => s.p))].map((p) => ({ id: p, num: [...new Set(seq.filter((s) => s.p === p).map((s) => s.n))].join('・') }));
+    const seq = src.flatMap((d) => (AT[d.id] ?? []).map((p) => ({ p, n: d.n })));
+    const areas = [...new Set(seq.map((s) => s.p))].filter((p) => p !== 'ub' && p !== 'statue');
+    const spot = (p: StopId): Spot => (p === 'ub' ? UB : p === 'statue' ? STATUE : areas.length > 1 ? PAIR[Math.min(areas.indexOf(p), 1)] : TERELJ);
+    const stops = [...new Set(seq.map((s) => s.p))].map((p) => ({ ...spot(p), name: NAMES[p], num: [...new Set(seq.filter((s) => s.p === p).map((s) => s.n))].join('・') }));
 
     const [a, b] = [rides[0]?.n, rides[rides.length - 1]?.n];
     return {
         rides, days, stops,
-        path: seq.map((s) => s.p).filter((p, i, all) => i === 0 || p !== all[i - 1]),
+        path: seq.map((s) => s.p).filter((p, i, all) => i === 0 || p !== all[i - 1]).map((p) => spot(p).at),
         places: [
             { title: 'テレルジ国立公園', text: id === 'intermediate' ? '岩山と草原、川の風景' : '亀岩と草原、川の風景', img: 'ph_601ef6', pos: '50% 50%' },
             cottage
@@ -187,9 +186,8 @@ export const rideBig = (big: Ride['big']): string => (typeof big === 'string'
 /** 시안 지도의 동그라미 안 그림 — 번호 알약 · 이름 · 점선 */
 export function ridingMap({ stops, path }: RidingView, variant: 'pc' | 'mobile'): string {
     const s = variant === 'pc' ? { h: 34, num: 18, f: 23, line: 3, dash: '2 11', cls: 'dasha' } : { h: 36, num: 19, f: 27, line: 3.5, dash: '2 15', cls: 'dashb' };
-    const line = `<path class="${s.cls}" fill="none" stroke="#029F85" stroke-width="${s.line}" stroke-linecap="round" stroke-dasharray="${s.dash}" d="M${path.map((p) => STOPS[p].at.join()).join('L')}"/>`;
-    return line + stops.map(({ id, num }) => {
-        const { name, at: [x, y], label: [lx, dy] } = STOPS[id];
+    const line = `<path class="${s.cls}" fill="none" stroke="#029F85" stroke-width="${s.line}" stroke-linecap="round" stroke-dasharray="${s.dash}" d="M${path.map((p) => p.join()).join('L')}"/>`;
+    return line + stops.map(({ name, num, at: [x, y], label: [lx, dy] }) => {
         const w = s.h + (num.length > 1 ? 42 * ((num.length - 1) / 2) : 0);
         const ly = y + dy + (variant === 'mobile' ? Math.sign(dy) * 2 : 0);
         return `<rect x="${x - w / 2}" y="${y - s.h / 2}" width="${w}" height="${s.h}" rx="${s.h / 2}" fill="#fff" stroke="#029F85" stroke-width="3"/>`
