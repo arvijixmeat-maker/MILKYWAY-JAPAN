@@ -1,5 +1,5 @@
 /*
- * 관리자 대시보드 · 통합 예약 관리 새 디자인 (2026-12-30, 강토 시안).
+ * 관리자 대시보드 · 통합 예약 관리 · 숙소배정 새 디자인 (2026-12-30, 강토 시안).
  * 모든 규칙은 .seed 안에서만 — 다른 관리자 화면 · 고객 화면은 바뀌지 않는다.
  * 색은 Seed 변수(src/design-system/tokens/colors.css), 숫자는 Montserrat, 글자는 Pretendard.
  */
@@ -217,6 +217,74 @@
 .seed .sdx-hotels b { display: block; font-size: 14px; line-height: 135%; overflow-wrap: anywhere; }
 .seed .sdx-hotels small { font-size: 13px; line-height: 150%; color: var(--seed-scale-color-gray-700); }
 
+/* ── 숙소배정 ── */
+.admin-app-wrapper .seed .sdx-stay-link { color: inherit; white-space: nowrap; }
+.seed .sdx-segs { flex: 1; display: flex; gap: 3px; }
+.seed .sdx-segs span { flex: 1; border-radius: 3px; background: var(--seed-scale-color-gray-300); }
+.seed .sdx-segs span.on { background: var(--seed-scale-color-carrot-400); }
+.seed .sdx-stay-pill { min-width: 108px; height: 26px; padding: 0 12px 0 4px; display: inline-flex; align-items: center; gap: 6px; border-radius: 9999px; background: var(--seed-scale-color-gray-100); color: var(--seed-scale-color-gray-800); font-size: 13px; font-weight: bold; white-space: nowrap; }
+.seed .sdx-stay-pill i { flex: none; width: 18px; height: 18px; display: flex; align-items: center; justify-content: center; border-radius: 9999px; background: var(--seed-scale-color-gray-700); color: #fff; }
+.seed .sdx-stay-pill i svg { stroke-width: 2.6; }
+.seed .sdx-stay-pill.mint { background: var(--seed-scale-color-carrot-100); color: var(--seed-scale-color-carrot-900); }
+.seed .sdx-stay-pill.mint i { background: var(--seed-scale-color-carrot-800); }
+.seed .sdx-stay-pill.red { background: var(--seed-scale-color-red-100); color: var(--seed-scale-color-red-800); }
+.seed .sdx-stay-pill.red i { background: var(--seed-scale-color-red-700); }
+.seed .sdx-bars { margin-top: auto; display: flex; }
+.seed .sdx-bars button { flex: 1; min-width: 0; height: 244px; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; border: 0; background: none; color: var(--seed-scale-color-gray-900); font-size: 13px; font-weight: bold; cursor: pointer; }
+.seed .sdx-bars button:disabled { color: var(--seed-scale-color-gray-700); font-weight: normal; cursor: default; }
+.seed .sdx-bars .num { font-size: 14px; font-weight: bold; }
+.seed .sdx-bars i { width: 62%; max-width: 40px; border-radius: 8px 8px 0 0; background: var(--seed-scale-color-carrot-400); }
+.seed .sdx-bars button:disabled i { background: var(--seed-scale-color-gray-300); }
+.seed .sdx-bars button[aria-pressed='true'] i { background: var(--seed-scale-color-gray-900); }
+.seed .sdx-stay-card { flex: 0 1 400px; min-width: 0; padding: 20px; display: flex; flex-direction: column; gap: 14px; border-radius: 16px; background: #fff; }
+.seed .sdx-stay-card .sdx-segs { flex: none; }
+.seed .sdx-stay-thumb { flex: none; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; object-fit: cover; border-radius: 12px; background: var(--seed-scale-color-gray-100); color: var(--seed-scale-color-gray-700); }
+.seed .sdx-stay-thumb.is-blank { border: 1px dashed var(--seed-scale-color-gray-500); background: none; }
+.seed .sdx-stay-day { padding: 12px 0; display: flex; align-items: center; gap: 14px; border-top: 1px solid var(--seed-scale-color-gray-200); }
+.seed .sdx-stay-when { flex: none; width: 60px; padding: 0; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; }
+.seed .sdx-stay-when b { display: block; font-size: 15px; line-height: 135%; }
+.seed .sdx-stay-when span { font-size: 13px; color: var(--seed-scale-color-gray-700); white-space: nowrap; }
+.seed .sdx-stay-name { flex: 1; min-width: 0; }
+.seed .sdx-stay-name b { display: block; font-size: 15px; line-height: 135%; overflow-wrap: anywhere; }
+.seed .sdx-stay-name span { display: block; font-size: 13px; line-height: 150%; color: var(--seed-scale-color-gray-700); }
+.seed .sdx-stay-go { width: 104px; padding: 0 8px; }
+.seed .sdx-stay-no { flex: none; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; border-radius: 9999px; background: var(--seed-scale-color-gray-100); font-size: 13px; font-weight: bold; }
+/* 숙소 고르기 창 */
+.seed .sdx-stay-body { height: 100%; display: flex; flex-direction: column; }
+.seed .sdx-stay-days { flex: none; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.seed .sdx-stay-days button { flex: 1 0 68px; min-width: 0; padding: 12px; border: 0; border-radius: 14px; background: var(--seed-scale-color-gray-50); color: inherit; text-align: left; cursor: pointer; }
+.seed .sdx-stay-days button > span { display: flex; align-items: center; justify-content: space-between; }
+.seed .sdx-stay-days b { font-size: 14px; white-space: nowrap; }
+.seed .sdx-stay-days small { display: block; margin-top: 2px; font-size: 12px; white-space: nowrap; color: var(--seed-scale-color-gray-700); }
+.seed .sdx-stay-days button[aria-pressed='true'] { background: var(--seed-scale-color-gray-900); color: #fff; }
+.seed .sdx-stay-days button[aria-pressed='true'] small { color: var(--seed-scale-color-gray-300); }
+.seed .sdx-stay-list { flex: 1; min-height: 0; margin: 0 -10px; overflow: auto; }
+.seed .sdx-stay-item { padding: 10px; display: flex; flex-direction: column; gap: 12px; border-radius: 14px; }
+.seed .sdx-stay-item.on { background: var(--seed-scale-color-carrot-50); }
+.seed .sdx-stay-pick { flex: none; height: 40px; min-width: 76px; padding: 0 14px; border: 0; border-radius: 8px; background: var(--seed-scale-color-gray-100); color: var(--seed-scale-color-gray-900); font-size: 14px; font-weight: bold; cursor: pointer; }
+.seed .sdx-stay-pick[aria-pressed='true'] { background: var(--seed-scale-color-carrot-800); color: #fff; }
+.seed .sdx-stay-ask { padding: 0 0 4px 62px; display: flex; flex-direction: column; gap: 8px; font-size: 13px; line-height: 150%; }
+.seed .sdx-stay-foot { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+.seed .sdx-stay-hint { padding: 14px 16px; border-radius: 14px; background: var(--seed-scale-color-gray-50); font-size: 14px; line-height: 150%; color: var(--seed-scale-color-gray-700); }
+.seed .sdx-stay-chosen { padding: 14px 16px; display: flex; align-items: center; gap: 12px; border-radius: 14px; background: var(--seed-scale-color-gray-50); }
+.seed .sdx-stay-line { display: flex; align-items: center; gap: 12px; }
+.seed .sdx-stay-line > span { flex: none; width: 72px; font-size: 14px; font-weight: bold; }
+.seed .sdx-stay-line > div:not(.sdx-field) { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+/* 날짜별 배정 · 차량·기사 */
+.seed .sdx-stay-notice { padding: 14px 16px 14px 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; border-radius: 16px; background: var(--seed-scale-color-carrot-50); color: var(--seed-scale-color-carrot-900); }
+.seed .sdx-stay-notice p { flex: 1 1 260px; font-size: 14px; line-height: 150%; }
+.seed .sdx-stay-trip { min-width: 0; padding: 24px; display: flex; flex-wrap: wrap; gap: 24px 32px; border: 1px solid var(--seed-scale-color-gray-200); border-radius: 20px; background: #fff; }
+.seed .sdx-stay-assign { flex: 3 1 480px; min-width: 0; padding: 20px; display: flex; flex-direction: column; gap: 16px; border-radius: 16px; background: var(--seed-scale-color-gray-50); }
+.seed .sdx-dt.is-blank:not(:focus-within) .sdx-box::before { content: '날짜와 시간 선택'; position: absolute; left: 12px; font-size: 14px; color: var(--seed-scale-color-gray-600); pointer-events: none; }
+.seed .sdx-dt.is-blank:not(:focus-within) input::-webkit-datetime-edit { color: transparent; }
+.seed .sdx-stay-blank { flex: 1; padding: 36px 24px; display: flex; flex-direction: column; align-items: center; gap: 18px; border-radius: 16px; background: var(--seed-scale-color-gray-50); text-align: center; }
+.seed .sdx-stay-blank b { font-size: 16px; line-height: 135%; }
+.seed .sdx-stay-blank p { margin-top: 4px; font-size: 14px; line-height: 150%; color: var(--seed-scale-color-gray-700); }
+.seed .sdx-stay-blank .sdx-btn { margin-top: auto; }
+.seed .sdx-fleet { margin: 0; padding: 0; list-style: none; }
+.seed .sdx-fleet > li { padding: 12px 0; display: flex; align-items: center; gap: 4px; border-top: 1px solid var(--seed-scale-color-gray-200); }
+.seed .sdx-fleet > li:first-child { border-top: 0; padding-top: 0; }
+
 /* ── 메뉴 ── */
 .seed .sdx-status-menu { width: 400px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .seed .sdx-menu { position: absolute; z-index: 30; top: 48px; right: 0; padding: 12px; border-radius: 16px; background: #fff; box-shadow: 0 4px 24px rgba(0, 0, 0, .18); }
@@ -291,6 +359,24 @@
   .seed .sdx-next { flex: 1 1 100%; }
   .seed .sdx-col-main, .seed .sdx-col-rail { flex: 1 1 100%; gap: 12px; }
   .seed .sdx-toast { bottom: calc(88px + env(safe-area-inset-bottom, 0px)); }
+  .seed .sdx-stay-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .seed .sdx-stay-tabs .sdx-tile { padding: 12px 10px; }
+  .seed .sdx-stay-tabs .sdx-tile-ico { display: none; }
+  .seed .sdx-stay-tabs .sdx-tile .num { font-size: 18px !important; white-space: nowrap; }
+  .seed .sdx-stay-card { flex: 1 1 100%; padding: 16px; }
+  .seed .sdx-bars button { height: 200px; font-size: 11px; }
+  .seed .sdx-stay-day { display: grid; grid-template-columns: 60px 48px minmax(0, 1fr) 44px; gap: 10px 12px; }
+  .seed .sdx-stay-day > .plain { grid-column: 4; grid-row: 1; }
+  .seed .sdx-stay-state { grid-column: 1 / 4; grid-row: 2; }
+  .seed .sdx-stay-day > .sdx-stay-go { grid-column: 3 / 5; grid-row: 2; justify-self: end; }
+  .seed .sdx-stay-body { height: auto; }
+  .seed .sdx-stay-list { flex: none; overflow: visible; }
+  .seed .sdx-stay-foot { max-height: 52vh; overflow-y: auto; }
+  .seed .sdx-stay-line { align-items: flex-start; }
+  .seed .sdx-stay-line > span { width: 60px; line-height: 40px; }
+  .seed .sdx-stay-ask { padding-left: 0; }
+  .seed .sdx-stay-trip { padding: 18px 16px; border-radius: 16px; }
+  .seed .sdx-stay-assign { flex: 1 1 100%; padding: 16px; }
   .seed .sdx-status { height: 44px; }
   .seed .sdx-plan-head { padding: 12px 16px; }
   .seed .sdx-plan-bar { padding: 8px 16px; }

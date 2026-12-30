@@ -98,10 +98,10 @@ export const saveTourOps = async (reservationId: string, patch: TourOpsPatch): P
 
 // ── 날짜 ──
 
-/** 「YYYY-MM-DD」(로컬). 읽을 수 없으면 '' */
+/** 「YYYY-MM-DD」(로컬). 시각이 붙은 옛 저장값(…T15:00:00.000Z)은 숙소 수배 목록과 같게 로컬 날짜로. 읽을 수 없으면 '' */
 export const dayKey = (value?: string | null): string => {
     if (!value) return '';
-    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(value));
+    const m = /^(\d{4})-(\d{2})-(\d{2})(?!T.*Z$)/.exec(String(value));
     if (m) return `${m[1]}-${m[2]}-${m[3]}`;
     const d = new Date(value);
     if (Number.isNaN(d.getTime())) return '';
