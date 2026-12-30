@@ -52,11 +52,11 @@
 .ss-plan > b { font-size: 16px; color: #212124; }
 .ss-plan p { margin: 2px 0 0; font-size: 13px; }
 .ss-plan ul { margin: 6px 0 0; padding: 0 0 0 16px; list-style: disc; color: #393a40; }
-.ss-plan li { margin: 0 0 3px; }
+.ss-plan li { margin: 0 0 3px; overflow-wrap: anywhere; }
 .ss-plan dl { display: grid; gap: 2px; margin: 8px 0 0; }
 .ss-plan dl > div { display: grid; grid-template-columns: 84px minmax(0,1fr); gap: 8px; }
 .ss-plan dt { font-size: 13px; line-height: 20px; }
-.ss-plan dd { margin: 0; font-weight: 700; color: #212124; }
+.ss-plan dd { margin: 0; min-width: 0; overflow-wrap: anywhere; font-weight: 700; color: #212124; }
 .ss-plan > button { min-height: 32px; margin-top: 6px; padding: 0; border: 0; background: transparent; color: #5b6068; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .ss-mob { display: none!important; }
 @container (max-width:900px) {
