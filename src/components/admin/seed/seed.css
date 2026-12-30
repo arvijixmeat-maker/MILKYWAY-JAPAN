@@ -239,7 +239,7 @@
 .seed .sdx-stay-card { flex: 0 1 400px; min-width: 0; padding: 20px; display: flex; flex-direction: column; gap: 14px; border-radius: 16px; background: #fff; }
 .seed .sdx-stay-card .sdx-segs { flex: none; }
 .seed .sdx-stay-thumb { flex: none; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; object-fit: cover; border-radius: 12px; background: var(--seed-scale-color-gray-100); color: var(--seed-scale-color-gray-700); }
-.seed .sdx-stay-thumb.empty { border: 1px dashed var(--seed-scale-color-gray-500); background: none; }
+.seed .sdx-stay-thumb.is-blank { border: 1px dashed var(--seed-scale-color-gray-500); background: none; }
 .seed .sdx-stay-day { padding: 12px 0; display: flex; align-items: center; gap: 14px; border-top: 1px solid var(--seed-scale-color-gray-200); }
 .seed .sdx-stay-when { flex: none; width: 60px; padding: 0; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; }
 .seed .sdx-stay-when b { display: block; font-size: 15px; line-height: 135%; }
@@ -275,8 +275,8 @@
 .seed .sdx-stay-notice p { flex: 1 1 260px; font-size: 14px; line-height: 150%; }
 .seed .sdx-stay-trip { min-width: 0; padding: 24px; display: flex; flex-wrap: wrap; gap: 24px 32px; border: 1px solid var(--seed-scale-color-gray-200); border-radius: 20px; background: #fff; }
 .seed .sdx-stay-assign { flex: 3 1 480px; min-width: 0; padding: 20px; display: flex; flex-direction: column; gap: 16px; border-radius: 16px; background: var(--seed-scale-color-gray-50); }
-.seed .sdx-dt.empty:not(:focus-within) .sdx-box::before { content: '날짜와 시간 선택'; position: absolute; left: 12px; font-size: 14px; color: var(--seed-scale-color-gray-600); pointer-events: none; }
-.seed .sdx-dt.empty:not(:focus-within) input::-webkit-datetime-edit { color: transparent; }
+.seed .sdx-dt.is-blank:not(:focus-within) .sdx-box::before { content: '날짜와 시간 선택'; position: absolute; left: 12px; font-size: 14px; color: var(--seed-scale-color-gray-600); pointer-events: none; }
+.seed .sdx-dt.is-blank:not(:focus-within) input::-webkit-datetime-edit { color: transparent; }
 .seed .sdx-stay-blank { flex: 1; padding: 36px 24px; display: flex; flex-direction: column; align-items: center; gap: 18px; border-radius: 16px; background: var(--seed-scale-color-gray-50); text-align: center; }
 .seed .sdx-stay-blank b { font-size: 16px; line-height: 135%; }
 .seed .sdx-stay-blank p { margin-top: 4px; font-size: 14px; line-height: 150%; color: var(--seed-scale-color-gray-700); }
