@@ -20,6 +20,9 @@ import { DEPOSIT_PER_GROUP, groupDeposit } from '../../constants/company';
 import { downloadKoItineraryImage } from './koItineraryImage';
 import { toDateKey } from './ui/date';
 import { MarginCalculator, type MarginOwnerKind } from './MarginCalculator';
+import { BoxButton, ChipToggleButton, Empty, IconButton, MultilineTextField, NumberField, Panel, Pill, SelectBox, TextButton, TextField } from './seed/ui';
+import { SdIcon } from './seed/icons';
+import { s } from './seed/style';
 import { useTripSources, resolveTripImages, fallbackSpots, cleanSpotName } from '../trip-doc/tripDocSources';
 
 /**
@@ -276,6 +279,10 @@ export const ReservationDocumentEditor: React.FC<Props> = ({
     // 미리보기 — 「고객 화면 보기」로 여는 오른쪽 칸. 지금 고치는 곳(섹션·DAY)으로 따라간다
     const [focus, setFocus] = useState<TripFocus | null>(null);
     const [previewOpen, setPreviewOpen] = useState(false);
+    /** 견적 · 예약 문서 화면의 지금 단계 (고객 정보 · 여행 금액 · 일정표 · 포함·불포함 · 대표 여행지) */
+    const [planStep, setPlanStep] = useState('customer');
+    /** 일정 줄을 글 한 덩어리로 고치는 중 */
+    const [bulkEdit, setBulkEdit] = useState(false);
     const scrollRef = useRef<HTMLDivElement>(null);
     /** 열었을 때의 내용 — 바뀌었는지(작성 중) 표시용 */
     const baseSnap = useRef<string | null>(null);
@@ -302,6 +309,8 @@ export const ReservationDocumentEditor: React.FC<Props> = ({
         setPeople(ppl);
         setDeposit(customer?.deposit || 0);
         setOpenDay(0);
+        setPlanStep('customer');
+        setBulkEdit(false);
         setNotice(null);
         setSaveError(null);
         setUndoDays(null);
@@ -461,11 +470,13 @@ export const ReservationDocumentEditor: React.FC<Props> = ({
 
     // ── 미리보기 (입력이 잦으므로 지연 반영) ──
     const assignedOf = (dayNo: number) => dailyAccommodations?.find(x => x.day === dayNo)?.accommodation;
-    const previewDays = useMemo(() => days.map(d => {
+    /** 적다 만 빈 줄은 저장하거나 고객 화면에 보이지 않는다 */
+    const filledDays = useMemo(() => days.map(d => (d.activities.some(a => !(a.title || '').trim()) ? { ...d, activities: d.activities.filter(a => (a.title || '').trim()) } : d)), [days]);
+    const previewDays = useMemo(() => filledDays.map(d => {
         const assigned = assignedOf(d.day);
         return assigned?.name ? { ...d, accommodation: { name: assigned.name, images: assigned.images || [] } } : d;
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }), [days, dailyAccommodations]);
+    }), [filledDays, dailyAccommodations]);
     const previewInput = useDeferredValue({ previewDays, ds, startDate, endDate, people, deposit: effDeposit, name, total });
     const preview = useMemo(() => {
         const doc = buildTripDoc({
@@ -501,7 +512,7 @@ export const ReservationDocumentEditor: React.FC<Props> = ({
         setSaving(true);
         try {
             await onSave(
-                { name, description, days, documentSettings: ds },
+                { name, description, days: filledDays, documentSettings: ds },
                 startDate || endDate ? { startDate, endDate } : undefined,
                 templateMode ? undefined : { pricePerPerson: perPerson, people, total, deposit: effDeposit },
             );
@@ -586,7 +597,7 @@ export const ReservationDocumentEditor: React.FC<Props> = ({
     const status = dirty
         ? { label: '작성 중', bg: C.amberBg, fg: C.amberFg }
         : initialContent ? { label: '저장됨', bg: C.mintBg, fg: C.mintDeep } : { label: '새 문서', bg: C.grayBg, fg: C.sub };
-    const kicker = templateMode ? 'PRESET' : previewMode === 'confirmed' ? 'ITINERARY' : 'QUOTATION';
+    const kicker = 'PRESET';
     const dateLabel = (i: number) => {
         if (!startDate) return '';
         const d = new Date(`${startDate}T00:00:00`);
@@ -603,6 +614,423 @@ export const ReservationDocumentEditor: React.FC<Props> = ({
     const isTimeLike = (v: string) => !v || /^\d{1,2}:\d{2}$/.test(v.trim());
     const smallBtn: React.CSSProperties = { height: 38, padding: '0 12px', border: `1px solid ${C.line}`, borderRadius: 8, background: 'var(--mw-surface)', fontSize: 12, fontWeight: 700, color: C.ink, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap' };
     const iconBtn: React.CSSProperties = { width: 32, height: 32, border: 0, borderRadius: 8, background: 'transparent', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' };
+
+    // ── 견적 · 예약 문서 화면 (강토 시안 PlanInfo · PlanDays · PlanInclude) — 템플릿 편집은 아래 예전 화면 그대로 ──
+    if (!templateMode) {
+        const PAGE_OF: Record<string, 'info' | 'plan' | 'inc'> = { customer: 'info', price: 'info', plan: 'plan', inc: 'inc', spot: 'inc' };
+        const curStep = planStep;
+        const page = PAGE_OF[curStep];
+        const cur = Math.min(Math.max(openDay, 0), Math.max(days.length - 1, 0));
+        const d = days[cur];
+        const selectDay = (i: number) => { setOpenDay(i); setTitlePick(null); setHotelPick(null); setBulkEdit(false); if (days[i]) focusDay(days[i].day); };
+        const openStep = (id: string) => {
+            setPlanStep(id);
+            window.requestAnimationFrame(() => scrollRef.current?.querySelector(`#sdp-${id}`)?.scrollIntoView({ block: 'start' }));
+        };
+        const stepMeta: Record<string, string> = {
+            customer: `${people}명${nights != null && nights >= 0 ? ` · ${nights ? `${nights}박 ${nights + 1}일` : '당일'}` : ' · 날짜 미정'}`,
+            price: perPerson ? `1인 ¥${yen(perPerson)}` : '아직 안 적었어요',
+            plan: days.length ? `${days.length}일` : '아직 비어 있어요',
+            inc: `포함 ${incNow.length}개, 불포함 ${excNow.length}개`,
+            spot: spotsPicked.length ? `${spotsPicked.length}곳` : '아직 안 골랐어요',
+        };
+        /** 줄 고치기 — 이름이 바뀌면 예전에 붙은 사진 · 설명 · 한국어 뜻은 맞지 않으므로 새 줄로 본다 */
+        const setLine = (j: number, title: string) => patchDay(cur, {
+            activities: d.activities.map((a, k) => (k === j ? (a.title === title ? a : { time: '', type: inferType(title), title, description: '', images: [] }) : a)),
+        });
+        const insertLines = (at: number, titles: string[], replace = false) => {
+            const next = [...d.activities];
+            next.splice(at, replace ? 1 : 0, ...titles.map((title) => ({ time: '', type: inferType(title), title, description: '', images: [] as string[] })));
+            patchDay(cur, { activities: next });
+            const focusAt = at + titles.length - 1;
+            window.requestAnimationFrame(() => scrollRef.current?.querySelector<HTMLInputElement>(`#sdp-line-${focusAt}`)?.focus());
+        };
+        const dropLine = (j: number) => patchDay(cur, { activities: d.activities.filter((_, k) => k !== j) });
+        const assigned = d ? assignedOf(d.day) : undefined;
+        const stayName = d ? assigned?.name || d.accommodation?.name || '' : '';
+        const stayImg = d ? (assigned?.images || d.accommodation?.images || [])[0] : undefined;
+        const withImg = d ? d.activities.filter((a) => a.images?.length).length : 0;
+        const hotelList = hotels.filter((h) => hotelKindTab === 'all' || hotelKindOf(h) === hotelKindTab);
+        const regions = SPOT_REGIONS.filter(([r]) => spotPool.some((sp) => (sp.region || '') === r));
+        const spotList = spotPool.filter((sp) => spotRegion === 'all' || (sp.region || '') === spotRegion);
+        const flight = (label: string, key: 'flightIn' | 'flightOut', hint: string) => (
+            <TextField label={label} type={isTimeLike(ds.quoteDoc[key]) ? 'time' : 'text'} value={ds.quoteDoc[key]} placeholder={hint} onChange={(e) => setQ({ [key]: e.target.value })} />
+        );
+        const incPanel = (kind: 'inc' | 'exc') => {
+            const isInc = kind === 'inc';
+            const mine = isInc ? incNow : excNow;
+            const all = optionsOf(isInc ? INC_OPTS : EXC_OPTS, mine, isInc ? excNow : incNow);
+            const chip = (t: string, on: boolean) => <ChipToggleButton key={t} selected={on} title={`고객 화면: ${t}`} onClick={() => { setFocus({ section: 'q-inc', at: Date.now() }); toggleInc(kind, t); }}>{koOf(t) || t}</ChipToggleButton>;
+            const rest = all.filter((t) => !mine.includes(t));
+            return (
+                <Panel id={isInc ? 'sdp-inc' : 'sdp-exc'} title={isInc ? '포함' : '불포함'} sub={isInc ? '누르면 바로 반영되고, 고객 화면에는 일본어로 나와요' : undefined} right={<Pill>{mine.length}개</Pill>}>
+                    <div style={s('display:flex;flex-wrap:wrap;gap:8px')}>{mine.map((t) => chip(t, true))}</div>
+                    {rest.length > 0 && <>
+                        <div style={s('margin-top:4px;font-size:13px;color:(gray-700)')}>더 넣을 수 있어요</div>
+                        <div style={s('display:flex;flex-wrap:wrap;gap:8px')}>{rest.map((t) => chip(t, false))}</div>
+                    </>}
+                    <div className="sd-fields" style={{ gap: 8 }}>
+                        <TextField aria-label={`${isInc ? '포함' : '불포함'} 한국어`} placeholder="직접 추가, 한국어 (관리자용)" value={custom[kind].ko} onChange={(e) => { const v = e.target.value; setCustom((c) => ({ ...c, [kind]: { ...c[kind], ko: v } })); }} />
+                        <TextField
+                            aria-label={`${isInc ? '포함' : '불포함'} 일본어`} placeholder="日本語（お客様画面）" value={custom[kind].ja}
+                            onChange={(e) => { const v = e.target.value; setCustom((c) => ({ ...c, [kind]: { ...c[kind], ja: v } })); }}
+                            onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); addCustom(kind); } }}
+                        />
+                        <BoxButton onClick={() => addCustom(kind)}>추가하기</BoxButton>
+                    </div>
+                </Panel>
+            );
+        };
+        const round = (src: string | undefined, size: number) => (src
+            ? <img src={src} alt="" loading="lazy" style={{ flex: 'none', width: size, height: size, objectFit: 'cover', borderRadius: 9999 }} />
+            : <span style={{ ...s('flex:none;display:flex;align-items:center;justify-content:center;border-radius:9999px;background:(gray-100)'), width: size, height: size }}><SdIcon name="image" size={18} /></span>);
+
+        return (
+            <div className="seed sd-plan" data-mw-overlay="">
+                <header className="sd-plan-head">
+                    <div style={s('min-width:0;display:flex;align-items:center;gap:14px')}>
+                        <button type="button" className="sd-close" aria-label="상세 화면으로 돌아가기" onClick={onClose}><SdIcon name="left" size={20} /></button>
+                        <div style={{ minWidth: 0 }}>
+                            <h1 style={s('font-size:20px;font-weight:bold;line-height:135%')}><span lang="ja">{customer?.name || '고객'}</span> {previewMode === 'confirmed' ? '확정 일정표' : '견적 제안서'}</h1>
+                            <p style={s('font-size:13px;line-height:150%;color:(gray-700)')}>{[customer?.tripNumber, `${steps.length}단계 중 ${nDone}단계 입력`, dirty ? '저장 전' : initialContent ? '저장됨' : '새 문서'].filter(Boolean).join(' · ')}</p>
+                        </div>
+                    </div>
+                    <div style={s('display:flex;flex-wrap:wrap;gap:8px')}>
+                        {onAssignGuide && <BoxButton onClick={onAssignGuide}>{assignedGuide?.name ? `가이드 ${assignedGuide.name}` : '가이드 배정하기'}</BoxButton>}
+                        <BoxButton aria-pressed={previewOpen} onClick={() => setPreviewOpen((v) => !v)}>{previewOpen ? '고객 화면 닫기' : '고객 화면 보기'}</BoxButton>
+                        <BoxButton onClick={onClose}>취소</BoxButton>
+                        <BoxButton variant="primary" disabled={saving} onClick={handleSave}>{saving ? '저장하는 중…' : '저장하기'}</BoxButton>
+                    </div>
+                </header>
+
+                {saveError && (
+                    <div role="alert" className="sd-plan-bar red"><SdIcon name="warn" size={18} /><span style={{ flex: 1 }}>{saveError}</span><IconButton icon="close" label="알림 닫기" plain size={32} onClick={() => setSaveError(null)} /></div>
+                )}
+                {notice && (
+                    <div role="status" className="sd-plan-bar">
+                        <SdIcon name="check" size={18} /><span style={{ flex: 1 }}>{notice}</span>
+                        {undoDays && <TextButton onClick={undoAll}>일정 되돌리기</TextButton>}
+                        <IconButton icon="close" label="알림 닫기" plain size={32} onClick={() => { setNotice(null); setUndoDays(null); }} />
+                    </div>
+                )}
+
+                <div style={s('flex:1;min-height:0;position:relative;display:flex')}>
+                    <div ref={scrollRef} style={s('flex:1;min-width:0;overflow-y:auto')}>
+                        <div className="sd-plan-body">
+                            <nav aria-label="입력 단계" className="sd-plan-steps">
+                                {steps.map((st) => (
+                                    <button key={st.id} type="button" aria-current={curStep === st.id ? 'step' : undefined} onClick={() => openStep(st.id)}>
+                                        <span className={`num sd-plan-no${st.ok ? ' ok' : ''}`}>{st.ok ? <SdIcon name="check" size={16} /> : st.n}</span>
+                                        <span><b>{st.label}</b><small>{stepMeta[st.id]}</small></span>
+                                    </button>
+                                ))}
+                            </nav>
+
+                            <main className="sd-plan-main">
+                                {page === 'info' && <>
+                                    <div onFocusCapture={() => setFocus({ section: 'q-info', at: Date.now() })}>
+                                        <Panel id="sdp-customer" title="고객 정보" sub="견적 요청과 예약에서 자동으로 채워져요">
+                                            <div className="sd-fields">
+                                                <TextField label="고객 이름" readOnly value={customer?.name || '–'} style={{ flex: '2 1 200px' }} />
+                                                <NumberField label="인원" suffix="명" value={people} onValue={(v) => setPeople(Math.min(60, Math.max(1, Number(v) || 1)))} style={{ flex: '1 1 110px' }} />
+                                                <TextField label="기간" readOnly lang="ja" value={nights != null && nights >= 0 ? `${nights}泊${nights + 1}日` : ''} placeholder="날짜를 넣으면 자동" style={{ flex: '1 1 110px' }} />
+                                            </div>
+                                            <div className="sd-fields">
+                                                <TextField type="date" label="출발일" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
+                                                <TextField type="date" label="도착일" min={startDate || undefined} value={endDate} onChange={(e) => setEndDate(e.target.value)} />
+                                                {flight('항공편 IN (선택)', 'flightIn', '도착 시간')}
+                                                {flight('항공편 OUT (선택)', 'flightOut', '출발 시간')}
+                                            </div>
+                                        </Panel>
+                                    </div>
+                                    <div onFocusCapture={() => setFocus({ section: 'q-price', at: Date.now() })}>
+                                        <Panel id="sdp-price" title="여행 금액" sub="총액과 잔금은 자동으로 계산돼요">
+                                            <div className="sd-fields">
+                                                <NumberField label="1인 요금" suffix="엔" placeholder="0" value={perPerson || ''} onValue={(v) => setDs((x) => ({ ...x, overview: { ...x.overview, pricePerPerson: String(num(v)) } }))} />
+                                                <NumberField label="예약금 (팀당, PayPal)" suffix="엔" placeholder={previewMode === 'quote' ? (autoDeposit || DEPOSIT_PER_GROUP).toLocaleString('ja-JP') : '0'} value={deposit || ''} onValue={(v) => setDeposit(num(v))} />
+                                            </div>
+                                            <details className="sd-details">
+                                                <summary>추가·할인, 비고, 숙박 등급 (선택)</summary>
+                                                <div className="sd-fields">
+                                                    <TextField label="추가·할인" placeholder="-¥10,000 (イベント割引)" value={ds.quoteDoc.adjustment} onChange={(e) => setQ({ adjustment: e.target.value })} />
+                                                    <TextField label="비고" value={ds.quoteDoc.remark} onChange={(e) => setQ({ remark: e.target.value })} />
+                                                    <SelectBox label="숙박 등급" value={ds.quoteDoc.stayGrade} onValue={(v) => setQ({ stayGrade: v === 'standard' ? 'standard' : 'premium' })}>
+                                                        <option value="premium">고급 게르 (프리미엄)</option><option value="standard">일반 게르 (스탠다드)</option>
+                                                    </SelectBox>
+                                                </div>
+                                            </details>
+                                            {marginOwner && (
+                                                <div className="sd-legacy"><MarginCalculator kind={marginOwner.kind} ownerId={marginOwner.id} saleTotal={total} people={people} /></div>
+                                            )}
+                                        </Panel>
+                                    </div>
+                                </>}
+
+                                {page === 'plan' && <>
+                                    <Panel id="sdp-plan" title="일정표" right={
+                                        <div style={s('display:flex;flex-wrap:wrap;gap:8px')}>
+                                            <SelectBox aria-label="상품에서 일정 불러오기" disabled={loadingProducts} value={productId} style={{ width: 260, maxWidth: '100%' }} onValue={(v) => { setProductId(v); const p = products.find((x) => x.id === v); if (p) applyProduct(p); }}>
+                                                <option value="">{loadingProducts ? '상품 불러오는 중…' : '상품에서 불러오기'}</option>
+                                                {products.map((p) => <option key={p.id} value={p.id}>{p.name} ({productStats(p).days}일)</option>)}
+                                            </SelectBox>
+                                            {days.length > 0 && <BoxButton onClick={() => void downloadKoImage()} title="일정, 숙소, 식사를 한국어로 정리한 그림이에요. 고객에게는 나가지 않아요">한국어 일정표 받기</BoxButton>}
+                                        </div>
+                                    }>
+                                        {days.length === 0 && <p style={s('font-size:14px;line-height:150%;color:(gray-700)')}>일정표가 비어 있어요. 그대로 저장할 수 있지만 고객 화면에 일정이 나오지 않아요.</p>}
+                                        <div style={s('display:flex;flex-wrap:wrap;gap:8px')}>
+                                            {days.map((x, i) => {
+                                                const on = i === cur;
+                                                const stay = assignedOf(x.day)?.name || x.accommodation?.name || '';
+                                                return (
+                                                    <button key={i} type="button" className="sd-day" aria-pressed={on} onClick={() => selectDay(i)}>
+                                                        <span className="num">DAY {x.day}</span><b lang="ja">{x.title || '제목 없음'}</b><small lang="ja">{[dateLabel(i).replace(/[()]/g, ''), stay].filter(Boolean).join(' · ') || '숙소 미정'}</small>
+                                                    </button>
+                                                );
+                                            })}
+                                            <button type="button" className="sd-day add" onClick={() => { addDay(); setTitlePick(null); setHotelPick(null); }}><SdIcon name="plus" size={20} />DAY 추가하기</button>
+                                        </div>
+                                    </Panel>
+
+                                    {d && (
+                                        <div key={cur} onFocusCapture={(e) => { if (!(e.target as HTMLElement).closest('[data-film-focus]')) focusDay(d.day); }}>
+                                            <Panel title={`DAY ${d.day}`} sub={[dateLabel(cur).replace(/[()]/g, ''), `일정 ${d.activities.length}개`].filter(Boolean).join(' · ')} right={
+                                                <div style={s('display:flex;gap:4px')}>
+                                                    <IconButton icon="left" label="DAY를 앞으로 옮기기" disabled={cur === 0} onClick={() => moveDay(cur, cur - 1)} />
+                                                    <IconButton icon="right" label="DAY를 뒤로 옮기기" disabled={cur === days.length - 1} onClick={() => moveDay(cur, cur + 1)} />
+                                                    {delDay === cur
+                                                        ? <BoxButton variant="danger" onClick={() => { removeDay(cur); setOpenDay(Math.max(0, cur - 1)); }}>삭제할까요?</BoxButton>
+                                                        : <IconButton icon="trash" label="DAY 삭제" onClick={() => removeDay(cur)} />}
+                                                </div>
+                                            }>
+                                                <div className="sd-fields" style={{ alignItems: 'flex-start' }}>
+                                                    <div data-film-focus="" style={s('flex:2 1 240px;min-width:0;display:flex;align-items:flex-end;gap:8px')}>
+                                                        <TextField label="DAY 제목" lang="ja" placeholder="ウランバートル" value={d.title} help={d.titleKo ? `뜻: ${d.titleKo}` : undefined} style={{ flex: 1 }} onFocus={() => focusDay(d.day, true)} onChange={(e) => patchDay(cur, { title: e.target.value })} />
+                                                        {spotPool.length > 0 && <IconButton icon="image" label="여행지에서 고르기" aria-expanded={titlePick === cur} onClick={() => { setTitlePick(titlePick === cur ? null : cur); focusDay(d.day, true); }} style={{ marginBottom: d.titleKo ? 26 : 0 }} />}
+                                                    </div>
+                                                    <TextField label="지역 (지도용)" lang="ja" placeholder="テレルジ" value={d.region || ''} onChange={(e) => patchDay(cur, { region: e.target.value })} />
+                                                    <TextField label="이동 시간" lang="ja" placeholder="約4時間" value={d.move || ''} onChange={(e) => patchDay(cur, { move: e.target.value })} />
+                                                </div>
+                                                {titlePick === cur && (
+                                                    <div data-film-focus="" className="sd-soft">
+                                                        <div style={s('display:flex;align-items:center;gap:8px;font-size:13px;color:(gray-700)')}>
+                                                            <span style={{ flex: 1 }}>고르면 DAY 제목과 일정 카드 사진이 함께 바뀌어요</span>
+                                                            {d.titleImage && <TextButton onClick={() => { patchDay(cur, { titleImage: undefined }); focusDay(d.day, true); }}>사진 빼기</TextButton>}
+                                                        </div>
+                                                        <div className="sd-spots" style={{ maxHeight: 300, overflowY: 'auto' }}>
+                                                            {spotPool.map((sp) => (
+                                                                <button key={sp.id} type="button" aria-pressed={d.titleImage === sp.images![0]} title={`고객 화면: ${cleanSpotName(sp.name_kr)}`} onClick={() => { patchDay(cur, { title: cleanSpotName(sp.name_kr), titleImage: sp.images![0], titleKo: undefined }); setTitlePick(null); focusDay(d.day, true); }}>
+                                                                    {round(sp.images![0], 60)}<span>{koSpotName(sp.name_kr)}</span>
+                                                                </button>
+                                                            ))}
+                                                        </div>
+                                                    </div>
+                                                )}
+                                                <TextField label="DAY 포인트 (선택)" lang="ja" placeholder="고객 화면의 DAY 안에 보여요" value={d.note || ''} help={d.noteKo ? `뜻: ${d.noteKo}` : undefined} onChange={(e) => patchDay(cur, { note: e.target.value, noteKo: undefined })} />
+
+                                                <div>
+                                                    <div style={s('margin-bottom:12px;display:flex;gap:12px;font-size:14px;font-weight:bold')}><span style={{ width: 18 }} /><span style={{ flex: 1 }}>일정 (일본어)</span><span style={{ flex: 1 }}>한국어 뜻 · 관리자만 보여요</span></div>
+                                                    {bulkEdit ? (
+                                                        <MultilineTextField
+                                                            autoFocus lang="ja" rows={Math.max(6, d.activities.length + 1)} aria-label="일정, 한 줄에 하나" help="한 줄에 하나씩 적어요. 이름이 그대로인 줄은 사진과 뜻을 지켜요"
+                                                            value={itemDraft[cur] ?? d.activities.map((a) => a.title).join('\n')}
+                                                            onChange={(e) => { const text = e.target.value; setItemDraft((m) => ({ ...m, [cur]: text })); patchDay(cur, { activities: linesToActivities(text, d.activities) }); }}
+                                                        />
+                                                    ) : (
+                                                        <div style={s('display:flex;flex-direction:column;gap:8px')}>
+                                                            {d.activities.map((a, j) => (
+                                                                <div key={j} className="sd-line">
+                                                                    <span className="num">{j + 1}</span>
+                                                                    <TextField
+                                                                        id={`sdp-line-${j}`} lang="ja" aria-label={`일본어 일정 ${j + 1}`} value={a.title} onChange={(e) => setLine(j, e.target.value)}
+                                                                        onPaste={(e) => {
+                                                                            const lines = e.clipboardData.getData('text').split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+                                                                            if (lines.length < 2) return;
+                                                                            e.preventDefault();
+                                                                            insertLines(a.title ? j + 1 : j, lines, !a.title);
+                                                                        }}
+                                                                        onKeyDown={(e) => {
+                                                                            if (e.nativeEvent.isComposing) return;
+                                                                            if (e.key === 'Enter') { e.preventDefault(); insertLines(j + 1, ['']); }
+                                                                            if (e.key === 'Backspace' && !a.title) { e.preventDefault(); dropLine(j); }
+                                                                        }}
+                                                                    />
+                                                                    <span className="sd-line-ko">{a.ko || (a.title ? '직접 고친 줄이라 한국어 뜻이 없어요' : '')}</span>
+                                                                    <IconButton icon="close" label={`일정 ${j + 1} 지우기`} plain size={32} onClick={() => dropLine(j)} />
+                                                                </div>
+                                                            ))}
+                                                        </div>
+                                                    )}
+                                                    <div style={s('margin:10px 0 0 30px;display:flex;flex-wrap:wrap;align-items:center;gap:12px')}>
+                                                        {!bulkEdit && <BoxButton onClick={() => insertLines(d.activities.length, [''])}>줄 추가하기</BoxButton>}
+                                                        <TextButton onClick={() => { resetDrafts(); setBulkEdit((v) => !v); }}>{bulkEdit ? '줄별로 고치기' : '한 번에 고치기'}</TextButton>
+                                                    </div>
+                                                </div>
+
+                                                <details className="sd-details">
+                                                    <summary>줄별 사진 (선택) · 관광지 {withImg}개</summary>
+                                                    <p style={s('margin-bottom:12px;font-size:13px;line-height:150%;color:(gray-700)')}>누르면 관광지에서 골라 사진과 설명을 붙일 수 있어요. 이름은 고른 관광지로 바뀌어요</p>
+                                                    <div style={s('display:flex;flex-direction:column;gap:8px')}>
+                                                        {d.activities.map((a, j) => a.title && (
+                                                            <div key={j}>
+                                                                <div style={s('display:flex;align-items:center;gap:12px')}>
+                                                                    {round(a.images?.[0], 40)}
+                                                                    <span lang="ja" style={s('flex:1;min-width:0;font-size:14px;line-height:135%;overflow-wrap:anywhere')}>{a.title}</span>
+                                                                    {!!a.images?.length && <TextButton onClick={() => setDescOpen(descOpen === `${cur}-${j}` ? null : `${cur}-${j}`)}>설명</TextButton>}
+                                                                    <BoxButton variant="white" onClick={() => setSpotTarget({ d: cur, a: j })}>{a.images?.length ? '바꾸기' : '고르기'}</BoxButton>
+                                                                </div>
+                                                                {descOpen === `${cur}-${j}` && <MultilineTextField lang="ja" rows={3} style={{ marginTop: 8 }} aria-label={`${a.title} 설명`} placeholder="볼거리 카드에 보이는 설명" value={a.description} onChange={(e) => patchAct(cur, j, { description: e.target.value })} />}
+                                                            </div>
+                                                        ))}
+                                                    </div>
+                                                </details>
+
+                                                <div style={s('display:flex;flex-wrap:wrap;gap:20px')}>
+                                                    <div style={s('flex:1 1 240px;min-width:0')}>
+                                                        <div style={s('margin-bottom:12px;font-size:14px;font-weight:bold')}>숙소</div>
+                                                        <div style={s('padding:12px;display:flex;align-items:center;gap:12px;border-radius:14px;background:(gray-50)')}>
+                                                            {stayImg
+                                                                ? <img src={stayImg} alt="" style={s('flex:none;width:44px;height:44px;object-fit:cover;border-radius:12px')} />
+                                                                : <span className="sd-ico"><SdIcon name="bed" size={20} /></span>}
+                                                            <div style={s('flex:1;min-width:0')}><b lang="ja" style={{ fontSize: 14, overflowWrap: 'anywhere' }}>{stayName || '숙소 미정'}</b>{assigned?.name && <div style={s('font-size:13px;color:(gray-700)')}>예약에 지정한 숙소</div>}</div>
+                                                            <BoxButton variant="white" onClick={() => (onAssignAccommodation ? onAssignAccommodation(d.day) : setHotelPick(hotelPick === cur ? null : cur))}>{stayName ? '바꾸기' : '고르기'}</BoxButton>
+                                                        </div>
+                                                        <div style={s('margin-top:8px;display:flex;flex-wrap:wrap;gap:12px')}>
+                                                            <TextButton aria-expanded={hotelPick === cur} onClick={() => setHotelPick(hotelPick === cur ? null : cur)}>{hotelPick === cur ? '닫기' : onAssignAccommodation ? '일정표의 숙소만 바꾸기' : '직접 적기'}</TextButton>
+                                                            {assigned?.name && onUnassignAccommodation && <TextButton onClick={() => onUnassignAccommodation(d.day)}>지정 풀기</TextButton>}
+                                                        </div>
+                                                    </div>
+                                                    <div style={s('flex:1.2 1 300px;min-width:0')}>
+                                                        <div className="sd-fields" style={{ gap: 8 }}>
+                                                            {MEAL_SLOTS.map(([k, label]) => {
+                                                                const v = String((d.meals as Record<string, string> | undefined)?.[k] || '').trim();
+                                                                const isO = /^(o|○|◯)$/i.test(v);
+                                                                const known = !v || isO || MEAL_KO.some(([ja]) => ja === v);
+                                                                if (mealEdit === `${d.day}-${k}`) {
+                                                                    return (
+                                                                        <TextField
+                                                                            key={k} label={label} lang="ja" autoFocus placeholder="일본어로 적기" defaultValue={known ? '' : v}
+                                                                            onBlur={(e) => { const t = e.target.value.trim(); if (t) patchDay(cur, { meals: { ...(d.meals || {}), [k]: t } }); setMealEdit(null); }}
+                                                                            onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) (e.target as HTMLInputElement).blur(); if (e.key === 'Escape') setMealEdit(null); }}
+                                                                        />
+                                                                    );
+                                                                }
+                                                                return (
+                                                                    <SelectBox key={k} label={label} value={isO ? 'O' : v} onValue={(next) => { if (next === '__custom') setMealEdit(`${d.day}-${k}`); else patchDay(cur, { meals: { ...(d.meals || {}), [k]: next } }); }}>
+                                                                        <option value="">–</option>
+                                                                        {isO && !MEAL_KO.some(([ja]) => ja === 'O') && <option value="O">포함</option>}
+                                                                        {MEAL_KO.map(([ja, ko]) => <option key={ja} value={ja}>{ko}</option>)}
+                                                                        {!known && <option value={v}>{KO_OF.get(v) || v}</option>}
+                                                                        <option value="__custom">직접 입력…</option>
+                                                                    </SelectBox>
+                                                                );
+                                                            })}
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                {hotelPick === cur && (
+                                                    <div className="sd-soft">
+                                                        <TextField
+                                                            aria-label="숙소 이름 직접 입력" lang="ja" placeholder="숙소 이름을 직접 적거나 아래에서 골라요" value={d.accommodation?.name || ''}
+                                                            onChange={(e) => {
+                                                                const nm = e.target.value;
+                                                                const hit = hotelByName(nm);
+                                                                if (hit) { fillFromHotel(cur, hit); return; }
+                                                                const acc = d.accommodation;
+                                                                patchDay(cur, { accommodation: nm ? { name: nm, images: acc?.id ? [] : (acc?.images || []) } : null });
+                                                            }}
+                                                        />
+                                                        {assigned?.name && <p style={s('font-size:13px;line-height:150%;color:(gray-700)')}>예약에 지정한 숙소가 있어서 고객 화면에는 {assigned.name}이(가) 나와요</p>}
+                                                        <div style={s('display:flex;flex-wrap:wrap;gap:8px')}>
+                                                            {([['all', '전체'], ['ger', '게르'], ['premium', '고급 게르'], ['hotel', '호텔']] as const).map(([k, label]) => <ChipToggleButton key={k} selected={hotelKindTab === k} onClick={() => setHotelKindTab(k)}>{label}</ChipToggleButton>)}
+                                                        </div>
+                                                        <div className="sd-hotels">
+                                                            {hotelList.map((h) => (
+                                                                <button key={h.id} type="button" aria-pressed={d.accommodation?.name === h.name_kr} onClick={() => { fillFromHotel(cur, h); setHotelPick(null); focusDay(d.day); }}>
+                                                                    {h.images?.[0] ? <img src={h.images[0]} alt="" loading="lazy" /> : <span className="sd-ico gray"><SdIcon name="bed" size={20} /></span>}
+                                                                    <span><b>{h.name_kr}</b><small>{[HOTEL_KIND[hotelKindOf(h)][0], h.city, h.star_rating ? `${h.star_rating}성` : ''].filter(Boolean).join(' · ')}</small></span>
+                                                                </button>
+                                                            ))}
+                                                            {hotelKindTab === 'all' && SELF_STAYS.map((nm) => (
+                                                                <button key={nm} type="button" aria-pressed={d.accommodation?.name === nm} onClick={() => { patchDay(cur, { accommodation: { name: nm, images: [] } }); setHotelPick(null); }}>
+                                                                    <span className="sd-ico gray"><SdIcon name="minus" size={20} /></span><span><b lang="ja">{nm}</b><small>숙박 없음</small></span>
+                                                                </button>
+                                                            ))}
+                                                        </div>
+                                                    </div>
+                                                )}
+                                            </Panel>
+                                        </div>
+                                    )}
+                                </>}
+
+                                {page === 'inc' && <>
+                                    {incPanel('inc')}
+                                    {incPanel('exc')}
+                                    <div onFocusCapture={() => setFocus({ section: 'q-spot', at: Date.now() })}>
+                                        <Panel id="sdp-spot" title="대표 여행지" sub={spotsPicked.length ? '고른 순서대로 고객 화면에 나가요' : '고르지 않으면 고객 화면에 나오지 않아요'} right={
+                                            <span style={s('display:flex;align-items:center;gap:12px')}>
+                                                {spotsPicked.length > 0 && <TextButton onClick={() => setQ({ spots: [] })}>모두 해제</TextButton>}
+                                                <Pill>{spotsPicked.length}개 선택</Pill>
+                                            </span>
+                                        }>
+                                            {spotPool.length === 0 ? <Empty>관광지 마스터에 사진이 있는 관광지를 등록하면 여기서 고를 수 있어요</Empty> : <>
+                                                <div style={s('display:flex;flex-wrap:wrap;gap:8px')}>
+                                                    {[['all', '전체'] as [string, string], ...regions].map(([r, label]) => <ChipToggleButton key={r} selected={spotRegion === r} onClick={() => setSpotRegion(r)}>{label}</ChipToggleButton>)}
+                                                </div>
+                                                <div className="sd-spots">
+                                                    {spotList.map((sp) => {
+                                                        const order = spotsPicked.indexOf(sp.id);
+                                                        return (
+                                                            <button key={sp.id} type="button" aria-pressed={order >= 0} title={`고객 화면: ${cleanSpotName(sp.name_kr)}`} onClick={() => toggleSpot(sp.id)}>
+                                                                {round(sp.images![0], 60)}<span>{koSpotName(sp.name_kr)}</span>{order >= 0 && <i className="num">{order + 1}</i>}
+                                                            </button>
+                                                        );
+                                                    })}
+                                                </div>
+                                            </>}
+                                        </Panel>
+                                    </div>
+                                </>}
+                            </main>
+
+                            <aside className="sd-plan-side">
+                                <Panel title={`총액 ${people}명`}>
+                                    <span className="num" style={s('font-size:30px;font-weight:bold;line-height:135%')}>¥{yen(total)}</span>
+                                    <div aria-hidden="true" style={s('display:flex;gap:3px;height:12px;border-radius:4px;overflow:hidden')}>
+                                        {effDeposit > 0 && <span style={{ flex: `${effDeposit} 1 0`, background: 'var(--seed-scale-color-carrot-400)' }} />}
+                                        <span style={{ flex: `${balance || 1} 1 0`, background: total ? 'var(--seed-scale-color-gray-900)' : 'var(--seed-scale-color-gray-200)' }} />
+                                    </div>
+                                    {([['예약금', '팀당 · PayPal', effDeposit, 'carrot-400'], ['잔금', '현지 현금', balance, 'gray-900']] as const).map(([label, sub, value, color]) => (
+                                        <div key={label} style={s('display:flex;align-items:center;gap:10px')}>
+                                            <span style={{ width: 10, height: 10, borderRadius: 9999, background: `var(--seed-scale-color-${color})` }} />
+                                            <div style={s('flex:1;font-size:14px;line-height:150%')}>{label}<div style={s('font-size:13px;color:(gray-700)')}>{sub}</div></div>
+                                            <span className="num" style={s('font-size:16px;font-weight:bold;line-height:135%')}>¥{yen(value)}</span>
+                                        </div>
+                                    ))}
+                                </Panel>
+                            </aside>
+                        </div>
+                    </div>
+
+                    {previewOpen && (
+                        <aside className="sd-plan-preview">
+                            <div style={s('flex:none;padding:12px 16px;display:flex;align-items:center;gap:8px;border-bottom:1px solid (gray-200);background:#fff')}>
+                                <div style={s('flex:1;min-width:0')}><b style={{ fontSize: 15 }}>고객이 받는 화면</b><div style={s('font-size:13px;color:(gray-700)')}>저장하기 전 내용도 바로 보여요</div></div>
+                                {previewUrl && <BoxButton href={previewUrl} target="_blank" title="저장된 내용으로 고객 화면을 새 탭에서 열어요">저장본 열기</BoxButton>}
+                                <IconButton icon="close" label="고객 화면 닫기" plain onClick={() => setPreviewOpen(false)} />
+                            </div>
+                            <div style={s('flex:1;min-height:0;overflow-y:auto;padding:16px')}>
+                                <div style={s('margin:0 auto;width:100%;max-width:390px;overflow:hidden;border:1px solid (gray-300);border-radius:20px;background:#fff')}>
+                                    <TripDocument doc={preview.doc} images={preview.images} focusTarget={focus} />
+                                </div>
+                            </div>
+                        </aside>
+                    )}
+                </div>
+                <TouristSpotPickerModal open={spotTarget !== null} onClose={() => setSpotTarget(null)} onPick={(spot) => { if (spotTarget) fillFromSpot(spotTarget.d, spotTarget.a, spot); setSpotTarget(null); }} />
+            </div>
+        );
+    }
 
     return (
         <div className="qe" data-mw-overlay="" style={{ position: 'fixed', inset: 0, zIndex: 210, background: C.bg, display: 'flex', flexDirection: 'column' }}>
@@ -622,12 +1050,6 @@ export const ReservationDocumentEditor: React.FC<Props> = ({
                         </span>
                         <span style={{ fontSize: 16, fontWeight: 700, letterSpacing: '-0.02em', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{title}</span>
                     </div>
-                    {onAssignGuide && (
-                        <button type="button" onClick={onAssignGuide} className="qe-hbd" style={{ ...smallBtn, height: 40, borderRadius: 8, fontSize: 13 }}>
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><circle cx="12" cy="8" r="4" /><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" /></svg>
-                            {assignedGuide?.name || '가이드 배정'}
-                        </button>
-                    )}
                     <button type="button" onClick={() => setPreviewOpen(v => !v)} aria-pressed={previewOpen} className="qe-hbd"
                         style={{ ...smallBtn, height: 40, borderRadius: 8, fontSize: 13, fontWeight: 700, ...(previewOpen ? { background: C.ink, color: 'var(--mw-on-dark)', borderColor: C.ink } : {}) }}>
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5" /></svg>
@@ -675,52 +1097,9 @@ export const ReservationDocumentEditor: React.FC<Props> = ({
             <div style={{ flex: 1, minHeight: 0, position: 'relative', display: 'flex' }}>
             <div ref={scrollRef} style={{ flex: 1, minWidth: 0, overflowY: 'auto' }}>
                 <div style={{ maxWidth: 880, width: '100%', margin: '0 auto', padding: '16px 24px 48px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 16 }}>
-                    {!templateMode && days.length === 0 && (
-                        <div style={{ padding: '12px 16px', borderRadius: 8, background: C.amberBg, fontSize: 12, fontWeight: 700, color: C.amberFg }}>
-                            일정표가 비어 있어요 — 그대로 저장할 수 있지만 고객 화면에 일정이 나오지 않아요. 「상품에서 불러오기」로 채울 수 있어요.
-                        </div>
-                    )}
-
-                    {/* 01 고객 정보 */}
-                    {!templateMode && (
-                        <section id="qe-customer" style={sectionStyle} onFocusCapture={() => setFocus({ section: 'q-info', at: Date.now() })}>
-                            <SecHead n="01" title="고객 정보" hint="견적 요청·예약에서 자동으로 채워져요" />
-                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,160px),1fr))', gap: 14 }}>
-                                <div style={{ display: 'flex', flexDirection: 'column', gap: 6, gridColumn: 'span 2' }}>
-                                    <Lbl>고객 이름</Lbl>
-                                    <span style={{ ...fieldStyle(), display: 'flex', alignItems: 'center', background: C.bg, fontWeight: 700 }}>{customer?.name || '—'}</span>
-                                </div>
-                                <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                                    <Lbl>인원</Lbl>
-                                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: 46, padding: '0 6px', border: `1px solid ${C.line}`, borderRadius: 8, boxSizing: 'border-box' }}>
-                                        <button type="button" aria-label="인원 줄이기" onClick={() => setPeople(Math.max(1, people - 1))}
-                                            style={{ width: 34, height: 34, border: 0, borderRadius: 8, background: C.bg, fontSize: 18, color: C.ink, cursor: 'pointer' }}>−</button>
-                                        <span style={{ fontFamily: EN, fontSize: 15, fontWeight: 700, whiteSpace: 'nowrap' }}>{people}<span style={{ fontFamily: 'inherit', fontSize: 12, fontWeight: 400, color: C.sub }}> 명</span></span>
-                                        <button type="button" aria-label="인원 늘리기" onClick={() => setPeople(Math.min(60, people + 1))}
-                                            style={{ width: 34, height: 34, border: 0, borderRadius: 8, background: C.mintBg, fontSize: 18, color: C.mintDeep, cursor: 'pointer' }}>+</button>
-                                    </div>
-                                </div>
-                                <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                                    <Lbl note="자동">기간</Lbl>
-                                    <span style={{ height: 46, padding: '0 14px', borderRadius: 8, background: C.mintBg2, display: 'flex', alignItems: 'center', fontFamily: nights != null && nights >= 0 ? JP : 'inherit', fontSize: nights != null && nights >= 0 ? 15 : 13, fontWeight: 700, color: C.mintDeep, whiteSpace: 'nowrap' }}>
-                                        {nights != null && nights >= 0 ? `${nights}泊${nights + 1}日` : '날짜를 넣으면 자동'}
-                                    </span>
-                                </div>
-                                <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}><Lbl>출발일</Lbl>
-                                    <input type="date" value={startDate} onChange={e => setStartDate(e.target.value)} style={fieldStyle({ padding: '0 12px', fontSize: 14 })} /></label>
-                                <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}><Lbl>도착일</Lbl>
-                                    <input type="date" min={startDate || undefined} value={endDate} onChange={e => setEndDate(e.target.value)} style={fieldStyle({ padding: '0 12px', fontSize: 14 })} /></label>
-                                <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}><Lbl note="선택">항공편 IN</Lbl>
-                                    <input type={isTimeLike(ds.quoteDoc.flightIn) ? 'time' : 'text'} value={ds.quoteDoc.flightIn} placeholder="14:15" onChange={e => setQ({ flightIn: e.target.value })} style={fieldStyle({ padding: '0 12px', fontSize: 14 })} /></label>
-                                <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}><Lbl note="선택">항공편 OUT</Lbl>
-                                    <input type={isTimeLike(ds.quoteDoc.flightOut) ? 'time' : 'text'} value={ds.quoteDoc.flightOut} placeholder="00:25" onChange={e => setQ({ flightOut: e.target.value })} style={fieldStyle({ padding: '0 12px', fontSize: 14 })} /></label>
-                            </div>
-                        </section>
-                    )}
-
                     {/* 02 여행 금액 */}
                     <section id="qe-price" style={sectionStyle} onFocusCapture={() => setFocus({ section: 'q-price', at: Date.now() })}>
-                        <SecHead n={templateMode ? '01' : '02'} title="여행 금액" hint={templateMode ? '프리셋 기본 1인 요금' : '총액·잔금은 자동 계산돼요'} />
+                        <SecHead n="01" title="여행 금액" hint="프리셋 기본 1인 요금" />
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,220px),1fr))', gap: 14 }}>
                             <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}><Lbl>1인 요금</Lbl>
                                 <span style={{ position: 'relative', display: 'block' }}>
@@ -729,35 +1108,7 @@ export const ReservationDocumentEditor: React.FC<Props> = ({
                                         onChange={e => setDs(s => ({ ...s, overview: { ...s.overview, pricePerPerson: String(num(e.target.value)) } }))}
                                         style={fieldStyle({ padding: '0 14px 0 30px', fontFamily: EN, fontWeight: 700 })} />
                                 </span></label>
-                            {!templateMode && (
-                                <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}><Lbl note={previewMode === 'quote' ? 'PayPal · 비우면 팀당 ¥20,000' : 'PayPal'}>예약금 (팀당)</Lbl>
-                                    <span style={{ position: 'relative', display: 'block' }}>
-                                        <span style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)', fontFamily: EN, fontSize: 15, fontWeight: 700, color: C.mute }}>¥</span>
-                                        <input inputMode="numeric" value={deposit ? deposit.toLocaleString('ja-JP') : ''} placeholder={previewMode === 'quote' ? (autoDeposit || DEPOSIT_PER_GROUP).toLocaleString('ja-JP') : '0'}
-                                            onChange={e => setDeposit(num(e.target.value))}
-                                            style={fieldStyle({ padding: '0 14px 0 30px', fontFamily: EN, fontWeight: 700 })} />
-                                    </span></label>
-                            )}
                         </div>
-                        {!templateMode && (
-                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,180px),1fr))', borderRadius: 8, overflow: 'hidden' }}>
-                                <div style={{ display: 'flex', flexDirection: 'column', gap: 4, padding: '16px 18px', background: C.ink, color: 'var(--mw-on-dark)' }}>
-                                    <span style={{ fontSize: 12, color: C.faint, whiteSpace: 'nowrap' }}>총액 · {people}명</span>
-                                    <span style={{ fontFamily: EN, fontSize: 24, fontWeight: 700, letterSpacing: '-0.02em' }}>¥{yen(total)}</span>
-                                </div>
-                                <div style={{ display: 'flex', flexDirection: 'column', gap: 4, padding: '16px 18px', background: C.mintBg2 }}>
-                                    <span style={{ fontSize: 12, color: C.sub, whiteSpace: 'nowrap' }}>예약금 · 팀당 · PayPal</span>
-                                    <span style={{ fontFamily: EN, fontSize: 20, fontWeight: 700, letterSpacing: '-0.02em', color: C.mintDeep }}>¥{yen(effDeposit)}</span>
-                                </div>
-                                <div style={{ display: 'flex', flexDirection: 'column', gap: 4, padding: '16px 18px', background: C.bg }}>
-                                    <span style={{ fontSize: 12, color: C.sub, whiteSpace: 'nowrap' }}>잔금 · 현지 현금</span>
-                                    <span style={{ fontFamily: EN, fontSize: 20, fontWeight: 700, letterSpacing: '-0.02em' }}>¥{yen(balance)}</span>
-                                </div>
-                            </div>
-                        )}
-                        {!templateMode && marginOwner && (
-                            <MarginCalculator kind={marginOwner.kind} ownerId={marginOwner.id} saleTotal={total} people={people} />
-                        )}
                         <button type="button" onClick={() => setShowMore(v => !v)}
                             style={{ alignSelf: 'flex-start', display: 'flex', alignItems: 'center', gap: 6, height: 32, padding: '0 4px', border: 0, background: 'transparent', fontSize: 12, fontWeight: 700, color: C.sub, cursor: 'pointer', whiteSpace: 'nowrap' }}>
                             <Chevron open={showMore} />추가·할인 · 비고 · 숙박 등급 (선택)
@@ -778,14 +1129,8 @@ export const ReservationDocumentEditor: React.FC<Props> = ({
 
                     {/* 03 일정표 */}
                     <section id="qe-plan" style={{ ...sectionStyle, gap: 16 }}>
-                        <SecHead n={templateMode ? '02' : '03'} title="일정표" hint={`${days.length}일`} right={
+                        <SecHead n="02" title="일정표" hint={`${days.length}일`} right={
                             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                                {!templateMode && days.length > 0 && (
-                                    <button type="button" onClick={() => void downloadKoImage()} className="qe-hbd" style={smallBtn}
-                                        title="견적 담당자용 — DAY별 일정·숙소·식사를 한국어로 정리한 이미지(PNG) (고객에게는 나가지 않음)">
-                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M12 3v12M7 10l5 5 5-5M5 21h14" /></svg>한국어 일정표
-                                    </button>
-                                )}
                                 <select value={productId} disabled={loadingProducts} aria-label="상품에서 불러오기" onChange={e => {
                                     const v = e.target.value; setProductId(v);
                                     const p = products.find(x => x.id === v);
@@ -980,14 +1325,6 @@ export const ReservationDocumentEditor: React.FC<Props> = ({
                                                         <span style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
                                                             <Lbl>숙소</Lbl>
                                                             <span style={{ display: 'flex', gap: 4 }}>
-                                                                {!templateMode && onAssignAccommodation && (
-                                                                    <button type="button" title="예약의 숙소 배정 (가이드·숙소 관리와 연결)" onClick={() => onAssignAccommodation(d.day)}
-                                                                        style={{ flex: 'none', height: 26, padding: '0 10px', border: `1px solid ${C.line}`, borderRadius: 999, background: 'var(--mw-surface)', fontSize: 11, fontWeight: 700, color: C.sub, cursor: 'pointer', whiteSpace: 'nowrap' }}>배정</button>
-                                                                )}
-                                                                {assigned && !templateMode && onUnassignAccommodation && (
-                                                                    <button type="button" title="숙소 배정 해제" onClick={() => onUnassignAccommodation(d.day)}
-                                                                        style={{ flex: 'none', height: 26, padding: '0 10px', border: 0, borderRadius: 999, background: 'var(--mw-error-soft)', fontSize: 11, fontWeight: 700, color: 'var(--mw-error-ink)', cursor: 'pointer', whiteSpace: 'nowrap' }}>배정 해제</button>
-                                                                )}
                                                                 <button type="button" onClick={() => setHotelPick(hpicking ? null : i)}
                                                                     style={{ flex: 'none', height: 26, padding: '0 10px', border: 0, borderRadius: 999, background: hpicking ? C.ink : C.mintBg, fontSize: 11, fontWeight: 700, color: hpicking ? 'var(--mw-surface)' : C.mintDeep, cursor: 'pointer', whiteSpace: 'nowrap' }}>
                                                                     {hpicking ? '닫기' : '숙소에서 고르기'}
@@ -1117,7 +1454,7 @@ export const ReservationDocumentEditor: React.FC<Props> = ({
 
                     {/* 04 포함 · 불포함 */}
                     <section id="qe-inc" style={{ ...sectionStyle, gap: 20 }} onFocusCapture={() => setFocus({ section: 'q-inc', at: Date.now() })}>
-                        <SecHead n={templateMode ? '03' : '04'} title="포함 · 불포함" hint="누르면 바로 반영돼요 · 고객 화면엔 일본어로" />
+                        <SecHead n="03" title="포함 · 불포함" hint="누르면 바로 반영돼요 · 고객 화면엔 일본어로" />
                         {([['inc', '포함', INC_OPTS, incNow, excNow, C.mint, C.mintDeep], ['exc', '불포함', EXC_OPTS, excNow, incNow, C.ink, C.sub]] as const).map(([kind, label, opts, cur, other, dot, cntFg]) => (
                             <div key={kind} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                                 <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -1156,7 +1493,7 @@ export const ReservationDocumentEditor: React.FC<Props> = ({
 
                     {/* 05 대표 여행지 (見どころ) */}
                     <section id="qe-spot" style={{ ...sectionStyle, gap: 16 }} onFocusCapture={() => setFocus({ section: 'q-spot', at: Date.now() })}>
-                        <SecHead n={templateMode ? '04' : '05'}
+                        <SecHead n="04"
                             title={<>대표 여행지 <span style={{ fontFamily: JP, fontWeight: 400, color: C.mute }}>見どころ</span></>}
                             hint={spotsPicked.length ? '고른 순서대로 고객 화면에 나가요' : '고르지 않으면 고객 화면에 나오지 않아요'}
                             right={
@@ -1205,7 +1542,7 @@ export const ReservationDocumentEditor: React.FC<Props> = ({
                             );
                         })()}
                         <span style={{ paddingTop: 14, borderTop: `1px solid ${C.line2}`, fontSize: 11, color: C.mute }}>
-                            표지 문구 · 숙소 소개 · 팀 · 식사 안내 · 안전 · 공항 · 허가증 · 약관은 모든 고객에게 공통으로 자동 들어가요.{onAssignAccommodation && !templateMode ? ' 숙소 배정은 예약의 숙소 배정과 연결돼요.' : ''}
+                            표지 문구 · 숙소 소개 · 팀 · 식사 안내 · 안전 · 공항 · 허가증 · 약관은 모든 고객에게 공통으로 자동 들어가요.
                         </span>
                     </section>
                 </div>
