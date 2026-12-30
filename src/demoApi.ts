@@ -60,6 +60,8 @@ window.fetch = async (input: any, init?: RequestInit) => {
         if (method === 'DELETE') { const i = table.findIndex((r) => r.id === id); if (i >= 0) table.splice(i, 1); return json({ success: true }); }
         return json({ success: true });
     }
+    const qid = body.quoteId || body.data?.quoteId || body.params?.quoteId;
+    if (method === 'POST' && qid) { const q = quotes.find((r) => r.id === qid); if (q) Object.assign(q, { status: 'answered', updatedAt: sql(0), tracking: { sentAt: sql(0), firstViewedAt: null, lastViewedAt: null, viewCount: 0 } }); return json({ success: true, data: { emailed: true, quoteStatus: 'answered' }, quoteStatus: 'answered' }); }
     if (root === 'products') return json(id ? products.find((p) => p.id === id) : products);
     if (root === 'hotels') return json(hotels); if (root === 'tourist-spots') return json(spots); if (root === 'accommodations') return json([]);
     if (root === 'tour-guides') return json(guides); if (root === 'itinerary-templates') return json([{ id: 't1', name: '중앙몽골 4일', description: '', days: JSON.stringify((SAMPLE_DAYS as any[]).slice(0, 4)) }]);
