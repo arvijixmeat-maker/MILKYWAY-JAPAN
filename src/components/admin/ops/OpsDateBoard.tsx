@@ -1,8 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { AlertTriangle, CalendarDays, ExternalLink, Truck } from 'lucide-react';
-import { ChipFilter, EmptyState, Notice } from '../ui';
+import { BoxButton, ChipToggleButton, Empty, InlineAlert, Pill } from '../seed/ui';
+import { SdIcon } from '../seed/icons';
+import { s } from '../seed/style';
+import { fmtAdminShortDateTime } from '../ui/date';
+import { Segments } from './StayParts';
 import { AssignFields, type OpsGuide } from './AssignFields';
-import { GuideLinkChip, noticeArrival, type GuideLinkView } from '../GuideLinkButton';
+import { canShare, copyText, guideNoticeText, linkUrl, noticeArrival, openPreview, shareText, type GuideLinkView, type GuideNoticeInfo } from '../GuideLinkButton';
 import { api } from '../../../lib/api';
 import {
     CONFLICT_LABEL, dayKey, daysUntil, findConflicts, guideKeyOf, todayDayKey,
@@ -34,9 +37,59 @@ const addDays = (key: string, n: number) => {
     const t = new Date(y, m - 1, d + n);
     return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
 };
-const dayLabel = (key: string) => {
+const RANGES: [Range, string][] = [['week', '7일 안'], ['twoWeeks', '2주 안'], ['month', '한 달 안'], ['upcoming', '앞으로 전체'], ['past', '지난 여행']];
+const md = (key: string) => key.slice(5).replace('-', '.');
+const yearDay = (key: string) => {
     const [y, m, d] = key.split('-').map(Number);
-    return `${y}.${String(m).padStart(2, '0')}.${String(d).padStart(2, '0')} (${WD[new Date(y, m - 1, d).getDay()]})`;
+    return `${y} · ${WD[new Date(y, m - 1, d).getDay()]}요일`;
+};
+
+/** 앞으로 전체에 드는 예약 수 — 아직 끝나지 않은 여행 */
+export const upcomingCount = (reservations: BoardReservation[]) => {
+    const today = todayDayKey();
+    return reservations.filter((r) => { const a = dayKey(r.startDate); return !!a && (dayKey(r.endDate) || a) >= today; }).length;
+};
+
+/** 가이드 전용 링크 한 줄 — 만들기 · 복사 · 보내기 · 미리보기 */
+const GuideLinkLine: React.FC<{ reservationId: string; link?: GuideLinkView | null; notice: GuideNoticeInfo; onLink: (link: GuideLinkView | null) => void }> = ({ reservationId, link, notice, onLink }) => {
+    const [busy, setBusy] = useState(false);
+    const [copied, setCopied] = useState('');
+    const [manual, setManual] = useState('');
+    const active = !!link?.active;
+    const url = linkUrl(link || null);
+    const issue = async () => {
+        if (active && !window.confirm('새 링크를 만들면 지금 링크는 바로 열리지 않아요. 계속할까요?')) return;
+        setBusy(true);
+        try {
+            const res: any = await api.guideLinks.issue(reservationId);
+            onLink(res?.link || null);
+        } catch (e: any) {
+            alert('가이드 링크를 만들지 못했어요: ' + (e?.message || e));
+        } finally { setBusy(false); }
+    };
+    const copy = async (what: string, text: string) => {
+        if (await copyText(text)) { setManual(''); setCopied(what); setTimeout(() => setCopied(''), 1500); } else setManual(text);
+    };
+    return (
+        <div style={s('padding-top:14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid (gray-200)')}>
+            <span style={s('display:flex;align-items:center;gap:8px;font-size:14px;line-height:150%')}>
+                <SdIcon name="link" />
+                {active ? `가이드 링크가 있어요 · ${link!.lastOpenedAt ? `${fmtAdminShortDateTime(link!.lastOpenedAt, '')}에 열어 봤어요` : '아직 안 열어 봤어요'}` : link ? '가이드 링크가 만료됐어요' : '가이드에게 보낼 링크가 아직 없어요'}
+            </span>
+            <span style={s('display:flex;flex-wrap:wrap;gap:8px')}>
+                {active && (
+                    <>
+                        <BoxButton variant="secondary" onClick={() => copy('notice', guideNoticeText(url, notice))}>{copied === 'notice' ? '복사했어요' : '안내문 복사'}</BoxButton>
+                        <BoxButton variant="white" onClick={() => copy('url', url)}>{copied === 'url' ? '복사했어요' : '링크 복사'}</BoxButton>
+                        {canShare() && <BoxButton variant="white" onClick={() => shareText(guideNoticeText(url, notice))}>보내기</BoxButton>}
+                        <BoxButton variant="white" title="열어 본 기록이 남지 않아요" onClick={() => openPreview(url)}>미리보기</BoxButton>
+                    </>
+                )}
+                <BoxButton variant={active ? 'white' : 'secondary'} disabled={busy} onClick={issue}>{busy ? '만드는 중' : active ? '새로 만들기' : '링크 만들기'}</BoxButton>
+            </span>
+            {manual && <textarea readOnly value={manual} rows={5} aria-label="직접 복사할 글" onFocus={(e) => e.currentTarget.select()} style={s('width:100%;padding:12px;border:1px solid (gray-400);border-radius:6px;font-size:13px')} />}
+        </div>
+    );
 };
 
 /**
@@ -51,8 +104,9 @@ export const OpsDateBoard: React.FC<{
     guides: OpsGuide[];
     onOps: (ops: TourOps) => void;
     onReservation: (id: string, patch: Partial<BoardReservation>) => void;
-}> = ({ reservations, ops, ready, fleet, guides, onOps, onReservation }) => {
-    const [range, setRange] = useState<Range>('month');
+    onFleet: () => void;
+}> = ({ reservations, ops, ready, fleet, guides, onOps, onReservation, onFleet }) => {
+    const [range, setRange] = useState<Range>('upcoming');
     const [onlyWarn, setOnlyWarn] = useState(false);
 
     // 가이드 전용 링크 — 예약마다 살아 있는 최신 링크(발급 상태 · 마지막 열람). 표가 없으면 줄을 그리지 않는다.
@@ -136,110 +190,74 @@ export const OpsDateBoard: React.FC<{
     const shown = onlyWarn ? rows.filter((r) => { const w = warnOf(r); return w.urgent || w.conflicts.length > 0; }) : rows;
     const warnCount = rows.filter((r) => { const w = warnOf(r); return w.urgent || w.conflicts.length > 0; }).length;
 
-    const groups: { key: string; items: BoardReservation[] }[] = [];
-    for (const r of shown) {
-        const k = dayKey(r.startDate);
-        const last = groups[groups.length - 1];
-        if (last && last.key === k) last.items.push(r);
-        else groups.push({ key: k, items: [r] });
-    }
+    const noFleet = fleet.vehicles.length === 0 && fleet.drivers.length === 0;
+    const lack = noFleet ? '차량과 기사를' : fleet.vehicles.length === 0 ? '차량을' : fleet.drivers.length === 0 ? '기사를' : '';
 
     return (
-        <div className="ops-board">
-            {!ready && (
-                <Notice error icon={<AlertTriangle size={18} strokeWidth={1.5} />}>
-                    배정 표가 아직 없습니다. 관리자로 로그인한 상태에서 /api/migrate-db 를 한 번 열면 차량 · 기사 · 픽업을 저장할 수 있습니다(가이드는 지금도 저장됨).
-                </Notice>
+        <>
+            {!ready && <InlineAlert>배정 표가 아직 없어요. 관리자로 로그인한 상태에서 /api/migrate-db 를 한 번 열면 차량, 기사, 픽업을 저장할 수 있어요. 가이드는 지금도 저장돼요.</InlineAlert>}
+            {lack && (
+                <div className="sdx-stay-notice">
+                    <SdIcon name="van" size={22} />
+                    <p><b>{lack} 먼저 등록해주세요.</b> 등록하면 아래에서 바로 고를 수 있어요.</p>
+                    <BoxButton variant="primary" onClick={onFleet}>등록하러 가기</BoxButton>
+                </div>
             )}
-            {(fleet.vehicles.length === 0 || fleet.drivers.length === 0) && (
-                <Notice icon={<Truck size={18} strokeWidth={1.5} />}>
-                    「차량 · 기사」 탭에서 차량과 기사를 먼저 등록하면 여기서 고를 수 있습니다.
-                </Notice>
-            )}
-            <div className="ops-filter">
-                <ChipFilter
-                    label="기간"
-                    value={range}
-                    onChange={(v) => setRange(v)}
-                    options={[
-                        { value: 'week', label: '7일 안' },
-                        { value: 'twoWeeks', label: '2주 안' },
-                        { value: 'month', label: '한 달 안' },
-                        { value: 'upcoming', label: '앞으로 전체' },
-                        { value: 'past', label: '지난 여행' },
-                    ]}
-                />
-                <button type="button" className="chip" aria-pressed={onlyWarn} onClick={() => setOnlyWarn((v) => !v)}>
-                    확인 필요만<span className="ct">{warnCount}</span>
-                </button>
+            <div style={s('display:flex;flex-wrap:wrap;gap:8px')}>
+                <div role="group" aria-label="기간" style={s('display:flex;flex-wrap:wrap;gap:8px')}>
+                    {RANGES.map(([v, label]) => <ChipToggleButton key={v} selected={range === v} onClick={() => setRange(v)}>{label}</ChipToggleButton>)}
+                </div>
+                <ChipToggleButton selected={onlyWarn} title="출발이 7일 안인데 빈 칸이 있거나 일정이 겹치는 예약만" onClick={() => setOnlyWarn((v) => !v)}>확인 필요 {warnCount}</ChipToggleButton>
             </div>
 
-            {shown.length === 0 && (
-                <EmptyState icon={<CalendarDays strokeWidth={1.5} />}>
-                    {onlyWarn ? '확인이 필요한 예약이 없습니다.' : '이 기간에 출발하는 확정 예약이 없습니다.'}
-                </EmptyState>
-            )}
+            {shown.length === 0 && <section className="sdx-panel"><Empty>{onlyWarn ? '확인이 필요한 예약이 없어요' : range === 'past' ? '지난 여행이 없어요' : '이 기간에 출발하는 확정 예약이 없어요'}</Empty></section>}
 
-            {groups.map((g) => {
-                const left = daysUntil(g.key);
+            {shown.map((r) => {
+                const w = warnOf(r);
+                const o = ops.get(r.id);
+                const start = dayKey(r.startDate), end = dayKey(r.endDate) || start;
+                const filled = [!!r.assignedGuide?.name, !!vehicleOf(o), !!driverOf(o), !!o?.pickupAt];
+                const left = w.left ?? 0;
                 return (
-                    <section key={g.key} className="ops-day">
-                        <h3 className="ops-day-head">
-                            <span className="tnum">{dayLabel(g.key)}</span>
-                            {left != null && left >= 0 && <span className="ops-dday">{left === 0 ? '오늘 출발' : `D-${left}`}</span>}
-                            {left != null && left < 0 && dayKey(g.items[0].endDate || g.key) >= todayDayKey() && <span className="ops-dday">여행 중</span>}
-                            <span className="ops-day-ct">{g.items.length}건</span>
-                        </h3>
-                        {g.items.map((r) => {
-                            const w = warnOf(r);
-                            return (
-                                <article key={r.id} className={`ops-row${w.urgent || w.conflicts.length ? ' warn' : ''}`}>
-                                    <div className="ops-who">
-                                        <div>
-                                            <b>{r.customerName || '-'}</b>
-                                            {r.reservationNumber && <span className="cell-muted"> #{r.reservationNumber}</span>}
-                                            {r.type === 'quote' && <span className="badge sm b-new" style={{ marginLeft: 6 }}>견적</span>}
-                                        </div>
-                                        <div className="cell-muted ops-sub">
-                                            {r.productName || '-'} · {dayKey(r.startDate).slice(5).replace('-', '.')} ~ {dayKey(r.endDate).slice(5).replace('-', '.')} · {r.travelers || '-'}명
-                                        </div>
-                                        {w.urgent && (
-                                            <span className="ops-alert">출발 {w.left != null && w.left > 0 ? `D-${w.left}` : '임박'} · {w.miss.join(' · ')} 비어 있음</span>
-                                        )}
-                                        {w.conflicts.map((c, i) => (
-                                            <span key={i} className="ops-alert">{CONFLICT_LABEL[c.kind]} 겹침 — {c.other.label} ({c.other.start.slice(5).replace('-', '.')}~{c.other.end.slice(5).replace('-', '.')})</span>
-                                        ))}
-                                        <a className="link-action ops-open" href={`/admin/reservations?open=${r.id}`}>
-                                            예약 상세 <ExternalLink size={13} strokeWidth={1.5} aria-hidden="true" />
-                                        </a>
-                                        <GuideLinkChip
-                                            reservationId={r.id}
-                                            link={links[r.id]}
-                                            ready={linksReady}
-                                            notice={{ productName: r.productName, startDate: r.startDate, endDate: r.endDate, customerName: r.customerName, travelers: r.travelers, arrival: noticeArrival(r.contractData?.arrival, ops.get(r.id)?.pickupAt, ops.get(r.id)?.flightNo) }}
-                                            onLink={(link) => setLinks((m) => {
-                                                const next = { ...m };
-                                                if (link) next[r.id] = link; else delete next[r.id];
-                                                return next;
-                                            })}
-                                        />
-                                    </div>
-                                    <AssignFields
-                                        compact
-                                        reservation={r}
-                                        ops={ops.get(r.id)}
-                                        fleet={fleet}
-                                        guides={guides}
-                                        ready={ready}
-                                        onOps={onOps}
-                                        onReservation={(patch) => onReservationPatch(r.id, patch)}
-                                    />
-                                </article>
-                            );
-                        })}
-                    </section>
+                    <article key={r.id} className="sdx-stay-trip">
+                        <div style={s('flex:1 1 250px;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:14px')}>
+                            <div style={s('width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px')}>
+                                <div><span className="num" style={s('font-size:34px;font-weight:bold;line-height:120%')}>{md(start)}</span> <span style={s('font-size:14px;color:(gray-700)')}>{yearDay(start)}</span></div>
+                                {left > 0 ? <Pill><span className="num">D-{left}</span></Pill> : left === 0 ? <Pill tone="mint">오늘 출발</Pill> : end >= todayDayKey() ? <Pill tone="mint">여행 중</Pill> : null}
+                            </div>
+                            <div>
+                                <h2 style={s('font-size:16px;font-weight:bold;line-height:135%')}><span lang="ja">{r.customerName || '이름 없음'}</span> <span className="num" style={s('font-size:12px;font-weight:normal;color:(gray-700)')}>{r.reservationNumber}</span>{r.type === 'quote' && <span style={s('font-size:12px;font-weight:normal;color:(gray-700)')}> 견적</span>}</h2>
+                                <p style={s('margin-top:4px;font-size:13px;line-height:150%;color:(gray-700)')}><span lang="ja">{r.productName || '-'}</span><br /><span className="num">{md(start)} – {md(end)}</span>{r.travelers ? ` · ${r.travelers}명` : ''}</p>
+                            </div>
+                            {(w.urgent || w.conflicts.length > 0) && (
+                                <div style={s('display:flex;flex-direction:column;gap:4px;font-size:13px;line-height:150%;font-weight:bold;color:(red-700)')}>
+                                    {w.urgent && <span>{left > 0 ? `출발까지 ${left}일 남았는데` : left === 0 ? '오늘 출발인데' : '이미 출발했는데'} {w.miss.join(', ')} 칸이 비어 있어요</span>}
+                                    {w.conflicts.map((c, i) => <span key={i}>{CONFLICT_LABEL[c.kind]} 일정이 겹쳐요: {c.other.label} ({md(c.other.start)}–{md(c.other.end)})</span>)}
+                                </div>
+                            )}
+                            <BoxButton href={`/admin/reservations?open=${r.id}`}>예약 상세</BoxButton>
+                        </div>
+                        <div className="sdx-stay-assign">
+                            <div style={s('display:flex;align-items:center;justify-content:space-between;gap:12px')}>
+                                <b style={{ fontSize: 14 }}>배정 <span className="num">{filled.filter(Boolean).length} / 4</span></b>
+                                <div style={{ width: 180, display: 'flex' }}><Segments on={filled} /></div>
+                            </div>
+                            <AssignFields compact reservation={r} ops={o} fleet={fleet} guides={guides} ready={ready} onOps={onOps} onReservation={(patch) => onReservationPatch(r.id, patch)} />
+                            {linksReady && (
+                                <GuideLinkLine
+                                    reservationId={r.id} link={links[r.id]}
+                                    notice={{ productName: r.productName, startDate: r.startDate, endDate: r.endDate, customerName: r.customerName, travelers: r.travelers, arrival: noticeArrival(r.contractData?.arrival, o?.pickupAt, o?.flightNo) }}
+                                    onLink={(link) => setLinks((m) => {
+                                        const next = { ...m };
+                                        if (link) next[r.id] = link; else delete next[r.id];
+                                        return next;
+                                    })}
+                                />
+                            )}
+                        </div>
+                    </article>
                 );
             })}
-        </div>
+        </>
     );
 };

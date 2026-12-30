@@ -96,10 +96,10 @@ export const guideNoticeText = (url: string, info?: GuideNoticeInfo) => {
     return lines.join('\n');
 };
 
-const linkUrl = (link: GuideLinkView | null) => (link ? `${window.location.origin}/guide/${link.token}` : '');
+export const linkUrl = (link: GuideLinkView | null) => (link ? `${window.location.origin}/guide/${link.token}` : '');
 
 /** 복사 — 클립보드가 막힌 브라우저(일부 휴대폰 · 앱 안 브라우저)는 옛 방식으로 한 번 더. 그래도 안 되면 false. */
-const copyText = async (text: string) => {
+export const copyText = async (text: string) => {
     try { await navigator.clipboard.writeText(text); return true; } catch { /* 아래 */ }
     try {
         const ta = document.createElement('textarea');
@@ -112,8 +112,8 @@ const copyText = async (text: string) => {
 };
 
 /** 휴대폰이면 공유 시트(카톡 · 라인 바로 보내기)를 쓸 수 있다 */
-const canShare = () => typeof navigator !== 'undefined' && typeof (navigator as any).share === 'function';
-const shareText = async (text: string) => {
+export const canShare = () => typeof navigator !== 'undefined' && typeof (navigator as any).share === 'function';
+export const shareText = async (text: string) => {
     try { await (navigator as any).share({ text }); return true; } catch { return false; }
 };
 
@@ -127,7 +127,7 @@ const ManualCopy: React.FC<{ text: string; onClose: () => void }> = ({ text, onC
 );
 
 /** 열람 기록이 안 남는 관리자 미리보기 */
-const openPreview = (url: string) => { if (url) window.open(`${url}?preview=1`, '_blank', 'noopener'); };
+export const openPreview = (url: string) => { if (url) window.open(`${url}?preview=1`, '_blank', 'noopener'); };
 
 export const GuideLinkButton: React.FC<{
     reservationId: string;
