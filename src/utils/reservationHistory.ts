@@ -5,6 +5,8 @@
 /** 管理側だけが読むタイムライン項目の type。新しい内部メモ種別を足すときはここに追加する。 */
 export const INTERNAL_HISTORY_TYPES: readonly string[] = [
     'admin_memo',
+    // 관리자가 입금 확인 · 취소를 누른 기록 (누가 · 언제)
+    'admin_payment',
     // 고객 메일 실패 · 발송 중 표시는 관리자만 본다
     'customer_mail_failed', 'payment_confirmation_email_failed', 'review_request_processing',
 ];

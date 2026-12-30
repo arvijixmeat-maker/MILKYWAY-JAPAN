@@ -1,13 +1,15 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import {
-    BadgeCheck, CalendarDays, CalendarPlus, CircleAlert, FileSignature, ContactRound, Inbox, MailWarning, MailQuestion, ReceiptText, RefreshCw, Ticket, Truck, Wallet, type LucideIcon,
-} from 'lucide-react';
 import { api } from '../lib/api';
 import { contractFilled } from '../lib/customerMail';
 import { fmtAdminShortDateTime } from '../components/admin/ui/date';
+import { STATUS_META } from '../components/admin/ui';
 import { AdminLayout } from '../components/admin/AdminLayout';
-import { BOOKING_REQUESTS_HREF, countBookingRequests, useAdminPending } from '../components/admin/adminNav';
-import { Badge, Button, Card, DataTable, EmptyState, KpiCard, Notice, StatusBadge, type Column } from '../components/admin/ui';
+import { countBookingRequests, useAdminPending } from '../components/admin/adminNav';
+import { BOOKED_STATUSES, isContractWaiting, isQuietQuote, openHref, serverMs, stageHref, viewHref } from '../components/admin/bookingViews';
+import { BoxButton, Empty, InlineAlert, Panel, TextButton } from '../components/admin/seed/ui';
+import { SdIcon, type SdIconName } from '../components/admin/seed/icons';
+import { GerArt } from '../components/admin/seed/art';
+import { s } from '../components/admin/seed/style';
 
 type Reservation = {
     id: string;
@@ -22,23 +24,14 @@ type Reservation = {
     startDate: string;
     endDate: string;
     guideName: string;
-    /** 계약서를 보냈는데 고객이 아직 작성하지 않음 */
-    contractWaiting: boolean;
+    contractSent: boolean;
+    contractFilled: boolean;
 };
 
 type Quote = { id: string; status?: string; updatedAt?: string; updated_at?: string; tracking?: { sentAt?: string | null; viewCount?: number } | null };
 /** 예약별 현장 배정(차량 · 기사) — /api/tour-ops. 표가 없으면 ready=false 라 가이드만 본다 */
 type OpsRow = { reservationId: string; vehicleId?: string; driverId?: string };
 
-const DAY_MS = 24 * 60 * 60 * 1000;
-/** 배정표(숙소배정 「날짜별 배정」)와 같은 대상 — 확정 · 결제된 예약 */
-const BOOKED_STATUSES = new Set(['confirmed', 'paid']);
-/** 서버 시각 → ms. D1 의 "YYYY-MM-DD HH:MM:SS"(UTC)는 Z 를 붙여 읽는다 */
-const serverMs = (v?: string | null): number => {
-    if (!v) return NaN;
-    const s = String(v).trim();
-    return Date.parse(/[zZ]|[+-]\d\d:?\d\d$/.test(s) ? s : `${s.replace(' ', 'T')}Z`);
-};
 /** 보내지 못한 관리자 알림 메일 — functions/lib/adminMail.ts 의 기록(설정 private_admin_mail_failures) */
 type MailFailure = { at: string; kind: string; subject: string; error: string };
 const MAIL_FAILURES_KEY = 'private_admin_mail_failures';
@@ -53,10 +46,6 @@ const parseFailures = (value: unknown): MailFailure[] => {
 const failureTime = (iso: string) => fmtAdminShortDateTime(iso, '');
 
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
-const todayLabel = () => {
-    const d = new Date();
-    return `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일 ${WEEKDAYS[d.getDay()]}요일 · 오늘 처리할 일을 먼저 보여드려요`;
-};
 const pad = (n: number) => `${n}`.padStart(2, '0');
 const localDay = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 /** '2027-05-03T…' · '2027/5/3' → '2027-05-03' (읽지 못하면 빈 문자열) */
@@ -70,13 +59,57 @@ const tourRange = (r: Reservation) => {
     if (!r.endDate || r.endDate === r.startDate) return dots(r.startDate);
     return `${dots(r.startDate)} – ${r.endDate.slice(0, 4) === r.startDate.slice(0, 4) ? dots(r.endDate.slice(5)) : dots(r.endDate)}`;
 };
-const formatNumber = (value: number) => new Intl.NumberFormat('ko-KR').format(value);
+const yen = (value: number) => `¥${Math.round(value).toLocaleString('ja-JP')}`;
+const SOLD_STATUSES = new Set(['confirmed', 'completed', 'paid']);
+/** 상품별 색 — 시안의 네 가지 */
+const SERIES = ['400', '', '200', ''].map((c, i) => (c ? `var(--seed-scale-color-carrot-${c})` : `var(--seed-scale-color-gray-${i === 1 ? 900 : 400})`));
+/** 눈금 세 칸 안에 가장 큰 달이 들어가는 간격 (¥100,000 · 200,000 · 500,000 …) */
+const niceStep = (max: number): number => {
+    for (let base = 100000; ; base *= 10) {
+        for (const k of [1, 2, 5]) if (base * k * 3 >= max) return base * k;
+    }
+};
+/** 오늘부터 며칠 남았는지 */
+const dDay = (day: string) => {
+    const [y, m, d] = day.split('-').map(Number);
+    const now = new Date();
+    const n = Math.round((Date.UTC(y, m - 1, d) - Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
+    return n === 0 ? '오늘' : `D-${n}`;
+};
 const bookingNo = (r: Reservation) => r.reservationNumber || `#${r.id.slice(0, 8).toUpperCase()}`;
 const guideNameOf = (raw: unknown): string => {
     if (!raw) return '';
     if (typeof raw === 'object') return String((raw as any).name || '');
     try { return String(JSON.parse(String(raw))?.name || ''); } catch { return ''; }
 };
+
+/** 출발 월별 막대 — 높이 200px 이 눈금 세 칸 */
+const MonthChart: React.FC<{ months: { key: string; label: string; offset: number; sum: number; count: number }[]; step: number }> = ({ months, step }) => (
+    <div style={s('overflow-x:auto')}>
+        <div style={{ minWidth: 460 }}>
+            <div style={s('position:relative;height:236px;margin-top:12px')}>
+                {[0, 1, 2, 3].map((n) => (
+                    <div key={n} style={{ ...s('position:absolute;left:0;right:0;display:flex;align-items:center;height:0'), bottom: Math.round((n * 200) / 3) }}>
+                        <span className="num" style={s('width:96px;font-size:12px;color:(gray-700)')}>{yen(step * n)}</span>
+                        <span style={{ flex: 1, borderTop: `1px ${n === 0 ? 'solid' : 'dashed'} var(--seed-scale-color-gray-300)` }} />
+                    </div>
+                ))}
+                <div style={s('position:absolute;inset:0 0 0 96px;display:flex')}>
+                    {months.map((m) => (
+                        <div key={m.key} title={`${m.key.replace('-', '년 ')}월 출발 ${m.count}건 · ${yen(m.sum)}`} style={s('flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px')}>
+                            {m.offset === 0 && <span style={s('padding:4px 9px;border-radius:9999px;background:(gray-900);color:#fff;font-size:12px;font-weight:bold;white-space:nowrap')}>이번 달</span>}
+                            {m.sum > 0 && <span className="num" style={s('font-size:12px;font-weight:bold;white-space:nowrap;padding:0 4px;background:#fff')}>{yen(m.sum)}</span>}
+                            <div style={{ ...s('width:60%;max-width:44px;border-radius:8px 8px 0 0'), height: Math.max(3, Math.round((m.sum / (step * 3)) * 200)), background: m.sum > 0 && m.offset >= 0 ? 'var(--seed-scale-color-carrot-400)' : 'var(--seed-scale-color-gray-300)' }} />
+                        </div>
+                    ))}
+                </div>
+            </div>
+            <div style={s('padding:10px 0 0 96px;display:flex')}>
+                {months.map((m) => <span key={m.key} style={{ ...(m.offset === 0 || (m.offset > 0 && m.sum > 0) ? s('font-weight:bold') : s('color:(gray-700)')), flex: 1, textAlign: 'center', fontSize: 13 }}>{m.label}</span>)}
+            </div>
+        </div>
+    </div>
+);
 
 export const AdminDashboard: React.FC = () => {
     const [isLoading, setIsLoading] = useState(true);
@@ -108,7 +141,8 @@ export const AdminDashboard: React.FC = () => {
                     startDate: dayOf(item.startDate || item.start_date || item.date),
                     endDate: dayOf(item.endDate || item.end_date),
                     guideName: guideNameOf(item.assignedGuide || item.assigned_guide),
-                    contractWaiting: !!(item.contractUrl || item.contract_url) && !contractFilled(item.contractData),
+                    contractSent: !!(item.contractUrl || item.contract_url),
+                    contractFilled: contractFilled(item.contractData),
                 };
             }));
             setQuotes(quoteData || []);
@@ -140,14 +174,13 @@ export const AdminDashboard: React.FC = () => {
             const ms = serverMs(item.createdAt);
             return Number.isFinite(ms) && localDay(new Date(ms)) === day;
         }).length;
-        const sold = reservations.filter((item) => item.status === 'confirmed' || item.status === 'completed' || item.status === 'paid');
+        const sold = reservations.filter((item) => SOLD_STATUSES.has(String(item.status)));
         return {
             todayReservations: createdOn(today),
             yesterdayReservations: createdOn(yesterday),
             unpaid: reservations.filter((item) => item.status === 'pending_payment').length,
             requested: countBookingRequests(quotes) + countBookingRequests(reservations),
             newQuotes: quotes.filter((item) => item.status === 'pending' || item.status === 'new').length,
-            draftQuotes: quotes.filter((item) => item.status === 'processing').length,
             soldCount: sold.length,
             confirmedSales: sold.reduce((sum, item) => sum + item.confirmedPrice, 0),
         };
@@ -166,14 +199,9 @@ export const AdminDashboard: React.FC = () => {
         });
     }, [reservations, ops]);
 
-    // 견적을 보낸 지 3일이 지났는데 고객이 아직 예약 요청을 하지 않은 견적 (상태가 그대로 「발송됨」)
     const quietQuotes = useMemo(() => {
-        const nowMs = new Date().getTime();
-        return quotes.filter((q) => {
-            if (q.status !== 'answered') return false;
-            const sent = serverMs(q.tracking?.sentAt || q.updatedAt || q.updated_at);
-            return Number.isFinite(sent) && nowMs - sent >= 3 * DAY_MS;
-        }).length;
+        const nowMs = Date.now();
+        return quotes.filter((q) => isQuietQuote(q, nowMs)).length;
     }, [quotes]);
 
     const upcoming = useMemo(() => {
@@ -181,19 +209,50 @@ export const AdminDashboard: React.FC = () => {
         return reservations
             .filter((r) => r.status === 'confirmed' && r.startDate && r.startDate >= today)
             .sort((a, b) => a.startDate.localeCompare(b.startDate))
-            .slice(0, 4);
+            .slice(0, 3);
     }, [reservations]);
 
-    // 계약서를 보냈지만 고객이 아직 작성하지 않은, 출발 전 확정 예약
     const contractWaiting = useMemo(() => {
         const today = localDay(new Date());
-        return reservations.filter((r) => r.contractWaiting && BOOKED_STATUSES.has(String(r.status)) && (!r.startDate || r.startDate >= today));
+        return reservations.filter((r) => isContractWaiting(r, today));
     }, [reservations]);
 
-    const recent = reservations.slice(0, 6);
+    // 출발 월별 금액 — 지난 석 달부터 앞으로 다섯 달까지, 결제 완료 · 확정 · 여행 완료 예약
+    const byMonth = useMemo(() => {
+        const now = new Date();
+        const months = Array.from({ length: 9 }, (_, i) => {
+            const d = new Date(now.getFullYear(), now.getMonth() - 3 + i, 1);
+            return { key: `${d.getFullYear()}-${pad(d.getMonth() + 1)}`, label: `${d.getMonth() + 1}월`, offset: i - 3, sum: 0, count: 0 };
+        });
+        const inRange: Reservation[] = [];
+        for (const r of reservations) {
+            if (!SOLD_STATUSES.has(String(r.status))) continue;
+            const m = months.find((x) => x.key === r.startDate.slice(0, 7));
+            if (!m) continue;
+            m.sum += r.confirmedPrice;
+            m.count += 1;
+            inRange.push(r);
+        }
+        const products = new Map<string, { name: string; sum: number; count: number }>();
+        for (const r of inRange) {
+            const p = products.get(r.productName) || { name: r.productName, sum: 0, count: 0 };
+            p.sum += r.confirmedPrice;
+            p.count += 1;
+            products.set(r.productName, p);
+        }
+        const sorted = [...products.values()].sort((a, b) => b.sum - a.sum);
+        const top = sorted.length <= 4 ? sorted : [
+            ...sorted.slice(0, 3),
+            sorted.slice(3).reduce((a, p) => ({ ...a, sum: a.sum + p.sum, count: a.count + p.count }), { name: `그 밖의 상품 ${sorted.length - 3}개`, sum: 0, count: 0 }),
+        ];
+        const step = niceStep(Math.max(...months.map((m) => m.sum)));
+        return { months, products: top, total: inRange.reduce((sum, r) => sum + r.confirmedPrice, 0), count: inRange.length, step };
+    }, [reservations]);
+
+    const recent = useMemo(() => [...reservations]
+        .sort((a, b) => (serverMs(b.createdAt) || 0) - (serverMs(a.createdAt) || 0)).slice(0, 6), [reservations]);
     const failed = !!errorMessage;
-    const openHref = (r: Reservation) => `/admin/reservations?open=${encodeURIComponent(r.id)}`;
-    const priceOf = (r: Reservation) => (r.confirmedPrice ? `¥${formatNumber(r.confirmedPrice)}` : '–');
+    const priceOf = (r: Reservation) => (r.confirmedPrice ? yen(r.confirmedPrice) : '–');
     const diff = metrics.todayReservations - metrics.yesterdayReservations;
     const clearMailFailures = async () => {
         try {
@@ -204,144 +263,172 @@ export const AdminDashboard: React.FC = () => {
         }
     };
 
-    const todos: { icon: LucideIcon; title: string; count: number; sub: string; action: string; href: string }[] = [
-        { icon: Wallet, title: '예약금 미입금', count: metrics.unpaid, sub: '입금이 확인되면 예약을 확정해 주세요', action: '입금 확인', href: '/admin/reservations' },
-        { icon: ReceiptText, title: '새 견적 요청', count: metrics.newQuotes, sub: '아직 견적을 보내지 않은 요청', action: '견적 작성', href: '/admin/quotes' },
-        { icon: Ticket, title: '예약 요청', count: metrics.requested, sub: '고객이 견적을 보고 예약을 요청했어요', action: '예약 확인', href: BOOKING_REQUESTS_HREF },
-        { icon: Truck, title: '출발 D-7 배정 미완료', count: unassignedSoon.length, sub: ops.ready ? '7일 안에 출발하는데 가이드 · 차량 · 기사 중 빠진 예약' : '7일 안에 출발하는데 가이드가 정해지지 않은 예약', action: '배정하기', href: '/admin/accommodation-ops?view=assign' },
-        { icon: FileSignature, title: '계약서 미작성', count: contractWaiting.length, sub: '계약서를 보냈는데 고객이 아직 작성하지 않은 예약', action: '예약 확인', href: contractWaiting.length === 1 ? openHref(contractWaiting[0]) : '/admin/reservations' },
-        { icon: MailQuestion, title: '견적 발송 후 3일 무응답', count: quietQuotes, sub: '보낸 지 3일이 지났는데 예약 요청이 없는 견적', action: '리마인드', href: '/admin/quotes' },
-        { icon: Inbox, title: '미답변 문의', count: pending?.newInquiries ?? 0, sub: '아직 읽지 않은 문의', action: '답변하기', href: '/admin/inquiries' },
+    const todos: { icon: SdIconName; title: string; count: number; hint?: string; action: string; href: string }[] = [
+        { icon: 'wallet' as const, title: '예약금 미입금', count: metrics.unpaid, action: '입금 확인', href: stageHref('pending_payment') },
+        { icon: 'doc' as const, title: '새 견적 요청', count: metrics.newQuotes, action: '견적 작성', href: stageHref('new') },
+        { icon: 'ticket' as const, title: '예약 요청', count: metrics.requested, hint: '고객이 견적을 보고 예약을 요청했어요', action: '예약 확인', href: stageHref('reservation_requested') },
+        {
+            icon: 'people' as const, title: '출발 D-7 배정', count: unassignedSoon.length, action: '배정',
+            hint: ops.ready ? '7일 안에 출발하는데 가이드 · 차량 · 기사 중 빠진 예약' : '7일 안에 출발하는데 가이드가 정해지지 않은 예약',
+            href: '/admin/accommodation-ops?view=assign',
+        },
+        { icon: 'mail' as const, title: '견적 무응답', count: quietQuotes, hint: '보낸 지 3일이 지났는데 예약 요청이 없는 견적', action: '다시 알리기', href: viewHref('quiet') },
+        { icon: 'inbox' as const, title: '미답변 문의', count: pending?.newInquiries ?? 0, action: '답변', href: '/admin/inquiries' },
+        {
+            icon: 'contract' as const, title: '계약서 미작성', count: contractWaiting.length, hint: '계약서를 보냈는데 고객이 아직 작성하지 않은 예약', action: '예약 확인',
+            href: contractWaiting.length === 1 ? openHref(contractWaiting[0].id) : viewHref('contract'),
+        },
     ].filter((t) => t.count > 0);
-
-    const columns: Column<Reservation>[] = [
-        { key: 'no', header: '예약번호', render: (r) => <a className="cell-link" href={openHref(r)}>{bookingNo(r)}</a> },
-        { key: 'who', header: '고객 / 연락처', render: (r) => <div className="cell-2"><b>{r.customerName}</b>{r.phone && <span>{r.phone}</span>}</div> },
-        { key: 'product', header: '상품', wrap: true, render: (r) => r.productName },
-        { key: 'people', header: '인원', align: 'center', render: (r) => r.headcount || '–' },
-        { key: 'date', header: '투어일', numeric: true, render: (r) => tourRange(r) },
-        { key: 'status', header: '상태', render: (r) => <StatusBadge status={r.status} /> },
-        { key: 'price', header: '금액', align: 'right', numeric: true, render: (r) => <span className="cell-price">{priceOf(r)}</span> },
-        { key: 'act', header: '관리', align: 'right', render: (r) => <Button size="sm" href={openHref(r)}>상세</Button> },
-    ];
+    const todoTotal = todos.reduce((sum, t) => sum + t.count, 0);
+    const now = new Date();
 
     return (
-        <AdminLayout
-            activePage="dashboard"
-            title="대시보드"
-            description={todayLabel()}
-            actions={<>
-                <Button href="/admin/guides" icon={<ContactRound />}>가이드 관리</Button>
-                <Button href="/admin/calendar" icon={<CalendarDays />}>투어 캘린더</Button>
-                <Button variant="primary" href="/admin/quotes" icon={<ReceiptText />}>견적 확인</Button>
-            </>}
-        >
-            <div className="dash route-anim">
-                {failed && (
-                    <Notice
-                        error icon={<CircleAlert size={20} strokeWidth={2} />}
-                        action={<Button size="sm" icon={<RefreshCw />} onClick={fetchData}>다시 시도</Button>}
-                    >
-                        {errorMessage}
-                    </Notice>
-                )}
+        <AdminLayout seed activePage="dashboard" title="대시보드">
+            {failed && (
+                <div style={s('display:flex;flex-wrap:wrap;align-items:center;gap:8px')}>
+                    <div style={s('flex:1 1 420px;min-width:0')}><InlineAlert>{errorMessage}</InlineAlert></div>
+                    <BoxButton onClick={fetchData}>다시 시도</BoxButton>
+                </div>
+            )}
+            {mailFailures.length > 0 && (
+                <div style={s('display:flex;flex-wrap:wrap;align-items:center;gap:8px')}>
+                    <div style={s('flex:1 1 420px;min-width:0')}>
+                        <InlineAlert>
+                            <b>관리자 알림 메일 {mailFailures.length}건을 보내지 못했어요.</b> 예약, 견적, 문의 목록에서 직접 확인해주세요.
+                            {' '}최근 {failureTime(mailFailures[0].at)} {mailFailures[0].kind}, {mailFailures[0].subject} ({mailFailures[0].error})
+                        </InlineAlert>
+                    </div>
+                    <BoxButton onClick={clearMailFailures}>확인했어요</BoxButton>
+                </div>
+            )}
 
-                {mailFailures.length > 0 && (
-                    <Notice
-                        error icon={<MailWarning size={20} strokeWidth={2} />}
-                        action={<Button size="sm" onClick={clearMailFailures}>확인했어요</Button>}
-                    >
-                        관리자 알림 메일 {mailFailures.length}건을 보내지 못했습니다. 해당 건은 예약 · 견적 · 문의 목록에서 직접 확인해 주세요.
-                        {' '}최근: {failureTime(mailFailures[0].at)} {mailFailures[0].kind} — {mailFailures[0].subject} ({mailFailures[0].error})
-                    </Notice>
-                )}
+            <section aria-label="오늘 처리할 일" className="sd-hero with-art" aria-busy={isLoading}>
+                <div className="sd-hero-art" style={s('flex:0 1 256px;min-width:180px;margin-bottom:-24px')}><GerArt /></div>
+                <div style={s('flex:1 1 560px;min-width:0;display:flex;flex-direction:column;gap:24px')}>
+                    <div style={s('display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px')}>
+                        <div>
+                            <p style={s('font-size:14px;line-height:150%;color:(gray-700)')}>
+                                {now.getMonth() + 1}월 {now.getDate()}일 {WEEKDAYS[now.getDay()]}요일
+                                {!isLoading && !failed && <> · 오늘 새 예약 {metrics.todayReservations}건, {diff === 0 ? '어제와 같아요' : `어제보다 ${Math.abs(diff)}건 ${diff > 0 ? '많아요' : '적어요'}`}</>}
+                            </p>
+                            <h1 style={s('margin-top:2px;font-size:34px;font-weight:bold;line-height:135%')}>오늘 처리할 일 <span className="num">{isLoading || failed ? '–' : todoTotal}</span>건</h1>
+                        </div>
+                        <div style={s('padding:14px 20px;border-radius:16px;background:#fff')} title="결제 완료 · 확정 · 여행 완료 예약의 금액을 모두 더한 값">
+                            <div style={s('font-size:13px;line-height:150%;color:(gray-700)')}>확정 매출 · {isLoading || failed ? '–' : metrics.soldCount}건</div>
+                            <div className="num" style={s('font-size:24px;font-weight:bold;line-height:135%')}>{isLoading || failed ? '–' : yen(metrics.confirmedSales)}</div>
+                        </div>
+                    </div>
+                    {!isLoading && !failed && (todos.length > 0 ? (
+                        <div className="sd-tiles">
+                            {todos.map((t, i) => (
+                                <a key={t.title} className={`sd-todo${i === 0 ? ' first' : ''}`} href={t.href} title={t.hint}>
+                                    <span style={s('display:flex;align-items:center;justify-content:space-between')}>
+                                        <span className="sd-todo-ico"><SdIcon name={t.icon} size={20} /></span>
+                                        {i === 0 && <span style={s('padding:3px 8px;border-radius:9999px;background:#fff;font-size:12px;font-weight:bold')}>먼저</span>}
+                                    </span>
+                                    <span style={s('font-size:14px;font-weight:bold;line-height:135%')}>{t.title}</span>
+                                    <span style={s('display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px')}>
+                                        <span className="num" style={s('font-size:28px;font-weight:bold;line-height:100%')}>{t.count}</span>
+                                        <span style={i === 0 ? s('font-size:13px') : s('font-size:13px;color:(gray-700)')}>{t.action}</span>
+                                    </span>
+                                </a>
+                            ))}
+                        </div>
+                    ) : <p style={s('padding:18px 20px;border-radius:16px;background:#fff;font-size:15px;font-weight:bold')}>지금 처리할 일이 없어요</p>)}
+                </div>
+            </section>
 
-                {!failed && (
-                    <section className="kpi-grid" aria-label="오늘 지표" aria-busy={isLoading}>
-                        <KpiCard
-                            loading={isLoading} tone="green" icon={<CalendarPlus size={20} strokeWidth={1.5} />} label="오늘 신규 예약"
-                            value={`${metrics.todayReservations}건`}
-                            sub={diff === 0 ? '어제와 같아요' : `어제보다 ${Math.abs(diff)}건 ${diff > 0 ? '많아요' : '적어요'}`}
-                        />
-                        <KpiCard
-                            loading={isLoading} tone={metrics.unpaid > 0 ? 'red' : 'gray'} icon={<Wallet size={20} strokeWidth={1.5} />} label="입금 확인 필요"
-                            value={`${metrics.unpaid}건`} sub="예약금 미입금" href="/admin/reservations"
-                        />
-                        <KpiCard
-                            loading={isLoading} icon={<ReceiptText size={20} strokeWidth={1.5} />} label="신규·작성중 견적"
-                            value={`${metrics.newQuotes + metrics.draftQuotes}건`}
-                            sub={`신규 ${metrics.newQuotes}건 · 작성중 ${metrics.draftQuotes}건`} href="/admin/quotes"
-                        />
-                        <KpiCard
-                            loading={isLoading} tone="accent" icon={<BadgeCheck size={20} strokeWidth={1.5} />} label="확정 매출"
-                            value={`¥${formatNumber(metrics.confirmedSales)}`} sub={`결제 완료·확정 ${metrics.soldCount}건 기준`}
-                        />
+            {!failed && (
+                <div className="sd-row">
+                    <section className="sd-panel" style={s('flex:2 1 520px;gap:0')}>
+                        <h2 style={s('font-size:14px;font-weight:normal;line-height:150%;color:(gray-700)')}>출발 월별 예약 금액</h2>
+                        <div style={s('display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px')}>
+                            <span className="num" style={s('font-size:34px;font-weight:bold;line-height:135%')}>{isLoading ? '–' : yen(byMonth.total)}</span>
+                            <span style={s('font-size:13px;color:(gray-700)')}>확정 예약 {byMonth.count}건 · {byMonth.months[0].key.replace('-', '.')} – {byMonth.months[8].key.replace('-', '.')}</span>
+                        </div>
+                        <MonthChart months={byMonth.months} step={byMonth.step} />
                     </section>
-                )}
+                    <Panel title="상품별 예약" sub={`위 기간의 예약 ${byMonth.count}건 금액 기준`} style={s('flex:1 1 300px;gap:20px')}>
+                        {byMonth.products.length === 0 ? <Empty>{isLoading ? '불러오는 중이에요' : '이 기간에 확정된 예약이 없어요'}</Empty> : <>
+                            <div aria-hidden="true" style={s('display:flex;gap:3px;height:12px;border-radius:4px;overflow:hidden')}>
+                                {byMonth.products.filter((p) => p.sum > 0).map((p, i) => <span key={p.name} style={{ flex: `${p.sum} 1 0`, background: SERIES[i] }} />)}
+                            </div>
+                            <div style={s('display:flex;flex-direction:column;gap:14px')}>
+                                {byMonth.products.map((p, i) => (
+                                    <div key={p.name} style={s('display:flex;align-items:center;gap:12px')}>
+                                        <span style={{ ...s('flex:none;width:10px;height:10px;border-radius:9999px'), background: SERIES[i] }} />
+                                        <div style={s('flex:1;min-width:0')}>
+                                            <div lang="ja" style={s('font-size:14px;line-height:150%')}>{p.name}</div>
+                                            <div style={s('font-size:13px;line-height:150%;color:(gray-700)')}>{p.count}건</div>
+                                        </div>
+                                        <div style={{ textAlign: 'right' }}>
+                                            <div className="num" style={s('font-size:14px;font-weight:bold;line-height:150%')}>{yen(p.sum)}</div>
+                                            <div className="num" style={s('font-size:13px;line-height:150%;color:(gray-700)')}>{byMonth.total > 0 ? `${((p.sum / byMonth.total) * 100).toFixed(1)}%` : '–'}</div>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </>}
+                    </Panel>
+                </div>
+            )}
 
-                {!failed && (
-                    <div className="dash-cols">
-                        <Card title="오늘 처리할 일" action={<a className="link-action" href="/admin/reservations">전체 보기</a>}>
-                            {isLoading ? (
-                                <ul className="rows">{[0, 1, 2].map((i) => <li key={i}><span className="sk" style={{ width: 36, height: 36, borderRadius: 8 }} /><span className="sk" style={{ width: 160 }} /></li>)}</ul>
-                            ) : todos.length === 0 ? (
-                                <EmptyState small icon={<BadgeCheck strokeWidth={1.5} />}>지금 처리할 일이 없습니다.</EmptyState>
-                            ) : (
-                                <ul className="rows">
-                                    {todos.map((t) => (
-                                        <li key={t.title}>
-                                            <span className="ico-chip"><t.icon size={18} strokeWidth={1.5} aria-hidden="true" /></span>
-                                            <div className="row-text"><b>{t.title} <em>{t.count}건</em></b><span>{t.sub}</span></div>
-                                            <Button variant="soft" size="sm" href={t.href}>{t.action}</Button>
-                                        </li>
-                                    ))}
-                                </ul>
-                            )}
-                        </Card>
-
-                        <Card title="다가오는 확정 투어" action={<a className="link-action" href="/admin/calendar">캘린더 열기</a>}>
-                            {isLoading ? (
-                                <ul className="rows">{[0, 1, 2].map((i) => <li key={i}><span className="sk" style={{ width: 52, height: 44, borderRadius: 8 }} /><span className="sk" style={{ width: 160 }} /></li>)}</ul>
-                            ) : upcoming.length === 0 ? (
-                                <EmptyState small icon={<CalendarDays strokeWidth={1.5} />}>출발을 앞둔 확정 투어가 없습니다.</EmptyState>
-                            ) : (
-                                <div className="rows">
-                                    {upcoming.map((r) => (
-                                        <a key={r.id} href={openHref(r)}>
-                                            <div className="date-chip"><span>{r.startDate.slice(0, 4)}</span><b>{dots(r.startDate.slice(5))}</b></div>
-                                            <div className="row-text"><b>{r.productName}</b><span>{r.customerName}{r.headcount ? ` · ${r.headcount}` : ''}</span></div>
-                                            {r.guideName ? <Badge tone="paid">{r.guideName}</Badge> : <Badge tone="wait">가이드 미배정</Badge>}
-                                        </a>
-                                    ))}
+            {!failed && (
+                <div className="sd-row">
+                    <Panel title="최근 예약" right={<TextButton href="/admin/reservations">전체 보기</TextButton>} style={s('flex:2 1 520px;gap:12px')}>
+                        {recent.length === 0 ? <Empty>{isLoading ? '불러오는 중이에요' : '아직 들어온 예약이 없어요'}</Empty> : <>
+                            <div className="sd-d-only" style={s('overflow-x:auto')}>
+                                <table className="bookings" style={{ minWidth: 640 }}>
+                                    <thead><tr>
+                                        <th scope="col" style={{ width: '10%' }}>예약번호</th><th scope="col" style={{ width: '19%' }}>고객</th><th scope="col" style={{ width: '26%' }}>상품</th>
+                                        <th scope="col" style={{ width: '21%' }}>투어일</th><th scope="col" style={{ width: '13%' }}>상태</th><th scope="col" className="r" style={{ width: '11%', paddingRight: 0 }}>금액</th>
+                                    </tr></thead>
+                                    <tbody>
+                                        {recent.map((r) => (
+                                            <tr key={r.id}>
+                                                <th scope="row"><a className="num" href={openHref(r.id)}>{bookingNo(r)}</a></th>
+                                                <td><b>{r.customerName}</b>{r.phone && <div className="num sub">{r.phone}</div>}</td>
+                                                <td><span lang="ja">{r.productName}</span>{r.headcount && <div className="sub">{r.headcount}</div>}</td>
+                                                <td className="num" style={{ fontSize: 12, whiteSpace: 'nowrap' }}>{tourRange(r)}</td>
+                                                <td><span className="sd-pill">{STATUS_META[r.status || '']?.label || r.status || '–'}</span></td>
+                                                <td className="num r" style={{ paddingRight: 0, fontWeight: 'bold' }}>{priceOf(r)}</td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div className="sd-m-only" style={s('flex-direction:column')}>
+                                {recent.map((r, i) => (
+                                    <a key={r.id} href={openHref(r.id)} style={{ ...s('padding:12px 0;display:flex;flex-direction:column;gap:4px;color:inherit'), borderTop: i ? '1px solid var(--seed-scale-color-gray-200)' : undefined }}>
+                                        <span style={s('display:flex;align-items:center;justify-content:space-between;gap:8px')}><b style={{ fontSize: 16 }}>{r.customerName}</b><b className="num" style={{ fontSize: 15 }}>{priceOf(r)}</b></span>
+                                        <span lang="ja" style={{ lineHeight: '150%' }}>{r.productName}</span>
+                                        <span style={s('display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;color:(gray-700)')}><span className="num">{bookingNo(r)} · {tourRange(r)}</span><span className="sd-pill">{STATUS_META[r.status || '']?.label || r.status || '–'}</span></span>
+                                    </a>
+                                ))}
+                            </div>
+                        </>}
+                    </Panel>
+                    <Panel title="다가오는 투어" right={<TextButton href="/admin/calendar">캘린더</TextButton>} style={s('flex:1 1 300px;gap:12px')}>
+                        {upcoming.length === 0 && <Empty>{isLoading ? '불러오는 중이에요' : '예정된 투어가 없어요'}</Empty>}
+                        {upcoming.map((r) => (
+                            <article key={r.id} style={s('padding:16px;display:flex;flex-direction:column;gap:14px;border-radius:16px;background:(gray-50)')}>
+                                <div style={s('display:flex;align-items:flex-start;justify-content:space-between')}>
+                                    <div>
+                                        <div className="num" style={s('font-size:26px;font-weight:bold;line-height:120%')}>{dots(r.startDate.slice(5))}</div>
+                                        <div className="num" style={s('margin-top:2px;font-size:13px;color:(gray-700)')}>{r.startDate.slice(0, 4)}</div>
+                                    </div>
+                                    <span className="num" style={s('padding:5px 10px;border-radius:9999px;background:#fff;font-size:12px;font-weight:bold')}>{dDay(r.startDate)}</span>
                                 </div>
-                            )}
-                        </Card>
-                    </div>
-                )}
-
-                <Card title="최근 예약" action={<a className="link-action" href="/admin/reservations">통합 예약 관리로</a>}>
-                    <div className="dash-table">
-                        <DataTable
-                            framed={false} mobileCards={false} columns={columns} rows={recent} rowKey={(r) => r.id} loading={isLoading} caption="최근 예약"
-                            empty={<EmptyState icon={<Ticket strokeWidth={1.5} />}>최근 예약이 없습니다.</EmptyState>}
-                        />
-                    </div>
-                    {/* 768px 이하: 표 대신 카드 목록 */}
-                    <div className="dash-cards">
-                        {isLoading && [0, 1, 2].map((i) => (
-                            <div key={i} className="mcard"><span className="sk" style={{ width: 120 }} /><span className="sk" style={{ width: 200 }} /></div>
+                                <div>
+                                    <h3 lang="ja" style={s('font-size:15px;font-weight:bold;line-height:135%')}>{r.productName}</h3>
+                                    <p style={s('margin-top:4px;font-size:13px;line-height:150%;color:(gray-700)')}>{[r.customerName, r.headcount, r.guideName ? `가이드 ${r.guideName}` : '가이드 미배정'].filter(Boolean).join(' · ')}</p>
+                                </div>
+                                <BoxButton variant="secondary" full href={openHref(r.id, r.guideName ? undefined : 'assign')}>{r.guideName ? '예약 보기' : '가이드 배정하기'}</BoxButton>
+                            </article>
                         ))}
-                        {!isLoading && recent.map((r) => (
-                            <a key={r.id} className="mcard" href={openHref(r)}>
-                                <span className="mcard-top"><span className="mcard-no">{bookingNo(r)}</span><StatusBadge status={r.status} /></span>
-                                <span className="mcard-mid"><b>{r.customerName}</b><b>{priceOf(r)}</b></span>
-                                <span className="mcard-sub">{r.productName}</span>
-                            </a>
-                        ))}
-                        {!isLoading && recent.length === 0 && <EmptyState small icon={<Ticket strokeWidth={1.5} />}>최근 예약이 없습니다.</EmptyState>}
-                    </div>
-                </Card>
-            </div>
+                    </Panel>
+                </div>
+            )}
         </AdminLayout>
     );
 };

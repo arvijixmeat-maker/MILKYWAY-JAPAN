@@ -1,7 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Merge } from 'lucide-react';
-import { STATUS_META, toneClass } from './ui';
-import { Icon } from './console/Icon';
+import { AdminLayout } from './AdminLayout';
+import { BoxButton, Checkbox, IconButton, InfoList, MultilineTextField, NumberField, Panel, Pill, Progress, SelectBox, Sheet, TextButton, TextField, Tile } from './seed/ui';
+import { SdIcon } from './seed/icons';
+import { GerArt } from './seed/art';
+import { s } from './seed/style';
 
 import { api } from '../../lib/api';
 import { ReservationDocumentEditor, type ReservationDocContent, type DocPricing } from './ReservationDocumentEditor';
@@ -58,15 +60,7 @@ export interface QuoteRequest {
     document_content?: any;
 }
 
-// Helper functions for currency formatting
-const formatNumber = (num: number | string) => {
-    if (!num && num !== 0) return '';
-    return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-};
-
-const unformatNumber = (str: string) => {
-    return parseInt(str.replace(/,/g, '')) || 0;
-};
+const yenText = (n?: number) => `¥${Math.round(n || 0).toLocaleString('ja-JP')}`;
 
 const parsePeopleCount = (value?: string) => {
     const matches = String(value || '').match(/\d+/g);
@@ -108,7 +102,7 @@ const normalizeDocumentContent = (value: any): ReservationDocContent | null => {
 export const ConvertSelectionModal: React.FC<{
     request: QuoteRequest | null;
     onClose: () => void;
-    onConvert: (data: { startDate: string; endDate: string; totalAmount: number; deposit: number }) => void;
+    onConvert: (data: { startDate: string; endDate: string; totalAmount: number; deposit: number }) => void | Promise<void>;
 }> = ({ request, onClose, onConvert }) => {
     const [startDate, setStartDate] = useState('');
     const [endDate, setEndDate] = useState('');
@@ -116,6 +110,9 @@ export const ConvertSelectionModal: React.FC<{
     const [deposit, setDeposit] = useState(0);
     // 예약금은 팀당 ¥20,000 — 직접 고치기 전까지는 총액을 따라간다.
     const [depositEdited, setDepositEdited] = useState(false);
+    const [busy, setBusy] = useState(false);
+    const alive = useRef(true);
+    useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
 
     useEffect(() => {
         if (!request) return;
@@ -174,132 +171,57 @@ export const ConvertSelectionModal: React.FC<{
     if (!request) return null;
     const convertDoc = parseQuoteDoc(request.documentContent ?? request.document_content);
     const convertDays = Array.isArray(convertDoc?.days) ? convertDoc.days.length : 0;
+    const over = totalAmount > 0 && deposit > totalAmount;
 
     return (
-        <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-[rgba(0,0,0,0.45)] backdrop-blur-sm">
-            <div className="bg-[var(--mw-surface)] rounded-lg shadow-2xl w-full max-w-md overflow-hidden animate-in fade-in zoom-in-95 duration-200">
-                <div className="p-5 border-b border-[color:var(--mw-line)] flex items-center justify-between bg-[var(--mw-gray-50)]">
-                    <h3 className="text-lg font-bold text-[color:var(--mw-ink)] flex items-center gap-2">
-                        <Icon name="sync_alt" className="text-[color:var(--mw-green-700)]" />
-                        예약 확정 및 전환
-                    </h3>
-                    <button onClick={onClose} className="p-1 rounded hover:bg-[var(--mw-gray-200)]">
-                        <Icon name="close" className="text-[color:var(--mw-muted)]" />
-                    </button>
+        <Sheet
+            title="예약으로 전환" onClose={onClose} locked={busy}
+            description={<><b lang="ja">{request.name}</b>님의 견적을 정식 예약으로 바꿔요. 날짜와 금액만 확인해주세요</>}
+            footer={<>
+                <BoxButton disabled={busy} onClick={onClose}>취소</BoxButton>
+                <BoxButton
+                    variant="primary" disabled={busy}
+                    onClick={async () => {
+                        if (!startDate || !endDate || totalAmount <= 0) {
+                            alert('날짜와 금액을 모두 입력해주세요.');
+                            return;
+                        }
+                        if (endDate < startDate) {
+                            alert('여행 종료일이 시작일보다 빨라요.');
+                            return;
+                        }
+                        setBusy(true);
+                        try { await onConvert({ startDate, endDate, totalAmount, deposit }); } finally { if (alive.current) setBusy(false); }
+                    }}
+                >{busy ? '만드는 중…' : '예약 만들고 확정하기'}</BoxButton>
+            </>}
+        >
+            <div style={s('display:flex;flex-direction:column;gap:22px')}>
+                <div style={s('padding:20px;border-radius:16px;background:(gray-50)')}>
+                    <div style={s('font-size:13px;color:(gray-700)')}>현지에서 받을 잔금</div>
+                    <span className="num" style={{ ...s('font-size:34px;font-weight:bold;line-height:135%'), color: over ? 'var(--seed-semantic-color-danger)' : undefined }}>{yenText(totalAmount - deposit)}</span>
+                    <div style={s('margin:10px 0')}><Progress percent={totalAmount > 0 ? (deposit / totalAmount) * 100 : 0} /></div>
+                    <div style={s('display:flex;justify-content:space-between;font-size:13px')}><span>예약금 <b className="num">{yenText(deposit)}</b></span><span>총액 <b className="num">{yenText(totalAmount)}</b></span></div>
+                    {over && <p role="alert" style={s('margin-top:8px;font-size:13px;color:(red-700)')}>예약금이 총액보다 많아요</p>}
                 </div>
-
-                <div className="p-6 space-y-4">
-                    <div className="p-3 bg-[var(--mw-green-50)] text-[color:var(--mw-green-700)] text-sm rounded-lg mb-4">
-                        <b>{request.name}</b>님의 견적 요청을 정식 예약으로 전환합니다.<br />
-                        견적 값이 미리 채워져 있으니 날짜·금액만 확인해 주세요.
-                    </div>
-                    {convertDays > 0 ? (
-                        <div className="flex items-start gap-2 rounded-lg border border-[color:var(--mw-line)] bg-[var(--mw-gray-100)] p-3 text-xs font-bold text-[color:var(--mw-gray-800)]">
-                            <Icon name="task_alt" className="text-[16px]" />
-                            <span>고객정보·인원·금액과 견적서 일정 <b>{convertDays}일</b>(관광지·숙소 사진 포함)이 <b>확정일정표로 그대로</b> 옮겨집니다. 전환 후 새 예약이 열리면 바로 발송할 수 있습니다.</span>
-                        </div>
-                    ) : (
-                        <div className="flex items-start gap-2 rounded-lg border border-[color:var(--mw-line)] bg-[var(--mw-gray-100)] p-3 text-xs font-bold text-[color:var(--mw-gray-800)]">
-                            <Icon name="warning" className="text-[16px]" />
-                            <span>아직 견적서 일정이 없습니다. 전환은 되지만 확정일정표는 예약 화면에서 새로 작성해야 합니다. 먼저 「견적 제안서 작성」을 하는 것을 권장합니다.</span>
-                        </div>
-                    )}
-
-                    <div className="grid grid-cols-2 gap-4">
-                        <div>
-                            <label className="block text-xs font-bold text-[color:var(--mw-muted)] mb-1">여행 시작일</label>
-                            <input
-                                type="date"
-                                value={startDate}
-                                onChange={e => setStartDate(e.target.value)}
-                                className="w-full px-3 py-2 border rounded-lg bg-[var(--mw-surface)] border-[color:var(--mw-line)] focus:ring-2 focus:ring-[color:var(--mw-green-700)]"
-                            />
-                        </div>
-                        <div>
-                            <label className="block text-xs font-bold text-[color:var(--mw-muted)] mb-1">여행 종료일</label>
-                            <input
-                                type="date"
-                                value={endDate}
-                                onChange={e => setEndDate(e.target.value)}
-                                className="w-full px-3 py-2 border rounded-lg bg-[var(--mw-surface)] border-[color:var(--mw-line)] focus:ring-2 focus:ring-[color:var(--mw-green-700)]"
-                            />
-                        </div>
-                    </div>
-
-                    <div className="space-y-4">
-                        <div className="space-y-2">
-                            <label className="block text-xs font-bold text-[color:var(--mw-muted)] mb-1 ml-1">총 확정 금액 (엔)</label>
-                            <div className="relative">
-                                <input
-                                    type="text"
-                                    placeholder="0"
-                                    value={formatNumber(totalAmount)}
-                                    onChange={e => {
-                                        const val = unformatNumber(e.target.value);
-                                        setTotalAmount(val);
-                                        if (!depositEdited) setDeposit(groupDeposit(val));
-                                    }}
-                                    className="w-full px-3 py-2.5 border rounded-lg bg-[var(--mw-surface)] border-[color:var(--mw-line)] focus:ring-2 focus:ring-[color:var(--mw-green-700)] font-bold text-right pr-8"
-                                />
-                                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-[color:var(--mw-gray-500)]">엔</span>
-                            </div>
-                        </div>
-
-                        <div className="space-y-2">
-                            <label className="block text-xs font-bold text-[color:var(--mw-muted)] mb-1 ml-1">예약금 (팀당 · 기본 ¥20,000)</label>
-                            <div className="relative">
-                                <input
-                                    type="text"
-                                    placeholder="0"
-                                    value={formatNumber(deposit)}
-                                    onChange={e => { setDepositEdited(true); setDeposit(unformatNumber(e.target.value)); }}
-                                    className="w-full px-3 py-2.5 border rounded-lg bg-[var(--mw-surface)] border-[color:var(--mw-line)] focus:ring-2 focus:ring-[color:var(--mw-green-700)] font-bold text-right text-[color:var(--mw-green-700)] pr-8"
-                                />
-                                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-[color:var(--mw-gray-500)]">엔</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* Balance Preview */}
-                    <div className={`p-4 rounded-lg border flex items-center justify-between transition-all ${totalAmount - deposit < 0 ? 'bg-[var(--mw-error-soft)] border-[color:var(--mw-line)]' : 'bg-[var(--mw-green-50)] border-[color:var(--mw-green-700)]'}`}>
-                        <div className="flex flex-col">
-                            <span className={`text-[10px] font-bold uppercase tracking-wider ${totalAmount - deposit < 0 ? 'text-[color:var(--mw-error-ink)]' : 'text-[color:var(--mw-green-700)]'}`}>예상 현지 지불 잔금</span>
-                            {totalAmount - deposit < 0 && (
-                                <span className="text-[9px] text-[color:var(--mw-error-ink)] font-bold mt-0.5 animate-pulse">! 예약금이 총액을 초과했습니다</span>
-                            )}
-                        </div>
-                        <span className={`text-base font-bold ${totalAmount - deposit < 0 ? 'text-[color:var(--mw-error-ink)]' : 'text-[color:var(--mw-green-700)]'}`}>
-                            ¥{typeof totalAmount === 'number' && typeof deposit === 'number' && !isNaN(totalAmount) && !isNaN(deposit) ? (totalAmount - deposit).toLocaleString() : 0}
-                        </span>
-                    </div>
+                <div className="sd-fields">
+                    <TextField type="date" label="여행 시작일" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
+                    <TextField type="date" label="여행 종료일" min={startDate || undefined} value={endDate} onChange={(e) => setEndDate(e.target.value)} />
                 </div>
-
-                <div className="p-5 border-t border-[color:var(--mw-line)] bg-[var(--mw-gray-50)] flex justify-end gap-2">
-                    <button
-                        onClick={onClose}
-                        className="px-4 py-2 text-[color:var(--mw-muted)] font-bold hover:bg-[var(--mw-gray-200)] rounded-lg text-sm"
-                    >
-                        취소
-                    </button>
-                    <button
-                        onClick={() => {
-                            if (!startDate || !endDate || totalAmount <= 0) {
-                                alert('날짜와 금액을 모두 입력해주세요.');
-                                return;
-                            }
-                            onConvert({ startDate, endDate, totalAmount, deposit });
-                        }}
-                        className="px-4 py-2 bg-[var(--mw-primary)] hover:bg-[var(--mw-primary-hover)] text-[color:var(--mw-on-primary)] font-bold rounded-lg text-sm "
-                    >
-                        예약 생성 및 확정
-                    </button>
+                <NumberField label="총 확정 금액" suffix="엔" placeholder="0" value={totalAmount || ''} onValue={(v) => { const val = Number(v) || 0; setTotalAmount(val); if (!depositEdited) setDeposit(groupDeposit(val)); }} />
+                <NumberField label="예약금 (팀당, 기본 ¥20,000)" suffix="엔" placeholder="0" value={deposit || ''} onValue={(v) => { setDepositEdited(true); setDeposit(Number(v) || 0); }} />
+                <div style={s('padding:16px;display:flex;gap:12px;border-radius:16px;background:(gray-50)')}>
+                    <span style={{ flex: 'none', color: convertDays > 0 ? 'var(--seed-scale-color-carrot-700)' : 'var(--seed-semantic-color-danger)' }}><SdIcon name={convertDays > 0 ? 'check' : 'warn'} size={20} /></span>
+                    <p style={s('font-size:14px;line-height:150%')}>{convertDays > 0
+                        ? `고객 정보, 인원, 금액과 견적서 일정 ${convertDays}일(관광지·숙소 사진 포함)이 확정 일정표로 그대로 옮겨져요. 전환하면 새 예약이 열리고 바로 보낼 수 있어요.`
+                        : '아직 견적서 일정이 없어요. 전환은 되지만 확정 일정표는 예약 화면에서 새로 작성해야 해요. 견적 제안서를 먼저 작성하는 것이 좋아요.'}</p>
                 </div>
             </div>
-        </div>
+        </Sheet>
     );
 };
 
-// Quote Detail Modal (Updated to receive onOpenConvert)
+/** 견적 상세 — 목록 대신 한 화면으로 열린다 (통합 예약 관리 · 맞춤견적 관리가 같이 씀) */
 export const QuoteDetailModal: React.FC<{
     request: QuoteRequest | null;
     onClose: () => void;
@@ -307,10 +229,13 @@ export const QuoteDetailModal: React.FC<{
     onOpenConvert: () => void;
     onUpdateQuote: (id: string, updates: Partial<QuoteRequest>) => Promise<boolean | void>;
     initialEditorOpen?: boolean;
-}> = ({ request, onClose, onSendEstimate, onOpenConvert, onUpdateQuote, initialEditorOpen }) => {
+    activePage?: string;
+    pageTitle?: string;
+}> = ({ request, onClose, onSendEstimate, onOpenConvert, onUpdateQuote, initialEditorOpen, activePage = 'quotes', pageTitle = '맞춤견적 관리' }) => {
     const [estimateUrl, setEstimateUrl] = useState(request?.estimateUrl || '');
     const [adminNote, setAdminNote] = useState(request?.adminNote || '');
-    const [copiedEstimateUrl, setCopiedEstimateUrl] = useState(false);
+    const [toast, setToast] = useState('');
+    const flash = (text: string) => { setToast(text); window.setTimeout(() => setToast(''), 1800); };
     const [previewSaving, setPreviewSaving] = useState(false);
     const [sending, setSending] = useState(false);
 
@@ -322,14 +247,10 @@ export const QuoteDetailModal: React.FC<{
     );
     // 「견적 직접 만들기」로 방금 만든 견적이면 편집기를 바로 연다
     const [docEditorOpen, setDocEditorOpen] = useState(!!initialEditorOpen);
-    const [activeSec, setActiveSec] = useState<'info' | 'quote'>('info');
     // 중복 요청을 합쳤을 때 지워진 요청의 내용 (관리자만 — 서버 quote_tracking.merged)
     const mergedRequests: NonNullable<QuoteTrackingInfo['merged']> = Array.isArray(request?.tracking?.merged) ? request!.tracking!.merged! : [];
-    const bodyRef = useRef<HTMLDivElement | null>(null);
-    const scrollToSec = (id: 'info' | 'quote') => {
-        setActiveSec(id);
-        bodyRef.current?.querySelector(`#qsec-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    };
+    const scrollToSec = (id: 'info' | 'quote' | 'docs') => document.getElementById(`qsec-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    useEffect(() => { window.scrollTo(0, 0); }, []);
     useEffect(() => {
         api.itineraryTemplates.list().then((d: any) => { if (Array.isArray(d)) setTemplatesList(d); }).catch(() => {});
     }, []);
@@ -577,25 +498,13 @@ export const QuoteDetailModal: React.FC<{
         if (saved === false) return;
     };
 
-    const quoteStatusMeta: Record<string, { label: string; tone: string }> = {
-        new: { label: '신규 요청', tone: 'bg-[var(--mw-gray-100)] text-[color:var(--mw-gray-800)] border-[color:var(--mw-line)]' },
-        processing: { label: '견적 작성 중', tone: 'bg-[var(--mw-gray-100)] text-[color:var(--mw-gray-800)] border-[color:var(--mw-line)]' },
-        answered: { label: '견적 발송 완료', tone: 'bg-[var(--mw-gray-100)] text-[color:var(--mw-gray-800)] border-[color:var(--mw-line)]' },
-        reservation_requested: { label: '예약 요청', tone: 'bg-[var(--mw-gray-100)] text-[color:var(--mw-gray-800)] border-[color:var(--mw-line)]' },
-        converted: { label: '예약 전환 완료', tone: 'bg-[var(--mw-gray-100)] text-[color:var(--mw-muted)] border-[color:var(--mw-line)]' },
-        completed: { label: '완료', tone: 'bg-[var(--mw-green-50)] text-[color:var(--mw-green-700)] border-[color:var(--mw-green-700)]' },
+    const QUOTE_STATUS_KO: Record<string, string> = {
+        new: '신규 요청', processing: '견적 작성 중', answered: '견적 발송 완료', reservation_requested: '예약 요청', converted: '예약 전환 완료', completed: '완료',
     };
-
-    const workflowSteps = [
-        { key: 'new', label: '요청 확인', icon: 'fact_check' },
-        { key: 'processing', label: '견적 작성', icon: 'edit_note' },
-        { key: 'answered', label: '고객 발송', icon: 'outgoing_mail' },
-        { key: 'reservation_requested', label: '예약 요청', icon: 'event_available' },
-        { key: 'converted', label: '예약 전환', icon: 'task_alt' },
-    ];
-
-    const currentStepIndex = Math.max(0, workflowSteps.findIndex((step) => step.key === request.status));
-    const statusMeta = quoteStatusMeta[request.status] || quoteStatusMeta.new;
+    /** 요청 확인 → 견적 작성 → 고객 발송 → 예약 요청 → 예약 전환 */
+    const WORKFLOW = ['new', 'processing', 'answered', 'reservation_requested', 'converted'];
+    const finished = request.status === 'converted' || request.status === 'completed';
+    const doneSteps = finished ? WORKFLOW.length : Math.max(0, WORKFLOW.indexOf(request.status));
     const hasQuoteItinerary = (docInitialContent?.days?.length ?? 0) > 0;
     const hasQuoteSchedule = hasQuoteItinerary || Boolean(confirmedStartDate && confirmedEndDate);
     const effectivePricePerPerson = priceDetail.pricePerPerson || parseDocumentPricePerPerson(docInitialContent);
@@ -605,15 +514,8 @@ export const QuoteDetailModal: React.FC<{
         !request.destination || !request.headcount || !request.period ? '여행 조건' : '',
         !hasQuoteSchedule ? '제안 일정 또는 시작/종료일' : '',
         effectiveTotalAmount <= 0 ? '총 견적금액' : '',
-        effectiveTotalAmount < effectiveDeposit ? '예약금이 총액보다 작거나 같아야 함' : '',
+        effectiveTotalAmount < effectiveDeposit ? '예약금(총액보다 많아요)' : '',
     ].filter(Boolean);
-    const checklistItems = [
-        { label: '여행 조건 확인', done: Boolean(request.destination && request.headcount && request.period) },
-        { label: '제안 일정 확인', done: hasQuoteSchedule },
-        { label: '금액/예약금 입력', done: effectiveTotalAmount > 0 && effectiveTotalAmount >= effectiveDeposit },
-        { label: '견적서 링크', done: Boolean(estimateUrl), optional: true },
-        { label: '고객 안내문', done: Boolean(adminNote.trim()), optional: true },
-    ];
     // 발송 필수 = 여행 조건 + 제안 일정(문서 일정 또는 날짜) + 금액. 견적서 링크/안내문은 선택.
     const canSendEstimate = missingSendItems.length === 0;
     const quickNotes = [
@@ -662,12 +564,13 @@ export const QuoteDetailModal: React.FC<{
     };
     const estimatePageUrl = `${window.location.origin}/estimate/${request.id}`;
     const quoteSent = request.status === 'answered';
-    const { sendFailed } = quoteFollowUp(request as unknown as QuoteLike);
+    const follow = quoteFollowUp(request as unknown as QuoteLike);
+    const { sendFailed } = follow;
     const failedReason = sendErrorReason(request.tracking?.sendError);
     const handlePreview = async () => {
         if (previewSaving) return;
         if (!quoteSent && !hasQuoteItinerary) {
-            const shouldEdit = window.confirm('일정표가 아직 없어 고객 화면에는 「準備中」로 표시됩니다.\n문서 편집기를 열어 일정을 만들까요?\n\n(취소를 누르면 현재 금액을 저장한 뒤 미리보기를 엽니다)');
+            const shouldEdit = window.confirm('일정표가 아직 없어 고객 화면에는 「準備中」로 표시돼요.\n문서 편집기를 열어 일정을 만들까요?\n\n(취소를 누르면 현재 금액을 저장한 뒤 미리보기를 엽니다)');
             if (shouldEdit) {
                 setDocEditorOpen(true);
                 return;
@@ -699,18 +602,15 @@ export const QuoteDetailModal: React.FC<{
         }
     };
     const quoteDocStatusText = sendFailed
-        ? '메일 발송 실패 · 다시 보내 주세요'
+        ? '메일이 나가지 않았어요. 다시 보내주세요'
         : quoteSent
-        ? '발송 완료 · 재발송 가능'
-        : hasQuoteItinerary && !canSendEstimate
-            ? `일정 작성됨 · ${missingSendItems[0] || '확인 필요'}`
-        : canSendEstimate
-            ? hasQuoteItinerary ? '작성됨 · 발송 대기' : '금액만 발송 가능'
-            : '확정 일정·금액 입력 필요';
+            ? follow.byHand ? '직접 전달했어요 · 메일로도 보낼 수 있어요' : '보냈어요 · 다시 보낼 수 있어요'
+            : !canSendEstimate
+                ? `${hasQuoteItinerary ? '일정을 작성했어요 · ' : ''}${missingSendItems[0]} 확인이 필요해요`
+                : hasQuoteItinerary ? '작성했어요 · 발송 대기' : '금액만 보낼 수 있어요';
     const copyEstimatePageUrl = async () => {
         await navigator.clipboard.writeText(estimatePageUrl);
-        setCopiedEstimateUrl(true);
-        setTimeout(() => setCopiedEstimateUrl(false), 1500);
+        flash('링크를 복사했어요');
     };
     const copyEstimateCustomerMessage = async () => {
         const message = [
@@ -723,324 +623,182 @@ export const QuoteDetailModal: React.FC<{
             '内容に問題がなければ、ページ内の予約相談へお進みください。',
         ].join('\n');
         await navigator.clipboard.writeText(message);
-        setCopiedEstimateUrl(true);
-        setTimeout(() => setCopiedEstimateUrl(false), 1500);
+        flash('고객 안내문을 복사했어요');
     };
-    const statusTone: Record<string, string> = Object.fromEntries(Object.entries(STATUS_META).map(([key, meta]) => [key, toneClass(meta.tone)]));
     const nextAction = (() => {
-        if (request.status === 'converted' || request.status === 'completed') return null;
-        if (request.status === 'reservation_requested') return { label: '예약으로 전환', desc: '고객이 예약을 요청했습니다 — 확정 내용으로 전환하세요.', icon: 'sync_alt', onClick: onOpenConvert };
-        if (!canSendEstimate) return { label: '견적 작성 · 누락 항목 확인', desc: `${missingSendItems[0] || '필수 항목'} 확인이 필요합니다.`, icon: 'edit_note', onClick: () => scrollToSec('quote') };
-        if (!request.email && request.status !== 'answered') return { label: '직접 전달 완료', desc: '메일 주소가 없는 고객 — 견적 링크를 복사해 보낸 뒤 눌러 주세요.', icon: 'task_alt', onClick: () => void handleSend(true) };
-        if (sendFailed) return { label: sending ? '보내는 중…' : '다시 보내기', desc: `메일이 나가지 않았습니다. ${failedReason}`, icon: 'send', onClick: () => void handleSend() };
-        if (request.status !== 'answered') return { label: sending ? '보내는 중…' : '견적서 발송 처리', desc: '입력 완료 — 고객에게 견적을 발송하세요.', icon: 'send', onClick: () => void handleSend() };
-        return { label: '재발송 · 고객 응답 대기', desc: '발송 완료 — 예약 요청을 기다리는 중입니다.', icon: 'mark_email_read', onClick: () => void handleSend() };
+        if (finished) return null;
+        if (request.status === 'reservation_requested') return { label: '예약으로 전환하기', desc: '고객이 예약을 요청했어요', onClick: onOpenConvert };
+        if (!canSendEstimate) return { label: hasQuoteItinerary ? '금액 확인하기' : '견적서 만들기', desc: `${missingSendItems[0]} 확인이 필요해요`, onClick: () => (hasQuoteItinerary ? scrollToSec('quote') : setDocEditorOpen(true)) };
+        if (!request.email && request.status !== 'answered') return { label: '직접 전달했어요', desc: '메일 주소가 없어요. 링크를 복사해 보낸 뒤 눌러주세요', onClick: () => void handleSend(true) };
+        if (sendFailed) return { label: sending ? '보내는 중…' : '다시 보내기', desc: `메일이 나가지 않았어요. ${failedReason}`, onClick: () => void handleSend() };
+        if (request.status !== 'answered') return { label: sending ? '보내는 중…' : '견적 보내기', desc: '입력이 끝났어요. 고객에게 보내주세요', onClick: () => void handleSend() };
+        return { label: sending ? '보내는 중…' : '견적 다시 보내기', desc: '고객의 예약 요청을 기다려요', onClick: () => void handleSend(!request.email) };
     })();
 
-    return (<>
-        <div className="drawer-scrim reservation-workspace-scrim" style={{ zIndex: 100 }} onClick={onClose}>
-            <div className="drawer reservation-workspace tcom" onClick={e => e.stopPropagation()}>
+    /** 희망 일정 — 확정한 날짜가 있으면 그 날짜, 없으면 고객이 적은 기간 */
+    const wish = periodDates(request.period);
+    const tripStart = confirmedStartDate || wish.start || '';
+    const tripEnd = confirmedEndDate || (confirmedStartDate ? '' : wish.end) || '';
+    const md = (d: string) => d.slice(5, 10).replace('-', '.');
+    const mdKo = (d: string) => `${Number(d.slice(5, 7))}월 ${Number(d.slice(8, 10))}일`;
+    const expiry = follow.daysLeft === null
+        ? quoteSent ? '기한 없음' : '발송 전'
+        : follow.daysLeft < 0 ? '만료됨' : follow.daysLeft === 0 ? '오늘' : `D-${follow.daysLeft}`;
+    const viewNote = !quoteSent ? '' : follow.viewed ? `고객 열람 ${follow.viewCount}회` : follow.tracked ? '고객 미열람' : '열람 기록 없음';
+    const askedOn = String(request.createdAt || request.date || '').match(/(\d{4})[-./](\d{1,2})[-./](\d{1,2})/);
 
-                {/* Header */}
-                <div className="drawer-head">
-                    <div style={{ minWidth: 0, flex: 1 }}>
-                        <div className="row" style={{ gap: 8, marginBottom: 5, flexWrap: 'wrap' }}>
-                            <span className="tag-type quote">맞춤견적</span>
-                            <span className="cell-mono" style={{ fontSize: 13 }}>{quoteNoOf(request)}</span>
+    return (
+        <AdminLayout seed activePage={activePage} title={pageTitle} crumb={quoteNoOf(request)} onCrumbBack={onClose}>
+            <div style={s('display:flex;align-items:center')}>
+                <button type="button" className="sd-back" onClick={onClose}><SdIcon name="left" />목록으로</button>
+            </div>
+
+            <section className="sd-hero with-art">
+                <div className="sd-hero-art" style={s('flex:0 1 220px;min-width:170px;margin-bottom:-24px')}><GerArt /></div>
+                <div style={s('flex:1 1 560px;min-width:0;display:flex;flex-direction:column;gap:22px')}>
+                    <div style={s('display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px')}>
+                        <div style={s('flex:1 1 340px;min-width:0')}>
+                            <p style={s('font-size:14px;line-height:150%;color:(gray-700)')}>맞춤견적 · <span className="num">{quoteNoOf(request)}</span> · {sendFailed ? '메일 발송 실패' : QUOTE_STATUS_KO[request.status] || request.status}</p>
+                            <h1 lang="ja" style={s('margin-top:2px;font-size:26px;font-weight:bold;line-height:135%')}>{request.destination || '맞춤 견적'}</h1>
+                            <p style={s('margin-top:4px;font-size:14px;line-height:150%')}><b>{request.name}</b>{askedOn && ` · ${Number(askedOn[2])}월 ${Number(askedOn[3])}일 요청`}</p>
                         </div>
-                        <div className="page-title" style={{ fontSize: 17, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{request.destination || '맞춤 견적'} · {request.name}</div>
+                        <div className="sd-next">
+                            <div style={s('flex:1;min-width:0;display:flex;flex-direction:column;gap:7px')}>
+                                <div style={s('display:flex;justify-content:space-between;font-size:13px')}><b>{nextAction ? '다음 할 일' : '모두 끝났어요'}</b><span className="num">{doneSteps} / {WORKFLOW.length}</span></div>
+                                <Progress percent={(doneSteps / WORKFLOW.length) * 100} />
+                                <span style={s('font-size:12px;line-height:135%;color:(gray-700)')}>{nextAction ? nextAction.desc : '예약 전환까지 끝난 견적이에요'}</span>
+                            </div>
+                            {nextAction && <BoxButton variant="primary" onClick={nextAction.onClick} disabled={sending}>{nextAction.label}</BoxButton>}
+                        </div>
                     </div>
-                    <span className={`badge ${sendFailed ? 'b-cancel' : statusTone[request.status] || 'b-gray'}`}>{sendFailed ? '발송 실패' : statusMeta.label}</span>
-                    <button className="icon-btn" style={{ width: 36, height: 36 }} onClick={onClose}><Icon name="close" /></button>
+                    <div className="sd-tiles">
+                        <Tile icon="calendar" label="희망 일정" value={tripStart ? md(tripStart) : '미정'} note={tripEnd ? `${mdKo(tripEnd)}까지` : ''} valueSize={22} onClick={() => scrollToSec('quote')} />
+                        <Tile icon="person" label="인원" value={quotePeople} note="명" valueSize={22} onClick={() => scrollToSec('quote')} />
+                        <Tile icon="wallet" label="총 견적" value={effectiveTotalAmount > 0 ? yenText(effectiveTotalAmount) : '미정'} valueSize={20} onClick={() => scrollToSec('quote')} />
+                        <Tile icon="clock" label="견적 만료" value={expiry} note={viewNote} valueSize={20} onClick={() => scrollToSec('docs')} />
+                    </div>
                 </div>
+            </section>
 
-                {/* NEXT — 견적 워크플로의 다음 할 일 */}
-                <div className={`next-bar${nextAction ? '' : ' all-done'}`}>
-                    <span className="nb-label">{nextAction ? '다음 할 일' : '처리 완료'}</span>
-                    {nextAction ? (
-                        <>
-                            <button className="btn btn-sm btn-ink" onClick={nextAction.onClick} disabled={sending}>
-                                <Icon name={nextAction.icon} style={{ fontSize: 16 }} />{nextAction.label}
-                            </button>
-                            <span className="nb-desc">{nextAction.desc}</span>
-                        </>
-                    ) : (
-                        <span className="row" style={{ gap: 6, fontSize: 13, fontWeight: 700, color: 'var(--mrt-green)' }}>
-                            <Icon name="check_circle" style={{ fontSize: 17 }} />예약 전환까지 완료된 견적입니다
-                        </span>
-                    )}
-                    <span className="step-dots">
-                        {workflowSteps.map((s, i) => <span key={s.key} className={`sd${i < currentStepIndex ? ' on' : ''}`} title={s.label} />)}
-                        <span className="sd-n">{currentStepIndex}/{workflowSteps.length}</span>
-                    </span>
-                </div>
-
-                {/* 섹션 앵커 */}
-                <div className="tc-anchors">
-                    {([['info', '요청 정보'], ['quote', '견적 제안서 작성']] as const).map(([id, label]) => (
-                        <button key={id} type="button" className={activeSec === id ? 'active' : ''} onClick={() => scrollToSec(id)}>{label}</button>
-                    ))}
-                </div>
-
-                <div className="reservation-workspace-main">
-                <div className="drawer-body reservation-workspace-body" ref={bodyRef}>
-                    <div className="stack" style={{ gap: 18 }}>
-
-                    <section id="qsec-info" style={{ scrollMarginTop: 8 }}>
-                        <div className="stack" style={{ gap: 14 }}>
-                        <div className="grid-2" style={{ gridTemplateColumns: '1fr 1fr', gap: 14, alignItems: 'stretch' }}>
-                            <div className="card">
-                                <div className="card-head"><Icon name="person" style={{ fontSize: 17, color: 'var(--mrt-gray-600)' }} /><h2>신청자 정보</h2></div>
-                                <div className="card-pad" style={{ paddingTop: 12 }}>
-                                    <div className="kv"><span>이름</span><b>{request.name}</b></div>
-                                    <div className="kv"><span>연락처</span><b style={{ fontVariantNumeric: 'tabular-nums' }}>{request.phone || '—'}</b></div>
-                                    <div className="kv" style={{ borderBottom: 'none' }}><span>이메일</span><b style={{ textAlign: 'right' }}>{request.email || '—'}</b></div>
+            <div className="sd-row" style={{ alignItems: 'flex-start' }}>
+                <div className="sd-col-main">
+                    <div className="sd-row" id="qsec-info">
+                        <Panel title="신청자" style={{ flex: '1 1 280px' }}>
+                            <InfoList rows={[['이름', request.name], ['연락처', <span key="t" className="num">{request.phone || '–'}</span>], ['이메일', request.email || '–']]} />
+                        </Panel>
+                        <Panel title="여행 조건" style={{ flex: '1 1 280px' }} right={isEditing ? undefined : <TextButton onClick={() => setIsEditing(true)}>정보 수정</TextButton>}>
+                            {isEditing ? <>
+                                <TextField label="여행지" value={editForm.destination || ''} onChange={(e) => setEditForm({ ...editForm, destination: e.target.value })} />
+                                <div className="sd-fields">
+                                    <TextField label="인원" value={editForm.headcount || ''} onChange={(e) => setEditForm({ ...editForm, headcount: e.target.value })} />
+                                    <TextField label="예산" value={editForm.budget || ''} onChange={(e) => setEditForm({ ...editForm, budget: e.target.value })} />
                                 </div>
-                            </div>
-                            <div className="card">
-                                <div className="card-head"><Icon name="explore" style={{ fontSize: 17, color: 'var(--mrt-gray-600)' }} /><h2>여행 조건</h2>
-                                    <div className="spacer" style={{ flex: 1 }} />
-                                    <button className="link-action" onClick={() => isEditing ? handleSaveEdit() : setIsEditing(true)}>{isEditing ? '저장 완료' : '정보 수정'}</button>
+                                <TextField label="희망 일정" value={editForm.period || ''} onChange={(e) => setEditForm({ ...editForm, period: e.target.value })} />
+                                <div style={s('display:flex;justify-content:flex-end;gap:8px')}>
+                                    <BoxButton onClick={() => { setEditForm((f) => ({ ...f, destination: request.destination, headcount: request.headcount, period: request.period, budget: request.budget })); setIsEditing(false); }}>취소</BoxButton>
+                                    <BoxButton variant="secondary" onClick={handleSaveEdit}>저장하기</BoxButton>
                                 </div>
-                                <div className="card-pad" style={{ paddingTop: 12 }}>
-                                    <div className="kv"><span>여행지</span>{isEditing ? <input className="inp" style={{ width: 160, height: 30 }} value={editForm.destination} onChange={e => setEditForm({ ...editForm, destination: e.target.value })} /> : <b>{request.destination || '미정'}</b>}</div>
-                                    <div className="kv"><span>인원</span>{isEditing ? <input className="inp" style={{ width: 120, height: 30 }} value={editForm.headcount} onChange={e => setEditForm({ ...editForm, headcount: e.target.value })} /> : <b>{request.headcount || '미정'}</b>}</div>
-                                    <div className="kv"><span>희망 일정</span>{isEditing ? <input className="inp" style={{ width: 160, height: 30 }} value={editForm.period} onChange={e => setEditForm({ ...editForm, period: e.target.value })} /> : <b>{request.period || '미정'}</b>}</div>
-                                    <div className="kv" style={{ borderBottom: 'none' }}><span>예산 / 차량</span>{isEditing ? <input className="inp" style={{ width: 120, height: 30 }} value={editForm.budget} onChange={e => setEditForm({ ...editForm, budget: e.target.value })} /> : <b>{request.budget || '미정'} · {request.vehicle || '차량 미정'}</b>}</div>
-                                </div>
-                            </div>
-                        </div>
-                        <div className="card">
-                            <div className="card-head"><Icon name="format_list_bulleted" style={{ fontSize: 17, color: 'var(--mrt-gray-600)' }} /><h2>상세 요청</h2></div>
-                            <div className="card-pad" style={{ paddingTop: 12 }}>
-                                <div className="row" style={{ gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
-                                    {(request.travelTypes || []).map(t => <span key={t} className="badge b-blue">{t}</span>)}
-                                    {(request.accommodations || []).map(t => <span key={t} className="badge b-gray">{t}</span>)}
-                                </div>
-                                <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.6, whiteSpace: 'pre-wrap', color: 'var(--text-secondary)' }}>{request.additionalRequest || '추가 요청사항이 없습니다.'}</p>
-                            </div>
-                        </div>
-                        {mergedRequests.length > 0 && (
-                            <div className="card">
-                                <div className="card-head"><Merge size={17} strokeWidth={1.5} style={{ color: 'var(--mrt-gray-600)' }} /><h2>합친 요청 {mergedRequests.length}건</h2></div>
-                                <div className="card-pad" style={{ paddingTop: 12, display: 'flex', flexDirection: 'column', gap: 12 }}>
-                                    {mergedRequests.map((m) => (
-                                        <div key={m.id} style={{ borderTop: '1px solid var(--mw-line)', paddingTop: 10 }}>
-                                            <div className="cell-muted" style={{ fontSize: 12 }}>
-                                                #{String(m.id).slice(0, 6)} · 접수 {String(m.createdAt || '').slice(0, 10)} · 합침 {String(m.mergedAt || '').slice(0, 10)}
-                                            </div>
-                                            <div style={{ fontSize: 12.5, marginTop: 2 }}>
-                                                {[m.name, m.email, m.phone].filter(Boolean).join(' · ')}
-                                            </div>
-                                            <div style={{ fontSize: 12.5, marginTop: 2 }}>
-                                                {[m.destination, m.headcount, m.period, m.budget].filter(Boolean).join(' · ')}
-                                            </div>
-                                            {m.request && <p style={{ margin: '4px 0 0', fontSize: 12.5, lineHeight: 1.6, whiteSpace: 'pre-wrap', color: 'var(--text-secondary)' }}>{m.request}</p>}
-                                        </div>
-                                    ))}
-                                </div>
+                            </> : (
+                                <InfoList rows={[
+                                    ['여행지', <span key="d" lang="ja">{request.destination || '미정'}</span>],
+                                    ['인원', <span key="h" lang="ja">{request.headcount || '미정'}</span>],
+                                    ['희망 일정', <span key="p" className="num">{request.period || '미정'}</span>],
+                                    ['예산 / 차량', <span key="b" lang="ja">{request.budget || '미정'} · {request.vehicle || '차량 미정'}</span>],
+                                ]} />
+                            )}
+                        </Panel>
+                    </div>
+                    <Panel title="상세 요청">
+                        {(request.travelTypes || []).length + (request.accommodations || []).length > 0 && (
+                            <div style={s('display:flex;flex-wrap:wrap;gap:6px')}>
+                                {[...(request.travelTypes || []), ...(request.accommodations || [])].map((t, i) => <Pill key={`${t}-${i}`}><span lang="ja">{t}</span></Pill>)}
                             </div>
                         )}
+                        {request.additionalRequest
+                            ? <p lang="ja" style={s('padding:16px;border-radius:16px;background:(gray-50);font-size:15px;line-height:162%;white-space:pre-wrap;overflow-wrap:anywhere')}>{request.additionalRequest}</p>
+                            : <p style={s('font-size:14px;line-height:150%;color:(gray-700)')}>추가 요청이 없어요</p>}
+                    </Panel>
+                    {mergedRequests.length > 0 && (
+                        <Panel title={`합친 요청 ${mergedRequests.length}건`} sub="같은 고객의 중복 요청을 합쳤을 때 지운 요청이에요">
+                            {mergedRequests.map((m) => (
+                                <div key={m.id} style={s('padding-top:14px;border-top:1px solid (gray-200);font-size:14px;line-height:150%')}>
+                                    <b>{[m.destination, m.headcount, m.period, m.budget].filter(Boolean).join(' · ')}</b>
+                                    <div>{[m.name, m.email, m.phone].filter(Boolean).join(' · ')}</div>
+                                    <div className="num" style={s('font-size:13px;color:(gray-700)')}>#{String(m.id).slice(0, 6)} · 접수 {String(m.createdAt || '').slice(0, 10)} · 합침 {String(m.mergedAt || '').slice(0, 10)}</div>
+                                    {m.request && <p lang="ja" style={{ marginTop: 6, whiteSpace: 'pre-wrap' }}>{m.request}</p>}
+                                </div>
+                            ))}
+                        </Panel>
+                    )}
+                    <Panel id="qsec-quote" title="일정과 금액" right={<BoxButton onClick={() => void saveQuoteBasics().then((ok) => { if (ok) flash('일정과 금액을 저장했어요'); })}>일정·금액 저장하기</BoxButton>}>
+                        <div className="sd-fields">
+                            <TextField type="date" label="시작일" value={confirmedStartDate} onChange={(e) => setConfirmedStartDate(e.target.value)} />
+                            <TextField type="date" label="종료일" min={confirmedStartDate || undefined} value={confirmedEndDate} onChange={(e) => setConfirmedEndDate(e.target.value)} />
+                            <NumberField label="인원" suffix="명" style={{ flex: '.6 1 90px' }} value={priceDetail.peopleCount} onValue={(v) => updatePeopleCount(Number(v))} />
                         </div>
-                    </section>
-
-                    <section id="qsec-quote" style={{ scrollMarginTop: 8 }}>
-                        <div className="card">
-                            <div className="card-head"><Icon name="edit_note" style={{ fontSize: 17, color: 'var(--mrt-gray-600)' }} /><h2>견적 제안서 작성 — 일정·금액</h2>
-                                <div className="spacer" style={{ flex: 1 }} />
-                                <button className="btn btn-sm btn-ghost" onClick={saveQuoteBasics}>
-                                    <Icon name="save" style={{ fontSize: 16 }} />일정·금액 저장
-                                </button>
-                            </div>
-                            <div className="card-pad" style={{ paddingTop: 12 }}>
-                                <div className="grid-2" style={{ gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-                                    <label className="field" style={{ marginBottom: 0 }}><span style={{ display: 'block', fontSize: 11, fontWeight: 700, color: 'var(--text-tertiary)', marginBottom: 5 }}>시작일</span>
-                                        <input type="date" className="inp" value={confirmedStartDate} onChange={(e) => setConfirmedStartDate(e.target.value)} /></label>
-                                    <label className="field" style={{ marginBottom: 0 }}><span style={{ display: 'block', fontSize: 11, fontWeight: 700, color: 'var(--text-tertiary)', marginBottom: 5 }}>종료일</span>
-                                        <input type="date" className="inp" value={confirmedEndDate} onChange={(e) => setConfirmedEndDate(e.target.value)} /></label>
-                                </div>
-                                <div className="grid-2" style={{ gridTemplateColumns: '1fr 1fr', gap: 12, marginTop: 12 }}>
-                                    <div className="pay-cell">
-                                        <div className="row" style={{ justifyContent: 'space-between', marginBottom: 6 }}><span style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--text-secondary)' }}>1인 기준가</span></div>
-                                        <div className="row" style={{ gap: 4 }}>
-                                            <input type="text" className="inp" style={{ textAlign: 'right', fontWeight: 700 }} value={formatNumber(priceDetail.pricePerPerson)} placeholder="0"
-                                                onChange={(e) => updatePricePerPerson(unformatNumber(e.target.value))} />
-                                            <span className="cell-muted" style={{ fontSize: 12, flex: 'none' }}>엔</span>
-                                        </div>
-                                    </div>
-                                    <div className="pay-cell">
-                                        <div className="row" style={{ justifyContent: 'space-between', marginBottom: 6 }}><span style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--text-secondary)' }}>인원</span></div>
-                                        <div className="row" style={{ gap: 4 }}>
-                                            <input type="number" min={1} className="inp" style={{ textAlign: 'right', fontWeight: 700 }} value={priceDetail.peopleCount}
-                                                onChange={(e) => updatePeopleCount(Number(e.target.value))} />
-                                            <span className="cell-muted" style={{ fontSize: 12, flex: 'none' }}>명</span>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div className="grid-2" style={{ gridTemplateColumns: '1fr 1fr', gap: 12, marginTop: 12 }}>
-                                    <div className="pay-cell">
-                                        <div className="row" style={{ justifyContent: 'space-between', marginBottom: 6 }}>
-                                            <span style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--text-secondary)' }}>총 견적금액</span>
-                                            <label className="row" style={{ gap: 5, fontSize: 11, fontWeight: 700, color: 'var(--text-tertiary)' }}>
-                                                <input type="checkbox" checked={priceDetail.manualTotal} onChange={(e) => updateManualTotal(e.target.checked)} />
-                                                직접 입력
-                                            </label>
-                                        </div>
-                                        <div className="row" style={{ gap: 4 }}>
-                                            <input type="text" className="inp" style={{ textAlign: 'right', fontWeight: 700 }} value={formatNumber(priceDetail.totalAmount)} placeholder="0"
-                                                disabled={!priceDetail.manualTotal}
-                                                onChange={(e) => setPriceDetail(prev => ({ ...prev, totalAmount: unformatNumber(e.target.value) }))} />
-                                            <span className="cell-muted" style={{ fontSize: 12, flex: 'none' }}>엔</span>
-                                        </div>
-                                    </div>
-                                    <div className="pay-cell paid">
-                                        <div className="row" style={{ justifyContent: 'space-between', marginBottom: 6 }}><span style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--text-secondary)' }}>예약금 (팀당 · 기본 ¥20,000)</span></div>
-                                        <div className="row" style={{ gap: 4 }}>
-                                            <input type="text" className="inp" style={{ textAlign: 'right', fontWeight: 700 }} value={formatNumber(priceDetail.deposit)} placeholder="0"
-                                                onChange={(e) => setPriceDetail({ ...priceDetail, deposit: unformatNumber(e.target.value) })} />
-                                            <span className="cell-muted" style={{ fontSize: 12, flex: 'none' }}>엔</span>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div className="row" style={{ justifyContent: 'space-between', marginTop: 10, padding: '8px 12px', borderRadius: 8, background: 'var(--mrt-gray-50)' }}>
-                                    <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-secondary)' }}>예상 잔금 (현지 결제)</span>
-                                    <b className="cell-price" style={{ fontSize: 15 }}>{quoteBalance.toLocaleString()}엔</b>
-                                </div>
-                            </div>
+                        <div className="sd-fields">
+                            <NumberField label="1인 기준가" suffix="엔" placeholder="0" value={priceDetail.pricePerPerson || ''} onValue={(v) => updatePricePerPerson(Number(v) || 0)} />
+                            <NumberField label="총 견적금액" suffix="엔" placeholder="0" readOnly={!priceDetail.manualTotal} value={priceDetail.totalAmount || ''} onValue={(v) => setPriceDetail((prev) => ({ ...prev, totalAmount: Number(v) || 0 }))} />
+                            <NumberField label="예약금 (팀당)" suffix="엔" placeholder="0" value={priceDetail.deposit || ''} onValue={(v) => setPriceDetail({ ...priceDetail, deposit: Number(v) || 0 })} />
                         </div>
-                    </section>
-
-                    </div>
+                        <div style={s('display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px')}>
+                            <Checkbox checked={priceDetail.manualTotal} onChange={updateManualTotal}>총 견적금액을 직접 입력할게요</Checkbox>
+                            <span style={s('font-size:14px;color:(gray-700)')}>현지에서 받을 잔금 <b className="num" style={s('color:(gray-900)')}>{yenText(quoteBalance)}</b></span>
+                        </div>
+                    </Panel>
                 </div>
 
-                {/* 우측 액션 레일 — 확정 문서 발송과 같은 문서 단위 흐름 */}
-                <aside className="reservation-action-rail">
-                    <div className="action-rail-head">
-                        <div>
-                            <span className="action-rail-eyebrow">문서</span>
-                            <h2>문서와 고객 발송</h2>
-                        </div>
-                        <span className={`badge ${quoteSent ? 'b-green' : canSendEstimate ? 'b-blue' : 'b-amber'}`}>
-                            {quoteSent ? '1/1 완료' : '0/1 대기'}
-                        </span>
-                    </div>
-
-                    <div className="action-rail-stack">
-                        <section className="action-doc active">
-                            <button type="button" className="action-doc-title">
-                                <span className="action-doc-icon tint-blue"><Icon name="request_quote" /></span>
-                                <span>
-                                    <b>견적 제안서</b>
-                                    <small>{quoteDocStatusText}</small>
-                                </span>
-                                <Icon name={quoteSent ? 'check_circle' : 'chevron_right'} />
-                            </button>
-                            {!quoteSent && (
-                                <select className="inp" value={itineraryTemplateId} onChange={(e) => handleTemplateChange(e.target.value)}>
-                                    <option value="">일정표 없음 (비용만 안내)</option>
-                                    {templatesList.map((t) => (<option key={t.id} value={t.id}>{t.name}</option>))}
-                                </select>
-                            )}
-                            <div className="action-doc-buttons">
-                                {!quoteSent ? (
-                                    <>
-                                        <button className="btn btn-sm btn-blue" onClick={() => void handleSend()} disabled={sending || !request.email} title={!canSendEstimate ? `확인 필요: ${missingSendItems.join(', ')}` : undefined}>
-                                            <Icon name="send" style={{ fontSize: 16 }} />{sendFailed ? '다시 보내기' : '고객에게 발송'}
-                                        </button>
-                                        <button className="btn btn-sm btn-ghost" onClick={() => setDocEditorOpen(true)}>
-                                            <Icon name="edit_document" style={{ fontSize: 16 }} />{request.documentContent || request.document_content ? '편집' : '견적서 만들기'}
-                                        </button>
-                                        <button className="btn btn-sm btn-ghost" onClick={handlePreview} disabled={previewSaving}>
-                                            <Icon name="visibility" style={{ fontSize: 16 }} />{previewSaving ? '저장 중…' : '미리보기'}
-                                        </button>
-                                        <button className="btn btn-sm btn-ghost" onClick={copyEstimatePageUrl}>
-                                            <Icon name={copiedEstimateUrl ? 'check' : 'content_copy'} style={{ fontSize: 16 }} />{copiedEstimateUrl ? '복사됨' : '링크'}
-                                        </button>
-                                    </>
-                                ) : (
-                                    <>
-                                        <button className="btn btn-sm btn-blue" onClick={handlePreview} disabled={previewSaving}>
-                                            <Icon name="visibility" style={{ fontSize: 16 }} />{previewSaving ? '저장 중…' : '미리보기'}
-                                        </button>
-                                        <button className="btn btn-sm btn-ghost" onClick={() => setDocEditorOpen(true)}>
-                                            <Icon name="edit_document" style={{ fontSize: 16 }} />편집
-                                        </button>
-                                        <button className="btn btn-sm btn-ghost" onClick={copyEstimatePageUrl}>
-                                            <Icon name={copiedEstimateUrl ? 'check' : 'content_copy'} style={{ fontSize: 16 }} />{copiedEstimateUrl ? '복사됨' : '링크'}
-                                        </button>
-                                        <button className="btn btn-sm btn-ghost" onClick={() => void handleSend()} disabled={sending || !request.email}>
-                                            <Icon name="forward_to_inbox" style={{ fontSize: 16 }} />재발송
-                                        </button>
-                                    </>
-                                )}
+                <div className="sd-col-rail">
+                    <Panel id="qsec-docs" title="문서와 고객 발송" right={<Pill>{doneSteps >= 2 ? 1 : 0} / 1 완료</Pill>}>
+                        <div className="sd-soft">
+                            <div style={s('display:flex;align-items:center;gap:12px')}>
+                                <span className={`sd-ico${sendFailed ? ' red' : ''}`}><SdIcon name={sendFailed ? 'warn' : 'doc'} size={20} /></span>
+                                <div style={s('flex:1;min-width:0')}>
+                                    <div style={s('font-size:15px;font-weight:bold;line-height:135%')}>견적 제안서</div>
+                                    <div style={s('font-size:13px;line-height:150%;color:(gray-700)')}>{quoteDocStatusText}</div>
+                                </div>
                             </div>
-                        </section>
-
+                            {!quoteSent && (
+                                <SelectBox aria-label="일정표 템플릿" value={itineraryTemplateId} onValue={(v) => void handleTemplateChange(v)}>
+                                    <option value="">일정표 없음 (비용만 안내)</option>
+                                    {templatesList.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+                                </SelectBox>
+                            )}
+                            <div style={s('display:flex;align-items:center;gap:6px')}>
+                                <div style={s('flex:1;min-width:0')}>
+                                    <BoxButton
+                                        full variant={quoteSent ? 'tertiary' : 'secondary'} className={quoteSent ? 'on-soft' : ''} disabled={sending || !request.email} onClick={() => void handleSend()}
+                                        title={!request.email ? '고객 메일 주소가 없어요' : !canSendEstimate ? `확인 필요: ${missingSendItems.join(', ')}` : undefined}
+                                    >{sending ? '보내는 중…' : quoteSent || sendFailed ? '다시 보내기' : '고객에게 보내기'}</BoxButton>
+                                </div>
+                                <IconButton icon="edit" label={hasQuoteItinerary ? '견적 제안서 편집' : '견적 제안서 만들기'} onClick={() => setDocEditorOpen(true)} />
+                                <IconButton icon="eye" label="견적 제안서 미리보기" disabled={previewSaving} onClick={() => void handlePreview()} />
+                                <IconButton icon="link" label="견적 제안서 링크 복사" onClick={() => void copyEstimatePageUrl()} />
+                            </div>
+                        </div>
                         {/* 사이트 예약 요청뿐 아니라 LINE·메일로 확정한 경우에도 바로 전환할 수 있게 발송된 견적에도 표시 */}
                         {(request.status === 'reservation_requested' || request.status === 'answered') && (
-                            <button className="btn btn-blue action-send-all" onClick={onOpenConvert} title="견적서 일정·사진·금액을 그대로 옮겨 예약과 확정일정표를 만듭니다">
-                                <Icon name="sync_alt" style={{ fontSize: 17 }} />예약으로 전환
-                            </button>
+                            <BoxButton full variant="secondary" onClick={onOpenConvert} title="견적서 일정, 사진, 금액을 그대로 옮겨 예약과 확정 일정표를 만들어요">예약으로 전환하기</BoxButton>
                         )}
-                    </div>
-
-                    <div className="action-rail-group">
-                        <h3>고객 공유</h3>
-                        <button className="action-link" onClick={copyEstimateCustomerMessage}>
-                            <Icon name="content_copy" />
-                            <span><b>고객 안내문 복사</b><small>견적 페이지 링크와 확인 안내를 함께 복사합니다.</small></span>
-                            <Icon name="chevron_right" />
-                        </button>
-                        <button className="action-link" onClick={copyEstimatePageUrl}>
-                            <Icon name="link" />
-                            <span><b>고객 페이지 링크</b><small>고객이 견적 내용과 일정을 확인하는 페이지입니다.</small></span>
-                            <Icon name="chevron_right" />
-                        </button>
-                        {(!quoteSent || sendFailed) && !['reservation_requested', 'converted', 'completed'].includes(request.status) && (
-                            <button className="action-link" onClick={() => void handleSend(true)} disabled={sending}>
-                                <Icon name="task_alt" />
-                                <span><b>직접 전달 완료</b><small>LINE · Gmail 등으로 링크를 보냈으면 눌러 주세요. 메일은 나가지 않습니다.</small></span>
-                                <Icon name="chevron_right" />
-                            </button>
-                        )}
-                    </div>
-
-                    <div className="action-rail-group">
-                        <h3>외부 견적서 링크 <span style={{ fontWeight: 700, color: 'var(--text-tertiary)' }}>(선택)</span></h3>
-                        <input type="url" className="inp" value={estimateUrl} onChange={(e) => setEstimateUrl(e.target.value)} placeholder="https://... (비우면 시스템 견적 페이지)" />
-                    </div>
-
-                    <div className="action-rail-group">
-                        <h3>고객 안내문 <span style={{ fontWeight: 700, color: 'var(--text-tertiary)' }}>(선택)</span></h3>
-                        <div className="row" style={{ gap: 5, marginBottom: 6, flexWrap: 'wrap' }}>
-                            {quickNotes.map((note) => (
-                                <button key={note.label} className="btn btn-sm btn-ghost" onClick={() => setAdminNote(note.text)}>{note.label}</button>
-                            ))}
+                        <div style={s('padding-top:8px;border-top:1px solid (gray-200)')}>
+                            <button type="button" className="sd-linkrow" onClick={() => void copyEstimateCustomerMessage()}><SdIcon name="copy" size={20} /><span><b>고객 안내문 복사</b><small>견적 페이지 링크와 확인 안내를 함께 복사해요</small></span></button>
+                            <button type="button" className="sd-linkrow" onClick={() => void copyEstimatePageUrl()}><SdIcon name="link" size={20} /><span><b>고객 페이지 링크 복사</b><small>고객이 견적과 일정을 확인하는 페이지예요</small></span></button>
+                            {(!quoteSent || sendFailed) && !['reservation_requested', 'converted', 'completed'].includes(request.status) && (
+                                <button type="button" className="sd-linkrow" disabled={sending} onClick={() => void handleSend(true)}><SdIcon name="check" size={20} /><span><b>직접 전달했어요</b><small>LINE이나 Gmail로 링크를 보냈으면 눌러주세요. 메일은 나가지 않아요</small></span></button>
+                            )}
                         </div>
-                        <textarea className="inp" style={{ height: 84, padding: '8px 10px', resize: 'vertical' }} value={adminNote} onChange={(e) => setAdminNote(e.target.value)} placeholder="고객 화면에는 일본어로 보이므로 일본어 안내문을 입력하세요." />
-                    </div>
-
-                    <div className="action-rail-group">
-                        <h3>발송 전 체크</h3>
-                        {checklistItems.map((item) => (
-                            <div key={item.label} className="row" style={{ justifyContent: 'space-between', padding: '4px 0' }}>
-                                <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-secondary)' }}>{item.label}{item.optional && <span style={{ marginLeft: 4, fontSize: 10.5, color: 'var(--text-tertiary)' }}>선택</span>}</span>
-                                <Icon name={item.done ? 'check_circle' : 'radio_button_unchecked'} style={{ fontSize: 17, color: item.done ? 'var(--mrt-green)' : 'var(--mrt-gray-300)' }} />
-                            </div>
-                        ))}
-                    </div>
-                </aside>
-                </div>
-
-                {/* Footer */}
-                <div className="drawer-foot">
-                    <span className="cell-muted" style={{ fontSize: 12 }}>요청 일시: {request.date} ({request.createdAt})</span>
-                    <div className="spacer" style={{ flex: 1 }} />
-                    <button className="btn btn-ghost" onClick={onClose}>닫기</button>
+                    </Panel>
+                    <Panel title="고객 안내문">
+                        <div style={s('display:flex;flex-wrap:wrap;gap:8px')}>
+                            {quickNotes.map((note) => <BoxButton key={note.label} onClick={() => setAdminNote(note.text)}>{note.label}</BoxButton>)}
+                        </div>
+                        <MultilineTextField rows={3} aria-label="고객에게 함께 보낼 안내문 (선택)" placeholder="고객에게 함께 보낼 안내문 (선택, 일본어)" value={adminNote} onChange={(e) => setAdminNote(e.target.value)} />
+                        <TextField type="url" label="외부 견적서 링크 (선택)" placeholder="비우면 시스템 견적 페이지로 보내요" value={estimateUrl} onChange={(e) => setEstimateUrl(e.target.value)} />
+                    </Panel>
                 </div>
             </div>
-        </div>
 
+            {toast && <div role="status" className="sd-toast"><SdIcon name="check" size={18} />{toast}</div>}
 
             <ReservationDocumentEditor
                 open={docEditorOpen}
@@ -1056,7 +814,6 @@ export const QuoteDetailModal: React.FC<{
                 previewUrl={estimatePageUrl}
                 marginOwner={{ kind: 'quote', id: request.id }}
             />
-
-    </>
+        </AdminLayout>
     );
 };

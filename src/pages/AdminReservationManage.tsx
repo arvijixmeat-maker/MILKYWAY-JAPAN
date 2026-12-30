@@ -1,19 +1,25 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
-import { CalendarDays, Check, ChevronLeft, ChevronRight, Download, FilePen, Plus, ReceiptText, RefreshCw, Search, SlidersHorizontal, Trash2, Users } from 'lucide-react';
-import { Button, ChipFilter, EmptyState, Modal, STATUS_META, toneClass } from '../components/admin/ui';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { AdminLayout } from '../components/admin/AdminLayout';
+import { BookingList } from '../components/admin/bookings/BookingList';
+import { BLANK_ADD, BLANK_QUOTE, BookingNewSheet, QuoteNewSheet, SOURCE_OPTIONS } from '../components/admin/bookings/NewSheets';
+import { BOOKED_STATUSES, BOOKING_VIEW_LABEL, isContractWaiting, isQuietQuote, openHref, type BookingView } from '../components/admin/bookingViews';
+import { BoxButton, Empty, IconButton, InfoList, MultilineTextField, NumberField, Panel, Pill, Progress, SelectBox, Sheet, TextButton, TextField, Tile } from '../components/admin/seed/ui';
+import { SdIcon, type SdIconName } from '../components/admin/seed/icons';
+import { GerArt } from '../components/admin/seed/art';
+import { s } from '../components/admin/seed/style';
 import { GuideLinkButton, GuideLinkChip, guideLinkEventText, noticeArrival, type GuideLinkEvent, type GuideLinkView } from '../components/admin/GuideLinkButton';
-import { Icon } from '../components/admin/console/Icon';
+import { useUser } from '../contexts/UserContext';
 import { api } from '../lib/api';
 import {
     JLPT_FILTERS, ROLE_FILTERS, guideProfileOf, guideTagKo, passesJlpt, passesRole, vehicleTextKo,
     type JlptFilter, type RoleFilter,
 } from '../lib/guideProfile';
-import { DEPOSIT_PER_GROUP, groupDeposit } from '../constants/company';
+import { groupDeposit } from '../constants/company';
 import { type QuoteRequest, ConvertSelectionModal, QuoteDetailModal } from '../components/admin/QuoteModals';
-import { buildReservationFromQuote } from '../components/admin/quoteConvert';
-import { groupDuplicates, quoteFollowUp, type FollowUp } from '../components/admin/quoteFollowUp';
-import { FollowUpBadges } from '../components/admin/QuoteFollowUpParts';
+import { buildReservationFromQuote, channelOf } from '../components/admin/quoteConvert';
+import { groupDuplicates, quoteFollowUp, type FollowUp, type QuoteLike } from '../components/admin/quoteFollowUp';
+import { MergeModal, ReminderModal, type MergeItem } from '../components/admin/QuoteFollowUpParts';
 import { numberKey } from '../components/admin/recordNo';
 import { sendNotificationEmailOrThrow } from '../lib/email';
 import { requestCustomerMail, useConfirmMailAsk } from '../components/admin/ConfirmMailAsk';
@@ -126,22 +132,6 @@ interface Reservation {
     quoteDetail?: QuoteRequest;
 }
 
-const SOURCE_OPTIONS: Array<{ v: string; l: string }> = [
-    { v: 'instagram', l: '인스타그램' },
-    { v: 'facebook', l: '페이스북' },
-    { v: 'line', l: 'LINE' },
-    { v: 'email', l: '메일' },
-    { v: 'phone', l: '전화' },
-    { v: 'website', l: '홈페이지' },
-    { v: 'visit', l: '직접방문' },
-    { v: 'other', l: '기타' },
-];
-const sourceLabel = (s?: string) => SOURCE_OPTIONS.find(o => o.v === s)?.l || (s === 'quote' ? '견적 전환' : (s || ''));
-const sourceColor = (_s?: string): { bg: string; fg: string } => ({ bg: 'var(--mw-gray-100)', fg: 'var(--mw-gray-800)' });
-const BLANK_ADD = { customerName: '', phone: '', email: '', source: 'line', productName: '', startDate: '', endDate: '', people: '1', totalAmount: '', deposit: '', status: 'pending_payment', notes: '' };
-// 견적 직접 만들기 (인스타·페이스북·메일 문의)
-const BLANK_QUOTE = { name: '', source: 'instagram', contact: '', email: '', destination: '', people: '2', startDate: '', endDate: '', memo: '' };
-
 interface ProductSummary {
     id?: string;
     name?: string;
@@ -217,7 +207,7 @@ const getQuoteAction = (reservation: Reservation) => {
         };
     }
 
-    switch (reservation.status) {
+    switch (isNewStatus(reservation.status) ? 'new' : reservation.status) {
         case 'new':
             return {
                 label: '검토 시작',
@@ -263,7 +253,7 @@ const getQuoteAction = (reservation: Reservation) => {
 
 const getWorkflowMeta = (reservation: Reservation) => {
     if (reservation.type === 'quote') {
-        return quoteWorkflowMeta[reservation.status] || {
+        return quoteWorkflowMeta[isNewStatus(reservation.status) ? 'new' : reservation.status] || {
             label: '견적 진행',
             hint: '상태 확인 필요',
             icon: 'request_quote',
@@ -287,31 +277,50 @@ const getWorkflowMeta = (reservation: Reservation) => {
     }
 
     return {
-        label: '예약 관리',
+        label: STATUS_LABELS[reservation.status] || '예약 관리',
         hint: '상세 확인',
         icon: 'assignment',
     };
 };
 
-// status → design-system badge tone (b-*) for the new admin console look
-// 톤은 관리자 UI 키트의 상태표(ui/status.ts) 하나를 따른다.
-const STATUS_TONE: Record<string, string> = Object.fromEntries(
-    Object.entries(STATUS_META).map(([key, meta]) => [key, toneClass(meta.tone)]),
-);
-
-/** 목록 위 단계 칩 — value 는 예전 상태 필터 값 그대로 */
-const STAGE_CHIPS: { value: string; label: string; status?: string }[] = [
-    { value: '전체 상태', label: '전체' },
-    { value: '신규 견적', label: '신규 요청', status: 'new' },
-    { value: '견적 작성 중', label: '견적 작성 중', status: 'processing' },
-    { value: '견적 발송 완료', label: '견적 발송 완료', status: 'answered' },
+/** 목록 위 단계 — icon 이 있으면 큰 칸, 없으면 그 아래 작은 글자. value 는 예전 상태 필터 값 그대로 */
+const STAGE_CHIPS: { value: string; label: string; status?: string; icon?: SdIconName }[] = [
+    { value: '전체 상태', label: '전체', icon: 'dashboard' },
+    { value: '신규 견적', label: '신규 요청', status: 'new', icon: 'inbox' },
+    { value: '견적 작성 중', label: '작성 중', status: 'processing', icon: 'edit' },
+    { value: '견적 발송 완료', label: '견적 발송', status: 'answered', icon: 'mail' },
+    { value: '입금 대기', label: '입금 대기', status: 'pending_payment', icon: 'wallet' },
+    { value: '예약 확정', label: '예약 확정', status: 'confirmed', icon: 'check' },
     { value: '예약 요청', label: '예약 요청', status: 'reservation_requested' },
-    { value: '입금 대기', label: '입금 대기', status: 'pending_payment' },
     { value: '결제 완료', label: '결제 완료', status: 'paid' },
-    { value: '예약 확정', label: '예약 확정', status: 'confirmed' },
     { value: '여행 완료', label: '여행 완료', status: 'completed' },
     { value: '취소됨', label: '취소됨', status: 'cancelled' },
 ];
+const isNewStatus = (status?: string) => status === 'new' || status === 'pending';
+/** 大人2名、子供1名 → 대인 2명, 소인 1명 */
+const peopleKo = (v?: string) => String(v || '').replace(/大人\s*/g, '대인 ').replace(/(?:子供|子ども|小人|こども)\s*/g, '소인 ').replace(/幼児\s*/g, '유아 ').replace(/名/g, '명').replace(/[、，]\s*/g, ', ').trim();
+const productTextOf = (res: { type: string; productName?: string }) => (res.type === 'quote' ? String(res.productName || '').replace(/ 맞춤 견적$/, '') : res.productName) || '상품 미정';
+/** 2027.05.01 – 05.04 (견적은 고객이 적은 희망 일정에서 날짜를 읽고, 날짜가 없으면 적은 그대로) */
+const rangeOf = (res: { startDate?: string; endDate?: string; date?: string }): string => {
+    const found = [...String(res.startDate ? `${res.startDate} ${res.endDate || ''}` : res.date || '').matchAll(/(\d{4})[-./年]\s*(\d{1,2})[-./月]\s*(\d{1,2})/g)]
+        .map((m) => [m[1], m[2].padStart(2, '0'), m[3].padStart(2, '0')]);
+    if (found.length === 0) return res.date || '날짜 미정';
+    const [a, b] = found;
+    if (!b || a.join() === b.join()) return a.join('.');
+    return `${a.join('.')} – ${b[0] === a[0] ? b.slice(1).join('.') : b.join('.')}`;
+};
+const hasContractSent = (r: { history?: Array<{ type?: string; description?: string; detail?: string }> }) => Boolean(r.history?.some((e) =>
+    e.type === 'email' && (String(e.description || '').includes('契約') || String(e.detail || '').includes('/documents/contract/'))));
+/** 대시보드 · 머리 부분에서 누른 묶음에 드는지 */
+const inView = (r: Reservation, view: BookingView): boolean => {
+    const today = localTodayKey();
+    if (view === 'quiet') return r.type === 'quote' && isQuietQuote((r.quoteDetail || {}) as unknown as Parameters<typeof isQuietQuote>[0]);
+    if (r.type === 'quote') return false;
+    if (view === 'contract_sent') return hasContractSent(r);
+    if (view === 'contract') return isContractWaiting({ status: r.status, startDate: r.startDate, contractSent: !!r.contractUrl, contractFilled: contractFilled(r.contractData) }, today);
+    return BOOKED_STATUSES.has(r.status) && !!r.startDate && r.startDate >= today && r.startDate <= addDaysKey(today, 30);
+};
+type DetailTab = 'order' | 'pay' | 'assign' | 'memo';
 const reservationNoOf = (res: Reservation) => res.reservationNumber || res.quoteNumber || `#${res.id.slice(0, 8).toUpperCase()}`;
 const typeLabelOf = (res: Reservation) => (res.type === 'quote' ? '맞춤견적' : res.type === 'custom' ? '맞춤예약' : '일반상품');
 const amountOf = (res: Reservation) => (typeof res.totalAmount === 'number' && !isNaN(res.totalAmount) && res.totalAmount > 0 ? `¥${res.totalAmount.toLocaleString()}` : '–');
@@ -321,9 +330,6 @@ const pageWindow = (current: number, total: number): number[] => {
     const start = Math.max(1, Math.min(current - 2, last - 4));
     return Array.from({ length: Math.min(5, last) }, (_, i) => start + i);
 };
-
-// 「곧 출발하는 투어」에 노출할 확정 상태 — 입금 대기(pending_payment)는 제외한다.
-const CONFIRMED_TOUR_STATUSES = new Set(['confirmed', 'paid']);
 
 const STATUS_LABELS: Record<string, string> = {
     pending_payment: '입금 대기',
@@ -340,62 +346,76 @@ const STATUS_LABELS: Record<string, string> = {
 
 // 숙소 배정 보드(Байр захиалга)의 수배 상태(몽골어 저장값) → 한국어 라벨·색.
 // 상세에서는 읽기 전용 표시만 — 상태의 원천은 보드(몽골 현지 스태프).
-const BOOKING_STATUS_KO: Record<string, { label: string; bg: string; fg: string }> = {
-    'Илгээгээгүй': { label: '수배 미발송', bg: 'var(--mw-gray-100)', fg: 'var(--mw-gray-800)' },
-    'Имэйл илгээсэн': { label: '메일 발송됨', bg: 'var(--mw-accent-soft)', fg: 'var(--mw-accent)' },
-    'Хариу ирсэн': { label: '회신 수신', bg: 'var(--mw-warn-soft)', fg: 'var(--mw-accent)' },
-    'Баталгаажсан': { label: '수배 확정', bg: 'var(--mw-accent)', fg: 'var(--mw-on-dark)' },
+const BOOKING_STATUS_KO: Record<string, { label: string; tone: 'gray' | 'mint' | 'red' | 'blue' }> = {
+    'Илгээгээгүй': { label: '수배 미발송', tone: 'gray' },
+    'Имэйл илгээсэн': { label: '메일 발송됨', tone: 'blue' },
+    'Хариу ирсэн': { label: '회신 수신', tone: 'blue' },
+    'Баталгаажсан': { label: '수배 확정', tone: 'mint' },
 };
+const yenText = (n?: number) => `¥${Math.round(n || 0).toLocaleString('ja-JP')}`;
+const sourceLabel = (v?: string) => SOURCE_OPTIONS.find((o) => o.v === v)?.l || (v === 'quote' ? '견적 전환' : v || '');
+const isMacLike = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || '');
+/** 처리 이력의 종류별 아이콘 */
+const LOG_ICON: Record<string, SdIconName> = {
+    created: 'plus', email: 'mail', payment: 'wallet', payment_confirmed: 'wallet', admin_payment: 'wallet', document_added: 'doc', assignment: 'people', guide_link: 'link',
+    confirmation_email_sent: 'mail', payment_confirmation_email_sent: 'mail', request_email_sent: 'mail', contract_reminder: 'mail', contract_submitted: 'contract', status_change: 'refresh', review_submitted: 'star',
+};
+/** 숙소 → 지역 이름. 숙소 표에는 지역 칸이 따로 없어 주소에서 읽고, 주소가 없으면 「지역 미등록」 */
+const STAY_REGIONS: [string, RegExp][] = [
+    ['테렐지', /terelj|테를지|테렐지|テレルジ/i],
+    ['둔드고비', /dundgov|둔드고비|baga gazr|バガガズリン/i],
+    ['남고비', /[oö]mn[oö]gov|umnugov|남고비|dalanzadgad|달란자드가드|南ゴビ/i],
+    ['홉스굴', /kh?[uö]vsg|홉스굴|フブスグル|hatgal|khatgal|murun|m[oö]r[oö]n/i],
+    ['아르항가이', /arkhangai|아르항가이|tsenkher|쳉헤르|ツェンヘル|tsetserleg/i],
+    ['우부르항가이', /[oöu]v[oöu]rkhangai|우부르항가이|kharkhorin|karakorum|카라코룸|カラコルム/i],
+    ['볼강', /bulgan|볼강|볼간|elsen|엘승|エルセン/i],
+    ['에르데네트', /erdenet|에르데네트|エルデネト/i],
+    ['울란바타르', /ulaan ?ba+t[ao]r|울란바|ウランバートル|khoro|duureg|district|\bub\b/i],
+];
+const stayRegionOf = (a: { region?: string; city?: string; location?: string }): string => {
+    const text = [a.region, a.city, a.location].filter(Boolean).join(' ').trim();
+    if (!text) return '지역 미등록';
+    return STAY_REGIONS.find(([, re]) => re.test(text))?.[0] || '그 밖의 지역';
+};
+const stayOrder = (r: string) => (r === '울란바타르' ? -1 : r === '그 밖의 지역' ? 98 : r === '지역 미등록' ? 99 : 0);
 
+/** 상태 바꾸기 — 예약 · 견적 두 줄 메뉴 */
+const STATUS_GROUPS: [string, Reservation['status'][]][] = [
+    ['예약', ['pending_payment', 'paid', 'confirmed', 'completed', 'cancelled']],
+    ['견적', ['new', 'processing', 'answered', 'reservation_requested', 'converted']],
+];
 const StatusDropdown = ({ status, onChange }: { status: string, onChange: (s: Reservation['status']) => void }) => {
-    const [isOpen, setIsOpen] = useState(false);
-    const dropdownRef = React.useRef<HTMLDivElement>(null);
-
-    React.useEffect(() => {
-        const handleClickOutside = (event: MouseEvent) => {
-            if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
-                setIsOpen(false);
-            }
-        };
-        document.addEventListener('mousedown', handleClickOutside);
-        return () => document.removeEventListener('mousedown', handleClickOutside);
-    }, []);
-
-    const labels = STATUS_LABELS;
-
-    const statusKey = status as keyof typeof labels;
-    const tone = STATUS_TONE[status] || 'b-gray';
-
-    const handleSelect = (newStatus: Reservation['status']) => {
-        onChange(newStatus);
-        setIsOpen(false);
-    };
-
+    const [open, setOpen] = useState(false);
+    const box = useRef<HTMLDivElement>(null);
+    useEffect(() => {
+        if (!open) return;
+        const onDown = (e: MouseEvent) => { if (!box.current?.contains(e.target as Node)) setOpen(false); };
+        const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
+        document.addEventListener('mousedown', onDown);
+        document.addEventListener('keydown', onKey);
+        return () => { document.removeEventListener('mousedown', onDown); document.removeEventListener('keydown', onKey); };
+    }, [open]);
     return (
-        <div className="statusdd" ref={dropdownRef}>
-            <button
-                type="button"
-                onClick={() => setIsOpen(!isOpen)}
-                className={`badge statusdd-btn ${tone}`}
-            >
-                <span className={`sd-dot ${tone}`} />
-                <span>{labels[statusKey] || status}</span>
-                <Icon name={isOpen ? 'expand_less' : 'expand_more'} style={{ fontSize: 16, opacity: 0.7 }} />
+        <div ref={box} style={{ position: 'relative' }}>
+            <button type="button" className="sd-status" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+                <span className="sd-dot" style={{ background: status === 'cancelled' ? 'var(--seed-semantic-color-danger)' : 'var(--seed-scale-color-gray-900)' }} />
+                {STATUS_LABELS[status] || status} <SdIcon name="down" size={16} />
             </button>
-
-            {isOpen && (
-                <div className="statusdd-menu">
-                    {(Object.keys(labels) as Array<keyof typeof labels>).map((key) => (
-                        <button
-                            key={key}
-                            type="button"
-                            onClick={() => handleSelect(key)}
-                            className={`statusdd-item${status === key ? ' on' : ''}`}
-                        >
-                            <span className={`sd-dot ${STATUS_TONE[key] || 'b-gray'}`} />
-                            <span style={{ flex: 1 }}>{labels[key]}</span>
-                            {status === key && <Icon name="check" style={{ fontSize: 14 }} />}
-                        </button>
+            {open && (
+                <div role="menu" aria-label="상태 바꾸기" className="sd-menu sd-status-menu">
+                    {STATUS_GROUPS.map(([group, keys]) => (
+                        <div key={group}>
+                            <div style={s('padding:8px 12px 6px;font-size:12px;color:(gray-700)')}>{group}</div>
+                            {keys.map((key) => {
+                                const on = key === status;
+                                return (
+                                    <button key={key} type="button" role="menuitemradio" aria-checked={on} onClick={() => { setOpen(false); if (!on) onChange(key); }}>
+                                        <span className="sd-dot" style={{ background: key === 'cancelled' ? 'var(--seed-semantic-color-danger)' : on ? 'var(--seed-scale-color-gray-900)' : undefined }} />
+                                        <span style={{ flex: 1 }}>{STATUS_LABELS[key]}</span>{on && <SdIcon name="check" size={18} />}
+                                    </button>
+                                );
+                            })}
+                        </div>
                     ))}
                 </div>
             )}
@@ -403,13 +423,13 @@ const StatusDropdown = ({ status, onChange }: { status: string, onChange: (s: Re
     );
 };
 
-const ReservationDetailModal = ({ reservation, onClose, onUpdate: saveReservation, onHistory, products = [] }: {
+const ReservationDetailModal = ({ reservation, onClose, onUpdate: saveReservation, onHistory, initialTab = 'order' }: {
     reservation: Reservation | null, onClose: () => void,
+    initialTab?: DetailTab,
     /** false = 확정 메일 창을 닫아 저장하지 않음 */
     onUpdate: (updated: Reservation) => Promise<boolean>,
     /** 서버가 덧붙인 처리 이력을 화면에 반영 */
     onHistory: (id: string, history: HistoryEntry[]) => void,
-    products?: ProductSummary[],
 }) => {
     const [isEditing, setIsEditing] = useState(false);
     const [editForm, setEditForm] = useState<Reservation | null>(null);
@@ -429,7 +449,6 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate: saveReservatio
     const [accommodationList, setAccommodationList] = useState<any[]>([]);
     const [hotelList, setHotelList] = useState<any[]>([]);
     const [memoDraft, setMemoDraft] = useState('');
-    const [memoFocused, setMemoFocused] = useState(false);
     const [copiedDocId, setCopiedDocId] = useState<string | null>(null);
     const [templatesList, setTemplatesList] = useState<any[]>([]);
     const [sendingItinerary, setSendingItinerary] = useState(false);
@@ -437,8 +456,23 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate: saveReservatio
     const [sendingAllDocs, setSendingAllDocs] = useState(false);
     const [docEditorOpen, setDocEditorOpen] = useState(false);
     const [activeDocument, setActiveDocument] = useState<'itinerary' | 'contract'>('itinerary');
-    // Trip.com식 원페이지: 탭 대신 섹션 앵커 스크롤
-    const [activeSec, setActiveSec] = useState<'info' | 'pay' | 'assign' | 'log'>('info');
+    const [tab, setTab] = useState<DetailTab>(initialTab);
+    const [staySearch, setStaySearch] = useState('');
+    const [stayRegion, setStayRegion] = useState('전체');
+    const [allLogs, setAllLogs] = useState(false);
+    /** 현장 기록(/api/tour-ops) — 가이드가 잔금을 받은 날 · 받은 사람 */
+    const [opsRow, setOpsRow] = useState<{ balanceAt?: string; balanceBy?: string; balanceRole?: string } | null>(null);
+    const { user } = useUser();
+    const actor = (user?.name || '').trim() || '관리자';
+    useEffect(() => {
+        const id = reservation?.id;
+        if (!id) return;
+        let alive = true;
+        api.tourOps.list()
+            .then((res: any) => { if (alive) setOpsRow((res?.items || []).find((o: any) => String(o.reservationId) === id) || null); })
+            .catch(() => { /* 표가 없으면 기록 없이 */ });
+        return () => { alive = false; };
+    }, [reservation?.id]);
     // 가이드 링크 발급 · 재발급 · 끊김 기록(guide_links 표) — 처리 이력에 섞어 보여 준다. 고객에게는 나가지 않음.
     const [guideLinkEvents, setGuideLinkEvents] = useState<GuideLinkEvent[]>([]);
     // 지금 살아 있는 링크 — 담당 가이드 카드에 상태(열람 · 안 열어 봄)와 복사 · 보내기를 바로 보여 준다
@@ -460,12 +494,6 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate: saveReservatio
         return () => { alive = false; window.clearTimeout(t); };
     }, [reservation?.id, guideKey]);
     const [paypalBusy, setPaypalBusy] = useState(false);
-    const bodyRef = useRef<HTMLDivElement | null>(null);
-    const scrollToSec = (id: 'info' | 'pay' | 'assign' | 'log') => {
-        setActiveSec(id);
-        bodyRef.current?.querySelector(`#sec-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    };
-
     useEffect(() => {
         api.itineraryTemplates.list().then((data: any) => {
             if (Array.isArray(data)) setTemplatesList(data);
@@ -501,6 +529,13 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate: saveReservatio
     if (!reservation || !editForm) return null;
 
     // Toggle Payment Status Logic
+    /** 입금을 직접 확인 · 취소한 기록 (관리자만 보는 이력) — 「입금 내역」의 입금일 · 확인한 사람 */
+    const paymentEntry = (kind: 'deposit' | 'balance', paid: boolean, amount: number) => ({
+        timestamp: new Date().toISOString(), type: 'admin_payment', kind, paid, by: actor,
+        description: `${kind === 'deposit' ? '예약금' : '잔금'} ${paid ? '입금을 확인했어요' : '입금 확인을 취소했어요'}`,
+        detail: `¥${(amount || 0).toLocaleString()} · ${actor}`,
+    });
+    const setPeople = (n: number) => setEditForm((prev) => (prev ? { ...prev, totalPeople: Math.max(0, n), headcount: `${Math.max(0, n)}명` } : prev));
     const toggleTotalStatus = () => {
         // Master toggle logic
         // If currently paid -> switch to pending (unpaid)
@@ -514,7 +549,14 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate: saveReservatio
             ...editForm,
             status: newStatus,
             depositStatus: isCurrentlyPaid ? editForm.depositStatus : 'paid',
-            balanceStatus: isCurrentlyPaid ? editForm.balanceStatus : 'paid'
+            balanceStatus: isCurrentlyPaid ? editForm.balanceStatus : 'paid' as const,
+            ...(isCurrentlyPaid ? {} : {
+                history: [
+                    ...(editForm.history || []),
+                    ...(editForm.depositStatus === 'paid' ? [] : [paymentEntry('deposit', true, editForm.deposit)]),
+                    ...(editForm.balanceStatus === 'paid' ? [] : [paymentEntry('balance', true, editForm.totalAmount - editForm.deposit)]),
+                ],
+            }),
         };
 
         setEditForm(updated);
@@ -540,7 +582,7 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate: saveReservatio
 
     const toggleDepositStatus = () => {
         const newStatus: 'paid' | 'unpaid' = editForm.depositStatus === 'paid' ? 'unpaid' : 'paid';
-        const updated = { ...editForm, depositStatus: newStatus };
+        const updated = { ...editForm, depositStatus: newStatus, history: [...(editForm.history || []), paymentEntry('deposit', newStatus === 'paid', editForm.deposit)] };
         setEditForm(updated);
         // Check if full payment is complete? Optional feature.
         if (!isEditing) onUpdate(updated);
@@ -548,7 +590,7 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate: saveReservatio
 
     const toggleBalanceStatus = () => {
         const newStatus: 'paid' | 'unpaid' = editForm.balanceStatus === 'paid' ? 'unpaid' : 'paid';
-        const updated = { ...editForm, balanceStatus: newStatus };
+        const updated = { ...editForm, balanceStatus: newStatus, history: [...(editForm.history || []), paymentEntry('balance', newStatus === 'paid', editForm.totalAmount - editForm.deposit)] };
         setEditForm(updated);
         if (!isEditing) onUpdate(updated);
     };
@@ -690,7 +732,6 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate: saveReservatio
     ].sort((a: any, b: any) => historyAt(a).localeCompare(historyAt(b)));
     const paidAmount = (editForm.depositStatus === 'paid' ? editForm.deposit : 0) + (editForm.balanceStatus === 'paid' ? (editForm.totalAmount - editForm.deposit) : 0);
     const paidPercent = editForm.totalAmount > 0 ? Math.round((paidAmount / editForm.totalAmount) * 100) : 0;
-    const getInitials = (name: string) => (name || '?').split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
     const reservationNumber = (reservation as any).reservationNumber || reservation.id;
     // 보안: 고객 문서 링크는 추측 가능한 예약번호(MNxxx)가 아닌 UUID(reservation.id)로 생성
     const itineraryUrl = `${window.location.origin}/documents/itinerary/${reservation.id}`;
@@ -1301,7 +1342,7 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate: saveReservatio
         if (!window.confirm(`${reservation.customerName} 님(${reservation.email || '메일 없음'})에게 ${MAIL_LABEL_KO[kind]}을 다시 보낼까요?`)) return;
         if (kind === 'itinerary') return sendItineraryToCustomer();
         if (kind === 'contract') return sendContractToCustomer();
-        if (kind === 'guide') { scrollToSec('assign'); alert('「고객에게 알림 발송」을 눌러 다시 보내 주세요.'); return; }
+        if (kind === 'guide') { setTab('assign'); alert('「고객에게 알림 발송」을 눌러 다시 보내 주세요.'); return; }
         setResendingMail(true);
         const res = await requestCustomerMail(reservation.id, kind);
         if (res.history) onHistory(reservation.id, res.history);
@@ -1324,46 +1365,26 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate: saveReservatio
         alert(res.message);
     };
 
-    const operationSteps = [
+    const operationSteps: { title: string; description: string; done: boolean; actionLabel: string; onAction?: () => void }[] = [
+        { title: '예약 접수', description: '주문을 받았어요', done: true, actionLabel: '보기', onAction: () => setTab('order') },
         {
-            title: '예약 접수',
-            description: '주문 내용 확인 및 고객 정보 확보',
-            icon: 'assignment_turned_in',
-            done: true,
-            actionLabel: '상세 확인',
-            onAction: undefined as (() => void) | undefined,
+            title: '예약금', description: editForm.depositStatus === 'paid' ? '예약금을 받았어요' : '예약금 입금을 확인해주세요',
+            done: editForm.depositStatus === 'paid', actionLabel: '입금 확인하기', onAction: () => setTab('pay'),
         },
         {
-            title: '결제 확인',
-            description: editForm.depositStatus === 'paid' ? '예약금 입금 확인 완료' : '예약금 입금 확인 필요',
-            icon: 'payments',
-            done: editForm.depositStatus === 'paid',
-            actionLabel: editForm.depositStatus === 'paid' ? '완료' : '입금 확인',
-            onAction: editForm.depositStatus === 'paid' ? () => scrollToSec('pay') : () => { scrollToSec('pay'); toggleDepositStatus(); },
+            title: '일정표', description: itinerarySent ? '일정표를 보냈어요' : itineraryReady ? '작성된 문서를 보낼 수 있어요' : '일정표를 먼저 작성해주세요',
+            done: itinerarySent, actionLabel: itineraryReady ? '문서 확인하기' : '일정표 작성하기',
+            onAction: () => { setActiveDocument('itinerary'); setDocEditorOpen(true); },
         },
         {
-            title: '일정표',
-            description: itinerarySent ? '고객 발송 완료' : itineraryReady ? `${selectedTemplate?.name || (reservation.documentContent ? '작성된 문서' : '선택한 템플릿')} 발송 가능` : '템플릿 선택 또는 문서 작성 필요',
-            icon: 'map',
-            done: itinerarySent,
-            actionLabel: itineraryReady ? '문서 확인' : '일정표 작성',
-            onAction: () => setActiveDocument('itinerary'),
+            title: '계약서', description: contractSubmitted ? '고객이 계약서를 작성했어요' : contractSent ? '고객이 계약서를 아직 작성하지 않았어요' : contractReady ? '계약서를 보내면 고객이 직접 작성해요' : '계약서를 보내려면 고객 이메일이 필요해요',
+            done: contractSubmitted, actionLabel: contractSent ? '작성 요청하기' : '문서 확인하기',
+            onAction: contractSent ? () => { void remindContract(); } : () => { setActiveDocument('contract'); setDocEditorOpen(true); },
         },
         {
-            title: '계약서',
-            description: contractSubmitted ? '고객 작성 완료' : contractSent ? '발송했지만 고객이 아직 작성하지 않았어요' : '발송하면 고객이 직접 작성',
-            icon: 'description',
-            done: contractSubmitted,
-            actionLabel: contractReady ? '문서 확인' : '이메일 없음',
-            onAction: () => setActiveDocument('contract'),
-        },
-        {
-            title: '현지 안내',
-            description: guideReady ? '가이드/숙소 안내 가능' : '가이드와 숙소 배정 필요',
-            icon: 'support_agent',
-            done: !!reservation.areAssignmentsVisibleToUser,
-            actionLabel: guideReady ? '안내문 복사' : '가이드 배정',
-            onAction: guideReady ? () => copyCustomerMessage('final') : () => { scrollToSec('assign'); setShowGuideModal(true); },
+            title: '현지 안내', description: reservation.areAssignmentsVisibleToUser ? '가이드와 숙소를 안내했어요' : guideReady ? '가이드와 숙소를 고객에게 알려주세요' : '가이드와 숙소를 정해주세요',
+            done: !!reservation.areAssignmentsVisibleToUser, actionLabel: guideReady ? '알림 보내러 가기' : '가이드 배정하기',
+            onAction: guideReady ? () => setTab('assign') : () => { setTab('assign'); setShowGuideModal(true); },
         },
     ];
 
@@ -1379,7 +1400,6 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate: saveReservatio
         };
         onUpdate(updated);
         setMemoDraft('');
-        setMemoFocused(false);
     };
 
     const deleteMemo = (ts: string) => {
@@ -1390,28 +1410,6 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate: saveReservatio
         onUpdate(updated);
     };
 
-    const timelineIcon: Record<string, string> = {
-        created: 'add_circle',
-        email: 'mail',
-        note: 'sticky_note_2',
-        call: 'call',
-        modification: 'edit_note',
-        payment: 'payments',
-        document_added: 'description',
-        assignment: 'assignment_ind',
-        guide_link: 'smartphone',
-    };
-
-    // Trip.com식 섹션 앵커 (탭 대신 원페이지 스크롤)
-    const SECTION_ANCHORS: Array<{ id: 'info' | 'pay' | 'assign' | 'log'; label: string }> = [
-        { id: 'info', label: '주문 정보' },
-        { id: 'pay', label: '결제' },
-        { id: 'assign', label: '가이드·숙소' },
-        { id: 'log', label: '메모·이력' },
-    ];
-
-    // NEXT 바 — 운영 단계 중 첫 미완료 1개만 제시 (개요 탭의 5단계 카드 그리드 대체)
-    const doneCount = operationSteps.filter(s => s.done).length;
     // 여행 완료 — 귀국 다음 날부터 버튼이 「다음 할 일」 맨 앞에 (취소된 예약 · 견적은 없음)
     if (reservation.type !== 'quote' && editForm.status !== 'cancelled') {
         const ended = tripEndedOf(reservation);
@@ -1419,15 +1417,15 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate: saveReservatio
         const complete = () => { const next = { ...editForm, status: 'completed' as Reservation['status'] }; setEditForm(next); if (!isEditing) onUpdate(next); };
         operationSteps.push({
             title: '여행 완료',
-            description: done ? '여행 완료 처리됨' : ended ? '귀국했어요 — 여행 완료로 바꿔 주세요' : '귀국 다음 날부터 바꿀 수 있어요',
-            icon: 'task_alt',
+            description: done ? '여행이 끝났어요' : ended ? '귀국했어요. 여행 완료로 바꿔주세요' : '귀국 다음 날부터 완료로 바꿀 수 있어요',
             done,
-            actionLabel: ended ? '완료로 바꾸기' : '귀국 후',
+            actionLabel: ended ? '완료로 바꾸기' : '귀국 후에',
             onAction: ended && !done ? complete : undefined,
         });
     }
-    const completeStep = operationSteps.find(s => s.title === '여행 완료');
-    const nextStep = completeStep && !completeStep.done && completeStep.onAction ? completeStep : operationSteps.find(s => !s.done);
+    const doneCount = operationSteps.filter((step) => step.done).length;
+    const completeStep = operationSteps.find((step) => step.title === '여행 완료');
+    const nextStep = completeStep && !completeStep.done && completeStep.onAction ? completeStep : operationSteps.find((step) => !step.done);
     // 여행 일수 — 시작/종료일 차이를 1순위로(가장 정확), 없으면 "n박/n泊" 문자열, 그래도 없으면 일정 일수/배정 수
     const tripDays = (() => {
         if (!Number.isNaN(_nights) && _nights >= 1) return _nights + 1;
@@ -1522,302 +1520,355 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate: saveReservatio
     const itinerarySentAt = lastEmailAt(itineraryUrl, '日程');
     const contractSentAt = lastEmailAt(contractUrl, '契約');
 
-    // 예약된 상품의 대표 이미지.
-    // 1순위: 예약에 저장된 상품 ID 정확 매칭 (신규 예약부터 저장됨).
-    // 2순위(과거 예약): 상품명이 '유일하게' 정확히 일치할 때만 —
-    //   동명 상품(예: 銀河の大自然満喫ツアー 4일/5일)이 있으면 추측하지 않고 이미지 생략.
-    // 수동 예약(자유 입력 상품명)은 대부분 미매칭 → 이미지 없이 기존 그대로.
-    const productImage = (() => {
-        let p = reservation.productId ? products.find(x => x.id === reservation.productId) : undefined;
-        if (!p) {
-            const norm = (v: any) => String(v || '').replace(/\s+/g, '').toLowerCase();
-            const rn = norm(reservation.productName);
-            if (rn) {
-                const exact = products.filter(x => norm(x.name) === rn);
-                if (exact.length === 1) p = exact[0];
+    const crumbNo = reservationNoOf(reservation);
+    const failedMails = logEvents.filter((e) => canResend(e as HistoryEntry)).length;
+    const assignedNights = (reservation.dailyAccommodations || []).filter((d) => d.accommodation?.name).length;
+    const balanceDue = (editForm.totalAmount || 0) - (editForm.deposit || 0);
+    const romajiName = contractTravelers.map((t) => t.passportName).find(Boolean) || String(reservation.notes || '').match(/ローマ字氏名:\s*(.+)/)?.[1]?.trim() || '';
+    /** 고객이 예약할 때 남긴 말 — 영문 이름 줄은 위 표에 따로 보이므로 뺀다 */
+    const requestText = String(reservation.notes || '').split('\n').filter((l) => !/^ローマ字氏名:/.test(l.trim())).join('\n').replace(/^ご要望:\s*/, '').trim();
+    const lastMemo = memos[memos.length - 1] as { description?: string; timestamp?: string } | undefined;
+    const tripText = tripDays > 1 ? `${tripDays - 1}박 ${tripDays}일` : '당일';
+    const startKey = toTourDateKey(reservation.startDate || '');
+    const daysLeft = startKey ? Math.round((Date.parse(`${startKey}T00:00:00Z`) - Date.parse(`${localTodayKey()}T00:00:00Z`)) / 86400000) : null;
+    const dText = daysLeft === null ? '' : daysLeft > 0 ? `D-${daysLeft}` : daysLeft === 0 ? '오늘 출발' : tripEndedOf(reservation) ? '여행 끝남' : '여행 중';
+    const shortDay = (key: string) => { const m = key.match(/(\d{4})-(\d{2})-(\d{2})/); if (!m) return ''; const d = new Date(+m[1], +m[2] - 1, +m[3]); return `${d.getMonth() + 1}/${d.getDate()} (${'일월화수목금토'[d.getDay()]})`; };
+    const periodText = startKey ? [shortDay(startKey), shortDay(toTourDateKey(reservation.endDate || ''))].filter(Boolean).join(' – ') : '날짜 미정';
+    const peopleText = editForm.totalPeople ? `${editForm.totalPeople}명` : peopleKo(reservation.headcount) || '미정';
+    const flash = (id: string) => { setCopiedDocId(id); window.setTimeout(() => setCopiedDocId(null), 1800); };
+    const copyLink = (url: string, id: string) => { void navigator.clipboard.writeText(url).then(() => flash(id), () => window.prompt('주소를 복사해 주세요', url)); };
+    const openEditor = (doc: 'itinerary' | 'contract') => { setActiveDocument(doc); setDocEditorOpen(true); };
+    const openStayPicker = (day: number) => { setSelectedDay(day); setStaySearch(''); setStayRegion('전체'); setShowAccommodationModal(true); };
+    const notifyAssignments = async () => {
+        if (!reservation.assignedGuide && (!reservation.dailyAccommodations || reservation.dailyAccommodations.length === 0)) {
+            alert('배정된 가이드나 숙소가 없습니다.');
+            return;
+        }
+        // 메일이 실제로 나간 뒤에만 「보냄」으로 기록한다. 메일 주소가 없으면 마이페이지에만 공개.
+        if (reservation.email) {
+            try {
+                await sendNotificationEmailOrThrow(reservation.email, 'GUIDE_ASSIGNED', {
+                    customerName: reservation.customerName,
+                    productName: reservation.productName,
+                    guideName: reservation.assignedGuide?.name,
+                    guidePhone: reservation.assignedGuide?.phone,
+                    userId: reservation.userId,
+                    reservationId: reservationNumber,
+                    reservationDbId: reservation.id,
+                });
+            } catch (e: any) {
+                if (e?.history) onHistory(reservation.id, e.history);
+                alert(`발송 실패: ${e?.message || e}`);
+                return;
             }
         }
-        if (!p) return undefined;
-        let imgs: any = p.mainImages;
-        if (typeof imgs === 'string') { try { imgs = JSON.parse(imgs || '[]'); } catch { imgs = []; } }
-        return p.thumbnail || (Array.isArray(imgs) && imgs.length ? imgs[0] : undefined);
-    })();
+        onUpdate({
+            ...reservation,
+            areAssignmentsVisibleToUser: true,
+            history: [
+                ...(reservation.history || []),
+                {
+                    timestamp: new Date().toISOString(), type: 'modification',
+                    description: reservation.email ? '担当ガイド・宿泊先のご案内を送信しました。' : '担当ガイド・宿泊先のご案内を公開しました。',
+                }
+            ]
+        });
+    };
 
-    return (<>
-        <div className="drawer-scrim reservation-workspace-scrim" onClick={onClose}>
-            <div className="drawer reservation-workspace tcom" onClick={e => e.stopPropagation()}>
+    /** 입금 기록 — PayPal 자동 확인, 관리자가 누른 기록, 가이드가 받은 기록 순으로 찾는다 */
+    const paymentRecord = (kind: 'deposit' | 'balance'): { at: string; by: string } => {
+        const manual = [...(reservation.history || [])].reverse().find((e: any) => e.type === 'admin_payment' && e.kind === kind) as any;
+        if (manual?.paid) return { at: fmtAdminDateTime(manual.timestamp), by: manual.by || '관리자' };
+        if (kind === 'deposit') {
+            const auto = (reservation.history || []).find((e) => e.type === 'payment_confirmed');
+            if (auto) return { at: fmtAdminDateTime(historyAt(auto as HistoryEntry)), by: 'PayPal 자동 확인' };
+        }
+        if (kind === 'balance' && opsRow?.balanceAt) return { at: fmtAdminDate(opsRow.balanceAt), by: [opsRow.balanceBy, opsRow.balanceRole === 'guide' ? '가이드' : ''].filter(Boolean).join(' · ') || '현지' };
+        return { at: '기록 없음', by: '기록 없음' };
+    };
+    const fact = (label: string, value: React.ReactNode) => (
+        <div style={s('flex:1 1 130px;min-width:0')}>
+            <div style={s('font-size:13px;line-height:150%;color:(gray-700)')}>{label}</div>
+            <div style={s('font-size:14px;line-height:150%')}>{value}</div>
+        </div>
+    );
+    const depositRec = editForm.depositStatus === 'paid' ? paymentRecord('deposit') : null;
+    const balanceRec = editForm.balanceStatus === 'paid' ? paymentRecord('balance') : null;
+    const thumb = (src: string | undefined, faded = false) => (src
+        ? <img src={src} alt="" loading="lazy" style={{ ...s('flex:none;width:48px;height:48px;object-fit:cover;border-radius:12px'), opacity: faded ? 0.85 : 1 }} />
+        : <span className="sd-ico gray" style={{ width: 48, height: 48 }}><SdIcon name="bed" size={22} /></span>);
 
-                {/* Header */}
-                <div className="drawer-head">
-                    {productImage && (
-                        <img src={productImage} alt={reservation.productName} loading="lazy"
-                            style={{ width: 52, height: 52, flex: 'none', borderRadius: 8, objectFit: 'cover', border: '1px solid var(--mw-gray-200)' }} />
-                    )}
-                    <div style={{ minWidth: 0, flex: 1 }}>
-                        <div className="row" style={{ gap: 8, marginBottom: 5, flexWrap: 'wrap' }}>
-                            <span className={`tag-type ${reservation.type !== 'quote' ? 'reservation' : 'quote'}`}>
-                                {reservation.type !== 'quote' ? '일반상품' : '맞춤견적'}
-                            </span>
-                            <span className="cell-mono" style={{ fontSize: 13 }}>{reservationNoOf(reservation)}</span>
-                        </div>
-                        <div className="page-title" style={{ fontSize: 18, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{reservation.productName}</div>
+    const shownGuides = guideList.filter((g: any) => passesJlpt(guideProfileOf(g), guideJlpt) && passesRole(guideProfileOf(g), guideRole));
+    const languagesOf = (guide: any): string => {
+        let list = guide.languages;
+        if (typeof list === 'string') { try { list = JSON.parse(list); } catch { list = []; } }
+        return Array.isArray(list) ? list.join(' · ') : '';
+    };
+
+    const stayKey = staySearch.trim().toLowerCase();
+    const stayFound = pickerAccommodations.filter((a: any) => !stayKey || [a.name, a.location, a.type].some((v) => String(v || '').toLowerCase().includes(stayKey)));
+    const stayRegions = [...new Set(stayFound.map((a: any) => stayRegionOf(a)))].sort((a, b) => stayOrder(a) - stayOrder(b) || a.localeCompare(b, 'ko'));
+    const currentRegion = stayRegions.includes(stayRegion) ? stayRegion : '전체';
+    const assignedOn = (day: number) => reservation.dailyAccommodations?.find((d) => d.day === day);
+
+    const railDoc = (doc: 'itinerary' | 'contract') => {
+        const isPlan = doc === 'itinerary';
+        const name = isPlan ? '확정 일정표' : '여행 계약서';
+        const url = isPlan ? itineraryUrl : contractUrl;
+        const ready = isPlan ? itineraryReady : contractReady;
+        const sent = isPlan ? itinerarySent : contractSent;
+        const sending = isPlan ? sendingItinerary : sendingContract;
+        const note = isPlan
+            ? itinerarySent ? `보냈어요${itinerarySentAt ? ` · ${itinerarySentAt}` : ''}` : itineraryReady ? '작성했어요 · 발송 대기' : '템플릿을 고르거나 직접 작성해주세요'
+            : contractSubmitted ? `여행자 ${contractTravelers.length}명 작성 완료`
+                : contractSent ? `고객이 아직 작성하지 않았어요${lastReminder ? ` · 요청 ${fmtAdminShortDateTime(historyAt(lastReminder), '')}` : contractSentAt ? ` · 발송 ${contractSentAt}` : ''}`
+                    : contractReady ? '작성하고 보낼 수 있어요' : '고객 이메일이 필요해요';
+        return (
+            <div className="sd-soft">
+                <div style={s('display:flex;align-items:center;gap:12px')}>
+                    <span className="sd-ico"><SdIcon name={isPlan ? 'map' : 'contract'} size={20} /></span>
+                    <div style={s('flex:1;min-width:0')}>
+                        <div style={s('font-size:15px;font-weight:bold;line-height:135%')}>{name}</div>
+                        <div style={s('font-size:13px;line-height:150%;color:(gray-700)')}>{note}</div>
                     </div>
-                    <StatusDropdown
-                        status={editForm.status}
-                        onChange={(s) => { setEditForm({ ...editForm, status: s }); if (!isEditing) onUpdate({ ...editForm, status: s }); }}
-                    />
-                    <button className="icon-btn" style={{ width: 36, height: 36 }} onClick={onClose}><Icon name="close" /></button>
+                    {(isPlan ? itinerarySent : contractSubmitted) && <span style={s('color:(carrot-700)')}><SdIcon name="check" size={20} /></span>}
                 </div>
-
-                {/* NEXT — 다음 할 일 1개 + 진행 점 스텝퍼 (개요의 5단계 카드 대체) */}
-                <div className={`next-bar${nextStep ? '' : ' all-done'}`}>
-                    <span className="nb-label">{nextStep ? '다음 할 일' : '처리 완료'}</span>
-                    {nextStep ? (
-                        <>
-                            <button className="btn btn-sm btn-ink" onClick={nextStep.onAction} disabled={!nextStep.onAction}>
-                                <Icon name={nextStep.icon} />{nextStep.title} · {nextStep.actionLabel}
-                            </button>
-                            <span className="nb-desc">{nextStep.description}</span>
-                        </>
-                    ) : (
-                        <span className="row" style={{ gap: 6, fontSize: 13, fontWeight: 700, color: 'var(--mrt-green)' }}>
-                            <Icon name="check_circle" fill />모든 운영 단계가 완료되었습니다
-                        </span>
-                    )}
-                    <span className="step-dots">
-                        {operationSteps.map((s) => <span key={s.title} className={`sd${s.done ? ' on' : ''}`} title={`${s.title} — ${s.description}`} />)}
-                        <span className="sd-n">{doneCount}/{operationSteps.length}</span>
-                    </span>
+                {isPlan && !itinerarySent && (
+                    <SelectBox
+                        aria-label="일정표 템플릿" value={editForm.itineraryTemplateId || ''}
+                        onValue={(v) => {
+                            const newId = v || undefined;
+                            setEditForm(prev => prev ? { ...prev, itineraryTemplateId: newId } : prev);
+                            onUpdate({ ...reservation, itineraryTemplateId: newId } as Reservation);
+                        }}
+                    >
+                        <option value="">일정표 템플릿 선택</option>
+                        {templatesList.map((t: any) => <option key={t.id} value={t.id}>{t.name}</option>)}
+                    </SelectBox>
+                )}
+                <div style={s('display:flex;align-items:center;gap:6px')}>
+                    <div style={s('flex:1;min-width:0')}>
+                        <BoxButton variant={sent ? 'tertiary' : 'secondary'} className={sent ? 'on-soft' : ''} full disabled={!ready || sending} onClick={isPlan ? sendItineraryToCustomer : sendContractToCustomer}>
+                            {sending ? '보내는 중…' : sent ? '다시 보내기' : '고객에게 보내기'}
+                        </BoxButton>
+                    </div>
+                    <IconButton icon="edit" label={`${name} 편집`} onClick={() => openEditor(doc)} />
+                    <IconButton icon="eye" label={`${name} 미리보기`} disabled={isPlan && !itineraryReady} onClick={() => window.open(url, '_blank')} />
+                    <IconButton icon="link" label={`${name} 링크 복사`} disabled={isPlan && !itineraryReady} onClick={() => copyLink(url, 'link')} />
                 </div>
+                {!isPlan && contractSent && !contractSubmitted && (
+                    <BoxButton variant="secondary" full disabled={sendingContract} onClick={remindContract} title="계약서를 아직 작성하지 않은 고객에게 작성을 부탁하는 메일을 보내요">계약서 작성 요청하기</BoxButton>
+                )}
+            </div>
+        );
+    };
 
-                {/* 섹션 앵커 — Trip.com식 원페이지 내비게이션 */}
-                <div className="tc-anchors">
-                    {SECTION_ANCHORS.map(a => (
-                        <button key={a.id} type="button" className={activeSec === a.id ? 'active' : ''} onClick={() => scrollToSec(a.id)}>
-                            {a.label}
-                            {a.id === 'log' && memos.length > 0 && <span className="dtab-ct">{memos.length}</span>}
-                        </button>
-                    ))}
+    const TABS: { id: DetailTab; icon: SdIconName; label: string; value: React.ReactNode; note: string; size: number }[] = [
+        { id: 'order', icon: 'person', label: '주문 정보', value: peopleText, note: tripText, size: 24 },
+        { id: 'pay', icon: 'wallet', label: '결제', value: `${paidPercent}%`, note: paidPercent >= 100 ? '완납' : editForm.depositStatus === 'paid' ? `잔금 ${yenText(balanceDue)}` : `예약금 ${yenText(editForm.deposit)} 미납`, size: 24 },
+        { id: 'assign', icon: 'bed', label: '가이드·숙소', value: reservation.assignedGuide?.name || '미배정', note: assignedNights > 0 ? `숙소 ${Math.min(assignedNights, stayNights)} / ${stayNights}박 지정` : '숙소는 상품 기본', size: 20 },
+        { id: 'memo', icon: 'doc', label: '메모·이력', value: memos.length, note: failedMails > 0 ? `메일 미발송 ${failedMails}건` : `이력 ${logEvents.length}건`, size: 24 },
+    ];
+
+    return (
+        <AdminLayout seed activePage="reservations" title="통합 예약 관리" crumb={crumbNo} onCrumbBack={onClose}>
+            <div style={s('display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px')}>
+                {isEditing ? <b style={{ fontSize: 14 }}>주문 정보를 수정하고 있어요</b> : (
+                    <button type="button" className="sd-back" onClick={onClose}><SdIcon name="left" />목록으로</button>
+                )}
+                <div style={s('display:flex;gap:8px')}>
+                    {isEditing ? <>
+                        <BoxButton onClick={handleCancel}>취소</BoxButton>
+                        <BoxButton variant="primary" onClick={handleSave}>저장하기</BoxButton>
+                    </> : <>
+                        <StatusDropdown
+                            status={editForm.status}
+                            onChange={(next) => { setEditForm({ ...editForm, status: next }); onUpdate({ ...editForm, status: next }); }}
+                        />
+                        <BoxButton onClick={() => setIsEditing(true)}>수정하기</BoxButton>
+                    </>}
                 </div>
+            </div>
 
-                <div className="reservation-workspace-main">
-                {/* Body */}
-                <div className="drawer-body reservation-workspace-body" ref={bodyRef}>
-                    <div className="stack" style={{ gap: 18 }}>
-                    <section id="sec-info" style={{ scrollMarginTop: 8 }}>
-                        {/* 주문 정보 — 여행/예약자 */}
-                        <div className="grid-2" style={{ gridTemplateColumns: '1fr 1fr', gap: 14, alignItems: 'stretch' }}>
-                            <div className="card">
-                                <div className="card-head"><Icon name="flight_takeoff" style={{ color: 'var(--mrt-gray-600)' }} /><h2>여행 정보</h2></div>
-                                <div className="card-pad" style={{ paddingTop: 14 }}>
-                                    <div className="kv"><span>여행 기간</span><b>{reservation.date}</b></div>
-                                    <div className="kv">
-                                        <span>인원</span>
-                                        {isEditing ? (
-                                            <span className="row" style={{ gap: 4 }}>
-                                                <input
-                                                    type="number"
-                                                    value={editForm.totalPeople || ''}
-                                                    onChange={(e) => setEditForm(prev => prev ? ({ ...prev, totalPeople: parseInt(e.target.value) || 0, headcount: `${e.target.value}명` }) : null)}
-                                                    className="inp"
-                                                    style={{ width: 72, height: 32 }}
-                                                />
-                                                <span className="cell-muted" style={{ fontSize: 12 }}>명</span>
-                                            </span>
-                                        ) : (
-                                            <b>{reservation.headcount}</b>
-                                        )}
-                                    </div>
-                                    <div className="kv"><span>접수일</span><b>{reservation.bookedAt}</b></div>
-                                    <div className="kv" style={{ borderBottom: 'none' }}><span>상품</span><b style={{ textAlign: 'right', whiteSpace: 'normal' }}>{reservation.productName}</b></div>
-                                </div>
-                            </div>
-                            <div className="card">
-                                <div className="card-head"><Icon name="person" style={{ color: 'var(--mrt-gray-600)' }} /><h2>예약자 정보</h2></div>
-                                <div className="card-pad" style={{ paddingTop: 14 }}>
-                                    <div className="kv"><span>이름</span><b>{reservation.customerName}</b></div>
-                                    <div className="kv"><span>연락처</span><b style={{ fontVariantNumeric: 'tabular-nums' }}>{reservation.phone || '—'}</b></div>
-                                    <div className="kv" style={reservation.notes ? undefined : { borderBottom: 'none' }}><span>이메일</span><b style={{ textAlign: 'right' }}>{reservation.email || '—'}</b></div>
-                                    {reservation.notes && (
-                                        <div style={{ paddingTop: 12 }}>
-                                            <span style={{ display: 'block', fontSize: 13, color: 'var(--text-tertiary)', fontWeight: 700, marginBottom: 6 }}>고객 메모 (영문 이름 · 요청)</span>
-                                            <p style={{ margin: 0, whiteSpace: 'pre-wrap', fontSize: 14, lineHeight: 1.6 }}>{reservation.notes}</p>
-                                        </div>
-                                    )}
-                                </div>
-                            </div>
+            <section className="sd-hero with-art">
+                <div className="sd-hero-art" style={s('flex:0 1 220px;min-width:170px;margin-bottom:-24px')}><GerArt /></div>
+                <div style={s('flex:1 1 560px;min-width:0;display:flex;flex-direction:column;gap:22px')}>
+                    <div style={s('display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px')}>
+                        <div style={{ minWidth: 0 }}>
+                            <p style={s('font-size:14px;line-height:150%;color:(gray-700)')}>{typeLabelOf(reservation)} · <span className="num">{crumbNo}</span></p>
+                            <h1 lang="ja" style={s('margin-top:2px;font-size:28px;font-weight:bold;line-height:135%')}>{productTextOf(reservation)}</h1>
+                            <p style={s('margin-top:4px;font-size:14px;line-height:150%')}><b>{reservation.customerName}</b> · {[rangeOf(reservation), dText].filter(Boolean).join(' · ')}</p>
                         </div>
+                        <div className="sd-next">
+                            <div style={s('flex:1;min-width:0;display:flex;flex-direction:column;gap:7px')}>
+                                <div style={s('display:flex;justify-content:space-between;font-size:13px')}><b>{nextStep ? '다음 할 일' : '모두 끝났어요'}</b><span className="num">{doneCount} / {operationSteps.length}</span></div>
+                                <Progress percent={(doneCount / operationSteps.length) * 100} />
+                                <span style={s('font-size:12px;line-height:135%;color:(gray-700)')}>{nextStep ? nextStep.description : '남은 단계가 없어요'}</span>
+                            </div>
+                            {nextStep && <BoxButton variant={isEditing ? 'tertiary' : 'primary'} disabled={!nextStep.onAction} onClick={nextStep.onAction}>{nextStep.actionLabel}</BoxButton>}
+                        </div>
+                    </div>
+                    <div className="sd-tiles" aria-label="예약 상세 묶음">
+                        {TABS.map((t) => <Tile key={t.id} icon={t.icon} label={t.label} value={t.value} note={t.note} valueSize={t.size} current={tab === t.id} onClick={() => setTab(t.id)} />)}
+                    </div>
+                </div>
+            </section>
 
-                        {/* 고객이 계약서에서 직접 작성·제출한 내용(여권·항공편·동의)을 이 페이지에 바로 표시 */}
-                        {contractSubmitted && (
-                            <div className="card" style={{ marginTop: 14 }}>
-                                <div className="card-head">
-                                    <Icon name="assignment_ind" style={{ color: 'var(--mrt-gray-600)' }} />
-                                    <h2>고객 제출 정보</h2>
-                                    <div style={{ flex: 1 }} />
-                                    <button type="button" className="btn btn-sm btn-ghost" style={{ flex: 'none' }} onClick={copyBookingText} title="여행자·항공편 정보를 텍스트로 복사 (카톡·메일에 붙여넣기)">
-                                        <Icon name={copiedDocId === 'booking' ? 'check' : 'content_copy'} />{copiedDocId === 'booking' ? '복사됨' : '복사'}
-                                    </button>
-                                    <button type="button" className="btn btn-sm btn-blue" style={{ flex: 'none' }} onClick={printBookingSheet} title="숙소 수배 의뢰서를 PDF로 저장·인쇄">
-                                        <Icon name="picture_as_pdf" />수배서 PDF
-                                    </button>
-                                    <button type="button" className="btn btn-sm btn-ghost" style={{ flex: 'none' }} onClick={downloadBookingSheetExcel} title="일차별 숙소 수배 정보를 Excel 파일로 다운로드">
-                                        <Icon name="table_view" />수배서 Excel
-                                    </button>
-                                    {contractAgreement?.agreed
-                                        ? <span className="badge b-green" style={{ flex: 'none' }}>동의 완료{contractAgreement.agreedAt ? ` · ${contractAgreement.agreedAt.split('T')[0]}` : ''}</span>
-                                        : <span className="badge b-amber" style={{ flex: 'none' }}>미동의</span>}
+            <div className="sd-row" style={{ alignItems: 'flex-start' }}>
+                <div className="sd-col-main">
+                    {tab === 'order' && <>
+                        <div className="sd-row">
+                            <Panel title="여행 정보" style={{ flex: '1 1 300px' }}>
+                                <InfoList rows={[
+                                    ['여행 기간', <span key="d" className="num">{rangeOf(reservation)}</span>],
+                                    ['인원', isEditing ? (
+                                        <span key="p" style={s('display:inline-flex;align-items:center;gap:8px')}>
+                                            <IconButton icon="minus" label="인원 줄이기" disabled={(editForm.totalPeople || 0) <= 1} onClick={() => setPeople((editForm.totalPeople || 0) - 1)} />
+                                            <input aria-label="인원" inputMode="numeric" className="num sd-people" value={editForm.totalPeople || ''} onChange={(e) => setPeople(parseInt(e.target.value.replace(/\D/g, ''), 10) || 0)} />
+                                            <IconButton icon="plus" label="인원 늘리기" onClick={() => setPeople((editForm.totalPeople || 0) + 1)} />명
+                                        </span>
+                                    ) : peopleText],
+                                    ['접수일', <span key="b" className="num">{reservation.bookedAt || '–'}</span>],
+                                    ['상품', <span key="n" lang="ja">{productTextOf(reservation)}</span>],
+                                    ['주문 경로', sourceLabel(reservation.source) || '–'],
+                                ]} />
+                            </Panel>
+                            <Panel title="예약자 정보" style={{ flex: '1 1 300px' }}>
+                                <InfoList rows={[
+                                    ['이름', reservation.customerName],
+                                    ['영문 이름', romajiName ? romajiName.toUpperCase() : '–'],
+                                    ['연락처', <span key="t" className="num">{reservation.phone || '–'}</span>],
+                                    ['이메일', reservation.email || '–'],
+                                ]} />
+                            </Panel>
+                        </div>
+                        {isEditing && (
+                            <Panel title="금액" sub="잔금은 총금액에서 예약금을 뺀 값으로 맞춰져요">
+                                <div className="sd-fields">
+                                    <NumberField label="총금액" suffix="엔" value={editForm.totalAmount} onValue={(v) => setEditForm({ ...editForm, totalAmount: Number(v) || 0, balance: (Number(v) || 0) - editForm.deposit })} />
+                                    <NumberField label="예약금" suffix="엔" value={editForm.deposit} onValue={(v) => setEditForm({ ...editForm, deposit: Number(v) || 0, balance: editForm.totalAmount - (Number(v) || 0) })} />
+                                    <TextField label="잔금" suffix="엔" readOnly value={balanceDue.toLocaleString('ja-JP')} />
                                 </div>
-                                <div className="card-pad" style={{ paddingTop: 14 }}>
-                                    {/* 항공편 — 송영 手配용, 가장 중요 */}
-                                    <div className="grid-2" style={{ gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 14 }}>
-                                        <div className="pay-cell">
-                                            <div className="row" style={{ gap: 6, marginBottom: 6, color: 'var(--text-secondary)' }}>
-                                                <Icon name="flight_land" /><span style={{ fontSize: 12.5, fontWeight: 700 }}>도착편 (몽골 도착)</span>
-                                            </div>
-                                            <div style={{ fontSize: 14, fontWeight: 700 }}>{fmtFlightLine(editForm.contractData?.arrival)}</div>
-                                        </div>
-                                        <div className="pay-cell">
-                                            <div className="row" style={{ gap: 6, marginBottom: 6, color: 'var(--text-secondary)' }}>
-                                                <Icon name="flight_takeoff" /><span style={{ fontSize: 12.5, fontWeight: 700 }}>출발편 (몽골 출발)</span>
-                                            </div>
-                                            <div style={{ fontSize: 14, fontWeight: 700 }}>{fmtFlightLine(editForm.contractData?.departure)}</div>
-                                        </div>
-                                    </div>
-
-                                    {/* 여행자별 여권 정보 */}
-                                    {contractTravelers.map((t, i) => (
-                                        <div key={i} style={{ paddingTop: i ? 10 : 0, marginTop: i ? 10 : 0, borderTop: i ? '1px solid var(--mrt-gray-100)' : 'none' }}>
-                                            <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-secondary)', marginBottom: 4 }}>여행자 {i + 1}</div>
-                                            <div className="kv"><span>여권 표기명</span><b style={{ textTransform: 'uppercase', textAlign: 'right' }}>{t.passportName || '—'}</b></div>
-                                            <div className="kv"><span>이름</span><b style={{ textAlign: 'right' }}>{t.name || '—'}</b></div>
-                                            <div className="kv"><span>생년월일 · 성별</span><b style={{ textAlign: 'right' }}>{[t.birthdate, t.gender].filter(Boolean).join(' · ') || '—'}</b></div>
-                                            <div className="kv" style={{ borderBottom: 'none' }}><span>연락처</span><b style={{ textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>{t.phone || '—'}</b></div>
+                            </Panel>
+                        )}
+                        <Panel title="고객 요청">
+                            {requestText
+                                ? <p lang="ja" style={s('padding:16px;border-radius:16px;background:(gray-50);font-size:15px;line-height:162%;white-space:pre-wrap')}>{requestText}</p>
+                                : <p style={s('font-size:14px;line-height:150%;color:(gray-700)')}>고객이 남긴 요청이 없어요</p>}
+                            {lastMemo && (
+                                <button type="button" onClick={() => setTab('memo')} style={s('padding:0;display:flex;gap:12px;border:0;background:none;color:inherit;text-align:left;cursor:pointer')}>
+                                    <span style={s('flex:none;color:(carrot-700)')}><SdIcon name="check" size={20} /></span>
+                                    <span style={s('font-size:14px;line-height:150%')}>
+                                        <b style={{ whiteSpace: 'pre-wrap' }}>{lastMemo.description}</b>
+                                        <span style={s('display:block;color:(gray-700)')}>{fmtAdminShortDateTime(lastMemo.timestamp || '', '')} 메모</span>
+                                    </span>
+                                </button>
+                            )}
+                        </Panel>
+                        {/* 고객이 계약서에서 직접 작성한 항공편 · 여권 · 서명 + 숙소 수배서 */}
+                        {contractSubmitted && (
+                            <Panel title="고객이 작성한 정보" sub="여행 계약서에서 고객이 직접 적었어요" right={<Pill tone={contractAgreement?.agreed ? 'mint' : 'red'}>{contractAgreement?.agreed ? `동의 완료${contractAgreement.agreedAt ? ` · ${contractAgreement.agreedAt.split('T')[0].replace(/-/g, '.')}` : ''}` : '아직 동의하지 않았어요'}</Pill>}>
+                                <div className="sd-row" style={{ gap: 12 }}>
+                                    {([['도착편 (몽골 도착)', editForm.contractData?.arrival], ['출발편 (몽골 출발)', editForm.contractData?.departure]] as const).map(([label, flight]) => (
+                                        <div key={label} style={s('flex:1 1 220px;padding:16px;display:flex;align-items:center;gap:12px;border-radius:16px;background:(gray-50)')}>
+                                            <span className="sd-ico"><SdIcon name="plane" size={20} /></span>
+                                            <div style={{ minWidth: 0 }}><div style={s('font-size:13px;line-height:150%;color:(gray-700)')}>{label}</div><b className="num" style={{ fontSize: 15, lineHeight: '150%' }}>{fmtFlightLine(flight)}</b></div>
                                         </div>
                                     ))}
-
-                                    {contractAgreement?.agreed && (
-                                        <div className="kv" style={{ borderBottom: 'none', borderTop: '1px solid var(--mrt-gray-100)', marginTop: 10, paddingTop: 10 }}>
-                                            <span>전자 서명</span>
-                                            <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 4 }}>
-                                                <b style={{ textAlign: 'right' }}>{contractAgreement.name || '—'}</b>
-                                                {contractAgreement.signature && (
-                                                    <img src={contractAgreement.signature} alt="고객 전자서명" style={{ height: 56, maxWidth: 220, objectFit: 'contain', border: '1px solid var(--mrt-gray-100)', borderRadius: 8, background: 'var(--mw-surface)' }} />
-                                                )}
-                                            </span>
+                                </div>
+                                <div className="sd-row" style={{ gap: '4px 32px' }}>
+                                    {contractTravelers.map((t, i) => (
+                                        <div key={i} style={s('flex:1 1 260px;min-width:0')}>
+                                            <h3 style={s('margin-top:8px;font-size:14px;font-weight:bold')}>여행자 {i + 1}</h3>
+                                            <InfoList rows={[
+                                                ['여권 표기명', String(t.passportName || '–').toUpperCase()], ['이름', t.name || '–'],
+                                                ['생년월일 · 성별', [t.birthdate, t.gender].filter(Boolean).join(' · ') || '–'], ['연락처', <span key="t" className="num">{t.phone || '–'}</span>],
+                                            ]} />
                                         </div>
-                                    )}
+                                    ))}
+                                </div>
+                                {contractAgreement?.agreed && (
+                                    <div style={s('padding-top:12px;display:flex;align-items:center;justify-content:space-between;gap:16px;border-top:1px solid (gray-200);font-size:14px')}>
+                                        <span style={s('color:(gray-700)')}>전자 서명</span>
+                                        <span style={s('display:flex;align-items:center;gap:12px')}>
+                                            {contractAgreement.signature && <img src={contractAgreement.signature} alt="고객 전자 서명" style={s('height:56px;max-width:220px;object-fit:contain;border-radius:8px;background:(gray-50)')} />}
+                                            <b>{contractAgreement.name || '–'}</b>
+                                        </span>
+                                    </div>
+                                )}
+                                <div style={s('display:flex;flex-wrap:wrap;gap:8px')}>
+                                    <BoxButton onClick={copyBookingText} title="여행자와 항공편 정보를 글로 복사해요">여행자 정보 복사</BoxButton>
+                                    <BoxButton onClick={printBookingSheet} title="몽골어 숙소 수배 의뢰서">수배서 PDF</BoxButton>
+                                    <BoxButton onClick={downloadBookingSheetExcel} title="일차별 숙소 수배 정보">수배서 엑셀</BoxButton>
+                                </div>
+                            </Panel>
+                        )}
+                    </>}
+
+                    {tab === 'pay' && <>
+                        <Panel title="결제 현황" right={<BoxButton onClick={toggleTotalStatus}>{editForm.status === 'paid' ? '완납 취소하기' : '완납 처리하기'}</BoxButton>}>
+                            {isEditing ? (
+                                <div className="sd-fields">
+                                    <NumberField label="총금액" suffix="엔" value={editForm.totalAmount} onValue={(v) => setEditForm({ ...editForm, totalAmount: Number(v) || 0, balance: (Number(v) || 0) - editForm.deposit })} />
+                                    <NumberField label="예약금" suffix="엔" value={editForm.deposit} onValue={(v) => setEditForm({ ...editForm, deposit: Number(v) || 0, balance: editForm.totalAmount - (Number(v) || 0) })} />
+                                </div>
+                            ) : (
+                                <div style={s('display:flex;align-items:baseline;flex-wrap:wrap;gap:10px')}>
+                                    <span className="num" style={s('font-size:34px;font-weight:bold;line-height:135%')}>{yenText(paidAmount)}</span>
+                                    <span style={s('font-size:14px;color:(gray-700)')}>/ {yenText(editForm.totalAmount)} 받았어요 · {paidPercent}%</span>
+                                </div>
+                            )}
+                            <Progress percent={editForm.totalAmount > 0 ? (paidAmount / editForm.totalAmount) * 100 : 0} />
+                            <div style={s('display:flex;flex-wrap:wrap;gap:12px')}>
+                                <div className="sd-paybox">
+                                    <div><div style={s('font-size:13px;color:(gray-700)')}>예약금 · {editForm.depositStatus === 'paid' ? '입금 완료' : '미납'}</div><span className="num" style={s('font-size:22px;font-weight:bold;line-height:135%')}>{yenText(editForm.deposit)}</span></div>
+                                    {editForm.depositStatus === 'paid'
+                                        ? <BoxButton className="on-soft" onClick={toggleDepositStatus}>입금 취소</BoxButton>
+                                        : <BoxButton variant="secondary" onClick={toggleDepositStatus}>입금 확인하기</BoxButton>}
+                                </div>
+                                <div className="sd-paybox">
+                                    <div><div style={s('font-size:13px;color:(gray-700)')}>잔금 · {editForm.balanceStatus === 'paid' ? '입금 완료' : '미납'}</div><span className="num" style={s('font-size:22px;font-weight:bold;line-height:135%')}>{yenText(balanceDue)}</span></div>
+                                    {editForm.balanceStatus === 'paid'
+                                        ? <BoxButton className="on-soft" onClick={toggleBalanceStatus}>입금 취소</BoxButton>
+                                        : <BoxButton variant="secondary" onClick={toggleBalanceStatus}>입금 확인하기</BoxButton>}
                                 </div>
                             </div>
-                        )}
-                    </section>
-
-                    <section id="sec-pay" style={{ scrollMarginTop: 8 }}>
-                    <div className="stack" style={{ gap: 14 }}>
-                            {/* Payment with Progress Ring */}
-                            <div className="card card-pad">
-                                <div className="row" style={{ marginBottom: 16, gap: 16 }}>
-                                    <div className="ring">
-                                        <svg width="62" height="62" viewBox="0 0 62 62">
-                                            <circle cx="31" cy="31" r="26" fill="none" stroke="var(--mrt-gray-100)" strokeWidth="6" />
-                                            <circle cx="31" cy="31" r="26" fill="none" stroke="var(--mw-green-600)" strokeWidth="6" strokeLinecap="round"
-                                                strokeDasharray={2 * Math.PI * 26}
-                                                strokeDashoffset={2 * Math.PI * 26 * (1 - paidPercent / 100)}
-                                                transform="rotate(-90 31 31)"
-                                                style={{ transition: 'stroke-dashoffset 500ms cubic-bezier(0.16, 1, 0.3, 1)' }}
-                                            />
-                                        </svg>
-                                        <span className="ring-n">{paidPercent}<small>%</small></span>
+                            {editForm.depositStatus !== 'paid' && (
+                                <BoxButton full onClick={copyPayPalLink} disabled={paypalBusy} title="예약금 PayPal 결제 링크를 복사해요. 청구서가 없으면 이때 만들어요.">{paypalBusy ? '준비하는 중…' : '예약금 PayPal 결제 링크 복사'}</BoxButton>
+                            )}
+                        </Panel>
+                        <Panel title="입금 내역" right={<Pill>{[editForm.depositStatus, editForm.balanceStatus].filter((v) => v === 'paid').length} / 2 입금</Pill>}>
+                            <div style={s('display:flex;flex-direction:column')}>
+                                <div style={s('padding-bottom:20px;display:flex;flex-direction:column;gap:14px;border-bottom:1px solid (gray-200)')}>
+                                    <div style={s('display:flex;align-items:center;gap:12px')}>
+                                        <span className={`sd-ico ${depositRec ? 'dark' : 'gray'}`}><SdIcon name={depositRec ? 'check' : 'wallet'} size={20} /></span>
+                                        <div style={s('flex:1;min-width:0')}><h3 style={s('font-size:15px;font-weight:bold;line-height:135%')}>예약금</h3><div style={s('font-size:13px;line-height:150%;color:(gray-700)')}>{depositRec ? '입금 완료' : '아직 받지 않았어요'}</div></div>
+                                        <span className="num" style={s('font-size:18px;font-weight:bold;line-height:135%')}>{yenText(editForm.deposit)}</span>
                                     </div>
-                                    <div style={{ flex: 1, minWidth: 0 }}>
-                                        <div className="cell-muted" style={{ fontSize: 12.5 }}>
-                                            {paidPercent >= 100 ? '완납 완료' : `잔액 ¥${(editForm.totalAmount - paidAmount).toLocaleString()}`}
-                                        </div>
-                                        <div className="row" style={{ gap: 6, marginTop: 2 }}>
-                                            {isEditing ? (
-                                                <input
-                                                    type="number"
-                                                    value={editForm.totalAmount}
-                                                    onChange={(e) => setEditForm({ ...editForm, totalAmount: Number(e.target.value), balance: Number(e.target.value) - editForm.deposit })}
-                                                    className="inp"
-                                                    style={{ width: 140, height: 36 }}
-                                                />
-                                            ) : (
-                                                <>
-                                                    <span className="cell-price" style={{ fontSize: 22 }}>¥{paidAmount.toLocaleString()}</span>
-                                                    <span className="cell-muted" style={{ fontSize: 12 }}>/ ¥{(editForm.totalAmount || 0).toLocaleString()}</span>
-                                                </>
-                                            )}
-                                        </div>
-                                    </div>
-                                    <button
-                                        onClick={toggleTotalStatus}
-                                        className={`btn btn-sm ${editForm.status === 'paid' ? 'btn-blue' : 'btn-ghost'}`}
-                                    >
-                                        <Icon name="done_all" />
-                                        {editForm.status === 'paid' ? '전액완납' : '완납 처리'}
-                                    </button>
-                                </div>
-                                {/* Deposit + Balance cells */}
-                                <div className="grid-2" style={{ gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-                                    <div className={`pay-cell${editForm.depositStatus === 'paid' ? ' paid' : ''}`}>
-                                        <div className="row" style={{ justifyContent: 'space-between', marginBottom: 6 }}>
-                                            <span style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--text-secondary)' }}>예약금</span>
-                                            <span className={`badge ${editForm.depositStatus === 'paid' ? 'b-green' : 'b-amber'}`}>
-                                                {editForm.depositStatus === 'paid' ? '입금' : '미납'}
-                                            </span>
-                                        </div>
-                                        {isEditing ? (
-                                            <input
-                                                type="number"
-                                                value={editForm.deposit}
-                                                onChange={(e) => setEditForm({ ...editForm, deposit: Number(e.target.value), balance: editForm.totalAmount - Number(e.target.value) })}
-                                                className="inp"
-                                                style={{ height: 36 }}
-                                            />
-                                        ) : (
-                                            <div className="cell-price" style={{ fontSize: 16 }}>¥{(editForm.deposit || 0).toLocaleString()}</div>
-                                        )}
-                                        {editForm.depositStatus !== 'paid' && (
-                                            <button onClick={toggleDepositStatus} className="btn btn-sm btn-blue" style={{ width: '100%', marginTop: 10 }}>
-                                                <Icon name="check" />입금 확인
-                                            </button>
-                                        )}
-                                        {editForm.depositStatus !== 'paid' && (
-                                            <button onClick={copyPayPalLink} disabled={paypalBusy} className="btn btn-sm btn-ghost" style={{ width: '100%', marginTop: 6 }}
-                                                title="예약금 PayPal 결제 링크를 복사합니다 — 인스타·페이스북 DM 으로 보낼 때. 청구서가 없으면 이때 만듭니다.">
-                                                <Icon name="content_copy" />{paypalBusy ? '준비 중…' : 'PayPal 결제 링크 복사'}
-                                            </button>
-                                        )}
-                                        {editForm.depositStatus === 'paid' && (
-                                            <button onClick={toggleDepositStatus} className="btn btn-sm btn-ghost" style={{ width: '100%', marginTop: 10 }}>
-                                                입금 취소
-                                            </button>
-                                        )}
-                                    </div>
-                                    <div className={`pay-cell${editForm.balanceStatus === 'paid' ? ' paid' : ''}`}>
-                                        <div className="row" style={{ justifyContent: 'space-between', marginBottom: 6 }}>
-                                            <span style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--text-secondary)' }}>잔금</span>
-                                            <span className={`badge ${editForm.balanceStatus === 'paid' ? 'b-green' : 'b-amber'}`}>
-                                                {editForm.balanceStatus === 'paid' ? '입금' : '미납'}
-                                            </span>
-                                        </div>
-                                        <div className="cell-price" style={{ fontSize: 16 }}>
-                                            ¥{((editForm.totalAmount || 0) - (editForm.deposit || 0)).toLocaleString()}
-                                        </div>
-                                        {editForm.balanceStatus !== 'paid' && (
-                                            <button onClick={toggleBalanceStatus} className="btn btn-sm btn-blue" style={{ width: '100%', marginTop: 10 }}>
-                                                <Icon name="check" />입금 확인
-                                            </button>
-                                        )}
-                                        {editForm.balanceStatus === 'paid' && (
-                                            <button onClick={toggleBalanceStatus} className="btn btn-sm btn-ghost" style={{ width: '100%', marginTop: 10 }}>
-                                                입금 취소
-                                            </button>
-                                        )}
+                                    <div style={s('display:flex;flex-wrap:wrap;gap:12px')}>
+                                        {fact('결제 수단', 'PayPal')}
+                                        {depositRec ? <>{fact('입금일', depositRec.at)}{fact('확인한 사람', depositRec.by)}</> : fact('받을 때', '예약을 확정하기 전')}
                                     </div>
                                 </div>
-                                {/* 고객이 가이드 화면에서 서명한 잔금 영수증 — 「잔금 처리」를 누르면 서버가 잔금 상태를 「입금」으로 바꿈 */}
+                                <div style={s('padding-top:20px;display:flex;flex-direction:column;gap:14px')}>
+                                    <div style={s('display:flex;align-items:center;gap:12px')}>
+                                        <span className={`sd-ico ${balanceRec ? 'dark' : 'gray'}`}><SdIcon name={balanceRec ? 'check' : 'wallet'} size={20} /></span>
+                                        <div style={s('flex:1;min-width:0')}><h3 style={s('font-size:15px;font-weight:bold;line-height:135%')}>잔금</h3><div style={s('font-size:13px;line-height:150%;color:(gray-700)')}>{balanceRec ? '입금 완료' : '아직 받지 않았어요'}</div></div>
+                                        <span className="num" style={s('font-size:18px;font-weight:bold;line-height:135%')}>{yenText(balanceDue)}</span>
+                                    </div>
+                                    <div style={s('display:flex;flex-wrap:wrap;gap:12px')}>
+                                        {fact('결제 수단', '현지 현금')}
+                                        {balanceRec ? <>{fact('입금일', balanceRec.at)}{fact('확인한 사람', balanceRec.by)}</> : <>
+                                            {fact('받을 날짜', startKey ? <span className="num">{startKey.replace(/-/g, '.')} 출발일</span> : '날짜 미정')}
+                                            {fact('받을 사람', reservation.assignedGuide?.name
+                                                ? `가이드 ${reservation.assignedGuide.name}`
+                                                : <>가이드 미배정 · <button type="button" className="sd-inline" onClick={() => { setTab('assign'); setShowGuideModal(true); }}>배정하기</button></>)}
+                                        </>}
+                                    </div>
+                                </div>
+                            </div>
+                            {/* 고객이 가이드 화면에서 서명한 잔금 영수증 — 「잔금 처리」를 누르면 서버가 잔금 상태를 「입금」으로 바꿈 */}
+                            <div className="sd-legacy">
                                 <BalanceReceiptPanel
                                     reservationId={reservation.id}
                                     balancePaid={editForm.balanceStatus === 'paid'}
@@ -1827,627 +1878,281 @@ const ReservationDetailModal = ({ reservation, onClose, onUpdate: saveReservatio
                                         if (!isEditing) onUpdate(updated);
                                     }}
                                 />
-                                {/* 간이 마진 계산기 — 내부 전용(고객 화면에 나가지 않음), 견적 · 일정 편집기와 같은 기록 */}
-                                <div style={{ marginTop: 12 }}>
-                                    <MarginCalculator kind="reservation" ownerId={reservation.id} saleTotal={editForm.totalAmount || 0} people={Number(editForm.totalPeople) || 0} />
-                                </div>
-                                {/* 가이드 경비 정산서 — 선지급 · 예정은 사무실, 실제 · 영수증은 가이드가 링크 「精算」 탭에서 */}
-                                <div style={{ marginTop: 12 }}>
-                                    <SettlementCard reservationId={reservation.id} />
-                                </div>
                             </div>
+                        </Panel>
+                        <Panel title="원가와 정산" sub="관리자만 보여요">
+                            <div className="sd-legacy" style={s('display:flex;flex-direction:column;gap:12px')}>
+                                <MarginCalculator kind="reservation" ownerId={reservation.id} saleTotal={editForm.totalAmount || 0} people={Number(editForm.totalPeople) || 0} />
+                                <SettlementCard reservationId={reservation.id} />
+                            </div>
+                        </Panel>
+                    </>}
 
-                    </div>
-                    </section>
-
-                    <section id="sec-assign" style={{ scrollMarginTop: 8 }}>
-                    <div className="stack" style={{ gap: 14 }}>
-                            {/* 담당 가이드 */}
-                            <div className="card">
-                                <div className="card-head">
-                                    <Icon name="badge" style={{ color: 'var(--mrt-gray-600)' }} /><h2>담당 가이드</h2>
-                                    <div className="spacer" style={{ flex: 1 }} />
-                                    <button className="link-action" onClick={() => setShowGuideModal(true)}>
-                                        {reservation.assignedGuide ? '변경' : '배정'}<Icon name="chevron_right" />
-                                    </button>
+                    {tab === 'assign' && <>
+                        <Panel title="담당 가이드">
+                            <div style={s('padding:24px;display:flex;flex-wrap:wrap;align-items:center;gap:16px;border-radius:16px;background:(gray-50)')}>
+                                {reservation.assignedGuide?.image
+                                    ? <img src={reservation.assignedGuide.image} alt="" style={s('flex:none;width:56px;height:56px;object-fit:cover;border-radius:9999px')} />
+                                    : <span style={s('flex:none;width:56px;height:56px;display:flex;align-items:center;justify-content:center;border-radius:9999px;background:#fff')}><SdIcon name="person" size={26} /></span>}
+                                <div style={s('flex:1 1 200px;min-width:0')}>
+                                    <b style={{ fontSize: 16 }}>{reservation.assignedGuide?.name || '아직 배정한 가이드가 없어요'}</b>
+                                    <div style={s('font-size:13px;line-height:150%;color:(gray-700)')}>
+                                        {reservation.assignedGuide?.phone && <><span className="num">{reservation.assignedGuide.phone}</span> · </>}{periodText} · 손님 {peopleText}
+                                    </div>
                                 </div>
-                                {/* 가이드에게 넘기는 것 — 계약서 제출 전(방금 들어온 예약)에도 바로 쓰도록 여기 둔다.
-                                    계약서의 항공편 · 여권 정보가 없으면 그 칸만 빈 채로 나온다. */}
-                                <div className="card-pad" style={{ paddingTop: 12, paddingBottom: 0, display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-                                    <GuideLinkButton
-                                        reservationId={reservation.id}
-                                        notice={guideNotice}
-                                        onEvents={setGuideLinkEvents}
+                                <BoxButton variant={reservation.assignedGuide ? 'white' : 'secondary'} onClick={() => setShowGuideModal(true)}>{reservation.assignedGuide ? '바꾸기' : '가이드 배정하기'}</BoxButton>
+                            </div>
+                            {reservation.assignedGuide && guideLink.ready && (
+                                <div className="sd-legacy">
+                                    <GuideLinkChip
+                                        reservationId={reservation.id} link={guideLink.link || undefined} ready={guideLink.ready} notice={guideNotice} nudge
+                                        onLink={(link) => setGuideLink((g) => ({ ...g, link }))}
                                     />
-                                    <button type="button" className="btn btn-sm btn-ink" style={{ flex: 'none' }} onClick={printGuideSheet} title="가이드용 안내서(확정 일정표·항공편·고객명·요청사항)를 PDF로 저장·인쇄">
-                                        <Icon name="hiking" />가이드 PDF
-                                    </button>
-                                    <button type="button" className="btn btn-sm btn-ink" style={{ flex: 'none' }} onClick={downloadGuidePicket} title="고객명과 투어 기간이 자동 입력된 공항 미팅 피켓을 PNG로 다운로드">
-                                        <Icon name="badge" />가이드 피켓
-                                    </button>
                                 </div>
-                                {reservation.assignedGuide && guideLink.ready && (
-                                    <div className="card-pad" style={{ paddingTop: 10, paddingBottom: 0 }}>
-                                        <GuideLinkChip
-                                            reservationId={reservation.id}
-                                            link={guideLink.link || undefined}
-                                            ready={guideLink.ready}
-                                            notice={guideNotice}
-                                            nudge
-                                            onLink={(link) => setGuideLink((g) => ({ ...g, link }))}
-                                        />
-                                    </div>
-                                )}
-                                <div className="card-pad" style={{ paddingTop: 12 }}>
-                                    {reservation.assignedGuide ? (
-                                        <div className="assign-row">
-                                            {reservation.assignedGuide.image ? (
-                                                <img className="avatar round" src={reservation.assignedGuide.image} alt={reservation.assignedGuide.name} />
-                                            ) : (
-                                                <span className="avatar round tint-blue">{getInitials(reservation.assignedGuide.name)}</span>
-                                            )}
-                                            <div style={{ minWidth: 0 }}>
-                                                <div className="cell-strong">{reservation.assignedGuide.name}</div>
-                                                <div className="cell-muted" style={{ fontSize: 12 }}>{reservation.assignedGuide.phone}</div>
+                            )}
+                            <div className="sd-legacy" style={s('display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px')}>
+                                <GuideLinkButton reservationId={reservation.id} notice={guideNotice} onEvents={setGuideLinkEvents} />
+                                <BoxButton onClick={printGuideSheet} title="확정 일정표, 항공편, 고객명, 요청사항을 담은 가이드용 안내서">가이드 PDF</BoxButton>
+                                <BoxButton onClick={downloadGuidePicket} title="고객명과 투어 기간이 들어간 공항 미팅 피켓 그림">가이드 피켓</BoxButton>
+                            </div>
+                        </Panel>
+                        <Panel title="일자별 숙소" sub="지정하지 않으면 상품의 기본 숙소로 일정표가 나가요">
+                            <div style={s('display:flex;flex-direction:column')}>
+                                {Array.from({ length: accomRowCount }, (_, i) => i + 1).map((day) => {
+                                    const assigned = assignedOn(day);
+                                    const over = day > stayNights; // 출발일 이후 — 숙박이 없어야 하는 일차
+                                    const def = assigned ? null : defaultAccomForDay(day);
+                                    const acc: any = assigned?.accommodation;
+                                    const status = acc?.bookingStatus ? BOOKING_STATUS_KO[String(acc.bookingStatus)] : undefined;
+                                    const rooms = acc ? [acc.roomCount != null && acc.roomCount !== '' ? `방 ${acc.roomCount}` : '', acc.occupancy || ''].filter(Boolean).join(' · ') : '';
+                                    return (
+                                        <article key={day} style={s('min-width:0;padding:10px 0;display:flex;align-items:center;gap:12px;border-top:1px solid (gray-200)')}>
+                                            <div style={s('flex:none;width:60px;display:flex;flex-direction:column;gap:2px')}>
+                                                <b style={s('font-size:15px;line-height:135%')}>{day}일차</b>
+                                                <span className="num" style={s('font-size:13px;color:(gray-700)')}>{stayDateLabel(day).replace(/\((.)\)/, ' $1')}</span>
                                             </div>
-                                        </div>
-                                    ) : (
-                                        <div className="assign-empty" onClick={() => setShowGuideModal(true)}>
-                                            <Icon name="person_add" />가이드를 배정하세요
-                                        </div>
-                                    )}
-                                </div>
-                            </div>
-
-                            {/* 일자별 숙소 배정 + 고객 알림 발송 */}
-                            <div className="card">
-                                <div className="card-head">
-                                    <Icon name="hotel" style={{ color: 'var(--mrt-gray-600)' }} /><h2>일자별 숙소 배정</h2>
-                                    <div className="spacer" style={{ flex: 1 }} />
-                                    <a className="link-action" href={`/admin/accommodation-ops?open=${reservation.id}`} title="숙소배정 보드에서 이 예약의 수배 상태·방·인실을 관리합니다.">
-                                        <Icon name="night_shelter" />숙소 보드에서 수배 관리
-                                    </a>
-                                    <button
-                                        className="link-action"
-                                        onClick={async () => {
-                                            if (!reservation.assignedGuide && (!reservation.dailyAccommodations || reservation.dailyAccommodations.length === 0)) {
-                                                alert('배정된 가이드나 숙소가 없습니다.');
-                                                return;
-                                            }
-                                            // 메일이 실제로 나간 뒤에만 「보냄」으로 기록한다. 메일 주소가 없으면 마이페이지에만 공개.
-                                            if (reservation.email) {
-                                                try {
-                                                    await sendNotificationEmailOrThrow(reservation.email, 'GUIDE_ASSIGNED', {
-                                                        customerName: reservation.customerName,
-                                                        productName: reservation.productName,
-                                                        guideName: reservation.assignedGuide?.name,
-                                                        guidePhone: reservation.assignedGuide?.phone,
-                                                        userId: reservation.userId,
-                                                        reservationId: reservationNumber,
-                                                        reservationDbId: reservation.id,
-                                                    });
-                                                } catch (e: any) {
-                                                    if (e?.history) onHistory(reservation.id, e.history);
-                                                    alert(`발송 실패: ${e?.message || e}`);
-                                                    return;
-                                                }
-                                            }
-                                            onUpdate({
-                                                ...reservation,
-                                                areAssignmentsVisibleToUser: true,
-                                                history: [
-                                                    ...(reservation.history || []),
-                                                    {
-                                                        timestamp: new Date().toISOString(), type: 'modification',
-                                                        description: reservation.email ? '担当ガイド・宿泊先のご案内を送信しました。' : '担当ガイド・宿泊先のご案内を公開しました。',
-                                                    }
-                                                ]
-                                            });
-                                        }}
-                                        title="가이드/숙소 확정 안내를 고객에게 이메일+인앱 알림으로 보냅니다."
-                                    >
-                                        <Icon name={reservation.areAssignmentsVisibleToUser ? 'mark_email_read' : 'send'} />
-                                        {reservation.areAssignmentsVisibleToUser ? '알림 재발송' : '고객에게 알림 발송'}
-                                    </button>
-                                </div>
-                                <div className="card-pad" style={{ paddingTop: 12 }}>
-                                    <p className="cell-muted" style={{ fontSize: 11.5, marginBottom: 10, lineHeight: 1.5 }}>
-                                        비워두면 <b>상품 일정의 기본 숙소</b>가 그대로 일정표에 적용됩니다. 실제 묵을 숙소를 확정하려면 날짜별로 「직접 지정」하세요.
-                                    </p>
-                                    <div className="stack" style={{ gap: 8 }}>
-                                        {Array.from({ length: accomRowCount }, (_, i) => i + 1).map((day) => {
-                                            const assigned = reservation.dailyAccommodations?.find(d => d.day === day);
-                                            const overNights = day > stayNights; // 출발일 이후 — 숙박이 없어야 하는 일차
-                                            return (
-                                                <div className="accom-day" key={day}>
-                                                    <span className="th-day" style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 1 }}>
-                                                        <span>{day}일차</span>
-                                                        {stayDateLabel(day) && <span style={{ fontSize: 10, fontWeight: 700, color: 'var(--mrt-gray-400)' }}>{stayDateLabel(day)} 밤</span>}
-                                                    </span>
-                                                    {assigned ? (
-                                                        <div className="assign-row" style={{ flex: 1, padding: 0 }}>
-                                                            {(assigned.accommodation.images && assigned.accommodation.images[0]) ? (
-                                                                <img className="thumb" src={assigned.accommodation.images[0]} alt={assigned.accommodation.name} loading="lazy" />
-                                                            ) : (
-                                                                <span className="thumb" style={{ display: 'grid', placeItems: 'center', color: 'var(--mrt-gray-400)' }}><Icon name="hotel" /></span>
-                                                            )}
-                                                            <div style={{ minWidth: 0, flex: 1 }}>
-                                                                <div className="cell-strong">
-                                                                    {assigned.accommodation.name}
-                                                                    {overNights && <span style={{ marginLeft: 6, fontSize: 10, fontWeight: 700, padding: '1px 6px', borderRadius: 999, background: 'var(--mw-error-soft)', color: 'var(--mw-error-ink)' }}>박수 초과 · 출발일</span>}
-                                                                </div>
-                                                                <div className="cell-muted" style={{ fontSize: 12 }}>{assigned.accommodation.location || '—'}</div>
-                                                                {(() => {
-                                                                    // 보드에서 관리하는 수배 진행 상황을 상세에서도 보이게 (읽기 전용)
-                                                                    const acc: any = assigned.accommodation;
-                                                                    const bs = acc.bookingStatus ? BOOKING_STATUS_KO[String(acc.bookingStatus)] : undefined;
-                                                                    const rooms = [acc.roomCount != null && acc.roomCount !== '' ? `방 ${acc.roomCount}` : '', acc.occupancy || ''].filter(Boolean).join(' · ');
-                                                                    if (!bs && !rooms) return null;
-                                                                    return (
-                                                                        <div style={{ display: 'flex', alignItems: 'center', gap: 7, marginTop: 4, flexWrap: 'wrap' }}>
-                                                                            {bs && <span style={{ fontSize: 10, fontWeight: 700, padding: '2px 8px', borderRadius: 999, background: bs.bg, color: bs.fg }}>{bs.label}</span>}
-                                                                            {rooms && <span style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--mrt-gray-500)' }}>{rooms}</span>}
-                                                                        </div>
-                                                                    );
-                                                                })()}
-                                                            </div>
-                                                            <button className="act-btn" title="변경" onClick={() => { setSelectedDay(day); setShowAccommodationModal(true); }}><Icon name="edit" /></button>
-                                                            <button className="act-btn" title="배정 해제" onClick={() => handleAccommodationUnassign(day)}><Icon name="close" /></button>
+                                            <div style={s('flex:1 1 0;min-width:0;display:flex;align-items:center;gap:12px')}>
+                                                {thumb(firstAccImage(acc) || firstAccImage(def), !assigned)}
+                                                <div style={{ minWidth: 0 }}>
+                                                    <div lang="ja" style={s('font-size:15px;font-weight:bold;line-height:135%;overflow-wrap:anywhere')}>{acc?.name || def?.name || (over ? '출발일' : '정한 숙소가 없어요')}</div>
+                                                    <div style={s('font-size:13px;line-height:150%;color:(gray-700)')}>
+                                                        {acc ? [acc.location || '지정한 숙소', rooms].filter(Boolean).join(' · ') : over ? '숙박이 없는 날이에요' : def?.name ? '상품 기본 숙소' : '일정표에 숙소가 비어 있어요'}
+                                                    </div>
+                                                    {(status || (acc && over)) && (
+                                                        <div style={s('margin-top:4px;display:flex;flex-wrap:wrap;gap:4px')}>
+                                                            {status && <Pill tone={status.tone}>{status.label}</Pill>}
+                                                            {acc && over && <Pill tone="red">박수보다 많아요</Pill>}
                                                         </div>
-                                                    ) : (() => {
-                                                        if (overNights) return <div className="cell-muted" style={{ flex: 1, fontSize: 12, alignSelf: 'center' }}>출발일 — 숙박 없음</div>;
-                                                        const def = defaultAccomForDay(day);
-                                                        if (def?.name) {
-                                                            return (
-                                                                <div className="assign-row" style={{ flex: 1, padding: 0 }}>
-                                                                    {def.images && def.images[0] ? (
-                                                                        <img className="thumb" src={def.images[0]} alt={def.name} loading="lazy" style={{ opacity: 0.7 }} />
-                                                                    ) : (
-                                                                        <span className="thumb" style={{ display: 'grid', placeItems: 'center', color: 'var(--mrt-gray-400)' }}><Icon name="hotel" /></span>
-                                                                    )}
-                                                                    <div style={{ minWidth: 0, flex: 1 }}>
-                                                                        <div className="cell-strong" style={{ color: 'var(--mrt-gray-500)' }}>
-                                                                            {def.name}
-                                                                            <span style={{ marginLeft: 6, fontSize: 10, fontWeight: 700, padding: '1px 6px', borderRadius: 999, background: 'var(--mrt-gray-100)', color: 'var(--mrt-gray-500)' }}>상품 기본</span>
-                                                                        </div>
-                                                                        <div className="cell-muted" style={{ fontSize: 12 }}>{def.location || '일정표에 적용 중 · 비워두면 이대로 발송'}</div>
-                                                                    </div>
-                                                                    <button className="btn btn-sm btn-ghost" onClick={() => { setSelectedDay(day); setShowAccommodationModal(true); }}>
-                                                                        <Icon name="edit" />직접 지정
-                                                                    </button>
-                                                                </div>
-                                                            );
-                                                        }
-                                                        return (
-                                                            <button className="accom-empty" onClick={() => { setSelectedDay(day); setShowAccommodationModal(true); }}>
-                                                                <Icon name="add" />숙소 선택
-                                                            </button>
-                                                        );
-                                                    })()}
-                                                </div>
-                                            );
-                                        })}
-                                    </div>
-                                </div>
-                            </div>
-
-                    </div>
-                    </section>
-
-                    <section id="sec-log" style={{ scrollMarginTop: 8 }}>
-                    <div className="stack" style={{ gap: 14 }}>
-                            {/* Admin Memo */}
-                            <div className="card">
-                                <div className="card-head">
-                                    <Icon name="sticky_note_2" style={{ color: 'var(--mrt-gray-600)' }} /><h2>관리자 메모</h2>
-                                    <div className="spacer" style={{ flex: 1 }} />
-                                    <span className="cell-muted" style={{ fontSize: 11.5 }}>고객 비공개 · 내부 전용</span>
-                                </div>
-                                <div className="card-pad" style={{ paddingTop: 12 }}>
-                                    <div className="memo-box">
-                                        <textarea
-                                            value={memoDraft}
-                                            onChange={e => setMemoDraft(e.target.value)}
-                                            onFocus={() => setMemoFocused(true)}
-                                            onBlur={() => setMemoFocused(false)}
-                                            onKeyDown={e => { if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') addMemo(); }}
-                                            placeholder="이 예약에 대한 메모를 남기세요. (예: 고객 특이사항, 파트너 연락 결과…)"
-                                            rows={memoFocused || memoDraft ? 3 : 2}
-                                        />
-                                        <div className="row" style={{ justifyContent: 'space-between', marginTop: 8 }}>
-                                            <span className="cell-muted" style={{ fontSize: 11.5 }}>⌘ + Enter 로 저장</span>
-                                            <button
-                                                onClick={addMemo}
-                                                disabled={!memoDraft.trim()}
-                                                className={`btn btn-sm ${memoDraft.trim() ? 'btn-ink' : 'btn-soft'}`}
-                                            >
-                                                메모 추가
-                                            </button>
-                                        </div>
-                                    </div>
-                                    {memos.length > 0 && (
-                                        <div className="stack" style={{ gap: 8, marginTop: 12 }}>
-                                            {[...memos].reverse().map((m: any) => (
-                                                <div className="memo-item" key={m.timestamp}>
-                                                    <p>{m.description}</p>
-                                                    <div className="row" style={{ gap: 6, marginTop: 6 }}>
-                                                        <b style={{ fontSize: 11, color: 'var(--text-secondary)' }}>관리자</b>
-                                                        <span className="cell-muted" style={{ fontSize: 11 }}>· {fmtAdminDateTime(m.timestamp)}</span>
-                                                        <div className="spacer" style={{ flex: 1 }} />
-                                                        <button className="act-btn danger" style={{ width: 26, height: 26 }} onClick={() => deleteMemo(m.timestamp)} title="메모 삭제">
-                                                            <Icon name="delete_outline" style={{ fontSize: 15 }} />
-                                                        </button>
-                                                    </div>
-                                                </div>
-                                            ))}
-                                        </div>
-                                    )}
-                                </div>
-                            </div>
-
-                            {/* History Timeline */}
-                            <div className="card">
-                                <div className="card-head"><Icon name="history" style={{ color: 'var(--mrt-gray-600)' }} /><h2>처리 이력</h2></div>
-                                {logEvents.length > 0 ? (
-                                    <div style={{ padding: '8px 20px 16px' }}>
-                                        {[...logEvents].reverse().map((e: any, i: number, arr: any[]) => (
-                                            <div key={i} className="tl-row">
-                                                <span className="tl-ico tint-blue"><Icon name={failedMailKind(e) ? 'warning' : timelineIcon[e.type] || 'radio_button_checked'} /></span>
-                                                {i < arr.length - 1 && <span className="tl-line" />}
-                                                <div style={{ flex: 1, minWidth: 0 }}>
-                                                    <div className="cell-strong" style={{ fontSize: 13, whiteSpace: 'normal' }}>{adminHistoryText(e).title}</div>
-                                                    {adminHistoryText(e).detail && <div className="cell-muted" style={{ fontSize: 11.5, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{adminHistoryText(e).detail}</div>}
-                                                    <div className="cell-muted" style={{ fontSize: 11.5 }}>
-                                                        {fmtAdminShortDateTime(historyAt(e), '')}
-                                                    </div>
-                                                    {canResend(e) && (
-                                                        <button className="btn btn-sm btn-ghost" style={{ marginTop: 6 }} disabled={resendingMail || sendingItinerary || sendingContract} onClick={() => resendMail(e)}>
-                                                            <Icon name="forward_to_inbox" />{resendingMail ? '발송 중' : '다시 보내기'}
-                                                        </button>
                                                     )}
                                                 </div>
                                             </div>
-                                        ))}
-                                    </div>
-                                ) : (
-                                    <div className="empty"><Icon name="history" /><p>처리 이력이 없습니다.</p></div>
-                                )}
+                                            {(!over || acc) && (
+                                                <div style={s('flex:none;display:flex;align-items:center;gap:4px')}>
+                                                    <BoxButton aria-label={`${day}일차 숙소 ${acc ? '바꾸기' : '지정하기'}`} onClick={() => openStayPicker(day)}>{acc ? '바꾸기' : '지정하기'}</BoxButton>
+                                                    {acc && <IconButton icon="close" label={`${day}일차 숙소 지정 풀기`} plain onClick={() => handleAccommodationUnassign(day)} />}
+                                                </div>
+                                            )}
+                                        </article>
+                                    );
+                                })}
                             </div>
-                    </div>
-                    </section>
-                    </div>
-                </div>
+                            <div style={s('display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px')}>
+                                <BoxButton href={`/admin/accommodation-ops?open=${reservation.id}`} title="이 예약의 수배 상태, 방, 인실을 관리해요">숙소 보드에서 수배 관리</BoxButton>
+                                <BoxButton onClick={notifyAssignments} title="가이드와 숙소 확정 안내를 고객에게 메일과 사이트 알림으로 보내요">{reservation.areAssignmentsVisibleToUser ? '고객에게 알림 다시 보내기' : '고객에게 알림 보내기'}</BoxButton>
+                            </div>
+                        </Panel>
+                    </>}
 
-                <aside className="reservation-action-rail">
-                    <div className="action-rail-head">
-                        <div>
-                            <span className="action-rail-eyebrow">문서</span>
-                            <h2>문서와 고객 발송</h2>
-                        </div>
-                        <span className={`badge ${itinerarySent && contractSubmitted ? 'b-green' : 'b-blue'}`}>
-                            {[itinerarySent, contractSubmitted].filter(Boolean).length}/2 완료{contractSent && !contractSubmitted ? ' · 계약서 미작성' : ''}
-                        </span>
-                    </div>
-
-                    <div className="action-rail-stack">
-                        <section className={`action-doc ${activeDocument === 'itinerary' ? 'active' : ''}`}>
-                            <button type="button" className="action-doc-title" onClick={() => setActiveDocument('itinerary')}>
-                                <span className="action-doc-icon tint-blue"><Icon name="map" /></span>
-                                <span>
-                                    <b>확정 일정표</b>
-                                    <small>{itinerarySent ? `발송 완료${itinerarySentAt ? ` · ${itinerarySentAt}` : ''}` : itineraryReady ? '작성됨 · 발송 대기' : '템플릿 선택 또는 문서 작성 필요'}</small>
-                                </span>
-                                <Icon name={itinerarySent ? 'check_circle' : 'chevron_right'} />
-                            </button>
-                            {!itinerarySent && (
-                                <select
-                                    className="inp"
-                                    value={editForm.itineraryTemplateId || ''}
-                                    onChange={e => {
-                                        const newId = e.target.value || undefined;
-                                        const updated = { ...reservation, itineraryTemplateId: newId } as Reservation;
-                                        setEditForm(prev => prev ? { ...prev, itineraryTemplateId: newId } : prev);
-                                        onUpdate(updated);
-                                        setActiveDocument('itinerary');
-                                    }}
-                                >
-                                    <option value="">일정표 템플릿 선택</option>
-                                    {templatesList.map((template: any) => (
-                                        <option key={template.id} value={template.id}>{template.name}</option>
-                                    ))}
-                                </select>
+                    {tab === 'memo' && <>
+                        <Panel title="처리 이력">
+                            {logEvents.length === 0 ? <Empty>아직 처리 이력이 없어요</Empty> : (
+                                <ul style={s('margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:16px')}>
+                                    {[...logEvents].reverse().slice(0, allLogs ? undefined : 8).map((e: any, i) => {
+                                        const text = adminHistoryText(e);
+                                        const failed = !!failedMailKind(e);
+                                        return (
+                                            <li key={`${historyAt(e)}-${i}`} style={s('display:flex;gap:14px')}>
+                                                <span className={`sd-ico ${failed ? 'red' : 'gray'}`}><SdIcon name={failed ? 'warn' : LOG_ICON[e.type] || 'edit'} size={20} /></span>
+                                                <div style={s('flex:1;min-width:0')}>
+                                                    <b style={s('font-size:14px;line-height:150%')}>{text.title}</b>
+                                                    <div style={s('font-size:13px;line-height:150%;color:(gray-700);overflow-wrap:anywhere')}>{[/^https?:/.test(text.detail) ? '' : text.detail, fmtAdminShortDateTime(historyAt(e), '')].filter(Boolean).join(' · ')}</div>
+                                                    {canResend(e) && (
+                                                        <div style={{ marginTop: 10 }}><BoxButton disabled={resendingMail || sendingItinerary || sendingContract} onClick={() => resendMail(e)}>{resendingMail ? '보내는 중…' : '다시 보내기'}</BoxButton></div>
+                                                    )}
+                                                </div>
+                                            </li>
+                                        );
+                                    })}
+                                </ul>
                             )}
-                            <div className="action-doc-buttons">
-                                {!itinerarySent ? (
-                                    <>
-                                        <button className="btn btn-sm btn-blue" disabled={!itineraryReady || sendingItinerary} onClick={sendItineraryToCustomer}>
-                                            <Icon name="send" />{sendingItinerary ? '발송 중' : '고객에게 발송'}
-                                        </button>
-                                        <button className="btn btn-sm btn-ghost" onClick={() => { setActiveDocument('itinerary'); setDocEditorOpen(true); }}>
-                                            <Icon name="edit_document" />{reservation.documentContent ? '편집' : '일정표 만들기'}
-                                        </button>
-                                        <button className="btn btn-sm btn-ghost" disabled={!itineraryReady} onClick={() => window.open(itineraryUrl, '_blank')}>
-                                            <Icon name="visibility" />미리보기
-                                        </button>
-                                        <button className="btn btn-sm btn-ghost" disabled={!itineraryReady} onClick={() => { navigator.clipboard.writeText(itineraryUrl); setCopiedDocId('itinerary'); setTimeout(() => setCopiedDocId(null), 1500); }}>
-                                            <Icon name={copiedDocId === 'itinerary' ? 'check' : 'content_copy'} />{copiedDocId === 'itinerary' ? '복사됨' : '링크'}
-                                        </button>
-                                    </>
-                                ) : (
-                                    <>
-                                        <button className="btn btn-sm btn-blue" onClick={() => window.open(itineraryUrl, '_blank')}>
-                                            <Icon name="visibility" />미리보기
-                                        </button>
-                                        <button className="btn btn-sm btn-ghost" onClick={() => { setActiveDocument('itinerary'); setDocEditorOpen(true); }}>
-                                            <Icon name="edit_document" />편집
-                                        </button>
-                                        <button className="btn btn-sm btn-ghost" onClick={() => { navigator.clipboard.writeText(itineraryUrl); setCopiedDocId('itinerary'); setTimeout(() => setCopiedDocId(null), 1500); }}>
-                                            <Icon name={copiedDocId === 'itinerary' ? 'check' : 'content_copy'} />{copiedDocId === 'itinerary' ? '복사됨' : '링크'}
-                                        </button>
-                                        <button className="btn btn-sm btn-ghost" disabled={sendingItinerary} onClick={sendItineraryToCustomer}>
-                                            <Icon name="forward_to_inbox" />{sendingItinerary ? '발송 중' : '재발송'}
-                                        </button>
-                                    </>
-                                )}
+                            {logEvents.length > 8 && !allLogs && <BoxButton full onClick={() => setAllLogs(true)}>이력 {logEvents.length}건 모두 보기</BoxButton>}
+                        </Panel>
+                        <Panel title="관리자 메모" right={<span style={s('display:flex;align-items:center;gap:6px;font-size:13px;color:(gray-700)')}><SdIcon name="lock" size={16} />고객에게 안 보여요</span>}>
+                            <MultilineTextField
+                                rows={2} aria-label="이 예약에 대한 메모" placeholder="이 예약에 대한 메모를 남겨주세요 (예: 고객 특이사항, 파트너 연락 결과)"
+                                value={memoDraft} onChange={(e) => setMemoDraft(e.target.value)}
+                                onKeyDown={(e) => { if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') addMemo(); }}
+                            />
+                            <div style={s('display:flex;align-items:center;justify-content:space-between')}>
+                                <span style={s('font-size:13px;color:(gray-700)')}>{isMacLike ? '⌘' : 'Ctrl'} + Enter로 저장해요</span>
+                                <BoxButton onClick={addMemo} disabled={!memoDraft.trim()}>메모 추가하기</BoxButton>
                             </div>
-                        </section>
-
-                        <section className={`action-doc ${activeDocument === 'contract' ? 'active' : ''}`}>
-                            <button type="button" className="action-doc-title" onClick={() => setActiveDocument('contract')}>
-                                <span className="action-doc-icon tint-purple"><Icon name="contract" /></span>
-                                <span>
-                                    <b>여행 계약서</b>
-                                    <small>
-                                        {contractSubmitted
-                                            ? `여행자 ${contractTravelers.length}명 작성 완료`
-                                            : contractSent
-                                                ? `고객 미작성${lastReminder ? ` · 요청 ${fmtAdminShortDateTime(historyAt(lastReminder), '')}` : contractSentAt ? ` · 발송 ${contractSentAt}` : ''}`
-                                                : contractReady ? '작성·발송 가능' : '고객 이메일 필요'}
-                                    </small>
-                                </span>
-                                <Icon name={contractSubmitted ? 'check_circle' : contractSent ? 'hourglass_top' : 'chevron_right'} />
-                            </button>
-                            <div className="action-doc-buttons">
-                                {!contractSent ? (
-                                    <>
-                                        <button className="btn btn-sm btn-blue" disabled={!contractReady || sendingContract} onClick={sendContractToCustomer}>
-                                            <Icon name="send" />{sendingContract ? '발송 중' : '고객에게 발송'}
-                                        </button>
-                                        <button className="btn btn-sm btn-ghost" onClick={() => { setActiveDocument('contract'); setDocEditorOpen(true); }}>
-                                            <Icon name="edit_document" />{reservation.documentContent ? '편집' : '계약서 만들기'}
-                                        </button>
-                                        <button className="btn btn-sm btn-ghost" onClick={() => window.open(contractUrl, '_blank')}>
-                                            <Icon name="visibility" />미리보기
-                                        </button>
-                                        <button className="btn btn-sm btn-ghost" onClick={() => { navigator.clipboard.writeText(contractUrl); setCopiedDocId('contract'); setTimeout(() => setCopiedDocId(null), 1500); }}>
-                                            <Icon name={copiedDocId === 'contract' ? 'check' : 'content_copy'} />{copiedDocId === 'contract' ? '복사됨' : '링크'}
-                                        </button>
-                                    </>
-                                ) : (
-                                    <>
-                                        <button className="btn btn-sm btn-blue" onClick={() => window.open(contractUrl, '_blank')}>
-                                            <Icon name="visibility" />{contractSubmitted ? '작성 내용 확인' : '미리보기'}
-                                        </button>
-                                        <button className="btn btn-sm btn-ghost" onClick={() => { setActiveDocument('contract'); setDocEditorOpen(true); }}>
-                                            <Icon name="edit_document" />편집
-                                        </button>
-                                        <button className="btn btn-sm btn-ghost" onClick={() => { navigator.clipboard.writeText(contractUrl); setCopiedDocId('contract'); setTimeout(() => setCopiedDocId(null), 1500); }}>
-                                            <Icon name={copiedDocId === 'contract' ? 'check' : 'content_copy'} />{copiedDocId === 'contract' ? '복사됨' : '링크'}
-                                        </button>
-                                        <button className="btn btn-sm btn-ghost" disabled={sendingContract} onClick={sendContractToCustomer}>
-                                            <Icon name="forward_to_inbox" />{sendingContract ? '발송 중' : '재발송'}
-                                        </button>
-                                        {!contractSubmitted && (
-                                            <button className="btn btn-sm btn-ghost" disabled={sendingContract} onClick={remindContract}
-                                                title="계약서를 아직 작성하지 않은 고객에게 작성을 부탁하는 메일을 보냅니다.">
-                                                <Icon name="mail" />작성 요청
-                                            </button>
-                                        )}
-                                    </>
-                                )}
-                            </div>
-                        </section>
-
-                        <button
-                            className="btn btn-blue action-send-all"
-                            onClick={sendReadyDocumentsToCustomer}
-                            disabled={sendingAllDocs || (!itineraryReady && !contractReady) || (itinerarySent && contractSent)}
-                        >
-                            <Icon name={sendingAllDocs ? 'hourglass_top' : 'outgoing_mail'} />
-                            {sendingAllDocs ? '발송 중' : '준비 문서 일괄 발송'}
-                        </button>
-                    </div>
-
-                    <div className="action-rail-group">
-                        <h3>고객 공유</h3>
-                        <button className="action-link" onClick={() => copyCustomerMessage('final')}>
-                            <Icon name="content_copy" />
-                            <span><b>고객 안내문 복사</b><small>일정표와 계약서 링크를 함께 복사합니다.</small></span>
-                            <Icon name="chevron_right" />
-                        </button>
-                        <button className="action-link" onClick={() => { navigator.clipboard.writeText(itineraryUrl); setCopiedDocId('itinerary'); }}>
-                            <Icon name="link" />
-                            <span><b>고객 페이지 링크</b><small>마이페이지에서 동일한 문서를 확인합니다.</small></span>
-                            <Icon name="chevron_right" />
-                        </button>
-                    </div>
-
-                    <div className="action-rail-group">
-                        <h3>최근 활동</h3>
-                        {timelineEvents.length > 0 ? [...timelineEvents].reverse().slice(0, 3).map((event: any, index: number) => (
-                            <div className="action-history" key={`${event.timestamp}-${index}`}>
-                                <span className="action-history-dot" />
-                                <div>
-                                    <b>{adminHistoryText(event).title}</b>
-                                    <small>{fmtAdminShortDateTime(historyAt(event), '')}</small>
-                                </div>
-                            </div>
-                        )) : <p className="action-rail-empty">아직 처리 이력이 없습니다.</p>}
-                    </div>
-                </aside>
+                            {memos.length > 0 && (
+                                <ul style={s('margin:0;padding:0;list-style:none;border-top:1px solid (gray-200)')}>
+                                    {[...memos].reverse().map((m: any, i) => (
+                                        <li key={m.timestamp} style={{ ...s('padding:14px 0;display:flex;gap:12px'), borderTop: i ? '1px solid var(--seed-scale-color-gray-200)' : undefined }}>
+                                            <div style={s('flex:1;min-width:0')}>
+                                                <p style={s('font-size:14px;line-height:150%;white-space:pre-wrap;overflow-wrap:anywhere')}>{m.description}</p>
+                                                <div style={s('margin-top:4px;font-size:13px;color:(gray-700)')}>관리자 · <span className="num">{fmtAdminDateTime(m.timestamp)}</span></div>
+                                            </div>
+                                            <IconButton icon="trash" label="메모 삭제" size={36} plain onClick={() => deleteMemo(m.timestamp)} />
+                                        </li>
+                                    ))}
+                                </ul>
+                            )}
+                        </Panel>
+                    </>}
                 </div>
 
-                {/* Footer */}
-                <div className="drawer-foot">
-                    {isEditing ? (
-                        <>
-                            <button onClick={handleCancel} className="btn btn-ghost">취소</button>
-                            <div className="spacer" style={{ flex: 1 }} />
-                            <button onClick={handleSave} className="btn btn-ink"><Icon name="check" />저장</button>
-                        </>
-                    ) : (
-                        <>
-                            <button onClick={onClose} className="btn btn-ghost">닫기</button>
-                            <div className="spacer" style={{ flex: 1 }} />
-                            <button onClick={() => setIsEditing(true)} className="btn btn-ink"><Icon name="edit" />수정</button>
-                        </>
-                    )}
+                <div className="sd-col-rail">
+                    <Panel title="문서와 고객 발송" right={<Pill>{[itinerarySent, contractSubmitted].filter(Boolean).length} / 2 완료</Pill>}>
+                        {railDoc('itinerary')}
+                        {railDoc('contract')}
+                        <BoxButton full disabled={sendingAllDocs || (!itineraryReady && !contractReady) || (itinerarySent && contractSent)} onClick={sendReadyDocumentsToCustomer}>{sendingAllDocs ? '보내는 중…' : '두 문서 한 번에 보내기'}</BoxButton>
+                        <div style={s('padding-top:8px;border-top:1px solid (gray-200)')}>
+                            <button type="button" className="sd-linkrow" onClick={() => void copyCustomerMessage('final')}><SdIcon name="copy" size={20} /><span><b>고객 안내문 복사</b><small>일정표와 계약서 링크를 함께 복사해요</small></span></button>
+                            <button type="button" className="sd-linkrow" onClick={() => copyLink(itineraryUrl, 'link')}><SdIcon name="link" size={20} /><span><b>고객 페이지 링크 복사</b><small>마이페이지에서 같은 문서를 볼 수 있어요</small></span></button>
+                        </div>
+                    </Panel>
                 </div>
-
-                {copiedDocId === 'final-message' && (
-                    <div className="drawer-toast"><Icon name="check_circle" fill />고객 안내문이 복사되었습니다</div>
-                )}
             </div>
-        </div>
 
-        {/* Guide Selection Modal */}
-        {showGuideModal && (
-            <div className="picker-scrim" onClick={() => setShowGuideModal(false)}>
-                <div className="picker" onClick={e => e.stopPropagation()}>
-                    <div className="card-head">
-                        <h2>가이드 선택</h2>
-                        <div className="spacer" style={{ flex: 1 }} />
-                        <button className="icon-btn" style={{ width: 34, height: 34 }} onClick={() => setShowGuideModal(false)}><Icon name="close" /></button>
+            {copiedDocId && <div role="status" className="sd-toast"><SdIcon name="check" size={18} />{copiedDocId === 'final-message' ? '고객 안내문을 복사했어요' : copiedDocId === 'booking' ? '여행자 정보를 복사했어요' : '링크를 복사했어요'}</div>}
+
+            {/* 가이드 선택 */}
+            {showGuideModal && (
+                <Sheet title="가이드 선택" description={`${periodText} · 손님 ${peopleText} · ${crumbNo}`} over={docEditorOpen} onClose={() => setShowGuideModal(false)}>
+                    <div className="sd-fields" style={{ gap: 8 }}>
+                        <SelectBox aria-label="일본어 수준" value={guideJlpt} onValue={(v) => setGuideJlpt(v as JlptFilter)}>{JLPT_FILTERS.map((f) => <option key={f.value} value={f.value}>{f.label}</option>)}</SelectBox>
+                        <SelectBox aria-label="역할" value={guideRole} onValue={(v) => setGuideRole(v as RoleFilter)}>{ROLE_FILTERS.map((f) => <option key={f.value} value={f.value}>{f.label}</option>)}</SelectBox>
                     </div>
-                    <div className="row" style={{ gap: 8, padding: '0 18px 10px' }}>
-                        <select className="select" value={guideJlpt} onChange={(e) => setGuideJlpt(e.target.value as JlptFilter)} aria-label="일본어 등급">
-                            {JLPT_FILTERS.map((f) => <option key={f.value} value={f.value}>{f.label}</option>)}
-                        </select>
-                        <select className="select" value={guideRole} onChange={(e) => setGuideRole(e.target.value as RoleFilter)} aria-label="역할">
-                            {ROLE_FILTERS.map((f) => <option key={f.value} value={f.value}>{f.label}</option>)}
-                        </select>
-                    </div>
-                    <div className="picker-list">
-                        {(() => {
-                            const shown = guideList.filter((g: any) => passesJlpt(guideProfileOf(g), guideJlpt) && passesRole(guideProfileOf(g), guideRole));
-                            if (guideList.length === 0) return <div className="empty"><Icon name="person_off" /><p>등록된 가이드가 없습니다</p></div>;
-                            if (shown.length === 0) return <div className="empty"><Icon name="person_off" /><p>조건에 맞는 가이드가 없습니다</p></div>;
-                            return shown.map((guide: any) => {
+                    {shownGuides.length === 0 ? <Empty>{guideList.length === 0 ? '등록된 가이드가 없어요' : '조건에 맞는 가이드가 없어요'}</Empty> : (
+                        <ul style={s('margin:16px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px')}>
+                            {shownGuides.map((guide: any) => {
                                 const prof = guideProfileOf(guide);
+                                const current = String(reservation.assignedGuide?.id || '') === String(guide.id);
                                 return (
-                            <button
-                                key={guide.id}
-                                className="picker-item"
-                                onClick={() => { handleGuideAssign(guide); setShowGuideModal(false); }}
-                            >
-                                {guide.image ? (
-                                    <img className="avatar round" src={guide.image} alt={guide.name} />
-                                ) : (
-                                    <span className="avatar round tint-blue"><Icon name="person" /></span>
-                                )}
-                                <div style={{ minWidth: 0, flex: 1 }}>
-                                    <div className="cell-strong">{guide.name}</div>
-                                    <div className="cell-muted" style={{ fontSize: 12, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                                        {[guide.phone, guideTagKo(prof), vehicleTextKo(prof)].filter(Boolean).join(' · ')}
-                                    </div>
-                                    {prof.vehiclePhotos.length > 0 && (
-                                        <div className="row" style={{ gap: 4, marginTop: 4 }}>
-                                            {prof.vehiclePhotos.map((url) => (
-                                                <img key={url} src={url} alt={`${guide.name} 차량`} loading="lazy" style={{ width: 48, height: 36, borderRadius: 6, objectFit: 'cover' }} />
-                                            ))}
+                                    <li key={guide.id} style={s('padding:16px;display:flex;align-items:center;gap:14px;border-radius:16px;background:(gray-50)')}>
+                                        {guide.image
+                                            ? <img src={guide.image} alt="" loading="lazy" style={s('flex:none;width:52px;height:52px;object-fit:cover;border-radius:9999px')} />
+                                            : <span style={s('flex:none;width:52px;height:52px;display:flex;align-items:center;justify-content:center;border-radius:9999px;background:#fff')}><SdIcon name="person" size={24} /></span>}
+                                        <div style={s('flex:1;min-width:0')}>
+                                            <b style={s('font-size:16px;line-height:135%')}>{guide.name}</b>
+                                            <div style={s('font-size:13px;line-height:150%;color:(gray-700)')}>{[languagesOf(guide), guideTagKo(prof), vehicleTextKo(prof)].filter(Boolean).join(' · ')}</div>
+                                            {guide.phone && <div className="num" style={s('font-size:13px;line-height:150%;color:(gray-700)')}>{guide.phone}</div>}
+                                            {prof.vehiclePhotos.length > 0 && (
+                                                <div style={s('margin-top:6px;display:flex;gap:4px')}>{prof.vehiclePhotos.map((url) => <img key={url} src={url} alt={`${guide.name} 차량`} loading="lazy" style={s('width:48px;height:36px;border-radius:6px;object-fit:cover')} />)}</div>
+                                            )}
                                         </div>
-                                    )}
-                                    {guide.languages && (
-                                        <div className="row" style={{ gap: 4, marginTop: 4, flexWrap: 'wrap' }}>
-                                            {(typeof guide.languages === 'string' ? JSON.parse(guide.languages) : guide.languages).slice(0, 3).map((l: string) => (
-                                                <span key={l} className="badge b-blue" style={{ fontSize: 10, padding: '1px 7px' }}>{l}</span>
-                                            ))}
-                                        </div>
-                                    )}
-                                </div>
-                                <Icon name="add_circle" style={{ color: 'var(--mw-green-700)' }} />
-                            </button>
+                                        {current ? <Pill tone="mint">배정됨</Pill> : <BoxButton variant="white" onClick={() => { handleGuideAssign(guide); setShowGuideModal(false); }}>배정하기</BoxButton>}
+                                    </li>
                                 );
-                            });
-                        })()}
-                    </div>
-                </div>
-            </div>
-        )}
+                            })}
+                        </ul>
+                    )}
+                </Sheet>
+            )}
 
-        {/* Accommodation Selection Modal */}
-        {showAccommodationModal && (
-            <div className="picker-scrim" onClick={() => setShowAccommodationModal(false)}>
-                <div className="picker" onClick={e => e.stopPropagation()}>
-                    <div className="card-head">
-                        <h2>{selectedDay}일차 숙소 선택</h2>
-                        <div className="spacer" style={{ flex: 1 }} />
-                        <button className="icon-btn" style={{ width: 34, height: 34 }} onClick={() => setShowAccommodationModal(false)}><Icon name="close" /></button>
+            {/* 숙소 선택 — 날짜를 옮겨 가며 이어서 고른다 */}
+            {showAccommodationModal && (
+                <Sheet
+                    title="숙소 선택" description={`고르면 일정표에 바로 들어가요 · ${crumbNo}`} over={docEditorOpen} onClose={() => setShowAccommodationModal(false)}
+                    footer={<>
+                        <BoxButton disabled={!assignedOn(selectedDay)} onClick={() => handleAccommodationUnassign(selectedDay)}>상품 기본 숙소로 두기</BoxButton>
+                        <BoxButton variant="primary" onClick={() => setShowAccommodationModal(false)}>완료</BoxButton>
+                    </>}
+                >
+                    <div style={s('display:flex;gap:8px;overflow-x:auto')}>
+                        {Array.from({ length: accomRowCount }, (_, i) => i + 1).map((day) => {
+                            const on = day === selectedDay;
+                            return (
+                                <button key={day} type="button" aria-pressed={on} onClick={() => setSelectedDay(day)} style={{ ...s('flex:1 0 130px;padding:14px;border:0;border-radius:16px;text-align:left;cursor:pointer'), background: on ? 'var(--seed-scale-color-gray-900)' : 'var(--seed-scale-color-gray-50)', color: on ? '#fff' : 'var(--seed-scale-color-gray-900)' }}>
+                                    <b style={{ fontSize: 15 }}>{day}일차</b> <span className="num" style={{ fontSize: 12 }}>{stayDateLabel(day).replace(/\(.\)/, '')}</span>
+                                    <div lang="ja" style={{ marginTop: 4, fontSize: 13, lineHeight: '135%', color: on ? 'var(--seed-scale-color-gray-300)' : 'var(--seed-scale-color-gray-700)' }}>{assignedOn(day)?.accommodation?.name || defaultAccomForDay(day)?.name || '미정'}</div>
+                                </button>
+                            );
+                        })}
                     </div>
-                    <div className="picker-list">
-                        {pickerAccommodations.length === 0 ? (
-                            <div className="empty"><Icon name="hotel" /><p>등록된 숙소가 없습니다 — 「숙소 관리」에서 먼저 추가하세요</p></div>
-                        ) : pickerAccommodations.map((acc: any) => (
-                            <button
-                                key={acc.id}
-                                className="picker-item"
-                                onClick={() => { handleAccommodationAssign(acc); setShowAccommodationModal(false); }}
-                            >
-                                {acc._thumb ? (
-                                    <img className="thumb sq" src={acc._thumb} alt={acc.name} loading="lazy" />
-                                ) : (
-                                    <span className="thumb sq" style={{ display: 'grid', placeItems: 'center', color: 'var(--mrt-gray-400)' }}><Icon name="hotel" /></span>
-                                )}
-                                <div style={{ minWidth: 0, flex: 1 }}>
-                                    <div className="cell-strong">
-                                        {acc.name}
-                                        {acc._fromHotelMaster && <span style={{ marginLeft: 6, fontSize: 10, fontWeight: 700, padding: '1px 6px', borderRadius: 999, background: 'var(--mw-accent-soft)', color: 'var(--mw-accent)' }}>호텔 마스터</span>}
-                                        {acc._fromItinerary && <span style={{ marginLeft: 6, fontSize: 10, fontWeight: 700, padding: '1px 6px', borderRadius: 999, background: 'var(--mrt-gray-100)', color: 'var(--mrt-gray-500)' }}>이 상품 일정</span>}
-                                    </div>
-                                    {acc.type && <div className="cell-muted" style={{ fontSize: 12 }}>{acc.type}</div>}
-                                    {acc.location && <div className="cell-muted" style={{ fontSize: 12, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{acc.location}</div>}
-                                </div>
-                                <Icon name="add_circle" style={{ color: 'var(--mw-green-700)' }} />
-                            </button>
+                    <TextField type="search" aria-label="숙소 이름이나 지역 검색" placeholder="숙소 이름이나 지역 검색" style={{ marginTop: 16 }} value={staySearch} onChange={(e) => setStaySearch(e.target.value)} />
+                    <div role="group" aria-label="지역" style={s('margin-top:12px;display:flex;flex-wrap:wrap;gap:6px')}>
+                        {['전체', ...stayRegions].map((r) => (
+                            <button key={r} type="button" className="sd-region" aria-pressed={currentRegion === r} onClick={() => setStayRegion(r)}>{r} <b className="num">{r === '전체' ? stayFound.length : stayFound.filter((a: any) => stayRegionOf(a) === r).length}</b></button>
                         ))}
                     </div>
-                </div>
-            </div>
-        )}
+                    {stayFound.length === 0 && <Empty>{pickerAccommodations.length === 0 ? '등록된 숙소가 없어요. 호텔 마스터에서 먼저 추가해주세요' : '찾는 숙소가 없어요'}</Empty>}
+                    {stayRegions.filter((r) => currentRegion === '전체' || r === currentRegion).map((r) => (
+                        <section key={r} aria-label={`${r} 숙소`} style={{ marginTop: 20 }}>
+                            <h2 style={s('font-size:16px;font-weight:bold;line-height:135%')}>{r}</h2>
+                            <ul style={s('margin:4px 0 0;padding:0;list-style:none')}>
+                                {stayFound.filter((a: any) => stayRegionOf(a) === r).map((acc: any, i: number) => (
+                                    <li key={acc.id} style={{ ...s('padding:10px 0;display:flex;align-items:center;gap:14px'), borderTop: i ? '1px solid var(--seed-scale-color-gray-200)' : undefined }}>
+                                        {thumb(acc._thumb)}
+                                        <div style={s('flex:1;min-width:0')}>
+                                            <b className="num" style={s('font-size:15px;line-height:135%')}>{acc.name}</b>
+                                            <div style={s('font-size:13px;line-height:150%;color:(gray-700)')}>{[acc.type, acc.location || '주소 미등록', acc._fromItinerary ? '이 상품 일정' : ''].filter(Boolean).join(' · ')}</div>
+                                        </div>
+                                        {assignedOn(selectedDay)?.accommodation?.name === acc.name ? <Pill tone="mint">선택됨</Pill> : <BoxButton onClick={() => handleAccommodationAssign(acc)}>선택</BoxButton>}
+                                    </li>
+                                ))}
+                            </ul>
+                        </section>
+                    ))}
+                </Sheet>
+            )}
 
-        <ReservationDocumentEditor
-            open={docEditorOpen}
-            onClose={() => setDocEditorOpen(false)}
-            title={`${reservation.customerName || '고객'} · ${isQuoteRes ? '見積提案書' : '確定日程表'}`}
-            documentType={activeDocument}
-            customer={docCustomer}
-            initialContent={docInitialContent}
-            onSave={saveDocContent}
-            tourStartDate={String((reservation as any).startDate || '').slice(0, 10)}
-            tourEndDate={String((reservation as any).endDate || '').slice(0, 10)}
-            assignedGuide={reservation.assignedGuide}
-            dailyAccommodations={reservation.dailyAccommodations}
-            onAssignGuide={() => setShowGuideModal(true)}
-            onAssignAccommodation={(day) => { setSelectedDay(day); setShowAccommodationModal(true); }}
-            onUnassignAccommodation={handleAccommodationUnassign}
-            previewMode={isQuoteRes ? 'quote' : 'confirmed'}
-            previewUrl={isQuoteRes ? `${window.location.origin}/estimate/${reservation.id}` : itineraryUrl}
-            marginOwner={{ kind: 'reservation', id: reservation.id }}
-        />
-    </>);
+            <ReservationDocumentEditor
+                open={docEditorOpen}
+                onClose={() => setDocEditorOpen(false)}
+                title={`${reservation.customerName || '고객'} · ${isQuoteRes ? '見積提案書' : '確定日程表'}`}
+                documentType={activeDocument}
+                customer={docCustomer}
+                initialContent={docInitialContent}
+                onSave={saveDocContent}
+                tourStartDate={String((reservation as any).startDate || '').slice(0, 10)}
+                tourEndDate={String((reservation as any).endDate || '').slice(0, 10)}
+                assignedGuide={reservation.assignedGuide}
+                dailyAccommodations={reservation.dailyAccommodations}
+                onAssignGuide={() => setShowGuideModal(true)}
+                onAssignAccommodation={openStayPicker}
+                onUnassignAccommodation={handleAccommodationUnassign}
+                previewMode={isQuoteRes ? 'quote' : 'confirmed'}
+                previewUrl={isQuoteRes ? `${window.location.origin}/estimate/${reservation.id}` : itineraryUrl}
+                marginOwner={{ kind: 'reservation', id: reservation.id }}
+            />
+        </AdminLayout>
+    );
 };
 
 export const AdminReservationManage: React.FC = () => {
-    const [isDarkMode, setIsDarkMode] = useState(false);
+    const [loading, setLoading] = useState(true);
+    const navigate = useNavigate();
+    const [params] = useSearchParams();
+    const openId = params.get('open');
+    const [detailTab, setDetailTab] = useState<DetailTab>('order');
     const [selectedReservation, setSelectedReservation] = useState<Reservation | null>(null);
 
     // Filter States
     const [searchTerm, setSearchTerm] = useState('');
-    const [filterStatus, setFilterStatus] = useState('전체 상태');
+    const [filterStatus, setFilterStatus] = useState(() => STAGE_CHIPS.find((c) => c.status && c.status === new URLSearchParams(window.location.search).get('stage'))?.value || '전체 상태');
+    /** 대시보드 · 머리 부분에서 누른 묶음 (견적 무응답 · 계약서 미작성 · 30일 안 출발 …) */
+    const [view, setView] = useState<BookingView | null>(() => {
+        const v = new URLSearchParams(window.location.search).get('view') as BookingView | null;
+        return v && BOOKING_VIEW_LABEL[v] ? v : null;
+    });
     const [filterPayment, setFilterPayment] = useState(() => (new URLSearchParams(window.location.search).get('pay') === 'unpaid' ? '잔금 미입금' : '전체 결제'));
     const [filterType, setFilterType] = useState('전체 유형');
     const [filterDeparture, setFilterDeparture] = useState('');
-    /** 휴대폰: 세부 필터(유형 · 결제 · 경로 · 정렬 · 출발일)를 접어 두고 「필터」 버튼으로 연다 */
+    /** 휴대폰: 세부 필터를 접어 두고 「필터」 버튼으로 연다 */
     const [mFiltersOpen, setMFiltersOpen] = useState(false);
     const [filterSource, setFilterSource] = useState('전체 경로');
     const [convertTarget, setConvertTarget] = useState<QuoteRequest | null>(null);
@@ -2458,6 +2163,8 @@ export const AdminReservationManage: React.FC = () => {
     // 견적 직접 만들기 — 인스타·페이스북·메일로 온 문의를 플랫폼 견적으로 등록
     const [showQuoteModal, setShowQuoteModal] = useState(false);
     const [quoteForm, setQuoteForm] = useState({ ...BLANK_QUOTE });
+    const [reminderFor, setReminderFor] = useState<Reservation | null>(null);
+    const [mergeGroup, setMergeGroup] = useState<number | null>(null);
     // 방금 만든 견적은 상세를 열면서 문서 편집기까지 바로 연다
     const [autoEditQuoteId, setAutoEditQuoteId] = useState<string | null>(null);
 
@@ -2476,7 +2183,7 @@ export const AdminReservationManage: React.FC = () => {
 
     const fetchReservations = async () => {
         try {
-            setReservations([]); // Clear first
+            setLoading(true);
 
             // Fetch reservations and quotes independently so one failure doesn't block the other
             const [resSettled, quoteSettled, productSettled] = await Promise.allSettled([
@@ -2567,6 +2274,8 @@ export const AdminReservationManage: React.FC = () => {
                     notes: r.notes || null,
                     manager: r.manager || r.assignedAdmin || r.assigned_admin || 'Admin',
                     userId: r.userId || r.user_id,
+                    // 경로를 적지 않은 예약 = 홈페이지에서 고객이 직접 한 예약
+                    source: r.source || 'website',
                     };
                 });
                 allItems.push(...mappedReservations);
@@ -2604,6 +2313,7 @@ export const AdminReservationManage: React.FC = () => {
                         email: q.email,
                         manager: q.manager || 'Admin',
                         userId: q.userId || q.user_id,
+                        source: (() => { const c = channelOf({ ...q, additionalRequest: q.additionalRequest || q.additional_request } as QuoteRequest); return c === 'quote' ? 'website' : c; })(),
                         quoteDetail: {
                             ...q,
                             userId: q.userId || q.user_id,
@@ -2633,14 +2343,21 @@ export const AdminReservationManage: React.FC = () => {
         } catch (error) {
             console.error('Error fetching data:', error);
             alert('데이터를 불러오는 데 실패했습니다.');
+        } finally {
+            setLoading(false);
         }
     };
     // End of fetchReservations
 
     // 상세를 열 때 해당 예약을 서버에서 재조회 — 숙소 배정 보드 등 다른 화면에서
     // 방금 저장한 배정·가이드·계약 데이터가 목록 로드 시점보다 새것일 수 있다.
-    const openReservation = (res: Reservation) => {
+    const listScroll = useRef(0);
+    const openReservation = (res: Reservation, tab: DetailTab = 'order') => {
+        if (!selectedReservation) listScroll.current = window.scrollY;
+        setDetailTab(tab);
         setSelectedReservation(res);
+        if (openId !== res.id) navigate(openHref(res.id, tab === 'order' ? undefined : tab));
+        window.scrollTo(0, 0);
         if (res.type === 'quote') return;
         api.reservations.get(res.id).then((fresh: any) => {
             if (!fresh || !fresh.id) return;
@@ -2657,27 +2374,42 @@ export const AdminReservationManage: React.FC = () => {
         }).catch(() => { /* 재조회 실패 시 목록 데이터 그대로 사용 */ });
     };
 
-    // ?open=<reservationId> — 숙소 보드(Байр захиалга)의 「Захиалгын дэлгэрэнгүй」 링크로
-    // 진입 시 해당 예약 상세를 자동으로 연다.
-    const openedFromUrl = React.useRef(false);
-    // 견적 → 예약 전환 직후 새 예약을 자동으로 열기 위한 대기 id
+    /** 목록으로 — 주소의 ?open 도 지운다 */
+    const closeReservation = () => {
+        setSelectedReservation(null);
+        setAutoEditQuoteId(null);
+        if (openId) navigate('/admin/reservations', { replace: true });
+        window.setTimeout(() => window.scrollTo(0, listScroll.current), 0);
+    };
+
+    // 견적 → 예약 전환 · 견적 직접 만들기 직후 새 건을 자동으로 열기 위한 대기 id
     const pendingOpenId = React.useRef<string | null>(null);
+    // 주소의 ?open=<id>(&tab=assign) 을 따라 연다 — 대시보드 · 숙소 보드 · 검색 · 알림의 링크, 브라우저 뒤로 가기
+    const handledOpen = useRef<string | null>(null);
     useEffect(() => {
-        if (reservations.length === 0) return;
         if (pendingOpenId.current) {
             const created = reservations.find(r => r.id === pendingOpenId.current);
-            if (created) { pendingOpenId.current = null; openReservation(created); }
+            if (created) { pendingOpenId.current = null; handledOpen.current = created.id; openReservation(created); }
             return;
         }
-        if (openedFromUrl.current) return;
-        const openId = new URLSearchParams(window.location.search).get('open');
-        if (!openId) return;
+        if (!openId) {
+            handledOpen.current = null;
+            if (selectedReservation) {
+                setSelectedReservation(null);
+                setAutoEditQuoteId(null);
+                window.setTimeout(() => window.scrollTo(0, listScroll.current), 0);
+            }
+            return;
+        }
+        if (handledOpen.current === openId) return;
         const target = reservations.find(r => r.id === openId);
         if (!target) return;
-        openedFromUrl.current = true;
-        openReservation(target);
+        handledOpen.current = openId;
+        if (selectedReservation?.id === openId) return;
+        const tab = params.get('tab');
+        openReservation(target, tab === 'pay' || tab === 'assign' || tab === 'memo' ? tab : 'order');
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [reservations]);
+    }, [reservations, openId]);
 
     const { askConfirmMail, confirmMailModal } = useConfirmMailAsk();
     const applyHistory = (id: string, entries: HistoryEntry[]) => {
@@ -2929,7 +2661,7 @@ export const AdminReservationManage: React.FC = () => {
 
             alert('삭제되었습니다.');
             setReservations(prev => prev.filter(r => r.id !== id));
-            if (selectedReservation?.id === id) setSelectedReservation(null);
+            if (selectedReservation?.id === id) closeReservation();
 
         } catch (error: any) {
             console.error('Error deleting item:', error);
@@ -3048,7 +2780,7 @@ export const AdminReservationManage: React.FC = () => {
                 },
             } : prev));
         } else if (result.outcome !== 'failed') {
-            setSelectedReservation(null);
+            closeReservation();
         }
         fetchReservations();
         alert(result.message);
@@ -3076,22 +2808,28 @@ export const AdminReservationManage: React.FC = () => {
             return { id: r.id, email: r.email, phone: r.phone, createdAt: q.created_at ?? q.createdAt ?? null };
         },
     ), [reservations]);
-    const quoteExtras = (res: Reservation) => {
-        if (res.type !== 'quote') return null;
-        const follow = quoteFollowUps.get(res.id);
-        const group = quoteDup.groupOf.get(res.id);
-        const groupSize = group ? quoteDup.groups.get(group)?.length || 0 : 0;
-        if (!follow?.active && !follow?.sendFailed && !groupSize) return null;
-        return (
-            <>
-                {follow && <FollowUpBadges follow={follow} />}
-                {groupSize > 1 && (
-                    <div style={{ marginTop: 4 }}>
-                        <span className="badge b-wait sm" title="같은 메일 · 전화번호로 14일 안에 들어온 견적 — 맞춤견적 화면에서 합칠 수 있어요">중복 {groupSize}건</span>
-                    </div>
-                )}
-            </>
-        );
+    // 같은 고객의 중복 견적 합치기 (맞춤견적 화면과 같은 창 · 같은 규칙)
+    const mergeItems: MergeItem[] = mergeGroup === null ? [] : (quoteDup.groups.get(mergeGroup) || [])
+        .map(id => reservations.find(r => r.id === id))
+        .filter((r): r is Reservation => !!r)
+        .map((r) => ({
+            id: r.id,
+            title: [r.customerName, r.quoteDetail?.destination].filter(Boolean).join(' · '),
+            meta: [r.email, r.phone, r.bookedAt ? `접수 ${r.bookedAt}` : ''].filter(Boolean).join(' · '),
+            excerpt: [r.headcount, r.date].filter(Boolean).join(' · ') + (r.quoteDetail?.additionalRequest ? ` — ${r.quoteDetail.additionalRequest}` : ''),
+            statusLabel: getWorkflowMeta(r).label,
+            // 고객에게 보낸 견적은 지우면 링크가 죽는다 (서버 MERGEABLE_STATUSES 와 같음)
+            removable: ['new', 'pending', 'processing'].includes(r.status || 'pending'),
+        }));
+    const handleMerge = async (keepId: string, removeIds: string[]) => {
+        try {
+            await api.quotes.merge(keepId, removeIds);
+            await fetchReservations();
+            return true;
+        } catch (error) {
+            alert(`합치지 못했습니다: ${error instanceof Error ? error.message : String(error)}`);
+            return false;
+        }
     };
 
     const filteredReservations = useMemo(() => {
@@ -3116,7 +2854,7 @@ export const AdminReservationManage: React.FC = () => {
                 (filterStatus === '예약 확정' && res.status === 'confirmed') ||
                 (filterStatus === '여행 완료' && res.status === 'completed') ||
                 (filterStatus === '취소됨' && res.status === 'cancelled') ||
-                (filterStatus === '신규 견적' && res.status === 'new') ||
+                (filterStatus === '신규 견적' && isNewStatus(res.status)) ||
                 (filterStatus === '견적 작성 중' && res.status === 'processing') ||
                 (filterStatus === '견적 발송 완료' && res.status === 'answered') ||
                 (filterStatus === '예약 요청' && res.status === 'reservation_requested');
@@ -3131,7 +2869,7 @@ export const AdminReservationManage: React.FC = () => {
             const matchesDeparture = !filterDeparture || res.startDate === filterDeparture;
             const matchesSource = filterSource === '전체 경로' || (res.source || '') === filterSource;
 
-            return matchesSearch && matchesStatus && matchesType && matchesPayment && matchesDeparture && matchesSource;
+            return matchesSearch && matchesStatus && matchesType && matchesPayment && matchesDeparture && matchesSource && (!view || inView(res, view));
         });
         // 정렬: 접수 최신순(기본) · 출발일 빠른 순 · 출발일 늦은 순 — 출발일이 없는 건은 늘 맨 뒤
         if (sortKey === 'booked_desc') return list.sort((a, b) => (b.bookedAtMs || 0) - (a.bookedAtMs || 0));
@@ -3141,7 +2879,7 @@ export const AdminReservationManage: React.FC = () => {
             if (!da || !db) return (db ? 1 : 0) - (da ? 1 : 0);
             return sortKey === 'departure_asc' ? da - db : db - da;
         });
-    }, [searchTerm, filterStatus, filterPayment, filterType, filterDeparture, filterSource, reservations, sortKey]);
+    }, [searchTerm, filterStatus, filterPayment, filterType, filterDeparture, filterSource, reservations, sortKey, view]);
 
     // Pagination Logic
     const totalPages = Math.ceil(filteredReservations.length / itemsPerPage);
@@ -3149,57 +2887,6 @@ export const AdminReservationManage: React.FC = () => {
         (currentPage - 1) * itemsPerPage,
         currentPage * itemsPerPage
     );
-
-    const upcomingTours = useMemo(() => {
-        const today = new Date();
-        today.setHours(0, 0, 0, 0);
-        const todayMs = today.getTime();
-        const horizonMs = todayMs + 30 * 86400000;
-
-        return reservations
-            .filter((reservation) => {
-                const departureMs = reservation.departureMs || toTime(reservation.startDate);
-                // 입금 대기·취소·견적은 제외하고 확정된 팀(예약 확정 / 결제 완료)만 노출한다.
-                return reservation.type !== 'quote'
-                    && CONFIRMED_TOUR_STATUSES.has(reservation.status)
-                    && departureMs >= todayMs
-                    && departureMs <= horizonMs;
-            })
-            .sort((a, b) => (a.departureMs || toTime(a.startDate)) - (b.departureMs || toTime(b.startDate)))
-            .map((reservation) => {
-                const departureMs = reservation.departureMs || toTime(reservation.startDate);
-                return {
-                    reservation,
-                    departureMs,
-                    daysUntil: Math.max(0, Math.round((departureMs - todayMs) / 86400000)),
-                };
-            });
-    }, [reservations]);
-
-    const formatUpcomingDate = (value?: string) => {
-        if (!value) return '날짜 미정';
-        const time = toTime(toTourDateKey(value));
-        if (!time) return '날짜 미정';
-        return new Intl.DateTimeFormat('ko-KR', { month: 'short', day: 'numeric', weekday: 'short' }).format(new Date(time));
-    };
-
-    // Stats
-    const stats = useMemo(() => {
-        const activeQuoteStatuses = ['new', 'processing', 'reservation_requested'];
-        const hasContractSent = (r: Reservation) => Boolean(r.history?.some((event: any) =>
-            event.type === 'email' && (String(event.description || '').includes('契約') || String(event.detail || '').includes('/documents/contract/'))
-        ));
-
-        return {
-            total: reservations.length,
-            // 단계 칩 「입금 대기」와 같은 기준 — 예전엔 예약금 미입금 표시가 남은 견적 · 취소 건까지 세어 숫자가 달랐다.
-            pending: reservations.filter(r => r.status === 'pending_payment').length,
-            confirmed: reservations.filter(r => r.status === 'confirmed' || r.status === 'paid').length,
-            quoteTodo: reservations.filter(r => r.type === 'quote' && activeQuoteStatuses.includes(r.status)).length,
-            contractSent: reservations.filter(hasContractSent).length,
-            departingSoon: upcomingTours.length,
-        };
-    }, [reservations, upcomingTours]);
 
     const downloadConfirmedReservationsExcel = () => {
         const confirmedReservations = reservations
@@ -3399,387 +3086,166 @@ export const AdminReservationManage: React.FC = () => {
         URL.revokeObjectURL(url);
     };
 
-    const toggleTheme = () => {
-        setIsDarkMode(!isDarkMode);
-        document.documentElement.classList.toggle('dark');
+    const openRow = (res: Reservation) => {
+        const isQuote = res.type === 'quote';
+        const follow = quoteFollowUps.get(res.id);
+        const next = getQuoteAction(res);
+        const group = quoteDup.groupOf.get(res.id);
+        const duplicates = group ? quoteDup.groups.get(group)?.length || 0 : 0;
+        const action = follow?.sendFailed
+            ? { label: resendingId === res.id ? '보내는 중…' : '다시 보내기', hint: '저장된 견적 그대로 고객에게 메일을 다시 보내요', strong: true, busy: resendingId !== null, run: () => void handleResend(res) }
+            : {
+                label: next.label, hint: next.description, strong: next.primary,
+                run: () => { if (next.nextStatus) void handleStatusChange(res.id, next.nextStatus, res.type); else openReservation(res); },
+            };
+        return {
+            id: res.id, no: reservationNoOf(res), typeLabel: typeLabelOf(res), customer: res.customerName, contact: res.phone || res.email || '연락처 미입력',
+            product: productTextOf(res), people: peopleKo(res.headcount) || '인원 미정', dates: rangeOf(res), status: res.status, statusLabel: getWorkflowMeta(res).label,
+            amount: amountOf(res), follow, duplicates, action,
+            menu: [
+                { label: isQuote ? '견적 열기' : '예약 열기', run: () => openReservation(res) },
+                ...(!isQuote ? [
+                    { label: '결제 보기', run: () => openReservation(res, 'pay') },
+                    { label: '가이드와 숙소 배정', run: () => openReservation(res, 'assign') },
+                ] : []),
+                ...(follow?.active ? [{ label: '다시 알리는 메일 쓰기', run: () => setReminderFor(res) }] : []),
+                ...(group && duplicates > 1 ? [{ label: `중복 견적 ${duplicates}건 합치기`, run: () => setMergeGroup(group) }] : []),
+                { label: '삭제하기', danger: true, run: () => void handleDelete(res.id, res.type) },
+            ],
+            href: openHref(res.id), open: () => openReservation(res),
+        };
     };
+    const countOf = (stage: string) => reservations.filter((r) => (stage === 'new' ? isNewStatus(r.status) : r.status === stage)).length;
+    const viewCount = (v: BookingView) => reservations.filter((r) => inView(r, v)).length;
+    const pickStage = (value: string) => { setFilterStatus(value); setView(null); setCurrentPage(1); };
+    const pickView = (v: BookingView | null) => { setView(v); setFilterStatus('전체 상태'); setCurrentPage(1); };
+    const resetFilters = () => {
+        setSearchTerm(''); setFilterStatus('전체 상태'); setFilterPayment('전체 결제'); setFilterType('전체 유형');
+        setFilterSource('전체 경로'); setFilterDeparture(''); setSortKey('booked_desc'); setView(null); setCurrentPage(1);
+    };
+    const activeFilters = [filterType !== '전체 유형', filterPayment !== '전체 결제', filterSource !== '전체 경로', !!filterDeparture, sortKey !== 'booked_desc'].filter(Boolean).length;
+    const linkText = s('padding:0;border:0;background:none;font-size:inherit;line-height:inherit;color:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-color:(gray-400)');
 
     return (
         <>
-            <AdminLayout
-                activePage="reservations"
-                title="통합 예약 관리"
-                description="견적 요청부터 예약 확정·출발까지 한 목록에서 관리해요"
-                isDarkMode={isDarkMode}
-                toggleTheme={toggleTheme}
-                actions={
-                    <>
-                        <Button iconOnly aria-label="새로고침" title="새로고침" icon={<RefreshCw />} onClick={fetchReservations} />
-                        <Button
-                            icon={<Download />} onClick={downloadConfirmedReservationsExcel}
-                            title="예약 확정 상태의 모든 주문을 일차별 숙소 수배 Excel로 다운로드"
-                        >
-                            엑셀 다운로드
-                        </Button>
-                        <Button
-                            variant="soft" icon={<ReceiptText />}
-                            onClick={() => { setQuoteForm({ ...BLANK_QUOTE }); setShowQuoteModal(true); }}
-                            title="인스타·페이스북·메일 등으로 온 견적 문의를 등록하고 견적서를 바로 작성"
-                        >
-                            견적 작성
-                        </Button>
-                        <Button
-                            variant="primary" icon={<Plus />}
-                            onClick={() => { setAddForm({ ...BLANK_ADD }); setShowAddModal(true); }}
-                            title="LINE·메일·전화 등 사이트 외 주문을 수동으로 예약에 추가"
-                        >
-                            예약 등록
-                        </Button>
-                    </>
-                }
-            >
-                <div className="resv route-anim">
-                    {/* 단계 필터 — 알약 칩 (휴대폰에서는 가로로 밀어서 본다) */}
-                    <ChipFilter
-                        label="단계"
-                        value={filterStatus}
-                        onChange={(v) => { setFilterStatus(v); setCurrentPage(1); }}
-                        options={STAGE_CHIPS.map((c) => ({
-                            value: c.value, label: c.label,
-                            count: c.status ? reservations.filter((r) => r.status === c.status).length : reservations.length,
-                        }))}
-                    />
-
-                    {/* 요약 */}
-                    <div className="stat-row">
-                        {[
-                            { label: '입금 대기', value: stats.pending },
-                            { label: '예약 확정', value: stats.confirmed },
-                            { label: '맞춤 견적 진행중', value: stats.quoteTodo },
-                            { label: '계약서 발송 완료', value: stats.contractSent },
-                            { label: '30일 내 출발', value: stats.departingSoon },
-                        ].map((card) => (
-                            <div key={card.label} className="stat">
-                                <span>{card.label}</span>
-                                <b>{card.value}<small> 건</small></b>
+            {!selectedReservation && (
+                <AdminLayout seed activePage="reservations" title="통합 예약 관리">
+                    <section className="sd-hero" style={s('padding:28px;flex-direction:column;gap:20px')}>
+                        <div style={s('display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px')}>
+                            <div>
+                                <h1 style={s('font-size:32px;font-weight:bold;line-height:135%')}>통합 예약 관리</h1>
+                                <p style={s('margin-top:2px;font-size:14px;line-height:150%;color:(gray-700)')}>
+                                    <button type="button" style={linkText} onClick={() => pickView('soon')}>30일 안에 출발하는 투어 {viewCount('soon')}건</button>
+                                    {' · '}<button type="button" style={linkText} onClick={() => pickView('contract_sent')}>계약서 발송 완료 {viewCount('contract_sent')}건</button>
+                                </p>
                             </div>
-                        ))}
-                    </div>
-
-                    {/* 곧 출발하는 투어 */}
-                    {upcomingTours.length > 0 && (
-                        <section className="card card-clip" aria-labelledby="upcoming-tours-title">
-                            <div className="card-head">
-                                <div style={{ minWidth: 0 }}>
-                                    <h2 id="upcoming-tours-title">곧 출발하는 투어</h2>
-                                    <div className="sub">30일 이내 출발 · 확정 팀만 · 가까운 날짜순</div>
-                                </div>
-                                <div className="spacer" />
-                                <span className="badge b-new">{upcomingTours.length}건 예정</span>
+                            <div style={s('display:flex;flex-wrap:wrap;align-items:center;gap:8px')}>
+                                <IconButton icon="refresh" label="새로고침" disabled={loading} onClick={() => void fetchReservations()} />
+                                <IconButton icon="download" label="엑셀 다운로드" onClick={downloadConfirmedReservationsExcel} />
+                                <BoxButton variant="secondary" onClick={() => { setQuoteForm({ ...BLANK_QUOTE }); setShowQuoteModal(true); }}>견적 작성하기</BoxButton>
+                                <BoxButton variant="primary" onClick={() => { setAddForm({ ...BLANK_ADD }); setShowAddModal(true); }}>예약 등록하기</BoxButton>
                             </div>
-                            <div className="rows">
-                                {upcomingTours.slice(0, 5).map(({ reservation, daysUntil }) => {
-                                    const peopleText = reservation.headcount || (reservation.totalPeople ? `${reservation.totalPeople}명` : '인원 미정');
-                                    return (
-                                        <a key={reservation.id} href="#" onClick={(e) => { e.preventDefault(); openReservation(reservation); }}>
-                                            <div className="date-chip wide">
-                                                <span>{formatUpcomingDate(reservation.startDate)}</span>
-                                                <b>{daysUntil === 0 ? '오늘' : `D-${daysUntil}`}</b>
-                                            </div>
-                                            <div className="row-text">
-                                                <b>{reservation.productName || '상품명 미정'}</b>
-                                                <span>{reservation.customerName || '고객명 미정'} · {peopleText}{reservation.phone ? ` · ${reservation.phone}` : ''}</span>
-                                            </div>
-                                            <span className={`badge ${STATUS_TONE[reservation.status] || 'b-new'}`}>
-                                                {STATUS_LABELS[reservation.status] || reservation.status}
-                                            </span>
-                                        </a>
-                                    );
-                                })}
-                            </div>
-                            {upcomingTours.length > 5 && (
-                                <div className="resv-more">가까운 5건을 표시 중입니다. 이후 일정이 {upcomingTours.length - 5}건 더 있습니다.</div>
-                            )}
-                        </section>
-                    )}
-
-                    {/* 필터 + 목록 */}
-                    <section className="card card-clip">
-                        <div className={`resv-filters${mFiltersOpen ? ' open' : ''}`}>
-                            <label className="tb-search">
-                                <Search size={18} strokeWidth={1.5} aria-hidden="true" />
-                                <span className="sr-only">예약 검색</span>
-                                <input
-                                    type="search"
-                                    placeholder="예약번호, 고객명, 연락처, 상품명"
-                                    value={searchTerm}
-                                    onChange={(e) => { setSearchTerm(e.target.value); setCurrentPage(1); }}
+                        </div>
+                        <div className="sd-tiles">
+                            {STAGE_CHIPS.filter((c) => c.icon).map((c) => (
+                                <Tile
+                                    key={c.value} icon={c.icon!} label={c.label} note="건" current={!view && filterStatus === c.value}
+                                    value={loading && reservations.length === 0 ? '–' : c.status ? countOf(c.status) : reservations.length} onClick={() => pickStage(c.value)}
                                 />
-                            </label>
-                            {(() => {
-                                const n = (filterType !== '전체 유형' ? 1 : 0) + (filterPayment !== '전체 결제' ? 1 : 0)
-                                    + (filterSource !== '전체 경로' ? 1 : 0) + (filterDeparture ? 1 : 0) + (sortKey !== 'booked_desc' ? 1 : 0);
+                            ))}
+                        </div>
+                        <div style={s('display:flex;flex-wrap:wrap;gap:8px 20px;font-size:13px')}>
+                            {STAGE_CHIPS.filter((c) => !c.icon).map((c) => {
+                                const on = !view && filterStatus === c.value;
                                 return (
-                                    <button
-                                        type="button" className={`btn btn-outline m-only resv-filter-toggle${n > 0 ? ' on' : ''}`}
-                                        aria-expanded={mFiltersOpen} onClick={() => setMFiltersOpen((v) => !v)}
-                                    >
-                                        <SlidersHorizontal size={18} strokeWidth={1.5} aria-hidden="true" />
-                                        필터{n > 0 && <span className="resv-filter-n">{n}</span>}
+                                    <button key={c.value} type="button" aria-pressed={on} onClick={() => pickStage(c.value)} style={{ ...s('padding:2px 0;border:0;background:none;font-size:13px;cursor:pointer'), color: on ? 'var(--seed-scale-color-gray-900)' : 'var(--seed-scale-color-gray-700)', textDecoration: on ? 'underline' : undefined, textUnderlineOffset: 4 }}>
+                                        {c.label} <b className="num">{countOf(c.status!)}</b>
                                     </button>
-                                );
-                            })()}
-                            <select aria-label="유형" value={filterType} onChange={(e) => { setFilterType(e.target.value); setCurrentPage(1); }} className="select">
-                                <option value="전체 유형">유형: 전체</option>
-                                <option value="일반 상품">일반 상품</option>
-                                <option value="맞춤 견적">맞춤 견적</option>
-                            </select>
-                            <select aria-label="결제" value={filterPayment} onChange={(e) => { setFilterPayment(e.target.value); setCurrentPage(1); }} className="select">
-                                <option value="전체 결제">결제: 전체</option>
-                                <option>예약금 미입금</option>
-                                <option>예약금 입금</option>
-                                <option>잔금 미입금</option>
-                                <option>잔금 입금</option>
-                            </select>
-                            <select aria-label="주문 경로" value={filterSource} onChange={(e) => { setFilterSource(e.target.value); setCurrentPage(1); }} className="select">
-                                <option value="전체 경로">경로: 전체</option>
-                                {SOURCE_OPTIONS.map(s => <option key={s.v} value={s.v}>{s.l}</option>)}
-                            </select>
-                            <select aria-label="정렬" value={sortKey} onChange={(e) => { setSortKey(e.target.value as typeof sortKey); setCurrentPage(1); }} className="select">
-                                <option value="booked_desc">정렬: 접수 최신순</option>
-                                <option value="departure_asc">출발일 빠른 순</option>
-                                <option value="departure_desc">출발일 늦은 순</option>
-                            </select>
-                            <input aria-label="출발일" type="date" value={filterDeparture} onChange={(e) => { setFilterDeparture(e.target.value); setCurrentPage(1); }} className="inp" />
-                            <Button
-                                variant="link" size="sm"
-                                onClick={() => { setSearchTerm(''); setFilterStatus('전체 상태'); setFilterPayment('전체 결제'); setFilterType('전체 유형'); setFilterSource('전체 경로'); setFilterDeparture(''); setCurrentPage(1); }}
-                            >
-                                초기화
-                            </Button>
-                        </div>
-
-                        {/* PC: 표 */}
-                        <div className="tbl-wrap d-only">
-                            <table className="tbl" style={{ minWidth: 900 }}>
-                                <thead>
-                                    <tr>
-                                        <th scope="col">예약번호</th>
-                                        <th scope="col">고객 / 연락처</th>
-                                        <th scope="col">상품</th>
-                                        <th scope="col" className="c">인원</th>
-                                        <th scope="col">투어일</th>
-                                        <th scope="col">상태</th>
-                                        <th scope="col" className="r">금액</th>
-                                        <th scope="col" className="r">관리</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {displayedReservations.map((res) => {
-                                        const workflow = getWorkflowMeta(res);
-                                        const nextAction = getQuoteAction(res);
-                                        const sendFailed = !!quoteFollowUps.get(res.id)?.sendFailed;
-                                        const runAction = () => {
-                                            if (nextAction.nextStatus) handleStatusChange(res.id, nextAction.nextStatus, res.type);
-                                            else openReservation(res);
-                                        };
-                                        return (
-                                            <tr key={res.id} onClick={() => openReservation(res)}>
-                                                <td>
-                                                    <div className="cell-2">
-                                                        <b className="resv-no">{reservationNoOf(res)}</b>
-                                                        <span>{typeLabelOf(res)}{res.source ? ` · ${sourceLabel(res.source)}` : ''}</span>
-                                                    </div>
-                                                </td>
-                                                <td>
-                                                    <div className="cell-2">
-                                                        <b>{res.customerName}</b>
-                                                        <span>{res.phone || res.email || '연락처 미입력'}</span>
-                                                    </div>
-                                                </td>
-                                                <td className="wrap">{res.productName}</td>
-                                                <td className="c">{res.headcount || '미정'}</td>
-                                                <td className="tnum date">{res.date}</td>
-                                                <td><span className={`badge ${STATUS_TONE[res.status] || 'b-new'}`}>{workflow.label}</span>{quoteExtras(res)}</td>
-                                                <td className="r cell-price tnum">{amountOf(res)}</td>
-                                                <td className="r" onClick={(e) => e.stopPropagation()}>
-                                                    <div className="row-actions">
-                                                        {sendFailed && (
-                                                            <button type="button" className="btn btn-sm btn-soft" disabled={resendingId !== null} onClick={() => void handleResend(res)}>
-                                                                {resendingId === res.id ? '보내는 중…' : '다시 보내기'}
-                                                            </button>
-                                                        )}
-                                                        <button
-                                                            type="button"
-                                                            className={`btn btn-sm ${nextAction.primary && !sendFailed ? 'btn-soft' : 'btn-outline'}`}
-                                                            onClick={runAction}
-                                                            title={nextAction.description}
-                                                        >
-                                                            {nextAction.label}
-                                                        </button>
-                                                        <button type="button" className="act-btn danger" aria-label="삭제" title="삭제" onClick={() => handleDelete(res.id, res.type)}>
-                                                            <Trash2 size={16} strokeWidth={1.5} />
-                                                        </button>
-                                                    </div>
-                                                </td>
-                                            </tr>
-                                        );
-                                    })}
-                                </tbody>
-                            </table>
-                        </div>
-
-                        {/* 휴대폰: 카드 목록 */}
-                        <div className="m-only resv-cards">
-                            {displayedReservations.map((res) => {
-                                const workflow = getWorkflowMeta(res);
-                                const nextAction = getQuoteAction(res);
-                                return (
-                                    <article key={res.id} className="rcard">
-                                        <a href="#" onClick={(e) => { e.preventDefault(); openReservation(res); }}>
-                                            <div className="rcard-top">
-                                                <span className="tnum">{reservationNoOf(res)}</span>
-                                                <span className={`badge ${STATUS_TONE[res.status] || 'b-new'}`}>{workflow.label}</span>
-                                            </div>
-                                            <div className="rcard-mid"><b>{res.customerName}</b><b className="tnum">{amountOf(res)}</b></div>
-                                            <span className="rcard-product">{res.productName}</span>
-                                            {quoteExtras(res)}
-                                            <div className="rcard-meta">
-                                                <span><CalendarDays size={14} strokeWidth={1.5} aria-hidden="true" />{res.date}</span>
-                                                <span><Users size={14} strokeWidth={1.5} aria-hidden="true" />{res.headcount || '미정'}</span>
-                                            </div>
-                                        </a>
-                                        {/* 카드를 누르면 상세가 열리므로 「상세」 버튼은 두지 않고, 다음 단계 버튼만 남긴다 */}
-                                        {quoteFollowUps.get(res.id)?.sendFailed && (
-                                            <div className="rcard-actions">
-                                                <button type="button" className="btn btn-soft" disabled={resendingId !== null} onClick={() => void handleResend(res)}>
-                                                    {resendingId === res.id ? '보내는 중…' : '다시 보내기'}
-                                                </button>
-                                            </div>
-                                        )}
-                                        {nextAction.nextStatus && (
-                                            <div className="rcard-actions">
-                                                <button
-                                                    type="button" className="btn btn-soft"
-                                                    onClick={() => handleStatusChange(res.id, nextAction.nextStatus!, res.type)}
-                                                >
-                                                    {nextAction.label}
-                                                </button>
-                                            </div>
-                                        )}
-                                    </article>
                                 );
                             })}
                         </div>
-
-                        {displayedReservations.length === 0 && (
-                            <EmptyState icon={<Search strokeWidth={1.5} />}>검색 결과가 없습니다.</EmptyState>
-                        )}
-
-                        {/* 페이지 */}
-                        <div className="pager">
-                            <span>
-                                {filteredReservations.length}건 중 {filteredReservations.length === 0 ? 0 : ((currentPage - 1) * itemsPerPage) + 1}–{Math.min(currentPage * itemsPerPage, filteredReservations.length)}
-                            </span>
-                            <div className="pager-btns">
-                                <button type="button" aria-label="이전 페이지" onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))} disabled={currentPage === 1}>
-                                    <ChevronLeft size={16} strokeWidth={1.5} />
-                                </button>
-                                {pageWindow(currentPage, totalPages).map((p) => (
-                                    <button key={p} type="button" aria-current={p === currentPage ? 'page' : undefined} onClick={() => setCurrentPage(p)}>{p}</button>
-                                ))}
-                                <button type="button" aria-label="다음 페이지" onClick={() => setCurrentPage(prev => Math.min(prev + 1, Math.max(totalPages, 1)))} disabled={currentPage >= totalPages || totalPages === 0}>
-                                    <ChevronRight size={16} strokeWidth={1.5} />
-                                </button>
-                            </div>
-                        </div>
                     </section>
-                </div>
-            </AdminLayout>
 
-            <Modal
-                open={showAddModal}
-                onClose={() => { if (!creating) setShowAddModal(false); }}
-                title="예약 등록"
-                description="LINE·메일·전화 등 사이트 외 주문을 직접 등록합니다."
-                lockBackdrop={creating}
-                footer={<>
-                    <Button onClick={() => setShowAddModal(false)} disabled={creating}>취소</Button>
-                    <Button variant="primary" icon={<Check />} onClick={handleCreateReservation} disabled={creating}>{creating ? '추가 중…' : '예약 추가'}</Button>
-                </>}
-            >
-                <div className="form-grid">
-                            {[
-                                { k: 'customerName', label: '고객명 *', el: <input className="inp" style={{ width: '100%' }} value={addForm.customerName} onChange={e => setAddForm(f => ({ ...f, customerName: e.target.value }))} placeholder="고객명" /> },
-                                { k: 'source', label: '주문 경로', el: <select className="select" style={{ width: '100%' }} value={addForm.source} onChange={e => setAddForm(f => ({ ...f, source: e.target.value }))}>{SOURCE_OPTIONS.map(s => <option key={s.v} value={s.v}>{s.l}</option>)}</select> },
-                                { k: 'phone', label: '연락처', el: <input className="inp" style={{ width: '100%' }} value={addForm.phone} onChange={e => setAddForm(f => ({ ...f, phone: e.target.value }))} placeholder="090-1234-5678" /> },
-                                { k: 'email', label: '이메일', el: <input className="inp" style={{ width: '100%' }} value={addForm.email} onChange={e => setAddForm(f => ({ ...f, email: e.target.value }))} placeholder="example@mail.com" /> },
-                                { k: 'productName', label: '상품 / 투어명', full: true, el: <input className="inp" style={{ width: '100%' }} value={addForm.productName} onChange={e => setAddForm(f => ({ ...f, productName: e.target.value }))} placeholder="예: 銀河の大自然満喫ツアー (4日)" /> },
-                                { k: 'startDate', label: '여행 시작일', el: <input type="date" className="inp" style={{ width: '100%' }} value={addForm.startDate} onChange={e => setAddForm(f => ({ ...f, startDate: e.target.value }))} /> },
-                                { k: 'endDate', label: '여행 종료일', el: <input type="date" className="inp" style={{ width: '100%' }} value={addForm.endDate} onChange={e => setAddForm(f => ({ ...f, endDate: e.target.value }))} /> },
-                                { k: 'people', label: '인원', el: <input type="number" min={1} className="inp" style={{ width: '100%' }} value={addForm.people} onChange={e => setAddForm(f => ({ ...f, people: e.target.value }))} /> },
-                                { k: 'status', label: '상태', el: <select className="select" style={{ width: '100%' }} value={addForm.status} onChange={e => setAddForm(f => ({ ...f, status: e.target.value }))}><option value="pending_payment">입금 대기</option><option value="confirmed">예약 확정</option><option value="paid">결제 완료</option></select> },
-                                { k: 'totalAmount', label: '총금액 (¥)', el: <input type="number" min={0} className="inp" style={{ width: '100%' }} value={addForm.totalAmount} onChange={e => setAddForm(f => ({ ...f, totalAmount: e.target.value }))} placeholder="0" /> },
-                                { k: 'deposit', label: '예약금 (¥)', el: <input type="number" min={0} className="inp" style={{ width: '100%' }} value={addForm.deposit} onChange={e => setAddForm(f => ({ ...f, deposit: e.target.value }))} placeholder={`비우면 ¥${(groupDeposit(Number(addForm.totalAmount) || 0) || DEPOSIT_PER_GROUP).toLocaleString()} (팀당)`} /> },
-                                { k: 'notes', label: '메모', full: true, el: <textarea className="inp" style={{ width: '100%', minHeight: 60, resize: 'vertical' }} value={addForm.notes} onChange={e => setAddForm(f => ({ ...f, notes: e.target.value }))} placeholder="주문 메모 (LINE ID 등)" /> },
-                            ].map(field => (
-                                <div key={field.k} className={`field${field.full ? ' full' : ''}`}>
-                                    <span className="field-label">{field.label}</span>
-                                    {field.el}
-                                </div>
-                            ))}
+                    <section className="sd-panel" style={{ gap: 12 }}>
+                        <div className={`sd-filters${mFiltersOpen ? ' open' : ''}`}>
+                            <TextField type="search" aria-label="예약번호, 고객명, 연락처, 상품명" placeholder="예약번호, 고객명, 연락처, 상품명" style={{ flex: '2 1 240px' }} value={searchTerm} onChange={(e) => { setSearchTerm(e.target.value); setCurrentPage(1); }} />
+                            <BoxButton className="sd-m-only sd-filter-toggle" aria-expanded={mFiltersOpen} onClick={() => setMFiltersOpen((v) => !v)}>필터{activeFilters > 0 ? ` ${activeFilters}` : ''}</BoxButton>
+                            <SelectBox aria-label="유형" style={{ flex: '1 1 118px' }} value={filterType} onValue={(v) => { setFilterType(v); setCurrentPage(1); }}>
+                                <option value="전체 유형">유형 전체</option><option value="일반 상품">일반상품</option><option value="맞춤 견적">맞춤견적</option>
+                            </SelectBox>
+                            <SelectBox aria-label="결제" style={{ flex: '1 1 118px' }} value={filterPayment} onValue={(v) => { setFilterPayment(v); setCurrentPage(1); }}>
+                                <option value="전체 결제">결제 전체</option><option>예약금 미입금</option><option>예약금 입금</option><option>잔금 미입금</option><option>잔금 입금</option>
+                            </SelectBox>
+                            <SelectBox aria-label="경로" style={{ flex: '1 1 118px' }} value={filterSource} onValue={(v) => { setFilterSource(v); setCurrentPage(1); }}>
+                                <option value="전체 경로">경로 전체</option>{SOURCE_OPTIONS.map((o) => <option key={o.v} value={o.v}>{o.l}</option>)}<option value="quote">견적 전환</option>
+                            </SelectBox>
+                            <SelectBox aria-label="정렬" style={{ flex: '1 1 130px' }} value={sortKey} onValue={(v) => { setSortKey(v as typeof sortKey); setCurrentPage(1); }}>
+                                <option value="booked_desc">접수 최신순</option><option value="departure_asc">출발일 빠른 순</option><option value="departure_desc">출발일 늦은 순</option>
+                            </SelectBox>
+                            <TextField type="date" aria-label="투어일 선택" title="투어일 선택" className={filterDeparture ? '' : 'sd-date-empty'} style={{ flex: '1 1 130px' }} value={filterDeparture} onChange={(e) => { setFilterDeparture(e.target.value); setCurrentPage(1); }} />
+                            <BoxButton onClick={resetFilters}>초기화</BoxButton>
                         </div>
-            </Modal>
+                        {view && (
+                            <div style={s('padding:10px 14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;border-radius:12px;background:(gray-50);font-size:14px')}>
+                                <span><b>{BOOKING_VIEW_LABEL[view]}</b>만 보고 있어요</span>
+                                <TextButton onClick={() => pickView(null)}>모두 보기</TextButton>
+                            </div>
+                        )}
+                        {displayedReservations.length > 0
+                            ? <BookingList rows={displayedReservations.map(openRow)} />
+                            : <Empty>{loading ? '불러오는 중이에요' : '조건에 맞는 예약이 없어요'}</Empty>}
+                        {filteredReservations.length > 0 && (
+                            <div style={s('display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px')}>
+                                <span style={s('font-size:13px;color:(gray-700)')}>{filteredReservations.length}건 중 <span className="num">{((currentPage - 1) * itemsPerPage) + 1}–{Math.min(currentPage * itemsPerPage, filteredReservations.length)}</span></span>
+                                <div style={s('display:flex;align-items:center;gap:4px')}>
+                                    <IconButton icon="left" label="이전 쪽" size={36} disabled={currentPage === 1} onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))} />
+                                    {pageWindow(currentPage, totalPages).map((p) => (
+                                        <button key={p} type="button" className="num sd-pagebtn" aria-current={p === currentPage ? 'page' : undefined} onClick={() => setCurrentPage(p)}>{p}</button>
+                                    ))}
+                                    <IconButton icon="right" label="다음 쪽" size={36} disabled={currentPage >= totalPages} onClick={() => setCurrentPage((p) => Math.min(p + 1, Math.max(totalPages, 1)))} />
+                                </div>
+                            </div>
+                        )}
+                    </section>
+                </AdminLayout>
+            )}
 
-            <Modal
-                open={showQuoteModal}
-                onClose={() => { if (!creating) setShowQuoteModal(false); }}
-                title="견적 작성"
-                description="인스타·페이스북·메일로 온 문의를 등록합니다. 만들면 바로 견적서 편집기가 열립니다."
-                lockBackdrop={creating}
-                footer={<>
-                    <Button onClick={() => setShowQuoteModal(false)} disabled={creating}>취소</Button>
-                    <Button variant="primary" icon={<FilePen />} onClick={handleCreateQuote} disabled={creating}>{creating ? '만드는 중…' : '만들고 견적서 작성'}</Button>
-                </>}
-            >
-                <div className="form-grid">
-                            {[
-                                { k: 'name', label: '고객 이름 *', el: <input className="inp" style={{ width: '100%' }} value={quoteForm.name} onChange={e => setQuoteForm(f => ({ ...f, name: e.target.value }))} placeholder="山田 太郎" autoFocus /> },
-                                { k: 'source', label: '문의 경로', el: <select className="select" style={{ width: '100%' }} value={quoteForm.source} onChange={e => setQuoteForm(f => ({ ...f, source: e.target.value }))}>{SOURCE_OPTIONS.map(s => <option key={s.v} value={s.v}>{s.l}</option>)}</select> },
-                                { k: 'contact', label: '연락처 (SNS 계정·전화)', el: <input className="inp" style={{ width: '100%' }} value={quoteForm.contact} onChange={e => setQuoteForm(f => ({ ...f, contact: e.target.value }))} placeholder="@instagram_id / 090-…" /> },
-                                { k: 'email', label: '이메일 (있으면 메일 발송 가능)', el: <input className="inp" style={{ width: '100%' }} value={quoteForm.email} onChange={e => setQuoteForm(f => ({ ...f, email: e.target.value }))} placeholder="example@mail.com" /> },
-                                { k: 'destination', label: '행선지', el: <input className="inp" style={{ width: '100%' }} value={quoteForm.destination} onChange={e => setQuoteForm(f => ({ ...f, destination: e.target.value }))} placeholder="中央モンゴル / ゴビ砂漠" /> },
-                                { k: 'people', label: '인원', el: <input type="number" min={1} className="inp" style={{ width: '100%' }} value={quoteForm.people} onChange={e => setQuoteForm(f => ({ ...f, people: e.target.value }))} /> },
-                                { k: 'startDate', label: '출발일', el: <input type="date" className="inp" style={{ width: '100%' }} value={quoteForm.startDate} onChange={e => setQuoteForm(f => ({ ...f, startDate: e.target.value }))} /> },
-                                { k: 'endDate', label: '도착일', el: <input type="date" className="inp" style={{ width: '100%' }} min={quoteForm.startDate || undefined} value={quoteForm.endDate} onChange={e => setQuoteForm(f => ({ ...f, endDate: e.target.value }))} /> },
-                                { k: 'memo', label: '요청 메모', full: true, el: <textarea className="inp" style={{ width: '100%', minHeight: 60, resize: 'vertical' }} value={quoteForm.memo} onChange={e => setQuoteForm(f => ({ ...f, memo: e.target.value }))} placeholder="DM에서 받은 요청 내용 (乗馬したい、高級ゲル希望 등)" /> },
-                            ].map(field => (
-                                <div key={field.k} className={`field${field.full ? ' full' : ''}`}>
-                                    <span className="field-label">{field.label}</span>
-                                    {field.el}
-                                </div>
-                            ))}
-                        </div>
-            </Modal>
+            {showAddModal && (
+                <BookingNewSheet form={addForm} onChange={(patch) => setAddForm((f) => ({ ...f, ...patch }))} busy={creating} onClose={() => setShowAddModal(false)} onSubmit={handleCreateReservation} />
+            )}
+            {showQuoteModal && (
+                <QuoteNewSheet form={quoteForm} onChange={(patch) => setQuoteForm((f) => ({ ...f, ...patch }))} busy={creating} onClose={() => setShowQuoteModal(false)} onSubmit={handleCreateQuote} />
+            )}
+            {reminderFor?.quoteDetail && quoteFollowUps.get(reminderFor.id) && (
+                <ReminderModal quote={reminderFor.quoteDetail as unknown as QuoteLike} follow={quoteFollowUps.get(reminderFor.id)!} onClose={() => setReminderFor(null)} />
+            )}
+            {mergeGroup !== null && mergeItems.length > 1 && (
+                <MergeModal
+                    noun="견적" items={mergeItems}
+                    keepNote="지운 견적의 요청 내용은 남긴 견적의 상세 화면 「합친 요청」에 남습니다(고객에게는 보이지 않음)."
+                    onClose={() => setMergeGroup(null)} onMerge={handleMerge}
+                />
+            )}
 
             {confirmMailModal}
             {selectedReservation && selectedReservation.type !== 'quote' && (
                 <ReservationDetailModal
+                    key={selectedReservation.id}
                     reservation={selectedReservation}
-                    onClose={() => setSelectedReservation(null)}
+                    initialTab={detailTab}
+                    onClose={closeReservation}
                     onUpdate={handleUpdateReservation}
                     onHistory={applyHistory}
-                    products={products}
                 />
             )}
-
-
-
             {selectedReservation && selectedReservation.type === 'quote' && selectedReservation.quoteDetail && (
                 <QuoteDetailModal
+                    key={selectedReservation.id}
+                    activePage="reservations"
+                    pageTitle="통합 예약 관리"
                     request={selectedReservation.quoteDetail}
                     initialEditorOpen={autoEditQuoteId === selectedReservation.id}
-                    onClose={() => { setSelectedReservation(null); setAutoEditQuoteId(null); }}
+                    onClose={closeReservation}
                     onUpdateQuote={async (id, updates) => {
                         try {
                             await api.quotes.update(id, {
