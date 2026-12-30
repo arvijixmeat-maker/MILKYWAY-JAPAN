@@ -6,9 +6,12 @@ import { AdminSearch } from './AdminSearch';
 import { AdminMobileMenu } from './AdminMobileMenu';
 import { MOBILE_TABS, navCount, navGroupLabel, useAdminPending } from './adminNav';
 import { CountBadge } from './ui';
+import { SeedNav } from './seed/SeedNav';
+import { SdIcon } from './seed/icons';
 import '../../styles/admin-console.css';
 // 휴대폰 전용 화면(768px 이하) — admin-console.css 뒤에 와야 덮어쓴다
 import '../../styles/admin-mobile.css';
+import './seed/seed.css';
 
 interface AdminLayoutProps {
     activePage: string;
@@ -26,11 +29,16 @@ interface AdminLayoutProps {
     bare?: boolean;
     /** 상단 바에 두는 이어지는 화면 링크 */
     links?: { label: string; href: string }[];
+    /** 대시보드 · 통합 예약 관리의 새 디자인 틀 — 제목 · 버튼은 화면이 직접 그린다 */
+    seed?: boolean;
+    /** seed 틀의 위치 표시에서 제목 뒤에 붙는 것 (예: 예약번호). 있으면 제목을 눌러 돌아간다 */
+    crumb?: string;
+    onCrumbBack?: () => void;
     children: React.ReactNode;
 }
 
 /** 숫자(금액 · 건수 · 날짜)에 쓰는 Montserrat — 관리자 화면에서 한 번만 불러온다 */
-const MONTSERRAT_HREF = 'https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&display=swap';
+const MONTSERRAT_HREF = 'https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap';
 const useMontserrat = () => {
     useEffect(() => {
         if (document.querySelector('link[data-mw-montserrat]')) return;
@@ -84,7 +92,7 @@ const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigat
  * 768px 이하: 상단 바에 화면 제목, 아래에 탭 4개(홈 · 예약 · 배정 · 메뉴). 「메뉴」가 전체 메뉴 시트(AdminMobileMenu)를 연다.
  */
 export const AdminLayout: React.FC<AdminLayoutProps> = ({
-    activePage, title, description, eyebrow, actions, bare, links, children,
+    activePage, title, description, eyebrow, actions, bare, links, seed, crumb, onCrumbBack, children,
 }) => {
     const group = eyebrow || navGroupLabel(activePage);
     const pending = useAdminPending();
@@ -106,6 +114,61 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
 
     const openSearch = () => { setDrawerOpen(false); setMenuOpen(false); setSearchOpen(true); };
     const onTab = MOBILE_TABS.some((t) => t.id === activePage);
+
+    /** 두 틀이 같이 쓰는 하단 탭 · 전체 메뉴 · 검색창 */
+    const bottom = (
+        <>
+            <nav className="tabbar" aria-label="하단 메뉴">
+                {MOBILE_TABS.map((tab) => {
+                    const active = tab.id === activePage;
+                    const count = navCount(tab.id, pending);
+                    const Glyph = tab.icon;
+                    return (
+                        <a key={tab.id} href={tab.href} className={`tabbar-item${active ? ' active' : ''}`} aria-current={active ? 'page' : undefined}>
+                            <span className="tabbar-pill"><Glyph size={22} strokeWidth={1.5} aria-hidden="true" /></span>
+                            <span>{tab.label}</span>
+                            <CountBadge count={count} label={`처리 대기 ${count}건`} className="tabbar-count" />
+                        </a>
+                    );
+                })}
+                <button type="button" className={`tabbar-item${onTab ? '' : ' active'}`} aria-haspopup="dialog" aria-expanded={menuOpen} onClick={() => setMenuOpen(true)}>
+                    <span className="tabbar-pill"><Ellipsis size={22} strokeWidth={1.5} aria-hidden="true" /></span>
+                    <span>메뉴</span>
+                </button>
+            </nav>
+
+            {menuOpen && (
+                <AdminMobileMenu activePage={activePage} pending={pending} onClose={() => setMenuOpen(false)} onSearch={openSearch} />
+            )}
+            {searchOpen && <AdminSearch onClose={() => setSearchOpen(false)} />}
+        </>
+    );
+
+    if (seed) {
+        return (
+            <div className="app seed">
+                <SeedNav activePage={activePage} pending={pending} />
+                <div className="sdx-main">
+                    <header className="sdx-top">
+                        <div className="sdx-crumbs" aria-label="현재 위치">
+                            {crumb && group && <><a href="/admin">{group}</a><i><SdIcon name="right" size={14} /></i></>}
+                            {crumb
+                                ? <><button type="button" onClick={onCrumbBack}>{title}</button><i><SdIcon name="right" size={14} /></i><b>{crumb}</b></>
+                                : <b>{title}</b>}
+                        </div>
+                        <div className="sdx-top-tools">
+                            <button type="button" className="sdx-search" onClick={openSearch}><span>예약번호·고객명 검색</span>{isMac ? '⌘ K' : 'Ctrl K'}</button>
+                            <button type="button" className="sdx-search-ico" aria-label="검색" onClick={openSearch}><SdIcon name="search" size={22} /></button>
+                            <AdminAlerts pending={pending} />
+                            <a className="sdx-site" href="/" target="_blank" rel="noopener noreferrer">사이트 보기 <SdIcon name="external" size={16} /></a>
+                        </div>
+                    </header>
+                    <main className="sdx-content" ref={contentRef}>{children}</main>
+                </div>
+                {bottom}
+            </div>
+        );
+    }
 
     return (
         <div className={`app${drawerOpen ? ' drawer-open' : ''}`}>
@@ -156,29 +219,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
                 </main>
             </div>
 
-            <nav className="tabbar" aria-label="하단 메뉴">
-                {MOBILE_TABS.map((tab) => {
-                    const active = tab.id === activePage;
-                    const count = navCount(tab.id, pending);
-                    const Glyph = tab.icon;
-                    return (
-                        <a key={tab.id} href={tab.href} className={`tabbar-item${active ? ' active' : ''}`} aria-current={active ? 'page' : undefined}>
-                            <span className="tabbar-pill"><Glyph size={22} strokeWidth={1.5} aria-hidden="true" /></span>
-                            <span>{tab.label}</span>
-                            <CountBadge count={count} label={`처리 대기 ${count}건`} className="tabbar-count" />
-                        </a>
-                    );
-                })}
-                <button type="button" className={`tabbar-item${onTab ? '' : ' active'}`} aria-haspopup="dialog" aria-expanded={menuOpen} onClick={() => setMenuOpen(true)}>
-                    <span className="tabbar-pill"><Ellipsis size={22} strokeWidth={1.5} aria-hidden="true" /></span>
-                    <span>메뉴</span>
-                </button>
-            </nav>
-
-            {menuOpen && (
-                <AdminMobileMenu activePage={activePage} pending={pending} onClose={() => setMenuOpen(false)} onSearch={openSearch} />
-            )}
-            {searchOpen && <AdminSearch onClose={() => setSearchOpen(false)} />}
+            {bottom}
         </div>
     );
 };

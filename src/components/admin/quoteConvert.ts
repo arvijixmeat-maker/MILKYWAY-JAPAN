@@ -18,7 +18,7 @@ export const parseQuoteDoc = (raw: unknown): any => {
 
 /** 「견적 직접 만들기」에서 적어 둔 문의 경로 → 예약의 주문 경로(source) 값 */
 const CHANNEL: Record<string, string> = { 인스타그램: 'instagram', 페이스북: 'facebook', LINE: 'line', 메일: 'email', 전화: 'phone', 홈페이지: 'website', 직접방문: 'visit', 기타: 'other' };
-const channelOf = (request: QuoteRequest): string => {
+export const channelOf = (request: QuoteRequest): string => {
     const m = String(request.additionalRequest || (request as any).additional_request || '').match(/\[문의 경로:\s*([^\]]+)\]/);
     return (m && CHANNEL[m[1].trim()]) || 'quote';
 };

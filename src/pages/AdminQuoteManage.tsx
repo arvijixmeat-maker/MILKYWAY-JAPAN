@@ -423,6 +423,23 @@ export const AdminQuoteManage: React.FC = () => {
         </button>
     );
 
+    // 견적 상세 — 목록 대신 한 화면으로 (닫으면 보던 목록 그대로)
+    if (selectedRequest) return (
+        <>
+            <QuoteDetailModal
+                key={selectedRequest.id}
+                request={selectedRequest}
+                onClose={() => setSelectedRequest(null)}
+                onSendEstimate={handleSendEstimate}
+                onOpenConvert={() => setIsConvertModalOpen(true)}
+                onUpdateQuote={handleUpdateQuote}
+            />
+            {isConvertModalOpen && (
+                <ConvertSelectionModal request={selectedRequest} onClose={() => setIsConvertModalOpen(false)} onConvert={handleConvertToReservation} />
+            )}
+        </>
+    );
+
     return (
         <AdminLayout activePage="quotes" title="맞춤견적 관리" actions={headerActions}>
             {trackingMissing && (
@@ -640,17 +657,6 @@ export const AdminQuoteManage: React.FC = () => {
                 )}
             </div>
 
-            {/* Detail Modal */}
-            {selectedRequest && (
-                <QuoteDetailModal
-                    request={selectedRequest}
-                    onClose={() => setSelectedRequest(null)}
-                    onSendEstimate={handleSendEstimate}
-                    onOpenConvert={() => setIsConvertModalOpen(true)}
-                    onUpdateQuote={handleUpdateQuote}
-                />
-            )}
-
             {reminderFor && (
                 <ReminderModal quote={reminderFor.quote} follow={reminderFor.follow} onClose={() => setReminderFor(null)} />
             )}
@@ -662,15 +668,6 @@ export const AdminQuoteManage: React.FC = () => {
                     keepNote="지운 견적의 요청 내용은 남긴 견적의 상세 화면 「합친 요청」에 남습니다(고객에게는 보이지 않음)."
                     onClose={() => setMergeGroup(null)}
                     onMerge={handleMerge}
-                />
-            )}
-
-            {/* Convert Logic Modal */}
-            {isConvertModalOpen && selectedRequest && (
-                <ConvertSelectionModal
-                    request={selectedRequest}
-                    onClose={() => setIsConvertModalOpen(false)}
-                    onConvert={handleConvertToReservation}
                 />
             )}
         </AdminLayout>
