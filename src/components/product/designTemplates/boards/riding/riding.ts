@@ -153,7 +153,10 @@ export function ridingView(scene: SceneDay[] | null | undefined): RidingView {
         rides, days, stops,
         path: seq.map((s) => s.p).filter((p, i, all) => i === 0 || p !== all[i - 1]).map((p) => spot(p).at),
         places: [
-            { title: 'テレルジ国立公園', text: id === 'intermediate' ? '岩山と草原、川の風景' : '亀岩と草原、川の風景', img: 'ph_601ef6', pos: '50% 50%' },
+            // 중급은 거북바위에 들르지 않는다
+            id === 'intermediate'
+                ? { title: 'テレルジ国立公園', text: '岩山と草原、川の風景', img: 'ph_2ea288', pos: '60% 82%' }
+                : { title: 'テレルジ国立公園', text: '亀岩と草原、川の風景', img: 'ph_601ef6', pos: '50% 50%' },
             cottage
                 ? { title: deep, text: id === 'classic' ? '林道と川をたどる乗馬コース' : '川と岩山、深い森の乗馬道', img: 'ph_1c595e', pos: '50% 70%' }
                 : { title: '川沿いの乗馬道', text: '水辺をたどり、川を渡る道', img: 'ph_36906a', pos: '30% 60%' },
